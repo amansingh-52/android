@@ -1,0 +1,3 @@
+[submodule "quick-delivery-sdk"]
+	path = quick-delivery-sdk
+	url = https://github.com/grofers/quick-delivery-sdk-android

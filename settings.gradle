@@ -1,0 +1,3 @@
+rootProject.name = "Android"
+include ':app'
+include ':quick-delivery-sdk:quick-delivery-sdk'
