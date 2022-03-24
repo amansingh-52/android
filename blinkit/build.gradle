@@ -1,9 +1,11 @@
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-android-extensions'
 apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.google.firebase.crashlytics'
 apply plugin: 'kotlin-kapt'
+
+// Include signing configs
+apply from: './signingconfigs.gradle'
 
 android {
     compileSdk 31
@@ -24,9 +26,33 @@ android {
     }
 
     buildTypes {
-        release {
+        debug {
+            signingConfig signingConfigs.debug
+            zipAlignEnabled false
+            debuggable true
             minifyEnabled false
+            shrinkResources false
+            proguardFile 'proguard-project.txt'
+            applicationIdSuffix = ".staging"
+        }
+        release {
+            signingConfig signingConfigs.release
+            zipAlignEnabled true
+            debuggable false
+            minifyEnabled true
+            shrinkResources true
+            ext.enableCrashlytics = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    flavorDimensions "environment"
+    productFlavors {
+        normal {
+            dimension "environment"
+        }
+        dev {
+            dimension "environment"
+            buildConfigField("boolean", "ENABLE_VARYS", "true")
         }
     }
     compileOptions {
