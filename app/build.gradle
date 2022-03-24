@@ -58,5 +58,14 @@ dependencies {
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.1.1"
     implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.3.0"
     implementation "androidx.lifecycle:lifecycle-runtime-ktx:2.3.0"
+
     implementation platform("com.google.firebase:firebase-bom:${rootConfiguration.firebaseBomVersion}")
+    // Firebase Android SDKs mapped to Declared BoM version
+    implementation "com.google.firebase:firebase-core"
+    implementation "com.google.firebase:firebase-messaging"
+    implementation "com.google.firebase:firebase-config"
+    implementation "com.google.firebase:firebase-appindexing"
+    implementation 'com.google.firebase:firebase-crashlytics'
+    implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.firebase:firebase-perf'
 }
