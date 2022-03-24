@@ -15,7 +15,7 @@ buildscript {
     }
     dependencies {
         classpath "com.android.tools.build:gradle:$android_plugin_version"
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:1.5.30"
         classpath "com.google.gms:google-services:$googleServicePlugin"
         classpath "com.google.firebase:firebase-crashlytics-gradle:$firebaseCrashlyticsGradle"
     }

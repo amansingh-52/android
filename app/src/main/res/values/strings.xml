@@ -1,3 +1,7 @@
 <resources>
-    <string name="app_name">Android</string>
+    <string name="app_name">Blinkit</string>
+
+    <!-- Deep Linking -->
+    <string name="filter_grofers">grofers</string>
+    <string name="filter_blinkit">blinkit</string>
 </resources>

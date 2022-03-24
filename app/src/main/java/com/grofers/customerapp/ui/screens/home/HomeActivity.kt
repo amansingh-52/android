@@ -2,6 +2,8 @@ package com.grofers.customerapp.ui.screens.home
 
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
+import com.google.firebase.remoteconfig.FirebaseRemoteConfig
+import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.grofers.customerapp.R
 
 class HomeActivity : AppCompatActivity() {
