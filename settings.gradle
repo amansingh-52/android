@@ -1,5 +1,5 @@
 rootProject.name = "Android"
-include ':app'
+include ':blinkit'
 //include ':quick-delivery-sdk:quick-delivery-sdk'
 include ':quick-delivery-sdk'
 project(':quick-delivery-sdk').projectDir = new File(settingsDir,'quick-delivery-sdk/quick-delivery-sdk')
