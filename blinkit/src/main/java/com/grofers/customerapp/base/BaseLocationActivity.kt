@@ -1,0 +1,120 @@
+package com.grofers.customerapp.base
+
+import android.content.Intent
+import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.utils.AddressUtils.openLaunchLocationSettingsDialog
+import com.grofers.customerapp.utils.PermissionUtils
+
+/**
+ * Created by Vishu on 14/02/22.
+ */
+
+abstract class BaseLocationActivity: BaseActivity() {
+    private val deviceLocation: DeviceLocation = DeviceLocation()
+
+    enum class LocationPermissionState {
+        RESET,
+        GRANTED,
+        DENIED
+    }
+    private enum class LocationPermissionPopupType{
+        SYSTEM,
+        CUSTOM
+    }
+    private var locationPermissionState : LocationPermissionState = LocationPermissionState.RESET
+    private var deviceLocationResultCallback : DeviceLocation.DeviceLocationResultCallback? = null
+    private var locationUpdateType : DeviceLocation.LocationUpdateType = DeviceLocation.LocationUpdateType.ONE_SHOT
+
+    override fun onStart() {
+        if (mGoogleApiClient != null) {
+            mGoogleApiClient.connect()
+        }
+        super.onStart()
+    }
+
+    override fun onStop() {
+        if (mGoogleApiClient != null && mGoogleApiClient.isConnected) {
+            mGoogleApiClient.disconnect()
+        }
+        super.onStop()
+    }
+
+    override fun onPostResume() {
+        super.onPostResume()
+        when (locationPermissionState) {
+            LocationPermissionState.GRANTED -> {
+                requestLocation()
+                locationPermissionState = LocationPermissionState.RESET
+            }
+            LocationPermissionState.DENIED -> {
+                showAToast("Please provide location permission for hassle free delivery")
+                locationPermissionState = LocationPermissionState.RESET
+            }
+            else -> {}
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        when (requestCode) {
+            LOCATION_SETTINGS -> {
+                deviceLocationResultCallback?.hideLoader()
+                if (resultCode == RESULT_OK) {
+                    requestLocation()
+                } else {
+                    showAToast("Please enable device location for the best delivery experience")
+                }
+            }
+        }
+    }
+
+    fun detectLocation(deviceLocationResultCallback: DeviceLocation.DeviceLocationResultCallback, locationUpdateType: DeviceLocation.LocationUpdateType) {
+        this.deviceLocationResultCallback = deviceLocationResultCallback
+        this.locationUpdateType = locationUpdateType
+        if (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)) {
+            requestLocation()
+        } else {
+            val properties = HashMap<String, Any?>()
+            if (PermissionUtils.hasAskedBefore(PermissionUtils.REQUEST_LOCATION) &&
+                    !PermissionUtils.shouldShowRPR(PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION], this)) {
+                showLaunchSystemSettingDialog()
+            } else {
+                PermissionUtils.requestPermissions(intArrayOf(PermissionUtils.REQUEST_LOCATION), this, PermissionUtils.REQUEST_LOCATION)
+            }
+        }
+    }
+
+    override fun permissionGranted(requestCode: Int) {
+        super.permissionGranted(requestCode)
+        when (requestCode) {
+            PermissionUtils.REQUEST_LOCATION -> {
+                locationPermissionState = LocationPermissionState.GRANTED
+            }
+        }
+    }
+
+    override fun permissionDenied(requestCode: Int) {
+        when (requestCode) {
+            PermissionUtils.REQUEST_LOCATION -> {
+                locationPermissionState = LocationPermissionState.DENIED
+            }
+        }
+    }
+
+    override fun permissionDeniedNeverAskAgain(requestCode: Int) {
+        when (requestCode) {
+            PermissionUtils.REQUEST_LOCATION -> {
+                locationPermissionState = LocationPermissionState.DENIED
+            }
+        }
+    }
+
+    private fun showLaunchSystemSettingDialog() {
+        openLaunchLocationSettingsDialog(this, null)
+    }
+
+    private fun requestLocation() {
+        deviceLocationResultCallback?.showLoader()
+        deviceLocation.fetchDeviceLocation(this, deviceLocationResultCallback, locationUpdateType)
+    }
+}

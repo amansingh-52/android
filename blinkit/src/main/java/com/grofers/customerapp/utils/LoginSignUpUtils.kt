@@ -1,0 +1,100 @@
+package com.grofers.customerapp.utils
+
+import android.content.Context
+import android.telephony.TelephonyManager
+import android.text.TextUtils
+import android.util.Patterns
+import androidx.fragment.app.Fragment
+import com.google.android.gms.auth.api.credentials.CredentialPickerConfig
+import com.google.android.gms.auth.api.credentials.Credentials
+import com.google.android.gms.auth.api.credentials.HintRequest
+
+object LoginSignUpUtils {
+
+    const val RC_HINT = 6843
+
+    const val INDIAN_MOBILE_NUMBER_DIGITS = 10
+    const val ZERO_ZERO = "00"
+    const val PLUS = "+"
+    const val INDIA_TELEPHONY_CODE = "91"
+
+    @JvmStatic
+    fun fetchLoginHints(fragment: Fragment) {
+        val credentialPickerConfig = CredentialPickerConfig.Builder()
+            .setShowCancelButton(true)
+            .setPrompt(CredentialPickerConfig.Prompt.SIGN_IN)
+            .build()
+        val hintRequest = HintRequest.Builder().setHintPickerConfig(credentialPickerConfig)
+            .setPhoneNumberIdentifierSupported(true)
+            .build()
+        try {
+            fragment.activity?.let {
+                val intent = Credentials.getClient(it).getHintPickerIntent(hintRequest)
+                fragment.startIntentSenderForResult(
+                    intent.intentSender,
+                    RC_HINT,
+                    null,
+                    0,
+                    0,
+                    0,
+                    null
+                )
+            }
+        } catch (e: Exception) {
+        }
+    }
+
+    @JvmStatic
+    fun getIndianMobileNumber(mobileNumber: String): String {
+        return mobileNumber.substring(mobileNumber.length - INDIAN_MOBILE_NUMBER_DIGITS)
+    }
+
+    @JvmStatic
+    fun isSimCardPresent(context: Context?): Boolean {
+        return context?.let { TelephonyManager.SIM_STATE_READY == (it.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager).simState } ?: false
+    }
+
+    @JvmStatic
+    fun isValidMobile(pMobileNumber: String): Boolean {
+        var mobileNumber = pMobileNumber
+        if (TextUtils.isEmpty(mobileNumber)) {
+            return false
+        }
+        var result = Patterns.PHONE.matcher(mobileNumber).matches()
+
+        //Additional check for length - India & Other countries
+        if (result) {
+            mobileNumber = mobileNumber.trim { it <= ' ' }
+            if (mobileNumber.startsWith(PLUS + INDIA_TELEPHONY_CODE)) {
+                result = isValidIndiaMobileNumber(mobileNumber.substring(3))
+            } else if (mobileNumber.startsWith(ZERO_ZERO + INDIA_TELEPHONY_CODE)) {
+                result = isValidIndiaMobileNumber(mobileNumber.substring(4))
+            }
+        }
+        return result
+    }
+
+    @JvmStatic
+    fun isValidIndiaMobileNumber(mobileNumber: String): Boolean {
+        return isMobileNumberLengthWithinRangeInclusive(mobileNumber,
+                INDIAN_MOBILE_NUMBER_DIGITS,
+                INDIAN_MOBILE_NUMBER_DIGITS)
+    }
+
+    private fun isMobileNumberLengthWithinRangeInclusive(mobileNumber: String, minLength: Int, maxLength: Int): Boolean {
+        return mobileNumber.length in minLength..maxLength
+    }
+
+    @JvmStatic
+    fun isUserLoggedIn(): Boolean {
+        return true
+//        return !TextUtils.isEmpty(DBWrapper.get(CommonLib.SharedPrefsKeys.USER_PHONE, null))
+    }
+
+//    fun logoutUser(deleteCart: Boolean,
+//                   universalAttributes: UniversalAttributes,
+//                   grofersDatabaseManager: GrofersDatabaseManager) {
+//        universalAttributes.cartAttributes.invalidateCart()
+//        CommonLib.logoutUser(grofersDatabaseManager, deleteCart)
+//    }
+}

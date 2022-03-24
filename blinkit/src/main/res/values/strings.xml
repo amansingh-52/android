@@ -4,4 +4,25 @@
     <!-- Deep Linking -->
     <string name="filter_grofers">grofers</string>
     <string name="filter_blinkit">blinkit</string>
+    <string name="package_name_truecaller">com.truecaller</string>
+    <string name="str_privacy_policty">Privacy Policy</string>
+    <string name="str_terms_conditions">Terms &amp; Conditions</string>
+    <string name="truecaller_not_updated">Truecaller app not updated. Please login using your phone number</string>
+    <string name="truecaller_login_error_message">Sign in failed, please ensure you are logged in on truecaller app</string>
+    <string name="something_went_wrong_try_again">Something went wrong! Please try again.</string>
+    <string name="logged_in_text">You have been logged in</string>
+
+    <!-- Phone login -->
+    <string name="str_phone_verification_text">we will send an sms with a verification code to this number</string>
+    <string name="get_otp">get verification code</string>
+    <string name="otp_sent">we\'ve sent a verification code to +91 %s </string>
+    <string name="str_verification_code">verification code</string>
+    <string name="enter_number">enter number</string>
+    <string name="enter_code">enter code</string>
+    <string name="resend_otp">resend verification code</string>
+    <string name="resend_otp_in">resend verification code in</string>
+    <string name="didnt_receive_code">didn\'t receive code</string>
+    <string name="one_tap_otp_sent" formatted="false">%s has sent an sms with an activation code to +91 %s</string>
+    <string name="request_timed_out">request timed out. please try again later</string>
+    <string name="cant_read_otp">could not detect OTP. please enter manually</string>
 </resources>
