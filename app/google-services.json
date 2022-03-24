@@ -1,0 +1,107 @@
+{
+  "project_info": {
+    "project_number": "208615509893",
+    "firebase_url": "https://grofers-consumer-app.firebaseio.com",
+    "project_id": "grofers-consumer-app",
+    "storage_bucket": "grofers-consumer-app.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:208615509893:android:7e58c2d437b02a19",
+        "android_client_info": {
+          "package_name": "com.grofers.customerapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "208615509893-cs66914vq8rj1iqsn9dko1qsmutmho3g.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.grofers.customerapp",
+            "certificate_hash": "5b7f42a4b014511e44c93f201c2dfa35cac44fee"
+          }
+        },
+        {
+          "client_id": "208615509893-dhqa5rr7ecm3flpa6pt4qfvkat1su1dn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.grofers.customerapp",
+            "certificate_hash": "42866e7b910700267a347cadd24fcf57997d4f2a"
+          }
+        },
+        {
+          "client_id": "208615509893-051m22qcv2fmb7ko13e3q24irql9flsa.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBcD8nMzhSqDviw3lUf_np72qr5Vkve74w"
+        },
+        {
+          "current_key": "AIzaSyA2w4Dlnn146jMn9O-Vr2YJNREgz4bsd8s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "208615509893-051m22qcv2fmb7ko13e3q24irql9flsa.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "208615509893-qmhcuookdd38v6n9rq14a718ngokp8gh.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.grofers.consumer",
+                "app_store_id": "960335206"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:208615509893:android:c7467b4542547cc3ccbeec",
+        "android_client_info": {
+          "package_name": "com.grofers.quickdeliveryapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "208615509893-051m22qcv2fmb7ko13e3q24irql9flsa.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBcD8nMzhSqDviw3lUf_np72qr5Vkve74w"
+        },
+        {
+          "current_key": "AIzaSyA2w4Dlnn146jMn9O-Vr2YJNREgz4bsd8s"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "208615509893-051m22qcv2fmb7ko13e3q24irql9flsa.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "208615509893-qmhcuookdd38v6n9rq14a718ngokp8gh.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.grofers.consumer",
+                "app_store_id": "960335206"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -25,7 +25,7 @@ allprojects {
         google()
         mavenCentral()
         flatDir {
-            dirs project(':quick-delivery-sdk:quick-delivery-sdk').file('libs')
+            dirs project(':quick-delivery-sdk').file('libs')
         }
         maven { url 'https://jitpack.io' }
         maven {

@@ -6,9 +6,6 @@ apply plugin: 'kotlin-android-extensions'
 apply plugin: 'kotlin-kapt'
 
 android {
-    buildFeatures {
-        dataBinding = true
-    }
     compileSdk 31
 
     defaultConfig {
@@ -50,7 +47,7 @@ dependencies {
     implementation 'androidx.constraintlayout:constraintlayout:2.1.3'
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.5.31"
     implementation "androidx.work:work-runtime-ktx:${rootConfiguration.work_manager_version}"
-    implementation project(':quick-delivery-sdk:quick-delivery-sdk')
+    implementation project(':quick-delivery-sdk')
     implementation 'com.google.firebase:firebase-config-ktx:21.0.1'
 
     testImplementation 'junit:junit:4.13.2'
