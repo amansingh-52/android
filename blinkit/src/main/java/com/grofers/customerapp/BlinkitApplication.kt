@@ -1,11 +1,25 @@
 package com.grofers.customerapp
 
+import android.app.Activity
 import android.app.Application
+import android.content.Context
+import android.view.View
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
+import com.grofers.customerapp.network.BlinkitNetworkKit
+import com.grofers.customerapp.network.NetworkPreferences
+import com.grofers.quickdelivery.QuickDeliveryLib
+import com.grofers.quickdelivery.base.init.ContactDetails
+import com.grofers.quickdelivery.base.init.InitModel
+import com.grofers.quickdelivery.base.init.LoadingErrorStateData
+import com.grofers.quickdelivery.base.init.LocationDetails
+import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
+import com.grofers.quickdelivery.base.init.UserAddress
+import com.grofers.quickdelivery.base.init.UserDetails
+import com.zomato.commons.network.NetworkConfig
 
 class BlinkitApplication : Application() {
 
@@ -13,7 +27,57 @@ class BlinkitApplication : Application() {
         super.onCreate()
         startTracesForPerformanceMonitoring()
         initFirebaseRemoteConfig()
+        QuickDeliveryLib.init(applicationContext)
+        QuickDeliveryLib.quickDeliveryProvider(
+            InitModel(
+                "***REMOVED***",
+                LocationDetails(
+                    28.45966777,
+                    77.094775
+                ),
+                UserDetails("1234", ContactDetails("", ""), ""),
+                null,
+                UserAddress(addressId = "18080267", LocationDetails(28.454954, 77.074848), "home")
+            ),
+            object : QuickDeliverySDKCallback {
+                override suspend fun getAccessToken(): String {
+                    return "***REMOVED***"
+                }
 
+                override fun getView(
+                    context: Context,
+                    loadingErrorStateData: LoadingErrorStateData
+                ): View {
+                    TODO("Not yet implemented")
+                }
+
+                override fun setDataInView(
+                    view: View,
+                    loadingErrorStateData: LoadingErrorStateData
+                ) {
+                    TODO("Not yet implemented")
+                }
+
+                override fun fetchCurrentAddress(): UserAddress {
+                    TODO("Not yet implemented")
+                }
+
+                override fun openAddressAdditionAndSelectionScreen(activity: Activity) {
+                    TODO("Not yet implemented")
+                }
+
+                override fun openSupportChatScreen(
+                    context: Context?,
+                    type: String?,
+                    source: String?,
+                    orderId: String?
+                ) {
+                    TODO("Not yet implemented")
+                }
+
+            }
+        )
+        initNetworkKit(this)
 
 //        Should be called at the end
         stopTraceForOnCreate()
@@ -25,6 +89,10 @@ class BlinkitApplication : Application() {
 
     private fun stopTraceForOnCreate() {
         stopTrace(PerformanceTracesConstants.APPLICATION_ON_CREATE)
+    }
+
+    private fun initNetworkKit(appContext: Context) {
+        BlinkitNetworkKit.initialize(appContext, NetworkConfig(NetworkPreferences()))
     }
 
     private fun initFirebaseRemoteConfig() {
