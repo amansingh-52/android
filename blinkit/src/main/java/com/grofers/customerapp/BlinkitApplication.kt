@@ -6,6 +6,9 @@ import android.content.Context
 import android.view.View
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
+import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
+import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
+import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.network.BlinkitNetworkKit
 import com.grofers.customerapp.network.NetworkPreferences
 import com.grofers.quickdelivery.QuickDeliveryLib
@@ -22,6 +25,8 @@ class BlinkitApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        startTracesForPerformanceMonitoring()
+        initFirebaseRemoteConfig()
         QuickDeliveryLib.init(applicationContext)
         QuickDeliveryLib.quickDeliveryProvider(
             InitModel(
@@ -72,8 +77,18 @@ class BlinkitApplication : Application() {
 
             }
         )
-        initFirebaseRemoteConfig()
         initNetworkKit(this)
+
+//        Should be called at the end
+        stopTraceForOnCreate()
+    }
+
+    private fun startTracesForPerformanceMonitoring() {
+        startTrace(PerformanceTracesConstants.APPLICATION_ON_CREATE)
+    }
+
+    private fun stopTraceForOnCreate() {
+        stopTrace(PerformanceTracesConstants.APPLICATION_ON_CREATE)
     }
 
     private fun initNetworkKit(appContext: Context) {
