@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="BottomNavigationBarIndicator">
+        <attr name="targetBottomNavigation" format="reference"/>
+        <attr name="clipableBackground" format="reference|color"/>
+        <attr name="indicatorPadding" format="dimension"/>
+    </declare-styleable>
+</resources>

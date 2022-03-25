@@ -6,4 +6,37 @@
     android:layout_height="match_parent"
     tools:context=".ui.screens.home.HomeActivity">
 
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/view_pager"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toTopOf="@id/bottomNavigationBarSeparator"
+        app:layout_constraintTop_toTopOf="parent"
+        />
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/sushi_spacing_mini"
+        android:background="@drawable/bg_shadow"
+        app:layout_constraintBottom_toTopOf="@+id/bottom_navigator_bar" />
+
+    <View
+        android:id="@+id/bottomNavigationBarSeparator"
+        android:layout_width="match_parent"
+        android:layout_height=".5dp"
+        android:background="@color/sushi_grey_200"
+        app:layout_constraintBottom_toTopOf="@+id/bottom_navigator_bar" />
+
+    <com.application.zomato.tabbed.bottomnavigationbar.BottomNavigationBarIndicator
+        android:id="@+id/bottom_navigator_bar_indicator"
+        app:layout_constraintBottom_toTopOf="@+id/bottom_navigator_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
+    <com.grofers.customerapp.ui.component.bottomnavigationbar.BottomNavigationBar
+        android:id="@+id/bottom_navigator_bar"
+        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content" />
+
 </androidx.constraintlayout.widget.ConstraintLayout>

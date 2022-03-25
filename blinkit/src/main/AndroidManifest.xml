@@ -36,6 +36,7 @@
         </activity>
         <activity
             android:name=".ui.screens.home.HomeActivity"
+            android:theme="@style/QDBaseTheme"
             android:exported="false"
             tools:node="merge"/>
         <activity

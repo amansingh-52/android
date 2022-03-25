@@ -51,4 +51,5 @@ ext {
 ext {
     firebaseBomVersion = '29.0.0'
     work_manager_version = '2.7.1'
+    gsonVersion = '2.8.9'
 }
