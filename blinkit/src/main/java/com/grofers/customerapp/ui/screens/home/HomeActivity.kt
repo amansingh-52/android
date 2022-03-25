@@ -4,8 +4,10 @@ import android.os.Bundle
 import android.util.Log
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
+import com.application.zomato.tabbed.bottomnavigationbar.BottomNavigationBarIndicator
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.grofers.customerapp.R
@@ -34,14 +36,14 @@ class HomeActivity : AppCompatActivity() {
         setContentView(R.layout.activity_home)
         val itemList = Gson().fromJson<List<BottomBarConfigData>>("[\n" +
             "    {\n" +
-            "      \"icon_font\": \"e806\",\n" +
+            "      \"icon_font\": \"e828\",\n" +
             "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/home.json\",\n" +
             "      \"route\": \"home-tab\",\n" +
             "      \"data\": {},\n" +
             "      \"text\": \"home\"\n" +
             "    },\n" +
             "    {\n" +
-            "      \"icon_font\": \"e806\",\n" +
+            "      \"icon_font\": \"e91e\",\n" +
             "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/category.json\",\n" +
             "      \"route\": \"brands-tab\",\n" +
             "      \"data\": {\n" +
@@ -50,7 +52,7 @@ class HomeActivity : AppCompatActivity() {
             "      \"text\": \"categories\"\n" +
             "    },\n" +
             "    {\n" +
-            "      \"icon_font\": \"e806\",\n" +
+            "      \"icon_font\": \"e8b6\",\n" +
             "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/offer.json\",\n" +
             "      \"route\": \"offers-tab\",\n" +
             "      \"data\": {\n" +
@@ -59,7 +61,7 @@ class HomeActivity : AppCompatActivity() {
             "      \"text\": \"offers\"\n" +
             "    },\n" +
             "    {\n" +
-            "      \"icon_font\": \"e806\",\n" +
+            "      \"icon_font\": \"e88f\",\n" +
             "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/user.json\",\n" +
             "      \"route\": \"account-tab\",\n" +
             "      \"data\": {},\n" +

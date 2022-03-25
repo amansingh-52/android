@@ -540,11 +540,11 @@ class BottomNavigationBar @JvmOverloads constructor(
                 )
             )
             if (isSelected) {
-                iconTextView.setTextColor(AtomicUiKit.getColor(com.zomato.sushilib.R.color.sushi_avacado_500))
-                textView.setTextColor(AtomicUiKit.getColor(com.zomato.sushilib.R.color.sushi_avacado_500))
+                iconTextView.setTextColor(AtomicUiKit.getColor(com.zomato.sushilib.R.color.sushi_black))
+                textView.setTextColor(AtomicUiKit.getColor(com.zomato.sushilib.R.color.sushi_black))
             } else {
-                iconTextView.setTextColor(AtomicUiKit.getColor(com.zomato.ui.lib.R.color.sushi_grey_500))
-                textView.setTextColor(AtomicUiKit.getColor(com.zomato.ui.lib.R.color.sushi_grey_500))
+                iconTextView.setTextColor(AtomicUiKit.getColor(com.zomato.ui.lib.R.color.sushi_grey_700))
+                textView.setTextColor(AtomicUiKit.getColor(com.zomato.ui.lib.R.color.sushi_grey_700))
             }
         }
 
