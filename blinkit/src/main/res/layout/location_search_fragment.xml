@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/device_location_view"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingVertical="@dimen/padding_14"
+        android:padding="@dimen/padding_16"
+        app:layout_constraintTop_toTopOf="parent"
+        android:background="@color/GRG8"
+        android:visibility="visible"
+        tools:visibility="visible">
+
+        <ImageView
+            android:id="@+id/location_off_icon"
+            android:layout_width="@dimen/size_48"
+            android:layout_height="@dimen/size_48"
+            android:src="@drawable/location_off_onboarding"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
+
+        <com.zomato.ui.atomiclib.atom.ZTextView
+            android:id="@+id/tv1"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/margin_16"
+            android:text="@string/permission_off_title"
+            android:textColor="@color/black"
+            android:textSize="@dimen/text_14"
+            android:fontFamily="@font/okra_bold"
+            app:layout_constraintLeft_toRightOf="@+id/location_off_icon"
+            app:layout_constraintTop_toTopOf="parent"/>
+
+        <com.zomato.ui.atomiclib.atom.ZTextView
+            android:id="@+id/tv2"
+            android:layout_width="@dimen/match_constraint"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/margin_4"
+            android:layout_marginHorizontal="@dimen/margin_16"
+            android:textSize="@dimen/text_12"
+            android:fontFamily="@font/okra_regular"
+            android:textColor="@color/GRC2"
+            app:layout_constraintTop_toBottomOf="@+id/tv1"
+            app:layout_constraintLeft_toRightOf="@+id/location_off_icon"
+            app:layout_constraintRight_toLeftOf="@+id/button_view"
+            android:text="@string/location_off_description" />
+
+        <com.zomato.ui.atomiclib.atom.ZButton
+            android:id="@+id/button_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/dimen_0"
+            android:minWidth="@dimen/dimen_0"
+            android:background="@drawable/all_rounded_green_4dp"
+            android:text="@string/permission_off_cta_text"
+            android:padding="@dimen/padding_8"
+            android:fontFamily="@font/okra_medium"
+            app:buttonDimension="small"
+            android:textAllCaps="false"
+            android:textColor="@color/GRC9"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:buttonColor="@color/grofers_green"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/search_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/all_rounded_white_8dp"
+        app:layout_constraintTop_toBottomOf="@+id/device_location_view"
+        android:elevation="@dimen/size_4"
+        android:padding="@dimen/padding_12"
+        android:layout_marginTop="@dimen/margin_16"
+        android:layout_marginHorizontal="@dimen/margin_16">
+
+        <com.grofers.customerapp.customviews.IconTextView
+            android:id="@+id/ic_search"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/icon_search"
+            android:textColor="@color/actionbar_icon"
+            android:textSize="@dimen/text_16"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <com.grofers.customerapp.customviews.EditTextRegularFontKeyboard
+            android:id="@+id/search_edittext"
+            android:layout_width="@dimen/match_constraint"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/margin_8"
+            android:background="@null"
+            android:ellipsize="end"
+            android:hint="@string/search_for_delivery_location"
+            android:imeOptions="actionSearch"
+            android:inputType="text|textNoSuggestions"
+            android:maxLines="1"
+            android:textColor="@color/GRC1"
+            android:textColorHint="@color/GRC3"
+            android:textCursorDrawable="@drawable/cursor_black"
+            android:textSize="@dimen/font_size_mini"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toEndOf="@id/ic_search"
+            app:layout_constraintEnd_toStartOf="@id/search_progress_view"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <ProgressBar
+            android:id="@+id/search_progress_view"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:progressTint="@color/GRC1"
+            style="?android:attr/progressBarStyleSmall"
+            android:indeterminate="true"
+            android:indeterminateTintMode="src_atop"
+            android:indeterminateTint="@color/GRG1"
+            android:visibility="gone"
+            android:layout_marginEnd="@dimen/margin_4"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/ic_delete"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:visibility="visible"/>
+
+        <com.grofers.customerapp.customviews.IconTextView
+            android:id="@+id/ic_delete"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/icon_close"
+            android:textColor="@color/actionbar_icon"
+            android:textSize="@dimen/text_16"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            tools:visibility="visible"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/location_recycler_view"
+        android:layout_width="@dimen/match_constraint"
+        android:layout_height="@dimen/match_constraint"
+        android:clipToPadding="false"
+        android:scrollbars="vertical"
+        tools:visibility="gone"
+        android:theme="@style/ZUITheme.NoActionBar"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/search_bar"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:listitem="@layout/location_item_res_generic"/>
+
+    <ImageView
+        android:layout_gravity="center"
+        android:src="@drawable/no_location"
+        android:id="@+id/no_address_view"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/match_constraint"
+        android:layout_marginBottom="@dimen/margin_60"
+        app:layout_constraintTop_toBottomOf="@id/search_bar"
+        app:layout_constraintBottom_toBottomOf="parent"
+        tools:visibility="visible" />
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -1,0 +1,105 @@
+package com.grofers.customerapp.base
+
+import android.app.Dialog
+import android.graphics.Color
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.os.Build
+import android.os.Bundle
+import android.util.DisplayMetrics
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import androidx.annotation.NonNull
+import androidx.annotation.RequiresApi
+import androidx.viewbinding.ViewBinding
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.grofers.quickdelivery.base.SpacingConfigExtProvider
+import com.grofers.quickdelivery.base.SpacingHelper
+
+/**
+ * Created by shubhamgupta on {01/03/22}
+ */
+
+abstract class ViewBindingBottomSheetFragment<VB : ViewBinding> : BaseBottomSheetFragment() {
+
+    private var _binding: ViewBinding? = null
+    abstract val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> VB
+
+    @Suppress("UNCHECKED_CAST")
+    protected val binding: VB
+        get() = _binding as VB
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        _binding = bindingInflater.invoke(inflater, container, false)
+        return requireNotNull(_binding).root
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        setup()
+    }
+
+    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+        val dialog = object : BottomSheetDialog(requireActivity(), theme) {
+            override fun onBackPressed() {
+                onBottomSheetBackPress()
+            }
+        }
+
+        /**
+         * There's an issue with some of the devices (eg: Poco) where the navigation bar behaviour is odd and icons are not visible.
+         * This is a fix for the issue. It works on all devices.
+         */
+        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M) {
+            setNavigationBarColor(dialog)
+        }
+        return dialog
+    }
+
+    @RequiresApi(api = Build.VERSION_CODES.M)
+    private fun setNavigationBarColor(@NonNull dialog: Dialog) {
+        dialog.window?.apply {
+            val metrics = DisplayMetrics()
+            windowManager.defaultDisplay.getMetrics(metrics)
+
+            val navigationBarDrawable = GradientDrawable()
+            navigationBarDrawable.shape = GradientDrawable.RECTANGLE
+            navigationBarDrawable.setColor(activity?.window?.navigationBarColor ?: Color.WHITE)
+
+            val layers = arrayOf<Drawable>(GradientDrawable(), navigationBarDrawable)
+
+            val windowBackground = LayerDrawable(layers)
+            windowBackground.setLayerInsetTop(1, metrics.heightPixels)
+
+            setBackgroundDrawable(windowBackground)
+        }
+    }
+
+    abstract fun setup()
+
+    open fun onBottomSheetBackPress() {
+        dialog?.dismiss()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
+    }
+
+    protected fun getSpacingConfigProvider(adapter: UniversalAdapter): SpacingConfigDecoration.SpacingConfigurationProvider {
+        return SpacingConfigExtProvider(
+            adapter,
+            getSpacingHelper(adapter)
+        )
+    }
+
+    protected open fun getSpacingHelper(adapter: UniversalAdapter): SpacingHelper {
+        return SpacingHelper()
+    }
+}

@@ -260,10 +260,8 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
             public void onErrorResponse(Object response, int statusCode, Map headers, String apiUrl) {
                 switch (statusCode) {
                     case CommonLib.HttpStatus.AUTH_KEY_EXPIRED:
-                    requestAuthKey();
                     break;
                     default:
-                    Log.e(LOG_TAG, apiUrl + statusCode, CommonLib.Priority.VERY_HIGH);
                     Bundle bundle = new Bundle();
                     bundle.putString(CommonLib.BundleConstants.PHONE, phone);
                     loadFragment(bundle, CommonLib.ID_SERVER_ERROR, "server_error");

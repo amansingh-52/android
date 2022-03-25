@@ -13,30 +13,22 @@ import android.widget.ProgressBar
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.customerapp.R
-import com.grofers.customerapp.activities.ActivityHomeScreen
-import com.grofers.customerapp.analyticsv2.screen.ScreenType
-import com.grofers.customerapp.analyticsv2.screen.ScreenVisitTrackMode
-import com.grofers.customerapp.baseclasses.SpacingConfigExtProvider
-import com.grofers.customerapp.baseclasses.baseapi.BaseRvViewImpl
+import com.grofers.customerapp.base.ViewBindingBottomSheetFragment
 import com.grofers.customerapp.baseclasses.snippet.BLocationItemVR
 import com.grofers.customerapp.baseclasses.snippet.ZTextViewItemVR
-import com.grofers.customerapp.customviews.EditTextRegularFontKeyboard
-import com.grofers.customerapp.customviews.IconTextView
-import com.grofers.customerapp.extensions.makeGone
-import com.grofers.customerapp.extensions.makeVisible
-import com.grofers.customerapp.fragments.BaseBottomSheetFragment
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.locationService.LocationRepo
-import com.grofers.customerapp.models.address.AddressList
-import com.grofers.customerapp.singletons.DeviceLocation
-import com.grofers.customerapp.utils.AddressUtils
-import com.grofers.customerapp.utils.CommonLib
+import com.grofers.customerapp.ui.screens.home.HomeActivity
+import com.grofers.customerapp.ui.screens.myAddresses.models.AddressList
 import com.grofers.customerapp.utils.UIUtils.hideKeyboard
+import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
+import com.grofers.quickdelivery.base.SpacingHelper
 import com.zomato.ui.atomiclib.atom.ZButton
 import kotlinx.android.synthetic.main.location_search_fragment.tv1
-import kotlinx.android.synthetic.main.location_search_fragment.device_location_view
 import java.io.IOException
 
-class LocationSearchFragment : BaseBottomSheetFragment(){
+class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFragmentBinding>(){
 
     private var bottomSheetHeightPx = 0f
     private var heightFactor = 0.8f
@@ -46,7 +38,7 @@ class LocationSearchFragment : BaseBottomSheetFragment(){
     private val viewModel by lazy {
         LocationSearchVM.Factory(LocationRepo(), null).create(LocationSearchVM::class.java)
     }
-    private var baseRvView: BaseRvViewImpl<AddressList>? = null
+    private var baseRvView: BaseRecyclerViewInitializerImpl<AddressList>? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         bottomSheetHeightPx = CommonLib.getScreenHeight(context)*heightFactor
@@ -71,37 +63,28 @@ class LocationSearchFragment : BaseBottomSheetFragment(){
         recyclerView.setHasFixedSize(true)
         setupLocationIntentText()
 
-        baseRvView = BaseRvViewImpl(
-                recyclerView = recyclerView,
-                footerHandler = null,
-                headerHandler = null,
-                header = null,
-                footer = null,
-                owner = this,
-                viewModel = viewModel,
-                verticalRenders = mutableListOf(
-                        ZTextViewItemVR(),
-                        BLocationItemVR(viewModel),
-                ),
-                context = requireContext(),
-                spacingConfigurationProvider = {
-                    SpacingConfigExtProvider(
-                            LocationItemSpacingHelper(it)
-                    )
-                }
+        baseRvView = BaseRecyclerViewInitializerImpl(
+            recyclerView = recyclerView,
+            owner = this,
+            viewModel = viewModel,
+            verticalRenders = mutableListOf(
+                ZTextViewItemVR(),
+                BLocationItemVR(viewModel),
+            ),
+            spacingConfigurationProvider = ::getSpacingConfigProvider,
+            activity = requireActivity()
         )
         setupListeners(view)
-        baseRvView?.init()
         setObservers(view)
     }
 
     private fun setupLocationIntentText() {
-        if ((activity as? ActivityHomeScreen)?.hasLocationPermission() == false){
-            tv1.text = PERMISSION_OFF_TEXT
-        } else if ((activity as? ActivityHomeScreen)?.isGpsTurnedOn == false) {
-            tv1.text = LOCATION_OFF_TEXT
+        if ((activity as? HomeActivity)?.hasLocationPermission() == false){
+            binding.tv1.text = PERMISSION_OFF_TEXT
+        } else if ((activity as? HomeActivity)?.isGpsTurnedOn == false) {
+            binding.tv1.text = LOCATION_OFF_TEXT
         } else {
-            device_location_view.makeGone()
+            setVisibility(binding.deviceLocationView, false)
         }
     }
 
@@ -113,25 +96,27 @@ class LocationSearchFragment : BaseBottomSheetFragment(){
         }
     }
 
+    override fun getSpacingHelper(adapter: UniversalAdapter): SpacingHelper {
+        return LocationItemSpacingHelper(adapter)
+    }
+
     private fun setObservers(view: View) {
         val recyclerView = view.findViewById<RecyclerView>(R.id.location_recycler_view)
         val progressView = view.findViewById<ProgressBar>(R.id.search_progress_view)
         val noItemsView = view.findViewById<ImageView>(R.id.no_address_view)
 
         viewModel.addressSelectionEventLd.observe(viewLifecycleOwner) {
-            AddressUtils.trackLocationChanged(it)
-            (activity as? ActivityHomeScreen)?.updateAddressInCart(it, AddressChangeType.MANUAL)
+//            (activity as? HomeActivity)?.updateAddressInCart(it, AddressChangeType.MANUAL)
             dismiss()
         }
 
         viewModel.suggestionSelectionEventLd.observe(viewLifecycleOwner) {
-            AddressUtils.trackLocationChanged(it)
-            (activity as? ActivityHomeScreen)?.updateAddressInCart(it, AddressChangeType.MANUAL)
+//            (activity as? HomeActivity)?.updateAddressInCart(it, AddressChangeType.MANUAL)
             dismiss()
         }
 
         viewModel.deviceLocationInfoLd.observe(viewLifecycleOwner) {
-            (activity as? ActivityHomeScreen)?.updateAddressInCart(it, AddressChangeType.MANUAL)
+//            (activity as? HomeActivity)?.updateAddressInCart(it, AddressChangeType.MANUAL)
             dismiss()
         }
 
@@ -160,12 +145,12 @@ class LocationSearchFragment : BaseBottomSheetFragment(){
         viewModel.apiFailureLd.observe(viewLifecycleOwner) {
             dismiss()
             when (it) {
-                is IOException -> (activity as? ActivityHomeScreen)?.loadFragment(
+                is IOException -> (activity as? HomeActivity)?.loadFragment(
                     null,
                     CommonLib.ID_NO_INTERNET,
                     CommonLib.TAG_NO_INTERNET
                 )
-                else -> (activity as? ActivityHomeScreen)?.loadFragment(
+                else -> (activity as? HomeActivity)?.loadFragment(
                     null,
                     CommonLib.ID_SERVER_ERROR,
                     CommonLib.TAG_SERVER_ERROR
@@ -175,22 +160,22 @@ class LocationSearchFragment : BaseBottomSheetFragment(){
     }
 
     private fun setupListeners(view: View) {
-        val editText = view.findViewById<EditTextRegularFontKeyboard>(R.id.search_edittext)
-        val crossButton = view.findViewById<IconTextView>(R.id.ic_delete)
-        val recyclerView = view.findViewById<RecyclerView>(R.id.location_recycler_view)
-        val progressView = view.findViewById<ProgressBar>(R.id.search_progress_view)
+        val editText = binding.searchEdittext
+        val crossButton = binding.icDelete
+        val recyclerView = binding.locationRecyclerView
+        val progressView = binding.searchProgressView
 
         view.findViewById<ZButton>(R.id.button_view).setOnClickListener {
-            (activity as? ActivityHomeScreen)?.detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
+            (activity as? HomeActivity)?.detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
                 override fun gotLocation(location: Location?) {
                     if (location != null) {
                         viewModel.onDeviceLocationFetched(location)
                     } else {
-                        (activity as? ActivityHomeScreen)?.showAToast("Device location fetching failed, retry or search fro a location")
+                        (activity as? HomeActivity)?.showAToast("Device location fetching failed, retry or search fro a location")
                     }
                 }
                 override fun failed() {
-                    (activity as? ActivityHomeScreen)?.showAToast("Device location fetching failed, retry or search fro a location")
+                    (activity as? HomeActivity)?.showAToast("Device location fetching failed, retry or search fro a location")
                 }
                 override fun showLoader() {
                     setVisibility(progressView, true)
@@ -229,8 +214,8 @@ class LocationSearchFragment : BaseBottomSheetFragment(){
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                 super.onScrollStateChanged(recyclerView, newState)
                 if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
-                    (activity as? ActivityHomeScreen)?.hideKeyboard(editText)
-                    hideKeyboard(editText)
+                    (activity as? HomeActivity)?.hideKeyboard(binding.searchEdittext)
+                    hideKeyboard(binding.searchEdittext)
                 }
             }
         })
@@ -239,10 +224,10 @@ class LocationSearchFragment : BaseBottomSheetFragment(){
     private fun setVisibility(view: View, visibility: Boolean) {
         when (visibility) {
             true -> {
-                view.makeVisible()
+                view.visibility = View.VISIBLE
             }
             false -> {
-                view.makeGone()
+                view.visibility = View.GONE
             }
         }
     }
@@ -259,12 +244,10 @@ class LocationSearchFragment : BaseBottomSheetFragment(){
         mBehavior.isDraggable = false
     }
 
+    override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> LocationSearchFragmentBinding
+        get() = LocationSearchFragmentBinding::inflate
 
-    override fun getScreenVisitMode(): ScreenVisitTrackMode {
-        return ScreenVisitTrackMode.AUTO
-    }
-
-    override fun getScreenType(): ScreenType {
-        return ScreenType.LocationBottomSheet
+    override fun setup() {
+        baseRvView?.init()
     }
 }

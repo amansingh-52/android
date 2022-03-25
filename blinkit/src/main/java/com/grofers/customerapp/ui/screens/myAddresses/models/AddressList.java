@@ -1,4 +1,4 @@
-package com.grofers.customerapp.models.address;
+package com.grofers.customerapp.ui.screens.myAddresses.models;
 
 import android.os.Parcel;
 import android.os.Parcelable;

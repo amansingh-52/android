@@ -48,6 +48,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.grofers.customerapp.R;
 import com.grofers.customerapp.animation.GrAnimationUtils;
 import com.grofers.customerapp.application.GrofersApplication;
+import com.grofers.customerapp.common.CommonLib;
 import com.grofers.customerapp.log.Log;
 import com.grofers.customerapp.models.product.Product;
 import com.grofers.customerapp.models.widgets.Gradient;
@@ -82,7 +83,6 @@ public class UIUtils {
             }
         } catch (Exception e) {
             e.printStackTrace();
-            Log.e(LOG_TAG, e, CommonLib.Priority.HIGH);
         }
     }
 
