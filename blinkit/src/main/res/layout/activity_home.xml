@@ -30,8 +30,9 @@
     <com.application.zomato.tabbed.bottomnavigationbar.BottomNavigationBarIndicator
         android:id="@+id/bottom_navigator_bar_indicator"
         app:layout_constraintBottom_toTopOf="@+id/bottom_navigator_bar"
+        app:targetBottomNavigation="@id/bottom_navigator_bar"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="@dimen/size_3" />
 
     <com.grofers.customerapp.ui.component.bottomnavigationbar.BottomNavigationBar
         android:id="@+id/bottom_navigator_bar"

@@ -5,6 +5,7 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.grofers.customerapp.R
 import com.grofers.customerapp.ui.screens.home.HomeActivity
+import com.grofers.customerapp.ui.screens.profile.views.ProfileActivity
 
 class SplashActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

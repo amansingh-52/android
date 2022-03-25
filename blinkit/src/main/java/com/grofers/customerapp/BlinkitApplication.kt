@@ -8,9 +8,9 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
-import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.network.BlinkitNetworkKit
 import com.grofers.customerapp.network.NetworkPreferences
+import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.InitModel
@@ -19,7 +19,9 @@ import com.grofers.quickdelivery.base.init.LocationDetails
 import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
 import com.grofers.quickdelivery.base.init.UserAddress
 import com.grofers.quickdelivery.base.init.UserDetails
+import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.NetworkConfig
+import com.zomato.ui.atomiclib.init.AtomicUiKit
 
 class BlinkitApplication : Application() {
 
@@ -27,8 +29,10 @@ class BlinkitApplication : Application() {
         super.onCreate()
         startTracesForPerformanceMonitoring()
         initFirebaseRemoteConfig()
-        QuickDeliveryLib.init(applicationContext,
-
+        AtomicUiKit.initialize(applicationContext as Application,null)
+        ResourceUtils.initialize(applicationContext)
+        QuickDeliveryLib.init(applicationContext)
+        QuickDeliveryLib.quickDeliveryProvider(
             InitModel(
                 "***REMOVED***",
                 LocationDetails(
@@ -67,10 +71,15 @@ class BlinkitApplication : Application() {
                 }
 
                 override fun openSupportChatScreen(
-
+                    context: Context?,
+                    type: String?,
+                    source: String?,
+                    orderId: String?
                 ) {
                     TODO("Not yet implemented")
                 }
+
+
 
             }
         )

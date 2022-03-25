@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+
+    <com.zomato.ui.atomiclib.atom.ZIconFontTextView
+        android:id="@+id/icon_font"
+        android:layout_margin="@dimen/sushi_spacing_micro"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/qd_nitro_toolbar_feedback"
+        android:textSize="@dimen/sushi_textsize_600"
+        android:textColor="?android:textColorPrimary"
+        android:gravity="center"
+        tools:height="20dp"
+        tools:text="@string/icon_font_chevron_right_large"
+        tools:ignore="RtlSymmetry,SpUsage"
+        tools:visibility="visible"
+        tools:width="20dp"
+        />
+
+    <com.zomato.ui.atomiclib.atom.ZTag
+        android:id="@+id/icon_tag"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/size14"
+        android:layout_gravity="end|top"
+        android:visibility="gone"
+        app:tagColor="@color/sushi_black"
+        app:tagSize="nano"
+        tools:text="15"
+        app:tagType="rounded"/>
+
+    <View
+        android:id="@+id/notification_dot"
+        android:layout_width="@dimen/sushi_spacing_base"
+        android:layout_height="@dimen/sushi_spacing_base"
+        android:layout_gravity="end|top"
+        android:layout_marginStart="@dimen/sushi_spacing_micro"
+        android:visibility="gone"
+        tools:background="#FF0000" />
+</FrameLayout>
