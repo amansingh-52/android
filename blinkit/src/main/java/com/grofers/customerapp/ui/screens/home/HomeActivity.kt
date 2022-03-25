@@ -1,27 +1,18 @@
 package com.grofers.customerapp.ui.screens.home
 
-import android.app.Activity
-import android.content.Context
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
 import android.util.Log
-import android.view.View
+import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
-import com.google.firebase.remoteconfig.FirebaseRemoteConfig
-import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.grofers.customerapp.R
 import com.grofers.customerapp.ui.component.bottomnavigationbar.BottomNavigationBar
+import com.grofers.customerapp.ui.component.bottomnavigationbar.BottomTabData
+import com.grofers.customerapp.ui.component.bottomnavigationbar.FragmentViewPagerAdapter
 import com.grofers.customerapp.ui.component.bottomnavigationbar.HomeFragmentStateAdapter
-import com.grofers.quickdelivery.QuickDeliveryLib
-import com.grofers.quickdelivery.base.init.ContactDetails
-import com.grofers.quickdelivery.base.init.InitModel
-import com.grofers.quickdelivery.base.init.LoadingErrorStateData
-import com.grofers.quickdelivery.base.init.LocationDetails
-import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
-import com.grofers.quickdelivery.base.init.UserAddress
-import com.grofers.quickdelivery.base.init.UserDetails
 import com.zomato.ui.atomiclib.init.AtomicUiKit
 
 class HomeActivity : AppCompatActivity() {
@@ -29,21 +20,64 @@ class HomeActivity : AppCompatActivity() {
         findViewById(R.id.bottom_navigator_bar)
     }
     private val viewPager: ViewPager2 by lazy {
-        findViewById(R.id.view_pager)
+        val viewPager = findViewById<ViewPager2>(R.id.view_pager)
+        viewPager.adapter = viewPagerAdapter as FragmentStateAdapter
+        viewPager
     }
+    private val viewPagerAdapter: FragmentViewPagerAdapter by lazy {
+        HomeFragmentStateAdapter(this)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        AtomicUiKit.initialize(application,null)
+        AtomicUiKit.initialize(application, null)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_home)
-        val viewPagerAdapter = HomeFragmentStateAdapter(this)
-        viewPager.adapter = viewPagerAdapter
+        val itemList = Gson().fromJson<List<BottomBarConfigData>>("[\n" +
+            "    {\n" +
+            "      \"icon_font\": \"e806\",\n" +
+            "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/home.json\",\n" +
+            "      \"route\": \"home-tab\",\n" +
+            "      \"data\": {},\n" +
+            "      \"text\": \"home\"\n" +
+            "    },\n" +
+            "    {\n" +
+            "      \"icon_font\": \"e806\",\n" +
+            "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/category.json\",\n" +
+            "      \"route\": \"brands-tab\",\n" +
+            "      \"data\": {\n" +
+            "        \"deeplink\": \"grofers://layout?widget_layout_id=shop_category\"\n" +
+            "      },\n" +
+            "      \"text\": \"categories\"\n" +
+            "    },\n" +
+            "    {\n" +
+            "      \"icon_font\": \"e806\",\n" +
+            "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/offer.json\",\n" +
+            "      \"route\": \"offers-tab\",\n" +
+            "      \"data\": {\n" +
+            "        \"deeplink\": \"grofers://layout?widget_layout_id=bottom_nav_sales_feed\"\n" +
+            "      },\n" +
+            "      \"text\": \"offers\"\n" +
+            "    },\n" +
+            "    {\n" +
+            "      \"icon_font\": \"e806\",\n" +
+            "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/user.json\",\n" +
+            "      \"route\": \"account-tab\",\n" +
+            "      \"data\": {},\n" +
+            "      \"text\": \"account\"\n" +
+            "    }\n" +
+            "  ]",object: TypeToken<List<BottomBarConfigData>>() {}.type) ?: emptyList()
+        viewPagerAdapter.setItems(
+            itemList.mapIndexed { index, bottomBarConfigData ->
+                BottomTabData.getFromNetworkData(bottomBarConfigData,index) }
+        )
         bottomNavigationBar.setupWithViewPager(viewPager)
     }
 }
-class TempFragment(val position: Int): Fragment() {
+
+class TempFragment(val position: Int) : Fragment() {
 
     override fun onResume() {
         super.onResume()
-        Log.d("zimati",position.toString())
+        Log.d("zimati", position.toString())
     }
 }

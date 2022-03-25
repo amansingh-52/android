@@ -421,7 +421,7 @@ class BottomNavigationBar @JvmOverloads constructor(
 
         override fun performClick(): Boolean {
             super.performClick()
-            tabClickListener?.onTabClicked(tabData.position, tabData.tabId, tabData.trackId)
+            tabClickListener?.onTabClicked(tabData.position, tabData.tabId )
             onTabSelected(tabData.position, tabData.tabId)
             return true
         }
@@ -564,7 +564,7 @@ class BottomNavigationBar @JvmOverloads constructor(
     }
 
     interface OnTabClickListener {
-        fun onTabClicked(position: Int, tabId: String?, trackId: String?)
+        fun onTabClicked(position: Int, tabId: String?)
     }
 
     interface OnTabSelectedListener {

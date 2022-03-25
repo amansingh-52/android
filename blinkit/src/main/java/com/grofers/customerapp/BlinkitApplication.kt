@@ -27,8 +27,8 @@ class BlinkitApplication : Application() {
         super.onCreate()
         startTracesForPerformanceMonitoring()
         initFirebaseRemoteConfig()
-        QuickDeliveryLib.init(applicationContext)
-        QuickDeliveryLib.quickDeliveryProvider(
+        QuickDeliveryLib.init(applicationContext,
+
             InitModel(
                 "***REMOVED***",
                 LocationDetails(
@@ -67,10 +67,7 @@ class BlinkitApplication : Application() {
                 }
 
                 override fun openSupportChatScreen(
-                    context: Context?,
-                    type: String?,
-                    source: String?,
-                    orderId: String?
+
                 ) {
                     TODO("Not yet implemented")
                 }
