@@ -8,11 +8,11 @@
     android:clipToPadding="false"
     android:orientation="vertical">
 
-    <com.grofers.customerapp.customviews.Toolbar
-        android:id="@+id/toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/action_bar_size"
-        app:state="0" />
+<!--    <com.grofers.customerapp.common.views.Toolbar-->
+<!--        android:id="@+id/toolbar"-->
+<!--        android:layout_width="match_parent"-->
+<!--        android:layout_height="@dimen/action_bar_size"-->
+<!--        app:state="0" />-->
 
     <ScrollView
         android:id="@+id/complete_reg_parent_view"
@@ -26,10 +26,10 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:paddingHorizontal="@dimen/padding_16"
-            android:paddingBottom="@dimen/padding_16">
+            android:paddingHorizontal="@dimen/qd_padding_16"
+            android:paddingBottom="@dimen/qd_padding_16">
 
-            <com.grofers.customerapp.customviews.TextViewBoldFont
+            <com.grofers.customerapp.common.views.TextViewBoldFont
                 android:id="@+id/toolbar_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -40,23 +40,23 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toTopOf="parent" />
 
-            <com.grofers.customerapp.customviews.TextViewRegularFont
+            <com.grofers.customerapp.common.views.TextViewRegularFont
                 android:id="@+id/tv_message"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/margin_8"
-                android:layout_marginEnd="@dimen/margin_16"
+                android:layout_marginTop="@dimen/qd_margin_8"
+                android:layout_marginEnd="@dimen/qd_margin_16"
                 android:text="@string/str_phone_verification_text"
                 android:textColor="@color/GRC2"
                 android:textSize="@dimen/font_size_mini"
                 app:layout_constraintTop_toBottomOf="@id/toolbar_title"
                 tools:text="we've sent a verification code on +91 9804470987 to proceed" />
 
-            <com.grofers.customerapp.customviews.EditTextBoldFont
+            <com.grofers.customerapp.common.views.EditTextBoldFont
                 android:id="@+id/et_enter_code"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/margin_32"
+                android:layout_marginTop="@dimen/qd_margin_32"
                 android:background="@null"
                 android:digits="0123456789"
                 android:hint="@string/enter_code"
@@ -74,11 +74,11 @@
                 app:layout_constraintTop_toBottomOf="@id/tv_message"
                 tools:text="1234" />
 
-            <com.grofers.customerapp.customviews.TextViewRegularFont
+            <com.grofers.customerapp.common.views.TextViewRegularFont
                 android:id="@+id/tv_otp_error"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/margin_8"
+                android:layout_marginTop="@dimen/qd_margin_8"
                 android:textColor="@color/red_ff3333"
                 android:textSize="@dimen/font_size_tiny"
                 android:visibility="gone"
@@ -89,13 +89,13 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/margin_16"
+                android:layout_marginBottom="@dimen/qd_margin_16"
                 android:orientation="horizontal"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/tv_otp_error"
                 app:layout_constraintVertical_bias="1">
 
-                <com.grofers.customerapp.customviews.TextViewRegularFont
+                <com.grofers.customerapp.common.views.TextViewRegularFont
                     android:id="@+id/tv_resend_code_1"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -110,23 +110,23 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
-                    <com.grofers.customerapp.customviews.TextViewBoldFont
+                    <com.grofers.customerapp.common.views.TextViewBoldFont
                         android:id="@+id/tv_resend_code_2"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/margin_8"
+                        android:layout_marginStart="@dimen/qd_margin_8"
                         android:maxLines="1"
                         android:text="@string/resend_otp"
                         android:textColor="@color/GRG1"
                         android:textSize="@dimen/font_size_mini" />
 
-                    <com.grofers.customerapp.customviews.IconTextView
+                    <com.grofers.customerapp.common.views.IconTextView
                         android:id="@+id/tv_forward"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/margin_4"
+                        android:layout_marginStart="@dimen/qd_margin_4"
                         android:layout_marginTop="1dp"
-                        android:text="@string/icon_arrow_next"
+                        android:text="@string/icon_font_food_icon"
                         android:textColor="@color/GRG1"
                         android:textSize="@dimen/font_icon_size_12" />
                 </LinearLayout>

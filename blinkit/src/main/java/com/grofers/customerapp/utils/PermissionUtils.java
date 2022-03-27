@@ -3,13 +3,11 @@ package com.grofers.customerapp.utils;
 import android.Manifest;
 import android.app.Activity;
 import android.content.Context;
+
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.PermissionChecker;
 
 import com.google.gson.reflect.TypeToken;
-import com.grofers.customerapp.activities.BaseActivity;
-import com.grofers.customerapp.data.DBWrapper;
-import com.grofers.customerapp.log.Log;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -17,9 +15,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 
-/**
- * Created by swaraj on 01/02/17.
- */
 
 public class PermissionUtils {
 
@@ -113,11 +108,11 @@ public class PermissionUtils {
         if(context == null)
             return false;
 
-        for(String permission : permissions) {
-            if (ActivityCompat.shouldShowRequestPermissionRationale((BaseActivity) context, permission)) {
-                return true;
-            }
-        }
+//        for(String permission : permissions) {
+//            if (ActivityCompat.shouldShowRequestPermissionRationale((BaseActivity) context, permission)) {
+//                return true;
+//            }
+//        }
         return false;
     }
 
@@ -125,9 +120,9 @@ public class PermissionUtils {
         Map<Integer, Boolean> hasAskedBefore = null;
         try {
             Type listType = new TypeToken<Map<Integer,Boolean>>() {}.getType();
-            hasAskedBefore = DBWrapper.getObject(CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE, listType, null);
+//            hasAskedBefore = DBWrapper.getObject(CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE, listType, null);
         } catch (Exception e) {
-            Log.e(LOG_TAG, e, CommonLib.Priority.MEDIUM);
+//            Log.e(LOG_TAG, e, CommonLib.Priority.MEDIUM);
         }
 
         if(hasAskedBefore == null) {

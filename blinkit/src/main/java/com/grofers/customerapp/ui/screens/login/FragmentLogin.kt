@@ -3,7 +3,6 @@ package com.grofers.customerapp.ui.screens.login
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
-import android.os.Handler
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
@@ -22,8 +21,8 @@ import com.grofers.customerapp.utils.LoginSignUpUtils.getIndianMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isSimCardPresent
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidIndiaMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidMobile
-import com.grofers.customerapp.utils.UIUtils
 import com.truecaller.android.sdk.TrueClient
+import com.grofers.customerapp.databinding.BFragmentLoginBinding
 
 class FragmentLogin : ViewBindingFragment<BFragmentLoginBinding>(), View.OnClickListener{
     private var mTrueClient: TrueClient? = null
@@ -66,14 +65,14 @@ class FragmentLogin : ViewBindingFragment<BFragmentLoginBinding>(), View.OnClick
                 }
                 R.id.terms_of_service -> {
                     val bundle = Bundle()
-                    bundle.putString(CommonLib.BundleConstants.URL, (activity as? ActivityLogin)?.remoteConfigUtils?.termsAndConditionsUrl)
+//                    bundle.putString(CommonLib.BundleConstants.URL, (activity as? ActivityLogin)?.remoteConfigUtils?.termsAndConditionsUrl)
                     bundle.putString(CommonLib.BundleConstants.TITLE, getString(R.string.str_terms_conditions))
                     (activity as? ActivityLogin)?.loadFragment(bundle,
                         Companion.ID_ABOUT_US_DETAIL, "terms&conditions")
                 }
                 R.id.privacy_policy -> {
                     val bundle = Bundle()
-                    bundle.putString(CommonLib.BundleConstants.URL, (activity as? ActivityLogin)?.remoteConfigUtils?.privacyPolicyUrl)
+//                    bundle.putString(CommonLib.BundleConstants.URL, (activity as? ActivityLogin)?.remoteConfigUtils?.privacyPolicyUrl)
                     bundle.putString(CommonLib.BundleConstants.TITLE, getString(R.string.str_privacy_policty))
                     (activity as? ActivityLogin)?.loadFragment(bundle,
                         Companion.ID_ABOUT_US_DETAIL, "privacy_policy")
@@ -117,7 +116,7 @@ class FragmentLogin : ViewBindingFragment<BFragmentLoginBinding>(), View.OnClick
 
     private fun setupTrueCaller() {
         if (isTrueCallerPresent()){
-            binding.truecallerSection.makeVisible()
+            binding.truecallerSection.visibility = View.VISIBLE
             mTrueClient = trueClientCallback!!.trueClient
         }
     }
@@ -193,13 +192,13 @@ class FragmentLogin : ViewBindingFragment<BFragmentLoginBinding>(), View.OnClick
     override fun onStop() {
         super.onStop()
         // adding delay for smooth transition of status bar colour
-        val handler = Handler()
-        handler.postDelayed({
-            if (activity != null) {
-                (activity as? ActivityLogin)?.window?.statusBarColor =
-                    UIUtils.getColor(context, R.color.purple_200)
-            }
-        }, 200)
+//        val handler = Handler()
+//        handler.postDelayed({
+//            if (activity != null) {
+//                (activity as? ActivityLogin)?.window?.statusBarColor =
+//                    UIUtils.getColor(context, R.color.purple_200)
+//            }
+//        }, 200)
     }
 
 //    override fun getScreenType(): ScreenType {

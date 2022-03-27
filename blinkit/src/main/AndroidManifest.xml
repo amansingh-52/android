@@ -13,6 +13,12 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.MaterialComponents.Light.NoActionBar"
         tools:targetApi="S">
+
+        <!-- Truecaller SDK partner key -->
+        <meta-data
+            android:name="com.truecaller.android.sdk.PartnerKey"
+            android:value="@string/truecaller_key" />
+
         <activity
             android:name=".ui.screens.splash.SplashActivity"
             android:exported="true">
@@ -40,6 +46,13 @@
             android:theme="@style/QDBaseTheme"
             android:exported="false"
             tools:node="merge"/>
+
+        <activity
+            android:name=".ui.screens.login.ActivityLogin"
+            android:theme="@style/QDBaseTheme"
+            android:exported="false"
+            tools:node="merge"/>
+
         <activity
             android:name="com.amazon.identity.auth.device.workflow.WorkflowActivity"
             android:exported="true"
@@ -94,6 +107,7 @@
     <uses-feature
         android:glEsVersion="0x00020000"
         android:required="false" />
+
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />

@@ -17,6 +17,8 @@ import androidx.viewbinding.ViewBinding
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.grofers.quickdelivery.base.SpacingConfigExtProvider
 import com.grofers.quickdelivery.base.SpacingHelper
+import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
+import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
 
 /**
  * Created by shubhamgupta on {01/03/22}

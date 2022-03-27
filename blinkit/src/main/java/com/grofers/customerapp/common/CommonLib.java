@@ -1,117 +1,15 @@
 package com.grofers.customerapp.common;
 
-import android.accounts.Account;
-import android.annotation.SuppressLint;
-import android.app.Activity;
-import android.content.ActivityNotFoundException;
-import android.content.ClipData;
-import android.content.ClipboardManager;
 import android.content.Context;
-import android.content.Intent;
-import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
-import android.content.pm.ResolveInfo;
-import android.content.res.Resources;
-import android.content.res.Resources.NotFoundException;
-import android.graphics.Bitmap;
-import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.Typeface;
-import android.graphics.drawable.Drawable;
-import android.location.LocationManager;
-import android.net.Uri;
-import android.os.Build;
-import android.os.Bundle;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
-import android.util.LruCache;
-import android.util.TypedValue;
-import android.view.View;
-import android.view.Window;
-import android.view.WindowManager;
-import android.widget.Toast;
 
-import androidx.annotation.CheckResult;
-import androidx.annotation.IntDef;
-import androidx.annotation.NonNull;
-import androidx.core.app.ActivityOptionsCompat;
-import androidx.fragment.app.Fragment;
-
-import com.google.android.gms.common.ConnectionResult;
-import com.google.android.gms.common.GoogleApiAvailability;
 import com.grofers.customerapp.BuildConfig;
-import com.grofers.customerapp.R;
-import com.grofers.customerapp.actions.AppActions;
-import com.grofers.customerapp.activities.ActivityHomeScreen;
-import com.grofers.customerapp.activities.ActivityProductPopup_;
-import com.grofers.customerapp.analyticsv2.AnalyticsManager;
-import com.grofers.customerapp.analyticsv2.identification.CommonAnalyticsAttributesImpl;
-import com.grofers.customerapp.analyticsv2.screen.pageattributes.PageAttributesHandler;
-import com.grofers.customerapp.application.GrofersApplication;
-import com.grofers.customerapp.customdialogs.MinOrderPrompt_;
-import com.grofers.customerapp.customdialogs.RateDeliveryDialog_;
-import com.grofers.customerapp.customdialogs.SbcBottomSheetDialog;
-import com.grofers.customerapp.customviews.CustomToastView;
-import com.grofers.customerapp.data.CustomDBWrapper;
-import com.grofers.customerapp.data.DBWrapper;
-import com.grofers.customerapp.data.StoreContract;
-import com.grofers.customerapp.databaseManager.GrofersDatabaseManager;
-import com.grofers.customerapp.deeplink.DeeplinkAction;
-import com.grofers.customerapp.fcm.MyFcmListener;
-import com.grofers.customerapp.fragments.FragmentInternetLoader;
-import com.grofers.customerapp.fragments.FragmentNoResource;
-import com.grofers.customerapp.log.Log;
-import com.grofers.customerapp.models.Application.BottomSheetData;
-import com.grofers.customerapp.models.Application.Configuration;
-import com.grofers.customerapp.models.AvailableFacets;
-import com.grofers.customerapp.models.CartJSON.CartMerchant;
-import com.grofers.customerapp.models.auth.Verification;
-import com.grofers.customerapp.models.merchantlist.Merchant;
-import com.grofers.customerapp.models.product.ProductPopup;
-import com.grofers.customerapp.models.widgets.WidgetEntityModel;
-import com.grofers.customerapp.models.widgets.WidgetTutorial;
-import com.grofers.customerapp.models.widgets.WidgetTypes;
-import com.grofers.customerapp.networking.CustomRetrofitBuilder;
-import com.grofers.customerapp.payment.utils.PaymentsConfig;
-import com.grofers.customerapp.productlisting.ProductUtils;
-import com.grofers.customerapp.productlisting.pdpnav.activities.ActivityProductDetails;
-import com.grofers.customerapp.react.utils.ReactEventPublisher;
 import com.grofers.customerapp.ui.screens.login.models.Verification;
-import com.grofers.customerapp.widget.PromotionsWidget;
 
-import org.jetbrains.annotations.Nullable;
-
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.PrintWriter;
-import java.io.StringWriter;
-import java.lang.annotation.Retention;
-import java.lang.annotation.RetentionPolicy;
-import java.lang.ref.WeakReference;
-import java.lang.reflect.Field;
 import java.net.HttpURLConnection;
-import java.text.DecimalFormat;
-import java.text.DecimalFormatSymbols;
-import java.text.NumberFormat;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.GregorianCalendar;
 import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.TimeZone;
-import java.util.concurrent.TimeUnit;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
-import io.branch.referral.Branch;
-import retrofit2.Call;
 
 /**
  * Created by satyamkrishna on 06/12/14.
@@ -119,9 +17,9 @@ import retrofit2.Call;
 
 public class CommonLib {
 
-    public static final String APP_VERSION_NAME = BuildConfig.APP_VERSION_NAME;
+    public static final String APP_VERSION_NAME = BuildConfig.VERSION_NAME;
 
-    public static final String APP_VERSION_CODE = BuildConfig.APP_VERSION_CODE;
+    public static final Integer APP_VERSION_CODE = BuildConfig.VERSION_CODE;
 
     public static final String DEFAULT_APP_VERSION = "default";
 
@@ -245,7 +143,7 @@ public class CommonLib {
     /**
      * The constant API_KEY.
      */
-    public static String API_KEY = BuildConfig.API_KEY;
+//    public static String API_KEY = BuildConfig.API_KEY;
 
     public static final String NA = "NA";
 
@@ -431,7 +329,6 @@ public class CommonLib {
     public static final String AR_DEAL = "ar_deal";
     public static final String BILLBUSTER = "billbuster";
 
-    public static final LruCache<Double, String> priceCache = new LruCache<>(50);
     public static final String EMPTY_STRING = "";
 
     /**
@@ -447,7 +344,7 @@ public class CommonLib {
 
     public static void changePlacesApiKey(String apiKey) {
 
-        API_KEY = apiKey;
+//        API_KEY = apiKey;
     }
 
     public static class ApiPostBody {
@@ -591,349 +488,349 @@ public class CommonLib {
          */
         public static final int CART_NOT_FOUND = HttpURLConnection.HTTP_NOT_FOUND;
     }
-
-    /**
-     * @param originalUri
-     * @return pre-processed deeplink
-     */
-    public static String getPreProcessedDeepLink(String originalUri, String catId) {
-        StringBuilder stringBuilder = new StringBuilder(originalUri);
-        return CommonLib.getReplacedUri(stringBuilder.toString(), BundleConstants.CATEGORY_ID, catId);
-    }
-
-    public static boolean isSameDemarcationStoreAvailable(AvailableFacets availableFacets, String categoryId) {
-
-        for (Map.Entry<String, Map<String, Integer>> entry : availableFacets.getCategories().entrySet()) {
-            if (entry.getKey().equals(categoryId)) {
-                if (entry.getValue().get(MerchantGroupFacet.ALL) >= 2) return true;
-            }
-        }
-        return false;
-    }
-
-    public static Fragment getLoadingFragment(String loadingText) {
-        FragmentInternetLoader fragment = new FragmentInternetLoader();
-        Bundle bundle = new Bundle();
-        bundle.putString(BundleConstants.LOADING_TEXT, loadingText);
-        fragment.setArguments(bundle);
-        return fragment;
-    }
-
-    public static Fragment getLoadingFragment(Bundle bundle) {
-        FragmentInternetLoader fragment = new FragmentInternetLoader();
-        fragment.setArguments(bundle);
-        return fragment;
-    }
-
-    public static Fragment getNoResourceFragment(int imageId, String heading, String subHeading, String buttonText) {
-        return getNoResourceFragment( imageId, heading, subHeading, buttonText, 0);
-    }
-
-    public static Fragment getNoResourceFragment(int imageId, String heading, String subHeading, String buttonText, int tag) {
-        return getNoResourceFragment(null, imageId, heading, subHeading, buttonText, tag);
-    }
-
-    public static Fragment getNoResourceFragment(String toolbarTitle, int imageId, String heading, String subHeading, String buttonText, int tag) {
-        Bundle bundle = new Bundle();
-        bundle.putInt(NoResourceConstants.IMAGE_ID, imageId);
-        bundle.putString(NoResourceConstants.TOOLBAR_TITLE, toolbarTitle);
-        bundle.putString(NoResourceConstants.HEADING, heading);
-        bundle.putString(NoResourceConstants.SUB_HEADING, subHeading);
-        bundle.putString(NoResourceConstants.BUTTON_TEXT, buttonText);
-        bundle.putInt(NoResourceConstants.TAG, tag);
-        return getNoResourceFragment(bundle);
-    }
-
-    public static Fragment getNoResourceFragment(Bundle bundle, String toolbarTitle, int imageId, String heading, String subHeading, String buttonText, int tag) {
-        if (bundle == null) {
-            bundle = new Bundle();
-        }
-        if (bundle.getInt(NoResourceConstants.IMAGE_ID, -1) == -1) {
-            bundle.putInt(NoResourceConstants.IMAGE_ID, imageId);
-        }
-        if (bundle.getString(NoResourceConstants.TOOLBAR_TITLE) == null) {
-            bundle.putString(NoResourceConstants.TOOLBAR_TITLE, toolbarTitle);
-        }
-        if (bundle.getString(NoResourceConstants.HEADING) == null) {
-            bundle.putString(NoResourceConstants.HEADING, heading);
-        }
-        if (bundle.getString(NoResourceConstants.SUB_HEADING) == null) {
-            bundle.putString(NoResourceConstants.SUB_HEADING, subHeading);
-        }
-        if (bundle.getString(NoResourceConstants.BUTTON_TEXT) == null) {
-            bundle.putString(NoResourceConstants.BUTTON_TEXT, buttonText);
-        }
-        if (bundle.getInt(NoResourceConstants.TAG, 0) == 0) {
-            bundle.putInt(NoResourceConstants.TAG, tag);
-        }
-        return getNoResourceFragment(bundle);
-    }
-
-    public static Fragment getNoResourceFragment(Bundle bundle) {
-        FragmentNoResource fragment = new FragmentNoResource();
-        fragment.setArguments(bundle);
-        return fragment;
-    }
-
-    public static Fragment getNonServiceableFragment(Context context, String heading, String subHeading) {
-        return getNoResourceFragment(
-            R.drawable.emp_non_serviceable,
-            heading,
-            subHeading,
-            context.getString(R.string.label_change_locality),
-            ID_NO_STORES_FOUND
-        );
-    }
-
-    public static Fragment getNoInternetFragment(Context context) {
-        return getNoInternetFragment(context, null);
-    }
-
-    public static Fragment getNoInternetFragment(Context context, String toolbarTitle) {
-        return getNoResourceFragment(
-            toolbarTitle,
-            R.drawable.emp_no_internet,
-            context.getString(R.string.str_title_no_internet_connection),
-            context.getString(R.string.str_body_no_internet_connection),
-            context.getString(R.string.str_try_again),
-            ID_NO_INTERNET
-        );
-    }
-
-    public static Fragment getNoInternetFragment(Context context, String toolbarTitle, Bundle bundle) {
-        return getNoResourceFragment(
-            bundle,
-            toolbarTitle,
-            R.drawable.emp_no_internet,
-            context.getString(R.string.str_title_no_internet_connection),
-            context.getString(R.string.str_body_no_internet_connection),
-            context.getString(R.string.str_try_again),
-            ID_NO_INTERNET
-        );
-    }
-
-    public static Fragment getServerErrorFragment(Context context) {
-        return getNoResourceFragment(
-            R.drawable.emp_server_error,
-            context.getString(R.string.str_title_server_error),
-            context.getString(R.string.str_body_server_error),
-            context.getString(R.string.str_try_again),
-            ID_SERVER_ERROR
-        );
-    }
-
-    public static Fragment getServerErrorFragment(Context context, Bundle bundle) {
-        return getNoResourceFragment(
-            bundle,
-            null,
-            R.drawable.emp_server_error,
-            context.getString(R.string.str_title_server_error),
-            context.getString(R.string.str_body_server_error),
-            context.getString(R.string.str_try_again),
-            ID_SERVER_ERROR
-        );
-    }
-
-    public static Fragment getRetakePhoneNumberFragment(Context context) {
-        return getNoResourceFragment(
-            R.drawable.emp_time_failure,
-            context.getString(R.string.str_no_phone_title),
-            context.getString(R.string.str_no_phone_text),
-            context.getString(R.string.str_verify_mobile),
-            ID_VERIFY_PHONE
-        );
-    }
-
-    /**
-     * Is provider enabled.
-     *
-     * @param locationManager the location manager
-     * @return the boolean
-     */
-    public static boolean isProviderEnabled(LocationManager locationManager) {
-        return locationManager != null && (isGPSEnabled(locationManager) || isNetworkEnabled(locationManager));
-    }
-
-    /**
-     * @param rating
-     * @return
-     */
-    // TODO Return R.color.color_resource instead of color hex as string and Add @ColorRes
-    // Or return int value of Color directly so that it isn't needed to parse it again.
-    public static String getRatingColor(float rating) {
-        if (rating == 0.0) {
-            return "#cccccc";
-        } else if (rating <= 2.0) {
-            return "#F03737";
-        } else if (rating <= 3.5) {
-            return "#F5A623";
-        } else return "#55AC20";
-    }
-
-
-    /**
-     * Is network enabled.
-     *
-     * @param locationManager the location manager
-     * @return the boolean
-     */
-    public static boolean isNetworkEnabled(LocationManager locationManager) {
-        try {
-            if (locationManager != null && locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER))
-                return true;
-        } catch (Exception exception) {
-            Log.e(LOG_TAG, exception, Priority.MEDIUM);
-        }
-
-        return false;
-    }
-
-    /**
-     * Is gPS enabled.
-     *
-     * @param locationManager the location manager
-     * @return the boolean
-     */
-    public static boolean isGPSEnabled(LocationManager locationManager) {
-        try {
-            if (locationManager != null && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER))
-                return true;
-        } catch (Exception exception) {
-            Log.e(LOG_TAG, exception, Priority.MEDIUM);
-        }
-
-        return false;
-    }
-
-    public static String getReplacedUri(String toBeUpdatedUri, String query, String newValue) {
-        Uri uri = Uri.parse(toBeUpdatedUri);
-        if (TextUtils.isEmpty(uri.getQueryParameter(query))) {
-            return uri.buildUpon().appendQueryParameter(query, String.valueOf(newValue)).toString();
-        } else {
-            Uri.Builder builder = new Uri.Builder();
-            builder.scheme(uri.getScheme());
-            builder.authority(uri.getAuthority());
-
-            Set<String> params = uri.getQueryParameterNames();
-            Iterator iterator = params.iterator();
-            while (iterator.hasNext()) {
-                String param = (String) iterator.next();
-                if (!TextUtils.isEmpty(param) && param.equalsIgnoreCase(query))
-                    builder.appendQueryParameter(param, String.valueOf(newValue));
-                else {
-                    String value = uri.getQueryParameter(param);
-                    builder.appendQueryParameter(param, value);
-                }
-            }
-            return builder.toString();
-        }
-    }
-
-    /**
-     * Converts a {@link java.lang.Byte} array to hexadecimal string
-     *
-     * @param arr is the {@link java.lang.Byte} array to be converted to hexadecimal
-     * @return a hexadecimal string
-     */
-    private static String byte2HexFormatted(byte[] arr) {
-        StringBuilder str = new StringBuilder(arr.length * 2);
-        for (int i = 0; i < arr.length; i++) {
-            String h = Integer.toHexString(arr[i]);
-            int l = h.length();
-            if (l == 1) h = "0" + h;
-            if (l > 2) h = h.substring(l - 2, l);
-            str.append(h.toUpperCase());
-            if (i < (arr.length - 1)) str.append(':');
-        }
-        return str.toString();
-    }
-
-    /**
-     * This method converts dp unit to equivalent pixels, depending on device density.
-     *
-     * @param dp      A value in dp (density independent pixels) unit. Which we need to convert into pixels
-     * @param context Context to get resources and device specific display metrics
-     * @return A float value to represent px equivalent to dp depending on device density
-     */
-    public static float convertDpToPixel(float dp, Context context) {
-        return dp * (GrofersApplication.getScreenDensityDpi() / 160f);
-    }
-
-    public static int convertSpToPixel(float sp, Context context) {
-        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, context.getResources().getDisplayMetrics());
-    }
-
-    /**
-     * Update product_message_dialog lat long shared preferences..
-     */
-    // TODO Check why this?
-    public static void updateTempLatLongSharedPreferences() {
-        DBWrapper.getInstance()
-            .save(SharedPrefsKeys.LATITUDE_TEMP, DBWrapper.get(SharedPrefsKeys.LATITUDE, ""))
-            .save(SharedPrefsKeys.LONGITUDE_TEMP, DBWrapper.get(SharedPrefsKeys.LONGITUDE, "")).close();
-    }
-
-    /**
-     * Clear discount code shared preferences.
-     */
-    public static void clearScheduledSharedPreferences() {
-        DBWrapper.getInstance().delete(SharedPrefsKeys.SCHEDULED_TIME).close();
-    }
-
-    /**
-     * reverses any list of object of Type T
-     *
-     * @param list
-     * @param <T>
-     * @return
-     */
-    public static <T> List<T> reverse(List<T> list) {
-        if (!ListUtils.isValidList(list)) {
-            return null;
-        }
-        int length = list.size();
-        ArrayList<T> result = new ArrayList<T>(length);
-
-        for (int i = length - 1; i >= 0; i--) {
-            result.add(list.get(i));
-        }
-
-        return result;
-    }
-
-    /**
-     * Clear discount code shared preferences.
-     */
-    public static void clearDiscountCodeSharedPreferences() {
-        DBWrapper.getInstance().delete(SharedPrefsKeys.COUPON_CODE).close();
-    }
-
-    /**
-     * This method converts device specific pixels to density independent pixels.
-     *
-     * @param px      A value in px (pixels) unit. Which we need to convert into db
-     * @param context Context to get resources and device specific display metrics
-     * @return A float value to represent dp equivalent to px value
-     */
-    public static float convertPixelsToDp(float px, Context context) {
-        Resources resources = context.getResources();
-        DisplayMetrics metrics = resources.getDisplayMetrics();
-        return px / (metrics.densityDpi / 160f);
-    }
-
-    /**
-     * converts an integer to device independent density pixel
-     *
-     * @param context is the application context
-     * @param dps     is the
-     *                to be converted
-     * @return screen independent density pixels
-     */
-    public static int getDensityPixels(Context context, int dps) {
-        final float scale = context.getResources().getDisplayMetrics().density;
-        return (int) (dps * scale + 0.5f);
-    }
-
+//
+//    /**
+//     * @param originalUri
+//     * @return pre-processed deeplink
+//     */
+//    public static String getPreProcessedDeepLink(String originalUri, String catId) {
+//        StringBuilder stringBuilder = new StringBuilder(originalUri);
+//        return CommonLib.getReplacedUri(stringBuilder.toString(), BundleConstants.CATEGORY_ID, catId);
+//    }
+//
+//    public static boolean isSameDemarcationStoreAvailable(AvailableFacets availableFacets, String categoryId) {
+//
+//        for (Map.Entry<String, Map<String, Integer>> entry : availableFacets.getCategories().entrySet()) {
+//            if (entry.getKey().equals(categoryId)) {
+//                if (entry.getValue().get(MerchantGroupFacet.ALL) >= 2) return true;
+//            }
+//        }
+//        return false;
+//    }
+//
+//    public static Fragment getLoadingFragment(String loadingText) {
+//        FragmentInternetLoader fragment = new FragmentInternetLoader();
+//        Bundle bundle = new Bundle();
+//        bundle.putString(BundleConstants.LOADING_TEXT, loadingText);
+//        fragment.setArguments(bundle);
+//        return fragment;
+//    }
+//
+//    public static Fragment getLoadingFragment(Bundle bundle) {
+//        FragmentInternetLoader fragment = new FragmentInternetLoader();
+//        fragment.setArguments(bundle);
+//        return fragment;
+//    }
+//
+//    public static Fragment getNoResourceFragment(int imageId, String heading, String subHeading, String buttonText) {
+//        return getNoResourceFragment( imageId, heading, subHeading, buttonText, 0);
+//    }
+//
+//    public static Fragment getNoResourceFragment(int imageId, String heading, String subHeading, String buttonText, int tag) {
+//        return getNoResourceFragment(null, imageId, heading, subHeading, buttonText, tag);
+//    }
+//
+//    public static Fragment getNoResourceFragment(String toolbarTitle, int imageId, String heading, String subHeading, String buttonText, int tag) {
+//        Bundle bundle = new Bundle();
+//        bundle.putInt(NoResourceConstants.IMAGE_ID, imageId);
+//        bundle.putString(NoResourceConstants.TOOLBAR_TITLE, toolbarTitle);
+//        bundle.putString(NoResourceConstants.HEADING, heading);
+//        bundle.putString(NoResourceConstants.SUB_HEADING, subHeading);
+//        bundle.putString(NoResourceConstants.BUTTON_TEXT, buttonText);
+//        bundle.putInt(NoResourceConstants.TAG, tag);
+//        return getNoResourceFragment(bundle);
+//    }
+//
+//    public static Fragment getNoResourceFragment(Bundle bundle, String toolbarTitle, int imageId, String heading, String subHeading, String buttonText, int tag) {
+//        if (bundle == null) {
+//            bundle = new Bundle();
+//        }
+//        if (bundle.getInt(NoResourceConstants.IMAGE_ID, -1) == -1) {
+//            bundle.putInt(NoResourceConstants.IMAGE_ID, imageId);
+//        }
+//        if (bundle.getString(NoResourceConstants.TOOLBAR_TITLE) == null) {
+//            bundle.putString(NoResourceConstants.TOOLBAR_TITLE, toolbarTitle);
+//        }
+//        if (bundle.getString(NoResourceConstants.HEADING) == null) {
+//            bundle.putString(NoResourceConstants.HEADING, heading);
+//        }
+//        if (bundle.getString(NoResourceConstants.SUB_HEADING) == null) {
+//            bundle.putString(NoResourceConstants.SUB_HEADING, subHeading);
+//        }
+//        if (bundle.getString(NoResourceConstants.BUTTON_TEXT) == null) {
+//            bundle.putString(NoResourceConstants.BUTTON_TEXT, buttonText);
+//        }
+//        if (bundle.getInt(NoResourceConstants.TAG, 0) == 0) {
+//            bundle.putInt(NoResourceConstants.TAG, tag);
+//        }
+//        return getNoResourceFragment(bundle);
+//    }
+//
+//    public static Fragment getNoResourceFragment(Bundle bundle) {
+//        FragmentNoResource fragment = new FragmentNoResource();
+//        fragment.setArguments(bundle);
+//        return fragment;
+//    }
+//
+//    public static Fragment getNonServiceableFragment(Context context, String heading, String subHeading) {
+//        return getNoResourceFragment(
+//            R.drawable.emp_non_serviceable,
+//            heading,
+//            subHeading,
+//            context.getString(R.string.label_change_locality),
+//            ID_NO_STORES_FOUND
+//        );
+//    }
+//
+//    public static Fragment getNoInternetFragment(Context context) {
+//        return getNoInternetFragment(context, null);
+//    }
+//
+//    public static Fragment getNoInternetFragment(Context context, String toolbarTitle) {
+//        return getNoResourceFragment(
+//            toolbarTitle,
+//            R.drawable.emp_no_internet,
+//            context.getString(R.string.str_title_no_internet_connection),
+//            context.getString(R.string.str_body_no_internet_connection),
+//            context.getString(R.string.str_try_again),
+//            ID_NO_INTERNET
+//        );
+//    }
+//
+//    public static Fragment getNoInternetFragment(Context context, String toolbarTitle, Bundle bundle) {
+//        return getNoResourceFragment(
+//            bundle,
+//            toolbarTitle,
+//            R.drawable.emp_no_internet,
+//            context.getString(R.string.str_title_no_internet_connection),
+//            context.getString(R.string.str_body_no_internet_connection),
+//            context.getString(R.string.str_try_again),
+//            ID_NO_INTERNET
+//        );
+//    }
+//
+//    public static Fragment getServerErrorFragment(Context context) {
+//        return getNoResourceFragment(
+//            R.drawable.emp_server_error,
+//            context.getString(R.string.str_title_server_error),
+//            context.getString(R.string.str_body_server_error),
+//            context.getString(R.string.str_try_again),
+//            ID_SERVER_ERROR
+//        );
+//    }
+//
+//    public static Fragment getServerErrorFragment(Context context, Bundle bundle) {
+//        return getNoResourceFragment(
+//            bundle,
+//            null,
+//            R.drawable.emp_server_error,
+//            context.getString(R.string.str_title_server_error),
+//            context.getString(R.string.str_body_server_error),
+//            context.getString(R.string.str_try_again),
+//            ID_SERVER_ERROR
+//        );
+//    }
+//
+//    public static Fragment getRetakePhoneNumberFragment(Context context) {
+//        return getNoResourceFragment(
+//            R.drawable.emp_time_failure,
+//            context.getString(R.string.str_no_phone_title),
+//            context.getString(R.string.str_no_phone_text),
+//            context.getString(R.string.str_verify_mobile),
+//            ID_VERIFY_PHONE
+//        );
+//    }
+//
+//    /**
+//     * Is provider enabled.
+//     *
+//     * @param locationManager the location manager
+//     * @return the boolean
+//     */
+//    public static boolean isProviderEnabled(LocationManager locationManager) {
+//        return locationManager != null && (isGPSEnabled(locationManager) || isNetworkEnabled(locationManager));
+//    }
+//
+//    /**
+//     * @param rating
+//     * @return
+//     */
+//    // TODO Return R.color.color_resource instead of color hex as string and Add @ColorRes
+//    // Or return int value of Color directly so that it isn't needed to parse it again.
+//    public static String getRatingColor(float rating) {
+//        if (rating == 0.0) {
+//            return "#cccccc";
+//        } else if (rating <= 2.0) {
+//            return "#F03737";
+//        } else if (rating <= 3.5) {
+//            return "#F5A623";
+//        } else return "#55AC20";
+//    }
+//
+//
+//    /**
+//     * Is network enabled.
+//     *
+//     * @param locationManager the location manager
+//     * @return the boolean
+//     */
+//    public static boolean isNetworkEnabled(LocationManager locationManager) {
+//        try {
+//            if (locationManager != null && locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER))
+//                return true;
+//        } catch (Exception exception) {
+//            Log.e(LOG_TAG, exception, Priority.MEDIUM);
+//        }
+//
+//        return false;
+//    }
+//
+//    /**
+//     * Is gPS enabled.
+//     *
+//     * @param locationManager the location manager
+//     * @return the boolean
+//     */
+//    public static boolean isGPSEnabled(LocationManager locationManager) {
+//        try {
+//            if (locationManager != null && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER))
+//                return true;
+//        } catch (Exception exception) {
+//            Log.e(LOG_TAG, exception, Priority.MEDIUM);
+//        }
+//
+//        return false;
+//    }
+//
+//    public static String getReplacedUri(String toBeUpdatedUri, String query, String newValue) {
+//        Uri uri = Uri.parse(toBeUpdatedUri);
+//        if (TextUtils.isEmpty(uri.getQueryParameter(query))) {
+//            return uri.buildUpon().appendQueryParameter(query, String.valueOf(newValue)).toString();
+//        } else {
+//            Uri.Builder builder = new Uri.Builder();
+//            builder.scheme(uri.getScheme());
+//            builder.authority(uri.getAuthority());
+//
+//            Set<String> params = uri.getQueryParameterNames();
+//            Iterator iterator = params.iterator();
+//            while (iterator.hasNext()) {
+//                String param = (String) iterator.next();
+//                if (!TextUtils.isEmpty(param) && param.equalsIgnoreCase(query))
+//                    builder.appendQueryParameter(param, String.valueOf(newValue));
+//                else {
+//                    String value = uri.getQueryParameter(param);
+//                    builder.appendQueryParameter(param, value);
+//                }
+//            }
+//            return builder.toString();
+//        }
+//    }
+//
+//    /**
+//     * Converts a {@link java.lang.Byte} array to hexadecimal string
+//     *
+//     * @param arr is the {@link java.lang.Byte} array to be converted to hexadecimal
+//     * @return a hexadecimal string
+//     */
+//    private static String byte2HexFormatted(byte[] arr) {
+//        StringBuilder str = new StringBuilder(arr.length * 2);
+//        for (int i = 0; i < arr.length; i++) {
+//            String h = Integer.toHexString(arr[i]);
+//            int l = h.length();
+//            if (l == 1) h = "0" + h;
+//            if (l > 2) h = h.substring(l - 2, l);
+//            str.append(h.toUpperCase());
+//            if (i < (arr.length - 1)) str.append(':');
+//        }
+//        return str.toString();
+//    }
+//
+//    /**
+//     * This method converts dp unit to equivalent pixels, depending on device density.
+//     *
+//     * @param dp      A value in dp (density independent pixels) unit. Which we need to convert into pixels
+//     * @param context Context to get resources and device specific display metrics
+//     * @return A float value to represent px equivalent to dp depending on device density
+//     */
+//    public static float convertDpToPixel(float dp, Context context) {
+//        return dp * (GrofersApplication.getScreenDensityDpi() / 160f);
+//    }
+//
+//    public static int convertSpToPixel(float sp, Context context) {
+//        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, context.getResources().getDisplayMetrics());
+//    }
+//
+//    /**
+//     * Update product_message_dialog lat long shared preferences..
+//     */
+//    // TODO Check why this?
+//    public static void updateTempLatLongSharedPreferences() {
+//        DBWrapper.getInstance()
+//            .save(SharedPrefsKeys.LATITUDE_TEMP, DBWrapper.get(SharedPrefsKeys.LATITUDE, ""))
+//            .save(SharedPrefsKeys.LONGITUDE_TEMP, DBWrapper.get(SharedPrefsKeys.LONGITUDE, "")).close();
+//    }
+//
+//    /**
+//     * Clear discount code shared preferences.
+//     */
+//    public static void clearScheduledSharedPreferences() {
+//        DBWrapper.getInstance().delete(SharedPrefsKeys.SCHEDULED_TIME).close();
+//    }
+//
+//    /**
+//     * reverses any list of object of Type T
+//     *
+//     * @param list
+//     * @param <T>
+//     * @return
+//     */
+//    public static <T> List<T> reverse(List<T> list) {
+//        if (!ListUtils.isValidList(list)) {
+//            return null;
+//        }
+//        int length = list.size();
+//        ArrayList<T> result = new ArrayList<T>(length);
+//
+//        for (int i = length - 1; i >= 0; i--) {
+//            result.add(list.get(i));
+//        }
+//
+//        return result;
+//    }
+//
+//    /**
+//     * Clear discount code shared preferences.
+//     */
+//    public static void clearDiscountCodeSharedPreferences() {
+//        DBWrapper.getInstance().delete(SharedPrefsKeys.COUPON_CODE).close();
+//    }
+//
+//    /**
+//     * This method converts device specific pixels to density independent pixels.
+//     *
+//     * @param px      A value in px (pixels) unit. Which we need to convert into db
+//     * @param context Context to get resources and device specific display metrics
+//     * @return A float value to represent dp equivalent to px value
+//     */
+//    public static float convertPixelsToDp(float px, Context context) {
+//        Resources resources = context.getResources();
+//        DisplayMetrics metrics = resources.getDisplayMetrics();
+//        return px / (metrics.densityDpi / 160f);
+//    }
+//
+//    /**
+//     * converts an integer to device independent density pixel
+//     *
+//     * @param context is the application context
+//     * @param dps     is the
+//     *                to be converted
+//     * @return screen independent density pixels
+//     */
+//    public static int getDensityPixels(Context context, int dps) {
+//        final float scale = context.getResources().getDisplayMetrics().density;
+//        return (int) (dps * scale + 0.5f);
+//    }
+//
     /**
      * Gets screen width.
      *
@@ -944,549 +841,549 @@ public class CommonLib {
         DisplayMetrics metrics = context.getResources().getDisplayMetrics();
         return metrics.widthPixels;
     }
-
-    /**
-     * Gets screen height.
-     *
-     * @param context the context
-     * @return the screen height
-     */
-    public static int getScreenHeight(Context context) {
-        DisplayMetrics metrics = context.getResources().getDisplayMetrics();
-        return metrics.heightPixels;
-    }
-
-    /**
-     * Mail us.
-     *
-     * @param context the context
-     * @return the intent
-     * @throws ActivityNotFoundException the activity not found exception
-     */
-    public static Intent mailUs(Context context) throws ActivityNotFoundException {
-        final Intent intent = new Intent(android.content.Intent.ACTION_SEND);
-        intent.setType("text/plain");
-        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{"info@grofers.com"});
-        intent.putExtra(Intent.EXTRA_SUBJECT, "[Customer] Feedback");
-        String message = "";
-        String name = DBWrapper.get(SharedPrefsKeys.USER_NAME, null);
-        String phone = DBWrapper.get(SharedPrefsKeys.USER_PHONE, null);
-        if (phone != null && phone.length() > 0) {
-            message = message + phone;
-
-            if (name != null && name.length() > 0)
-                message = name + "\n" + message;
-
-            message = "\n\n\nFrom:\n" + message;
-        }
-
-        intent.putExtra(Intent.EXTRA_TEXT, message);
-        final PackageManager pm = context.getPackageManager();
-        final List<ResolveInfo> matches = pm.queryIntentActivities(intent, 0);
-        ResolveInfo best = null;
-        for (final ResolveInfo info : matches)
-        if (info.activityInfo.packageName.endsWith(".gm") ||
-            info.activityInfo.name.toLowerCase().contains("gmail")) best = info;
-        if (best != null)
-            intent.setClassName(best.activityInfo.packageName, best.activityInfo.name);
-
-        return intent;
-    }
-
-    /**
-     * Handle exception.
-     *
-     * @param exception the exception
-     */
-    public static void handleException(Exception exception) {
-        Log.e(LOG_TAG, exception, CommonLib.Priority.HIGH);
-    }
-
-    /**
-     * <p> Rate this app</p>
-     *
-     * @param context the context
-     * @return the intent
-     */
-    public static Intent gotoPlayStore(Context context) {
-        Intent intent;
-        final String appPackageName = context.getPackageName();
-        try {
-            intent = new Intent(Intent.ACTION_VIEW, Uri.parse(PLAY_STORE_MARKET_URL + appPackageName));
-        } catch (android.content.ActivityNotFoundException anfe) {
-            intent = new Intent(Intent.ACTION_VIEW, Uri.parse(PLAY_STORE_URL + appPackageName));
-        }
-        return intent;
-    }
-
-    /**
-     * Gets type face icon font.
-     *
-     * @param context the context
-     * @return the type face icon font
-     */
-    public static Typeface getTypeFaceCustomFont(Context context) {
-        return Typeface.createFromAsset(context.getAssets(), "fonts/custom.ttf");
-    }
-
-    /**
-     * Gets type face Bold.
-     *
-     * @param context the context
-     * @return the type face Bold
-     */
-    public static Typeface getTypeFaceBold(Context context) {
-        return Typeface.createFromAsset(context.getAssets(), "fonts/Okra-Bold.ttf");
-    }
-
-    /**
-     * Gets type face Medium.
-     *
-     * @param context the context
-     * @return the type face Medium
-     */
-    public static Typeface getTypeFaceMedium(Context context) {
-        return Typeface.createFromAsset(context.getAssets(), "fonts/Okra-Medium.ttf");
-    }
-
-    /**
-     * @param context the context
-     * @return the type face Regular
-     */
-    public static Typeface getTypeFaceRegular(Context context) {
-        return Typeface.createFromAsset(context.getAssets(), "fonts/Okra-Regular.ttf");
-    }
-
-    /**
-     * Gets type face regular.
-     *
-     * @param context the context
-     * @return the type face Light
-     */
-    public static Typeface getTypeFaceLight(Context context) {
-        return Typeface.createFromAsset(context.getAssets(), "fonts/Okra-Thin.ttf");
-    }
-
-    /**
-     * Gets basic headers.
-     *
-     * @param context the context
-     * @return the basic headers
-     */
-    public static Map<String, String> getBasicHeaders(Context context) {
-        Map<String, String> headers = new HashMap<>();
-        headers.put(Headers.AUTH_KEY, DBWrapper.get(SharedPrefsKeys.AUTH_KEY, Headers.REQUEST_KEY));
-        headers.put(Headers.APP_VERSION, Headers.appVersionCode);
-        headers.put(Headers.RN_BUNDLE_VERSION, String.valueOf(DBWrapper.getInt(SharedPrefsKeys.RN_BUNDLE_VERSION_CODE, -1)));
-        headers.put(Headers.VERSION_NAME, Headers.appVersionName);
-        headers.put(Headers.APP_CLIENT, Headers.APP_CLIENT_VALUE);
-        headers.put(Headers.APP_API_VERSION, String.valueOf(Build.VERSION.SDK_INT));
-        headers.put(Headers.SCREEN_DENSITY, GrofersApplication.getDensityString());
-        headers.put(Headers.SCREEN_DENSITY_NUM, String.valueOf(GrofersApplication.getScreenDensity()));
-        String deviceId = DBWrapper.get(SharedPrefsKeys.OVERRIDDEN_DEVICE_ID, "");
-        if (TextUtils.isEmpty(deviceId)) {
-            deviceId = DBWrapper.get(DeviceInfoConstants.ANDROID_ID, null);
-        }
-        headers.put(Headers.DEVICE_ID, deviceId);
-        headers.put(Headers.REGISTRATION_ID, DBWrapper.get(DeviceInfoConstants.REGISTRATION_ID, null));
-        headers.put("Content-Type", "application/json");
-        headers.put("Accept", "application/json");
-        String latitude = DBWrapper.get(CommonLib.SharedPrefsKeys.LATITUDE, null);
-        String longitude = DBWrapper.get(CommonLib.SharedPrefsKeys.LONGITUDE, null);
-        if (!TextUtils.isEmpty(latitude) && !TextUtils.isEmpty(longitude)) {
-            headers.put(Headers.LATITUDE, latitude);
-            headers.put(Headers.LONGITUDE, longitude);
-        }
-        String cookie = DBWrapper.get(CustomRetrofitBuilder.COOKIE, null);
-        if (!TextUtils.isEmpty(cookie))
-            headers.put(CustomRetrofitBuilder.COOKIE, cookie);
-        return headers;
-    }
-
-    /**
-     * Gets authentication headers.
-     *
-     * @return the authentication headers
-     */
-    public static Map<String, String> getAuthenticationHeaders() {
-        Map<String, String> headers = getBasicHeaders(GrofersApplication.getContext());
-        headers.put(Headers.ACCESS_TOKEN, DBWrapper.get(SharedPrefsKeys.ACCESS_TOKEN, null));
-        return headers;
-    }
-
-    /**
-     * Gets formatted date.
-     *
-     * @param timeStamp the time stamp in seconds
-     * @param format    the format
-     * @return the formatted date
-     */
-    public static String getFormattedDate(long timeStamp, String format) {
-        SimpleDateFormat outFmt = new SimpleDateFormat(format, Locale.ENGLISH);
-        outFmt.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
-        Date date = new Date(timeStamp * 1000);
-        return outFmt.format(date);
-    }
-
-    /**
-     * Function to check if user is logged in or not
-     *
-     * @return boolean boolean
-     */
-    public static boolean isUserLoggedIn() {
-        String userPhone = DBWrapper.get(CommonLib.SharedPrefsKeys.USER_PHONE, null);
-        return (userPhone != null);
-    }
-
-    public static boolean isStageEnv() {
-        return Api.GrofersApi.API_STAGE.equals(Api.GrofersApi.AUTHORITY)
-                || Api.GrofersApi.AUTHORITY.contains(Api.GrofersApi.STAGE);
-    }
-
-    /**
-     * Function to logout user
-     *
-     * @param grofersDatabaseManager
-     * @param deleteCart             is the flag which specifies if cart is to be deleted or not when user is logged out
-     * @param membershipInfo
-     * @param reactEventPublisher
-     * @return if user is logged out or not
-     */
-    public static boolean logoutUser(GrofersDatabaseManager grofersDatabaseManager, boolean deleteCart) {
-        // this needs to be done before shared pref change
-        AnalyticsManager.INSTANCE.logout();
-        // need to reset backend attributes, since its just cached in memory
-        clearUserPreferences(grofersDatabaseManager, deleteCart);
-        Branch.getInstance().logout();
-        return true;
-    }
-
-    public static void clearUserPreferences(GrofersDatabaseManager grofersDatabaseManager, boolean deleteCart) {
-        CommonAnalyticsAttributesImpl.INSTANCE.getBackendAttributes().reset();
-        DBWrapper.getInstance()
-            .delete(SharedPrefsKeys.USER_ID)
-            .delete(SharedPrefsKeys.USER_PHONE)
-            .delete(SharedPrefsKeys.IS_BABA)
-            .delete(SharedPrefsKeys.USER_EMAIL)
-            .delete(SharedPrefsKeys.USER_IMAGE)
-            .delete(SharedPrefsKeys.USER_NAME)
-            .delete(SharedPrefsKeys.ORDER_ID)
-            .delete(SharedPrefsKeys.WALLET_ID)
-            .delete(SharedPrefsKeys.PREFERRED_ADD_ID_FOR_CHECKOUT)
-            .delete(SharedPrefsKeys.REORDER_ELIGIBLE)
-            .delete(SharedPrefsKeys.ACCESS_TOKEN)
-            .delete(SharedPrefsKeys.AUTH_KEY)
-            .close();
-        CommonLib.clearDiscountCodeSharedPreferences();
-        CommonLib.clearScheduledSharedPreferences();
-        CommonLib.deleteCart(grofersDatabaseManager, deleteCart);
-    }
-
-    /**
-     * Function to delete all cart items
-     *
-     * @param grofersDatabaseManager is the application context
-     * @param membershipInfo
-     * @param reactEventPublisher
-     */
-    public static void deleteCart(GrofersDatabaseManager grofersDatabaseManager, boolean emptyCart) {
-        DBWrapper.getInstance()
-            .delete(SharedPrefsKeys.ORDER_ID)
-            .delete(SharedPrefsKeys.SCHEDULED_TIME)
-            .delete(Firebase.TAG_SUB_CAT_ID_LIST)
-            .delete(Firebase.TAG_ROOT_CAT_ID_LIST)
-            .delete(Firebase.TAG_PRODUCT_ID_LIST)
-            .close();
-        CommonLib.clearDiscountCodeSharedPreferences();
-        if (emptyCart) {
-            ProductUtils.dropAllDealMappings();
-            grofersDatabaseManager.clearCart();
-            clearSharedPreference(CommonLib.CART_PREFERENCES);
-        } else {
-            grofersDatabaseManager.clearFreeStoreProductsOnly();
-        }
-    }
-
-    /**
-     * Constants used for header to be passed in api calls
-     */
-    public static class Headers {
-        /**
-         * The constant appVersionName.
-         */
-        public final static String POST_BODY_VERSION_KEY = "version";
-
-        public final static int POST_BODY_VERSION_VAL = 0;
-
-        public final static int API_VERSION = 4;
-
-        public final static String appVersionName = APP_VERSION_NAME;
-
-        /**
-         * The constant appVersionCode.
-         */
-        public final static String appVersionCode = BuildConfig.APP_VERSION_CODE_API;
-        /**
-         * The constant SCREEN_DENSITY.
-         */
-        public static final String SCREEN_DENSITY = "screen_density";
-        /**
-         * The constant SCREEN_DENSITY NUMBER.
-         */
-        public static final String SCREEN_DENSITY_NUM = "screen_density_num";
-        /**
-         * The constant DEVIDE_ID
-         */
-        public static final String DEVICE_ID = "device_id";
-
-        public static final String REGISTRATION_ID = "registration_id";
-        /**
-         * The constant REQUEST_KEY.
-         */
-        public static final String REQUEST_KEY = "req_key";
-        /**
-         * The constant AUTH_KEY.
-         */
-        public static final String AUTH_KEY = "auth_key";
-        /**
-         * The constant APP_VERSION.
-         */
-        public static final String APP_VERSION = "app_version";
-
-        public static final String DEVICE_MODEL = "device_model";
-
-        public static final String DEVICE_MANUFACTURER = "device_manufacturer";
-
-        public static final String RN_BUNDLE_VERSION = "rn_bundle_version";
-
-        /**
-         * The constant VERSION_NAME
-         */
-        public static final String VERSION_NAME = "version_name";
-
-        /**
-         * The constant APP_CLIENT.
-         */
-        public final static String APP_CLIENT = "app_client";
-        /**
-         * The constant APP_CLIENT_VALUE.
-         */
-        public final static String APP_CLIENT_VALUE = "consumer_android";
-
-        /**
-         * The constant VERIFY_CODE.
-         */
-        public static final String PAYLOAD = "payload";
-        /**
-         * The constant VERIFY_CODE.
-         */
-        public static final String SIGNATURE = "signature";
-        /**
-         * The constant VERIFY_CODE.
-         */
-        public static final String VERIFY_CODE = "verify_code";
-        /**
-         * The constant FACEBOOK_TOKEN.
-         */
-        public static final String FACEBOOK_TOKEN = "fbaccess_token";
-        /**
-         * The constant ACCESS_TOKEN.
-         */
-        public static final String ACCESS_TOKEN = "access_token";
-        /**
-         * The constant APP_API_VERSION
-         */
-        public static final String APP_API_VERSION = "app_api_version";
-        /**
-         * The constant VERIFY_PHONE.
-         */
-        public static final String VERIFY_PHONE = "user_phone";
-        /**
-         * The constant LATITUDE.
-         */
-        public static final String LATITUDE = "lat";
-        /**
-         * The constant LONGITUDE.
-         */
-        public static final String LONGITUDE = "lon";
-        /**
-         * The constant IS_CURRENT_LOCATION.
-         */
-        public static final String IS_CURRENT_LOCATION = "is_current_location";
-        /**
-         * The constant USER_EMAIL.
-         */
-        public static final String USER_EMAIL = "user_email";
-        /**
-         * The constant USER_NAME.
-         */
-        public static final String USER_NAME = "name";
-
-        /**
-         * The constant USER_IMAGE.
-         */
-        public static final String USER_IMAGE = "image";
-    }
-
-    public static class DeviceInfoConstants {
-
-        public static final String IS_REGISTRATION_SERVICE_ON = "is_registration_service_on";
-
-        public static final String DEVICE_INFO = "device_info";
-
-        public static final String ANDROID_ID = "android_id";
-
-        public static final String PLAY_STORE_USER_EMAIL = "play_store_user_email";
-
-        public static final String ADV_ID = "adv_id";
-
-        public static final String IP_ADDRESS = "ip_address";
-
-        public static final String IS_LIMIT_ENABLED = "adv_track";
-
-        public static final String REGISTRATION_ID = "registration_id";
-
-        public static final String DEFAULT = "-NA-";
-        public static final long DEFAULT_LONG = 0L;
-    }
-
-    public static class UserAttributeConstants {
-        public static final String CART_COUNT = "cart_count";
-
-        public static final String IS_FIRST_ORDER_DELIVERED = "is_first_order_delivered";
-
-        public static final String IS_DEVICE_ID_NEW = "is_device_id_new";
-
-        public static final String IS_UNDELIVERED_ORDER_PRESENT = "is_undelivered_order_present";
-
-        public static final String IS_FIRST_ORDER_PLACED = "is_first_order_placed";
-    }
-
-    public static final String DELIMITER = "|";
-
-
-    public static class Firebase {
-
-        public static final String TAG_SOURCE = "Source";
-
-        public static final String TAG_PRODUCT_ID_LIST = "Product IDS";
-
-        public static final String TAG_ROOT_CAT_ID_LIST = "Root Category IDS";
-
-        public static final String TAG_SUB_CAT_ID_LIST = "Sub Category IDS";
-
-        public static final String TAG_ORDER_AMOUNT = "Order Amount";
-
-    }
-
-    public static class EventBus {
-        public static final int TOOLBAR_SHOW_SUBTITLE = 0;
-        public static final int TOOLBAR_HIDE_SUBTITLE = 1;
-        public static final int API_MERCHANT_INFO = 2;
-        public static final int POSITIVE_CLICK = 4;
-        public static final int NEGATIVE_CLICK = 5;
-        public static final int NUM_IMAGE_CHANGE = 7;
-        public static final int SLIDING_PANEL_CLOSE = 8;
-        public static final int SLIDING_PANEL_OPEN = 9;
-        public static final int CATEGORY_EXPAND_CLICK = 10;
-        public static final int FINISH_ACTIVITY = 11;
-        public static final int LOAD_LEAF_FRAGMENT = 12;
-        public static final int PICK_LOCALITY = 13;
-        public static final int TOGGLE_NAVIGATION_DRAWER = 14;
-        public static final int SEARCH_CAT_CHANGE = 15;
-        public static final int OPEN_L0_CATEGORY = 16;
-        public static final int TAB_RESET = 17;
-        public static final int ADDRESS_EXCEPTION = 18;
-        public static final int LOAD_AUTO_FRAGMENT = 19;
-        public static final int GRID_EXPAND_CLICK = 20;
-        public static final int SCROLL_TO_POSITION = 21;
-        public static final int VERIFY_FILE_UPLOADER_PERMISSION = 22;
-        public static final int STS_EXPAND_CLICK = 23;
-    }
-
-    public static class IntentId {
-        public static final int INTENT_PRODUCT_POPUP = 0;
-        public static final int INTENT_DOC_CHOOSER = 1;
-        public static final int INTENT_TEMPLATE = 2;
-        public static final int INTENT_HELP_TOPICS = 3;
-        public static final int INTENT_SHARE_SAVINGS = 4;
-    }
-
-    public static class SearchSuggestionTypeForTracking {
-        public static final int SuggestionTypeNone = 0;
-        public static final int SuggestionTypeSubcategory = 1;
-        public static final int SuggestionTypeMerchant = 2;
-        public static final int SuggestionTypeSuggestion = 3;
-        public static final int SuggestionTypeProduct = 4;
-        public static final int SuggestionTypeCategory = 5;
-        public static final int SuggestionTypeTrending = 6;
-    }
-
-    public static String getWeekDay() {
-        SimpleDateFormat sdf = new SimpleDateFormat("EEEE");
-        Date d = new Date();
-        String dayOfTheWeek = sdf.format(d);
-        return dayOfTheWeek;
-    }
-
-    public static String getDayHour() {
-        SimpleDateFormat sdf = new SimpleDateFormat("H");
-        Date d = new Date();
-        return sdf.format(d);
-    }
-
-    public static String getDisplayTime(long timestamp) {
-        return getDisplayTime(String.valueOf(timestamp));
-    }
-
-    public static String getDisplayTime(String timestamp) {
-        Date date = new Date(Long.parseLong(timestamp));
-        SimpleDateFormat df = new SimpleDateFormat("HH:mm:ss"); // HH for 0-23
-        df.setTimeZone(TimeZone.getTimeZone("GMT"));
-        return df.format(date);
-    }
-
-    /**
-     * Function to convert text to a bitmap image
-     *
-     * @param text      is the text to be converted to bitmap
-     * @param textSize  is the size of text for bitmap image
-     * @param textColor is the color of text for bitmap image
-     * @return text as a bitmap image
-     */
-    public static Bitmap textAsBitmap(String text, float textSize, int textColor) {
-        Paint paint = new Paint();
-        paint.setTextSize(textSize);
-        paint.setColor(textColor);
-        paint.setTextAlign(Paint.Align.LEFT);
-        paint.setAntiAlias(true);
-        int width = (int) (paint.measureText(text) + 0.5f); // round
-        float baseline = (int) (-paint.ascent() + 0.5f); // ascent() is negative
-        int height = (int) (baseline + paint.descent() + 0.5f);
-        Bitmap image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-        Canvas canvas = new Canvas(image);
-        canvas.drawText(text, 0, baseline, paint);
-        return image;
-    }
-
-    public static class CashbackStates {
-        public static final int PENDING = 0;
-
-        public static final int COMPLETE = 1;
-
-        public static final int INVALID = -1;
-
-        public static final int CANCEL = 2;
-    }
-
-    public static class DBNames {
-        public static final String Navigation = "Navigation";
-        public static final String ProductPopups = "ProductPopups";
-    }
-
-    /**
-     * Constants used for saving data to shared preferences
-     */
+//
+//    /**
+//     * Gets screen height.
+//     *
+//     * @param context the context
+//     * @return the screen height
+//     */
+//    public static int getScreenHeight(Context context) {
+//        DisplayMetrics metrics = context.getResources().getDisplayMetrics();
+//        return metrics.heightPixels;
+//    }
+//
+//    /**
+//     * Mail us.
+//     *
+//     * @param context the context
+//     * @return the intent
+//     * @throws ActivityNotFoundException the activity not found exception
+//     */
+//    public static Intent mailUs(Context context) throws ActivityNotFoundException {
+//        final Intent intent = new Intent(android.content.Intent.ACTION_SEND);
+//        intent.setType("text/plain");
+//        intent.putExtra(Intent.EXTRA_EMAIL, new String[]{"info@grofers.com"});
+//        intent.putExtra(Intent.EXTRA_SUBJECT, "[Customer] Feedback");
+//        String message = "";
+//        String name = DBWrapper.get(SharedPrefsKeys.USER_NAME, null);
+//        String phone = DBWrapper.get(SharedPrefsKeys.USER_PHONE, null);
+//        if (phone != null && phone.length() > 0) {
+//            message = message + phone;
+//
+//            if (name != null && name.length() > 0)
+//                message = name + "\n" + message;
+//
+//            message = "\n\n\nFrom:\n" + message;
+//        }
+//
+//        intent.putExtra(Intent.EXTRA_TEXT, message);
+//        final PackageManager pm = context.getPackageManager();
+//        final List<ResolveInfo> matches = pm.queryIntentActivities(intent, 0);
+//        ResolveInfo best = null;
+//        for (final ResolveInfo info : matches)
+//        if (info.activityInfo.packageName.endsWith(".gm") ||
+//            info.activityInfo.name.toLowerCase().contains("gmail")) best = info;
+//        if (best != null)
+//            intent.setClassName(best.activityInfo.packageName, best.activityInfo.name);
+//
+//        return intent;
+//    }
+//
+//    /**
+//     * Handle exception.
+//     *
+//     * @param exception the exception
+//     */
+//    public static void handleException(Exception exception) {
+//        Log.e(LOG_TAG, exception, CommonLib.Priority.HIGH);
+//    }
+//
+//    /**
+//     * <p> Rate this app</p>
+//     *
+//     * @param context the context
+//     * @return the intent
+//     */
+//    public static Intent gotoPlayStore(Context context) {
+//        Intent intent;
+//        final String appPackageName = context.getPackageName();
+//        try {
+//            intent = new Intent(Intent.ACTION_VIEW, Uri.parse(PLAY_STORE_MARKET_URL + appPackageName));
+//        } catch (android.content.ActivityNotFoundException anfe) {
+//            intent = new Intent(Intent.ACTION_VIEW, Uri.parse(PLAY_STORE_URL + appPackageName));
+//        }
+//        return intent;
+//    }
+//
+//    /**
+//     * Gets type face icon font.
+//     *
+//     * @param context the context
+//     * @return the type face icon font
+//     */
+//    public static Typeface getTypeFaceCustomFont(Context context) {
+//        return Typeface.createFromAsset(context.getAssets(), "fonts/custom.ttf");
+//    }
+//
+//    /**
+//     * Gets type face Bold.
+//     *
+//     * @param context the context
+//     * @return the type face Bold
+//     */
+//    public static Typeface getTypeFaceBold(Context context) {
+//        return Typeface.createFromAsset(context.getAssets(), "fonts/Okra-Bold.ttf");
+//    }
+//
+//    /**
+//     * Gets type face Medium.
+//     *
+//     * @param context the context
+//     * @return the type face Medium
+//     */
+//    public static Typeface getTypeFaceMedium(Context context) {
+//        return Typeface.createFromAsset(context.getAssets(), "fonts/Okra-Medium.ttf");
+//    }
+//
+//    /**
+//     * @param context the context
+//     * @return the type face Regular
+//     */
+//    public static Typeface getTypeFaceRegular(Context context) {
+//        return Typeface.createFromAsset(context.getAssets(), "fonts/Okra-Regular.ttf");
+//    }
+//
+//    /**
+//     * Gets type face regular.
+//     *
+//     * @param context the context
+//     * @return the type face Light
+//     */
+//    public static Typeface getTypeFaceLight(Context context) {
+//        return Typeface.createFromAsset(context.getAssets(), "fonts/Okra-Thin.ttf");
+//    }
+//
+//    /**
+//     * Gets basic headers.
+//     *
+//     * @param context the context
+//     * @return the basic headers
+//     */
+//    public static Map<String, String> getBasicHeaders(Context context) {
+//        Map<String, String> headers = new HashMap<>();
+//        headers.put(Headers.AUTH_KEY, DBWrapper.get(SharedPrefsKeys.AUTH_KEY, Headers.REQUEST_KEY));
+//        headers.put(Headers.APP_VERSION, Headers.appVersionCode);
+//        headers.put(Headers.RN_BUNDLE_VERSION, String.valueOf(DBWrapper.getInt(SharedPrefsKeys.RN_BUNDLE_VERSION_CODE, -1)));
+//        headers.put(Headers.VERSION_NAME, Headers.appVersionName);
+//        headers.put(Headers.APP_CLIENT, Headers.APP_CLIENT_VALUE);
+//        headers.put(Headers.APP_API_VERSION, String.valueOf(Build.VERSION.SDK_INT));
+//        headers.put(Headers.SCREEN_DENSITY, GrofersApplication.getDensityString());
+//        headers.put(Headers.SCREEN_DENSITY_NUM, String.valueOf(GrofersApplication.getScreenDensity()));
+//        String deviceId = DBWrapper.get(SharedPrefsKeys.OVERRIDDEN_DEVICE_ID, "");
+//        if (TextUtils.isEmpty(deviceId)) {
+//            deviceId = DBWrapper.get(DeviceInfoConstants.ANDROID_ID, null);
+//        }
+//        headers.put(Headers.DEVICE_ID, deviceId);
+//        headers.put(Headers.REGISTRATION_ID, DBWrapper.get(DeviceInfoConstants.REGISTRATION_ID, null));
+//        headers.put("Content-Type", "application/json");
+//        headers.put("Accept", "application/json");
+//        String latitude = DBWrapper.get(CommonLib.SharedPrefsKeys.LATITUDE, null);
+//        String longitude = DBWrapper.get(CommonLib.SharedPrefsKeys.LONGITUDE, null);
+//        if (!TextUtils.isEmpty(latitude) && !TextUtils.isEmpty(longitude)) {
+//            headers.put(Headers.LATITUDE, latitude);
+//            headers.put(Headers.LONGITUDE, longitude);
+//        }
+//        String cookie = DBWrapper.get(CustomRetrofitBuilder.COOKIE, null);
+//        if (!TextUtils.isEmpty(cookie))
+//            headers.put(CustomRetrofitBuilder.COOKIE, cookie);
+//        return headers;
+//    }
+//
+//    /**
+//     * Gets authentication headers.
+//     *
+//     * @return the authentication headers
+//     */
+//    public static Map<String, String> getAuthenticationHeaders() {
+//        Map<String, String> headers = getBasicHeaders(GrofersApplication.getContext());
+//        headers.put(Headers.ACCESS_TOKEN, DBWrapper.get(SharedPrefsKeys.ACCESS_TOKEN, null));
+//        return headers;
+//    }
+//
+//    /**
+//     * Gets formatted date.
+//     *
+//     * @param timeStamp the time stamp in seconds
+//     * @param format    the format
+//     * @return the formatted date
+//     */
+//    public static String getFormattedDate(long timeStamp, String format) {
+//        SimpleDateFormat outFmt = new SimpleDateFormat(format, Locale.ENGLISH);
+//        outFmt.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
+//        Date date = new Date(timeStamp * 1000);
+//        return outFmt.format(date);
+//    }
+//
+//    /**
+//     * Function to check if user is logged in or not
+//     *
+//     * @return boolean boolean
+//     */
+//    public static boolean isUserLoggedIn() {
+//        String userPhone = DBWrapper.get(CommonLib.SharedPrefsKeys.USER_PHONE, null);
+//        return (userPhone != null);
+//    }
+//
+//    public static boolean isStageEnv() {
+//        return Api.GrofersApi.API_STAGE.equals(Api.GrofersApi.AUTHORITY)
+//                || Api.GrofersApi.AUTHORITY.contains(Api.GrofersApi.STAGE);
+//    }
+//
+//    /**
+//     * Function to logout user
+//     *
+//     * @param grofersDatabaseManager
+//     * @param deleteCart             is the flag which specifies if cart is to be deleted or not when user is logged out
+//     * @param membershipInfo
+//     * @param reactEventPublisher
+//     * @return if user is logged out or not
+//     */
+//    public static boolean logoutUser(GrofersDatabaseManager grofersDatabaseManager, boolean deleteCart) {
+//        // this needs to be done before shared pref change
+//        AnalyticsManager.INSTANCE.logout();
+//        // need to reset backend attributes, since its just cached in memory
+//        clearUserPreferences(grofersDatabaseManager, deleteCart);
+//        Branch.getInstance().logout();
+//        return true;
+//    }
+//
+//    public static void clearUserPreferences(GrofersDatabaseManager grofersDatabaseManager, boolean deleteCart) {
+//        CommonAnalyticsAttributesImpl.INSTANCE.getBackendAttributes().reset();
+//        DBWrapper.getInstance()
+//            .delete(SharedPrefsKeys.USER_ID)
+//            .delete(SharedPrefsKeys.USER_PHONE)
+//            .delete(SharedPrefsKeys.IS_BABA)
+//            .delete(SharedPrefsKeys.USER_EMAIL)
+//            .delete(SharedPrefsKeys.USER_IMAGE)
+//            .delete(SharedPrefsKeys.USER_NAME)
+//            .delete(SharedPrefsKeys.ORDER_ID)
+//            .delete(SharedPrefsKeys.WALLET_ID)
+//            .delete(SharedPrefsKeys.PREFERRED_ADD_ID_FOR_CHECKOUT)
+//            .delete(SharedPrefsKeys.REORDER_ELIGIBLE)
+//            .delete(SharedPrefsKeys.ACCESS_TOKEN)
+//            .delete(SharedPrefsKeys.AUTH_KEY)
+//            .close();
+//        CommonLib.clearDiscountCodeSharedPreferences();
+//        CommonLib.clearScheduledSharedPreferences();
+//        CommonLib.deleteCart(grofersDatabaseManager, deleteCart);
+//    }
+//
+//    /**
+//     * Function to delete all cart items
+//     *
+//     * @param grofersDatabaseManager is the application context
+//     * @param membershipInfo
+//     * @param reactEventPublisher
+//     */
+//    public static void deleteCart(GrofersDatabaseManager grofersDatabaseManager, boolean emptyCart) {
+//        DBWrapper.getInstance()
+//            .delete(SharedPrefsKeys.ORDER_ID)
+//            .delete(SharedPrefsKeys.SCHEDULED_TIME)
+//            .delete(Firebase.TAG_SUB_CAT_ID_LIST)
+//            .delete(Firebase.TAG_ROOT_CAT_ID_LIST)
+//            .delete(Firebase.TAG_PRODUCT_ID_LIST)
+//            .close();
+//        CommonLib.clearDiscountCodeSharedPreferences();
+//        if (emptyCart) {
+//            ProductUtils.dropAllDealMappings();
+//            grofersDatabaseManager.clearCart();
+//            clearSharedPreference(CommonLib.CART_PREFERENCES);
+//        } else {
+//            grofersDatabaseManager.clearFreeStoreProductsOnly();
+//        }
+//    }
+//
+//    /**
+//     * Constants used for header to be passed in api calls
+//     */
+//    public static class Headers {
+//        /**
+//         * The constant appVersionName.
+//         */
+//        public final static String POST_BODY_VERSION_KEY = "version";
+//
+//        public final static int POST_BODY_VERSION_VAL = 0;
+//
+//        public final static int API_VERSION = 4;
+//
+//        public final static String appVersionName = APP_VERSION_NAME;
+//
+//        /**
+//         * The constant appVersionCode.
+//         */
+//        public final static String appVersionCode = BuildConfig.APP_VERSION_CODE_API;
+//        /**
+//         * The constant SCREEN_DENSITY.
+//         */
+//        public static final String SCREEN_DENSITY = "screen_density";
+//        /**
+//         * The constant SCREEN_DENSITY NUMBER.
+//         */
+//        public static final String SCREEN_DENSITY_NUM = "screen_density_num";
+//        /**
+//         * The constant DEVIDE_ID
+//         */
+//        public static final String DEVICE_ID = "device_id";
+//
+//        public static final String REGISTRATION_ID = "registration_id";
+//        /**
+//         * The constant REQUEST_KEY.
+//         */
+//        public static final String REQUEST_KEY = "req_key";
+//        /**
+//         * The constant AUTH_KEY.
+//         */
+//        public static final String AUTH_KEY = "auth_key";
+//        /**
+//         * The constant APP_VERSION.
+//         */
+//        public static final String APP_VERSION = "app_version";
+//
+//        public static final String DEVICE_MODEL = "device_model";
+//
+//        public static final String DEVICE_MANUFACTURER = "device_manufacturer";
+//
+//        public static final String RN_BUNDLE_VERSION = "rn_bundle_version";
+//
+//        /**
+//         * The constant VERSION_NAME
+//         */
+//        public static final String VERSION_NAME = "version_name";
+//
+//        /**
+//         * The constant APP_CLIENT.
+//         */
+//        public final static String APP_CLIENT = "app_client";
+//        /**
+//         * The constant APP_CLIENT_VALUE.
+//         */
+//        public final static String APP_CLIENT_VALUE = "consumer_android";
+//
+//        /**
+//         * The constant VERIFY_CODE.
+//         */
+//        public static final String PAYLOAD = "payload";
+//        /**
+//         * The constant VERIFY_CODE.
+//         */
+//        public static final String SIGNATURE = "signature";
+//        /**
+//         * The constant VERIFY_CODE.
+//         */
+//        public static final String VERIFY_CODE = "verify_code";
+//        /**
+//         * The constant FACEBOOK_TOKEN.
+//         */
+//        public static final String FACEBOOK_TOKEN = "fbaccess_token";
+//        /**
+//         * The constant ACCESS_TOKEN.
+//         */
+//        public static final String ACCESS_TOKEN = "access_token";
+//        /**
+//         * The constant APP_API_VERSION
+//         */
+//        public static final String APP_API_VERSION = "app_api_version";
+//        /**
+//         * The constant VERIFY_PHONE.
+//         */
+//        public static final String VERIFY_PHONE = "user_phone";
+//        /**
+//         * The constant LATITUDE.
+//         */
+//        public static final String LATITUDE = "lat";
+//        /**
+//         * The constant LONGITUDE.
+//         */
+//        public static final String LONGITUDE = "lon";
+//        /**
+//         * The constant IS_CURRENT_LOCATION.
+//         */
+//        public static final String IS_CURRENT_LOCATION = "is_current_location";
+//        /**
+//         * The constant USER_EMAIL.
+//         */
+//        public static final String USER_EMAIL = "user_email";
+//        /**
+//         * The constant USER_NAME.
+//         */
+//        public static final String USER_NAME = "name";
+//
+//        /**
+//         * The constant USER_IMAGE.
+//         */
+//        public static final String USER_IMAGE = "image";
+//    }
+//
+//    public static class DeviceInfoConstants {
+//
+//        public static final String IS_REGISTRATION_SERVICE_ON = "is_registration_service_on";
+//
+//        public static final String DEVICE_INFO = "device_info";
+//
+//        public static final String ANDROID_ID = "android_id";
+//
+//        public static final String PLAY_STORE_USER_EMAIL = "play_store_user_email";
+//
+//        public static final String ADV_ID = "adv_id";
+//
+//        public static final String IP_ADDRESS = "ip_address";
+//
+//        public static final String IS_LIMIT_ENABLED = "adv_track";
+//
+//        public static final String REGISTRATION_ID = "registration_id";
+//
+//        public static final String DEFAULT = "-NA-";
+//        public static final long DEFAULT_LONG = 0L;
+//    }
+//
+//    public static class UserAttributeConstants {
+//        public static final String CART_COUNT = "cart_count";
+//
+//        public static final String IS_FIRST_ORDER_DELIVERED = "is_first_order_delivered";
+//
+//        public static final String IS_DEVICE_ID_NEW = "is_device_id_new";
+//
+//        public static final String IS_UNDELIVERED_ORDER_PRESENT = "is_undelivered_order_present";
+//
+//        public static final String IS_FIRST_ORDER_PLACED = "is_first_order_placed";
+//    }
+//
+//    public static final String DELIMITER = "|";
+//
+//
+//    public static class Firebase {
+//
+//        public static final String TAG_SOURCE = "Source";
+//
+//        public static final String TAG_PRODUCT_ID_LIST = "Product IDS";
+//
+//        public static final String TAG_ROOT_CAT_ID_LIST = "Root Category IDS";
+//
+//        public static final String TAG_SUB_CAT_ID_LIST = "Sub Category IDS";
+//
+//        public static final String TAG_ORDER_AMOUNT = "Order Amount";
+//
+//    }
+//
+//    public static class EventBus {
+//        public static final int TOOLBAR_SHOW_SUBTITLE = 0;
+//        public static final int TOOLBAR_HIDE_SUBTITLE = 1;
+//        public static final int API_MERCHANT_INFO = 2;
+//        public static final int POSITIVE_CLICK = 4;
+//        public static final int NEGATIVE_CLICK = 5;
+//        public static final int NUM_IMAGE_CHANGE = 7;
+//        public static final int SLIDING_PANEL_CLOSE = 8;
+//        public static final int SLIDING_PANEL_OPEN = 9;
+//        public static final int CATEGORY_EXPAND_CLICK = 10;
+//        public static final int FINISH_ACTIVITY = 11;
+//        public static final int LOAD_LEAF_FRAGMENT = 12;
+//        public static final int PICK_LOCALITY = 13;
+//        public static final int TOGGLE_NAVIGATION_DRAWER = 14;
+//        public static final int SEARCH_CAT_CHANGE = 15;
+//        public static final int OPEN_L0_CATEGORY = 16;
+//        public static final int TAB_RESET = 17;
+//        public static final int ADDRESS_EXCEPTION = 18;
+//        public static final int LOAD_AUTO_FRAGMENT = 19;
+//        public static final int GRID_EXPAND_CLICK = 20;
+//        public static final int SCROLL_TO_POSITION = 21;
+//        public static final int VERIFY_FILE_UPLOADER_PERMISSION = 22;
+//        public static final int STS_EXPAND_CLICK = 23;
+//    }
+//
+//    public static class IntentId {
+//        public static final int INTENT_PRODUCT_POPUP = 0;
+//        public static final int INTENT_DOC_CHOOSER = 1;
+//        public static final int INTENT_TEMPLATE = 2;
+//        public static final int INTENT_HELP_TOPICS = 3;
+//        public static final int INTENT_SHARE_SAVINGS = 4;
+//    }
+//
+//    public static class SearchSuggestionTypeForTracking {
+//        public static final int SuggestionTypeNone = 0;
+//        public static final int SuggestionTypeSubcategory = 1;
+//        public static final int SuggestionTypeMerchant = 2;
+//        public static final int SuggestionTypeSuggestion = 3;
+//        public static final int SuggestionTypeProduct = 4;
+//        public static final int SuggestionTypeCategory = 5;
+//        public static final int SuggestionTypeTrending = 6;
+//    }
+//
+//    public static String getWeekDay() {
+//        SimpleDateFormat sdf = new SimpleDateFormat("EEEE");
+//        Date d = new Date();
+//        String dayOfTheWeek = sdf.format(d);
+//        return dayOfTheWeek;
+//    }
+//
+//    public static String getDayHour() {
+//        SimpleDateFormat sdf = new SimpleDateFormat("H");
+//        Date d = new Date();
+//        return sdf.format(d);
+//    }
+//
+//    public static String getDisplayTime(long timestamp) {
+//        return getDisplayTime(String.valueOf(timestamp));
+//    }
+//
+//    public static String getDisplayTime(String timestamp) {
+//        Date date = new Date(Long.parseLong(timestamp));
+//        SimpleDateFormat df = new SimpleDateFormat("HH:mm:ss"); // HH for 0-23
+//        df.setTimeZone(TimeZone.getTimeZone("GMT"));
+//        return df.format(date);
+//    }
+//
+//    /**
+//     * Function to convert text to a bitmap image
+//     *
+//     * @param text      is the text to be converted to bitmap
+//     * @param textSize  is the size of text for bitmap image
+//     * @param textColor is the color of text for bitmap image
+//     * @return text as a bitmap image
+//     */
+//    public static Bitmap textAsBitmap(String text, float textSize, int textColor) {
+//        Paint paint = new Paint();
+//        paint.setTextSize(textSize);
+//        paint.setColor(textColor);
+//        paint.setTextAlign(Paint.Align.LEFT);
+//        paint.setAntiAlias(true);
+//        int width = (int) (paint.measureText(text) + 0.5f); // round
+//        float baseline = (int) (-paint.ascent() + 0.5f); // ascent() is negative
+//        int height = (int) (baseline + paint.descent() + 0.5f);
+//        Bitmap image = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+//        Canvas canvas = new Canvas(image);
+//        canvas.drawText(text, 0, baseline, paint);
+//        return image;
+//    }
+//
+//    public static class CashbackStates {
+//        public static final int PENDING = 0;
+//
+//        public static final int COMPLETE = 1;
+//
+//        public static final int INVALID = -1;
+//
+//        public static final int CANCEL = 2;
+//    }
+//
+//    public static class DBNames {
+//        public static final String Navigation = "Navigation";
+//        public static final String ProductPopups = "ProductPopups";
+//    }
+//
+//    /**
+//     * Constants used for saving data to shared preferences
+//     */
     public static class SharedPrefsKeys {
 
         public static final String SESSION_KEY = "session_key";
@@ -1757,90 +1654,90 @@ public class CommonLib {
 
         public static final String IS_LEAK_CANARY_ENABLED = "is_leak_canary_enabled";
     }
-
-    public static class OrderHistory {
-
-        public static final int TYPE_CHECKOUT_DATE = 0;
-
-        public static final int TYPE_SCHEDULE_SLOT = 1;
-
-        public static final int TYPE_ORDER_PROCESSED = 2;
-
-        public static final int TYPE_ORDER_PROCESSING = 3;
-
-        public static final int TYPE_PAYMENT_INFO = 4;
-
-        public static final int TYPE_FOOTER = 5;
-
-        public static final int TYPE_CASHBACK = 6;
-
-        public static final int TYPE_REFUND = 7;
-
-        public static final int TYPE_VIEW_DETAILS = 8;
-
-        public static final int TYPE_VIEW_DETAILS_SHOW_IN_APP = 9;
-
-        public static final int TYPE_ORDER_REWARD = 10;
-    }
-
-    public static class OrderDetailNew {
-
-        public static final int TYPE_HEADER = 1;
-
-        public static final int TYPE_ORDER_HEADER = 2;
-
-        public static final int TYPE_ORDER_HEADER_SUMMARY = 3;
-
-        public static final int TYPE_ITEM = 4;
-
-        public static final int TYPE_PAYMENT_SUMMARY = 5;
-
-        public static final int TYPE_REFUND_SUMMARY = 6;
-
-        public static final int TYPE_SAVINGS_SUMMARY = 7;
-
-        public static final int TYPE_ORDER_FOOTER_ADDRESS = 8;
-
-        public static final int TYPE_ORDER_FOOTER_STORE = 9;
-
-        public static final int TYPE_ORDER_FOOTER_CANCEL = 10;
-
-        public static final int TYPE_EMAIL_CAPTURE = 11;
-
-        public static final int TYPE_ORDER_REWARD_WIDGET = 13;
-
-        public static final int TYPE_REFERRAL_WIDGET = 14;
-    }
-
-    public static class InAppOrderStatus {
-
-        public static final int TYPE_HEADER = 1;
-
-        public static final int TYPE_ORDER_HEADER = 2;
-    }
-
-    public static class CategoryLevels {
-        public static final String CATEGORY_L0 = "0";
-    }
-
-    public static class SecondaryFilters {
-
-        public static final String FILTER_NEW_OFFER = "new_offer";
-        public static final String FILTER_SHOW_CART_UPSELL = "show_cart_upsell";
-        public static final String FILTER_SHOW_PRODUCT_GROUP_SHARING = "show_product_group_sharing";
-        public static final String FILTER_CITY_ID = "city_id";
-        public static final String SKU_AUTO_ADD = "sku_auto_add";
-        public static final String CART_BANNER_IMAGE = "cart_banner_image";
-        public static final String SBC_PROMOTION_DATA = "sbc_promotion_data";
-        public static final String SBC_ADD_DEFAULT_DATA = "sbc_add_default_data";
-        public static final String SHOW_REFERRAL_LOGIN = "show_referral_login";
-        public static final String PRODUCT_SKU_LIMIT = "product_sku_limit";
-        public static final String ANALYTICS_PROPERTIES = "analytics_properties";
-    }
-
-    /**
-     * Contents defined for passing data in bundles
-     */
+//
+//    public static class OrderHistory {
+//
+//        public static final int TYPE_CHECKOUT_DATE = 0;
+//
+//        public static final int TYPE_SCHEDULE_SLOT = 1;
+//
+//        public static final int TYPE_ORDER_PROCESSED = 2;
+//
+//        public static final int TYPE_ORDER_PROCESSING = 3;
+//
+//        public static final int TYPE_PAYMENT_INFO = 4;
+//
+//        public static final int TYPE_FOOTER = 5;
+//
+//        public static final int TYPE_CASHBACK = 6;
+//
+//        public static final int TYPE_REFUND = 7;
+//
+//        public static final int TYPE_VIEW_DETAILS = 8;
+//
+//        public static final int TYPE_VIEW_DETAILS_SHOW_IN_APP = 9;
+//
+//        public static final int TYPE_ORDER_REWARD = 10;
+//    }
+//
+//    public static class OrderDetailNew {
+//
+//        public static final int TYPE_HEADER = 1;
+//
+//        public static final int TYPE_ORDER_HEADER = 2;
+//
+//        public static final int TYPE_ORDER_HEADER_SUMMARY = 3;
+//
+//        public static final int TYPE_ITEM = 4;
+//
+//        public static final int TYPE_PAYMENT_SUMMARY = 5;
+//
+//        public static final int TYPE_REFUND_SUMMARY = 6;
+//
+//        public static final int TYPE_SAVINGS_SUMMARY = 7;
+//
+//        public static final int TYPE_ORDER_FOOTER_ADDRESS = 8;
+//
+//        public static final int TYPE_ORDER_FOOTER_STORE = 9;
+//
+//        public static final int TYPE_ORDER_FOOTER_CANCEL = 10;
+//
+//        public static final int TYPE_EMAIL_CAPTURE = 11;
+//
+//        public static final int TYPE_ORDER_REWARD_WIDGET = 13;
+//
+//        public static final int TYPE_REFERRAL_WIDGET = 14;
+//    }
+//
+//    public static class InAppOrderStatus {
+//
+//        public static final int TYPE_HEADER = 1;
+//
+//        public static final int TYPE_ORDER_HEADER = 2;
+//    }
+//
+//    public static class CategoryLevels {
+//        public static final String CATEGORY_L0 = "0";
+//    }
+//
+//    public static class SecondaryFilters {
+//
+//        public static final String FILTER_NEW_OFFER = "new_offer";
+//        public static final String FILTER_SHOW_CART_UPSELL = "show_cart_upsell";
+//        public static final String FILTER_SHOW_PRODUCT_GROUP_SHARING = "show_product_group_sharing";
+//        public static final String FILTER_CITY_ID = "city_id";
+//        public static final String SKU_AUTO_ADD = "sku_auto_add";
+//        public static final String CART_BANNER_IMAGE = "cart_banner_image";
+//        public static final String SBC_PROMOTION_DATA = "sbc_promotion_data";
+//        public static final String SBC_ADD_DEFAULT_DATA = "sbc_add_default_data";
+//        public static final String SHOW_REFERRAL_LOGIN = "show_referral_login";
+//        public static final String PRODUCT_SKU_LIMIT = "product_sku_limit";
+//        public static final String ANALYTICS_PROPERTIES = "analytics_properties";
+//    }
+//
+//    /**
+//     * Contents defined for passing data in bundles
+//     */
     public static class BundleConstants {
         public static final String HAS_CATEGORIES = "has_categories";
 
@@ -2442,116 +2339,116 @@ public class CommonLib {
         public static final String APP_UUID = "app_uid";
         public static final String APP_PACKAGE = "app_package";
     }
-
-    public static class WidgetIDs {
-        public static final String ID_SYNC_CONTACTS = "sync_contacts";
-        public static final String ID_GROFERS_WIN_WIN = "grofers_win_win";
-    }
-
-    public static boolean passCaptureImageMaxCount(int imagesListSize, int maxImageCount) {
-        return (imagesListSize < maxImageCount);
-    }
-
-    /**
-     * The type Pay u constants.
-     */
-    public static class PayUConstants {
-        /**
-         * The constant COMMAND.
-         */
-        public static final String COMMAND = "command";
-    }
-
-    /**
-     * Constants for PaytM wallet
-     */
-    public static final class PayTm {
-
-        public static final String REQUEST_TYPE = "REQUEST_TYPE";
-
-        public static final String ORDER_ID = "ORDER_ID";
-
-        public static final String MERCHANT_ID = "MID";
-
-        public static final String CUST_ID = "CUST_ID";
-
-        public static final String CHANNEL_ID = "CHANNEL_ID";
-
-        public static final String INDUSTRY_TYPE_ID = "INDUSTRY_TYPE_ID";
-
-        public static final String WEBSITE = "WEBSITE";
-
-        public static final String THEME = "THEME";
-
-        public static final String EMAIL = "EMAIL";
-
-        public static final String MOBILE_NO = "MOBILE_NO";
-
-        public static final String TXN_AMOUNT = "TXN_AMOUNT";
-
-        public static final String MERCHANT_ID_VALUE = "GROFER57242793868794";
-
-        public static final String WEBSITE_VAL = "GROFERSwap";
-
-        public static final String REQ_TYPE_VAL = "DEFAULT";
-
-        public static final String CALLBACK_URL = "CALLBACK_URL";
-
-
-    }
-
-    /**
-     * The type Payment details.
-     */
-    public static final class Zaakpay {
-        /**
-         * The type Request.
-         */
-        public static class Request {
-            /**
-             * The constant ORDER_ID.
-             */
-            public static final String ORDER_ID = "orderid";
-        }
-
-        /**
-         * The type Response.
-         */
-        public static final class Response {
-            /**
-             * The constant STATUS_CODE.
-             */
-            public static final String STATUS_CODE = "statuscode";
-            /**
-             * The constant ORDER_ID.
-             */
-            public static final String ORDER_ID = "orderid";
-            /**
-             * The constant AMOUNT.
-             */
-            public static final String AMOUNT = "amount";
-            /**
-             * The constant STATUS_MESSAGE.
-             */
-            public static final String STATUS_MESSAGE = "statusmessage";
-
-            // response codes of Zaakpay
-            /**
-             * The constant TRANSACTION_COMPLETED_SUCCESSFULLY.
-             */
-            public static final String TRANSACTION_COMPLETED_SUCCESSFULLY = "0";
-            /**
-             * The constant USER_CANCELED_TRANSACTION.
-             */
-            public static final String USER_CANCELED_TRANSACTION = "43";
-
-
-        }
-    }
-
-    /**
-     * Constants for Bundle passed to No Resource Fragment
-     */
+//
+//    public static class WidgetIDs {
+//        public static final String ID_SYNC_CONTACTS = "sync_contacts";
+//        public static final String ID_GROFERS_WIN_WIN = "grofers_win_win";
+//    }
+//
+//    public static boolean passCaptureImageMaxCount(int imagesListSize, int maxImageCount) {
+//        return (imagesListSize < maxImageCount);
+//    }
+//
+//    /**
+//     * The type Pay u constants.
+//     */
+//    public static class PayUConstants {
+//        /**
+//         * The constant COMMAND.
+//         */
+//        public static final String COMMAND = "command";
+//    }
+//
+//    /**
+//     * Constants for PaytM wallet
+//     */
+//    public static final class PayTm {
+//
+//        public static final String REQUEST_TYPE = "REQUEST_TYPE";
+//
+//        public static final String ORDER_ID = "ORDER_ID";
+//
+//        public static final String MERCHANT_ID = "MID";
+//
+//        public static final String CUST_ID = "CUST_ID";
+//
+//        public static final String CHANNEL_ID = "CHANNEL_ID";
+//
+//        public static final String INDUSTRY_TYPE_ID = "INDUSTRY_TYPE_ID";
+//
+//        public static final String WEBSITE = "WEBSITE";
+//
+//        public static final String THEME = "THEME";
+//
+//        public static final String EMAIL = "EMAIL";
+//
+//        public static final String MOBILE_NO = "MOBILE_NO";
+//
+//        public static final String TXN_AMOUNT = "TXN_AMOUNT";
+//
+//        public static final String MERCHANT_ID_VALUE = "GROFER57242793868794";
+//
+//        public static final String WEBSITE_VAL = "GROFERSwap";
+//
+//        public static final String REQ_TYPE_VAL = "DEFAULT";
+//
+//        public static final String CALLBACK_URL = "CALLBACK_URL";
+//
+//
+//    }
+//
+//    /**
+//     * The type Payment details.
+//     */
+//    public static final class Zaakpay {
+//        /**
+//         * The type Request.
+//         */
+//        public static class Request {
+//            /**
+//             * The constant ORDER_ID.
+//             */
+//            public static final String ORDER_ID = "orderid";
+//        }
+//
+//        /**
+//         * The type Response.
+//         */
+//        public static final class Response {
+//            /**
+//             * The constant STATUS_CODE.
+//             */
+//            public static final String STATUS_CODE = "statuscode";
+//            /**
+//             * The constant ORDER_ID.
+//             */
+//            public static final String ORDER_ID = "orderid";
+//            /**
+//             * The constant AMOUNT.
+//             */
+//            public static final String AMOUNT = "amount";
+//            /**
+//             * The constant STATUS_MESSAGE.
+//             */
+//            public static final String STATUS_MESSAGE = "statusmessage";
+//
+//            // response codes of Zaakpay
+//            /**
+//             * The constant TRANSACTION_COMPLETED_SUCCESSFULLY.
+//             */
+//            public static final String TRANSACTION_COMPLETED_SUCCESSFULLY = "0";
+//            /**
+//             * The constant USER_CANCELED_TRANSACTION.
+//             */
+//            public static final String USER_CANCELED_TRANSACTION = "43";
+//
+//
+//        }
+//    }
+//
+//    /**
+//     * Constants for Bundle passed to No Resource Fragment
+//     */
     public static final class NoResourceConstants {
 
         public static final String TOOLBAR_TITLE = "toolbarTitle";
@@ -2567,843 +2464,829 @@ public class CommonLib {
         public static final String TAG = "tag";
 
     }
-
-    public static class MimeTypes {
-        public static final String IMAGE_JPEG = "image/jpeg";
-        public static final String TEXT_PLAIN = "text/plain";
-    }
-
-    /**
-     * This class is used for custom dialog box constants
-     */
-    public static class DialogConstants {
-
-        /**
-         * The constant CHANGE_LOCALITY_DIALOG_BOX.
-         */
-        public static final String DIALOG_PRIORITY_QUEUE = "dialog_priority_queue";
-
-        public static final String CHANGE_LOCALITY_DIALOG_BOX = "change_locality";
-
-        public static final String NEW_LOC_DETECTED_DIALOG_BOX = "New Location Detected";
-
-        public static final String PLACE_ID_FAILED = "place_id_failed";
-
-        /**
-         * The constant CALL_US.
-         */
-        public static final String CALL_US = "call us";
-        /**
-         * The constant CONFIRM_MISSED_CALL.
-         */
-        public static final String CONFIRM_MISSED_CALL = "confirm_missed_call";
-        /**
-         * The constant ID_PICK_LOCALITY.
-         */
-        public static final int ID_PICK_LOCALITY = 1;
-
-        /**
-         * The constant CANCEL_ORDER.
-         */
-        public static final String CANCEL_ORDER = "cancel_invoice";
-
-        /**
-         * The constant CVV_PAYMENT.
-         */
-        public static final String CVV_PAYMENT = "cvv_payment";
-
-        /**
-         * The constant SHOPPING_EXPERIENCE.
-         */
-        public static final String SHOPPING_EXPERIENCE = "shopping_experience";
-
-        /**
-         * The constant SHOPPING_EXPERIENCE.
-         */
-        public static final String RATE_US = "rate_us";
-
-        /**
-         * The constant SHOPPING_EXPERIENCE.
-         */
-        public static final String FEEDBACK = "feedback";
-
-        /**
-         * The constant PAYMENT_FAILURE.
-         */
-        public static final String PAYMENT_FAILURE = "payment_failure";
-
-        public static final String MIN_ORDER_PROMPT = "min_order_prompt";
-
-        /**
-         * The constant SHOPPING_EXPERIENCE.
-         */
-        public static final String DELIVERY_EXPERIENCE = "delivery_experience";
-
-        /**
-         * The constant SHOPPING_EXPERIENCE.
-         */
-        public static final String DELIVERY_EXPERIENCE_POSITIVE = "delivery_experience_positive";
-
-        /**
-         * The constant SHOPPING_EXPERIENCE.
-         */
-        public static final String DELIVERY_EXPERIENCE_NEGATIVE = "delivery_experience_negative";
-        /**
-         * The constant DELETE_LEAF_STATE.
-         */
-        public static final String DELETE_LEAF_STATE = "delete_leaf_state";
-        /**
-         * The constant DELETE_IMAGE.
-         */
-        public static final String DELETE_IMAGE_UPLOADED = "delete_image_uploaded";
-
-        public static final String CAMERA_PERMISSION_DENIED = "camera_permission_denied";
-
-        public static final String STORAGE_PERMISSION_DENIED = "storage_permission_denied";
-
-        public static final String STORAGE_CAMERA_PERMISSION_DENIED = "camera_storage_permission_denied";
-
-        public static final String PERMISSION_DENIED = "permission_denied";
-
-        public static final String LAUNCH_PERM_SETTINGS = "launch_permissions_settings";
-
-        public static final String DELETE_CARD_DIALOG = "delete_card_dialog";
-
-        public static final String DIALOG_UPDATE_LOCATION_ON_MAP = "update_location_on_map";
-
-        public static final String SCRATCH_CARD = "scratch_card";
-
-        public static final String FASTER_DELIVERY_MODAL = "faster_delivery_modal";
-
-    }
-
-
-    public static class DialogIds {
-        public static final int ID_DIALOG_UPDATE_1 = 2;
-        public static final int ID_DIALOG_UPDATE_2 = 3;
-        public static final int ID_DIALOG_SHARE = 7;
-        public static final int ID_DIALOG_ORDERHISTORY = 8;
-        public static final int ID_WEB_LINK = 9;
-        public static final int ID_DIALOG_INTERSTITIAL = 10;
-        public static final int ID_DIALOG_DEEPLINK_FEEDBACK = 11;
-        //public static final int ID_DIALOG_DEMARCATION = 12;
-        public static final int ID_DIALOG_BANNER_INFO = 13;
-        public static final int ID_DIALOG_CALLUS = 201;
-        public static final int ID_DIALOG_RATE_US = 203;
-        public static final int ID_DIALOG_SHOPPING_EXP = 204;
-        public static final int ID_DIALOG_FEEDBACK = 205;
-        public static final int STORAGE_PERMISSION_DENIED = 206;
-        public static final int ID_DIALOG_POST_NEVER_ASK_AGAIN = 207;
-        public static final int ID_DIALOG_CARD_CVV = 208;
-        public static final int ID_DIALOG_DELETE_CARD = 209;
-        public static final int ID_UPDATE_LOCATION_ON_MAP = 210;
-        public static final int ID_CONTACTS_DIALOG_POST_NEVER_ASK_AGAIN = 211;
-        public static final int ID_SCRATCH_CARD = 212;
-        public static final int ID_CLAIM_REWARD_DIALOG = 213;
-    }
-
-    public static class DialogFrequency {
-        public static final int FREQ_UNLIMITED = 0;
-        public static final int FREQ_ONCE_SESSION = 1;
-        public static final int FREQ_NA = 2;
-    }
-
-    public class DialogPriority {
-        public static final double PRIOR_0 = 0;
-        public static final double PRIOR_1_0 = 1;
-        public static final double PRIOR_2_0 = 2.0;
-        public static final double PRIOR_3_0 = 3.0;
-        public static final double PRIOR_4_0 = 4.0;
-        public static final double PRIOR_5_1 = 5.1;
-        public static final double PRIOR_6_1 = 6.1;
-        public static final double PRIOR_6_2 = 6.2;
-    }
-
-    public static final String CART_PREFERENCES = "cart_preferences";
-
-    /**
-     * The type Priority.
-     */
-    public static class Priority {
-
-        /**
-         * The interface Priority constants.
-         */
-        @Retention(RetentionPolicy.SOURCE)
-        @IntDef({VERY_LOW, LOW, MEDIUM, HIGH, VERY_HIGH})
-        public @interface PriorityConstants {
-        }
-
-        /**
-         * The constant VERY_LOW.
-         */
-        public static final int VERY_LOW = 0;
-        /**
-         * The constant LOW.
-         */
-        public static final int LOW = 1;
-        /**
-         * The constant MEDIUM.
-         */
-        public static final int MEDIUM = 2;
-        /**
-         * The constant HIGH.
-         */
-        public static final int HIGH = 3;
-        /**
-         * The constant VERY_HIGH.
-         */
-        public static final int VERY_HIGH = 4;
-    }
-
-    public class AnimStates {
-        public static final int DO_NOTHING = 0;
-        public static final int EXPAND = 1;
-        public static final int COLLAPSE = 2;
-    }
-
-    // It's not necessary to send lat, lon etc to this. If not sent, it's picked from SharedPreferences directly
-    public static Intent getMainActivityIntent(Context context) {
-        return new Intent(context, ActivityHomeScreen.class);
-    }
-
-    /**
-     * static class, holds merchant group related static final vars
-     */
-    public static class MerchantGroup {
-        public static final String VALUE = "value";
-        public static final String EXPRESS = "express";
-        public static final String NONE = "none";
-    }
-
-    public static class MerchantGroupFacet {
-        public static final String ALL = "all";
-        public static final String SHOW_ALL_STORE = "show_all_store";
-    }
-
-    public static void copyCouponCodeToClipboard(Context context, String data, String toastMessage) {
-
-        if (TextUtils.isEmpty(data))
-            return;
-
-        ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
-        ClipData clip = ClipData.newPlainText("Coupon code", data);
-        String defaultMessage = "Code Copied: " + data;
-
-        // Need to capture this exception because a crash is reported in samsumg phones
-        try {
-            clipboard.setPrimaryClip(clip);
-            CustomToastView.makeText(context, TextUtils.isEmpty(toastMessage) ? defaultMessage : toastMessage, Toast.LENGTH_SHORT).show();
-        } catch (Exception exception) {
-            Log.e(LOG_TAG, exception, CommonLib.Priority.VERY_HIGH);
-        }
-    }
-
-    /**
-     * Check the device to make sure it has the Google Play Services APK. If
-     * it doesn't, display a dialog that allows users to download the APK from
-     * the Google Play Store or enable it in the device's system settings.
-     */
-    public static boolean checkPlayServices(final Context context) {
-        try {
-            final GoogleApiAvailability googleApiAvailability = GoogleApiAvailability.getInstance();
-            final int resultCode = googleApiAvailability.isGooglePlayServicesAvailable(context);
-            if (resultCode != ConnectionResult.SUCCESS) {
-                if (googleApiAvailability.isUserResolvableError(resultCode)) {
-                    Log.e(LOG_TAG, new Exception("Google Play Services out of date"), Priority.VERY_HIGH);
-                    if (context != null && context instanceof Activity) {
-                        ((Activity) context).runOnUiThread(new Runnable() {
-                            @Override
-                            public void run() {
-                                try {
-                                    googleApiAvailability.getErrorDialog((Activity) context, resultCode,
-                                        PLAY_SERVICES_RESOLUTION_REQUEST).show();
-                                } catch (Exception e) {
-
-                                }
-
-                            }
-                        });
-                    }
-                } else {
-                    Log.e(LOG_TAG, new Exception("Google Play Services can't be installed"), CommonLib.Priority.VERY_HIGH);
-                    if (context != null && context instanceof Activity) {
-                        ((Activity) context).finish();
-                    }
-                }
-                return false;
-            }
-            return true;
-        } catch (Exception e) {
-            Log.e(LOG_TAG, e, Priority.VERY_HIGH);
-            return false;
-        }
-    }
-
-    public static void destroyPaymentParams() {
-        DBWrapper.getInstance().save(PaymentsConfig.IS_GC_CHECKED, true).close();
-        PaymentsConfig.destroyOnFinish();
-    }
-
-    public static final boolean shouldUpRecreateTask(Activity from) {
-        return from.getIntent().getBooleanExtra(CommonLib.BundleConstants.FROM_NOTIFICATION, false);
-    }
-
-    public static MinOrderPrompt_ getNonCancellablePrompt(Bundle bundle) {
-        MinOrderPrompt_ customDialogBox = new MinOrderPrompt_();
-        customDialogBox.setCancelable(false);
-        customDialogBox.setArguments(bundle);
-        return customDialogBox;
-    }
-
-    public static RateDeliveryDialog_ getRateDeliveryPrompt(Bundle bundle) {
-        RateDeliveryDialog_ rateDeliveryDialog = new RateDeliveryDialog_();
-        rateDeliveryDialog.setCancelable(false);
-        rateDeliveryDialog.setArguments(bundle);
-        return rateDeliveryDialog;
-    }
-
-    public static void saveBooleanMapInPreference(String key, HashMap<String, Boolean> map, String name) {
-        CustomDBWrapper.save(name, key, map);
-    }
-
-    public static HashMap<String, Boolean> getBooleanMapFromPreference(String key, String name) {
-
-        HashMap<String, Boolean> map = CustomDBWrapper.getObject(name, key, HashMap.class, new HashMap<String, Boolean>(1));
-        return map;
-    }
-
-    public static void clearSharedPreference(String name) {
-        CustomDBWrapper.destroy(name);
-    }
-
-    public static boolean isEmailValid(String email) {
-        EmailValidator validator = new EmailValidator();
-        return validator.validate(email);
-    }
-
-    public static String getStringFromList(List<String> list) {
-        String listString = "";
-        if (list != null && list.size() > 0) {
-            StringBuilder listStringBuilder = new StringBuilder();
-            listStringBuilder.append(CommonLib.DELIMITER);
-            for (String item : list)
-            listStringBuilder.append(item).append(CommonLib.DELIMITER);
-            listString = listStringBuilder.toString();
-        }
-        return listString;
-    }
-
-    public static Map<String, String> getMapFromBundle(Bundle bundle) {
-        Map<String, String> map = new HashMap<>();
-        if (bundle != null) {
-            for (String key : bundle.keySet()) {
-                map.put(key, bundle.getString(key));
-            }
-        }
-        return map;
-    }
-
-    public static Map<String, String> getMapFromBundleUsingReflection(Bundle bundle) {
-        try {
-            Field mapField = bundle.getClass().getSuperclass()
-                .getDeclaredField("mMap");
-            mapField.setAccessible(true);
-            return (HashMap<String, String>) mapField.get(bundle);
-
-        } catch (NoSuchFieldException e) {
-            e.printStackTrace();
-        } catch (IllegalAccessException e) {
-            e.printStackTrace();
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
-
-    public static String removeTrailingZeroes(double d) {
-        if (d == (long) d)
-            return String.format("%d", (long) d);
-        else
-            return String.format("%s", d);
-    }
-
-    private static Map<String, List<String>> screenToSimilarContextScreenMap;
-
-    private static List<String> getAllowedScreens(String screen) {
-        List<String> allowedLastScreenList = new ArrayList<String>();
-        switch (screen) {
-            case GrofersAnalytics.SCREEN_PRODUCT_LISTING:
-            allowedLastScreenList.add(GrofersAnalytics.SCREEN_MERCHANT_DETAIL);
-            break;
-            case GrofersAnalytics.SCREEN_PRODUCT_DETAIL:
-            allowedLastScreenList.add(GrofersAnalytics.SCREEN_PRODUCT_LISTING);
-            allowedLastScreenList.add(GrofersAnalytics.SCREEN_MERCHANT_DETAIL); //ever happens ?
-            allowedLastScreenList.add(GrofersAnalytics.SCREEN_STORE_SEARCH_RESULTS);
-            allowedLastScreenList.add(GrofersAnalytics.SCREEN_REORDER_PRODUCTS);
-            break;
-            case GrofersAnalytics.SCREEN_STORE_SEARCH_RESULTS:
-            allowedLastScreenList.add(GrofersAnalytics.SCREEN_PRODUCT_DETAIL);
-            allowedLastScreenList.add(GrofersAnalytics.SCREEN_PRODUCT_LISTING);
-            allowedLastScreenList.add(GrofersAnalytics.SCREEN_MERCHANT_DETAIL);
-            break;
-            case GrofersAnalytics.SCREEN_STORE_SEARCH_SUGGESTIONS:
-            allowedLastScreenList.add(GrofersAnalytics.SCREEN_PRODUCT_DETAIL);
-            allowedLastScreenList.add(GrofersAnalytics.SCREEN_PRODUCT_LISTING);
-            allowedLastScreenList.add(GrofersAnalytics.SCREEN_MERCHANT_DETAIL);
-            break;
-            case GrofersAnalytics.SCREEN_REORDER_PRODUCTS:
-            allowedLastScreenList.add(GrofersAnalytics.SCREEN_MERCHANT_DETAIL);
-            allowedLastScreenList.add(GrofersAnalytics.SCREEN_PRODUCT_DETAIL);
-            break;
-            case GrofersAnalytics.SCREEN_MERCHANT_DETAIL:
-            allowedLastScreenList.add(GrofersAnalytics.SCREEN_REORDER_PRODUCTS);
-            default:
-            break;
-        }
-        return allowedLastScreenList;
-    }
-
-    private static DecimalFormat currencyDecimalFormat;
-
-    public static String getIndianFormatCurrency(double amount) {
-        if (priceCache.get(amount) != null) {
-            return priceCache.get(amount);
-        }
-        if (currencyDecimalFormat == null) {
-            NumberFormat nf = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
-            DecimalFormatSymbols decimalFormatSymbols = ((DecimalFormat) nf).getDecimalFormatSymbols();
-            decimalFormatSymbols.setCurrencySymbol("\u20b9");
-            ((DecimalFormat) nf).setDecimalFormatSymbols(decimalFormatSymbols);
-            currencyDecimalFormat = (DecimalFormat) nf;
-        }
-        String currencyString = currencyDecimalFormat.format(amount).replaceAll("\\s+", "");
-        String formattedString = currencyString.substring(0, currencyString.length() - 3);
-        priceCache.put(amount, formattedString);
-        return formattedString;
-    }
-
-    public static String getIndianFormatCurrency(long amount) {
-        try {
-            return getIndianFormatCurrency((double) amount);
-        } catch (NumberFormatException e) {
-            return getIndianFormatCurrency(0);
-        }
-    }
-
-    public static String getIndianFormatCurrency(String amount) {
-        if (!TextUtils.isEmpty(amount)) {
-            try {
-                return getIndianFormatCurrency(Double.parseDouble(amount));
-            } catch (NumberFormatException e) {
-                e.printStackTrace();
-                return getIndianFormatCurrency(0);
-            }
-        } else
-            return getIndianFormatCurrency(0);
-    }
-
-    public static Uri getDefaultUri() {
-        Uri.Builder builder = new Uri.Builder();
-        builder.scheme(DeeplinkAction.GROFERS_HOST);
-        builder.authority(AppActions.HOME.toString());
-        return builder.build();
-    }
-
-    public static String getDefaultUriString() {
-        return getDefaultUri().toString();
-    }
-
-    public static int getStatusBarHeightInPx(Context context) {
-        int result = 0;
-        int resourceId = context.getResources().getIdentifier("status_bar_height", "dimen", "android");
-        if (resourceId > 0) {
-            result = context.getResources().getDimensionPixelSize(resourceId);
-        }
-        return result;
-    }
-
-
-    public static boolean updateApis() {
-        if (!isApiUpdated) {
-            Api.GrofersApi.AUTHORITY = DBWrapper.get(CommonLib.SharedPrefsKeys.API_AUTHORITY, Api.GrofersApi.AUTHORITY);
-            Api.GrofersApi.SCHEME = DBWrapper.get(CommonLib.SharedPrefsKeys.API_SCHEME, Api.GrofersApi.SCHEME);
-            isApiUpdated = true;
-            return true;
-        }
-        return false;
-    }
-
-    public static String getStackTraceAsString(Exception e) {
-        StringWriter sw = new StringWriter();
-        PrintWriter pw = new PrintWriter(sw);
-        e.printStackTrace(pw);
-        return sw.toString();
-    }
-
-    public static class Cursors {
-        public static final int ID_LOADER_CART = 1;
-        public static final int ID_LOADER_MERCHANT = 2;
-        public static final int ID_CART_LOADER = 1025;
-        public static final int ID_UNIQUE_SKU = 2023;
-
-        public static androidx.loader.content.CursorLoader getCursorLoader(Context context, int id, String storeId) {
-            if (id == CommonLib.Cursors.ID_CART_LOADER) {
-                String[] projection = new String[]{
-                    "sum(" + StoreContract.CartEntry.QUANTITY + " * " + StoreContract.CartEntry.PRICE + ") as total_price",
-                    "sum(" + StoreContract.CartEntry.QUANTITY + ") as quantity"};
-
-                return new androidx.loader.content.CursorLoader(context, StoreContract.CartEntry.CONTENT_URI, projection, null, null, null);
-            } else if (id == ID_LOADER_MERCHANT) {
-                String selection = StoreContract.CartEntry.MERCHANT_ID + " = ?";
-                String[] selectionArgs = new String[]{storeId};
-
-                return new androidx.loader.content.CursorLoader(context, StoreContract.CartEntry.CONTENT_URI, null, selection, selectionArgs, null);
-            } else if (id == CommonLib.Cursors.ID_UNIQUE_SKU) {
-                return new androidx.loader.content.CursorLoader(context, StoreContract.CartEntry.CONTENT_URI, null, null, null, null);
-            }
-            return null;
-        }
-
-        public static androidx.loader.content.CursorLoader getCartCursorLoader(Context context, int id) {
-            if (id == CommonLib.Cursors.ID_CART_LOADER) {
-                String[] projection = new String[]{
-                    "sum(" + StoreContract.CartEntry.QUANTITY + " * " + StoreContract.CartEntry.PRICE + ") as total_price",
-                    "sum(" + StoreContract.CartEntry.QUANTITY + ") as quantity"};
-
-                return new androidx.loader.content.CursorLoader(context, StoreContract.CartEntry.CONTENT_URI, projection, null, null, null);
-            } else if (id == CommonLib.Cursors.ID_UNIQUE_SKU) {
-                return new androidx.loader.content.CursorLoader(context, StoreContract.CartEntry.CONTENT_URI, null, null, null, null);
-            }
-            return null;
-        }
-
-        public static androidx.loader.content.CursorLoader getMerchantCursorLoader(Context context, int id, String storeId) {
-            if (id == ID_LOADER_MERCHANT) {
-                String selection = StoreContract.CartEntry.MERCHANT_ID + " = ?";
-                String[] selectionArgs = new String[]{storeId};
-
-                return new androidx.loader.content.CursorLoader(context, StoreContract.CartEntry.CONTENT_URI, null, selection, selectionArgs, null);
-            }
-            return null;
-        }
-    }
-
-    @CheckResult
-    public static Intent getProductDetailPageIntent(Context context, String productID, String actualProductID,
-    Merchant merchant, String rootCatIds, String merchantCatIds,
-    String cachedImageUrl, Bundle dataBundle) {
-        Intent intent = new Intent(context, ActivityProductDetails.class);
-        intent.putExtra(BundleConstants.ARG_ACTUAL_PRODUCT_ID, actualProductID);
-        intent.putExtra(BundleConstants.ARG_MERCHANT, merchant);
-        intent.putExtra(BundleConstants.ARG_PRODUCT_ID, productID);
-        intent.putExtra(BundleConstants.ARG_ROOT_CAT_IDS, rootCatIds);
-        intent.putExtra(BundleConstants.ARG_MERCHANT_CAT_IDS, merchantCatIds);
-        intent.putExtra(BundleConstants.ARG_CACHED_IMAGE_URL, cachedImageUrl);
-        if (dataBundle != null) {
-            intent.putExtras(dataBundle);
-        }
-        return intent;
-    }
-
-    /**
-     * Get Headers for PostMan BulkEdit direct paste
-     *
-     * @param headers the headers
-     * @return headers as string
-     */
-    public static String getHeadersForBulkEdit(Map<String, String> headers) {
-        StringBuilder builder = new StringBuilder();
-        for (String key : headers.keySet()) {
-            builder.append(key).append(':').append(headers.get(key)).append("\r\n");
-        }
-        return builder.toString();
-    }
-
-    /**
-     * Call to show the Product Popup
-     *
-     * @param context
-     * @param productPopupId
-     * @return true if product popup is shown, else false
-     */
-    public static boolean showProductPopup(Context context, int productPopupId) {
-        if (shouldShowProductPopup(productPopupId)) {
-            ProductPopup productPopup = getProductPopup(productPopupId);
-            ActivityOptionsCompat options = ActivityOptionsCompat.makeCustomAnimation(context, 0, 0);
-            ActivityProductPopup_.intent(context).productPopup(productPopup).withOptions(options.toBundle()).startForResult(CommonLib.IntentId.INTENT_PRODUCT_POPUP);
-            return true;
-        }
-        return false;
-    }
-
-    public static boolean shouldShowProductPopup(int productPopupId) {
-        ProductPopup productPopup = getProductPopup(productPopupId);
-        return productPopup != null && !productPopup.isAccepted();
-    }
-
-    public static ProductPopup getProductPopup(int productPopupId) {
-        return CustomDBWrapper.getObject(getPhoneNumber() + DBNames.ProductPopups, SharedPrefsKeys.PRODUCT_POPUPS + productPopupId, ProductPopup.class, null);
-    }
-
-    public static void setProductPopupAccepted(int productPopupId) {
-        ProductPopup productPopup = getProductPopup(productPopupId);
-        if (productPopup != null) {
-            productPopup.setAccepted(true);
-            CustomDBWrapper.save(getPhoneNumber() + DBNames.ProductPopups, SharedPrefsKeys.PRODUCT_POPUPS + productPopupId, productPopup);
-        }
-    }
-
-    public static void saveProductPopup(ProductPopup productPopup) {
-        CustomDBWrapper.save(getPhoneNumber() + DBNames.ProductPopups, SharedPrefsKeys.PRODUCT_POPUPS + productPopup.getId(), productPopup);
-    }
-
-    public static void saveAllProductPopups(List<ProductPopup> productPopupList) {
-        if (productPopupList == null) return;
-        for (ProductPopup productPopup : productPopupList) {
-            // If same productPopup is there and shown, then don't overwrite.
-            ProductPopup tempProductPopup = getProductPopup(productPopup.getId());
-            if (tempProductPopup != null) {
-                productPopup.setAccepted(tempProductPopup.isAccepted());
-            }
-            saveProductPopup(productPopup);
-        }
-    }
-
-    public static void copyProductPopupsOnLogin() {
-        Map<String, ?> savedPopups = CustomDBWrapper.getAll(DBNames.ProductPopups);
-        for (Map.Entry<String, ?> mapEntry : savedPopups.entrySet()) {
-            if (mapEntry.getValue() instanceof String) {
-                ProductPopup anonymousProductPopup = CustomDBWrapper.getObject(DBNames.ProductPopups, mapEntry.getKey(), ProductPopup.class, null);
-                // Copy popup to user popup
-                if (!CustomDBWrapper.contains(getPhoneNumber() + DBNames.ProductPopups, mapEntry.getKey()))
-                    saveProductPopup(anonymousProductPopup);
-                // Set anonymous popups shown false
-                anonymousProductPopup.setAccepted(false);
-                CustomDBWrapper.save(DBNames.ProductPopups, SharedPrefsKeys.PRODUCT_POPUPS + anonymousProductPopup.getId(), anonymousProductPopup);
-            }
-        }
-    }
-
-    /**
-     * Get phone number
-     *
-     * @return phone number or empty string.
-     */
-    private static String getPhoneNumber() {
-        String phoneNumber = DBWrapper.get(CommonLib.SharedPrefsKeys.USER_PHONE, null);
-        return phoneNumber != null ? phoneNumber : "";
-    }
-
-    public static BoldParsedData getParsedData(String inputText) {
-        BoldParsedData parsedData = new BoldParsedData();
-        try {
-            List<String> boldStrings = new ArrayList<>();
-            Pattern pattern = Pattern.compile("<b>[\\s\\S]*?<\\/b>");
-            Matcher matcher = pattern.matcher(inputText);
-            while (matcher.find()) {
-                int start = matcher.start();
-                int end = matcher.end();
-                boldStrings.add(inputText.substring(start, end).replaceAll("<b>", "").replaceAll("</b>", ""));
-            }
-            parsedData.setBoldStrings(boldStrings);
-            parsedData.setCompleteText(inputText.replaceAll("<b>", "").replaceAll("</b>", ""));
-
-        } catch (Exception e) {
-            if (e.getMessage() != null)
-                Log.e(LOG_TAG, e.getMessage(), CommonLib.Priority.MEDIUM);
-        }
-        return parsedData;
-    }
-
-    public static void deleteLocalityAndAddress() {
-        DBWrapper.getInstance()
-            .delete(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS)
-            .delete(CommonLib.SharedPrefsKeys.LOCALITY)
-            .delete(CommonLib.SharedPrefsKeys.CITY)
-            .close();
-    }
-
-
-    // Send currentAddressString always with latitude and longitude, so that all of these always remain in sync
-    public static void onLocationChanged(GrofersDatabaseManager grofersDatabaseManager, String latitude, String longitude, String currentAddressString, String locationSource) {
-
-        DBWrapper.getInstance()
-            .save(SharedPrefsKeys.LATITUDE, latitude)
-            .save(SharedPrefsKeys.LONGITUDE, longitude)
-            .save(SharedPrefsKeys.LOCATION_SOURCE, locationSource)
-            .save(SharedPrefsKeys.CURRENT_ADDRESS, currentAddressString)
-            .save(SharedPrefsKeys.IS_LOCATION_CHANGED, true).close();
-
-        // Delete location specific Notifications
-        grofersDatabaseManager.deleteLocationSpecificNotifications();
-    }
-
-    public static PromotionsWidget.PromotionsWidgetModel getPromotionsWidget(List<WidgetEntityModel> widgets) {
-        if (widgets != null) {
-            for (WidgetEntityModel widgetEntityModel : widgets) {
-                if (widgetEntityModel.getType() == WidgetTypes.TYPE_PROMOTIONS) {
-                    return (PromotionsWidget.PromotionsWidgetModel) widgetEntityModel;
-                }
-            }
-        }
-        return null;
-    }
-
-
-    public static void putString(@NonNull Map<String, String> values, @NonNull String... keys) {
-        putDefault(values, CommonLib.DEFAULT, keys);
-    }
-
-    public static void putInt(@NonNull Map<String, String> values, @NonNull String... keys) {
-        putDefault(values, CommonLib.DEFAULT_INT, keys);
-    }
-
-    public static void putBool(@NonNull Map<String, String> values, @NonNull String... keys) {
-        putDefault(values, GrofersAnalytics.TAG_NO, keys);
-    }
-
-    public static void putDefault(@NonNull Map<String, String> values, String defaultKey, @NonNull String... keys) {
-        for (String key : keys) {
-            if (!values.containsKey(key)) values.put(key, defaultKey);
-        }
-    }
-
-    public static boolean updateConfig(GrofersDatabaseManager grofersDatabaseManager, Configuration config, boolean checkForServiceArea) {
-
-        if (config.isSuccess() && (!checkForServiceArea || config.isServiceArea())) {
-            DBWrapper.getInstance()
-                .save(CommonLib.SharedPrefsKeys.VERIFICATION_NUMBER, config.getVerificationNUmber())
-                .save(CommonLib.SharedPrefsKeys.HELPLINE, config.getHelpline())
-                .save(CommonLib.SharedPrefsKeys.SHOW_CALL_US, config.isShowCallUs())
-                .save(CommonLib.SharedPrefsKeys.LOCATION_CHANGED_RADIUS, config.getNewLocalityRadius())
-                .save(CommonLib.SharedPrefsKeys.LOC_CHANGED_POPUP_INTERVAL, config.getNewLocPopupInterval())
-                .save(CommonLib.SharedPrefsKeys.SHOW_WRITE_TO_US, config.isShowWriteUs())
-                .save(CommonLib.SharedPrefsKeys.SHOW_CHAT_WITH_US, config.isShowChatWithUs())
-                .save(CommonLib.BundleConstants.CANCEL_REASONS, config.getOrderCancelReasonList())
-                .save(CommonLib.SharedPrefsKeys.CITIES_STRING, config.getCitiesString())
-                .save(CommonLib.SharedPrefsKeys.VERIFICATION_NUMBER, config.getVerificationNUmber())
-                .save(CommonLib.SharedPrefsKeys.CDN_BASE_URL, config.getCdnBaseUrl())
-                .save(CommonLib.SharedPrefsKeys.CDN_BUCKET, config.getCdnBucket())
-                .save(CommonLib.SharedPrefsKeys.HELPLINE, config.getHelpline())
-                .save(CommonLib.SharedPrefsKeys.APP_CITY, config.getAppCity());
-
-            CommonLib.saveAllProductPopups(config.getProductPopups());
-
-            if (config.getPopupSessionTime() != null && config.getPopupSessionTime() != -1) {
-                DBWrapper.getInstance().save(CommonLib.SharedPrefsKeys.POPUP_SESSION_TIME, config.getPopupSessionTime().longValue());
-            }
-
-            if (config.getAboutThisReleaseSessionTime() != -1) {
-                DBWrapper.getInstance().save(SharedPrefsKeys.ABOUT_THIS_RELEASE_SESSION_TIME, config.getAboutThisReleaseSessionTime());
-            }
-            DBWrapper.getInstance().close();
-            CommonLib.API_KEY = config.getGoogleAPIKey();
-            return true;
-        }
-        return false;
-    }
-
-    public static boolean compareString(String firstString, String secondString) {
-        if (firstString == null && secondString == null)
-            return true;
-        else if (firstString == null || secondString == null)
-            return false;
-        else {
-            return (firstString.equals(secondString));
-
-        }
-    }
-
-    public static boolean compareBoolean(boolean firstBoolean, boolean secondBoolean) {
-        return firstBoolean == secondBoolean;
-    }
-
-    public static boolean compareMap(Map firstMap, Map secondMap) {
-        if (firstMap == null && secondMap == null)
-            return true;
-        else if (firstMap == null || secondMap == null)
-            return false;
-        else
-            return firstMap.equals(secondMap);
-    }
-
-    public static <T> boolean compareObjects(T object1, T object2, Class eventClass) {
-        if (object1 == null && object2 == null)
-            return true;
-        else if (object1 == null || object2 == null)
-            return false;
-        else {
-            if (object1.getClass().getSimpleName() == object2.getClass().getSimpleName()
-                && object1.getClass().getSimpleName().equals(eventClass.getSimpleName())) {
-                return ((eventClass.cast(object1)).equals(eventClass.cast(object2)));
-            } else {
-                return false;
-            }
-        }
-    }
-
-    // fixme @mohit
-    public static boolean isInvalidMerchant(CartMerchant cartMerchant) {
-        return cartMerchant.getDeliveryCharges() == CartMerchant.DEFAULT_DELIVERY_CHARGE
-                || TextUtils.isEmpty(cartMerchant.getDeliveryType())
-                || TextUtils.isEmpty(cartMerchant.getFacet());
-    }
-
-
-    public static String getStringResourceId(View view) {
-        try {
-            return view.getResources().getResourceName(view.getId());
-        } catch (NotFoundException e) {
-            Log.e(LOG_TAG, e, Priority.HIGH);
-            return view.getClass().getSimpleName();
-        }
-    }
-
-    public static int daysUntilCurrentDate(long epochTime) {
-        Calendar passedDay = getNewCalendarInstance(epochTime);
-        Calendar currentDay = getNewCalendarInstance(System.currentTimeMillis());
-
-        if (passedDay.get(Calendar.YEAR) == currentDay.get(Calendar.YEAR)) {
-            return Math.abs(currentDay.get(Calendar.DAY_OF_YEAR) - passedDay.get(Calendar.DAY_OF_YEAR));
-        } else {
-            if (currentDay.get(Calendar.YEAR) > passedDay.get(Calendar.YEAR)) {
-                //swap them
-                Calendar temp = passedDay;
-                passedDay = currentDay;
-                currentDay = temp;
-            }
-            int extraDays = 0;
-
-            int dayOneOriginalYearDays = passedDay.get(Calendar.DAY_OF_YEAR);
-
-            while (passedDay.get(Calendar.YEAR) > currentDay.get(Calendar.YEAR)) {
-                passedDay.add(Calendar.YEAR, -1);
-                // getActualMaximum() important for leap years
-                extraDays += passedDay.getActualMaximum(Calendar.DAY_OF_YEAR);
-            }
-            return extraDays - currentDay.get(Calendar.DAY_OF_YEAR) + dayOneOriginalYearDays;
-        }
-    }
-
-    public static Calendar getNewCalendarInstance(long timeInMillis) {
-        Calendar calendarForTime = new GregorianCalendar();
-        calendarForTime.setTimeInMillis(timeInMillis);
-        calendarForTime.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
-        return calendarForTime;
-    }
-
-    public static int getObjectHash(Object objectClass) {
-        if (objectClass != null) {
-            return objectClass.hashCode();
-        }
-        return -1;
-    }
-
-    public static boolean canCancelCall(Call<?> apiCall) {
-        return apiCall != null && !apiCall.isExecuted();
-    }
-
+//
+//    public static class MimeTypes {
+//        public static final String IMAGE_JPEG = "image/jpeg";
+//        public static final String TEXT_PLAIN = "text/plain";
+//    }
+//
+//    /**
+//     * This class is used for custom dialog box constants
+//     */
+//    public static class DialogConstants {
+//
+//        /**
+//         * The constant CHANGE_LOCALITY_DIALOG_BOX.
+//         */
+//        public static final String DIALOG_PRIORITY_QUEUE = "dialog_priority_queue";
+//
+//        public static final String CHANGE_LOCALITY_DIALOG_BOX = "change_locality";
+//
+//        public static final String NEW_LOC_DETECTED_DIALOG_BOX = "New Location Detected";
+//
+//        public static final String PLACE_ID_FAILED = "place_id_failed";
+//
+//        /**
+//         * The constant CALL_US.
+//         */
+//        public static final String CALL_US = "call us";
+//        /**
+//         * The constant CONFIRM_MISSED_CALL.
+//         */
+//        public static final String CONFIRM_MISSED_CALL = "confirm_missed_call";
+//        /**
+//         * The constant ID_PICK_LOCALITY.
+//         */
+//        public static final int ID_PICK_LOCALITY = 1;
+//
+//        /**
+//         * The constant CANCEL_ORDER.
+//         */
+//        public static final String CANCEL_ORDER = "cancel_invoice";
+//
+//        /**
+//         * The constant CVV_PAYMENT.
+//         */
+//        public static final String CVV_PAYMENT = "cvv_payment";
+//
+//        /**
+//         * The constant SHOPPING_EXPERIENCE.
+//         */
+//        public static final String SHOPPING_EXPERIENCE = "shopping_experience";
+//
+//        /**
+//         * The constant SHOPPING_EXPERIENCE.
+//         */
+//        public static final String RATE_US = "rate_us";
+//
+//        /**
+//         * The constant SHOPPING_EXPERIENCE.
+//         */
+//        public static final String FEEDBACK = "feedback";
+//
+//        /**
+//         * The constant PAYMENT_FAILURE.
+//         */
+//        public static final String PAYMENT_FAILURE = "payment_failure";
+//
+//        public static final String MIN_ORDER_PROMPT = "min_order_prompt";
+//
+//        /**
+//         * The constant SHOPPING_EXPERIENCE.
+//         */
+//        public static final String DELIVERY_EXPERIENCE = "delivery_experience";
+//
+//        /**
+//         * The constant SHOPPING_EXPERIENCE.
+//         */
+//        public static final String DELIVERY_EXPERIENCE_POSITIVE = "delivery_experience_positive";
+//
+//        /**
+//         * The constant SHOPPING_EXPERIENCE.
+//         */
+//        public static final String DELIVERY_EXPERIENCE_NEGATIVE = "delivery_experience_negative";
+//        /**
+//         * The constant DELETE_LEAF_STATE.
+//         */
+//        public static final String DELETE_LEAF_STATE = "delete_leaf_state";
+//        /**
+//         * The constant DELETE_IMAGE.
+//         */
+//        public static final String DELETE_IMAGE_UPLOADED = "delete_image_uploaded";
+//
+//        public static final String CAMERA_PERMISSION_DENIED = "camera_permission_denied";
+//
+//        public static final String STORAGE_PERMISSION_DENIED = "storage_permission_denied";
+//
+//        public static final String STORAGE_CAMERA_PERMISSION_DENIED = "camera_storage_permission_denied";
+//
+//        public static final String PERMISSION_DENIED = "permission_denied";
+//
+//        public static final String LAUNCH_PERM_SETTINGS = "launch_permissions_settings";
+//
+//        public static final String DELETE_CARD_DIALOG = "delete_card_dialog";
+//
+//        public static final String DIALOG_UPDATE_LOCATION_ON_MAP = "update_location_on_map";
+//
+//        public static final String SCRATCH_CARD = "scratch_card";
+//
+//        public static final String FASTER_DELIVERY_MODAL = "faster_delivery_modal";
+//
+//    }
+//
+//
+//    public static class DialogIds {
+//        public static final int ID_DIALOG_UPDATE_1 = 2;
+//        public static final int ID_DIALOG_UPDATE_2 = 3;
+//        public static final int ID_DIALOG_SHARE = 7;
+//        public static final int ID_DIALOG_ORDERHISTORY = 8;
+//        public static final int ID_WEB_LINK = 9;
+//        public static final int ID_DIALOG_INTERSTITIAL = 10;
+//        public static final int ID_DIALOG_DEEPLINK_FEEDBACK = 11;
+//        //public static final int ID_DIALOG_DEMARCATION = 12;
+//        public static final int ID_DIALOG_BANNER_INFO = 13;
+//        public static final int ID_DIALOG_CALLUS = 201;
+//        public static final int ID_DIALOG_RATE_US = 203;
+//        public static final int ID_DIALOG_SHOPPING_EXP = 204;
+//        public static final int ID_DIALOG_FEEDBACK = 205;
+//        public static final int STORAGE_PERMISSION_DENIED = 206;
+//        public static final int ID_DIALOG_POST_NEVER_ASK_AGAIN = 207;
+//        public static final int ID_DIALOG_CARD_CVV = 208;
+//        public static final int ID_DIALOG_DELETE_CARD = 209;
+//        public static final int ID_UPDATE_LOCATION_ON_MAP = 210;
+//        public static final int ID_CONTACTS_DIALOG_POST_NEVER_ASK_AGAIN = 211;
+//        public static final int ID_SCRATCH_CARD = 212;
+//        public static final int ID_CLAIM_REWARD_DIALOG = 213;
+//    }
+//
+//    public static class DialogFrequency {
+//        public static final int FREQ_UNLIMITED = 0;
+//        public static final int FREQ_ONCE_SESSION = 1;
+//        public static final int FREQ_NA = 2;
+//    }
+//
+//    public class DialogPriority {
+//        public static final double PRIOR_0 = 0;
+//        public static final double PRIOR_1_0 = 1;
+//        public static final double PRIOR_2_0 = 2.0;
+//        public static final double PRIOR_3_0 = 3.0;
+//        public static final double PRIOR_4_0 = 4.0;
+//        public static final double PRIOR_5_1 = 5.1;
+//        public static final double PRIOR_6_1 = 6.1;
+//        public static final double PRIOR_6_2 = 6.2;
+//    }
+//
+//    public static final String CART_PREFERENCES = "cart_preferences";
+//
+//    /**
+//     * The type Priority.
+//     */
+//    public static class Priority {
+//
+//        /**
+//         * The interface Priority constants.
+//         */
+//        @Retention(RetentionPolicy.SOURCE)
+//        @IntDef({VERY_LOW, LOW, MEDIUM, HIGH, VERY_HIGH})
+//        public @interface PriorityConstants {
+//        }
+//
+//        /**
+//         * The constant VERY_LOW.
+//         */
+//        public static final int VERY_LOW = 0;
+//        /**
+//         * The constant LOW.
+//         */
+//        public static final int LOW = 1;
+//        /**
+//         * The constant MEDIUM.
+//         */
+//        public static final int MEDIUM = 2;
+//        /**
+//         * The constant HIGH.
+//         */
+//        public static final int HIGH = 3;
+//        /**
+//         * The constant VERY_HIGH.
+//         */
+//        public static final int VERY_HIGH = 4;
+//    }
+//
+//    public class AnimStates {
+//        public static final int DO_NOTHING = 0;
+//        public static final int EXPAND = 1;
+//        public static final int COLLAPSE = 2;
+//    }
+//
+//    // It's not necessary to send lat, lon etc to this. If not sent, it's picked from SharedPreferences directly
+//    public static Intent getMainActivityIntent(Context context) {
+//        return new Intent(context, ActivityHomeScreen.class);
+//    }
+//
+//    /**
+//     * static class, holds merchant group related static final vars
+//     */
+//    public static class MerchantGroup {
+//        public static final String VALUE = "value";
+//        public static final String EXPRESS = "express";
+//        public static final String NONE = "none";
+//    }
+//
+//    public static class MerchantGroupFacet {
+//        public static final String ALL = "all";
+//        public static final String SHOW_ALL_STORE = "show_all_store";
+//    }
+//
+//    public static void copyCouponCodeToClipboard(Context context, String data, String toastMessage) {
+//
+//        if (TextUtils.isEmpty(data))
+//            return;
+//
+//        ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
+//        ClipData clip = ClipData.newPlainText("Coupon code", data);
+//        String defaultMessage = "Code Copied: " + data;
+//
+//        // Need to capture this exception because a crash is reported in samsumg phones
+//        try {
+//            clipboard.setPrimaryClip(clip);
+//            CustomToastView.makeText(context, TextUtils.isEmpty(toastMessage) ? defaultMessage : toastMessage, Toast.LENGTH_SHORT).show();
+//        } catch (Exception exception) {
+//            Log.e(LOG_TAG, exception, CommonLib.Priority.VERY_HIGH);
+//        }
+//    }
+//
+//    /**
+//     * Check the device to make sure it has the Google Play Services APK. If
+//     * it doesn't, display a dialog that allows users to download the APK from
+//     * the Google Play Store or enable it in the device's system settings.
+//     */
+//    public static boolean checkPlayServices(final Context context) {
+//        try {
+//            final GoogleApiAvailability googleApiAvailability = GoogleApiAvailability.getInstance();
+//            final int resultCode = googleApiAvailability.isGooglePlayServicesAvailable(context);
+//            if (resultCode != ConnectionResult.SUCCESS) {
+//                if (googleApiAvailability.isUserResolvableError(resultCode)) {
+//                    Log.e(LOG_TAG, new Exception("Google Play Services out of date"), Priority.VERY_HIGH);
+//                    if (context != null && context instanceof Activity) {
+//                        ((Activity) context).runOnUiThread(new Runnable() {
+//                            @Override
+//                            public void run() {
+//                                try {
+//                                    googleApiAvailability.getErrorDialog((Activity) context, resultCode,
+//                                        PLAY_SERVICES_RESOLUTION_REQUEST).show();
+//                                } catch (Exception e) {
+//
+//                                }
+//
+//                            }
+//                        });
+//                    }
+//                } else {
+//                    Log.e(LOG_TAG, new Exception("Google Play Services can't be installed"), CommonLib.Priority.VERY_HIGH);
+//                    if (context != null && context instanceof Activity) {
+//                        ((Activity) context).finish();
+//                    }
+//                }
+//                return false;
+//            }
+//            return true;
+//        } catch (Exception e) {
+//            Log.e(LOG_TAG, e, Priority.VERY_HIGH);
+//            return false;
+//        }
+//    }
+//
+//    public static void destroyPaymentParams() {
+//        DBWrapper.getInstance().save(PaymentsConfig.IS_GC_CHECKED, true).close();
+//        PaymentsConfig.destroyOnFinish();
+//    }
+//
+//    public static final boolean shouldUpRecreateTask(Activity from) {
+//        return from.getIntent().getBooleanExtra(CommonLib.BundleConstants.FROM_NOTIFICATION, false);
+//    }
+//
+//    public static MinOrderPrompt_ getNonCancellablePrompt(Bundle bundle) {
+//        MinOrderPrompt_ customDialogBox = new MinOrderPrompt_();
+//        customDialogBox.setCancelable(false);
+//        customDialogBox.setArguments(bundle);
+//        return customDialogBox;
+//    }
+//
+//    public static RateDeliveryDialog_ getRateDeliveryPrompt(Bundle bundle) {
+//        RateDeliveryDialog_ rateDeliveryDialog = new RateDeliveryDialog_();
+//        rateDeliveryDialog.setCancelable(false);
+//        rateDeliveryDialog.setArguments(bundle);
+//        return rateDeliveryDialog;
+//    }
+//
+//    public static void saveBooleanMapInPreference(String key, HashMap<String, Boolean> map, String name) {
+//        CustomDBWrapper.save(name, key, map);
+//    }
+//
+//    public static HashMap<String, Boolean> getBooleanMapFromPreference(String key, String name) {
+//
+//        HashMap<String, Boolean> map = CustomDBWrapper.getObject(name, key, HashMap.class, new HashMap<String, Boolean>(1));
+//        return map;
+//    }
+//
+//    public static void clearSharedPreference(String name) {
+//        CustomDBWrapper.destroy(name);
+//    }
+//
+//    public static boolean isEmailValid(String email) {
+//        EmailValidator validator = new EmailValidator();
+//        return validator.validate(email);
+//    }
+//
+//    public static String getStringFromList(List<String> list) {
+//        String listString = "";
+//        if (list != null && list.size() > 0) {
+//            StringBuilder listStringBuilder = new StringBuilder();
+//            listStringBuilder.append(CommonLib.DELIMITER);
+//            for (String item : list)
+//            listStringBuilder.append(item).append(CommonLib.DELIMITER);
+//            listString = listStringBuilder.toString();
+//        }
+//        return listString;
+//    }
+//
+//    public static Map<String, String> getMapFromBundle(Bundle bundle) {
+//        Map<String, String> map = new HashMap<>();
+//        if (bundle != null) {
+//            for (String key : bundle.keySet()) {
+//                map.put(key, bundle.getString(key));
+//            }
+//        }
+//        return map;
+//    }
+//
+//    public static Map<String, String> getMapFromBundleUsingReflection(Bundle bundle) {
+//        try {
+//            Field mapField = bundle.getClass().getSuperclass()
+//                .getDeclaredField("mMap");
+//            mapField.setAccessible(true);
+//            return (HashMap<String, String>) mapField.get(bundle);
+//
+//        } catch (NoSuchFieldException e) {
+//            e.printStackTrace();
+//        } catch (IllegalAccessException e) {
+//            e.printStackTrace();
+//        } catch (Exception e) {
+//            e.printStackTrace();
+//        }
+//        return null;
+//    }
+//
+//    public static String removeTrailingZeroes(double d) {
+//        if (d == (long) d)
+//            return String.format("%d", (long) d);
+//        else
+//            return String.format("%s", d);
+//    }
+//
+//    private static Map<String, List<String>> screenToSimilarContextScreenMap;
+//
+//    private static List<String> getAllowedScreens(String screen) {
+//        List<String> allowedLastScreenList = new ArrayList<String>();
+//        switch (screen) {
+//            case GrofersAnalytics.SCREEN_PRODUCT_LISTING:
+//            allowedLastScreenList.add(GrofersAnalytics.SCREEN_MERCHANT_DETAIL);
+//            break;
+//            case GrofersAnalytics.SCREEN_PRODUCT_DETAIL:
+//            allowedLastScreenList.add(GrofersAnalytics.SCREEN_PRODUCT_LISTING);
+//            allowedLastScreenList.add(GrofersAnalytics.SCREEN_MERCHANT_DETAIL); //ever happens ?
+//            allowedLastScreenList.add(GrofersAnalytics.SCREEN_STORE_SEARCH_RESULTS);
+//            allowedLastScreenList.add(GrofersAnalytics.SCREEN_REORDER_PRODUCTS);
+//            break;
+//            case GrofersAnalytics.SCREEN_STORE_SEARCH_RESULTS:
+//            allowedLastScreenList.add(GrofersAnalytics.SCREEN_PRODUCT_DETAIL);
+//            allowedLastScreenList.add(GrofersAnalytics.SCREEN_PRODUCT_LISTING);
+//            allowedLastScreenList.add(GrofersAnalytics.SCREEN_MERCHANT_DETAIL);
+//            break;
+//            case GrofersAnalytics.SCREEN_STORE_SEARCH_SUGGESTIONS:
+//            allowedLastScreenList.add(GrofersAnalytics.SCREEN_PRODUCT_DETAIL);
+//            allowedLastScreenList.add(GrofersAnalytics.SCREEN_PRODUCT_LISTING);
+//            allowedLastScreenList.add(GrofersAnalytics.SCREEN_MERCHANT_DETAIL);
+//            break;
+//            case GrofersAnalytics.SCREEN_REORDER_PRODUCTS:
+//            allowedLastScreenList.add(GrofersAnalytics.SCREEN_MERCHANT_DETAIL);
+//            allowedLastScreenList.add(GrofersAnalytics.SCREEN_PRODUCT_DETAIL);
+//            break;
+//            case GrofersAnalytics.SCREEN_MERCHANT_DETAIL:
+//            allowedLastScreenList.add(GrofersAnalytics.SCREEN_REORDER_PRODUCTS);
+//            default:
+//            break;
+//        }
+//        return allowedLastScreenList;
+//    }
+//
+//    private static DecimalFormat currencyDecimalFormat;
+//
+//    public static String getIndianFormatCurrency(double amount) {
+//        if (priceCache.get(amount) != null) {
+//            return priceCache.get(amount);
+//        }
+//        if (currencyDecimalFormat == null) {
+//            NumberFormat nf = NumberFormat.getCurrencyInstance(new Locale("en", "IN"));
+//            DecimalFormatSymbols decimalFormatSymbols = ((DecimalFormat) nf).getDecimalFormatSymbols();
+//            decimalFormatSymbols.setCurrencySymbol("\u20b9");
+//            ((DecimalFormat) nf).setDecimalFormatSymbols(decimalFormatSymbols);
+//            currencyDecimalFormat = (DecimalFormat) nf;
+//        }
+//        String currencyString = currencyDecimalFormat.format(amount).replaceAll("\\s+", "");
+//        String formattedString = currencyString.substring(0, currencyString.length() - 3);
+//        priceCache.put(amount, formattedString);
+//        return formattedString;
+//    }
+//
+//    public static String getIndianFormatCurrency(long amount) {
+//        try {
+//            return getIndianFormatCurrency((double) amount);
+//        } catch (NumberFormatException e) {
+//            return getIndianFormatCurrency(0);
+//        }
+//    }
+//
+//    public static String getIndianFormatCurrency(String amount) {
+//        if (!TextUtils.isEmpty(amount)) {
+//            try {
+//                return getIndianFormatCurrency(Double.parseDouble(amount));
+//            } catch (NumberFormatException e) {
+//                e.printStackTrace();
+//                return getIndianFormatCurrency(0);
+//            }
+//        } else
+//            return getIndianFormatCurrency(0);
+//    }
+//
+//    public static Uri getDefaultUri() {
+//        Uri.Builder builder = new Uri.Builder();
+//        builder.scheme(DeeplinkAction.GROFERS_HOST);
+//        builder.authority(AppActions.HOME.toString());
+//        return builder.build();
+//    }
+//
+//    public static String getDefaultUriString() {
+//        return getDefaultUri().toString();
+//    }
+//
+//    public static int getStatusBarHeightInPx(Context context) {
+//        int result = 0;
+//        int resourceId = context.getResources().getIdentifier("status_bar_height", "dimen", "android");
+//        if (resourceId > 0) {
+//            result = context.getResources().getDimensionPixelSize(resourceId);
+//        }
+//        return result;
+//    }
+//
+//
+//    public static boolean updateApis() {
+//        if (!isApiUpdated) {
+//            Api.GrofersApi.AUTHORITY = DBWrapper.get(CommonLib.SharedPrefsKeys.API_AUTHORITY, Api.GrofersApi.AUTHORITY);
+//            Api.GrofersApi.SCHEME = DBWrapper.get(CommonLib.SharedPrefsKeys.API_SCHEME, Api.GrofersApi.SCHEME);
+//            isApiUpdated = true;
+//            return true;
+//        }
+//        return false;
+//    }
+//
+//    public static String getStackTraceAsString(Exception e) {
+//        StringWriter sw = new StringWriter();
+//        PrintWriter pw = new PrintWriter(sw);
+//        e.printStackTrace(pw);
+//        return sw.toString();
+//    }
+//
+//    public static class Cursors {
+//        public static final int ID_LOADER_CART = 1;
+//        public static final int ID_LOADER_MERCHANT = 2;
+//        public static final int ID_CART_LOADER = 1025;
+//        public static final int ID_UNIQUE_SKU = 2023;
+//
+//        public static androidx.loader.content.CursorLoader getCursorLoader(Context context, int id, String storeId) {
+//            if (id == CommonLib.Cursors.ID_CART_LOADER) {
+//                String[] projection = new String[]{
+//                    "sum(" + StoreContract.CartEntry.QUANTITY + " * " + StoreContract.CartEntry.PRICE + ") as total_price",
+//                    "sum(" + StoreContract.CartEntry.QUANTITY + ") as quantity"};
+//
+//                return new androidx.loader.content.CursorLoader(context, StoreContract.CartEntry.CONTENT_URI, projection, null, null, null);
+//            } else if (id == ID_LOADER_MERCHANT) {
+//                String selection = StoreContract.CartEntry.MERCHANT_ID + " = ?";
+//                String[] selectionArgs = new String[]{storeId};
+//
+//                return new androidx.loader.content.CursorLoader(context, StoreContract.CartEntry.CONTENT_URI, null, selection, selectionArgs, null);
+//            } else if (id == CommonLib.Cursors.ID_UNIQUE_SKU) {
+//                return new androidx.loader.content.CursorLoader(context, StoreContract.CartEntry.CONTENT_URI, null, null, null, null);
+//            }
+//            return null;
+//        }
+//
+//        public static androidx.loader.content.CursorLoader getCartCursorLoader(Context context, int id) {
+//            if (id == CommonLib.Cursors.ID_CART_LOADER) {
+//                String[] projection = new String[]{
+//                    "sum(" + StoreContract.CartEntry.QUANTITY + " * " + StoreContract.CartEntry.PRICE + ") as total_price",
+//                    "sum(" + StoreContract.CartEntry.QUANTITY + ") as quantity"};
+//
+//                return new androidx.loader.content.CursorLoader(context, StoreContract.CartEntry.CONTENT_URI, projection, null, null, null);
+//            } else if (id == CommonLib.Cursors.ID_UNIQUE_SKU) {
+//                return new androidx.loader.content.CursorLoader(context, StoreContract.CartEntry.CONTENT_URI, null, null, null, null);
+//            }
+//            return null;
+//        }
+//
+//        public static androidx.loader.content.CursorLoader getMerchantCursorLoader(Context context, int id, String storeId) {
+//            if (id == ID_LOADER_MERCHANT) {
+//                String selection = StoreContract.CartEntry.MERCHANT_ID + " = ?";
+//                String[] selectionArgs = new String[]{storeId};
+//
+//                return new androidx.loader.content.CursorLoader(context, StoreContract.CartEntry.CONTENT_URI, null, selection, selectionArgs, null);
+//            }
+//            return null;
+//        }
+//    }
+//
+//    @CheckResult
+//    public static Intent getProductDetailPageIntent(Context context, String productID, String actualProductID,
+//    Merchant merchant, String rootCatIds, String merchantCatIds,
+//    String cachedImageUrl, Bundle dataBundle) {
+//        Intent intent = new Intent(context, ActivityProductDetails.class);
+//        intent.putExtra(BundleConstants.ARG_ACTUAL_PRODUCT_ID, actualProductID);
+//        intent.putExtra(BundleConstants.ARG_MERCHANT, merchant);
+//        intent.putExtra(BundleConstants.ARG_PRODUCT_ID, productID);
+//        intent.putExtra(BundleConstants.ARG_ROOT_CAT_IDS, rootCatIds);
+//        intent.putExtra(BundleConstants.ARG_MERCHANT_CAT_IDS, merchantCatIds);
+//        intent.putExtra(BundleConstants.ARG_CACHED_IMAGE_URL, cachedImageUrl);
+//        if (dataBundle != null) {
+//            intent.putExtras(dataBundle);
+//        }
+//        return intent;
+//    }
+//
+//    /**
+//     * Get Headers for PostMan BulkEdit direct paste
+//     *
+//     * @param headers the headers
+//     * @return headers as string
+//     */
+//    public static String getHeadersForBulkEdit(Map<String, String> headers) {
+//        StringBuilder builder = new StringBuilder();
+//        for (String key : headers.keySet()) {
+//            builder.append(key).append(':').append(headers.get(key)).append("\r\n");
+//        }
+//        return builder.toString();
+//    }
+//
+//    /**
+//     * Call to show the Product Popup
+//     *
+//     * @param context
+//     * @param productPopupId
+//     * @return true if product popup is shown, else false
+//     */
+//    public static boolean showProductPopup(Context context, int productPopupId) {
+//        if (shouldShowProductPopup(productPopupId)) {
+//            ProductPopup productPopup = getProductPopup(productPopupId);
+//            ActivityOptionsCompat options = ActivityOptionsCompat.makeCustomAnimation(context, 0, 0);
+//            ActivityProductPopup_.intent(context).productPopup(productPopup).withOptions(options.toBundle()).startForResult(CommonLib.IntentId.INTENT_PRODUCT_POPUP);
+//            return true;
+//        }
+//        return false;
+//    }
+//
+//    public static boolean shouldShowProductPopup(int productPopupId) {
+//        ProductPopup productPopup = getProductPopup(productPopupId);
+//        return productPopup != null && !productPopup.isAccepted();
+//    }
+//
+//    public static ProductPopup getProductPopup(int productPopupId) {
+//        return CustomDBWrapper.getObject(getPhoneNumber() + DBNames.ProductPopups, SharedPrefsKeys.PRODUCT_POPUPS + productPopupId, ProductPopup.class, null);
+//    }
+//
+//    public static void setProductPopupAccepted(int productPopupId) {
+//        ProductPopup productPopup = getProductPopup(productPopupId);
+//        if (productPopup != null) {
+//            productPopup.setAccepted(true);
+//            CustomDBWrapper.save(getPhoneNumber() + DBNames.ProductPopups, SharedPrefsKeys.PRODUCT_POPUPS + productPopupId, productPopup);
+//        }
+//    }
+//
+//    public static void saveProductPopup(ProductPopup productPopup) {
+//        CustomDBWrapper.save(getPhoneNumber() + DBNames.ProductPopups, SharedPrefsKeys.PRODUCT_POPUPS + productPopup.getId(), productPopup);
+//    }
+//
+//    public static void saveAllProductPopups(List<ProductPopup> productPopupList) {
+//        if (productPopupList == null) return;
+//        for (ProductPopup productPopup : productPopupList) {
+//            // If same productPopup is there and shown, then don't overwrite.
+//            ProductPopup tempProductPopup = getProductPopup(productPopup.getId());
+//            if (tempProductPopup != null) {
+//                productPopup.setAccepted(tempProductPopup.isAccepted());
+//            }
+//            saveProductPopup(productPopup);
+//        }
+//    }
+//
+//
+//    /**
+//     * Get phone number
+//     *
+//     * @return phone number or empty string.
+//     */
+//    private static String getPhoneNumber() {
+//        String phoneNumber = DBWrapper.get(CommonLib.SharedPrefsKeys.USER_PHONE, null);
+//        return phoneNumber != null ? phoneNumber : "";
+//    }
+//
+//    public static BoldParsedData getParsedData(String inputText) {
+//        BoldParsedData parsedData = new BoldParsedData();
+//        try {
+//            List<String> boldStrings = new ArrayList<>();
+//            Pattern pattern = Pattern.compile("<b>[\\s\\S]*?<\\/b>");
+//            Matcher matcher = pattern.matcher(inputText);
+//            while (matcher.find()) {
+//                int start = matcher.start();
+//                int end = matcher.end();
+//                boldStrings.add(inputText.substring(start, end).replaceAll("<b>", "").replaceAll("</b>", ""));
+//            }
+//            parsedData.setBoldStrings(boldStrings);
+//            parsedData.setCompleteText(inputText.replaceAll("<b>", "").replaceAll("</b>", ""));
+//
+//        } catch (Exception e) {
+//            if (e.getMessage() != null)
+//                Log.e(LOG_TAG, e.getMessage(), CommonLib.Priority.MEDIUM);
+//        }
+//        return parsedData;
+//    }
+//
+//    public static void deleteLocalityAndAddress() {
+//        DBWrapper.getInstance()
+//            .delete(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS)
+//            .delete(CommonLib.SharedPrefsKeys.LOCALITY)
+//            .delete(CommonLib.SharedPrefsKeys.CITY)
+//            .close();
+//    }
+//
+//
+//    // Send currentAddressString always with latitude and longitude, so that all of these always remain in sync
+//    public static void onLocationChanged(GrofersDatabaseManager grofersDatabaseManager, String latitude, String longitude, String currentAddressString, String locationSource) {
+//
+//        DBWrapper.getInstance()
+//            .save(SharedPrefsKeys.LATITUDE, latitude)
+//            .save(SharedPrefsKeys.LONGITUDE, longitude)
+//            .save(SharedPrefsKeys.LOCATION_SOURCE, locationSource)
+//            .save(SharedPrefsKeys.CURRENT_ADDRESS, currentAddressString)
+//            .save(SharedPrefsKeys.IS_LOCATION_CHANGED, true).close();
+//
+//        // Delete location specific Notifications
+//        grofersDatabaseManager.deleteLocationSpecificNotifications();
+//    }
+//
+//    public static PromotionsWidget.PromotionsWidgetModel getPromotionsWidget(List<WidgetEntityModel> widgets) {
+//        if (widgets != null) {
+//            for (WidgetEntityModel widgetEntityModel : widgets) {
+//                if (widgetEntityModel.getType() == WidgetTypes.TYPE_PROMOTIONS) {
+//                    return (PromotionsWidget.PromotionsWidgetModel) widgetEntityModel;
+//                }
+//            }
+//        }
+//        return null;
+//    }
+//
+//
+//    public static void putString(@NonNull Map<String, String> values, @NonNull String... keys) {
+//        putDefault(values, CommonLib.DEFAULT, keys);
+//    }
+//
+//    public static void putInt(@NonNull Map<String, String> values, @NonNull String... keys) {
+//        putDefault(values, CommonLib.DEFAULT_INT, keys);
+//    }
+//
+//    public static void putBool(@NonNull Map<String, String> values, @NonNull String... keys) {
+//        putDefault(values, GrofersAnalytics.TAG_NO, keys);
+//    }
+//
+//    public static void putDefault(@NonNull Map<String, String> values, String defaultKey, @NonNull String... keys) {
+//        for (String key : keys) {
+//            if (!values.containsKey(key)) values.put(key, defaultKey);
+//        }
+//    }
+//
+//    public static boolean updateConfig(GrofersDatabaseManager grofersDatabaseManager, Configuration config, boolean checkForServiceArea) {
+//
+//        if (config.isSuccess() && (!checkForServiceArea || config.isServiceArea())) {
+//            DBWrapper.getInstance()
+//                .save(CommonLib.SharedPrefsKeys.VERIFICATION_NUMBER, config.getVerificationNUmber())
+//                .save(CommonLib.SharedPrefsKeys.HELPLINE, config.getHelpline())
+//                .save(CommonLib.SharedPrefsKeys.SHOW_CALL_US, config.isShowCallUs())
+//                .save(CommonLib.SharedPrefsKeys.LOCATION_CHANGED_RADIUS, config.getNewLocalityRadius())
+//                .save(CommonLib.SharedPrefsKeys.LOC_CHANGED_POPUP_INTERVAL, config.getNewLocPopupInterval())
+//                .save(CommonLib.SharedPrefsKeys.SHOW_WRITE_TO_US, config.isShowWriteUs())
+//                .save(CommonLib.SharedPrefsKeys.SHOW_CHAT_WITH_US, config.isShowChatWithUs())
+//                .save(CommonLib.BundleConstants.CANCEL_REASONS, config.getOrderCancelReasonList())
+//                .save(CommonLib.SharedPrefsKeys.CITIES_STRING, config.getCitiesString())
+//                .save(CommonLib.SharedPrefsKeys.VERIFICATION_NUMBER, config.getVerificationNUmber())
+//                .save(CommonLib.SharedPrefsKeys.CDN_BASE_URL, config.getCdnBaseUrl())
+//                .save(CommonLib.SharedPrefsKeys.CDN_BUCKET, config.getCdnBucket())
+//                .save(CommonLib.SharedPrefsKeys.HELPLINE, config.getHelpline())
+//                .save(CommonLib.SharedPrefsKeys.APP_CITY, config.getAppCity());
+//
+//            CommonLib.saveAllProductPopups(config.getProductPopups());
+//
+//            if (config.getPopupSessionTime() != null && config.getPopupSessionTime() != -1) {
+//                DBWrapper.getInstance().save(CommonLib.SharedPrefsKeys.POPUP_SESSION_TIME, config.getPopupSessionTime().longValue());
+//            }
+//
+//            if (config.getAboutThisReleaseSessionTime() != -1) {
+//                DBWrapper.getInstance().save(SharedPrefsKeys.ABOUT_THIS_RELEASE_SESSION_TIME, config.getAboutThisReleaseSessionTime());
+//            }
+//            DBWrapper.getInstance().close();
+//            CommonLib.API_KEY = config.getGoogleAPIKey();
+//            return true;
+//        }
+//        return false;
+//    }
+//
+//    public static boolean compareString(String firstString, String secondString) {
+//        if (firstString == null && secondString == null)
+//            return true;
+//        else if (firstString == null || secondString == null)
+//            return false;
+//        else {
+//            return (firstString.equals(secondString));
+//
+//        }
+//    }
+//
+//    public static boolean compareBoolean(boolean firstBoolean, boolean secondBoolean) {
+//        return firstBoolean == secondBoolean;
+//    }
+//
+//    public static boolean compareMap(Map firstMap, Map secondMap) {
+//        if (firstMap == null && secondMap == null)
+//            return true;
+//        else if (firstMap == null || secondMap == null)
+//            return false;
+//        else
+//            return firstMap.equals(secondMap);
+//    }
+//
+//    public static <T> boolean compareObjects(T object1, T object2, Class eventClass) {
+//        if (object1 == null && object2 == null)
+//            return true;
+//        else if (object1 == null || object2 == null)
+//            return false;
+//        else {
+//            if (object1.getClass().getSimpleName() == object2.getClass().getSimpleName()
+//                && object1.getClass().getSimpleName().equals(eventClass.getSimpleName())) {
+//                return ((eventClass.cast(object1)).equals(eventClass.cast(object2)));
+//            } else {
+//                return false;
+//            }
+//        }
+//    }
+//
+//    // fixme @mohit
+//    public static boolean isInvalidMerchant(CartMerchant cartMerchant) {
+//        return cartMerchant.getDeliveryCharges() == CartMerchant.DEFAULT_DELIVERY_CHARGE
+//                || TextUtils.isEmpty(cartMerchant.getDeliveryType())
+//                || TextUtils.isEmpty(cartMerchant.getFacet());
+//    }
+//
+//
+//    public static String getStringResourceId(View view) {
+//        try {
+//            return view.getResources().getResourceName(view.getId());
+//        } catch (NotFoundException e) {
+//            Log.e(LOG_TAG, e, Priority.HIGH);
+//            return view.getClass().getSimpleName();
+//        }
+//    }
+//
+//    public static int daysUntilCurrentDate(long epochTime) {
+//        Calendar passedDay = getNewCalendarInstance(epochTime);
+//        Calendar currentDay = getNewCalendarInstance(System.currentTimeMillis());
+//
+//        if (passedDay.get(Calendar.YEAR) == currentDay.get(Calendar.YEAR)) {
+//            return Math.abs(currentDay.get(Calendar.DAY_OF_YEAR) - passedDay.get(Calendar.DAY_OF_YEAR));
+//        } else {
+//            if (currentDay.get(Calendar.YEAR) > passedDay.get(Calendar.YEAR)) {
+//                //swap them
+//                Calendar temp = passedDay;
+//                passedDay = currentDay;
+//                currentDay = temp;
+//            }
+//            int extraDays = 0;
+//
+//            int dayOneOriginalYearDays = passedDay.get(Calendar.DAY_OF_YEAR);
+//
+//            while (passedDay.get(Calendar.YEAR) > currentDay.get(Calendar.YEAR)) {
+//                passedDay.add(Calendar.YEAR, -1);
+//                // getActualMaximum() important for leap years
+//                extraDays += passedDay.getActualMaximum(Calendar.DAY_OF_YEAR);
+//            }
+//            return extraDays - currentDay.get(Calendar.DAY_OF_YEAR) + dayOneOriginalYearDays;
+//        }
+//    }
+//
+//    public static Calendar getNewCalendarInstance(long timeInMillis) {
+//        Calendar calendarForTime = new GregorianCalendar();
+//        calendarForTime.setTimeInMillis(timeInMillis);
+//        calendarForTime.setTimeZone(TimeZone.getTimeZone("Asia/Kolkata"));
+//        return calendarForTime;
+//    }
+//
+//    public static int getObjectHash(Object objectClass) {
+//        if (objectClass != null) {
+//            return objectClass.hashCode();
+//        }
+//        return -1;
+//    }
+//
+//    public static boolean canCancelCall(Call<?> apiCall) {
+//        return apiCall != null && !apiCall.isExecuted();
+//    }
+//
     public static boolean isPackageInstalled(String packageName, Context context) {
         if (TextUtils.isEmpty(packageName))
             return false;
@@ -3412,177 +3295,168 @@ public class CommonLib {
         try {
             return packageManager.getPackageInfo(packageName, PackageManager.GET_ACTIVITIES).activities != null;
         } catch (PackageManager.NameNotFoundException e) {
-            Log.e(LOG_TAG, packageName + "NOT INSTALLED ON PHONE", CommonLib.Priority.LOW);
+//            Log.e(LOG_TAG, packageName + "NOT INSTALLED ON PHONE", CommonLib.Priority.LOW);
         }
 
         return false;
     }
-
-    public static Drawable getAppIcon(String packageName, Context context) {
-        PackageManager packageManager = context.getPackageManager();
-        try {
-            return packageManager.getApplicationIcon(packageName);
-        } catch (PackageManager.NameNotFoundException e) {
-            Log.e(LOG_TAG, e, CommonLib.Priority.LOW);
-        }
-
-        return null;
-    }
-
-    public static String getAppName(String packageName, Context context) {
-        PackageManager packageManager = context.getPackageManager();
-        try {
-            ApplicationInfo applicationInfo = packageManager.getApplicationInfo(packageName, 0);
-            return (String) packageManager.getApplicationLabel(applicationInfo);
-        } catch (PackageManager.NameNotFoundException e) {
-            Log.e(LOG_TAG, e, CommonLib.Priority.LOW);
-        }
-
-        return null;
-    }
-
-    public static boolean isNavigationDeeplinkPresent() {
-        return !CommonLib.DEFAULT.equals(CustomDBWrapper.get(CommonLib.PREFS_FILE_NAME, MyFcmListener.URI, CommonLib.DEFAULT));
-    }
-
-    public static boolean isDeliveryTypeFixed(String deliveryType) {
-        return Merchant.DELIVERY_TYPE_FIXED.equals(deliveryType);
-    }
-
-    public static String getPlayStoreEmailId(DeviceInfo deviceInfo) {
-
-        String userEmailId = DBWrapper.get(CommonLib.DeviceInfoConstants.PLAY_STORE_USER_EMAIL, CommonLib.DeviceInfoConstants.DEFAULT);
-        try {
-            if (userEmailId == CommonLib.DeviceInfoConstants.DEFAULT) {
-                Account account = deviceInfo.getAccount();
-                if (account != null) {
-                    userEmailId = account.name;
-                }
-                DBWrapper.getInstance().save(CommonLib.DeviceInfoConstants.PLAY_STORE_USER_EMAIL, userEmailId).close();
-            }
-        } catch (Exception e) {
-            Log.e(LOG_TAG, e, Priority.HIGH);
-        }
-        return userEmailId;
-    }
-
+//
+//    public static Drawable getAppIcon(String packageName, Context context) {
+//        PackageManager packageManager = context.getPackageManager();
+//        try {
+//            return packageManager.getApplicationIcon(packageName);
+//        } catch (PackageManager.NameNotFoundException e) {
+//            Log.e(LOG_TAG, e, CommonLib.Priority.LOW);
+//        }
+//
+//        return null;
+//    }
+//
+//    public static String getAppName(String packageName, Context context) {
+//        PackageManager packageManager = context.getPackageManager();
+//        try {
+//            ApplicationInfo applicationInfo = packageManager.getApplicationInfo(packageName, 0);
+//            return (String) packageManager.getApplicationLabel(applicationInfo);
+//        } catch (PackageManager.NameNotFoundException e) {
+//            Log.e(LOG_TAG, e, CommonLib.Priority.LOW);
+//        }
+//
+//        return null;
+//    }
+//
+//    public static boolean isNavigationDeeplinkPresent() {
+//        return !CommonLib.DEFAULT.equals(CustomDBWrapper.get(CommonLib.PREFS_FILE_NAME, MyFcmListener.URI, CommonLib.DEFAULT));
+//    }
+//
+//    public static boolean isDeliveryTypeFixed(String deliveryType) {
+//        return Merchant.DELIVERY_TYPE_FIXED.equals(deliveryType);
+//    }
+//
+//    public static String getPlayStoreEmailId(DeviceInfo deviceInfo) {
+//
+//        String userEmailId = DBWrapper.get(CommonLib.DeviceInfoConstants.PLAY_STORE_USER_EMAIL, CommonLib.DeviceInfoConstants.DEFAULT);
+//        try {
+//            if (userEmailId == CommonLib.DeviceInfoConstants.DEFAULT) {
+//                Account account = deviceInfo.getAccount();
+//                if (account != null) {
+//                    userEmailId = account.name;
+//                }
+//                DBWrapper.getInstance().save(CommonLib.DeviceInfoConstants.PLAY_STORE_USER_EMAIL, userEmailId).close();
+//            }
+//        } catch (Exception e) {
+//            Log.e(LOG_TAG, e, Priority.HIGH);
+//        }
+//        return userEmailId;
+//    }
+//
     public static boolean isUserVerifiedByServer(Verification verification) {
         return verification.isSuccess() && verification.isVerified();
     }
-
-    public static boolean isUriGrofersWeb(Context context, Uri uri) {
-        return (StringUtils.getString(context, R.string.host_alt).equals(uri.getHost()) || StringUtils.getString(context, R.string.host).equals(uri.getHost()))
-                && (!ListUtils.isValidList(uri.getPathSegments()))
-                && (!ListUtils.isValidSet(uri.getQueryParameterNames()));
-    }
-
-    public static void openSBCLandingPage(Context context, RemoteConfigUtils remoteConfigUtils, DeeplinkAction deeplinkAction) {
-        deeplinkAction.performAction(context, remoteConfigUtils.getSbcLayoutDeeplink(), null);
-    }
-
-    public static void openSBCBottomSheet(@Nullable Context context, @Nullable BottomSheetData sbcBottomSheetData) {
-        if (context != null && sbcBottomSheetData != null) {
-            SbcBottomSheetDialog sbcBottomSheetDialog = new SbcBottomSheetDialog(context, PageAttributesHandler.INSTANCE.getCurrentPageModel(), sbcBottomSheetData);
-            sbcBottomSheetDialog.show();
-        }
-    }
-
-    public static float getPercentage(float numerator, float denominator) {
-        return getPercentage(numerator, denominator, 2);
-    }
-
-    public static float getPercentage(float numerator, float denominator, int decimels) {
-        int factor = (int) Math.pow(10, decimels);
-        return (float) Math.round((numerator * factor / denominator) * factor) / factor;
-    }
-
-    public static boolean isSavingsMoreThanFee(float totalSbcSavingAmount, float totalGrofersSavingsAmount, RemoteConfigUtils remoteConfigUtils) {
-        return totalSbcSavingAmount - totalGrofersSavingsAmount > remoteConfigUtils.getSbcMinMembershipCost();
-    }
-
-    public static long getDaysPastSince(long timeStamp) {
-        long differenceInMillis = System.currentTimeMillis() - timeStamp;
-        return TimeUnit.MILLISECONDS.toDays(differenceInMillis);
-    }
-
-    public static void trackRatingDeniedPeriod(RemoteConfigUtils remoteConfigUtils) {
-        long ratingDeniedTimestamp = DBWrapper.getLong(CommonLib.SharedPrefsKeys.APP_RATING_DENIED_TIMESTAMP, CommonLib.DEFAULT_LONG);
-
-        if (ratingDeniedTimestamp > 0 && CommonLib.getDaysPastSince(ratingDeniedTimestamp) >= remoteConfigUtils.getRatingDeniedSnoozeDuration()) {
-            DBWrapper.getInstance().delete(CommonLib.SharedPrefsKeys.APP_RATING_DENIED_TIMESTAMP).close();
-        }
-    }
-
-    //We need to skip the tutorial n times. Backend can't do this for some reason.
-    public static boolean shouldShowTutorial(WidgetTutorial widgetTutorial) {
-        if (widgetTutorial == null || widgetTutorial.getId() < 0)
-            return false;
-        int noOfTimesSkipped = DBWrapper.getInt(getTutorialKey(widgetTutorial.getId()), 0);
-        if (noOfTimesSkipped < widgetTutorial.getSkipCount()) {
-            DBWrapper.getInstance().save(getTutorialKey(widgetTutorial.getId()), noOfTimesSkipped + 1).close();
-        }
-        return noOfTimesSkipped == widgetTutorial.getSkipCount();
-    }
-
-    public static void setTutorialShown(WidgetTutorial widgetTutorial) {
-        if (widgetTutorial != null && widgetTutorial.getId() > 0) {
-            DBWrapper.getInstance().save(getTutorialKey(widgetTutorial.getId()), widgetTutorial.getSkipCount() + 1).close();
-        }
-    }
-
-    @SuppressLint("DefaultLocale")
-    private static String getTutorialKey(int id) {
-        return GrofersApplication.getContext().getString(R.string.tutorial_key, id);
-    }
-
-    public static boolean checkSbcPromotionData(RemoteConfigUtils remoteConfigUtils) {
-        return (remoteConfigUtils.getSbcPromotionData() != null || remoteConfigUtils.getSbcGratificationData() != null);
-    }
-
-    public static void goToHomeScreen(Context context) {
-        Intent intent = CommonLib.getMainActivityIntent(context);
-        intent.putExtra(GrofersAnalytics.TAG_SOURCE, GrofersAnalytics.SCREEN_THANK_YOU);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
-        context.startActivity(intent);
-    }
-
-    public static <T> boolean isReferenceLive(WeakReference<T> weakReference) {
-        return weakReference != null && weakReference.get() != null;
-    }
-
-    public static String getDeviceLogs() {
-        try {
-            Process process = Runtime.getRuntime().exec("logcat -d");
-            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(process.getInputStream()));
-            StringBuilder log = new StringBuilder();
-            String line;
-
-            while ((line = bufferedReader.readLine()) != null) {
-                log.append("\n").append(line);
-            }
-            return log.toString();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-        return null;
-    }
-
-    /**
-     * Returns true if keyboard is open works well with tree observer
-     *
-     * @param view the rootview of your layout
-     * @return isOpen as boolean
-     */
-    public static Boolean isKeyboardOpen(View view,Context context) {
-        return (view.getRootView().getHeight() - view.getHeight()) > CommonLib.convertDpToPixel(200F,context);
-    }
-
-    public static Boolean isNULoginFlowEnabled() {
-        String deviceId = DBWrapper.get(DeviceInfoConstants.ANDROID_ID, "");
-        return !deviceId.isEmpty() && ((int) deviceId.charAt(0)) % 2 == 0;
-    }
-
-    public static Boolean isNewUser() {
-        return DBWrapper.getBoolean(CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, true);
-    }
+//
+//    public static boolean isUriGrofersWeb(Context context, Uri uri) {
+//        return (StringUtils.getString(context, R.string.host_alt).equals(uri.getHost()) || StringUtils.getString(context, R.string.host).equals(uri.getHost()))
+//                && (!ListUtils.isValidList(uri.getPathSegments()))
+//                && (!ListUtils.isValidSet(uri.getQueryParameterNames()));
+//    }
+//
+//    public static void openSBCLandingPage(Context context, RemoteConfigUtils remoteConfigUtils, DeeplinkAction deeplinkAction) {
+//        deeplinkAction.performAction(context, remoteConfigUtils.getSbcLayoutDeeplink(), null);
+//    }
+//
+//    public static void openSBCBottomSheet(@Nullable Context context, @Nullable BottomSheetData sbcBottomSheetData) {
+//        if (context != null && sbcBottomSheetData != null) {
+//            SbcBottomSheetDialog sbcBottomSheetDialog = new SbcBottomSheetDialog(context, PageAttributesHandler.INSTANCE.getCurrentPageModel(), sbcBottomSheetData);
+//            sbcBottomSheetDialog.show();
+//        }
+//    }
+//
+//    public static float getPercentage(float numerator, float denominator) {
+//        return getPercentage(numerator, denominator, 2);
+//    }
+//
+//    public static float getPercentage(float numerator, float denominator, int decimels) {
+//        int factor = (int) Math.pow(10, decimels);
+//        return (float) Math.round((numerator * factor / denominator) * factor) / factor;
+//    }
+//
+//    public static boolean isSavingsMoreThanFee(float totalSbcSavingAmount, float totalGrofersSavingsAmount, RemoteConfigUtils remoteConfigUtils) {
+//        return totalSbcSavingAmount - totalGrofersSavingsAmount > remoteConfigUtils.getSbcMinMembershipCost();
+//    }
+//
+//    public static long getDaysPastSince(long timeStamp) {
+//        long differenceInMillis = System.currentTimeMillis() - timeStamp;
+//        return TimeUnit.MILLISECONDS.toDays(differenceInMillis);
+//    }
+//
+//    public static void trackRatingDeniedPeriod(RemoteConfigUtils remoteConfigUtils) {
+//        long ratingDeniedTimestamp = DBWrapper.getLong(CommonLib.SharedPrefsKeys.APP_RATING_DENIED_TIMESTAMP, CommonLib.DEFAULT_LONG);
+//
+//        if (ratingDeniedTimestamp > 0 && CommonLib.getDaysPastSince(ratingDeniedTimestamp) >= remoteConfigUtils.getRatingDeniedSnoozeDuration()) {
+//            DBWrapper.getInstance().delete(CommonLib.SharedPrefsKeys.APP_RATING_DENIED_TIMESTAMP).close();
+//        }
+//    }
+//
+//    //We need to skip the tutorial n times. Backend can't do this for some reason.
+//    public static boolean shouldShowTutorial(WidgetTutorial widgetTutorial) {
+//        if (widgetTutorial == null || widgetTutorial.getId() < 0)
+//            return false;
+//        int noOfTimesSkipped = DBWrapper.getInt(getTutorialKey(widgetTutorial.getId()), 0);
+//        if (noOfTimesSkipped < widgetTutorial.getSkipCount()) {
+//            DBWrapper.getInstance().save(getTutorialKey(widgetTutorial.getId()), noOfTimesSkipped + 1).close();
+//        }
+//        return noOfTimesSkipped == widgetTutorial.getSkipCount();
+//    }
+//
+//    public static void setTutorialShown(WidgetTutorial widgetTutorial) {
+//        if (widgetTutorial != null && widgetTutorial.getId() > 0) {
+//            DBWrapper.getInstance().save(getTutorialKey(widgetTutorial.getId()), widgetTutorial.getSkipCount() + 1).close();
+//        }
+//    }
+//
+//    @SuppressLint("DefaultLocale")
+//    private static String getTutorialKey(int id) {
+//        return GrofersApplication.getContext().getString(R.string.tutorial_key, id);
+//    }
+//
+//    public static boolean checkSbcPromotionData(RemoteConfigUtils remoteConfigUtils) {
+//        return (remoteConfigUtils.getSbcPromotionData() != null || remoteConfigUtils.getSbcGratificationData() != null);
+//    }
+//
+//    public static void goToHomeScreen(Context context) {
+//        Intent intent = CommonLib.getMainActivityIntent(context);
+//        intent.putExtra(GrofersAnalytics.TAG_SOURCE, GrofersAnalytics.SCREEN_THANK_YOU);
+//        intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+//        context.startActivity(intent);
+//    }
+//
+//    public static <T> boolean isReferenceLive(WeakReference<T> weakReference) {
+//        return weakReference != null && weakReference.get() != null;
+//    }
+//
+//    public static String getDeviceLogs() {
+//        try {
+//            Process process = Runtime.getRuntime().exec("logcat -d");
+//            BufferedReader bufferedReader = new BufferedReader(new InputStreamReader(process.getInputStream()));
+//            StringBuilder log = new StringBuilder();
+//            String line;
+//
+//            while ((line = bufferedReader.readLine()) != null) {
+//                log.append("\n").append(line);
+//            }
+//            return log.toString();
+//        } catch (IOException e) {
+//            e.printStackTrace();
+//        }
+//        return null;
+//    }
+//
+//    /**
+//     * Returns true if keyboard is open works well with tree observer
+//     *
+//     * @param view the rootview of your layout
+//     * @return isOpen as boolean
+//     */
+//    public static Boolean isKeyboardOpen(View view,Context context) {
+//        return (view.getRootView().getHeight() - view.getHeight()) > CommonLib.convertDpToPixel(200F,context);
+//    }
 }

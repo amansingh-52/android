@@ -2,7 +2,6 @@ package com.grofers.customerapp.ui.screens.login;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.TextUtils;
@@ -17,24 +16,18 @@ import androidx.lifecycle.ViewModelProvider;
 import com.grofers.customerapp.R;
 import com.grofers.customerapp.base.BaseLocationActivity;
 import com.grofers.customerapp.common.CommonLib;
-import com.grofers.customerapp.common.DeviceLocation;
-import com.grofers.customerapp.common.GrofersDatabaseManager;
-import com.grofers.customerapp.models.address.Address;
+import com.grofers.customerapp.common.preferences.PreferencesManager;
 import com.grofers.customerapp.ui.screens.login.interfaces.ButtonClickListener;
 import com.grofers.customerapp.ui.screens.login.interfaces.NoResourceButtonClickCallback;
 import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback;
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback;
 import com.grofers.customerapp.ui.screens.login.models.Verification;
 import com.grofers.customerapp.utils.FragmentTransitionUtil;
-import com.grofers.customerapp.utils.RemoteConfigUtils;
-import com.grofers.customerapp.utils.UIUtils;
 import com.mindorks.framework.mvvm.ViewModelProviderFactory;
 import com.truecaller.android.sdk.ITrueCallback;
 import com.truecaller.android.sdk.TrueClient;
 import com.truecaller.android.sdk.TrueError;
 import com.truecaller.android.sdk.TrueProfile;
-
-import javax.inject.Inject;
 
 /**
  * Created by Abhi1 on 09/01/15.
@@ -63,11 +56,11 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
     private final String TAG_TAKE_PHONE_NUMBER = "take_phone_number";
     private final int TRUECALLER_VERIFY_REQUEST = 1;
 
-    @Inject
-    public RemoteConfigUtils remoteConfigUtils;
-
-    @Inject
-    public GrofersDatabaseManager grofersDatabaseManager;
+//    @Inject
+//    public RemoteConfigUtils remoteConfigUtils;
+//
+//    @Inject
+//    public GrofersDatabaseManager grofersDatabaseManager;
 
 
     public boolean smsSent;
@@ -116,7 +109,7 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
                 bundle.putString(CommonLib.BundleConstants.REFERRAL_CODE, referralCode);
                 bundle.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount);
                 bundle.putBoolean(CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, oneTapOtpRequest);
-                boolean isReferralFlowEnabled = getIntent().getBooleanExtra(CommonLib.BundleConstants.IS_REFERRAL_FLOW_ENABLED, remoteConfigUtils.isShowReferralLogin());
+                boolean isReferralFlowEnabled = false;
                 isReferralFlowEnabled = isReferralFlowEnabled || !TextUtils.isEmpty(referralCode);
                 bundle.putBoolean(CommonLib.BundleConstants.IS_REFERRAL_FLOW_ENABLED, isReferralFlowEnabled);
             }
@@ -132,9 +125,7 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
                 makeApiCall();
         }
 
-        if (!oneTapOtpRequest) {
-            mTrueClient = new TrueClient(this, this);
-        }
+        mTrueClient = new TrueClient(this, this);
 
         handler = new Handler();
         runnable = new Runnable() {
@@ -163,35 +154,35 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
     }
 
     private void fetchDeviceLocation() {
-        detectLocation(
-            new DeviceLocation.DeviceLocationResultCallback() {
-                @Override
-                public void gotLocation(Location location) {
-                    CommonLib.onLocationChanged(
-                        grofersDatabaseManager,
-                        String.valueOf(location.getLatitude()),
-                        String.valueOf(location.getLongitude()),
-                        null,
-                        Address.SOURCE_GPS
-                    );
-                }
-
-                @Override
-                public void showLoader() {
-
-                }
-
-                @Override
-                public void hideLoader() {
-
-                }
-
-                @Override
-                public void failed() {
-
-                }
-            }
-            , DeviceLocation.LocationUpdateType.ONE_SHOT);
+//        detectLocation(
+//            new DeviceLocation.DeviceLocationResultCallback() {
+//                @Override
+//                public void gotLocation(Location location) {
+//                    CommonLib.onLocationChanged(
+//                        grofersDatabaseManager,
+//                        String.valueOf(location.getLatitude()),
+//                        String.valueOf(location.getLongitude()),
+//                        null,
+//                        Address.SOURCE_GPS
+//                    );
+//                }
+//
+//                @Override
+//                public void showLoader() {
+//
+//                }
+//
+//                @Override
+//                public void hideLoader() {
+//
+//                }
+//
+//                @Override
+//                public void failed() {
+//
+//                }
+//            }
+//            , DeviceLocation.LocationUpdateType.ONE_SHOT);
     }
 
     @Override
@@ -230,7 +221,10 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
         loginVM.getVerifyUserLd().observe(this, verification -> {
             if (verification.isVerified()) {
                 saveUserDataInSharedPreferences(verification);
-                CommonLib.copyProductPopupsOnLogin();
+                if (!TextUtils.isEmpty(verification.getMessage())) {
+                    showAToast(verification.getMessage());
+                }
+                showAToast(getString(R.string.logged_in_text));
                 finishActivityWithSuccess(verification);
             } else {
                 handler.postDelayed(runnable, DEFAULT_SLEEP_TIME);
@@ -239,29 +233,21 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
     }
 
     private void saveUserDataInSharedPreferences(Verification verification) {
-        String email = verification.getUser().getEmail();
+        long userId = verification.getUser().getId();
         String name = verification.getUser().getName();
         String phone = verification.getUser().getPhone();
-        String imageUrl = verification.getUser().getImage();
-        long userId = verification.getUser().getId();
-
-//        DBWrapper.getInstance().save(CommonLib.SharedPrefsKeys.ACCESS_TOKEN, verification.getAccessToken());
-//        DBWrapper.getInstance().save(CommonLib.SharedPrefsKeys.USER_ID, userId);
-//        if (!TextUtils.isEmpty(email)) {
-//            DBWrapper.getInstance().save(CommonLib.SharedPrefsKeys.USER_EMAIL, email);
-//        }
-//        if (!TextUtils.isEmpty(name)) {
-//            DBWrapper.getInstance().save(CommonLib.SharedPrefsKeys.USER_NAME, name);
-//        }
-//        if (!TextUtils.isEmpty(imageUrl)) {
-//            DBWrapper.getInstance().save(CommonLib.SharedPrefsKeys.USER_IMAGE, imageUrl);
-//        }
-//
-//        DBWrapper.getInstance().save(CommonLib.SharedPrefsKeys.USER_PHONE, phone);
-//        DBWrapper.getInstance().save(CommonLib.SharedPrefsKeys.IS_BABA, verification.getUser().isBaba());
-
-        showAToast(getString(R.string.logged_in_text));
-//        DBWrapper.getInstance().close();
+        PreferencesManager.INSTANCE.putStringNow(
+                CommonLib.SharedPrefsKeys.ACCESS_TOKEN, verification.getAccessToken()
+        );
+        PreferencesManager.INSTANCE.putLongNow(
+                CommonLib.SharedPrefsKeys.USER_ID, userId
+        );
+        PreferencesManager.INSTANCE.putStringNow(
+                CommonLib.SharedPrefsKeys.USER_NAME, name
+        );
+        PreferencesManager.INSTANCE.putStringNow(
+                CommonLib.SharedPrefsKeys.USER_PHONE, phone
+        );
     }
 
     private void finishActivityWithSuccess(Verification verification) {
@@ -337,7 +323,7 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
             break;
             case ID_ABOUT_US_DETAIL: {
                 if (!isActivityDestroyed()) {
-                    UIUtils.hideKeyboard(this);
+//                    UIUtils.hideKeyboard(this);
                     FragmentAboutUsDetail fragment = new FragmentAboutUsDetail();
                     fragment.setArguments(bundle);
                     FragmentTransitionUtil.getForwardAnimatedFragmentTransaction(getSupportFragmentManager())
@@ -441,37 +427,12 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
         this.verification = verification;
         if (CommonLib.isUserVerifiedByServer(verification)) {
 //            deviceInfo.setUserAttributes(verification.getUserAttributes());
-            long userId = verification.getUser().getId();
-//            DBWrapper.getInstance()
-//                .save(CommonLib.SharedPrefsKeys.ACCESS_TOKEN, verification.getAccessToken())
-//                .save(CommonLib.SharedPrefsKeys.WALLET_ID, verification.getUser().getWalletId())
-//                .save(CommonLib.SharedPrefsKeys.USER_ID, userId);
-//            String email = verification.getUser().getEmail();
-//            String name = verification.getUser().getName();
-//            String phone = verification.getUser().getPhone();
-//            String imageUrl = verification.getUser().getImage();
-//
-//            if (!TextUtils.isEmpty(email)) {
-//                DBWrapper.getInstance().save(CommonLib.SharedPrefsKeys.USER_EMAIL, email);
-//            }
-//            if (!TextUtils.isEmpty(name)) {
-//                DBWrapper.getInstance().save(CommonLib.SharedPrefsKeys.USER_NAME, name);
-//            }
-//            if (!TextUtils.isEmpty(imageUrl)) {
-//                DBWrapper.getInstance().save(CommonLib.SharedPrefsKeys.USER_IMAGE, imageUrl);
-//            }
-//
-//            DBWrapper.getInstance().save(CommonLib.SharedPrefsKeys.USER_PHONE, phone);
-//            DBWrapper.getInstance().save(CommonLib.SharedPrefsKeys.IS_BABA, verification.getUser().isBaba());
-//            DBWrapper.getInstance().close();
-
-            CommonLib.copyProductPopupsOnLogin();
-
+            saveUserDataInSharedPreferences(verification);
             if (!TextUtils.isEmpty(verification.getMessage())) {
                 showAToast(verification.getMessage());
             }
-         setResult(Activity.RESULT_OK);
-         finish();
+            setResult(Activity.RESULT_OK);
+            finish();
         }
     }
 
@@ -483,10 +444,6 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
     @Override
     public TrueClient getTrueClient() {
         return mTrueClient;
-    }
-
-    public boolean isTrueCallerPresent() {
-        return CommonLib.isPackageInstalled(getString(R.string.package_name_truecaller), this);
     }
 
     @Override

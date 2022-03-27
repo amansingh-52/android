@@ -1,36 +1,36 @@
 package com.grofers.customerapp.utils
 
-import android.app.Activity
-import android.content.Context
-import android.content.Intent
-import android.location.LocationManager
-import android.os.Bundle
-import android.text.TextUtils
-import androidx.fragment.app.DialogFragment
-import com.google.android.gms.maps.model.LatLng
-import com.grofers.customerapp.R
-import com.grofers.customerapp.activities.BaseActivity
-import com.grofers.customerapp.address.ActivityMap
-import com.grofers.customerapp.address.LocationSelectionType
-import com.grofers.customerapp.analyticsv2.ClickAnalytics
-import com.grofers.customerapp.analyticsv2.ClickAnalytics.Companion.trackClick
-import com.grofers.customerapp.analyticsv2.events.core.TrackPayload
-import com.grofers.customerapp.analyticsv2.events.models.ClickSourceData
-import com.grofers.customerapp.analyticsv2.events.models.EventConstants
-import com.grofers.customerapp.base.BaseActivity
-import com.grofers.customerapp.customdialogs.CustomDialogBox
-import com.grofers.customerapp.data.DBWrapper
-import com.grofers.customerapp.databaseManager.GrofersDatabaseManager
-import com.grofers.customerapp.interfaces.ActionCallback
-import com.grofers.customerapp.interfaces.NoticeDialogListener
-import com.grofers.customerapp.models.GeoCodeJSON.AddressComponent
-import com.grofers.customerapp.models.GeoCodeJSON.GooglePlacesLocationObject
-import com.grofers.customerapp.models.address.Address
-import com.grofers.customerapp.utils.analytics.AnalyticsManager
-import java.lang.Double.NEGATIVE_INFINITY
-import java.lang.Double.POSITIVE_INFINITY
-import java.util.*
-import kotlin.collections.HashMap
+//import android.app.Activity
+//import android.content.Context
+//import android.content.Intent
+//import android.location.LocationManager
+//import android.os.Bundle
+//import android.text.TextUtils
+//import androidx.fragment.app.DialogFragment
+//import com.google.android.gms.maps.model.LatLng
+//import com.grofers.customerapp.R
+//import com.grofers.customerapp.activities.BaseActivity
+//import com.grofers.customerapp.address.ActivityMap
+//import com.grofers.customerapp.address.LocationSelectionType
+//import com.grofers.customerapp.analyticsv2.ClickAnalytics
+//import com.grofers.customerapp.analyticsv2.ClickAnalytics.Companion.trackClick
+//import com.grofers.customerapp.analyticsv2.events.core.TrackPayload
+//import com.grofers.customerapp.analyticsv2.events.models.ClickSourceData
+//import com.grofers.customerapp.analyticsv2.events.models.EventConstants
+//import com.grofers.customerapp.base.BaseActivity
+//import com.grofers.customerapp.customdialogs.CustomDialogBox
+//import com.grofers.customerapp.data.DBWrapper
+//import com.grofers.customerapp.databaseManager.GrofersDatabaseManager
+//import com.grofers.customerapp.interfaces.ActionCallback
+//import com.grofers.customerapp.interfaces.NoticeDialogListener
+//import com.grofers.customerapp.models.GeoCodeJSON.AddressComponent
+//import com.grofers.customerapp.models.GeoCodeJSON.GooglePlacesLocationObject
+//import com.grofers.customerapp.models.address.Address
+//import com.grofers.customerapp.utils.analytics.AnalyticsManager
+//import java.lang.Double.NEGATIVE_INFINITY
+//import java.lang.Double.POSITIVE_INFINITY
+//import java.util.*
+//import kotlin.collections.HashMap
 
 enum class AddressSelectionType {
     PICK_ADDRESS, ADD_ADDRESS, EDIT_ADDRESS
@@ -165,57 +165,57 @@ object AddressUtils {
 //        )
 //    }
 //
-    @JvmStatic
-    fun openLaunchLocationSettingsDialog(activity: BaseActivity, actionCallback: ActionCallback?) {
-        val dialogBox = CustomDialogBox()
-        val bundle = Bundle()
-        bundle.putString(
-            CustomDialogBox.TITLE,
-            StringUtils.getString(activity, R.string.location_permission_title)
-        )
-        bundle.putString(
-            CustomDialogBox.MESSAGE,
-            StringUtils.getString(activity, R.string.location_perm_post_never_ask_msg)
-        )
-        bundle.putString(
-            CustomDialogBox.BUTTON_POSITIVE,
-            StringUtils.getString(activity, R.string.go_to_settings)
-        )
-        bundle.putString(
-            CustomDialogBox.BUTTON_NEGATIVE,
-            StringUtils.getString(activity, R.string.cancel)
-        )
-        bundle.putInt(CustomDialogBox.ID, CommonLib.DialogIds.ID_DIALOG_POST_NEVER_ASK_AGAIN)
-        dialogBox.arguments = bundle
-        dialogBox.isCancelable = false
-        dialogBox.setNoticeDialogListener(object : NoticeDialogListener {
-            override fun onDialogPositiveClick(dialog: DialogFragment, bundle: Bundle?, id: Int) {
-                if (id == CommonLib.DialogIds.ID_DIALOG_POST_NEVER_ASK_AGAIN) {
-                    BaseActivity.launchSystemSettings(
-                        StringUtils.getString(
-                            activity,
-                            R.string.location_permission_toast
-                        ), activity
-                    )
-                }
-                actionCallback?.positiveAction()
-            }
-
-            override fun onDialogNegativeClick(dialog: DialogFragment, bundle: Bundle?, id: Int) {
-                val settingsDialog =
-                    activity.supportFragmentManager.findFragmentByTag(CommonLib.DialogConstants.LAUNCH_PERM_SETTINGS) as? CustomDialogBox
-                settingsDialog?.dismiss()
-                actionCallback?.negativeAction()
-            }
-
-            override fun onDialogNeutralClick(dialog: DialogFragment, bundle: Bundle?, id: Int) {}
-            override fun onDialogDismiss(dialog: DialogFragment, bundle: Bundle?, id: Int) {}
-        })
-        dialogBox.show(
-            activity.supportFragmentManager,
-            CommonLib.DialogConstants.LAUNCH_PERM_SETTINGS
-        )
-    }
+//    @JvmStatic
+//    fun openLaunchLocationSettingsDialog(activity: BaseActivity, actionCallback: ActionCallback?) {
+//        val dialogBox = CustomDialogBox()
+//        val bundle = Bundle()
+//        bundle.putString(
+//            CustomDialogBox.TITLE,
+//            StringUtils.getString(activity, R.string.location_permission_title)
+//        )
+//        bundle.putString(
+//            CustomDialogBox.MESSAGE,
+//            StringUtils.getString(activity, R.string.location_perm_post_never_ask_msg)
+//        )
+//        bundle.putString(
+//            CustomDialogBox.BUTTON_POSITIVE,
+//            StringUtils.getString(activity, R.string.go_to_settings)
+//        )
+//        bundle.putString(
+//            CustomDialogBox.BUTTON_NEGATIVE,
+//            StringUtils.getString(activity, R.string.cancel)
+//        )
+//        bundle.putInt(CustomDialogBox.ID, CommonLib.DialogIds.ID_DIALOG_POST_NEVER_ASK_AGAIN)
+//        dialogBox.arguments = bundle
+//        dialogBox.isCancelable = false
+//        dialogBox.setNoticeDialogListener(object : NoticeDialogListener {
+//            override fun onDialogPositiveClick(dialog: DialogFragment, bundle: Bundle?, id: Int) {
+//                if (id == CommonLib.DialogIds.ID_DIALOG_POST_NEVER_ASK_AGAIN) {
+//                    BaseActivity.launchSystemSettings(
+//                        StringUtils.getString(
+//                            activity,
+//                            R.string.location_permission_toast
+//                        ), activity
+//                    )
+//                }
+//                actionCallback?.positiveAction()
+//            }
+//
+//            override fun onDialogNegativeClick(dialog: DialogFragment, bundle: Bundle?, id: Int) {
+//                val settingsDialog =
+//                    activity.supportFragmentManager.findFragmentByTag(CommonLib.DialogConstants.LAUNCH_PERM_SETTINGS) as? CustomDialogBox
+//                settingsDialog?.dismiss()
+//                actionCallback?.negativeAction()
+//            }
+//
+//            override fun onDialogNeutralClick(dialog: DialogFragment, bundle: Bundle?, id: Int) {}
+//            override fun onDialogDismiss(dialog: DialogFragment, bundle: Bundle?, id: Int) {}
+//        })
+//        dialogBox.show(
+//            activity.supportFragmentManager,
+//            CommonLib.DialogConstants.LAUNCH_PERM_SETTINGS
+//        )
+//    }
 //
 //    @JvmStatic
 //    fun isLocationEnabled(context: Context): Boolean {

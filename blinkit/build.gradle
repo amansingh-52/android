@@ -34,7 +34,7 @@ android {
             shrinkResources false
             proguardFile 'proguard-project.txt'
             applicationIdSuffix = ".staging"
-            resValue "string", "truecaller_key", TRUECALLER_DEBUG_KEY
+            resValue "string", "truecaller_key", "***REMOVED***"
         }
         release {
             signingConfig signingConfigs.release
@@ -44,7 +44,7 @@ android {
             shrinkResources true
             ext.enableCrashlytics = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            resValue "string", "truecaller_key", TRUECALLER_RELEASE_KEY
+            resValue "string", "truecaller_key", "***REMOVED***"
         }
     }
     flavorDimensions "environment"
@@ -63,6 +63,9 @@ android {
     }
     kotlinOptions {
         jvmTarget = "11"
+    }
+    buildFeatures {
+        viewBinding true
     }
 }
 

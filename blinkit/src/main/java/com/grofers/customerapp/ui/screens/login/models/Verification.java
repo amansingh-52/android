@@ -1,7 +1,8 @@
 package com.grofers.customerapp.ui.screens.login.models;
+
 import com.google.gson.annotations.SerializedName;
 import com.grofers.customerapp.common.User;
-import com.grofers.customerapp.referralscratchcarddialog.ScratchCardData;
+import com.grofers.customerapp.common.api.UserAttributes;
 
 public class Verification {
 
@@ -31,9 +32,6 @@ public class Verification {
 
     @SerializedName("user_profile_data")
     private UserAttributes userAttributes;
-
-    @SerializedName("scratch_card_data")
-    private ScratchCardData scratchCardData;
 
     public String getAccessToken() {
         return accessToken;
@@ -107,15 +105,6 @@ public class Verification {
         this.userAttributes = userAttributes;
     }
 
-    public ScratchCardData getScratchCardData() {
-        return scratchCardData;
-    }
-
-    public void setScratchCardData(ScratchCardData scratchCardData) {
-        this.scratchCardData = scratchCardData;
-    }
-
-
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
@@ -134,9 +123,7 @@ public class Verification {
         return false;
         if (refereeBenefit != null ? !refereeBenefit.equals(that.refereeBenefit) : that.refereeBenefit != null)
         return false;
-        if (userAttributes != null ? !userAttributes.equals(that.userAttributes) : that.userAttributes != null)
-        return false;
-        return scratchCardData != null ? scratchCardData.equals(that.scratchCardData) : that.scratchCardData == null;
+        return userAttributes != null ? !userAttributes.equals(that.userAttributes) : that.userAttributes != null;
     }
 
     @Override
@@ -150,7 +137,6 @@ public class Verification {
         result = 31 * result + (referralCode != null ? referralCode.hashCode() : 0);
         result = 31 * result + (refereeBenefit != null ? refereeBenefit.hashCode() : 0);
         result = 31 * result + (userAttributes != null ? userAttributes.hashCode() : 0);
-        result = 31 * result + (scratchCardData != null ? scratchCardData.hashCode() : 0);
         return result;
     }
 }

@@ -13,7 +13,6 @@ import android.text.InputFilter;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.LayoutInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -22,7 +21,6 @@ import android.widget.TextView;
 
 import androidx.appcompat.widget.Toolbar;
 import androidx.core.util.Supplier;
-import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.gms.auth.api.phone.SmsRetriever;
@@ -34,19 +32,11 @@ import com.grofers.customerapp.R;
 import com.grofers.customerapp.base.BaseActivity;
 import com.grofers.customerapp.base.BaseFragment;
 import com.grofers.customerapp.common.CommonLib;
-import com.grofers.customerapp.customclickhandlers.debouncedclicklistener.ClickEventType;
-import com.grofers.customerapp.customclickhandlers.debouncedclicklistener.GrofersClickListener;
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback;
-import com.grofers.customerapp.ui.screens.login.models.NumberVerification;
-import com.grofers.customerapp.ui.screens.login.models.Verification;
-import com.grofers.customerapp.utils.RemoteConfigUtils;
-import com.grofers.customerapp.utils.StringUtils;
 import com.mindorks.framework.mvvm.ViewModelProviderFactory;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
-import javax.inject.Inject;
 
 import butterknife.BindView;
 import butterknife.ButterKnife;
@@ -75,8 +65,8 @@ public class FragmentCompleteRegistration extends BaseFragment {
 //    @Inject
 //    protected DeviceInfo deviceInfo;
 
-    @Inject
-    protected RemoteConfigUtils remoteConfigUtils;
+//    @Inject
+//    protected RemoteConfigUtils remoteConfigUtils;
 
     @BindView(R.id.et_enter_code)
     protected EditText mVerificationCodeEt;
@@ -182,7 +172,7 @@ public class FragmentCompleteRegistration extends BaseFragment {
         parentActivity.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
         setHasOptionsMenu(true);
 
-        message.setText(StringUtils.getString(getContext(), R.string.otp_sent, mPhoneNumber));
+//        message.setText(StringUtils.getString(getContext(), R.string.otp_sent, mPhoneNumber));
         showKeyboard(mVerificationCodeEt);
         mVerificationCodeEt.addTextChangedListener(new TextWatcher() {
             @Override
@@ -210,13 +200,13 @@ public class FragmentCompleteRegistration extends BaseFragment {
     }
 
     private void setClickListeners() {
-        resendCodeBtn.setOnClickListener(new GrofersClickListener(ClickEventType.PRE_CLICK, null) {
-            @Override
-            public void onDebouncedClick(View view) {
-                super.onDebouncedClick(view);
-                initOtpRequest();
-            }
-        });
+//        resendCodeBtn.setOnClickListener(new GrofersClickListener(ClickEventType.PRE_CLICK, null) {
+//            @Override
+//            public void onDebouncedClick(View view) {
+//                super.onDebouncedClick(view);
+//                initOtpRequest();
+//            }
+//        });
     }
 
     @Override
@@ -298,7 +288,7 @@ public class FragmentCompleteRegistration extends BaseFragment {
         Task<Void> task = client.startSmsRetriever();
         task.addOnSuccessListener(aVoid -> initiateOtpRequest());
         task.addOnFailureListener(e -> {
-            grofersToast.showToastMessage(StringUtils.getString(getContext(), R.string.something_went_wrong_try_again));
+//            grofersToast.showToastMessage(StringUtils.getString(getContext(), R.string.something_went_wrong_try_again));
         });
     }
 
@@ -420,7 +410,7 @@ public class FragmentCompleteRegistration extends BaseFragment {
                         } else {
                             otpError.setVisibility(View.VISIBLE);
                             if(getContext() != null) {
-                                otpError.setText(StringUtils.getString(getContext(), R.string.cant_read_otp));
+//                                otpError.setText(StringUtils.getString(getContext(), R.string.cant_read_otp));
                             }
                         }
                     }
@@ -430,7 +420,7 @@ public class FragmentCompleteRegistration extends BaseFragment {
                     // Waiting for SMS timed out (5 minutes)
                     otpError.setVisibility(View.VISIBLE);
                     if(getContext() != null) {
-                        otpError.setText(StringUtils.getString(getContext(), R.string.request_timed_out));
+//                        otpError.setText(StringUtils.getString(getContext(), R.string.request_timed_out));
                     }
                     break;
             }

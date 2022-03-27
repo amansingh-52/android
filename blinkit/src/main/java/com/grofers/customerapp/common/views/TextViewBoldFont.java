@@ -1,12 +1,9 @@
 package com.grofers.customerapp.common.views;
 
 import android.content.Context;
-import androidx.appcompat.widget.AppCompatTextView;
 import android.util.AttributeSet;
 
-import com.grofers.customerapp.application.GrofersApplication;
-import com.grofers.customerapp.log.Log;
-import com.grofers.customerapp.utils.CommonLib;
+import androidx.appcompat.widget.AppCompatTextView;
 
 public class TextViewBoldFont extends AppCompatTextView {
 
@@ -30,9 +27,9 @@ public class TextViewBoldFont extends AppCompatTextView {
     private void setCustomFont(Context context) {
         if (context != null) {
             if (!isInEditMode()) {
-                setTypeface(GrofersApplication.getTypefaceBold());
+//                setTypeface(GrofersApplication.getTypefaceBold());
             } else {
-                setTypeface(CommonLib.getTypeFaceBold(context));
+//                setTypeface(CommonLib.getTypeFaceBold(context));
             }
         }
     }
@@ -42,7 +39,7 @@ public class TextViewBoldFont extends AppCompatTextView {
         try {
             super.setTextColor(color);
         } catch (Exception e) {
-            Log.e(LOG_TAG, e, CommonLib.Priority.HIGH);
+//            Log.e(LOG_TAG, e, CommonLib.Priority.HIGH);
         }
     }
 }

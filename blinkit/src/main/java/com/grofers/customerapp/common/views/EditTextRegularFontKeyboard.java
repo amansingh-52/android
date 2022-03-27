@@ -7,7 +7,6 @@ import android.util.AttributeSet;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 
-import com.grofers.customerapp.application.GrofersApplication;
 
 public class EditTextRegularFontKeyboard extends AppCompatEditText {
 
@@ -32,7 +31,7 @@ public class EditTextRegularFontKeyboard extends AppCompatEditText {
 
     protected void setCustomFont(Context context) {
         if (context != null && !isInEditMode()) {
-            setTypeface(GrofersApplication.getTypeFaceRegular());
+//            setTypeface(GrofersApplication.getTypeFaceRegular());
         }
     }
 

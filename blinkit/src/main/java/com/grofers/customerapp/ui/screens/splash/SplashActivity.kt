@@ -4,7 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.grofers.customerapp.R
-import com.grofers.customerapp.ui.screens.home.HomeActivity
+import com.grofers.customerapp.ui.screens.login.ActivityLogin
 
 class SplashActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -17,7 +17,7 @@ class SplashActivity : AppCompatActivity() {
         val oldIntent = intent
         val newIntent = Intent(
             oldIntent.action, oldIntent.data,
-            this, HomeActivity::class.java
+            this, ActivityLogin::class.java
         )
 //        newIntent.putExtra(CommonLib.BundleConstants.SOURCE, "Splash")
         startActivity(newIntent)

@@ -1,11 +1,9 @@
 package com.grofers.customerapp.common.views;
 
 import android.content.Context;
-import androidx.appcompat.widget.AppCompatTextView;
 import android.util.AttributeSet;
 
-import com.grofers.customerapp.application.GrofersApplication;
-import com.grofers.customerapp.utils.CommonLib;
+import androidx.appcompat.widget.AppCompatTextView;
 
 /**
  * Created by satyamkrishna on 10/12/14.
@@ -28,8 +26,8 @@ public class TextViewRegularFont extends AppCompatTextView {
 
     private void setCustomFont(Context context) {
         if (context != null) {
-            if (!isInEditMode()) setTypeface(GrofersApplication.getTypeFaceRegular());
-            else setTypeface(CommonLib.getTypeFaceRegular(context));
+//            if (!isInEditMode()) setTypeface(GrofersApplication.getTypeFaceRegular());
+//            else setTypeface(CommonLib.getTypeFaceRegular(context));
         }
     }
 

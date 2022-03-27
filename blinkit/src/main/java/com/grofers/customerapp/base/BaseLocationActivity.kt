@@ -2,7 +2,6 @@ package com.grofers.customerapp.base
 
 import android.content.Intent
 import com.grofers.customerapp.common.DeviceLocation
-import com.grofers.customerapp.utils.AddressUtils.openLaunchLocationSettingsDialog
 import com.grofers.customerapp.utils.PermissionUtils
 
 /**
@@ -110,7 +109,7 @@ abstract class BaseLocationActivity: BaseActivity() {
     }
 
     private fun showLaunchSystemSettingDialog() {
-        openLaunchLocationSettingsDialog(this, null)
+//        openLaunchLocationSettingsDialog(this, null)
     }
 
     private fun requestLocation() {

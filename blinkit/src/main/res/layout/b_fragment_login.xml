@@ -8,8 +8,8 @@
 
     <ImageView
         android:id="@+id/image_view_login"
-        android:layout_width="@dimen/match_constraint"
-        android:layout_height="@dimen/match_constraint"
+        android:layout_width="@dimen/qd_padding_0"
+        android:layout_height="@dimen/qd_padding_0"
         android:src="@drawable/login_onboarding"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
@@ -20,14 +20,14 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="@string/skip_login"
-        android:textSize="@dimen/text_12"
+        android:textSize="@dimen/font_size_tiny"
         android:background="@drawable/ic_back_skip_login"
         android:fontFamily="@font/okra"
         android:textColor="@color/white"
-        android:paddingVertical="@dimen/padding_4"
-        android:paddingHorizontal="@dimen/padding_8"
-        android:layout_marginTop="@dimen/margin_32"
-        android:layout_marginEnd="@dimen/margin_16"
+        android:paddingVertical="@dimen/qd_padding_4"
+        android:paddingHorizontal="@dimen/qd_padding_8"
+        android:layout_marginTop="@dimen/qd_margin_32"
+        android:layout_marginEnd="@dimen/qd_margin_16"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintRight_toRightOf="parent"/>
 
@@ -53,7 +53,7 @@
             android:gravity="center_horizontal"
             android:textColor="@color/black"
             android:fontFamily="@font/okra_bold"
-            android:layout_marginTop="@dimen/margin_24"
+            android:layout_marginTop="@dimen/qd_margin_24"
             android:textSize="@dimen/font_size_xxxxlarge"
             app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
@@ -65,8 +65,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/login_signup_heading"
-            android:textSize="@dimen/text_14"
-            android:layout_marginTop="@dimen/margin_16"
+            android:textSize="@dimen/font_size_mini"
+            android:layout_marginTop="@dimen/qd_margin_16"
             android:fontFamily="@font/okra_semibold"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
@@ -77,9 +77,9 @@
             android:id="@+id/phone_number_holder"
             android:layout_height="wrap_content"
             android:layout_width="match_parent"
-            android:layout_marginHorizontal="@dimen/margin_24"
-            android:layout_marginTop="@dimen/margin_24"
-            android:padding="@dimen/padding_14"
+            android:layout_marginHorizontal="@dimen/qd_margin_24"
+            android:layout_marginTop="@dimen/qd_margin_24"
+            android:padding="@dimen/qd_padding_14"
             android:elevation="@dimen/size_4"
             android:background="@drawable/all_rounded_white_grey_border"
             app:layout_constraintTop_toBottomOf="@+id/login_signup"
@@ -91,14 +91,14 @@
                 android:fontFamily="@font/okra_bold"
                 android:letterSpacing="0.075"
                 android:textColor="@color/GRC1"
-                android:textSize="@dimen/text_14"
+                android:textSize="@dimen/font_size_mini"
                 android:text="@string/isd_ind"/>
 
-            <com.grofers.customerapp.customviews.EditTextBoldFont
+            <com.grofers.customerapp.common.views.EditTextBoldFont
                 android:id="@+id/input_phone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/margin_8"
+                android:layout_marginStart="@dimen/qd_margin_8"
                 android:background="@null"
                 android:digits="0123456789"
                 android:hint="@string/enter_mobile_num"
@@ -111,15 +111,15 @@
                 android:maxLength="10"
                 android:maxLines="1"
                 android:textCursorDrawable="@drawable/cursor_black"
-                android:textSize="@dimen/text_14" />
+                android:textSize="@dimen/font_size_mini" />
         </LinearLayout>
 
         <com.zomato.ui.atomiclib.atom.ZButton
             android:id="@+id/continue_button"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/margin_24"
-            android:layout_marginTop="@dimen/margin_16"
+            android:layout_marginHorizontal="@dimen/qd_margin_24"
+            android:layout_marginTop="@dimen/qd_margin_16"
             android:background="@drawable/all_rounded_green_8dp"
             android:text="@string/continue_text"
             android:fontFamily="@font/okra"
@@ -133,16 +133,16 @@
             android:layout_height="wrap_content"
             android:visibility="invisible"
             android:orientation="horizontal"
-            android:layout_marginTop="@dimen/margin_24"
+            android:layout_marginTop="@dimen/qd_margin_24"
             android:gravity="center_horizontal"
-            app:layout_constraintTop_toBottomOf="@id/continue_"
+            app:layout_constraintTop_toBottomOf="@id/continue_button"
             tools:visibility="visible">
 
             <com.zomato.ui.atomiclib.atom.ZTextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/truecaller_choice_text"
-                android:textSize="@dimen/text_14"
+                android:textSize="@dimen/font_size_mini"
                 android:fontFamily="@font/okra_semibold"
                 android:textColor="@color/sushi_grey_700"/>
 
@@ -150,7 +150,7 @@
                 android:id="@+id/truecaller_button"
                 android:layout_width="@dimen/size_50"
                 android:layout_height="@dimen/size18"
-                android:layout_marginStart="@dimen/margin_4"
+                android:layout_marginStart="@dimen/qd_margin_4"
                 android:src="@drawable/truecaller"/>
 
         </LinearLayout>
@@ -159,9 +159,9 @@
             android:id="@+id/terms_and_privacy_policy"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/margin_24"
-            android:layout_marginTop="@dimen/margin_32"
-            android:paddingBottom="@dimen/padding_24"
+            android:layout_marginHorizontal="@dimen/qd_margin_24"
+            android:layout_marginTop="@dimen/qd_margin_32"
+            android:paddingBottom="@dimen/qd_padding_24"
             app:layout_constraintTop_toBottomOf="@id/truecaller_section"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent">
@@ -173,14 +173,14 @@
                 android:textSize="@dimen/sushi_textsize_100"
                 android:fontFamily="@font/okra_regular"
                 android:textColor="@color/sushi_grey_700"
-                android:layout_marginHorizontal="@dimen/margin_8"
+                android:layout_marginHorizontal="@dimen/qd_margin_8"
                 app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintTop_toTopOf="parent"
                 android:text="@string/terms"/>
 
             <View
-                android:layout_width="@dimen/match_constraint"
-                android:layout_height="@dimen/_2dp"
+                android:layout_width="@dimen/qd_padding_0"
+                android:layout_height="@dimen/qd_padding_2"
                 android:background="@drawable/dashed_line"
                 app:layout_constraintLeft_toLeftOf="@id/terms_of_service"
                 app:layout_constraintRight_toRightOf="@id/terms_of_service"
@@ -193,14 +193,14 @@
                 android:textSize="@dimen/star_rating_text_size_100"
                 android:fontFamily="@font/okra_regular"
                 android:textColor="@color/sushi_grey_700"
-                android:layout_marginHorizontal="@dimen/margin_8"
+                android:layout_marginHorizontal="@dimen/qd_margin_8"
                 app:layout_constraintLeft_toRightOf="@id/terms_of_service"
                 app:layout_constraintTop_toTopOf="parent"
                 android:text="@string/privacy_policy"/>
 
             <View
-                android:layout_width="@dimen/match_constraint"
-                android:layout_height="@dimen/_2dp"
+                android:layout_width="@dimen/qd_padding_0"
+                android:layout_height="@dimen/qd_padding_2"
                 android:background="@drawable/dashed_line"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintLeft_toLeftOf="@id/privacy_policy"

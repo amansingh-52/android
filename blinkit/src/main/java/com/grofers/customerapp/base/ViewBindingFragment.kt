@@ -7,6 +7,10 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.viewbinding.ViewBinding
+import com.grofers.quickdelivery.base.SpacingConfigExtProvider
+import com.grofers.quickdelivery.base.SpacingHelper
+import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
+import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
 
 /**
  * Created by shubhamgupta on {01/03/22}
@@ -50,14 +54,14 @@ abstract class ViewBindingFragment<VB : ViewBinding> : BaseFragment() {
         _binding = null
     }
 
-//    protected fun getSpacingConfigProvider(adapter: UniversalAdapter): SpacingConfigDecoration.SpacingConfigurationProvider {
-//        return SpacingConfigExtProvider(
-//            adapter,
-//            getSpacingHelper(adapter)
-//        )
-//    }
-//
-//    protected open fun getSpacingHelper(adapter: UniversalAdapter): SpacingHelper {
-//        return SpacingHelper()
-//    }
+    protected fun getSpacingConfigProvider(adapter: UniversalAdapter): SpacingConfigDecoration.SpacingConfigurationProvider {
+        return SpacingConfigExtProvider(
+            adapter,
+            getSpacingHelper(adapter)
+        )
+    }
+
+    protected open fun getSpacingHelper(adapter: UniversalAdapter): SpacingHelper {
+        return SpacingHelper()
+    }
 }

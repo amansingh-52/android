@@ -15,7 +15,6 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
-import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
@@ -35,7 +34,6 @@ import com.google.android.gms.common.api.GoogleApiClient;
 import com.grofers.customerapp.base.interfaces.ChangeFragment;
 import com.grofers.customerapp.base.interfaces.PermissionListener;
 import com.grofers.customerapp.common.CommonLib;
-import com.grofers.customerapp.common.views.CustomDialogBox;
 import com.grofers.customerapp.utils.PermissionUtils;
 
 import java.util.HashMap;
@@ -138,7 +136,7 @@ public abstract class BaseActivity extends AppCompatActivity implements ChangeFr
 //
 //        firebaseAnalytics = FirebaseAnalytics.getInstance(this);
 
-        CommonLib.updateApis();
+//        CommonLib.updateApis();
 
         notificationActions();
         initializeIndexingParams();
@@ -202,7 +200,7 @@ public abstract class BaseActivity extends AppCompatActivity implements ChangeFr
     private void copyCouponCode() {
         String coupon = getIntent().getStringExtra(CommonLib.BundleConstants.COUPON_CODE);
         if (!TextUtils.isEmpty(coupon)) {
-            CommonLib.copyCouponCodeToClipboard(this, coupon, null);
+//            CommonLib.copyCouponCodeToClipboard(this, coupon, null);
             getIntent().removeExtra(CommonLib.BundleConstants.COUPON_CODE);
         }
     }
@@ -484,7 +482,7 @@ public abstract class BaseActivity extends AppCompatActivity implements ChangeFr
     }
 
     protected void putDefault(@NonNull Map<String, String> values, String defaultKey, @NonNull String... keys) {
-        CommonLib.putDefault(values, defaultKey, keys);
+//        CommonLib.putDefault(values, defaultKey, keys);
     }
 
     public void showDialog(DialogFragment dialogFragment, String tag) {
@@ -497,17 +495,17 @@ public abstract class BaseActivity extends AppCompatActivity implements ChangeFr
         if (!isInstanceStateRestored())
             return;
         isBackToBeHandledByParent = true;
-        if (CommonLib.shouldUpRecreateTask(this) && NavUtils.getParentActivityIntent(this) != null) {
-            // .....................................................handling backpress from notifications
-            Intent upIntent = NavUtils.getParentActivityIntent(this);
-            upIntent.putExtra(CommonLib.BundleConstants.FROM_NOTIFICATION, true);
-            TaskStackBuilder.create(this)
-                    .addNextIntentWithParentStack(upIntent)
-                    .startActivities();
-            finish();
-        } else if (getSupportFragmentManager() != null && getSupportFragmentManager().getBackStackEntryCount() > 0) {
-            String fragmentTag = getSupportFragmentManager().getBackStackEntryAt(getSupportFragmentManager().getBackStackEntryCount() - 1).getName();
-            Fragment currentFragment = getCurrentFragment();
+//        if (CommonLib.shouldUpRecreateTask(this) && NavUtils.getParentActivityIntent(this) != null) {
+//            // .....................................................handling backpress from notifications
+//            Intent upIntent = NavUtils.getParentActivityIntent(this);
+//            upIntent.putExtra(CommonLib.BundleConstants.FROM_NOTIFICATION, true);
+//            TaskStackBuilder.create(this)
+//                    .addNextIntentWithParentStack(upIntent)
+//                    .startActivities();
+//            finish();
+//        } else if (getSupportFragmentManager() != null && getSupportFragmentManager().getBackStackEntryCount() > 0) {
+//            String fragmentTag = getSupportFragmentManager().getBackStackEntryAt(getSupportFragmentManager().getBackStackEntryCount() - 1).getName();
+//            Fragment currentFragment = getCurrentFragment();
 //            if (currentFragment instanceof BaseFragment)
 //                isBackToBeHandledByParent = ((BaseFragment) currentFragment).onBackPressed();
 //            if (isBackToBeHandledByParent) {
@@ -515,21 +513,21 @@ public abstract class BaseActivity extends AppCompatActivity implements ChangeFr
 //                if (isExitAnimation)
 //                    showExitAnimation();
 //            }
-        } else if (getSupportFragmentManager() != null && getSupportFragmentManager().getFragments() != null && getSupportFragmentManager().getFragments().size() > 0) {
-            for (Fragment currentFragment : getSupportFragmentManager().getFragments()) {
+//        } else if (getSupportFragmentManager() != null && getSupportFragmentManager().getFragments() != null && getSupportFragmentManager().getFragments().size() > 0) {
+//            for (Fragment currentFragment : getSupportFragmentManager().getFragments()) {
 //                if (currentFragment instanceof BaseFragment)
 //                    isBackToBeHandledByParent = ((BaseFragment) currentFragment).onBackPressed();
-            }
-            if (isBackToBeHandledByParent) {
-                super.onBackPressed();
-                if (isExitAnimation)
-                    showExitAnimation();
-            }
-        } else {
-            super.onBackPressed();
-            if (isExitAnimation)
-                showExitAnimation();
-        }
+//            }
+//            if (isBackToBeHandledByParent) {
+//                super.onBackPressed();
+//                if (isExitAnimation)
+//                    showExitAnimation();
+//            }
+//        } else {
+//            super.onBackPressed();
+//            if (isExitAnimation)
+//                showExitAnimation();
+//        }
     }
 
     public Fragment getCurrentFragment() {
@@ -546,7 +544,7 @@ public abstract class BaseActivity extends AppCompatActivity implements ChangeFr
     }
 
     protected void loadServerErrorFragment(@Nullable Bundle bundle) {
-        loadCommonFragment(CommonLib.getServerErrorFragment(this), CommonLib.TAG_SERVER_ERROR, bundle);
+//        loadCommonFragment(CommonLib.getServerErrorFragment(this), CommonLib.TAG_SERVER_ERROR, bundle);
     }
 
     protected void loadNoInternetFragment() {
@@ -554,7 +552,7 @@ public abstract class BaseActivity extends AppCompatActivity implements ChangeFr
     }
 
     protected void loadNoInternetFragment(@Nullable Bundle bundle) {
-        loadCommonFragment(CommonLib.getNoInternetFragment(this), CommonLib.TAG_NO_INTERNET, bundle);
+//        loadCommonFragment(CommonLib.getNoInternetFragment(this), CommonLib.TAG_NO_INTERNET, bundle);
     }
 
     private void loadCommonFragment(Fragment fragment, String tag, @Nullable Bundle bundle) {
@@ -735,16 +733,16 @@ public abstract class BaseActivity extends AppCompatActivity implements ChangeFr
     }
 
     public static void launchSystemSettings(String toastMsg, Context context) {
-        BaseActivity parentActivity = ((BaseActivity) context);
-        CustomDialogBox dialogBox = (CustomDialogBox) parentActivity.getSupportFragmentManager().findFragmentByTag(CommonLib.DialogConstants.LAUNCH_PERM_SETTINGS);
-        if (dialogBox != null)
-            dialogBox.dismiss();
-        Intent intent = new Intent();
-        intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-        intent.setFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
-        Uri uri = Uri.fromParts("package", ((BaseActivity) context).getPackageName(), null);
-        intent.setData(uri);
-        parentActivity.startActivityForResult(intent, LOCATION_SETTINGS);
+//        BaseActivity parentActivity = ((BaseActivity) context);
+//        CustomDialogBox dialogBox = (CustomDialogBox) parentActivity.getSupportFragmentManager().findFragmentByTag(CommonLib.DialogConstants.LAUNCH_PERM_SETTINGS);
+//        if (dialogBox != null)
+//            dialogBox.dismiss();
+//        Intent intent = new Intent();
+//        intent.setAction(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+//        intent.setFlags(Intent.FLAG_ACTIVITY_NO_HISTORY);
+//        Uri uri = Uri.fromParts("package", ((BaseActivity) context).getPackageName(), null);
+//        intent.setData(uri);
+//        parentActivity.startActivityForResult(intent, LOCATION_SETTINGS);
     }
 
     public void logoutUser(boolean deleteCart) {
