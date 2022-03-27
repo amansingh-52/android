@@ -493,4 +493,9 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
     public void onPointerCaptureChanged(boolean hasCapture) {
         super.onPointerCaptureChanged(hasCapture);
     }
+
+    @Override
+    public void noResourceBackPressed() {
+
+    }
 }

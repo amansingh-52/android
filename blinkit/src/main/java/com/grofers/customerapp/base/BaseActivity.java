@@ -20,7 +20,6 @@ import android.text.TextUtils;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.ImageView;
-import android.widget.Toast;
 
 import androidx.annotation.CallSuper;
 import androidx.annotation.NonNull;
@@ -34,11 +33,9 @@ import androidx.fragment.app.Fragment;
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.api.GoogleApiClient;
 import com.grofers.customerapp.base.interfaces.ChangeFragment;
-import com.grofers.customerapp.base.interfaces.IAddToCartProductImageAnimation;
 import com.grofers.customerapp.base.interfaces.PermissionListener;
 import com.grofers.customerapp.common.CommonLib;
-import com.grofers.customerapp.customdialogs.CustomDialogBox;
-import com.grofers.customerapp.ui.screens.login.interfaces.NoResourceButtonClickCallback;
+import com.grofers.customerapp.common.views.CustomDialogBox;
 import com.grofers.customerapp.utils.PermissionUtils;
 
 import java.util.HashMap;
@@ -47,7 +44,7 @@ import java.util.Map;
 /**
  * Created by Amandeep Anguralla on 3/12/15.
  */
-public abstract class BaseActivity extends AppCompatActivity implements ChangeFragment, NoResourceButtonClickCallback, PermissionListener,
+public abstract class BaseActivity extends AppCompatActivity implements ChangeFragment, PermissionListener,
         GoogleApiClient.ConnectionCallbacks, GoogleApiClient.OnConnectionFailedListener {
 
     public static final String FROM_DEEPLINK = "fromDeepLink";
@@ -580,14 +577,6 @@ public abstract class BaseActivity extends AppCompatActivity implements ChangeFr
 
     protected void showExitAnimation() {
 //        this.overridePendingTransition(R.anim.slide_in_from_left, R.anim.slide_out_to_right);
-    }
-
-    @Override
-    public abstract void noResourceButtonClicked(Bundle bundle);
-
-    @Override
-    public void noResourceBackPressed() {
-        onBackPressed();
     }
 
     public void setFragmentContainerID(int fragmentContainerID) {

@@ -98,7 +98,9 @@ dependencies {
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.1.1"
     implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.3.0"
     implementation "androidx.lifecycle:lifecycle-runtime-ktx:2.3.0"
-
+    implementation "com.google.code.gson:gson:${rootConfiguration.gsonVersion}"
+    implementation 'com.zomato.atomicuikit:atomicuikit-release:0.7.1'
+    implementation 'com.zomato.sushilib:sushilib-android:1.0.8'
     implementation platform("com.google.firebase:firebase-bom:${rootConfiguration.firebaseBomVersion}")
     // Firebase Android SDKs mapped to Declared BoM version
     implementation "com.google.firebase:firebase-core"
