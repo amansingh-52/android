@@ -2,10 +2,12 @@ package com.grofers.customerapp.common;
 
 import android.content.Context;
 import android.content.pm.PackageManager;
+import android.content.res.Resources;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 
 import com.grofers.customerapp.BuildConfig;
+import com.grofers.customerapp.common.preferences.PreferencesManager;
 import com.grofers.customerapp.ui.screens.login.models.Verification;
 
 import java.net.HttpURLConnection;
@@ -805,18 +807,18 @@ public class CommonLib {
 //        DBWrapper.getInstance().delete(SharedPrefsKeys.COUPON_CODE).close();
 //    }
 //
-//    /**
-//     * This method converts device specific pixels to density independent pixels.
-//     *
-//     * @param px      A value in px (pixels) unit. Which we need to convert into db
-//     * @param context Context to get resources and device specific display metrics
-//     * @return A float value to represent dp equivalent to px value
-//     */
-//    public static float convertPixelsToDp(float px, Context context) {
-//        Resources resources = context.getResources();
-//        DisplayMetrics metrics = resources.getDisplayMetrics();
-//        return px / (metrics.densityDpi / 160f);
-//    }
+    /**
+     * This method converts device specific pixels to density independent pixels.
+     *
+     * @param px      A value in px (pixels) unit. Which we need to convert into db
+     * @param context Context to get resources and device specific display metrics
+     * @return A float value to represent dp equivalent to px value
+     */
+    public static float convertPixelsToDp(float px, Context context) {
+        Resources resources = context.getResources();
+        DisplayMetrics metrics = resources.getDisplayMetrics();
+        return px / (metrics.densityDpi / 160f);
+    }
 //
 //    /**
 //     * converts an integer to device independent density pixel
@@ -841,17 +843,17 @@ public class CommonLib {
         DisplayMetrics metrics = context.getResources().getDisplayMetrics();
         return metrics.widthPixels;
     }
-//
-//    /**
-//     * Gets screen height.
-//     *
-//     * @param context the context
-//     * @return the screen height
-//     */
-//    public static int getScreenHeight(Context context) {
-//        DisplayMetrics metrics = context.getResources().getDisplayMetrics();
-//        return metrics.heightPixels;
-//    }
+
+    /**
+     * Gets screen height.
+     *
+     * @param context the context
+     * @return the screen height
+     */
+    public static int getScreenHeight(Context context) {
+        DisplayMetrics metrics = context.getResources().getDisplayMetrics();
+        return metrics.heightPixels;
+    }
 //
 //    /**
 //     * Mail us.
@@ -1030,10 +1032,11 @@ public class CommonLib {
 //     *
 //     * @return boolean boolean
 //     */
-//    public static boolean isUserLoggedIn() {
-//        String userPhone = DBWrapper.get(CommonLib.SharedPrefsKeys.USER_PHONE, null);
-//        return (userPhone != null);
-//    }
+    public static boolean isUserLoggedIn() {
+//        String userPhone = PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_PHONE, null);
+        String userPhone = null;
+        return (userPhone != null);
+    }
 //
 //    public static boolean isStageEnv() {
 //        return Api.GrofersApi.API_STAGE.equals(Api.GrofersApi.AUTHORITY)

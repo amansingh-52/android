@@ -4,6 +4,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.grofers.customerapp.R
+import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 
 class SplashActivity : AppCompatActivity() {
@@ -19,7 +20,7 @@ class SplashActivity : AppCompatActivity() {
             oldIntent.action, oldIntent.data,
             this, ActivityLogin::class.java
         )
-//        newIntent.putExtra(CommonLib.BundleConstants.SOURCE, "Splash")
+        newIntent.putExtra(CommonLib.BundleConstants.SOURCE, "Splash")
         startActivity(newIntent)
         finish()
     }

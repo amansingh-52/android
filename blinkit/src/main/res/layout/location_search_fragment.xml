@@ -166,7 +166,7 @@
         android:src="@drawable/no_location"
         android:id="@+id/no_address_view"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
+        android:layout_height="wrap_content"
         android:layout_marginBottom="@dimen/qd_margin_60"
         app:layout_constraintTop_toBottomOf="@id/search_bar"
         app:layout_constraintBottom_toBottomOf="parent"

@@ -14,6 +14,8 @@ import com.google.android.gms.auth.api.credentials.Credential
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.ViewBindingFragment
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.databinding.BFragmentLoginBinding
+import com.grofers.customerapp.ui.screens.locationPicker.LocationSearchFragment
 import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback
 import com.grofers.customerapp.utils.LoginSignUpUtils.RC_HINT
 import com.grofers.customerapp.utils.LoginSignUpUtils.fetchLoginHints
@@ -22,7 +24,6 @@ import com.grofers.customerapp.utils.LoginSignUpUtils.isSimCardPresent
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidIndiaMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidMobile
 import com.truecaller.android.sdk.TrueClient
-import com.grofers.customerapp.databinding.BFragmentLoginBinding
 
 class FragmentLogin : ViewBindingFragment<BFragmentLoginBinding>(), View.OnClickListener{
     private var mTrueClient: TrueClient? = null
@@ -60,8 +61,12 @@ class FragmentLogin : ViewBindingFragment<BFragmentLoginBinding>(), View.OnClick
                     onTrueCallerClicked()
                 }
                 R.id.skip_login -> {
-                    activity?.setResult(Activity.RESULT_OK)
-                    activity?.finish()
+//                    activity?.setResult(Activity.RESULT_OK)
+//                    activity?.finish()
+
+                    fragmentManager?.let { manager ->
+                        LocationSearchFragment().show(manager, "location")
+                    }
                 }
                 R.id.terms_of_service -> {
                     val bundle = Bundle()
