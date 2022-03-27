@@ -11,18 +11,15 @@ import android.view.WindowManager;
 
 import androidx.annotation.NonNull;
 import androidx.core.content.ContextCompat;
+import androidx.core.util.Supplier;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.grofers.customerapp.R;
 import com.grofers.customerapp.base.BaseLocationActivity;
 import com.grofers.customerapp.common.CommonLib;
 import com.grofers.customerapp.common.DeviceLocation;
 import com.grofers.customerapp.common.GrofersDatabaseManager;
-import com.grofers.customerapp.interfaces.CustomListener;
-import com.grofers.customerapp.interfaces.RetroErrorListener;
-import com.grofers.customerapp.log.Log;
 import com.grofers.customerapp.models.address.Address;
-import com.grofers.customerapp.networking.livedata.ApiErrorWrapper;
-import com.grofers.customerapp.networking.livedata.CustomApiObserver;
 import com.grofers.customerapp.ui.screens.login.interfaces.ButtonClickListener;
 import com.grofers.customerapp.ui.screens.login.interfaces.NoResourceButtonClickCallback;
 import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback;
@@ -31,14 +28,11 @@ import com.grofers.customerapp.ui.screens.login.models.Verification;
 import com.grofers.customerapp.utils.FragmentTransitionUtil;
 import com.grofers.customerapp.utils.RemoteConfigUtils;
 import com.grofers.customerapp.utils.UIUtils;
+import com.mindorks.framework.mvvm.ViewModelProviderFactory;
 import com.truecaller.android.sdk.ITrueCallback;
 import com.truecaller.android.sdk.TrueClient;
 import com.truecaller.android.sdk.TrueError;
 import com.truecaller.android.sdk.TrueProfile;
-
-import java.io.IOException;
-import java.util.HashMap;
-import java.util.Map;
 
 import javax.inject.Inject;
 
@@ -98,12 +92,14 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
 
     private Verification verification;
     private boolean isOpenedFromBackPress = false;
+    private LoginVM loginVM;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login);
         setupStatusBar();
+        setupViewModel();
         if (savedInstanceState == null) {
             currentId = -1;
             smsSent = false;
@@ -147,6 +143,11 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
                 makeApiCall();
             }
         };
+    }
+
+    private void setupViewModel() {
+        Supplier supplier = (Supplier) () -> new LoginVM(new LoginRepo());
+        loginVM = new ViewModelProvider(this, new ViewModelProviderFactory(LoginVM.class, supplier)).get(LoginVM.class);
     }
 
     private void openLoginFragment(Bundle bundle) {
@@ -224,52 +225,17 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
         call = false;
         callCount++;
 
-        apiManager.verifyUser(phone, new CustomListener<Verification>() {
-            @Override
-            public void onResponse(Verification verification, Map<String, String> headers, String apiUrl) {
-                if (verification.isVerified()) {
-                    saveUserDataInSharedPreferences(verification);
-                    CommonLib.copyProductPopupsOnLogin();
-                    finishActivityWithSuccess(verification);
-                } else {
-
-                    handler.postDelayed(runnable, DEFAULT_SLEEP_TIME);
-                    HashMap<String, String> map = new HashMap<>();
-                    map.putAll(CommonLib.getAuthenticationHeaders());
-                    map.put(Log.REQUEST_URL, apiUrl);
-                    map.put(Log.REQUEST_TYPE, Log.TYPE_POST);
-                    Log.e(LOG_TAG, verification.getMessage(), CommonLib.Priority.VERY_HIGH, map);
-                }
-            }
-        }, new RetroErrorListener() {
-            @Override
-            public void onErrorResponse(Throwable t) {
-                Log.e(LOG_TAG, t, CommonLib.Priority.MEDIUM);
-                if (t != null && t instanceof IOException) {
-                    Bundle bundle = new Bundle();
-                    bundle.putString(CommonLib.BundleConstants.PHONE, phone);
-                    loadFragment(bundle, CommonLib.ID_NO_INTERNET, CommonLib.TAG_NO_INTERNET);
-                } else {
-                    Bundle bundle = new Bundle();
-                    bundle.putString(CommonLib.BundleConstants.PHONE, phone);
-                    loadFragment(bundle, CommonLib.ID_SERVER_ERROR, "server_error");
-                }
-            }
-
-            @Override
-            public void onErrorResponse(Object response, int statusCode, Map headers, String apiUrl) {
-                switch (statusCode) {
-                    case CommonLib.HttpStatus.AUTH_KEY_EXPIRED:
-                    break;
-                    default:
-                    Bundle bundle = new Bundle();
-                    bundle.putString(CommonLib.BundleConstants.PHONE, phone);
-                    loadFragment(bundle, CommonLib.ID_SERVER_ERROR, "server_error");
-                    break;
-                }
+        if(loginVM == null) return;
+        loginVM.verifyUser(phone);
+        loginVM.getVerifyUserLd().observe(this, verification -> {
+            if (verification.isVerified()) {
+                saveUserDataInSharedPreferences(verification);
+                CommonLib.copyProductPopupsOnLogin();
+                finishActivityWithSuccess(verification);
+            } else {
+                handler.postDelayed(runnable, DEFAULT_SLEEP_TIME);
             }
         });
-
     }
 
     private void saveUserDataInSharedPreferences(Verification verification) {
@@ -466,98 +432,12 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
     }
 
     private void verifyTruecaller(TrueProfile trueProfile) {
-        apiManager.verifyTruecaller(deviceInfo, trueProfile.payload, trueProfile.signature, referralCode).observe(this, new CustomApiObserver<Verification>() {
-            @Override
-            public void onApiSuccess(Verification responseBody, String apiUrl) {
-                onSuccessResponse(responseBody, apiUrl);
-                sendLoginAnalyticsForTruecaller(responseBody);
-            }
-
-            @Override
-            public void onErrorResponse(ApiErrorWrapper error) {
-                if (error.getThrowable() instanceof IOException) {
-                    loadFragment(null, CommonLib.ID_NO_INTERNET, CommonLib.TAG_NO_INTERNET);
-                } else {
-                    Log.e(LOG_TAG, error.getThrowable(), CommonLib.Priority.VERY_HIGH);
-                    serverError();
-                }
-            }
-
-            @Override
-            public void onErrorResponse(int responseCode, String apiRequestUrl) {
-                if (responseCode == CommonLib.HttpStatus.AUTH_KEY_EXPIRED) {
-                    requestAuthKey(TRUECALLER_VERIFY_REQUEST);
-                } else {
-                    Log.e(LOG_TAG, apiRequestUrl + responseCode, CommonLib.Priority.VERY_HIGH);
-                    serverError();
-                }
-            }
-        });
+        if (loginVM == null) return;
+        loginVM.verifyTruecaller(trueProfile.payload, trueProfile.signature);
+        loginVM.getVerifyTruecallerLd().observe(this, this::onSuccessResponse);
     }
 
-//    private void sendLoginAnalyticsForTruecaller(Verification verification) {
-//        if (CommonLib.isUserVerifiedByServer(verification)) {
-//            analyticsManager.sendUserLoginSuccessEvent(AnalyticsManager.EventParamConstantValue.LoginMode.TRUECALLER);
-//            LoginFlowAnalytics.sendUserLoginSuccessEvent(AnalyticsManager.EventParamConstantValue.LoginMode.TRUECALLER);
-//        } else {
-//            analyticsManager.sendUserLoginFailureEvent(AnalyticsManager.EventParamConstantValue.LoginMode.TRUECALLER);
-//        }
-//    }
-
-//    private void fetchNewConfig() {
-//        //Fetch Configuration from grofers server
-//        remoteConfigUtils.getConfigFromServer(false, membershipInfo, false,null).observe(this, new CustomApiObserver<Configuration>() {
-//
-//            @Override
-//            public void onApiSuccess(Configuration responseBody, @NonNull String apiUrl) {
-//                remoteConfigUtils.onPrimaryConfigFetched();
-//                if (responseBody.isSuccess()) {
-//                    savePrimaryConfig(responseBody);
-//                } else {
-//                    loadServerErrorFragment();
-//                }
-//            }
-//
-//            @Override
-//            public void onErrorResponse(@NonNull ApiErrorWrapper apiError) {
-//                onPrimaryConfigApiFailed();
-//            }
-//
-//            @Override
-//            public void onErrorResponse(int responseCode, @NonNull String apiRequestUrl) {
-//                onPrimaryConfigApiFailed();
-//            }
-//        });
-//    }
-
-//    private void savePrimaryConfig(Configuration configuration) {
-//        LiveData<Boolean> isConfigSavedLiveData = remoteConfigUtils.savePrimaryConfig(configuration, false, membershipInfo);
-//        isConfigSavedLiveData.observe(this, isServerConfigSaved -> {
-//        reactEventPublisher.publishUserLoginEvent();
-//        reactEventPublisher.publishRefreshScreensOnActionEvent(ReactEventPublisherKt.LOGIN);
-//
-//        if (!TextUtils.isEmpty(redirectUrl)) {
-//            deeplinkAction.performAction(ActivityLogin.this, redirectUrl, null);
-//        } else {
-//            Bundle bundle = new Bundle();
-//            bundle.putParcelable(CommonLib.BundleConstants.USER, verification.getUser());
-//            Intent intent = new Intent();
-//            intent.putExtra(CommonLib.BundleConstants.USER, verification.getUser());
-//            intent.putExtra(CommonLib.BundleConstants.LOGIN_TYPE_KEY, getIntent().getIntExtra(CommonLib.BundleConstants.LOGIN_TYPE_KEY, -1));
-//            intent.putExtras(bundle);
-//            setResult(Activity.RESULT_OK, intent);
-//        }
-//        finish();
-//        isConfigSavedLiveData.removeObservers((AppCompatActivity)this);
-//    });
-//    }
-
-    private void onPrimaryConfigApiFailed() {
-        remoteConfigUtils.onPrimaryConfigFetched();
-        showAToast(getString(R.string.something_went_wrong_try_again));
-    }
-
-    public void onSuccessResponse(Verification verification, String apiUrl) {
+    public void onSuccessResponse(Verification verification) {
         this.verification = verification;
         if (CommonLib.isUserVerifiedByServer(verification)) {
 //            deviceInfo.setUserAttributes(verification.getUserAttributes());
@@ -566,11 +446,11 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
 //                .save(CommonLib.SharedPrefsKeys.ACCESS_TOKEN, verification.getAccessToken())
 //                .save(CommonLib.SharedPrefsKeys.WALLET_ID, verification.getUser().getWalletId())
 //                .save(CommonLib.SharedPrefsKeys.USER_ID, userId);
-            String email = verification.getUser().getEmail();
-            String name = verification.getUser().getName();
-            String phone = verification.getUser().getPhone();
-            String imageUrl = verification.getUser().getImage();
-
+//            String email = verification.getUser().getEmail();
+//            String name = verification.getUser().getName();
+//            String phone = verification.getUser().getPhone();
+//            String imageUrl = verification.getUser().getImage();
+//
 //            if (!TextUtils.isEmpty(email)) {
 //                DBWrapper.getInstance().save(CommonLib.SharedPrefsKeys.USER_EMAIL, email);
 //            }
@@ -587,54 +467,17 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
 
             CommonLib.copyProductPopupsOnLogin();
 
-//            int amount = -1;
-//            ScratchCardData scratchCardData = verification.getScratchCardData();
-//            if (scratchCardData != null) {
-//                String scratchCardKey = grofersDataRepository.put(this, scratchCardData);
-//                DBWrapper.getInstance().save(CommonLib.BundleConstants.SCRATCH_CARD_DATA_KEY, scratchCardKey).close();
-//                if (scratchCardData.getOpenChildData() != null)
-//                    amount = scratchCardData.getOpenChildData().getAmount();
-//            }
-
             if (!TextUtils.isEmpty(verification.getMessage())) {
                 showAToast(verification.getMessage());
             }
-
-            // todo : check config flow here
-//            if (isNuLoginFlow) {
-//                setResult(Activity.RESULT_OK);
-//                finish();
-//            } else {
-//                fetchNewConfig();
-//            }
-        } else {
-//            HashMap<String, String> map = new HashMap<>();
-//            map.putAll(CommonLib.getAuthenticationHeaders());
-//            map.put(Log.REQUEST_URL, apiUrl);
-//            map.put(Log.REQUEST_TYPE, Log.TYPE_POST);
-//            Log.e(LOG_TAG, verification.getMessage(), CommonLib.Priority.VERY_HIGH, map);
+         setResult(Activity.RESULT_OK);
+         finish();
         }
     }
 
     @Override
     public void setReferralCode(String referralCode) {
         this.referralCode = referralCode;
-    }
-
-//    @Override
-//    public void onRequestSucceed(String response, int id, @Nullable Bundle bundle) {
-//        if (id == TRUECALLER_VERIFY_REQUEST)
-//            verifyTruecaller(mTrueProfile);
-//    }
-//
-//    @Override
-//    public void onRequestFailed(CustomError customError, int id, @Nullable Bundle bundle) {
-//        Log.e(LOG_TAG, customError.message, CommonLib.Priority.HIGH);
-//        serverError();
-//    }
-
-    private void serverError() {
-        loadFragment(null, CommonLib.ID_SERVER_ERROR, CommonLib.TAG_SERVER_ERROR);
     }
 
     @Override
@@ -644,10 +487,6 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
 
     public boolean isTrueCallerPresent() {
         return CommonLib.isPackageInstalled(getString(R.string.package_name_truecaller), this);
-    }
-
-    public boolean isReferralEnabled() {
-        return !TextUtils.isEmpty(redirectUrl) || !TextUtils.isEmpty(referralCode);
     }
 
     @Override

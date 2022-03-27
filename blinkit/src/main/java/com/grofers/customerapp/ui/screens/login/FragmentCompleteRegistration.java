@@ -21,6 +21,9 @@ import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.util.Supplier;
+import androidx.lifecycle.Observer;
+import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.gms.auth.api.phone.SmsRetriever;
 import com.google.android.gms.auth.api.phone.SmsRetrieverClient;
@@ -33,16 +36,13 @@ import com.grofers.customerapp.base.BaseFragment;
 import com.grofers.customerapp.common.CommonLib;
 import com.grofers.customerapp.customclickhandlers.debouncedclicklistener.ClickEventType;
 import com.grofers.customerapp.customclickhandlers.debouncedclicklistener.GrofersClickListener;
-import com.grofers.customerapp.models.NumberVerification;
-import com.grofers.customerapp.networking.livedata.ApiErrorWrapper;
-import com.grofers.customerapp.networking.livedata.CustomApiObserver;
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback;
+import com.grofers.customerapp.ui.screens.login.models.NumberVerification;
 import com.grofers.customerapp.ui.screens.login.models.Verification;
-import com.grofers.customerapp.utils.DeviceInfo;
 import com.grofers.customerapp.utils.RemoteConfigUtils;
 import com.grofers.customerapp.utils.StringUtils;
+import com.mindorks.framework.mvvm.ViewModelProviderFactory;
 
-import java.io.IOException;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -70,9 +70,10 @@ public class FragmentCompleteRegistration extends BaseFragment {
     private final int POST_DATA_REQEST = 2;
 
     private final int VERIFICATION_CODE_LENGTH = 4;
+    private LoginVM loginVM = null;
 
-    @Inject
-    protected DeviceInfo deviceInfo;
+//    @Inject
+//    protected DeviceInfo deviceInfo;
 
     @Inject
     protected RemoteConfigUtils remoteConfigUtils;
@@ -126,8 +127,16 @@ public class FragmentCompleteRegistration extends BaseFragment {
 
         unpackBundle(savedInstanceState);
         setupView();
+        setupViewModel();
         setClickListeners();
         return view;
+    }
+
+    private void setupViewModel() {
+        Supplier supplier = (Supplier) () -> new LoginVM(new LoginRepo());
+        if(getActivity() != null) {
+            loginVM = new ViewModelProvider(getActivity(), new ViewModelProviderFactory(LoginVM.class, supplier)).get(LoginVM.class);
+        }
     }
 
     private void unpackBundle(Bundle savedInstanceState) {
@@ -158,16 +167,16 @@ public class FragmentCompleteRegistration extends BaseFragment {
 //        }
 //    }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == android.R.id.home) {
-            if (getContext() != null) {
-                ((ActivityLogin) getContext()).setPhone(mPhoneNumber);
-                ((ActivityLogin) getContext()).onBackPressed();
-            }
-        }
-        return super.onOptionsItemSelected(item);
-    }
+//    @Override
+//    public boolean onOptionsItemSelected(MenuItem item) {
+//        if (item.getItemId() == android.R.id.home) {
+//            if (getContext() != null) {
+//                ((ActivityLogin) getContext()).setPhone(mPhoneNumber);
+//                ((ActivityLogin) getContext()).onBackPressed();
+//            }
+//        }
+//        return super.onOptionsItemSelected(item);
+//    }
 
     private void setupView() {
         parentActivity.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN);
@@ -298,43 +307,21 @@ public class FragmentCompleteRegistration extends BaseFragment {
     }
 
     private void requestNormalOtp() {
-        apiManager.requestNormalOtp(mPhoneNumber).observe(this, new CustomApiObserver<NumberVerification>() {
-            @Override
-            public void onApiSuccess(NumberVerification responseBody, String apiUrl) {
-                if (responseBody.isSuccess()) {
-                    showAToast(responseBody.getMessage());
-                    smsSent = true;
-                    maxOtpLength = responseBody.isNewOtpFormat() ? OTP_LENGTH_6 :
-                            (oneTapOtpRequest ? ONE_TAP_OTP_LENGTH : OTP_LENGTH_4);
-                    updateOtpTextLength();
-                }
-                if (!responseBody.isSuccess() || !responseBody.isSmsSent()) {
-                    otpError.setVisibility(View.VISIBLE);
-                    otpError.setText("unable to request verification code, please retry.");
-                } else {
-                    otpError.setVisibility(View.GONE);
-                }
+        if(loginVM == null) return;
+        loginVM.requestOtp(mPhoneNumber);
+        loginVM.getRequestOtpLd().observe(this, responseBody -> {
+            if (responseBody.isSuccess()) {
+                showAToast(responseBody.getMessage());
+                smsSent = true;
+                maxOtpLength = responseBody.isNewOtpFormat() ? OTP_LENGTH_6 :
+                        (oneTapOtpRequest ? ONE_TAP_OTP_LENGTH : OTP_LENGTH_4);
+                updateOtpTextLength();
             }
-
-            @Override
-            public void onErrorResponse(ApiErrorWrapper error) {
-                if (error.getThrowable() instanceof IOException) {
-                    getFragmentLoader().loadFragment(getArguments(), CommonLib.ID_NO_INTERNET, CommonLib.TAG_NO_INTERNET);
-                } else {
-                    serverError();
-                }
-            }
-
-            @Override
-            public void onErrorResponse(int responseCode, String apiRequestUrl) {
-                switch (responseCode) {
-                    case CommonLib.HttpStatus.AUTH_KEY_EXPIRED:
-                        requestAuthKey(POST_DATA_REQEST);
-                        break;
-                    default:
-                        serverError();
-                        break;
-                }
+            if (!responseBody.isSuccess() || !responseBody.isSmsSent()) {
+                otpError.setVisibility(View.VISIBLE);
+                otpError.setText("unable to request verification code, please retry.");
+            } else {
+                otpError.setVisibility(View.GONE);
             }
         });
     }
@@ -344,40 +331,16 @@ public class FragmentCompleteRegistration extends BaseFragment {
     }
 
     private void verifyNormalOtp() {
-        apiManager.verifyNormalOtp(deviceInfo, requestCode, mPhoneNumber, referralCode).observe(this, new CustomApiObserver<Verification>() {
-            @Override
-            public void onApiSuccess(Verification responseBody, String apiUrl) {
-                verifyPhoneCallback.setReferralCode(referralCode);
-                verifyPhoneCallback.onSuccessResponse(responseBody, apiUrl);
-                if (!CommonLib.isUserVerifiedByServer(responseBody)) {
-                    otpError.setVisibility(View.VISIBLE);
-                    otpError.setText(responseBody.getMessage());
-                }
-            }
-
-            @Override
-            public void onErrorResponse(ApiErrorWrapper error) {
-                );
-                if (error.getThrowable() instanceof IOException) {
-                    getFragmentLoader().loadFragment(getArguments(), CommonLib.ID_NO_INTERNET, CommonLib.TAG_NO_INTERNET);
-                } else {
-                    serverError();
-                }
-            }
-
-            @Override
-            public void onErrorResponse(int responseCode, String apiRequestUrl) {
-                if (responseCode == CommonLib.HttpStatus.AUTH_KEY_EXPIRED) {
-                    requestAuthKey(GET_DATA_REQUEST);
-                } else {
-                    serverError();
-                }
+        if(loginVM == null) return;
+        loginVM.verifyOtp(requestCode, mPhoneNumber);
+        loginVM.getVerifyOtpLd().observe(this, responseBody -> {
+            verifyPhoneCallback.setReferralCode(referralCode);
+            verifyPhoneCallback.onSuccessResponse(responseBody);
+            if (!CommonLib.isUserVerifiedByServer(responseBody)) {
+                otpError.setVisibility(View.VISIBLE);
+                otpError.setText(responseBody.getMessage());
             }
         });
-    }
-
-    private void serverError() {
-        getFragmentLoader().loadFragment(getArguments(), CommonLib.ID_SERVER_ERROR, CommonLib.TAG_SERVER_ERROR);
     }
 
     private void verifyOtp(String otp) {
@@ -456,7 +419,9 @@ public class FragmentCompleteRegistration extends BaseFragment {
                             isOTPAutoDetect = true;
                         } else {
                             otpError.setVisibility(View.VISIBLE);
-                            otpError.setText(StringUtils.getString(getContext(), R.string.cant_read_otp));
+                            if(getContext() != null) {
+                                otpError.setText(StringUtils.getString(getContext(), R.string.cant_read_otp));
+                            }
                         }
                     }
 
@@ -464,7 +429,9 @@ public class FragmentCompleteRegistration extends BaseFragment {
                 case CommonStatusCodes.TIMEOUT:
                     // Waiting for SMS timed out (5 minutes)
                     otpError.setVisibility(View.VISIBLE);
-                    otpError.setText(StringUtils.getString(getContext(), R.string.request_timed_out));
+                    if(getContext() != null) {
+                        otpError.setText(StringUtils.getString(getContext(), R.string.request_timed_out));
+                    }
                     break;
             }
         }

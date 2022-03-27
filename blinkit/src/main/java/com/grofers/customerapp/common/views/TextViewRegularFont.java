@@ -1,4 +1,4 @@
-package com.grofers.customerapp.customviews;
+package com.grofers.customerapp.common.views;
 
 import android.content.Context;
 import androidx.appcompat.widget.AppCompatTextView;
@@ -10,26 +10,26 @@ import com.grofers.customerapp.utils.CommonLib;
 /**
  * Created by satyamkrishna on 10/12/14.
  */
-public class TextViewLightFont extends AppCompatTextView {
-    public TextViewLightFont(Context context) {
+public class TextViewRegularFont extends AppCompatTextView {
+    public TextViewRegularFont(Context context) {
         super(context);
         setCustomFont(context);
     }
 
-    public TextViewLightFont(Context context, AttributeSet attrs) {
+    public TextViewRegularFont(Context context, AttributeSet attrs) {
         super(context, attrs);
         setCustomFont(context);
     }
 
-    public TextViewLightFont(Context context, AttributeSet attrs, int defStyleAttr) {
+    public TextViewRegularFont(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         setCustomFont(context);
     }
 
     private void setCustomFont(Context context) {
         if (context != null) {
-            if (!isInEditMode()) setTypeface(GrofersApplication.getTypeFaceLight());
-            else setTypeface(CommonLib.getTypeFaceLight(context));
+            if (!isInEditMode()) setTypeface(GrofersApplication.getTypeFaceRegular());
+            else setTypeface(CommonLib.getTypeFaceRegular(context));
         }
     }
 
@@ -38,7 +38,6 @@ public class TextViewLightFont extends AppCompatTextView {
         try {
             super.setTextColor(color);
         } catch (Exception e) {
-
         }
 
     }

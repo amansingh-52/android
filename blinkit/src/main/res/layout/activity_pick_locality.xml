@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/pick_locality"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white">
+
+    <FrameLayout
+        android:id="@+id/fl_location_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/white"
+        android:orientation="vertical"
+        tools:context="com.grofers.customerapp.activities.ActivityPickLocality"
+        tools:ignore="MergeRootFrame" />
+
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar_search"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginVertical="@dimen/qd_margin_4"
+        android:layout_marginEnd="@dimen/qd_margin_12"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/qd_margin_4"
+            android:background="@drawable/all_rounded_white_8dp"
+            android:elevation="4dp"
+            android:padding="@dimen/qd_padding_12">
+
+            <com.grofers.customerapp.common.views.IconTextView
+                android:id="@+id/ic_back"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/transparent_ripple"
+                android:gravity="center"
+                android:text="@string/icon_font_back"
+                android:textColor="@color/actionbar_icon"
+                android:textSize="@dimen/font_icon_size_20"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <com.grofers.customerapp.common.views.EditTextRegularFontKeyboard
+                android:id="@+id/search_edittext"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/qd_margin_8"
+                android:background="@null"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:hint="@string/search_for_delivery_location"
+                android:imeOptions="actionSearch"
+                android:inputType="text|textNoSuggestions"
+                android:maxLines="1"
+                android:textColor="@color/actionbar_text"
+                android:textColorHint="@color/GBL4"
+                android:textCursorDrawable="@drawable/cursor_black"
+                android:textSize="@dimen/font_size_mini"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/ic_delete"
+                app:layout_constraintStart_toEndOf="@id/ic_back"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <com.grofers.customerapp.common.views.IconTextView
+                android:id="@+id/ic_delete"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/transparent_ripple"
+                android:gravity="center"
+                android:text="@string/icon_font_cross"
+                android:textColor="@color/actionbar_icon"
+                android:textSize="@dimen/font_icon_size_20"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+    </androidx.appcompat.widget.Toolbar>
+
+    <LinearLayout
+        android:id="@+id/ll_use_my_location"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="@dimen/qd_padding_16"
+        app:layout_constraintTop_toBottomOf="@id/toolbar_search">
+
+        <com.grofers.customerapp.common.views.IconTextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/icon_font_location"
+            android:textColor="@color/grofers_green"
+            android:textSize="@dimen/font_icon_size_22" />
+
+        <com.grofers.customerapp.common.views.TextViewMediumFont
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/qd_margin_8"
+            android:text="@string/icon_font_location_pin"
+            android:textColor="@color/grofers_green"
+            android:textSize="@dimen/font_size_xmedium" />
+    </LinearLayout>
+
+<!--    <fr.castorflex.android.circularprogressbar.CircularProgressBar-->
+<!--        android:id="@+id/pb_search"-->
+<!--        android:layout_width="@dimen/loading_indicator_size"-->
+<!--        android:layout_height="@dimen/loading_indicator_size"-->
+<!--        android:layout_marginTop="30dp"-->
+<!--        android:indeterminate="true"-->
+<!--        android:visibility="gone"-->
+<!--        app:cpbStyle="@style/Theme.SmoothProgressBarDefaults"-->
+<!--        app:layout_constraintEnd_toEndOf="parent"-->
+<!--        app:layout_constraintStart_toStartOf="parent"-->
+<!--        app:layout_constraintTop_toBottomOf="@id/ll_use_my_location" />-->
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/localities_list_recycler_view"
+        android:layout_width="0dp"
+        android:layout_height="0dp"
+        android:clipToPadding="false"
+        android:paddingHorizontal="@dimen/qd_padding_16"
+        android:scrollbars="vertical"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/ll_use_my_location" />
+
+    <include
+        android:id="@+id/ll_no_result"
+        layout="@layout/no_results_found_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/ll_use_my_location" />
+
+    <include
+        android:id="@+id/non_deliverable"
+        layout="@layout/non_deliverable"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@id/toolbar_search" />
+</androidx.constraintlayout.widget.ConstraintLayout>

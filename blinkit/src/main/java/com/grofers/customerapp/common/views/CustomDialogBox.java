@@ -1,4 +1,4 @@
-package com.grofers.customerapp.customdialogs;
+package com.grofers.customerapp.common.views;
 
 import android.app.Activity;
 import android.app.AlertDialog;

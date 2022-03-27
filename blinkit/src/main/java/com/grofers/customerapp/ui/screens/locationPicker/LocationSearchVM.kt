@@ -12,6 +12,7 @@ import com.grofers.customerapp.models.GeoCodeJSON.GooglePlacesLocationObject
 import com.grofers.customerapp.models.address.Address
 import com.grofers.customerapp.models.address.AddressList
 import com.grofers.customerapp.models.locationInfo.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.myAddresses.models.AddressList
 import com.grofers.customerapp.utils.CommonLib
 import com.grofers.datakit.baseinterface.headerfooter.HeaderTypeInterface
 import com.grofers.datakit.data.snippet.BIconItemData

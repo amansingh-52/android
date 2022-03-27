@@ -1,4 +1,4 @@
-package com.grofers.customerapp.customviews;
+package com.grofers.customerapp.common.views;
 
 import android.content.Context;
 import androidx.appcompat.widget.AppCompatTextView;
@@ -8,28 +8,28 @@ import com.grofers.customerapp.application.GrofersApplication;
 import com.grofers.customerapp.utils.CommonLib;
 
 /**
- * Created by satyamkrishna on 10/12/14.
+ * Created by arjunajith on 01/06/16.
  */
-public class TextViewRegularFont extends AppCompatTextView {
-    public TextViewRegularFont(Context context) {
+public class TextViewMediumFont extends AppCompatTextView {
+    public TextViewMediumFont(Context context) {
         super(context);
         setCustomFont(context);
     }
 
-    public TextViewRegularFont(Context context, AttributeSet attrs) {
+    public TextViewMediumFont(Context context, AttributeSet attrs) {
         super(context, attrs);
         setCustomFont(context);
     }
 
-    public TextViewRegularFont(Context context, AttributeSet attrs, int defStyleAttr) {
+    public TextViewMediumFont(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         setCustomFont(context);
     }
 
     private void setCustomFont(Context context) {
         if (context != null) {
-            if (!isInEditMode()) setTypeface(GrofersApplication.getTypeFaceRegular());
-            else setTypeface(CommonLib.getTypeFaceRegular(context));
+            if (!isInEditMode()) setTypeface(GrofersApplication.getTypeFaceMedium());
+            else setTypeface(CommonLib.getTypeFaceMedium(context));
         }
     }
 
@@ -39,6 +39,5 @@ public class TextViewRegularFont extends AppCompatTextView {
             super.setTextColor(color);
         } catch (Exception e) {
         }
-
     }
 }

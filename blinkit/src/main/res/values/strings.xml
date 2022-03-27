@@ -25,4 +25,27 @@
     <string name="one_tap_otp_sent" formatted="false">%s has sent an sms with an activation code to +91 %s</string>
     <string name="request_timed_out">request timed out. please try again later</string>
     <string name="cant_read_otp">could not detect OTP. please enter manually</string>
+
+
+    <!--GPS Prompt constants-->
+    <string name="permission_off_title">location permission is off</string>
+    <string name="permission_off_cta_text">enable</string>
+    <string name="location_off_title">device location is off</string>
+    <string name="location_off_description">please enable device location for faster and hassle-free delivery</string>
+    <string name="location_off_cta_text">turn on</string>
+    <string name="continue_with_text">continue with %1$s</string>
+    <string name="continue_text">continue</string>
+    <string name="terms_and_privacy">by continuing, you agree to our terms of service &amp; privacy policy</string>
+    <string name="terms">terms of service</string>
+    <string name="privacy_policy">privacy policy</string>
+
+    <!-- Choose Location Screen-->
+    <string name="where_do_you_want_your_delivery">where do you want your delivery?</string>
+    <string name="set_location_manually">set location manually</string>
+    <string name="search_for_delivery_location">search delivery location</string>
+    <string name="check_for_spelling_errors">check for spelling errors or search for a nearby location</string>
+    <string name="location_not_found">location not found</string>
+    <string name="select_localities_in">we deliver in select locations in %s</string>
+    <string name="detect_my_location">detect my location</string>
+
 </resources>

@@ -1,0 +1,38 @@
+package com.grofers.customerapp.ui.screens.login
+
+import com.grofers.customerapp.common.api.ApiConstants
+import com.grofers.customerapp.ui.screens.login.models.NumberVerification
+import com.grofers.customerapp.ui.screens.login.models.Verification
+import com.grofers.customerapp.utils.ApiUtils
+import com.grofers.quickdelivery.base.*
+
+class LoginRepo: BaseApiPageFetcher<Verification>, RetrofitRepo<LoginApi>(LoginApi::class.java) {
+    suspend fun verifyUser(phone: String): Verification {
+        return service.verifyUser(phone)
+    }
+
+    suspend fun requestVerificationCode(phone: String): NumberVerification {
+        val params: MutableMap<String, String> = HashMap()
+        params[ApiConstants.Params.USER_PHONE] = phone
+        params[ApiConstants.Params.BUILD_VARIANT] = ApiUtils.getBuildVariant()
+        return service.requestVerificationCode(params.toMap())
+    }
+
+    suspend fun verifyPhone(requestCode: String, mPhoneNumber: String): Verification {
+        val params: HashMap<String, String> = HashMap()
+        params[ApiConstants.Params.VERIFY_CODE] = requestCode
+        params[ApiConstants.Params.USER_PHONE] = mPhoneNumber
+        return service.verifyPhone(params.toMap())
+    }
+
+    suspend fun verifyTruecaller(payload: String, signature: String): Verification {
+        val params: HashMap<String, String> = HashMap()
+        params[ApiConstants.Params.PAYLOAD] = payload
+        params[ApiConstants.Params.SIGNATURE] = signature
+        return service.verifyTruecaller(params.toMap())
+    }
+
+    override suspend fun fetchPageDataFromApi(apiParams: ApiParams?): Verification? {
+        TODO("Not yet implemented")
+    }
+}

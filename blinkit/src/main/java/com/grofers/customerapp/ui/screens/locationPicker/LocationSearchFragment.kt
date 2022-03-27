@@ -14,8 +14,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.ViewBindingBottomSheetFragment
-import com.grofers.customerapp.baseclasses.snippet.BLocationItemVR
-import com.grofers.customerapp.baseclasses.snippet.ZTextViewItemVR
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.locationService.LocationRepo
@@ -25,7 +23,7 @@ import com.grofers.customerapp.utils.UIUtils.hideKeyboard
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.SpacingHelper
 import com.zomato.ui.atomiclib.atom.ZButton
-import kotlinx.android.synthetic.main.location_search_fragment.tv1
+import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import java.io.IOException
 
 class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFragmentBinding>(){

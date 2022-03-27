@@ -1,35 +1,39 @@
-package com.grofers.customerapp.customviews;
+package com.grofers.customerapp.common.views;
 
 import android.content.Context;
 import androidx.appcompat.widget.AppCompatTextView;
 import android.util.AttributeSet;
 
 import com.grofers.customerapp.application.GrofersApplication;
+import com.grofers.customerapp.log.Log;
 import com.grofers.customerapp.utils.CommonLib;
 
-/**
- * Created by arjunajith on 01/06/16.
- */
-public class TextViewMediumFont extends AppCompatTextView {
-    public TextViewMediumFont(Context context) {
+public class TextViewBoldFont extends AppCompatTextView {
+
+    private final String LOG_TAG = this.getClass().getSimpleName();
+
+    public TextViewBoldFont(Context context) {
         super(context);
         setCustomFont(context);
     }
 
-    public TextViewMediumFont(Context context, AttributeSet attrs) {
+    public TextViewBoldFont(Context context, AttributeSet attrs) {
         super(context, attrs);
         setCustomFont(context);
     }
 
-    public TextViewMediumFont(Context context, AttributeSet attrs, int defStyleAttr) {
+    public TextViewBoldFont(Context context, AttributeSet attrs, int defStyleAttr) {
         super(context, attrs, defStyleAttr);
         setCustomFont(context);
     }
 
     private void setCustomFont(Context context) {
         if (context != null) {
-            if (!isInEditMode()) setTypeface(GrofersApplication.getTypeFaceMedium());
-            else setTypeface(CommonLib.getTypeFaceMedium(context));
+            if (!isInEditMode()) {
+                setTypeface(GrofersApplication.getTypefaceBold());
+            } else {
+                setTypeface(CommonLib.getTypeFaceBold(context));
+            }
         }
     }
 
@@ -38,6 +42,7 @@ public class TextViewMediumFont extends AppCompatTextView {
         try {
             super.setTextColor(color);
         } catch (Exception e) {
+            Log.e(LOG_TAG, e, CommonLib.Priority.HIGH);
         }
     }
 }
