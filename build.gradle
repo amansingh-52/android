@@ -6,6 +6,7 @@ buildscript {
     ext.huaweiPlugin = '1.4.0.300'
     ext.googleServicePlugin = '4.3.10'
     ext.firebaseCrashlyticsGradle = '2.8.1'
+    ext.hiltAndroidGradlePlugin = '2.38.1'
     ext.supportedDebugBuildResConfigs = providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().isPresent() ?
             providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().get().split(",") :
             null
@@ -18,6 +19,7 @@ buildscript {
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
         classpath "com.google.gms:google-services:$googleServicePlugin"
         classpath "com.google.firebase:firebase-crashlytics-gradle:$firebaseCrashlyticsGradle"
+        classpath "com.google.dagger:hilt-android-gradle-plugin:$hiltAndroidGradlePlugin"
     }
 }
 allprojects {
@@ -52,4 +54,5 @@ ext {
     firebaseBomVersion = '29.0.0'
     work_manager_version = '2.7.1'
     gsonVersion = '2.8.9'
+    fragmentVersion = '1.3.4'
 }

@@ -3,12 +3,10 @@ package com.grofers.customerapp.ui.screens.profile.views
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.core.util.Supplier
-import androidx.lifecycle.ViewModelProvider
+import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.DefaultItemAnimator
 import androidx.recyclerview.widget.RecyclerView
 import com.grofers.customerapp.databinding.FragmentProfileBinding
-import com.grofers.customerapp.ui.screens.profile.ProfileRepository
 import com.grofers.customerapp.ui.screens.profile.ProfileSpacingHelper
 import com.grofers.customerapp.ui.screens.profile.ProfileViewModel
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVR
@@ -16,33 +14,19 @@ import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.Profile
 import com.grofers.quickdelivery.base.SpacingHelper
 import com.grofers.quickdelivery.base.ViewBindingFragment
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.view.viewrenderer.SnippetSeparatorVR
-import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
 import com.zomato.ui.atomiclib.utils.rv.helper.SpanLayoutConfigGridLayoutManager
 import com.zomato.ui.atomiclib.utils.rv.viewrenderer.ZTextVR
 import com.zomato.ui.lib.utils.rv.viewrenderer.TextIconItemViewRenderer
 import com.zomato.ui.lib.utils.rv.viewrenderer.TextTagItemViewRenderer
+import dagger.hilt.android.AndroidEntryPoint
 
-
+@AndroidEntryPoint
 class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>() {
 
     private var adapter: UniversalAdapter = UniversalAdapter(getVerticalRenderers())
-    private val viewModel: ProfileViewModel by lazy {
-        val supplier: Supplier<ProfileViewModel> =
-            Supplier<ProfileViewModel> {
-                ProfileViewModel(
-                    ProfileRepository()
-                )
-            }
-        ViewModelProvider(
-            this,
-            ViewModelProviderFactory(ProfileViewModel::class.java, supplier)
-        ).get(
-            ProfileViewModel::class.java
-        )
-    }
-
+    private val viewModel: ProfileViewModel by viewModels()
 
     private fun getVerticalRenderers(): MutableList<Any> {
         return arrayListOf(

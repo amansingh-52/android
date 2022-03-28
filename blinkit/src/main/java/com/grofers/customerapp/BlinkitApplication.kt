@@ -22,7 +22,9 @@ import com.grofers.quickdelivery.base.init.UserDetails
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.NetworkConfig
 import com.zomato.ui.atomiclib.init.AtomicUiKit
+import dagger.hilt.android.HiltAndroidApp
 
+@HiltAndroidApp
 class BlinkitApplication : Application() {
 
     override fun onCreate() {
@@ -78,7 +80,6 @@ class BlinkitApplication : Application() {
                 ) {
                     TODO("Not yet implemented")
                 }
-
 
 
             }

@@ -1,6 +1,5 @@
 package com.grofers.customerapp.ui.screens.profile
 
-import android.util.Log
 import android.util.TypedValue
 import android.view.View
 import androidx.lifecycle.LiveData
@@ -18,11 +17,16 @@ import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.text.TextData
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class ProfileViewModel(private val apiFetcher: ProfileRepository) : BaseViewModel() {
+@HiltViewModel
+class ProfileViewModel @Inject constructor(private val apiFetcher: ProfileRepository) :
+    BaseViewModel() {
     private val profileAPIData: MutableLiveData<ProfileResponse> = MutableLiveData()
-    private val profileWidgetizedData : MutableLiveData<WidgetizedLayoutResponse?> = MutableLiveData()
+    private val profileWidgetizedData: MutableLiveData<WidgetizedLayoutResponse?> =
+        MutableLiveData()
     private val data: MutableLiveData<SideMenuData> = MutableLiveData()
     fun fetchPageDataFromApi() {
         viewModelScope.launch(apiCoroutineContext) {
