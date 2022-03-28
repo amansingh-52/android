@@ -1,0 +1,335 @@
+{
+  "side_menu_data": {
+    "sections": [{
+      "title": {
+        "text": "Your Rating"
+      },
+      "click_action": {
+        "type": "deeplink",
+        "deeplink": {
+          "url": "zomato:\/\/zpl?url=https%3A%2F%2Fwww.zomato.com%2Fwebview%2Fgeneric%3Fpage_type%3Dcustomer_rating&should_disbale_bounce_on_webview=true&navigation_bar_type=transparent"
+        }
+      },
+      "icon": {
+        "code": "e904"
+      },
+      "tracking_data": [{
+        "table_name": "jevent",
+        "event_names": {
+          "tap": "{\"ename\":\"customer_rating_tap\"}",
+          "impression": "{\"ename\":\"customer_rating_impression\"}"
+        },
+        "payload": "{\"var1\":\"side_menu\",\"var2\":\"rating\",\"var3\":\"4.31\"}"
+      }],
+      "rating_snippet": {
+        "type": "tag_v2",
+        "tag_v2": {
+          "title": {
+            "text": "4.31",
+            "color": {
+              "tint": "800",
+              "type": "grey"
+            }
+          },
+          "bg_color": {
+            "tint": "100",
+            "type": "grey"
+          },
+          "right_icon": {
+            "code": "e905",
+            "color": {
+              "tint": "500",
+              "type": "yellow"
+            }
+          }
+        }
+      }
+    }, {
+      "title": {
+        "text": "Review Drafts"
+      },
+      "click_action": {
+        "type": "open_review_drafts"
+      },
+      "is_hidden": true,
+      "icon": {
+        "code": "e9ab"
+      }
+    }, {
+      "title": {
+        "text": "FOOD ORDERS"
+      },
+      "items": [{
+        "title": {
+          "text": "Your Orders"
+        },
+        "icon": {
+          "code": "e88a"
+        },
+        "click_action": {
+          "type": "deeplink",
+          "deeplink": {
+            "url": "zomato:\/\/order_history"
+          }
+        }
+      }, {
+        "title": {
+          "text": "Favorite Orders"
+        },
+        "icon": {
+          "code": "e889"
+        },
+        "click_action": {
+          "type": "deeplink",
+          "deeplink": {
+            "url": "zomato:\/\/order_history?type=favorites"
+          }
+        }
+      }, {
+        "title": {
+          "text": "Address Book"
+        },
+        "icon": {
+          "code": "e888"
+        },
+        "click_action": {
+          "type": "open_address_book"
+        }
+      }, {
+        "title": {
+          "text": "Online Ordering Help"
+        },
+        "icon": {
+          "code": "e88c"
+        },
+        "click_action": {
+          "type": "deeplink",
+          "deeplink": {
+            "url": "zomato:\/\/zchat?service_type=delivery"
+          }
+        }
+      }]
+    }, {
+      "title": {
+        "text": "ZOMATO PRO"
+      },
+      "items": [{
+        "title": {
+          "text": "Renew Membership"
+        },
+        "click_action": {
+          "type": "deeplink",
+          "deeplink": {
+            "url": "zomato:\/\/gold_home?page_source=psource_side_menu"
+          }
+        },
+        "icon": {
+          "code": "e88f"
+        },
+        "tag": {
+          "title": {
+            "text": "\u20b91,813 saved!",
+            "font": {
+              "weight": "medium",
+              "size": "100"
+            },
+            "color": {
+              "tint": "600",
+              "type": "pink"
+            }
+          },
+          "bg_color": {
+            "tint": "050",
+            "type": "pink"
+          }
+        }
+      }, {
+        "title": {
+          "text": "Your Transactions"
+        },
+        "click_action": {
+          "type": "deeplink",
+          "deeplink": {
+            "url": "zomato:\/\/generic_tabs?type=gold_unlocks_history"
+          }
+        },
+        "icon": {
+          "code": "e88e"
+        }
+      }, {
+        "title": {
+          "text": "Pro Help"
+        },
+        "click_action": {
+          "type": "deeplink",
+          "deeplink": {
+            "url": "zomato:\/\/zchat?service_type=red"
+          }
+        },
+        "icon": {
+          "code": "e88c"
+        }
+      }]
+    }, {
+      "title": {
+        "text": "TABLE BOOKINGS"
+      },
+      "items": [{
+        "title": {
+          "text": "Your Bookings"
+        },
+        "icon": {
+          "code": "e887"
+        },
+        "click_action": {
+          "type": "deeplink",
+          "deeplink": {
+            "url": "zomato:\/\/tr_history"
+          }
+        }
+      }, {
+        "title": {
+          "text": "Table Reservation Help"
+        },
+        "icon": {
+          "code": "e88c"
+        },
+        "click_action": {
+          "type": "deeplink",
+          "deeplink": {
+            "url": "zomato:\/\/zchat?service_type=tr"
+          }
+        }
+      }]
+    }, {
+      "title": {
+        "text": "About"
+      },
+      "click_action": {
+        "type": "open_about"
+      },
+      "icon": {
+        "code": "e805"
+      }
+    }],
+    "header_data": {
+      "title": {
+        "text": "Saket"
+      },
+      "subtitle": {
+        "text": "7980203307"
+      },
+      "click_action": {
+        "type": "deeplink",
+        "deeplink": {
+          "url": "zomato:\/\/user\/110227339"
+        }
+      },
+      "image": {
+        "url": "https:\/\/b.zmtcdn.com\/images\/user_avatars\/wine_2x.png?fit=around%7C200%3A200&crop=200%3A200%3B%2A%2C%2A"
+      },
+      "bottom_button": {
+        "text": "View activity",
+        "type": "text",
+        "size": "small",
+        "click_action": {
+          "type": "deeplink",
+          "deeplink": {
+            "url": "zomato:\/\/user\/110227339"
+          }
+        },
+        "suffix_icon": {
+          "code": "e875"
+        },
+        "is_action_disabled": 1,
+        "alignment": "left"
+      }
+    },
+    "action_bar_items": [{
+      "title": {
+        "text": "Likes"
+      },
+      "click_action": {
+        "type": "deeplink",
+        "deeplink": {
+          "url": "zomato:\/\/bookmarks\/mycollection?collection_id=0"
+        }
+      },
+      "icon": {
+        "code": "e889"
+      },
+      "notification_badge": {
+        "key": "bookmarks",
+        "version": "2.0.1",
+        "type": "dot"
+      }
+    }, {
+      "title": {
+        "text": "Notifications"
+      },
+      "click_action": {
+        "type": "deeplink",
+        "deeplink": {
+          "url": "zomato:\/\/notifications"
+        }
+      },
+      "icon": {
+        "code": "e834"
+      }
+    }, {
+      "title": {
+        "text": "Settings"
+      },
+      "click_action": {
+        "type": "open_settings"
+      },
+      "icon": {
+        "code": "e833"
+      }
+    }, {
+      "title": {
+        "text": "Payments"
+      },
+      "click_action": {
+        "type": "open_payments_settings"
+      },
+      "icon": {
+        "code": "e8c4"
+      }
+    }],
+    "bottom_sections": [{
+      "title": {
+        "text": "Send Feedback"
+      },
+      "click_action": {
+        "type": "open_feedback"
+      }
+    }, {
+      "title": {
+        "text": "Report a Safety Emergency"
+      },
+      "click_action": {
+        "type": "deeplink",
+        "deeplink": {
+          "url": "zomato:\/\/webview?url=https%3A%2F%2Fwww.zomato.com%2Fcontact%2Femergency%3FisApp%3D1&header_title=Report%20a%20Safety%20Emergency"
+        }
+      }
+    }, {
+      "title": {
+        "text": "Rate us on the Play Store"
+      },
+      "click_action": {
+        "type": "app_rating"
+      }
+    }, {
+      "title": {
+        "text": "Log Out"
+      },
+      "click_action": {
+        "type": "logout"
+      }
+    }],
+    "postback_params": ""
+  },
+  "api_time_ms": 0
+}

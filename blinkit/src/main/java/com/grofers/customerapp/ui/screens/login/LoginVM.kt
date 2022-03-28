@@ -27,7 +27,7 @@ class LoginVM (val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
 
 
     fun requestOtp(phone: String) {
-        viewModelScope.launch(Dispatchers.IO + exceptionHandler) {
+        viewModelScope.launch {
             val requestVerificationResponse = repo.requestVerificationCode(phone)
             _requestOtpLd.postValue(requestVerificationResponse)
         }
@@ -54,7 +54,7 @@ class LoginVM (val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
         }
     }
 
-    override suspend fun handleResult(responseData: Verification?, apiRequestType: ApiRequestType) {
+    override suspend fun handleResult(responseData: Verification, apiRequestType: ApiRequestType) {
         TODO("Not yet implemented")
     }
 }

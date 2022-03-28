@@ -56,4 +56,6 @@
     <string name="truecaller_choice_text"> or log in via </string>
     <string name="isd_ind">+91</string>
 
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>

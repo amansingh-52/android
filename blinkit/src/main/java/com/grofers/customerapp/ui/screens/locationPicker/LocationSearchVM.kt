@@ -208,7 +208,7 @@ class LocationSearchVM(
 //        _deviceLocationInfoLd.value = address
 //    }
 
-    override fun onErrorMain(throwable: Throwable?) {
+    override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
         throwable?.let {
             when (throwable.message == LocationConstants.EMPTY_ADDRESS_LIST) {
                 true -> {

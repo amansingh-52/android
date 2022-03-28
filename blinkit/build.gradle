@@ -1,13 +1,19 @@
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
+apply plugin: 'kotlin-android-extensions'
 apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.google.firebase.crashlytics'
 apply plugin: 'kotlin-kapt'
+apply plugin: 'dagger.hilt.android.plugin'
+
 
 // Include signing configs
 apply from: './signingconfigs.gradle'
 
 android {
+    buildFeatures {
+        viewBinding true
+    }
     compileSdk 31
 
     defaultConfig {
@@ -81,7 +87,6 @@ dependencies {
     implementation 'com.zomato.sushilib:sushilib-android:1.0.8'
     implementation 'com.zomato:imageloader-release:1.2.4'
     implementation 'com.zomato.atomicuikit:atomicuikit-release:0.7.1'
-    implementation(name:'androiduikit-debug', ext:'aar')
     implementation 'com.zomato.jumbo:jumbo2:2.1.5'
     implementation 'com.zomato.commons:commonskit-android-gms-release:0.6.8'
 
@@ -93,6 +98,7 @@ dependencies {
     implementation "androidx.work:work-runtime-ktx:${rootConfiguration.work_manager_version}"
     implementation project(':quick-delivery-sdk')
     implementation 'com.google.firebase:firebase-config-ktx:21.0.1'
+    implementation 'androidx.legacy:legacy-support-v4:1.0.0'
 
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.3'
@@ -100,6 +106,9 @@ dependencies {
 
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.1.1"
     implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.1.1"
+    //Fragment
+    implementation "androidx.fragment:fragment-ktx:${rootConfiguration.fragmentVersion}"
+
     implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.3.0"
     implementation "androidx.lifecycle:lifecycle-runtime-ktx:2.3.0"
     implementation "com.google.code.gson:gson:${rootConfiguration.gsonVersion}"
@@ -119,4 +128,8 @@ dependencies {
     //Butterknife
     implementation 'com.jakewharton:butterknife:10.1.0'
     kapt 'com.jakewharton:butterknife-compiler:10.1.0'
+
+    implementation(name:'androiduikit-debug', ext:'aar')
+    implementation "com.google.dagger:hilt-android:2.38.1"
+    kapt "com.google.dagger:hilt-compiler:2.38.1"
 }
