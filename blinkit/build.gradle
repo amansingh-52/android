@@ -81,6 +81,7 @@ dependencies {
     implementation 'com.zomato.sushilib:sushilib-android:1.0.8'
     implementation 'com.zomato:imageloader-release:1.2.4'
     implementation 'com.zomato.atomicuikit:atomicuikit-release:0.7.1'
+    implementation(name:'androiduikit-debug', ext:'aar')
     implementation 'com.zomato.jumbo:jumbo2:2.1.5'
     implementation 'com.zomato.commons:commonskit-android-gms-release:0.6.8'
 

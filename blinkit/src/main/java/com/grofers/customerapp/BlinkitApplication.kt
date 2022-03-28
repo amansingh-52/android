@@ -6,6 +6,7 @@ import android.content.Context
 import android.view.View
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
+import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
@@ -75,6 +76,7 @@ class BlinkitApplication : Application() {
             }
         )
         initNetworkKit(this)
+        PreferencesManager.init(this)
 
 //        Should be called at the end
         stopTraceForOnCreate()

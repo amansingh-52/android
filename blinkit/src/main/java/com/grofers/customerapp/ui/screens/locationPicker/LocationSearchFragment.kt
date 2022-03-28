@@ -55,8 +55,8 @@ class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFrag
     }
 
     override fun viewCreated(view: View, savedInstanceState: Bundle?) {
-        setupLayoutHeight(view)
-        val recyclerView = view.findViewById<RecyclerView>(R.id.location_recycler_view)
+        setupLayoutHeight(binding.root)
+        val recyclerView = binding.locationRecyclerView
         recyclerView.setHasFixedSize(true)
         setupLocationIntentText()
 
@@ -98,10 +98,6 @@ class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFrag
     }
 
     private fun setObservers(view: View) {
-        val recyclerView = view.findViewById<RecyclerView>(R.id.location_recycler_view)
-        val progressView = view.findViewById<ProgressBar>(R.id.search_progress_view)
-        val noItemsView = view.findViewById<ImageView>(R.id.no_address_view)
-
         viewModel.addressSelectionEventLd.observe(viewLifecycleOwner) {
 //            (activity as? HomeActivity)?.updateAddressInCart(it, AddressChangeType.MANUAL)
             dismiss()
@@ -118,11 +114,11 @@ class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFrag
         }
 
         viewModel.progressViewLd.observe(viewLifecycleOwner) {
-            setVisibility(progressView, it)
+            setVisibility(binding.searchProgressView, it)
             when (it) {
                 true -> {
-                    setVisibility(recyclerView, false)
-                    setVisibility(noItemsView, false)
+                    setVisibility(binding.locationRecyclerView, false)
+                    setVisibility(binding.noAddressView, false)
                 }
                 false -> {
                 }
@@ -132,12 +128,12 @@ class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFrag
         viewModel.isListEmptyLd.observe(viewLifecycleOwner) {
             when (it) {
                 false -> {
-                    setVisibility(recyclerView, true)
-                    setVisibility(noItemsView, false)
+                    setVisibility(binding.locationRecyclerView, true)
+                    setVisibility(binding.noAddressView, false)
                 }
                 true -> {
-                    setVisibility(recyclerView, false)
-                    setVisibility(noItemsView, true)
+                    setVisibility(binding.locationRecyclerView, false)
+                    setVisibility(binding.noAddressView, true)
                 }
             }
         }

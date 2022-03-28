@@ -26,15 +26,15 @@ abstract class BaseBottomSheetFragment : BottomSheetDialogFragment() {
 
     override fun onStart() {
         super.onStart()
-//        val peekHeight = getPeekHeight()
-
-//        rootView?.let {
-//            mBehavior = BottomSheetBehavior.from(it.parent as View)
-//        }
-//        if (peekHeight > 0) {
-//            mBehavior.peekHeight = CommonLib.convertDpToPixel(peekHeight.toFloat(), context).toInt()
-//        }
-//        modifyBottomSheetBehaviour(mBehavior)
+        val peekHeight = getPeekHeight()
+        var mBehavior: BottomSheetBehavior<View>? = null
+        rootView?.parent?.let {
+            mBehavior = BottomSheetBehavior.from(it as View)
+        }
+        if (peekHeight > 0) {
+            mBehavior?.peekHeight = CommonLib.convertDpToPixel(peekHeight.toFloat(), context).toInt()
+        }
+        mBehavior?.let { modifyBottomSheetBehaviour(it) }
     }
 
     abstract fun getLayoutId(): Int

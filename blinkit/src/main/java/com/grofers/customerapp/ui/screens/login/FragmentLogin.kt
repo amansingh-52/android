@@ -133,15 +133,10 @@ class FragmentLogin : ViewBindingFragment<BFragmentLoginBinding>(), View.OnClick
     }
 
     private fun onContinueClicked() {
-//        onGetOtpAction(EventConstants.Key.Login.ACTION_TYPE_BUTTON)
         onGetOtpAction(null)
     }
 
     private fun onGetOtpAction(actionType: String?) {
-//        val analyticsData = HashMap<String, Any?>()
-//        analyticsData[EventConstants.Key.PHONE_NUMBER] = input_phone.text.toString()
-//        analyticsData[EventConstants.Key.Login.ACTION_TYPE] = actionType
-//        sendOtpTapped(analyticsData)
         startVerificationProcess()
     }
 
@@ -193,26 +188,6 @@ class FragmentLogin : ViewBindingFragment<BFragmentLoginBinding>(), View.OnClick
             }
         }
     }
-
-    override fun onStop() {
-        super.onStop()
-        // adding delay for smooth transition of status bar colour
-//        val handler = Handler()
-//        handler.postDelayed({
-//            if (activity != null) {
-//                (activity as? ActivityLogin)?.window?.statusBarColor =
-//                    UIUtils.getColor(context, R.color.purple_200)
-//            }
-//        }, 200)
-    }
-
-//    override fun getScreenType(): ScreenType {
-//        return ScreenType.Login
-//    }
-
-//    override fun getScreenVisitMode(): ScreenVisitTrackMode {
-//        return ScreenVisitTrackMode.AUTO
-//    }
 
     companion object {
         const val ID_ABOUT_US_DETAIL = 101

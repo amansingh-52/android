@@ -754,9 +754,11 @@ public class CommonLib {
 //     * @param context Context to get resources and device specific display metrics
 //     * @return A float value to represent px equivalent to dp depending on device density
 //     */
-//    public static float convertDpToPixel(float dp, Context context) {
-//        return dp * (GrofersApplication.getScreenDensityDpi() / 160f);
-//    }
+    public static float convertDpToPixel(float dp, Context context) {
+        Resources resources = context.getResources();
+        DisplayMetrics metrics = resources.getDisplayMetrics();
+        return dp * (metrics.densityDpi / 160f);
+    }
 //
 //    public static int convertSpToPixel(float sp, Context context) {
 //        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, context.getResources().getDisplayMetrics());
@@ -1032,11 +1034,6 @@ public class CommonLib {
 //     *
 //     * @return boolean boolean
 //     */
-    public static boolean isUserLoggedIn() {
-//        String userPhone = PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_PHONE, null);
-        String userPhone = null;
-        return (userPhone != null);
-    }
 //
 //    public static boolean isStageEnv() {
 //        return Api.GrofersApi.API_STAGE.equals(Api.GrofersApi.AUTHORITY)

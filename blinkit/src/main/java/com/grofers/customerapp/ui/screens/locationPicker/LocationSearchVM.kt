@@ -15,6 +15,8 @@ import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.init.AtomicUiKit
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class LocationSearchVM(
         private val repo: LocationRepo,
@@ -73,13 +75,15 @@ class LocationSearchVM(
 
     override suspend fun doOnSuccess(responseData: AddressList, apiRequestType: ApiRequestType?) {
         getCuratedRvData(responseData).let {
-            _isListEmptyLd.value = false
-//            universalListUpdateEvent.value = SetItemDataUpdater(it)
+            withContext(Dispatchers.Main) {
+                _isListEmptyLd.value = false
+                universalListUpdateEvent.value = SetItemDataUpdater(it)
+            }
         }
     }
 
     private fun updateAddressesData(responseData: AddressList, list: MutableList<UniversalRvData>) {
-        responseData.addresses.forEach {
+        responseData.addresses?.forEach {
             list.add(
                     BLocationItemViewRendererData(
                             ZTextItemData(
@@ -116,7 +120,7 @@ class LocationSearchVM(
         }
     }
 
-    private fun getIconBasedOnLabel(label: String) :String {
+    private fun getIconBasedOnLabel(label: String?) :String {
         val iconRes = when (label) {
             Address.LABEL_HOME -> com.zomato.ui.atomiclib.R.string.icon_font_home_line
             Address.LABEL_OFFICE -> com.zomato.ui.atomiclib.R.string.icon_font_office_bag
@@ -209,13 +213,15 @@ class LocationSearchVM(
             when (throwable.message == LocationConstants.EMPTY_ADDRESS_LIST) {
                 true -> {
                     _isListEmptyLd.value = true
-//                    universalListUpdateEvent.value = SetItemDataUpdater(emptyList())
+                    universalListUpdateEvent.value = SetItemDataUpdater(emptyList())
                 }
-                false -> _apiFailureLd.value = it
+                false -> {
+                    _apiFailureLd.value = it
+                }
             }
         } ?: run {
             _isListEmptyLd.value = true
-//            universalListUpdateEvent.value = SetItemDataUpdater(emptyList())
+            universalListUpdateEvent.value = SetItemDataUpdater(emptyList())
         }
     }
 

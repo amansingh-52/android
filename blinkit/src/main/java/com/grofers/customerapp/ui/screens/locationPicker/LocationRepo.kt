@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.myAddresses.models.AddressList
+import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.*
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -110,7 +111,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
             ) {
                 _loaderViewLd.value = false
                 response.body()?.let { it1 ->
-                    when (it1.addresses.isNotEmpty()){
+                    when (it1.addresses?.isNotEmpty()){
                         true -> it.resumeWith(Result.success(it1))
                         false -> it.resumeWith(Result.failure(Throwable(LocationConstants.EMPTY_ADDRESS_LIST)))
                     }
@@ -127,7 +128,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
     }
 
     override suspend fun fetchPageDataFromApi(apiParams: ApiParams?): AddressList? {
-        return when (CommonLib.isUserLoggedIn()) {
+        return when (LoginSignUpUtils.isUserLoggedIn()) {
             true -> {
                 _loaderViewLd.postValue(true)
                 suspendCancellableCoroutine {

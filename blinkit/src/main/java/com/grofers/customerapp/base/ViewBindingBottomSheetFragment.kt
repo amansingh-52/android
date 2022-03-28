@@ -38,6 +38,7 @@ abstract class ViewBindingBottomSheetFragment<VB : ViewBinding> : BaseBottomShee
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
+        super.onCreateView(inflater, container, savedInstanceState)
         _binding = bindingInflater.invoke(inflater, container, false)
         return requireNotNull(_binding).root
     }

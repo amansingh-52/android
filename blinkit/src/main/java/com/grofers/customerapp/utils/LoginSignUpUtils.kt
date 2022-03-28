@@ -8,6 +8,8 @@ import androidx.fragment.app.Fragment
 import com.google.android.gms.auth.api.credentials.CredentialPickerConfig
 import com.google.android.gms.auth.api.credentials.Credentials
 import com.google.android.gms.auth.api.credentials.HintRequest
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.preferences.PreferencesManager
 
 object LoginSignUpUtils {
 
@@ -87,8 +89,8 @@ object LoginSignUpUtils {
 
     @JvmStatic
     fun isUserLoggedIn(): Boolean {
-        return true
-//        return !TextUtils.isEmpty(DBWrapper.get(CommonLib.SharedPrefsKeys.USER_PHONE, null))
+        val userPhone = PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_PHONE, "")
+        return userPhone.isNotEmpty()
     }
 
 //    fun logoutUser(deleteCart: Boolean,
