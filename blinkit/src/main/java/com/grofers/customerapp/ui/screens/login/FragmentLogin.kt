@@ -61,12 +61,8 @@ class FragmentLogin : ViewBindingFragment<BFragmentLoginBinding>(), View.OnClick
                     onTrueCallerClicked()
                 }
                 R.id.skip_login -> {
-//                    activity?.setResult(Activity.RESULT_OK)
-//                    activity?.finish()
-
-                    childFragmentManager.let { manager ->
-                        LocationSearchFragment().show(manager, "location")
-                    }
+                    activity?.setResult(Activity.RESULT_OK)
+                    activity?.finish()
                 }
                 R.id.terms_of_service -> {
                     val bundle = Bundle()

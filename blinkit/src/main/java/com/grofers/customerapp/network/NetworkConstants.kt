@@ -36,7 +36,7 @@ object NetworkConstants {
     }
     
     object HeaderValues {
-        const val CLIENT_ID = "quick_delivery_sdk_android"
+        const val CLIENT_ID = "qd_sdk_android"
         
         const val DEFAULT_VALUE = ""
         

@@ -17,6 +17,7 @@ import com.grofers.customerapp.R;
 import com.grofers.customerapp.base.BaseLocationActivity;
 import com.grofers.customerapp.common.CommonLib;
 import com.grofers.customerapp.common.preferences.PreferencesManager;
+import com.grofers.customerapp.network.NetworkConstants;
 import com.grofers.customerapp.ui.screens.login.interfaces.ButtonClickListener;
 import com.grofers.customerapp.ui.screens.login.interfaces.NoResourceButtonClickCallback;
 import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback;
@@ -237,7 +238,7 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
         String name = verification.getUser().getName();
         String phone = verification.getUser().getPhone();
         PreferencesManager.INSTANCE.putStringNow(
-                CommonLib.SharedPrefsKeys.ACCESS_TOKEN, verification.getAccessToken()
+                NetworkConstants.Headers.ACCESS_TOKEN, verification.getAccessToken()
         );
         PreferencesManager.INSTANCE.putLongNow(
                 CommonLib.SharedPrefsKeys.USER_ID, userId

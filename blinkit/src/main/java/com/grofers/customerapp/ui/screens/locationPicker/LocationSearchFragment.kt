@@ -16,11 +16,13 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.ViewBindingBottomSheetFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.helpers.AddressAndLocationHelper
 import com.grofers.customerapp.databinding.LocationSearchFragmentBinding
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.screens.myAddresses.models.AddressList
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.SpacingHelper
+import com.grofers.quickdelivery.base.init.UserAddress
 import com.zomato.ui.atomiclib.atom.ZButton
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import java.io.IOException
@@ -99,8 +101,9 @@ class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFrag
 
     private fun setObservers(view: View) {
         viewModel.addressSelectionEventLd.observe(viewLifecycleOwner) {
-//            (activity as? HomeActivity)?.updateAddressInCart(it, AddressChangeType.MANUAL)
+            AddressAndLocationHelper.updateUserAddress(it)
             dismiss()
+            (activity as? HomeActivity)?.openFeed()
         }
 
         viewModel.suggestionSelectionEventLd.observe(viewLifecycleOwner) {

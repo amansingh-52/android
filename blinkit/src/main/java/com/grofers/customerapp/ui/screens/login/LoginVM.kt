@@ -24,31 +24,32 @@ class LoginVM (val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
     private val _verifyOtpLd = MutableLiveData<Verification>()
     private val _verifyUserLd = MutableLiveData<Verification>()
     private val _verifyTruecallerLd = MutableLiveData<Verification>()
+    private val apiCoroutineContext = Dispatchers.IO + defaultExceptionHandler
 
 
     fun requestOtp(phone: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(apiCoroutineContext) {
             val requestVerificationResponse = repo.requestVerificationCode(phone)
             _requestOtpLd.postValue(requestVerificationResponse)
         }
     }
 
     fun verifyOtp(requestCode: String, mPhoneNumber: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(apiCoroutineContext) {
             val verifyOtpResponse = repo.verifyPhone(requestCode, mPhoneNumber)
             _verifyOtpLd.postValue(verifyOtpResponse)
         }
     }
 
     fun verifyUser(phone: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(apiCoroutineContext) {
             val verifyUserResponse = repo.verifyUser(phone)
             _verifyUserLd.postValue(verifyUserResponse)
         }
     }
 
     fun verifyTruecaller(payload: String, signature: String) {
-        viewModelScope.launch {
+        viewModelScope.launch(apiCoroutineContext) {
             val verifyTrueCallerResponse = repo.verifyTruecaller(payload, signature)
             _verifyTruecallerLd.postValue(verifyTrueCallerResponse)
         }

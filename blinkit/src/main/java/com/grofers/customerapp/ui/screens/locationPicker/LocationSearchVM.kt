@@ -7,6 +7,8 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.ui.screens.myAddresses.models.Address
 import com.grofers.customerapp.ui.screens.myAddresses.models.AddressList
 import com.grofers.quickdelivery.base.*
+import com.grofers.quickdelivery.base.init.LocationDetails
+import com.grofers.quickdelivery.base.init.UserAddress
 import com.grofers.quickdelivery.base.rv.updater.SetItemDataUpdater
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.action.ActionItemData
@@ -23,7 +25,7 @@ class LocationSearchVM(
         private val params: HashMap<String, Any?>?
 ): BaseRvDataHolderImpl<AddressList>(repo, repo), ILocationSearchViewModel, BLocationItemView.LocationItemClickListener{
 
-    val addressSelectionEventLd: LiveData<Address>
+    val addressSelectionEventLd: LiveData<UserAddress>
         get() = _addressSelectionEventLd
     val suggestionSelectionEventLd: LiveData<Address>
         get() = _suggestionSelectionEventLd
@@ -37,7 +39,7 @@ class LocationSearchVM(
         get() = _isListEmptyLd
 
     private val _suggestionSelectionEventLd = MutableLiveData<Address>()
-    private val _addressSelectionEventLd = MutableLiveData<Address>()
+    private val _addressSelectionEventLd = MutableLiveData<UserAddress>()
     private val _deviceLocationInfoLd = MutableLiveData<Address>()
     private val _apiFailureLd = MutableLiveData<Throwable>()
     private val _isListEmptyLd = MutableLiveData<Boolean?>()
@@ -247,14 +249,15 @@ class LocationSearchVM(
     override fun onLocationSelected(data: BLocationItemViewRendererData?, clickAction: ActionItemData?) {
             when (clickAction?.actionType){
                 ACTION_ADDRESS_CLICK -> {
-//                    val address = Address()
-//                    address.lat = (clickAction.actionData as? Address)?.lat ?: 0.0
-//                    address.lon = (clickAction.actionData as? Address)?.lon ?: 0.0
-//                    address.id = (clickAction.actionData as? Address)?.id
-//                    address.locationSource = (clickAction.actionData as Address).locationSource
-//                    address.label = (clickAction.actionData as Address).label
-//                    address.apiLocationInfoResponse.displayAddress.addressLine = (clickAction.actionData as Address).addressLineFirst + (clickAction.actionData as Address).addressLineSecond
-//                    _addressSelectionEventLd.value = address
+                    val add1 = (clickAction.actionData as? Address)
+                    val address = UserAddress(
+                        addressId = (add1?.id ?: -1).toString(),
+                        label = add1?.label ?: "",
+                        location = LocationDetails(add1?.lat ?: 0.0, add1?.lon ?: 0.0),
+                        addressLineFirst = add1?.addressLineFirst,
+                        addressLineSecond = add1?.addressLineSecond
+                    )
+                    _addressSelectionEventLd.value = address
                 }
                 ACTION_SUGGESTION_CLICK -> {
 //                    val address = Address()

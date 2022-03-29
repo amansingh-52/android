@@ -6,10 +6,12 @@ import android.content.Context
 import android.view.View
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
+import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
 import com.grofers.customerapp.network.BlinkitNetworkKit
+import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.network.NetworkPreferences
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.quickdelivery.QuickDeliveryLib
@@ -37,7 +39,7 @@ class BlinkitApplication : Application() {
         QuickDeliveryLib.init(applicationContext)
         QuickDeliveryLib.quickDeliveryProvider(
             InitModel(
-                "***REMOVED***",
+                PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null),
                 LocationDetails(
                     28.45966777,
                     77.094775
@@ -48,7 +50,7 @@ class BlinkitApplication : Application() {
             ),
             object : QuickDeliverySDKCallback {
                 override suspend fun getAccessToken(): String {
-                    return "***REMOVED***"
+                    return PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null)
                 }
 
                 override fun getView(
