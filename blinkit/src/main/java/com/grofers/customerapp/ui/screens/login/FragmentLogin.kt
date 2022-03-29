@@ -64,7 +64,7 @@ class FragmentLogin : ViewBindingFragment<BFragmentLoginBinding>(), View.OnClick
 //                    activity?.setResult(Activity.RESULT_OK)
 //                    activity?.finish()
 
-                    fragmentManager?.let { manager ->
+                    childFragmentManager.let { manager ->
                         LocationSearchFragment().show(manager, "location")
                     }
                 }
