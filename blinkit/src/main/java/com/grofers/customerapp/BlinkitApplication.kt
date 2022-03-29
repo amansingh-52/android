@@ -15,13 +15,7 @@ import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.network.NetworkPreferences
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.quickdelivery.QuickDeliveryLib
-import com.grofers.quickdelivery.base.init.ContactDetails
-import com.grofers.quickdelivery.base.init.InitModel
-import com.grofers.quickdelivery.base.init.LoadingErrorStateData
-import com.grofers.quickdelivery.base.init.LocationDetails
-import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
-import com.grofers.quickdelivery.base.init.UserAddress
-import com.grofers.quickdelivery.base.init.UserDetails
+import com.grofers.quickdelivery.base.init.*
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.NetworkConfig
 import com.zomato.ui.atomiclib.init.AtomicUiKit
@@ -29,6 +23,13 @@ import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
 class BlinkitApplication : Application() {
+
+    companion object {
+        private const val KEY_PART_1 = "16ed4c08e0"
+        private const val KEY_PART_2 = "19903dec9b221"
+        private const val KEY_PART_3 = "c71691a5869d0f47ba02e"
+        private const val KEY_PART_4 = "2902d3c085b16b42a509"
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -46,7 +47,9 @@ class BlinkitApplication : Application() {
                 ),
                 UserDetails("1234", ContactDetails("", ""), ""),
                 null,
-                UserAddress(addressId = "18080267", LocationDetails(28.454954, 77.074848), "home")
+                HostAppType.BLINKIT,
+                UserAddress(addressId = "18080267", LocationDetails(28.454954, 77.074848), "home"),
+                getClientRequestKey()
             ),
             object : QuickDeliverySDKCallback {
                 override suspend fun getAccessToken(): String {
@@ -84,6 +87,10 @@ class BlinkitApplication : Application() {
                     TODO("Not yet implemented")
                 }
 
+                override fun addAerobar(deeplink: String) {
+                    TODO("Not yet implemented")
+                }
+
 
             }
         )
@@ -117,5 +124,12 @@ class BlinkitApplication : Application() {
 
         //activating last fetched config
         firebaseRemoteConfig.activate()
+    }
+
+    private fun getClientRequestKey(): String {
+        return StringBuilder().append(KEY_PART_1)
+            .append(KEY_PART_2.reversed())
+            .append(KEY_PART_3).append(KEY_PART_4.reversed())
+            .toString()
     }
 }
