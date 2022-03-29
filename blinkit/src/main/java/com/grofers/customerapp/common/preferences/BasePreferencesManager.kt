@@ -71,41 +71,48 @@ open class BasePreferencesManager {
     }
 
     @Synchronized
-    open fun putBoolean(key: String?, value: Boolean) {
+    open fun putBoolean(key: String?, value: Boolean): BasePreferencesManager {
         prefs?.edit()?.putBoolean(key, value)?.apply()
+        return this
     }
 
     @Synchronized
-    open fun putString(key: String?, value: String?) {
+    open fun putString(key: String?, value: String?): BasePreferencesManager {
         prefs?.edit()?.putString(key, value)?.apply()
+        return this
     }
 
     @Synchronized
-    open fun putInt(key: String?, value: Int) {
+    open fun putInt(key: String?, value: Int): BasePreferencesManager {
         prefs?.edit()?.putInt(key, value)?.apply()
+        return this
     }
 
     @Synchronized
-    open fun putFloat(key: String?, value: Float) {
+    open fun putFloat(key: String?, value: Float): BasePreferencesManager {
         prefs?.edit()?.putFloat(key, value)?.apply()
+        return this
     }
 
     @Synchronized
-    open fun putLong(key: String?, value: Long) {
+    open fun putLong(key: String?, value: Long): BasePreferencesManager {
         prefs?.edit()?.putLong(key, value)?.apply()
+        return this
     }
 
     @Synchronized
-    open fun putDouble(key: String?, value: Double) {
+    open fun putDouble(key: String?, value: Double): BasePreferencesManager {
         prefs?.edit()?.putLong(key, value.toRawBits())?.apply()
+        return this
     }
 
     open fun containsKey(key: String?): Boolean {
         return prefs?.contains(key) ?: false
     }
 
-    open fun remove(key: String?) {
+    open fun remove(key: String?): BasePreferencesManager {
         prefs?.edit()?.remove(key)?.apply()
+        return this
     }
 
     open fun getInt(key: String?, minValue: Int): Int {

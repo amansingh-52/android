@@ -1,0 +1,633 @@
+<?xml version="1.0" encoding="utf-8"?>
+<defaultsMap>
+    <entry>
+        <key>cache_expiration_seconds</key>
+        <value>3600</value>
+    </entry>
+    <entry>
+        <key>text_cart_savings</key>
+        <value>Your total savings</value>
+    </entry>
+    <entry>
+        <key>edlp_image</key>
+        <value>https://cdn.grofers.com/app/images/others/LPG.png</value>
+    </entry>
+    <entry>
+        <key>app_index_expiration_sec</key>
+        <value>2592000</value>
+    </entry>
+    <entry>
+        <key>chat_tags</key>
+        <value>1,2,3</value>
+    </entry>
+    <entry>
+        <key>chat_tags_delimiter</key>
+        <value>,</value>
+    </entry>
+    <entry>
+        <key>is_name_prefix_mandatory</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>use_maps</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>distant_location_warning_title</key>
+        <value>Address provided and location on the map are far apart</value>
+    </entry>
+    <entry>
+        <key>distant_location_warning_subtitle</key>
+        <value>Please provide the accurate location on the map for timely deliveries</value>
+    </entry>
+    <entry>
+        <key>map_distance_threshold</key>
+        <value>1000</value>
+    </entry>
+    <entry>
+        <key>show_map_dialog_adt</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>od_cancel_charge_cell_text</key>
+        <value>Cancellation charges may apply</value>
+    </entry>
+    <entry>
+        <key>od_reschedule_cell_text</key>
+        <value>Reschedule charges may apply</value>
+    </entry>
+    <entry>
+        <key>od_cancel_dialog_text</key>
+        <value>A small charge (up to ₹29) may apply for this request as your goods have already been
+            packed
+        </value>
+    </entry>
+    <entry>
+        <key>od_cancel_info_message</key>
+        <value>Let us know so we can improve</value>
+    </entry>
+    <entry>
+        <key>od_reschedule_dialog_text</key>
+        <value>A small charge (up to ₹29) may apply for this request as your goods have already been
+            packed
+        </value>
+    </entry>
+    <entry>
+        <key>feature_order_modification_chargeable</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>reschedule_confirmation_message</key>
+        <value>Reschedule charges have been waived off for this order</value>
+    </entry>
+    <entry>
+        <key>pay_later_error_text</key>
+        <value>You are not eligible for using Simpl currently</value>
+    </entry>
+    <entry>
+        <key>sbc_layout_deeplink</key>
+        <value>grofers://layout?widget_layout_id=sbc_layout</value>
+    </entry>
+    <entry>
+        <key>free_store_deeplink</key>
+        <value>
+            grofers://layout?widget_layout_id=referral_free_store_layout&amp;login_required=true
+        </value>
+    </entry>
+    <entry>
+        <key>sbc_min_membership_cost</key>
+        <value>49</value>
+    </entry>
+    <entry>
+        <key>sbc_banner_text</key>
+        <value>Save %s more right now!</value>
+    </entry>
+    <entry>
+        <key>sbc_banner_subtext</key>
+        <value>Get Bachat club membership for ₹49.</value>
+    </entry>
+    <entry>
+        <key>request_rating_from_app_launch_threshold</key>
+        <value>4</value>
+    </entry>
+    <entry>
+        <key>oos_item_replacement_button_text</key>
+        <value>Similar items</value>
+    </entry>
+    <entry>
+        <key>oos_dialog_cta_text</key>
+        <value>Remove unavailable items</value>
+    </entry>
+    <entry>
+        <key>rating_denied_snooze_duration_days</key>
+        <value>10</value>
+    </entry>
+    <entry>
+        <key>sbc_comparator_sbc_member_text</key>
+        <value>You Pay</value>
+    </entry>
+
+    <entry>
+        <key>sbc_comparator_non_sbc_member</key>
+        <value>Your Savings</value>
+    </entry>
+    <entry>
+        <key>email_permission_heading</key>
+        <value>Never miss out on offers</value>
+    </entry>
+    <entry>
+        <key>email_permission_subheading</key>
+        <value>We need your permission to store and use your email to send you regular updates on
+            our upcoming offers and promotions.
+        </value>
+    </entry>
+    <entry>
+        <key>http_error_tracking_keys</key>
+        <value>["endpoint", "method", "request_headers", "response_headers", "status_code",
+            "request_body", "response_body", "time_taken"]
+        </value>
+    </entry>
+    <entry>
+        <key>http_error_codes_to_track</key>
+        <value>[400, 403, 500, 501, 502, 503, 504]</value>
+    </entry>
+    <entry>
+        <key>referral_code_amount</key>
+        <value>Use your referral code here</value>
+    </entry>
+    <entry>
+        <key>referral_code_input_hint</key>
+        <value>Enter code</value>
+    </entry>
+    <entry>
+        <key>deal_store_image_url</key>
+        <value>https://cdn.grofers.com/group_buying/deal_store_image.png</value>
+    </entry>
+    <entry>
+        <key>deal_store_image_ratio</key>
+        <value>2.88</value>
+    </entry>
+    <entry>
+        <key>society_group_page</key>
+        <value>https://grofers.com/society-groups</value>
+    </entry>
+    <entry>
+        <key>society_group_title</key>
+        <value>Society Groups</value>
+    </entry>
+    <entry>
+        <key>web_internal_domains</key>
+        <value>["https://grofers.com", "https://blinkit.com","https://blinkit.in",
+            "https://grofer.io", "https://web-consumer-stage.grofer.io/", "https://grofer.io",
+            "https://web2-consumer-stage.grofer.io/", "http://inappsupport-oms-stage.grofer.io",
+            "https://in-app-support.grofer.io"]
+        </value>
+    </entry>
+    <entry>
+        <key>web_whitelisted_domains</key>
+        <value>["https://www.surveymonkey.com", "https://docs.google.com"]</value>
+    </entry>
+    <entry>
+        <key>about_this_release_url</key>
+        <value>
+            https://s3.ap-south-1.amazonaws.com/grofers-consumer-app/release-notes/android/v%s/index.html
+        </value>
+    </entry>
+    <entry>
+        <key>link_privacy_policy</key>
+        <value>https://grofers.com/privacy?mobile=1</value>
+    </entry>
+    <entry>
+        <key>link_terms_and_conditions</key>
+        <value>https://grofers.com/terms?mobile=1</value>
+    </entry>
+    <entry>
+        <key>ar_infographic_url</key>
+        <value>https://s3-us-west-2.amazonaws.com/grofers/ar/ar_workflow.jpg</value>
+    </entry>
+    <entry>
+        <key>ar_infographic_ratio</key>
+        <value>0.6949</value>
+    </entry>
+    <entry>
+        <key>ar_deal_share_message</key>
+        <value>I am searching for free gifts near me on Grofers app using this sharing link. Share
+            it carefully! https://grfrs.app.link/Lu8KUMH7kV
+        </value>
+    </entry>
+    <entry>
+        <key>ar_deal_min_order_amount</key>
+        <value>500</value>
+    </entry>
+    <entry>
+        <key>give_extra_web_inapp_perm</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>order_detail_item_missing_text</key>
+        <value>Item Unavailable</value>
+    </entry>
+    <entry>
+        <key>order_detail_item_returned_text</key>
+        <value>Item Return / Quality Issue</value>
+    </entry>
+    <entry>
+        <key>impressions_delay_time</key>
+        <value>500</value>
+    </entry>
+    <entry>
+        <key>scroll_view_settling_duration</key>
+        <value>200</value>
+    </entry>
+    <entry>
+        <key>recommended_for_you</key>
+        <value>Recommended For You</value>
+    </entry>
+    <entry>
+        <key>recommended_for_you_new</key>
+        <value>New Recommendations</value>
+    </entry>
+    <entry>
+        <key>recommended_for_you_line_1</key>
+        <value>Recommendations</value>
+    </entry>
+    <entry>
+        <key>recommended_for_you_line_2</key>
+        <value>for you</value>
+    </entry>
+    <entry>
+        <key>is_feed_react_enabled</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>show_app_inbox</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>feed_deeplink</key>
+        <value>grofers://feed</value>
+    </entry>
+    <entry>
+        <key>billbuster_type_id</key>
+        <value>11934</value>
+    </entry>
+    <entry>
+        <key>free_store_type_id</key>
+        <value>11778</value>
+    </entry>
+    <entry>
+        <key>reward_product_type_id</key>
+        <value>11957</value>
+    </entry>
+    <entry>
+        <key>free_store_text</key>
+        <value>Free Items</value>
+    </entry>
+    <entry>
+        <key>gift_card_deeplink</key>
+        <value>grofers://layout?widget_layout_id=gift_card_layout&amp;login_required=true</value>
+    </entry>
+    <entry>
+        <key>analytics_config_cache_expiry_millis</key>
+        <value>30000</value>
+    </entry>
+    <entry>
+        <key>premium_slot_member_message</key>
+        <value>₹39 FREE for you with club membership</value>
+    </entry>
+    <entry>
+        <key>supported_deeplinks_in_native</key>
+        <value>
+            {
+            "layout": {
+            "page_type": "LAYOUT",
+            "value": {
+            "android": [],
+            "ios": []
+            }
+            },
+            "thank-you": {
+            "page_type": "NON_LAYOUT",
+            "value": {
+            "android": {
+            "max_app": 280050507
+            },
+            "ios": {
+            "max_app": 5000
+            }
+            }
+            },
+            "pdp": {
+            "page_type": "NON_LAYOUT",
+            "value": {
+            "android": {
+            "enabled": true,
+            "max_app": 280050507
+            },
+            "ios": {
+            "enabled": false,
+            "max_app": 5000
+            }
+            }
+            },
+            "collection-products": {
+            "page_type": "NON_LAYOUT",
+            "value": {
+            "android": {
+            "max_js": 1004000000
+            },
+            "ios": {
+            "enabled": false,
+            "max_app": 5000
+            }
+            }
+            },
+            "plp": {
+            "page_type": "NON_LAYOUT",
+            "value": {
+            "android": {
+            "enabled": true,
+            "max_js": 1004000000
+            },
+            "ios": {
+            "enabled": false,
+            "max_app": 5000
+            }
+            }
+            },
+            "slp": {
+            "page_type": "NON_LAYOUT",
+            "value": {
+            "android": {
+            "enabled": false,
+            "max_app": 280060500
+            },
+            "ios": {
+            "enabled": false,
+            "max_app": 5000
+            }
+            }
+            },
+            "search-products": {
+            "page_type": "NON_LAYOUT",
+            "value": {
+            "android": {
+            "enabled": false,
+            "max_app": 280060500
+            },
+            "ios": {
+            "enabled": false,
+            "max_app": 5000
+            }
+            }
+            },
+            "order-history": {
+            "page_type": "NON_LAYOUT",
+            "value": {
+            "android": {
+            "enabled": false,
+            "max_app": 280060000
+            },
+            "ios": {
+            "enabled": false,
+            "max_app": 5000
+            }
+            }
+            },
+            "order-history-detail": {
+            "page_type": "NON_LAYOUT",
+            "value": {
+            "android": {
+            "enabled": false,
+            "max_app": 280060000
+            },
+            "ios": {
+            "enabled": false,
+            "max_app": 5000
+            }
+            }
+            },
+            "wallet": {
+            "page_type": "NON_LAYOUT",
+            "value": {
+            "android": {
+            "enabled": false,
+            "max_app": 280090300
+            }
+            }
+            },
+            "merchant": null,
+            "citywide": null,
+            "category": null,
+            "product": null,
+            "pending_checkout": null,
+            "feedback": null,
+            "notification-center": null,
+            "home": null,
+            "about-us": null,
+            "referral": null,
+            "merchants": null,
+            "search-merchants": null,
+            "search-products": null,
+            "open-app-store": null,
+            "splash": null,
+            "help": null,
+            "call-us": null,
+            "rate-us": null,
+            "share": null,
+            "copy-clipboard": null,
+            "webpage-full": null,
+            "web-dialog": null,
+            "web-external": null,
+            "collection-merchants": null,
+            "collection-products": null,
+            "previously-bought": null,
+            "membership-info": null,
+            "dialog": null,
+            "deal-store": null,
+            "deal-detail": null,
+            "society-groups": null,
+            "grofers_rewards": null,
+            "ar-scanner": null,
+            "inapp-web": null,
+            "payment": null,
+            "share-social": null,
+            "addresses": null,
+            "inbox": null,
+            "login": null,
+            "choose-address": null,
+            "choose-slot": null,
+            "promo-code-bottomsheet": null,
+            "cart": null
+            }
+        </value>
+    </entry>
+    <entry>
+        <key>faster_delivery_modal_heading</key>
+        <value>Yay! 1000+ new products now added to Grofers</value>
+    </entry>
+    <entry>
+        <key>faster_delivery_modal_subheading</key>
+        <value>Some of these newly added items will have a delayed delivery time, as shown in the
+            image below. Adding them will delay entire order by 1-2 days.
+        </value>
+    </entry>
+    <entry>
+        <key>saved_addresses_text</key>
+        <value>saved addresses</value>
+    </entry>
+    <entry>
+        <key>recent_searches_text</key>
+        <value>recent searches</value>
+    </entry>
+    <entry>
+        <key>address_header_text</key>
+        <value>Choose delivery address</value>
+    </entry>
+    <entry>
+        <key>map_marker_text</key>
+        <value>Your order will be delivered here</value>
+    </entry>
+    <entry>
+        <key>no_notification_data</key>
+        <value>
+            {
+            "title": "no notifications to show",
+            "sub_title": "check again later"
+            }
+        </value>
+    </entry>
+    <entry>
+        <key>adt_warning_texts</key>
+        <value>
+            {
+            "lose_item_warning": "You made cart on different location. You may lose some items in
+            your cart.",
+            "non_serviceable_warning": "Sorry, this location is not serviceable!",
+            "far_location_warning": "Your delivery location seems far away."
+            }
+        </value>
+    </entry>
+    <entry>
+        <key>pdp_constants</key>
+        <value>
+            {
+            "primaryLabel": {
+            "text": "Product MRP: "
+            },
+            "secondaryLabel": {
+            "text": "Selling Price: "
+            },
+            "additionalLabel": {
+            "text": "(Inclusive of all taxes)",
+            "size": 12,
+            "color": "#666666"
+            }
+            }
+        </value>
+    </entry>
+    <entry>
+        <key>gobd_reward_selection_constants</key>
+        <value>
+            {
+            "primaryButton": {
+            "text": "I want this Gift",
+            "textSize": 14
+            },
+            "secondaryButton": {
+            "text": "Reveal my Gift",
+            "textSize": 14
+            }
+            }
+        </value>
+    </entry>
+    <entry>
+        <key>thank_you_constants</key>
+        <value>
+            {
+            "primaryButton": {
+            "text": "Check Order Status"
+            },
+            "secondaryButton": {
+            "text": "Continue Shopping"
+            }
+            }
+        </value>
+    </entry>
+    <entry>
+        <key>inventory_insufficient_text</key>
+        <value>Sorry, you can't add more of this item.</value>
+    </entry>
+    <entry>
+        <key>prepopulate_category_pos</key>
+        <value>0</value>
+    </entry>
+    <entry>
+        <key>plp_tab_page_size</key>
+        <value>
+            {
+            "mobile": 10,
+            "web": 20
+            }
+        </value>
+    </entry>
+    <entry>
+        <key>show_product_num_tag</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>non_cancellable_urls</key>
+        <value>["/feed", "/v5/carts"]</value>
+    </entry>
+    <entry>
+        <key>enable_ndk_crashes_monitoring</key>
+        <value>false</value>
+    </entry>
+    <entry>
+        <key>auto_update_location</key>
+        <value>true</value>
+    </entry>
+    <entry>
+        <key>notification_channels</key>
+        <value>
+            <value>
+                {
+                "create": [
+                {
+                "id": "default",
+                "name": "Announcements",
+                "desc": "Announcements",
+                "importance": 3
+                },
+                {
+                "id": "promo_and_offers",
+                "name": "Promos and offers",
+                "desc": "Marketing notifications, offers, payment and other recommendations",
+                "importance": 3
+                },
+                {
+                "id": "imp_delivery_alerts",
+                "name": "Important delivery alerts",
+                "desc": "Order confirmation updates, chat, etc are included in this",
+                "importance": 3
+                },
+                {
+                "id": "reminders",
+                "name": "Reminders",
+                "desc": "Reminders for OOS - notify me",
+                "importance": 3
+                },
+                {
+                "id": "others",
+                "name": "Others",
+                "desc": "Miscellaneous channel which will help us in mapping new undefined
+                notifications",
+                "importance": 3
+                }
+                ],
+                "delete": []
+                }
+            </value>
+        </value>
+    </entry>
+</defaultsMap>

@@ -7,6 +7,7 @@ import android.text.TextUtils;
 import android.util.DisplayMetrics;
 
 import com.grofers.customerapp.BuildConfig;
+import com.grofers.customerapp.common.models.application.Configuration;
 import com.grofers.customerapp.common.preferences.PreferencesManager;
 import com.grofers.customerapp.ui.screens.login.models.Verification;
 
@@ -145,7 +146,7 @@ public class CommonLib {
     /**
      * The constant API_KEY.
      */
-//    public static String API_KEY = BuildConfig.API_KEY;
+    public static String API_KEY;
 
     public static final String NA = "NA";
 
@@ -1654,816 +1655,7 @@ public class CommonLib {
 
         public static final String IS_LEAK_CANARY_ENABLED = "is_leak_canary_enabled";
     }
-//
-//    public static class OrderHistory {
-//
-//        public static final int TYPE_CHECKOUT_DATE = 0;
-//
-//        public static final int TYPE_SCHEDULE_SLOT = 1;
-//
-//        public static final int TYPE_ORDER_PROCESSED = 2;
-//
-//        public static final int TYPE_ORDER_PROCESSING = 3;
-//
-//        public static final int TYPE_PAYMENT_INFO = 4;
-//
-//        public static final int TYPE_FOOTER = 5;
-//
-//        public static final int TYPE_CASHBACK = 6;
-//
-//        public static final int TYPE_REFUND = 7;
-//
-//        public static final int TYPE_VIEW_DETAILS = 8;
-//
-//        public static final int TYPE_VIEW_DETAILS_SHOW_IN_APP = 9;
-//
-//        public static final int TYPE_ORDER_REWARD = 10;
-//    }
-//
-//    public static class OrderDetailNew {
-//
-//        public static final int TYPE_HEADER = 1;
-//
-//        public static final int TYPE_ORDER_HEADER = 2;
-//
-//        public static final int TYPE_ORDER_HEADER_SUMMARY = 3;
-//
-//        public static final int TYPE_ITEM = 4;
-//
-//        public static final int TYPE_PAYMENT_SUMMARY = 5;
-//
-//        public static final int TYPE_REFUND_SUMMARY = 6;
-//
-//        public static final int TYPE_SAVINGS_SUMMARY = 7;
-//
-//        public static final int TYPE_ORDER_FOOTER_ADDRESS = 8;
-//
-//        public static final int TYPE_ORDER_FOOTER_STORE = 9;
-//
-//        public static final int TYPE_ORDER_FOOTER_CANCEL = 10;
-//
-//        public static final int TYPE_EMAIL_CAPTURE = 11;
-//
-//        public static final int TYPE_ORDER_REWARD_WIDGET = 13;
-//
-//        public static final int TYPE_REFERRAL_WIDGET = 14;
-//    }
-//
-//    public static class InAppOrderStatus {
-//
-//        public static final int TYPE_HEADER = 1;
-//
-//        public static final int TYPE_ORDER_HEADER = 2;
-//    }
-//
-//    public static class CategoryLevels {
-//        public static final String CATEGORY_L0 = "0";
-//    }
-//
-//    public static class SecondaryFilters {
-//
-//        public static final String FILTER_NEW_OFFER = "new_offer";
-//        public static final String FILTER_SHOW_CART_UPSELL = "show_cart_upsell";
-//        public static final String FILTER_SHOW_PRODUCT_GROUP_SHARING = "show_product_group_sharing";
-//        public static final String FILTER_CITY_ID = "city_id";
-//        public static final String SKU_AUTO_ADD = "sku_auto_add";
-//        public static final String CART_BANNER_IMAGE = "cart_banner_image";
-//        public static final String SBC_PROMOTION_DATA = "sbc_promotion_data";
-//        public static final String SBC_ADD_DEFAULT_DATA = "sbc_add_default_data";
-//        public static final String SHOW_REFERRAL_LOGIN = "show_referral_login";
-//        public static final String PRODUCT_SKU_LIMIT = "product_sku_limit";
-//        public static final String ANALYTICS_PROPERTIES = "analytics_properties";
-//    }
-//
-//    /**
-//     * Contents defined for passing data in bundles
-//     */
-    public static class BundleConstants {
-        public static final String HAS_CATEGORIES = "has_categories";
 
-        public static final String OPEN_PRODUCT_ITEM_SELECTION = "show_selection";
-
-        public static final String CHAT_UNAVAILABLE_MESSAGE = "chat_unavailable_message";
-
-        public static final String SCREEN_NAME = "screen_name";
-
-        public static final String INIT_FEED_DATA = "init_feed_data";
-
-        public static final String ONE_TAP_OTP_REQUEST = "paytm_one_tap_otp_request";
-
-        public static final String RATE_DELIVERY = "rate_delivery";
-
-        public static final String CANCEL_REASONS = "cancel_reasons";
-
-        public static final String SEARCH_SPECIFIC_DATA = "search_specific_data";
-
-        public static final String IS_OPENED_FROM_BACKPRESS = "is_opened_from_backpress";
-
-        public static final String POI_ID = "poi_id";
-
-        public static final String POI_NAME = "poi_name";
-
-        public static final String IS_NU_LOGIN_FLOW = "is_nu_login_flow";
-
-
-        /**
-         * url of the webview
-         */
-        public static final String WEBVIEW_URL = "webViewUrl";
-
-        public static final String SEARCH_PRODUCT_RESPONSE = "search_prod_response";
-
-        public static final String STORE_SEARCH_WIDGET_OBJECT = "store_search_widget";
-
-        public static final String CHANGE_STORE = "change_store";
-
-        /**
-         * source of the activity
-         */
-        public static final String SOURCE = "source";
-
-        public static final String ENTRY_SOURCE = "entry_source";
-
-        public static final String SCREEN_UUID = "screen_uuid";
-
-        public static final String LAST_REFRESH_TIMESTAMP = "last_refresh_timestamp";
-
-        public static final String REQUEST_ID = "request_id";
-
-        public static final int BACKPRESS = 0;
-
-        public static final int CART_ICON = 1;
-
-        public static final int SEARCH_ALL = 2;
-
-        /**
-         * The constant CURRENT_ADDRESS.
-         */
-        public static final String CURRENT_ADDRESS = "current_address";
-        /**
-         * The constant LOCATION_SOURCE.
-         */
-        public static final String LOCATION_SOURCE = "location_source";
-
-
-        public static final String DIALOG_NAME = "dialog_name";
-
-        /**
-         * The constant PHONE.
-         */
-        public static final String PHONE = "phone_number";
-        /**
-         * The constant ADDRESS.
-         */
-        public static final String ADDRESS = "address";
-        public static final String LOCATION_INFO = "location_info";
-
-        public static final String IS_EDIT_ADDRESS = "is_edit_address";
-
-        public static final String ADDRESS_SELECTION_TYPE = "address_selection_type";
-
-        /**
-         * The constant ADDRESSES which are enabled for Checkout.
-         */
-        public static final String ADDRESS_ENABLED = "address_enabled";
-        /**
-         * The constant ADDRESSES which are disabled for Checkout..
-         */
-        public static final String ADDRESS_DISABLED = "address_diabled";
-
-        public static final String LOCALITY_SEARCH_RESULT_TEXT = "locality_search_result_text";
-
-        /**
-         * The constant PRODUCT_LISTING.
-         */
-        public static final String CATEGORY = "category";
-
-        public static final String CITY_ID = "city_id";
-        /**
-         * The constant LATITUDE.
-         */
-        public static final String LATITUDE = "latitude";
-
-        /**
-         * The constant LONGITUDE.
-         */
-        public static final String LONGITUDE = "longitude";
-
-        /**
-         * The constant CATEGORY_NAME.
-         */
-        public static final String CATEGORY_NAME = "category_name";
-
-        public static final String COLLECTION_NAME = "collection_name";
-
-        public static final String SHARED_ELEMENT_HEIGHT = "height";
-
-        public static final String WIDGETS = "widgets";
-
-        public static final String WIDGETS_RESPONSE = "widgets_response";
-
-        public static final String WIDGET_DATA = "widget_data";
-
-        public static final String DEEPLINK = "deeplink";
-
-        public static final String DEEPLINK_RESPONSE = "deeplink_response";
-
-        public static final String DEEPLINK_RESPONSE_KEY = "deeplink_response_key";
-
-        public static final String IS_TABBED_HEADER = "is_tabbed_header";
-
-        public static final String SERVER_URL = "server_url";
-
-        public static final String IS_FIRST_REACT_INSTANCE = "isFirstReactInstance";
-
-        public static final String IS_REACT_SCREEN_INTENT = "is_react_screen_intent";
-
-        public static final String APP_BUILD_PROPERTIES = "app_build_properties";
-
-        public static final String VERSION_NAME = "version_name";
-
-        public static final String VERSION_CODE = "version_code";
-
-        public static final String BUILD_TYPE = "build_type";
-
-        public static final String BUILD_FLAVOR = "build_flavor";
-
-        public static final String BUILD_MODE = "build_mode";
-
-        public static final String CODEPUSH_BUCKET = "codepush_bucket";
-
-
-        /**
-         * The constant SUBCATEGORY.
-         */
-        public static final String SUBCATEGORY = "subcategory";
-        public static final String SUBCATEGORY_NAME = "subcategory_name";
-        public static final String MERCHANT_HEADER_HEIGHT = "merchant_header_height";
-        public static final String TOOLTIP_HEIGHT = "tooltip_height";
-        /**
-         * The constant CATEGORY_ID.
-         */
-        public static final String CATEGORY_ID = "category_id";
-
-        public static final String CATEGORY_L2_ID = "category_l2_id";
-
-        public static final String IS_UNIVERSAL_SEARCH = "universal_search";
-
-        public static final String SEARCH_SUGGESTION_TYPE = "suggestion_type";
-
-        public static final String SHIPMENT_POSITION = "shipment_position";
-
-        public static final String ADAPTER_POSITION = "adapter_position";
-
-        public static final String CATEGORY_LEVEL = "category-level";
-
-        public static final String CALLING_ACTIVITY = "calling_activity";
-
-        public static final String SHIPMENT_STATUS = "shipment_status";
-
-        public static final String CATEGORY_POSITION = "category_position";
-        /**
-         * The constant MERCHANT.
-         */
-        public static final String MERCHANT = "merchant";
-
-        public static final String MERCHANT_KEY = "merchant_key";
-
-        public static final String MARGIN_TOP = "margin_top";
-
-        public static final String MERCHANT_IDS = "merchant_ids";
-
-        public static final String COLLECTION = "collection";
-
-        public static final String COLLECTION_KEY = "collection_key";
-
-        public static final String APPLIED_FILTERS = "applied_filters";
-
-        public static final String PAGE_TITLE = "page_title";
-
-        public static final String CART_OBJECT = "cart_object";
-
-        public static final String CART_ITEM_IDS = "cart_item_ids";
-
-        public static final String CART_ITEM_MAPPING_IDS = "cart_item_mapping_ids";
-        public static final String CART_OOS_ITEMS_MAPPING_IDS = "cart_oos_items_mapping_ids";
-        public static final String OOS_PRODUCTS = "oos_products";
-
-        public static final String IS_THANK_YOU_ANIMATION_SHOWN = "is_thank_you_animation_shown";
-
-        /**
-         * The constant PRODUCT.
-         */
-        public static final String PRODUCT = "product";
-
-        /**
-         * The constant USER.
-         */
-        public static final String USER = "user";
-
-        /**
-         * The constant LOADING_TEXT.
-         */
-        public static final String LOADING_TEXT = "loading_text";
-
-
-        /**
-         * The constant is used to detect if app is started from notification
-         */
-        public static final String FROM_NOTIFICATION = "from_notification";
-
-        public static final String NOTIFICATION_TYPE_ID = "notification_id";
-
-        /**
-         * The constant denoted whether notification action button was clicked
-         */
-        public static final String NOTIFICATION_ACTION_MAIN = "notification_action_main";
-
-        public static final String NOTIFICATION_BUNDLE = "notification_bundle";
-        /**
-         * The constant COUPON_CODE.
-         */
-        public static final String COUPON_CODE = "coupon_code";
-        /**
-         * The constant URL.
-         */
-        public static final String URL = "about_us_url";
-
-        //TODO: Remove useless descriptions
-        /**
-         * The constant TITLE.
-         */
-        public static final String TITLE = "privacy_policy";
-
-        /**
-         * The constant CHECKOUT_RESPONSE.
-         */
-        public static final String CHECKOUT_RESPONSE = "chekout_response";
-        /**
-         * The constant CART_ID.
-         */
-        public static final String CART_ID = "cart_id";
-
-        public static final String IS_PAY_BEFORE_DELIVERY = "pay_before_delivery";
-
-        public static final String PAYMENT_INITIATOR="payment_initiator";
-
-        public static final String TRANSACTION_ID = "txn_id";
-
-        public static final String ORDER_ID = "order_id";
-
-        public static final String CLEAR_TASK = "clear_task";
-
-        /**
-         * The constant CARD.
-         */
-        public static final String CARD = "card";
-        /**
-         * The constant USER_EMAIL.
-         */
-        public static final String USER_EMAIL = "user_email";
-        /**
-         * The constant PAYMENT_TYPE.
-         */
-        public static final String PAYMENT_TYPE = "payment_type";
-
-        public static final String EVENT = "event";
-        /**
-         * The constant FAQ_RESULTS.
-         */
-        public static final String FAQ_RESULTS = "faq_results";
-
-        public static final String FAQ_META = "faq_meta";
-
-        /**
-         * The constant CART.
-         */
-        public static final String CART = "cart";
-
-        public static final String ORDERED_ITEM = "ordered_item";
-
-        public static final String MARGIN_HORIZONTAL = "margin_horizontal";
-
-
-        /**
-         * The constant MERCHANT_ID.
-         */
-        public static final String MERCHANT_ID = "merchant_id";
-
-        public static final String PREFERRED_MERCHANT_ID = "preferred_merchant_id";
-
-        /**
-         *  The constant denoting whether query is general or specific to an order
-         **/
-
-        public static final String IS_QUERY_GENERAL = "is_query_general";
-
-        /**
-         * The constant denoting the customer support bottom sheet data
-         */
-
-        public static final String CUSTOMER_SUPPORT_DATA = "customer_support_data";
-
-        /**
-         * The constant ADDRESS_ID.
-         */
-        public static final String ADDRESS_ID = "address_id";
-
-        /**
-         * Bundle constant defining whether intent its address choosing or not
-         */
-        public static final String IS_INTENT_TO_CHOOSE_ADDRESS = "is_choose_address_intent";
-
-        /**
-         * The constant DELIVERY_DATE.
-         */
-        public static final String DELIVERY_DATE = "delivery_date";
-        /**
-         * The constant DELIVERY_TIME.
-         */
-        public static final String DELIVERY_TIME = "delivery_time";
-
-        /**
-         * The constant FEEDBACK_FROM_NOTIFICATION.
-         */
-        public static final String FEEDBACK_FROM_NOTIFICATION = "feedback_from_notification";
-
-
-        /**
-         * PDP constants
-         */
-        public static final String ARG_MERCHANT = "arg_merchant";
-        public static final String ARG_PRODUCT_ID = "arg_product_id";
-        public static final String ARG_CACHED_IMAGE_URL = "arg_cached_image_url";
-        public static final String ARG_SWITCH_TO_SAVE = "arg_switch_to_save";
-        public static final String ARG_EXPR = "arg_expr";
-        public static final String ARG_L1_CATEGORY_ID = "arg_l1_cat_id";
-        public static final String ARG_L2_CATEGORY_ID = "arg_l2_cat_id";
-        public static final String RESOURCE_ID = "res_id";
-        public static final String DEAL_ID = "deal_id";
-        public static final String QUERY_PARAMS = "query_params";
-        public static final String LOGIN_REQUIRED = "login_required";
-        public static final String REFERRAL_CODE = "referral_code";
-        public static final String PRODUCT_REFERRAL_POINTS = "product_referral_points";
-        public static final String REDIRECT_DEEPLINK = "redirect_deeplink";
-        public static final String IS_LOGIN_PENDING = "is_login_pending";
-        public static final String WEBVIEW_LOGIN_KEY = "webview_login_key";
-        public static final String WEBVIEW_LOGIN_VALUE = "webview_login_value";
-        public static final String IS_REFERRAL_FLOW_ENABLED = "is_referral_flow_enabled";
-        public static final String SHOW_REFERRAL = "show_referral";
-        public static final String IS_REDIRECT_TO_CART = "is_redirect_to_cart";
-        public static final String IS_BROWSING_LOCATIONS = "is_browsing_locations";
-        public static String ARG_ACTUAL_PRODUCT_ID = "arg_actual_product_id";
-        public static String ARG_ROOT_CAT_IDS = "arg_root_cat_ids";
-        public static String ARG_MERCHANT_CAT_IDS = "arg_sub_cat_ids";
-        public static final String DEEPLINK_TITLE = "title";
-        public static final String DEEPLINK_SUBTITLE = "sub-title";
-
-        /**
-         * Thank You screen RN
-         */
-        public static final String RATING_DENIED_SNOOZE_DAYS = "rating_denied_snooze_duration_days";
-        public static final String IS_FROM_CHECKOUT = "is_from_checkout";
-
-        /**
-         * The constant AMOUNT.
-         */
-        public static final String AMOUNT = "amount";
-        public static final String CITY = "city";
-        public static final String LOCALITY = "locality";
-        public static final String OLD_CITY = "old_city";
-        public static final String OLD_LOCALITY = "old_locality";
-        public static final String FEED_PAGE_FIRST_RESPONSE = "feed_page_first_response";
-        public static final String FEED_PAGE_LIST = "feed_page_list";
-        public static final String FEED_PAGE_NUMBER = "feed_page_number";
-        public static final String SEARCH_PHRASE = "query";
-        public static final String SEARCH_PRODUCT_ID = "product_id";
-        public static final String QUANTITY = "quantity";
-        public static final String BUSINESS_TYPES = "business_types";
-        public static final String WEBSITE_SEARCH_PHRASE = "q";
-        public static final String SEARCH_WIDGET_RESULT = "search_widget_result";
-        public static final String FEED_SIMPLE_DIALOG = "feed_simple_dialog";
-        public static final String OFFER_COUNT = "offer_count";
-        public static final String DEEPLINK_URI = "deeplinked_uri";
-        public static final String DEEPLINK_TYPE = "type";
-        public static final String FROM_DEEPLINK = "from deeplink";
-        public static final String SHIPMENTS = "shipments";
-        public static final String SHIPMENT = "shipment";
-        public static final String SHIPMENT_ID = "shipmentId";
-        public static final String SHIPMENT_SPLIT_KEY = "shipment_split_key";
-        public static final String SHIPMENT_TYPE = "shipment_type";
-        public static final String EXTERNAL_WEB_URL = "web_url";
-        public static final String PRODUCT_ID = "productId";
-        public static final String MERCHANT_ID_CAMELCASE = "merchantId";
-
-        public static final String WEB_TITLE = "grtitle";
-        public static final String WEB_CACHE_ENABLED = "isGrWebCacheEnabled";
-        public static final String COOKIES_ENABLED = "isGrWebCookieEnabled";
-        public static final String INTERNAL_WEB_URL = "url";
-        public static final String INTERNAL_WEB_TITLE = "grtitle";
-        public static final String HTML_DATA = "html-data";
-
-        public static final String ITEM_NAME = "item_name";
-        public static final String PRODUCT_MESSAGE = "product_message";
-        public static final String MESSAGE_LIMIT = "message_limit";
-        public static final String MAPPINGID = "mappingID";
-
-        public static final String CAMERA_STATE = "camera_state";
-        public static final String IMAGE_URL = "image_url";
-        public static final String IMAGE_RATIO = "image_ratio";
-        public static final String ANIMATED_IMAGE = "animated_image";
-        public static final String ANIMATION_DELAY = "animation_delay";
-        public static final String SHOW_ORDERS = "show_orders";
-        public static final String MESSAGE_LIST = "message_list";
-        public static final String COMMENT_MANDATORY = "comment_mandatory";
-        public static final String AUTOMATED_REPLY = "automated_reply";
-        public static final String PRODUCT_SELECTOR_TEXT = "product_selector_text";
-        public static final String UPDATED_ORDERS = "updated_orders";
-        public static final String WITH_CROSS = "with_cross";
-        public static final String IMAGE_POSITION = "image_position";
-        public static final String AWSS3DATA = "awss3data";
-        public static final String S3_TEMP_FILE_UPLOAD_DETAILS = "s3_temp_file_upload_details";
-        public static final String ACTIVITY_HANDLER = "activity_handler";
-        public static final String IMAGE_DETAIL_URLS = "image_detail_urls";
-        public static final String HELP_TEXT = "help_text";
-        public static final String HELP_ID = "helpId";
-        public static final String FEEDBACK_TYPE = "feedbackType";
-        public static final String CURRENT_SLOT = "current_slot";
-        public static final String SLOT_START = "slot_start";
-        public static final String SLOT_END = "slot_end";
-        public static final String REPORT_TYPE = "reportType";
-        public static final String MESSAGE = "message";
-        public static final String SECONDARY_TEXT = "secondary_text";
-        public static final String USE_SLOTS = "useSlots";
-        public static final String SLOTS = "slots";
-        public static final String SUBMIT_BUTTON_TEXT = "submit_button_text";
-        public static final String COMMENT_PLACEHOLDER = "comment_placeholder";
-        public static final String TO_REFRESH = "toRefresh";
-        public static final String IS_CANCELABLE = "is_cancelable";
-        public static final String SHOW_TOOLBAR = "show_toolbar";
-        public static final String SUPPORT_TYPE = "show_chat_in_app_support";
-        public static final String API_CALL_ID = "api_call_id";
-        public static final String IS_SLOT_UPGRADED = "is_slot_upgraded";
-        public static final String IS_WEBLINK = "is_weblink";
-
-        public static final String IAS_USER_ENTERED_PRICE = "ias_user_entered_price";
-
-        public static final int STORE_SEARCH_404 = 653;
-
-        public static final String MIN_IMAGE_COUNT = "min_image_count";
-        public static final String MAX_IMAGE_COUNT = "max_image_count";
-        public static final String ITEM_LIST_SIZE = "item_list_size";
-
-        public static final String SELECT_ITEM_TYPE = "select_item_type";
-        public static final String GRIEVANCE_API_SUPPORT = "grievance_api_support";
-        public static final String IMAGE_PROOF_MANDATORY = "image_proof_mandatory";
-        public static final String IAS_CHAT_DEFAULT_MESSAGE = "ias_chat_default_message";
-
-        public static final String IS_STARTED_FOR_RESULT = "is_started_for_result";
-
-        /*
-        USED TO STORE THE LAST SELECTED PAYMENT TAB ID
-         */
-        public static final String LAST_SELECTED_PAYMENT_TAB_ID = "last_selected_payment_tab_id";
-        public static final String ACTION = "action";
-        public static final String SHOW_MILESTONE = "show_milestone";
-        public static final String HELP = "help";
-        public static final String HELP_LIST = "help_list";
-        public static final String GRIEVANCE_RESPONSE = "grievance_response";
-        public static final String CHAT_WITH_US_TAG = "chat_with_us_tag";
-        public static final String CHAT_SUFFIX = "chat_suffix";
-
-        public static final String PRODUCT_WIDGET_ATTRIBUTES = "product_widget_attributes";
-        public static final String NEED_REFRESH_ADAPTER = "need_refres";
-
-        public static final String DIALOG_ICON = "dialog_icon";
-        public static final String DIALOG_ICON_HEIGHT = "dialog_icon_height";
-        public static final String DIALOG_ICON_WIDTH = "dialog_icon_width";
-        public static final String DIALOG_ICON_COLOR = "dialog_icon_color";
-        public static final String DIALOG_ICON_COLOR_INT = "dialog_icon_color_int";
-        public static final String DIALOG_ICON_VIDEO = "dialog_icon_video";
-        public static final String DIALOG_TITLE = "dialog_title";
-        public static final String DIALOG_SUBTITLE = "dialog_subtitle";
-        public static final String DIALOG_BULLET_LIST = "dialog_bullet_list";
-        public static final String DIALOG_POSITIVE_TEXT = "dialog_positive_text";
-        public static final String DIALOG_NEGATIVE_TEXT = "dialog_negative_text";
-        public static final String DIALOG_POSITIVE_DISMISS = "dialog_positive_dismiss";
-        public static final String DIALOG_NEGATIVE_DISMISS = "dialog_positive_dismiss";
-        public static final String DIALOG_SHOW_CLOSE_ICON = "dialog_show_close_icon";
-        public static final String DIALOG_SHOW_TITLE_ON_TOP = "dialog_show_title_on_top";
-        public static final String IS_DIALOG_BUTTON_HORIZONTAL = "is_dialog_button_horizontal";
-        public static final String DIALOG_ICON_TEXT = "dialog_icon_text";
-        public static final String DIALOG_ICON_TEXT_COLOR = "dialog_icon_color";
-        public static final String FREE_IMAGE = "free_image";
-        public static final String BENEFITS_LIST = "benefits_list";
-        public static final String QUERY_SOURCE = "query_source";
-        public static final String PREVIOUSLY_BOUGHT_RESPONSE = "previously_bought_response";
-        public static final String PLATFORM = "platform";
-        public static final String LINK = "link";
-        public static final String IMAGE = "image";
-        public static final String DIALOG_HEADER_TITLE = "dialog_header_title";
-        public static final String DIALOG_HEADER_TITLE_FONT_SIZE = "dialog_header_title_font_size";
-        public static final String DIALOG_HEADER_TITLE_FONT_COLOR = "dialog_header_title_font_color";
-        public static final String DIALOG_HEADER_SUBTITLE = "dialog_header_subtitle";
-        public static final String DIALOG_BACKGROUND = "dialog_background";
-
-        public static final String WEB_DIALOG_BG_COLOR = "bg_color";
-        public static final String WEB_DIALOG_IMAGE = "image";
-        public static final String WEB_DIALOG_TYPE = "dialog_type";
-        public static final String WEB_DIALOG_CTA = "cta";
-        public static final String WEB_DIALOG_CTA_DEEPLINK = "cta_deeplink";
-
-        public static final String WIDGET_LAYOUT_ID = "widget_layout_id";
-        public static final String FRAGMENT_PRODUCTS_CONFIGURATION = "frag_products_config";
-
-        public static final String OPEN_SUPPORT = "open support";
-
-        public static final String IS_FROM_CART = "is_from_cart";
-        public static final String IS_MERCHANT_SAME = "is_merchant_same";
-        public static final String IS_RESCHEDULE_CHARGEABLE = "is_reschedule_chargeable";
-        public static final String SELECTED_ITEM_TEXT = "selectedItemText";
-        public static final String PARENT_ID = "parentId";
-
-        public static final String REFERRAL_STRIP_DATA = "referral_strip_data";
-
-        public static final String LOGIN_TYPE_KEY = "login_type_key";
-
-        public static final String IS_INSTANCE_STATE_RESTORED = "is_instance_state_restored";
-
-        public static final String PRODUCT_RATING_DATA = "product_rating_data";
-        public static final String RATING = "rating";
-        public static final String REWARD_POINTS_URL = "reward_points_url";
-
-        public static final String GROUP_ID = "group_id";
-        public static final String REFERRAL_ID = "referral_id";
-
-        public static final String SCRATCH_CARD_DATA_KEY = "scratch_card_data_key";
-
-        // WIN WIN
-        public static final String REWARD_ID = "reward_id";
-
-
-        // Grofers Go
-        public static final String ENABLED = "enabled";
-        public static final String INSTALL_REQUESTED = "install_requested";
-        public static final String TOP_ALERT_SHOWN = "top_alert_shown";
-        public static final String DISTANCE_TRAVELLED = "top_alert_shown";
-        public static final String HAS_FOUND_GIFT = "top_alert_shown";
-        public static final String VICINITY_REACHED = "top_alert_shown";
-        public static final String COMPASS_UNAVAILABLE = "top_alert_shown";
-
-        // Freebie
-        public static final String PRODUCT_NAME = "product_name";
-        public static final String PRODUCT_IMAGE = "product_image";
-        public static final String PRODUCT_MRP = "product_mrp";
-        public static final String PRODUCT_PRICE = "product_price";
-        public static final String PRODUCT_UNIT = "product_unit";
-
-        // Tooltip
-        public static final String TOOLTIP_TITLE = "tooltip_title";
-        public static final String TOOLTIP_SUB_TITLE = "tooltip_sub_title";
-        public static final String TOOLTIP_BUTTON_TEXT = "tooltip_button_text";
-        public static final String TOOLTIP_LINE1_LABEL = "tooltip_line1_label";
-        public static final String TOOLTIP_LINE1_TEXT = "tooltip_line1_text";
-        public static final String TOOLTIP_LINE2_LABEL = "tooltip_line2_label";
-        public static final String TOOLTIP_LINE2_TEXT = "tooltip_line2_text";
-
-        // SBC OPTIN DIALOG
-        public static final String SBC_OPTIN = "sbc_optin";
-
-        /**
-         * The bundle constant for searching keyword in ActivitySearch.
-         */
-        public static final String SEARCH_KEYWORD = "search_keyword";
-
-        public static final String APP_UUID = "app_uid";
-        public static final String APP_PACKAGE = "app_package";
-    }
-//
-//    public static class WidgetIDs {
-//        public static final String ID_SYNC_CONTACTS = "sync_contacts";
-//        public static final String ID_GROFERS_WIN_WIN = "grofers_win_win";
-//    }
-//
-//    public static boolean passCaptureImageMaxCount(int imagesListSize, int maxImageCount) {
-//        return (imagesListSize < maxImageCount);
-//    }
-//
-//    /**
-//     * The type Pay u constants.
-//     */
-//    public static class PayUConstants {
-//        /**
-//         * The constant COMMAND.
-//         */
-//        public static final String COMMAND = "command";
-//    }
-//
-//    /**
-//     * Constants for PaytM wallet
-//     */
-//    public static final class PayTm {
-//
-//        public static final String REQUEST_TYPE = "REQUEST_TYPE";
-//
-//        public static final String ORDER_ID = "ORDER_ID";
-//
-//        public static final String MERCHANT_ID = "MID";
-//
-//        public static final String CUST_ID = "CUST_ID";
-//
-//        public static final String CHANNEL_ID = "CHANNEL_ID";
-//
-//        public static final String INDUSTRY_TYPE_ID = "INDUSTRY_TYPE_ID";
-//
-//        public static final String WEBSITE = "WEBSITE";
-//
-//        public static final String THEME = "THEME";
-//
-//        public static final String EMAIL = "EMAIL";
-//
-//        public static final String MOBILE_NO = "MOBILE_NO";
-//
-//        public static final String TXN_AMOUNT = "TXN_AMOUNT";
-//
-//        public static final String MERCHANT_ID_VALUE = "GROFER57242793868794";
-//
-//        public static final String WEBSITE_VAL = "GROFERSwap";
-//
-//        public static final String REQ_TYPE_VAL = "DEFAULT";
-//
-//        public static final String CALLBACK_URL = "CALLBACK_URL";
-//
-//
-//    }
-//
-//    /**
-//     * The type Payment details.
-//     */
-//    public static final class Zaakpay {
-//        /**
-//         * The type Request.
-//         */
-//        public static class Request {
-//            /**
-//             * The constant ORDER_ID.
-//             */
-//            public static final String ORDER_ID = "orderid";
-//        }
-//
-//        /**
-//         * The type Response.
-//         */
-//        public static final class Response {
-//            /**
-//             * The constant STATUS_CODE.
-//             */
-//            public static final String STATUS_CODE = "statuscode";
-//            /**
-//             * The constant ORDER_ID.
-//             */
-//            public static final String ORDER_ID = "orderid";
-//            /**
-//             * The constant AMOUNT.
-//             */
-//            public static final String AMOUNT = "amount";
-//            /**
-//             * The constant STATUS_MESSAGE.
-//             */
-//            public static final String STATUS_MESSAGE = "statusmessage";
-//
-//            // response codes of Zaakpay
-//            /**
-//             * The constant TRANSACTION_COMPLETED_SUCCESSFULLY.
-//             */
-//            public static final String TRANSACTION_COMPLETED_SUCCESSFULLY = "0";
-//            /**
-//             * The constant USER_CANCELED_TRANSACTION.
-//             */
-//            public static final String USER_CANCELED_TRANSACTION = "43";
-//
-//
-//        }
-//    }
-//
-//    /**
-//     * Constants for Bundle passed to No Resource Fragment
-//     */
-    public static final class NoResourceConstants {
-
-        public static final String TOOLBAR_TITLE = "toolbarTitle";
-
-        public static final String IMAGE_ID = "imageId";
-
-        public static final String HEADING = "heading";
-
-        public static final String SUB_HEADING = "subHeading";
-
-        public static final String BUTTON_TEXT = "buttonText";
-
-        public static final String TAG = "tag";
-
-    }
 //
 //    public static class MimeTypes {
 //        public static final String IMAGE_JPEG = "image/jpeg";
@@ -3152,41 +2344,38 @@ public class CommonLib {
 //        }
 //    }
 //
-//    public static boolean updateConfig(GrofersDatabaseManager grofersDatabaseManager, Configuration config, boolean checkForServiceArea) {
-//
-//        if (config.isSuccess() && (!checkForServiceArea || config.isServiceArea())) {
-//            DBWrapper.getInstance()
-//                .save(CommonLib.SharedPrefsKeys.VERIFICATION_NUMBER, config.getVerificationNUmber())
-//                .save(CommonLib.SharedPrefsKeys.HELPLINE, config.getHelpline())
-//                .save(CommonLib.SharedPrefsKeys.SHOW_CALL_US, config.isShowCallUs())
-//                .save(CommonLib.SharedPrefsKeys.LOCATION_CHANGED_RADIUS, config.getNewLocalityRadius())
-//                .save(CommonLib.SharedPrefsKeys.LOC_CHANGED_POPUP_INTERVAL, config.getNewLocPopupInterval())
-//                .save(CommonLib.SharedPrefsKeys.SHOW_WRITE_TO_US, config.isShowWriteUs())
-//                .save(CommonLib.SharedPrefsKeys.SHOW_CHAT_WITH_US, config.isShowChatWithUs())
-//                .save(CommonLib.BundleConstants.CANCEL_REASONS, config.getOrderCancelReasonList())
-//                .save(CommonLib.SharedPrefsKeys.CITIES_STRING, config.getCitiesString())
-//                .save(CommonLib.SharedPrefsKeys.VERIFICATION_NUMBER, config.getVerificationNUmber())
-//                .save(CommonLib.SharedPrefsKeys.CDN_BASE_URL, config.getCdnBaseUrl())
-//                .save(CommonLib.SharedPrefsKeys.CDN_BUCKET, config.getCdnBucket())
-//                .save(CommonLib.SharedPrefsKeys.HELPLINE, config.getHelpline())
-//                .save(CommonLib.SharedPrefsKeys.APP_CITY, config.getAppCity());
-//
-//            CommonLib.saveAllProductPopups(config.getProductPopups());
-//
-//            if (config.getPopupSessionTime() != null && config.getPopupSessionTime() != -1) {
-//                DBWrapper.getInstance().save(CommonLib.SharedPrefsKeys.POPUP_SESSION_TIME, config.getPopupSessionTime().longValue());
-//            }
-//
-//            if (config.getAboutThisReleaseSessionTime() != -1) {
-//                DBWrapper.getInstance().save(SharedPrefsKeys.ABOUT_THIS_RELEASE_SESSION_TIME, config.getAboutThisReleaseSessionTime());
-//            }
-//            DBWrapper.getInstance().close();
-//            CommonLib.API_KEY = config.getGoogleAPIKey();
-//            return true;
-//        }
-//        return false;
-//    }
-//
+public static boolean updateConfig(Configuration config, boolean checkForServiceArea) {
+
+    if (config.isSuccess() && (!checkForServiceArea || config.isServiceArea())) {
+        PreferencesManager.INSTANCE
+                .putString(CommonLib.SharedPrefsKeys.VERIFICATION_NUMBER, config.getVerificationNUmber())
+                .putString(CommonLib.SharedPrefsKeys.HELPLINE, config.getHelpline())
+                .putBoolean(CommonLib.SharedPrefsKeys.SHOW_CALL_US, config.isShowCallUs())
+                .putInt(CommonLib.SharedPrefsKeys.LOCATION_CHANGED_RADIUS, config.getNewLocalityRadius())
+                .putLong(CommonLib.SharedPrefsKeys.LOC_CHANGED_POPUP_INTERVAL, config.getNewLocPopupInterval())
+                .putBoolean(CommonLib.SharedPrefsKeys.SHOW_WRITE_TO_US, config.isShowWriteUs())
+                .putBoolean(CommonLib.SharedPrefsKeys.SHOW_CHAT_WITH_US, config.isShowChatWithUs())
+                .putString(CommonLib.SharedPrefsKeys.CITIES_STRING, config.getCitiesString())
+                .putString(CommonLib.SharedPrefsKeys.VERIFICATION_NUMBER, config.getVerificationNUmber())
+                .putString(CommonLib.SharedPrefsKeys.CDN_BASE_URL, config.getCdnBaseUrl())
+                .putString(CommonLib.SharedPrefsKeys.CDN_BUCKET, config.getCdnBucket())
+                .putString(CommonLib.SharedPrefsKeys.HELPLINE, config.getHelpline())
+                .putString(CommonLib.SharedPrefsKeys.APP_CITY, config.getAppCity());
+
+        if (config.getPopupSessionTime() != null && config.getPopupSessionTime() != -1) {
+            PreferencesManager.INSTANCE.putLong(CommonLib.SharedPrefsKeys.POPUP_SESSION_TIME, config.getPopupSessionTime().longValue());
+        }
+
+        if (config.getAboutThisReleaseSessionTime() != -1) {
+            PreferencesManager.INSTANCE.putLong(SharedPrefsKeys.ABOUT_THIS_RELEASE_SESSION_TIME, config.getAboutThisReleaseSessionTime());
+        }
+        CommonLib.API_KEY = config.getGoogleAPIKey();
+        return true;
+    }
+    return false;
+}
+
+    //
 //    public static boolean compareString(String firstString, String secondString) {
 //        if (firstString == null && secondString == null)
 //            return true;
@@ -3300,7 +2489,790 @@ public class CommonLib {
 
         return false;
     }
+
+    //
+//    /**
+//     * Contents defined for passing data in bundles
+//     */
+    public static class BundleConstants {
+        public static final String HAS_CATEGORIES = "has_categories";
+
+        public static final String OPEN_PRODUCT_ITEM_SELECTION = "show_selection";
+
+        public static final String CHAT_UNAVAILABLE_MESSAGE = "chat_unavailable_message";
+
+        public static final String SCREEN_NAME = "screen_name";
+
+        public static final String INIT_FEED_DATA = "init_feed_data";
+
+        public static final String ONE_TAP_OTP_REQUEST = "paytm_one_tap_otp_request";
+
+        public static final String RATE_DELIVERY = "rate_delivery";
+
+        public static final String CANCEL_REASONS = "cancel_reasons";
+
+        public static final String SEARCH_SPECIFIC_DATA = "search_specific_data";
+
+        public static final String IS_OPENED_FROM_BACKPRESS = "is_opened_from_backpress";
+
+        public static final String POI_ID = "poi_id";
+
+        public static final String POI_NAME = "poi_name";
+
+        public static final String IS_NU_LOGIN_FLOW = "is_nu_login_flow";
+
+
+        /**
+         * url of the webview
+         */
+        public static final String WEBVIEW_URL = "webViewUrl";
+
+        public static final String SEARCH_PRODUCT_RESPONSE = "search_prod_response";
+
+        public static final String STORE_SEARCH_WIDGET_OBJECT = "store_search_widget";
+
+        public static final String CHANGE_STORE = "change_store";
+
+        /**
+         * source of the activity
+         */
+        public static final String SOURCE = "source";
+
+        public static final String ENTRY_SOURCE = "entry_source";
+
+        public static final String SCREEN_UUID = "screen_uuid";
+
+        public static final String LAST_REFRESH_TIMESTAMP = "last_refresh_timestamp";
+
+        public static final String REQUEST_ID = "request_id";
+
+        public static final int BACKPRESS = 0;
+
+        public static final int CART_ICON = 1;
+
+        public static final int SEARCH_ALL = 2;
+
+        /**
+         * The constant CURRENT_ADDRESS.
+         */
+        public static final String CURRENT_ADDRESS = "current_address";
+        /**
+         * The constant LOCATION_SOURCE.
+         */
+        public static final String LOCATION_SOURCE = "location_source";
+
+
+        public static final String DIALOG_NAME = "dialog_name";
+
+        /**
+         * The constant PHONE.
+         */
+        public static final String PHONE = "phone_number";
+        /**
+         * The constant ADDRESS.
+         */
+        public static final String ADDRESS = "address";
+        public static final String LOCATION_INFO = "location_info";
+
+        public static final String IS_EDIT_ADDRESS = "is_edit_address";
+
+        public static final String ADDRESS_SELECTION_TYPE = "address_selection_type";
+
+        /**
+         * The constant ADDRESSES which are enabled for Checkout.
+         */
+        public static final String ADDRESS_ENABLED = "address_enabled";
+        /**
+         * The constant ADDRESSES which are disabled for Checkout..
+         */
+        public static final String ADDRESS_DISABLED = "address_diabled";
+
+        public static final String LOCALITY_SEARCH_RESULT_TEXT = "locality_search_result_text";
+
+        /**
+         * The constant PRODUCT_LISTING.
+         */
+        public static final String CATEGORY = "category";
+
+        public static final String CITY_ID = "city_id";
+        /**
+         * The constant LATITUDE.
+         */
+        public static final String LATITUDE = "latitude";
+
+        /**
+         * The constant LONGITUDE.
+         */
+        public static final String LONGITUDE = "longitude";
+
+        /**
+         * The constant CATEGORY_NAME.
+         */
+        public static final String CATEGORY_NAME = "category_name";
+
+        public static final String COLLECTION_NAME = "collection_name";
+
+        public static final String SHARED_ELEMENT_HEIGHT = "height";
+
+        public static final String WIDGETS = "widgets";
+
+        public static final String WIDGETS_RESPONSE = "widgets_response";
+
+        public static final String WIDGET_DATA = "widget_data";
+
+        public static final String DEEPLINK = "deeplink";
+
+        public static final String DEEPLINK_RESPONSE = "deeplink_response";
+
+        public static final String DEEPLINK_RESPONSE_KEY = "deeplink_response_key";
+
+        public static final String IS_TABBED_HEADER = "is_tabbed_header";
+
+        public static final String SERVER_URL = "server_url";
+
+        public static final String IS_FIRST_REACT_INSTANCE = "isFirstReactInstance";
+
+        public static final String IS_REACT_SCREEN_INTENT = "is_react_screen_intent";
+
+        public static final String APP_BUILD_PROPERTIES = "app_build_properties";
+
+        public static final String VERSION_NAME = "version_name";
+
+        public static final String VERSION_CODE = "version_code";
+
+        public static final String BUILD_TYPE = "build_type";
+
+        public static final String BUILD_FLAVOR = "build_flavor";
+
+        public static final String BUILD_MODE = "build_mode";
+
+        public static final String CODEPUSH_BUCKET = "codepush_bucket";
+
+
+        /**
+         * The constant SUBCATEGORY.
+         */
+        public static final String SUBCATEGORY = "subcategory";
+        public static final String SUBCATEGORY_NAME = "subcategory_name";
+        public static final String MERCHANT_HEADER_HEIGHT = "merchant_header_height";
+        public static final String TOOLTIP_HEIGHT = "tooltip_height";
+        /**
+         * The constant CATEGORY_ID.
+         */
+        public static final String CATEGORY_ID = "category_id";
+
+        public static final String CATEGORY_L2_ID = "category_l2_id";
+
+        public static final String IS_UNIVERSAL_SEARCH = "universal_search";
+
+        public static final String SEARCH_SUGGESTION_TYPE = "suggestion_type";
+
+        public static final String SHIPMENT_POSITION = "shipment_position";
+
+        public static final String ADAPTER_POSITION = "adapter_position";
+
+        public static final String CATEGORY_LEVEL = "category-level";
+
+        public static final String CALLING_ACTIVITY = "calling_activity";
+
+        public static final String SHIPMENT_STATUS = "shipment_status";
+
+        public static final String CATEGORY_POSITION = "category_position";
+        /**
+         * The constant MERCHANT.
+         */
+        public static final String MERCHANT = "merchant";
+
+        public static final String MERCHANT_KEY = "merchant_key";
+
+        public static final String MARGIN_TOP = "margin_top";
+
+        public static final String MERCHANT_IDS = "merchant_ids";
+
+        public static final String COLLECTION = "collection";
+
+        public static final String COLLECTION_KEY = "collection_key";
+
+        public static final String APPLIED_FILTERS = "applied_filters";
+
+        public static final String PAGE_TITLE = "page_title";
+
+        public static final String CART_OBJECT = "cart_object";
+
+        public static final String CART_ITEM_IDS = "cart_item_ids";
+
+        public static final String CART_ITEM_MAPPING_IDS = "cart_item_mapping_ids";
+        public static final String CART_OOS_ITEMS_MAPPING_IDS = "cart_oos_items_mapping_ids";
+        public static final String OOS_PRODUCTS = "oos_products";
+
+        public static final String IS_THANK_YOU_ANIMATION_SHOWN = "is_thank_you_animation_shown";
+
+        /**
+         * The constant PRODUCT.
+         */
+        public static final String PRODUCT = "product";
+
+        /**
+         * The constant USER.
+         */
+        public static final String USER = "user";
+
+        /**
+         * The constant LOADING_TEXT.
+         */
+        public static final String LOADING_TEXT = "loading_text";
+
+
+        /**
+         * The constant is used to detect if app is started from notification
+         */
+        public static final String FROM_NOTIFICATION = "from_notification";
+
+        public static final String NOTIFICATION_TYPE_ID = "notification_id";
+
+        /**
+         * The constant denoted whether notification action button was clicked
+         */
+        public static final String NOTIFICATION_ACTION_MAIN = "notification_action_main";
+
+        public static final String NOTIFICATION_BUNDLE = "notification_bundle";
+        /**
+         * The constant COUPON_CODE.
+         */
+        public static final String COUPON_CODE = "coupon_code";
+        /**
+         * The constant URL.
+         */
+        public static final String URL = "about_us_url";
+
+        //TODO: Remove useless descriptions
+        /**
+         * The constant TITLE.
+         */
+        public static final String TITLE = "privacy_policy";
+
+        /**
+         * The constant CHECKOUT_RESPONSE.
+         */
+        public static final String CHECKOUT_RESPONSE = "chekout_response";
+        /**
+         * The constant CART_ID.
+         */
+        public static final String CART_ID = "cart_id";
+
+        public static final String IS_PAY_BEFORE_DELIVERY = "pay_before_delivery";
+
+        public static final String PAYMENT_INITIATOR = "payment_initiator";
+
+        public static final String TRANSACTION_ID = "txn_id";
+
+        public static final String ORDER_ID = "order_id";
+
+        public static final String CLEAR_TASK = "clear_task";
+
+        /**
+         * The constant CARD.
+         */
+        public static final String CARD = "card";
+        /**
+         * The constant USER_EMAIL.
+         */
+        public static final String USER_EMAIL = "user_email";
+        /**
+         * The constant PAYMENT_TYPE.
+         */
+        public static final String PAYMENT_TYPE = "payment_type";
+
+        public static final String EVENT = "event";
+        /**
+         * The constant FAQ_RESULTS.
+         */
+        public static final String FAQ_RESULTS = "faq_results";
+
+        public static final String FAQ_META = "faq_meta";
+
+        /**
+         * The constant CART.
+         */
+        public static final String CART = "cart";
+
+        public static final String ORDERED_ITEM = "ordered_item";
+
+        public static final String MARGIN_HORIZONTAL = "margin_horizontal";
+
+
+        /**
+         * The constant MERCHANT_ID.
+         */
+        public static final String MERCHANT_ID = "merchant_id";
+
+        public static final String PREFERRED_MERCHANT_ID = "preferred_merchant_id";
+
+        /**
+         * The constant denoting whether query is general or specific to an order
+         **/
+
+        public static final String IS_QUERY_GENERAL = "is_query_general";
+
+        /**
+         * The constant denoting the customer support bottom sheet data
+         */
+
+        public static final String CUSTOMER_SUPPORT_DATA = "customer_support_data";
+
+        /**
+         * The constant ADDRESS_ID.
+         */
+        public static final String ADDRESS_ID = "address_id";
+
+        /**
+         * Bundle constant defining whether intent its address choosing or not
+         */
+        public static final String IS_INTENT_TO_CHOOSE_ADDRESS = "is_choose_address_intent";
+
+        /**
+         * The constant DELIVERY_DATE.
+         */
+        public static final String DELIVERY_DATE = "delivery_date";
+        /**
+         * The constant DELIVERY_TIME.
+         */
+        public static final String DELIVERY_TIME = "delivery_time";
+
+        /**
+         * The constant FEEDBACK_FROM_NOTIFICATION.
+         */
+        public static final String FEEDBACK_FROM_NOTIFICATION = "feedback_from_notification";
+
+
+        /**
+         * PDP constants
+         */
+        public static final String ARG_MERCHANT = "arg_merchant";
+        public static final String ARG_PRODUCT_ID = "arg_product_id";
+        public static final String ARG_CACHED_IMAGE_URL = "arg_cached_image_url";
+        public static final String ARG_SWITCH_TO_SAVE = "arg_switch_to_save";
+        public static final String ARG_EXPR = "arg_expr";
+        public static final String ARG_L1_CATEGORY_ID = "arg_l1_cat_id";
+        public static final String ARG_L2_CATEGORY_ID = "arg_l2_cat_id";
+        public static final String RESOURCE_ID = "res_id";
+        public static final String DEAL_ID = "deal_id";
+        public static final String QUERY_PARAMS = "query_params";
+        public static final String LOGIN_REQUIRED = "login_required";
+        public static final String REFERRAL_CODE = "referral_code";
+        public static final String PRODUCT_REFERRAL_POINTS = "product_referral_points";
+        public static final String REDIRECT_DEEPLINK = "redirect_deeplink";
+        public static final String IS_LOGIN_PENDING = "is_login_pending";
+        public static final String WEBVIEW_LOGIN_KEY = "webview_login_key";
+        public static final String WEBVIEW_LOGIN_VALUE = "webview_login_value";
+        public static final String IS_REFERRAL_FLOW_ENABLED = "is_referral_flow_enabled";
+        public static final String SHOW_REFERRAL = "show_referral";
+        public static final String IS_REDIRECT_TO_CART = "is_redirect_to_cart";
+        public static final String IS_BROWSING_LOCATIONS = "is_browsing_locations";
+        public static final String DEEPLINK_TITLE = "title";
+        public static final String DEEPLINK_SUBTITLE = "sub-title";
+        /**
+         * Thank You screen RN
+         */
+        public static final String RATING_DENIED_SNOOZE_DAYS = "rating_denied_snooze_duration_days";
+        public static final String IS_FROM_CHECKOUT = "is_from_checkout";
+        /**
+         * The constant AMOUNT.
+         */
+        public static final String AMOUNT = "amount";
+        public static final String CITY = "city";
+        public static final String LOCALITY = "locality";
+        public static final String OLD_CITY = "old_city";
+        public static final String OLD_LOCALITY = "old_locality";
+        public static final String FEED_PAGE_FIRST_RESPONSE = "feed_page_first_response";
+        public static final String FEED_PAGE_LIST = "feed_page_list";
+        public static final String FEED_PAGE_NUMBER = "feed_page_number";
+        public static final String SEARCH_PHRASE = "query";
+        public static final String SEARCH_PRODUCT_ID = "product_id";
+        public static final String QUANTITY = "quantity";
+        public static final String BUSINESS_TYPES = "business_types";
+        public static final String WEBSITE_SEARCH_PHRASE = "q";
+        public static final String SEARCH_WIDGET_RESULT = "search_widget_result";
+        public static final String FEED_SIMPLE_DIALOG = "feed_simple_dialog";
+        public static final String OFFER_COUNT = "offer_count";
+        public static final String DEEPLINK_URI = "deeplinked_uri";
+        public static final String DEEPLINK_TYPE = "type";
+        public static final String FROM_DEEPLINK = "from deeplink";
+        public static final String SHIPMENTS = "shipments";
+        public static final String SHIPMENT = "shipment";
+        public static final String SHIPMENT_ID = "shipmentId";
+        public static final String SHIPMENT_SPLIT_KEY = "shipment_split_key";
+        public static final String SHIPMENT_TYPE = "shipment_type";
+        public static final String EXTERNAL_WEB_URL = "web_url";
+        public static final String PRODUCT_ID = "productId";
+        public static final String MERCHANT_ID_CAMELCASE = "merchantId";
+        public static final String WEB_TITLE = "grtitle";
+        public static final String WEB_CACHE_ENABLED = "isGrWebCacheEnabled";
+        public static final String COOKIES_ENABLED = "isGrWebCookieEnabled";
+        public static final String INTERNAL_WEB_URL = "url";
+        public static final String INTERNAL_WEB_TITLE = "grtitle";
+        public static final String HTML_DATA = "html-data";
+        public static final String ITEM_NAME = "item_name";
+        public static final String PRODUCT_MESSAGE = "product_message";
+        public static final String MESSAGE_LIMIT = "message_limit";
+        public static final String MAPPINGID = "mappingID";
+        public static final String CAMERA_STATE = "camera_state";
+        public static final String IMAGE_URL = "image_url";
+        public static final String IMAGE_RATIO = "image_ratio";
+        public static final String ANIMATED_IMAGE = "animated_image";
+        public static final String ANIMATION_DELAY = "animation_delay";
+        public static final String SHOW_ORDERS = "show_orders";
+        public static final String MESSAGE_LIST = "message_list";
+        public static final String COMMENT_MANDATORY = "comment_mandatory";
+        public static final String AUTOMATED_REPLY = "automated_reply";
+        public static final String PRODUCT_SELECTOR_TEXT = "product_selector_text";
+        public static final String UPDATED_ORDERS = "updated_orders";
+        public static final String WITH_CROSS = "with_cross";
+        public static final String IMAGE_POSITION = "image_position";
+        public static final String AWSS3DATA = "awss3data";
+        public static final String S3_TEMP_FILE_UPLOAD_DETAILS = "s3_temp_file_upload_details";
+        public static final String ACTIVITY_HANDLER = "activity_handler";
+        public static final String IMAGE_DETAIL_URLS = "image_detail_urls";
+        public static final String HELP_TEXT = "help_text";
+        public static final String HELP_ID = "helpId";
+        public static final String FEEDBACK_TYPE = "feedbackType";
+        public static final String CURRENT_SLOT = "current_slot";
+        public static final String SLOT_START = "slot_start";
+        public static final String SLOT_END = "slot_end";
+        public static final String REPORT_TYPE = "reportType";
+        public static final String MESSAGE = "message";
+        public static final String SECONDARY_TEXT = "secondary_text";
+        public static final String USE_SLOTS = "useSlots";
+        public static final String SLOTS = "slots";
+        public static final String SUBMIT_BUTTON_TEXT = "submit_button_text";
+        public static final String COMMENT_PLACEHOLDER = "comment_placeholder";
+        public static final String TO_REFRESH = "toRefresh";
+        public static final String IS_CANCELABLE = "is_cancelable";
+        public static final String SHOW_TOOLBAR = "show_toolbar";
+        public static final String SUPPORT_TYPE = "show_chat_in_app_support";
+        public static final String API_CALL_ID = "api_call_id";
+        public static final String IS_SLOT_UPGRADED = "is_slot_upgraded";
+        public static final String IS_WEBLINK = "is_weblink";
+        public static final String IAS_USER_ENTERED_PRICE = "ias_user_entered_price";
+        public static final int STORE_SEARCH_404 = 653;
+        public static final String MIN_IMAGE_COUNT = "min_image_count";
+        public static final String MAX_IMAGE_COUNT = "max_image_count";
+        public static final String ITEM_LIST_SIZE = "item_list_size";
+        public static final String SELECT_ITEM_TYPE = "select_item_type";
+        public static final String GRIEVANCE_API_SUPPORT = "grievance_api_support";
+        public static final String IMAGE_PROOF_MANDATORY = "image_proof_mandatory";
+        public static final String IAS_CHAT_DEFAULT_MESSAGE = "ias_chat_default_message";
+        public static final String IS_STARTED_FOR_RESULT = "is_started_for_result";
+        /*
+        USED TO STORE THE LAST SELECTED PAYMENT TAB ID
+         */
+        public static final String LAST_SELECTED_PAYMENT_TAB_ID = "last_selected_payment_tab_id";
+        public static final String ACTION = "action";
+        public static final String SHOW_MILESTONE = "show_milestone";
+        public static final String HELP = "help";
+        public static final String HELP_LIST = "help_list";
+        public static final String GRIEVANCE_RESPONSE = "grievance_response";
+        public static final String CHAT_WITH_US_TAG = "chat_with_us_tag";
+        public static final String CHAT_SUFFIX = "chat_suffix";
+        public static final String PRODUCT_WIDGET_ATTRIBUTES = "product_widget_attributes";
+        public static final String NEED_REFRESH_ADAPTER = "need_refres";
+        public static final String DIALOG_ICON = "dialog_icon";
+        public static final String DIALOG_ICON_HEIGHT = "dialog_icon_height";
+        public static final String DIALOG_ICON_WIDTH = "dialog_icon_width";
+        public static final String DIALOG_ICON_COLOR = "dialog_icon_color";
+        public static final String DIALOG_ICON_COLOR_INT = "dialog_icon_color_int";
+        public static final String DIALOG_ICON_VIDEO = "dialog_icon_video";
+        public static final String DIALOG_TITLE = "dialog_title";
+        public static final String DIALOG_SUBTITLE = "dialog_subtitle";
+        public static final String DIALOG_BULLET_LIST = "dialog_bullet_list";
+        public static final String DIALOG_POSITIVE_TEXT = "dialog_positive_text";
+        public static final String DIALOG_NEGATIVE_TEXT = "dialog_negative_text";
+        public static final String DIALOG_POSITIVE_DISMISS = "dialog_positive_dismiss";
+        public static final String DIALOG_NEGATIVE_DISMISS = "dialog_positive_dismiss";
+        public static final String DIALOG_SHOW_CLOSE_ICON = "dialog_show_close_icon";
+        public static final String DIALOG_SHOW_TITLE_ON_TOP = "dialog_show_title_on_top";
+        public static final String IS_DIALOG_BUTTON_HORIZONTAL = "is_dialog_button_horizontal";
+        public static final String DIALOG_ICON_TEXT = "dialog_icon_text";
+        public static final String DIALOG_ICON_TEXT_COLOR = "dialog_icon_color";
+        public static final String FREE_IMAGE = "free_image";
+        public static final String BENEFITS_LIST = "benefits_list";
+        public static final String QUERY_SOURCE = "query_source";
+        public static final String PREVIOUSLY_BOUGHT_RESPONSE = "previously_bought_response";
+        public static final String PLATFORM = "platform";
+        public static final String LINK = "link";
+        public static final String IMAGE = "image";
+        public static final String DIALOG_HEADER_TITLE = "dialog_header_title";
+        public static final String DIALOG_HEADER_TITLE_FONT_SIZE = "dialog_header_title_font_size";
+        public static final String DIALOG_HEADER_TITLE_FONT_COLOR = "dialog_header_title_font_color";
+        public static final String DIALOG_HEADER_SUBTITLE = "dialog_header_subtitle";
+        public static final String DIALOG_BACKGROUND = "dialog_background";
+        public static final String WEB_DIALOG_BG_COLOR = "bg_color";
+        public static final String WEB_DIALOG_IMAGE = "image";
+        public static final String WEB_DIALOG_TYPE = "dialog_type";
+        public static final String WEB_DIALOG_CTA = "cta";
+        public static final String WEB_DIALOG_CTA_DEEPLINK = "cta_deeplink";
+        public static final String WIDGET_LAYOUT_ID = "widget_layout_id";
+        public static final String FRAGMENT_PRODUCTS_CONFIGURATION = "frag_products_config";
+        public static final String OPEN_SUPPORT = "open support";
+        public static final String IS_FROM_CART = "is_from_cart";
+        public static final String IS_MERCHANT_SAME = "is_merchant_same";
+        public static final String IS_RESCHEDULE_CHARGEABLE = "is_reschedule_chargeable";
+        public static final String SELECTED_ITEM_TEXT = "selectedItemText";
+        public static final String PARENT_ID = "parentId";
+        public static final String REFERRAL_STRIP_DATA = "referral_strip_data";
+        public static final String LOGIN_TYPE_KEY = "login_type_key";
+        public static final String IS_INSTANCE_STATE_RESTORED = "is_instance_state_restored";
+        public static final String PRODUCT_RATING_DATA = "product_rating_data";
+        public static final String RATING = "rating";
+        public static final String REWARD_POINTS_URL = "reward_points_url";
+        public static final String GROUP_ID = "group_id";
+        public static final String REFERRAL_ID = "referral_id";
+        public static final String SCRATCH_CARD_DATA_KEY = "scratch_card_data_key";
+        // WIN WIN
+        public static final String REWARD_ID = "reward_id";
+        // Grofers Go
+        public static final String ENABLED = "enabled";
+        public static final String INSTALL_REQUESTED = "install_requested";
+        public static final String TOP_ALERT_SHOWN = "top_alert_shown";
+        public static final String DISTANCE_TRAVELLED = "top_alert_shown";
+        public static final String HAS_FOUND_GIFT = "top_alert_shown";
+        public static final String VICINITY_REACHED = "top_alert_shown";
+        public static final String COMPASS_UNAVAILABLE = "top_alert_shown";
+        // Freebie
+        public static final String PRODUCT_NAME = "product_name";
+        public static final String PRODUCT_IMAGE = "product_image";
+        public static final String PRODUCT_MRP = "product_mrp";
+        public static final String PRODUCT_PRICE = "product_price";
+        public static final String PRODUCT_UNIT = "product_unit";
+        // Tooltip
+        public static final String TOOLTIP_TITLE = "tooltip_title";
+        public static final String TOOLTIP_SUB_TITLE = "tooltip_sub_title";
+        public static final String TOOLTIP_BUTTON_TEXT = "tooltip_button_text";
+        public static final String TOOLTIP_LINE1_LABEL = "tooltip_line1_label";
+        public static final String TOOLTIP_LINE1_TEXT = "tooltip_line1_text";
+        public static final String TOOLTIP_LINE2_LABEL = "tooltip_line2_label";
+        public static final String TOOLTIP_LINE2_TEXT = "tooltip_line2_text";
+        // SBC OPTIN DIALOG
+        public static final String SBC_OPTIN = "sbc_optin";
+        /**
+         * The bundle constant for searching keyword in ActivitySearch.
+         */
+        public static final String SEARCH_KEYWORD = "search_keyword";
+        public static final String APP_UUID = "app_uid";
+        public static final String APP_PACKAGE = "app_package";
+        public static String ARG_ACTUAL_PRODUCT_ID = "arg_actual_product_id";
+        public static String ARG_ROOT_CAT_IDS = "arg_root_cat_ids";
+        public static String ARG_MERCHANT_CAT_IDS = "arg_sub_cat_ids";
+    }
+
+    //
+//    public static class WidgetIDs {
+//        public static final String ID_SYNC_CONTACTS = "sync_contacts";
+//        public static final String ID_GROFERS_WIN_WIN = "grofers_win_win";
+//    }
 //
+//    public static boolean passCaptureImageMaxCount(int imagesListSize, int maxImageCount) {
+//        return (imagesListSize < maxImageCount);
+//    }
+//
+//    /**
+//     * The type Pay u constants.
+//     */
+//    public static class PayUConstants {
+//        /**
+//         * The constant COMMAND.
+//         */
+//        public static final String COMMAND = "command";
+//    }
+//
+//    /**
+//     * Constants for PaytM wallet
+//     */
+//    public static final class PayTm {
+//
+//        public static final String REQUEST_TYPE = "REQUEST_TYPE";
+//
+//        public static final String ORDER_ID = "ORDER_ID";
+//
+//        public static final String MERCHANT_ID = "MID";
+//
+//        public static final String CUST_ID = "CUST_ID";
+//
+//        public static final String CHANNEL_ID = "CHANNEL_ID";
+//
+//        public static final String INDUSTRY_TYPE_ID = "INDUSTRY_TYPE_ID";
+//
+//        public static final String WEBSITE = "WEBSITE";
+//
+//        public static final String THEME = "THEME";
+//
+//        public static final String EMAIL = "EMAIL";
+//
+//        public static final String MOBILE_NO = "MOBILE_NO";
+//
+//        public static final String TXN_AMOUNT = "TXN_AMOUNT";
+//
+//        public static final String MERCHANT_ID_VALUE = "GROFER57242793868794";
+//
+//        public static final String WEBSITE_VAL = "GROFERSwap";
+//
+//        public static final String REQ_TYPE_VAL = "DEFAULT";
+//
+//        public static final String CALLBACK_URL = "CALLBACK_URL";
+//
+//
+//    }
+//
+//    /**
+//     * The type Payment details.
+//     */
+//    public static final class Zaakpay {
+//        /**
+//         * The type Request.
+//         */
+//        public static class Request {
+//            /**
+//             * The constant ORDER_ID.
+//             */
+//            public static final String ORDER_ID = "orderid";
+//        }
+//
+//        /**
+//         * The type Response.
+//         */
+//        public static final class Response {
+//            /**
+//             * The constant STATUS_CODE.
+//             */
+//            public static final String STATUS_CODE = "statuscode";
+//            /**
+//             * The constant ORDER_ID.
+//             */
+//            public static final String ORDER_ID = "orderid";
+//            /**
+//             * The constant AMOUNT.
+//             */
+//            public static final String AMOUNT = "amount";
+//            /**
+//             * The constant STATUS_MESSAGE.
+//             */
+//            public static final String STATUS_MESSAGE = "statusmessage";
+//
+//            // response codes of Zaakpay
+//            /**
+//             * The constant TRANSACTION_COMPLETED_SUCCESSFULLY.
+//             */
+//            public static final String TRANSACTION_COMPLETED_SUCCESSFULLY = "0";
+//            /**
+//             * The constant USER_CANCELED_TRANSACTION.
+//             */
+//            public static final String USER_CANCELED_TRANSACTION = "43";
+//
+//
+//        }
+//    }
+//
+//    /**
+//     * Constants for Bundle passed to No Resource Fragment
+//     */
+    public static final class NoResourceConstants {
+
+        public static final String TOOLBAR_TITLE = "toolbarTitle";
+
+        public static final String IMAGE_ID = "imageId";
+
+        public static final String HEADING = "heading";
+
+        public static final String SUB_HEADING = "subHeading";
+
+        public static final String BUTTON_TEXT = "buttonText";
+
+        public static final String TAG = "tag";
+
+    }
+
+    //
+//    public static class OrderHistory {
+//
+//        public static final int TYPE_CHECKOUT_DATE = 0;
+//
+//        public static final int TYPE_SCHEDULE_SLOT = 1;
+//
+//        public static final int TYPE_ORDER_PROCESSED = 2;
+//
+//        public static final int TYPE_ORDER_PROCESSING = 3;
+//
+//        public static final int TYPE_PAYMENT_INFO = 4;
+//
+//        public static final int TYPE_FOOTER = 5;
+//
+//        public static final int TYPE_CASHBACK = 6;
+//
+//        public static final int TYPE_REFUND = 7;
+//
+//        public static final int TYPE_VIEW_DETAILS = 8;
+//
+//        public static final int TYPE_VIEW_DETAILS_SHOW_IN_APP = 9;
+//
+//        public static final int TYPE_ORDER_REWARD = 10;
+//    }
+//
+//    public static class OrderDetailNew {
+//
+//        public static final int TYPE_HEADER = 1;
+//
+//        public static final int TYPE_ORDER_HEADER = 2;
+//
+//        public static final int TYPE_ORDER_HEADER_SUMMARY = 3;
+//
+//        public static final int TYPE_ITEM = 4;
+//
+//        public static final int TYPE_PAYMENT_SUMMARY = 5;
+//
+//        public static final int TYPE_REFUND_SUMMARY = 6;
+//
+//        public static final int TYPE_SAVINGS_SUMMARY = 7;
+//
+//        public static final int TYPE_ORDER_FOOTER_ADDRESS = 8;
+//
+//        public static final int TYPE_ORDER_FOOTER_STORE = 9;
+//
+//        public static final int TYPE_ORDER_FOOTER_CANCEL = 10;
+//
+//        public static final int TYPE_EMAIL_CAPTURE = 11;
+//
+//        public static final int TYPE_ORDER_REWARD_WIDGET = 13;
+//
+//        public static final int TYPE_REFERRAL_WIDGET = 14;
+//    }
+//
+//    public static class InAppOrderStatus {
+//
+//        public static final int TYPE_HEADER = 1;
+//
+//        public static final int TYPE_ORDER_HEADER = 2;
+//    }
+//
+//    public static class CategoryLevels {
+//        public static final String CATEGORY_L0 = "0";
+//    }
+//
+    public static class SecondaryFilters {
+
+        public static final String FILTER_NEW_OFFER = "new_offer";
+        public static final String FILTER_SHOW_CART_UPSELL = "show_cart_upsell";
+        public static final String FILTER_SHOW_PRODUCT_GROUP_SHARING = "show_product_group_sharing";
+        public static final String FILTER_CITY_ID = "city_id";
+        public static final String SKU_AUTO_ADD = "sku_auto_add";
+        public static final String CART_BANNER_IMAGE = "cart_banner_image";
+        public static final String SBC_PROMOTION_DATA = "sbc_promotion_data";
+        public static final String SBC_ADD_DEFAULT_DATA = "sbc_add_default_data";
+        public static final String SHOW_REFERRAL_LOGIN = "show_referral_login";
+        public static final String PRODUCT_SKU_LIMIT = "product_sku_limit";
+        public static final String ANALYTICS_PROPERTIES = "analytics_properties";
+    }
+
+    //
 //    public static Drawable getAppIcon(String packageName, Context context) {
 //        PackageManager packageManager = context.getPackageManager();
 //        try {
