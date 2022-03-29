@@ -2355,6 +2355,7 @@ public static boolean updateConfig(Configuration config, boolean checkForService
                 .putLong(CommonLib.SharedPrefsKeys.LOC_CHANGED_POPUP_INTERVAL, config.getNewLocPopupInterval())
                 .putBoolean(CommonLib.SharedPrefsKeys.SHOW_WRITE_TO_US, config.isShowWriteUs())
                 .putBoolean(CommonLib.SharedPrefsKeys.SHOW_CHAT_WITH_US, config.isShowChatWithUs())
+                .putObject(CommonLib.BundleConstants.CANCEL_REASONS, config.getOrderCancelReasonList())
                 .putString(CommonLib.SharedPrefsKeys.CITIES_STRING, config.getCitiesString())
                 .putString(CommonLib.SharedPrefsKeys.VERIFICATION_NUMBER, config.getVerificationNUmber())
                 .putString(CommonLib.SharedPrefsKeys.CDN_BASE_URL, config.getCdnBaseUrl())
@@ -2363,7 +2364,7 @@ public static boolean updateConfig(Configuration config, boolean checkForService
                 .putString(CommonLib.SharedPrefsKeys.APP_CITY, config.getAppCity());
 
         if (config.getPopupSessionTime() != null && config.getPopupSessionTime() != -1) {
-            PreferencesManager.INSTANCE.putLong(CommonLib.SharedPrefsKeys.POPUP_SESSION_TIME, config.getPopupSessionTime().longValue());
+            PreferencesManager.INSTANCE.putLong(CommonLib.SharedPrefsKeys.POPUP_SESSION_TIME, config.getPopupSessionTime());
         }
 
         if (config.getAboutThisReleaseSessionTime() != -1) {

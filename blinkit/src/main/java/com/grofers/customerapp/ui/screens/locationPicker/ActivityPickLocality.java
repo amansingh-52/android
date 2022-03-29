@@ -26,19 +26,21 @@
 //import androidx.recyclerview.widget.LinearLayoutManager;
 //import androidx.recyclerview.widget.RecyclerView;
 //
-//import com.grofers.annotations.AnalyticsVisit;
-//import com.grofers.annotations.AnalyticsVisitParamValue;
-//import com.grofers.annotations.DaggerActivity;
+///*import com.grofers.annotations.AnalyticsVisit;
+//import com.grofers.annotations.AnalyticsVisitParamValue;*/
 //import com.grofers.customerapp.R;
 //import com.grofers.customerapp.adapters.AdapterLocalitySearch;
-//import com.grofers.customerapp.analyticsv2.BrowsingFlowAnalytics;
+///*import com.grofers.customerapp.analyticsv2.BrowsingFlowAnalytics;
 //import com.grofers.customerapp.analyticsv2.events.models.EventConstants;
 //import com.grofers.customerapp.analyticsv2.screen.ScreenType;
-//import com.grofers.customerapp.analyticsv2.screen.ScreenVisitTrackMode;
+//import com.grofers.customerapp.analyticsv2.screen.ScreenVisitTrackMode;*/
+//import com.grofers.customerapp.common.CommonLib;
+//import com.grofers.customerapp.common.models.geocode.GooglePlacesLocationObject;
+//import com.grofers.customerapp.common.preferences.PreferencesManager;
+//import com.grofers.customerapp.common.views.IconTextView;
 //import com.grofers.customerapp.customclickhandlers.RecyclerViewItemClick;
 //import com.grofers.customerapp.customdialogs.CustomDialogBox;
 //import com.grofers.customerapp.customviews.EditTextRegularFontKeyboard;
-//import com.grofers.customerapp.customviews.IconTextView;
 //import com.grofers.customerapp.data.DBWrapper;
 //import com.grofers.customerapp.interfaces.CustomListener;
 //import com.grofers.customerapp.interfaces.NoticeDialogListener;
@@ -57,6 +59,7 @@
 //import com.grofers.customerapp.models.orderhistory.RecyclerItem;
 //import com.grofers.customerapp.singletons.DeviceLocation;
 //import com.grofers.customerapp.singletons.MerchantChange;
+//import com.grofers.customerapp.ui.screens.myAddresses.models.Address;
 //import com.grofers.customerapp.utils.AddressSelectionType;
 //import com.grofers.customerapp.utils.AddressUtils;
 //import com.grofers.customerapp.utils.Api;
@@ -64,17 +67,10 @@
 //import com.grofers.customerapp.utils.PermissionUtils;
 //import com.grofers.customerapp.utils.RemoteConfigUtils;
 //import com.grofers.customerapp.utils.analytics.AnalyticsManager;
+//import com.grofers.quickdelivery.base.ViewBindingActivity;
 //
-//import org.androidannotations.annotations.AfterViews;
-//import org.androidannotations.annotations.Bean;
-//import org.androidannotations.annotations.Click;
-//import org.androidannotations.annotations.EActivity;
-//import org.androidannotations.annotations.EditorAction;
-//import org.androidannotations.annotations.FocusChange;
-//import org.androidannotations.annotations.InstanceState;
-//import org.androidannotations.annotations.Receiver;
-//import org.androidannotations.annotations.TextChange;
-//import org.androidannotations.annotations.BindView;
+//import org.androidannotations.annotations.*;
+//
 //import org.jetbrains.annotations.NotNull;
 //import org.json.JSONArray;
 //import org.json.JSONException;
@@ -87,10 +83,11 @@
 //
 //import javax.inject.Inject;
 //
-//import butterknife.BindView;
+//import dagger.hilt.android.AndroidEntryPoint;
 //import fr.castorflex.android.circularprogressbar.CircularProgressBar;
 //
-//public class ActivityPickLocality extends AuthBaseActivity
+//@AndroidEntryPoint
+//public class ActivityPickLocality extends ViewBindingActivity<>
 //        implements NoticeDialogListener, DeviceLocation.DeviceLocationResultCallback,
 //        EditTextRegularFontKeyboard.OnBackPressedInterface {
 //    private static final String LOG_TAG = ActivityPickLocality.class.getSimpleName();
@@ -117,53 +114,54 @@
 //    @Inject
 //    protected LocationProvider locationProvider;
 //
-//    @BindView(R.id.toolbar_search)
+//    @ViewById(R.id.toolbar_search)
 //    protected Toolbar toolbarSearch;
 //
-//    @BindView(R.id.ll_use_my_location)
+//    @ViewById(R.id.ll_use_my_location)
 //    protected ViewGroup useMyLocationLL;
 //
-//    @BindView(R.id.ll_no_result)`
+//    @ViewById(R.id.ll_no_result)
 //    protected ViewGroup noResultLL;
 //
-//    @BindView(R.id.tv_no_result_title)
+//    @ViewById(R.id.tv_no_result_title)
 //    protected TextView noResultTitle;
 //
-//    @BindView(R.id.search_edittext)
+//    @ViewById(R.id.search_edittext)
 //    protected EditTextRegularFontKeyboard editText;
 //
-//    @BindView(R.id.ic_delete)
+//    @ViewById(R.id.ic_delete)
 //    protected IconTextView delete;
 //
-//    @BindView(R.id.ic_back)
+//    @ViewById(R.id.ic_back)
 //    protected IconTextView back;
 //
-//    @BindView(R.id.localities_list_recycler_view)
+//    @ViewById(R.id.localities_list_recycler_view)
 //    protected RecyclerView mRecyclerView;
 //
-//    @BindView(R.id.pb_search)
+//    @ViewById(R.id.pb_search)
 //    protected CircularProgressBar mProgressBar;
 //
-//    @BindView(R.id.fl_location_container)
+//    @ViewById(R.id.fl_location_container)
 //    ViewGroup fragmentContainer;
 //
-//    @BindView(R.id.non_deliverable)
+//    @ViewById(R.id.non_deliverable)
 //    protected ViewGroup nonDeliverable;
 //
-//    @BindView(R.id.choose_ic_pic)
+//    @ViewById(R.id.choose_ic_pic)
 //    protected ImageView nonDeliverableIcon;
 //
-//    @BindView(R.id.non_deliverable_title)
+//    @ViewById(R.id.non_deliverable_title)
 //    protected TextView nonDeliverableTitle;
 //
-//    @BindView(R.id.non_deliverable_txt)
+//    @ViewById(R.id.non_deliverable_txt)
 //    protected TextView nonDeliverableTxt;
 //
-//    @BindView(R.id.option)
+//    @ViewById(R.id.option)
 //    protected TextView nonDeliverableOption;
 //
-//    @BindView(R.id.option_2_button)
+//    @ViewById(R.id.option_2_button)
 //    protected TextView nonDeliverableUseLoc;
+//
 //    @InstanceState
 //    protected ArrayList<Address> addresses;
 //
@@ -231,7 +229,7 @@
 //        back.setOnClickListener(v -> onBackPressed());
 //
 //        apiKey = CommonLib.API_KEY;
-//        citiesForDisplay = DBWrapper.get(CommonLib.SharedPrefsKeys.CITIES_STRING, "");
+//        citiesForDisplay = PreferencesManager.INSTANCE.get(CommonLib.SharedPrefsKeys.CITIES_STRING, "");
 //        LinearLayoutManager mLayoutManager = new LinearLayoutManager(this);
 //        mRecyclerView.setLayoutManager(mLayoutManager);
 //        mRecyclerView.setHasFixedSize(true);

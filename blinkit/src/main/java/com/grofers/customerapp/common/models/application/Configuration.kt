@@ -2,6 +2,7 @@ package com.grofers.customerapp.common.models.application
 
 import android.os.Parcelable
 import com.google.gson.annotations.SerializedName
+import com.grofers.customerapp.common.models.orderhistory.OrderCancelReason
 import com.grofers.customerapp.ui.screens.locationPicker.models.LocationInfo
 import com.grofers.customerapp.ui.screens.myAddresses.models.Address
 import kotlinx.android.parcel.Parcelize
@@ -14,7 +15,7 @@ import kotlinx.android.parcel.Parcelize
 @Parcelize
 data class Configuration(
     @SerializedName("force")
-    var forceUpdate: Boolean? = false,
+    var forceUpdate: Boolean = false,
 
     @SerializedName("message")
     var message: String? = null,
@@ -23,10 +24,10 @@ data class Configuration(
     var title: String? = null,
 
     @SerializedName("update")
-    var updateRequired: Boolean? = false,
+    var updateRequired: Boolean = false,
 
     @SerializedName("success")
-    var isSuccess: Boolean? = false,
+    var isSuccess: Boolean = false,
 
     @SerializedName("cities_string")
     var citiesString: String? = null,
@@ -45,39 +46,37 @@ data class Configuration(
     var cdnBucket: String? = null,
 
     @SerializedName("show_call_us")
-    var isShowCallUs: Boolean? = false,
+    var isShowCallUs: Boolean = false,
 
     @SerializedName("navigation_reorder")
-    var isShowReorder: Boolean? = false,
+    var isShowReorder: Boolean = false,
 
-/*
     @SerializedName("order_cancel_reason_list")
-    protected var orderCancelReasonList: List<OrderCancelReason>? = null,
-*/
+    var orderCancelReasonList: List<OrderCancelReason>? = null,
 
     @SerializedName("change_location_min_radius")
-    var newLocalityRadius: Int? = 0,
+    var newLocalityRadius: Int = 0,
 
     @SerializedName("change_location_min_time")
     var newLocPopupInterval: Long = 0,
 
     @SerializedName("show_write_us")
-    var isShowWriteUs: Boolean? = false,
+    var isShowWriteUs: Boolean = false,
 
     @SerializedName("fetch_config_on_previous_location")
-    protected var shouldRefetchConfig: Boolean? = false,
+    protected var shouldRefetchConfig: Boolean = false,
 
     @SerializedName("service_area")
-    var isServiceArea: Boolean? = false,
+    var isServiceArea: Boolean = false,
 
     @SerializedName("popup_session_time")
     var popupSessionTime: Long?,
 
     @SerializedName("about_this_release_time")
-    var aboutThisReleaseSessionTime: Long?,
+    var aboutThisReleaseSessionTime: Long = -1,
 
     @SerializedName("show_chat_with_us")
-    var isShowChatWithUs: Boolean? = false,
+    var isShowChatWithUs: Boolean = false,
 
     @SerializedName("app_city")
     var appCity: String? = null,
@@ -92,28 +91,28 @@ data class Configuration(
     var referralPoints: Int? = 0,
 
     @SerializedName("show_free_store")
-    var isShowFreeStore: Boolean? = false,
+    var isShowFreeStore: Boolean = false,
 
     @SerializedName("show_deal_store")
-    var isShowDealStore: Boolean? = false,
+    var isShowDealStore: Boolean = false,
 
     @SerializedName("show_ratings")
-    var showRatings: Boolean? = false,
+    var showRatings: Boolean = false,
 
     @SerializedName("show_product_recommendations")
-    var isShowProductRecommendations: Boolean? = false,
+    var isShowProductRecommendations: Boolean = false,
 
     @SerializedName("enabled_features")
     var enabledFeatures: List<String>? = null,
 
     @SerializedName("show_referral_login")
-    var showReferralLogin: Boolean? = false,
+    var showReferralLogin: Boolean = false,
 
     @SerializedName("promise_time_visibility")
-    var promiseTimeVisible: Boolean? = false,
+    var promiseTimeVisible: Boolean = false,
 
     @SerializedName("should_show_email_capture_permission")
-    var shouldShowEmailPermission: Boolean? = false,
+    var shouldShowEmailPermission: Boolean = false,
 
     @SerializedName("saved_addresses")
     var savedAddresses: List<Address>? = null,
@@ -123,7 +122,7 @@ data class Configuration(
 
     @SerializedName("location_info")
     var locationInfo: LocationInfo? = null,
-    var isServerConfigSaved: Boolean? = false,
+    var isServerConfigSaved: Boolean = false,
 
     @SerializedName("merchant_id")
     var merchantId: Long? = null

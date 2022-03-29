@@ -28,6 +28,7 @@ import javax.annotation.Nullable;
  * Created by Rachit Watts on 17/05/17.
  */
 
+@SuppressWarnings("unused")
 public class RemoteConfigUtils {
 
     private final String LOG_TAG = RemoteConfigUtils.class.getSimpleName();
@@ -38,7 +39,7 @@ public class RemoteConfigUtils {
     private boolean isFirebaseConfigFetched;
     private List<String> httpErrorTrackingKeys;
     private List<Integer> httpErrorCodesToTrack;
-    private MutableLiveData<Boolean> isConfigSavedLiveData = new MutableLiveData<>();
+    private final MutableLiveData<Boolean> isConfigSavedLiveData = new MutableLiveData<>();
 
     public RemoteConfigUtils() {
         initFirebaseRemoteConfig();
@@ -109,7 +110,7 @@ public class RemoteConfigUtils {
     }
 
     public boolean isUpdateRequired() {
-        return serverConfig != null && serverConfig.getUpdateRequired() != null && serverConfig.getUpdateRequired();
+        return serverConfig != null && serverConfig.getUpdateRequired();
     }
 
     public String getTitle() {
@@ -121,7 +122,7 @@ public class RemoteConfigUtils {
     }
 
     public boolean isForceUpdate() {
-        return serverConfig != null && serverConfig.getForceUpdate() != null && serverConfig.getForceUpdate();
+        return serverConfig != null && serverConfig.getForceUpdate();
     }
 
     public String getAppAboutUsText() {
@@ -137,15 +138,15 @@ public class RemoteConfigUtils {
     }
 
     public boolean shouldShowEmailPermission() {
-        return serverConfig != null && serverConfig.getShouldShowEmailPermission() != null && serverConfig.getShouldShowEmailPermission();
+        return serverConfig != null && serverConfig.getShouldShowEmailPermission();
     }
 
     public boolean isShowReferralLogin() {
-        return serverConfig != null && serverConfig.getShowReferralLogin() != null && serverConfig.getShowReferralLogin();
+        return serverConfig != null && serverConfig.getShowReferralLogin();
     }
 
     public boolean isPromiseTimeVisible() {
-        return serverConfig != null && serverConfig.getPromiseTimeVisible() != null && serverConfig.getPromiseTimeVisible();
+        return serverConfig != null && serverConfig.getPromiseTimeVisible();
     }
 
     public String getOrderCancellationChargesWarning() {
@@ -295,7 +296,7 @@ public class RemoteConfigUtils {
     }
 
     public boolean isShowRatings() {
-        return serverConfig != null && serverConfig.getShowRatings() != null && serverConfig.getShowRatings();
+        return serverConfig != null && serverConfig.getShowRatings();
     }
 
     public String getWebInternalDomains() {

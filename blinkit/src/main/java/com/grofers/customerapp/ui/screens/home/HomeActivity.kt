@@ -16,6 +16,7 @@ import com.grofers.customerapp.ui.component.bottomnavigationbar.HomeFragmentStat
 import com.zomato.ui.atomiclib.init.AtomicUiKit
 import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class HomeActivity : BaseLocationActivity() {
     private val bottomNavigationBar: BottomNavigationBar by lazy {
         findViewById(R.id.bottom_navigator_bar)

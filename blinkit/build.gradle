@@ -132,4 +132,8 @@ dependencies {
     implementation(name:'androiduikit-debug', ext:'aar')
     implementation "com.google.dagger:hilt-android:2.38.1"
     kapt "com.google.dagger:hilt-compiler:2.38.1"
+
+    implementation "org.androidannotations:androidannotations-api:4.6.0"
+    kapt "org.androidannotations:androidannotations:4.6.0"
+
 }

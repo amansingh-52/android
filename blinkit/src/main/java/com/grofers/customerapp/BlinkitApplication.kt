@@ -55,14 +55,14 @@ class BlinkitApplication : Application() {
                     context: Context,
                     loadingErrorStateData: LoadingErrorStateData
                 ): View {
-                    TODO("Not yet implemented")
+                    return View(context)
                 }
 
                 override fun setDataInView(
                     view: View,
                     loadingErrorStateData: LoadingErrorStateData
                 ) {
-                    TODO("Not yet implemented")
+
                 }
 
                 override fun fetchCurrentAddress(): UserAddress {
