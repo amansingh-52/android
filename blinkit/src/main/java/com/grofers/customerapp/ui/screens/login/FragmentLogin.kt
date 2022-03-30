@@ -65,18 +65,18 @@ class FragmentLogin : ViewBindingFragment<BFragmentLoginBinding>(), View.OnClick
                     activity?.finish()
                 }
                 R.id.terms_of_service -> {
-                    val bundle = Bundle()
+//                    val bundle = Bundle()
 //                    bundle.putString(CommonLib.BundleConstants.URL, (activity as? ActivityLogin)?.remoteConfigUtils?.termsAndConditionsUrl)
-                    bundle.putString(CommonLib.BundleConstants.TITLE, getString(R.string.str_terms_conditions))
-                    (activity as? ActivityLogin)?.loadFragment(bundle,
-                        Companion.ID_ABOUT_US_DETAIL, "terms&conditions")
+//                    bundle.putString(CommonLib.BundleConstants.TITLE, getString(R.string.str_terms_conditions))
+//                    (activity as? ActivityLogin)?.loadFragment(bundle,
+//                        Companion.ID_ABOUT_US_DETAIL, "terms&conditions")
                 }
                 R.id.privacy_policy -> {
-                    val bundle = Bundle()
+//                    val bundle = Bundle()
 //                    bundle.putString(CommonLib.BundleConstants.URL, (activity as? ActivityLogin)?.remoteConfigUtils?.privacyPolicyUrl)
-                    bundle.putString(CommonLib.BundleConstants.TITLE, getString(R.string.str_privacy_policty))
-                    (activity as? ActivityLogin)?.loadFragment(bundle,
-                        Companion.ID_ABOUT_US_DETAIL, "privacy_policy")
+//                    bundle.putString(CommonLib.BundleConstants.TITLE, getString(R.string.str_privacy_policty))
+//                    (activity as? ActivityLogin)?.loadFragment(bundle,
+//                        Companion.ID_ABOUT_US_DETAIL, "privacy_policy")
                 }
                 R.id.input_phone -> {
                     if (activity != null && TextUtils.isEmpty(binding.inputPhone.text) && isSimCardPresent(mContext)) {

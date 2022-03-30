@@ -2,15 +2,12 @@ package com.grofers.customerapp.ui.screens.locationPicker
 
 import android.location.Location
 import android.view.Gravity
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.*
 import com.grofers.customerapp.R
 import com.grofers.customerapp.ui.screens.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.myAddresses.models.Address
 import com.grofers.customerapp.ui.screens.myAddresses.models.AddressList
+import com.grofers.customerapp.ui.screens.myAddresses.models.ApiLocationInfoResponse
 import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.BaseRvDataHolderImpl
 import com.grofers.quickdelivery.base.init.LocationDetails
@@ -24,6 +21,7 @@ import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.init.AtomicUiKit
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 class LocationSearchVM(
@@ -33,9 +31,9 @@ class LocationSearchVM(
 
     val addressSelectionEventLd: LiveData<UserAddress>
         get() = _addressSelectionEventLd
-    val suggestionSelectionEventLd: LiveData<Address>
+    val suggestionSelectionEventLd: LiveData<LocationDetails>
         get() = _suggestionSelectionEventLd
-    val deviceLocationInfoLd: LiveData<Address>
+    val deviceLocationInfoLd: LiveData<LocationDetails>
         get() = _deviceLocationInfoLd
     val progressViewLd: LiveData<Boolean>
         get() = repo.loaderViewLd
@@ -44,9 +42,9 @@ class LocationSearchVM(
     val isListEmptyLd: LiveData<Boolean?>
         get() = _isListEmptyLd
 
-    private val _suggestionSelectionEventLd = MutableLiveData<Address>()
+    private val _suggestionSelectionEventLd = MutableLiveData<LocationDetails>()
     private val _addressSelectionEventLd = MutableLiveData<UserAddress>()
-    private val _deviceLocationInfoLd = MutableLiveData<Address>()
+    private val _deviceLocationInfoLd = MutableLiveData<LocationDetails>()
     private val _apiFailureLd = MutableLiveData<Throwable>()
     private val _isListEmptyLd = MutableLiveData<Boolean?>()
     private val searchSuggestionsObserver: Observer<List<GooglePlacesLocationObject>> = Observer<List<GooglePlacesLocationObject>> {
@@ -196,26 +194,27 @@ class LocationSearchVM(
     }
 
     override fun onDeviceLocationFetched(location: Location) {
-//        viewModelScope.launch(Dispatchers.IO + exceptionHandler) {
-//            val locationInfoResponse: ApiLocationInfoResponse =  repo.getLocationInfo(null, location.latitude.toString(), location.longitude.toString())
-//            withContext(Dispatchers.Main) {
-//                doSuccess(locationInfoResponse)
-//            }
-//        }
+        viewModelScope.launch(Dispatchers.IO + defaultExceptionHandler) {
+            val locationInfoResponse: ApiLocationInfoResponse =  repo.getLocationInfo(null, location.latitude.toString(), location.longitude.toString())
+            withContext(Dispatchers.Main) {
+                doSuccess(locationInfoResponse)
+            }
+        }
     }
 
     override fun resetSearchResults() {
-//        curatedListRvLd.value = curatedAddressList
+        _isListEmptyLd.value = false
+        universalListUpdateEvent.value = SetItemDataUpdater(curatedAddressList)
     }
 
-//    private fun doSuccess(locationInfoResponse: ApiLocationInfoResponse) {
-//        val address = Address()
-//        address.lat = locationInfoResponse.coordinate.lat
-//        address.lon = locationInfoResponse.coordinate.lon
-//        address.locationSource = Address.SOURCE_GPS
-//        address.apiLocationInfoResponse.displayAddress.addressLine = locationInfoResponse.displayAddress.addressLine
-//        _deviceLocationInfoLd.value = address
-//    }
+    private fun doSuccess(locationInfoResponse: ApiLocationInfoResponse) {
+        val location = LocationDetails(
+            latitude = locationInfoResponse.coordinate.lat,
+            longitude = locationInfoResponse.coordinate.lon,
+            displayLocation = locationInfoResponse.displayAddress.addressLine
+        )
+        _deviceLocationInfoLd.value = location
+    }
 
     override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
         throwable?.let {
@@ -267,12 +266,18 @@ class LocationSearchVM(
                     _addressSelectionEventLd.value = address
                 }
                 ACTION_SUGGESTION_CLICK -> {
-//                    val address = Address()
-//                    address.lat = (clickAction.actionData as? GooglePlacesLocationObject)?.lat?.toDouble() ?: 0.0
-//                    address.lon = (clickAction.actionData as? GooglePlacesLocationObject)?.lon?.toDouble() ?: 0.0
-//                    address.locationSource = Address.SOURCE_KEYBOARD
-//                    address.apiLocationInfoResponse.displayAddress.addressLine = (clickAction.actionData as GooglePlacesLocationObject).name
-//                    _suggestionSelectionEventLd.value = address
+                    val loc1 = (clickAction.actionData as? GooglePlacesLocationObject)
+                    viewModelScope.launch(Dispatchers.IO + defaultExceptionHandler) {
+                        val locationInfoResponse: ApiLocationInfoResponse =  repo.getLocationInfo(loc1?.placeId, null, null)
+                        withContext(Dispatchers.Main) {
+                            val location = LocationDetails(
+                                latitude = locationInfoResponse.coordinate.lat,
+                                longitude = locationInfoResponse.coordinate.lon,
+                                displayLocation = locationInfoResponse.displayAddress.addressLine
+                            )
+                            _suggestionSelectionEventLd.value = location
+                        }
+                    }
                 }
             }
     }

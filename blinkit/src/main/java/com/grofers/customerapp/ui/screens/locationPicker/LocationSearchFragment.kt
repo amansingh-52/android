@@ -101,19 +101,23 @@ class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFrag
     private fun setObservers(view: View) {
         viewModel.addressSelectionEventLd.observe(viewLifecycleOwner) {
             AddressAndLocationHelper.updateUserAddress(it)
-            LocationHelper.onLocationChanged(LocationAndAddress(location = it.location, it))
+            LocationHelper.onLocationChanged(LocationAndAddress(it.location, it))
             dismiss()
             (activity as? HomeActivity)?.openFeed()
         }
 
         viewModel.suggestionSelectionEventLd.observe(viewLifecycleOwner) {
-//            (activity as? HomeActivity)?.updateAddressInCart(it, AddressChangeType.MANUAL)
+            AddressAndLocationHelper.updateUserLocation(it)
+            LocationHelper.onLocationChanged(LocationAndAddress(it, null))
             dismiss()
+            (activity as? HomeActivity)?.openFeed()
         }
 
         viewModel.deviceLocationInfoLd.observe(viewLifecycleOwner) {
-//            (activity as? HomeActivity)?.updateAddressInCart(it, AddressChangeType.MANUAL)
+            AddressAndLocationHelper.updateUserLocation(it)
+            LocationHelper.onLocationChanged(LocationAndAddress(it, null))
             dismiss()
+            (activity as? HomeActivity)?.openFeed()
         }
 
         viewModel.progressViewLd.observe(viewLifecycleOwner) {
@@ -164,7 +168,7 @@ class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFrag
         val recyclerView = binding.locationRecyclerView
         val progressView = binding.searchProgressView
 
-        view.findViewById<ZButton>(R.id.button_view).setOnClickListener {
+        binding.buttonView.setOnClickListener {
             (activity as? HomeActivity)?.detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
                 override fun gotLocation(location: Location?) {
                     if (location != null) {
