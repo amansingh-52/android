@@ -74,12 +74,13 @@ abstract class BaseLocationActivity: BaseActivity() {
             requestLocation()
         } else {
             val properties = HashMap<String, Any?>()
-            if (PermissionUtils.hasAskedBefore(PermissionUtils.REQUEST_LOCATION) &&
-                    !PermissionUtils.shouldShowRPR(PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION], this)) {
-                showLaunchSystemSettingDialog()
-            } else {
-                PermissionUtils.requestPermissions(intArrayOf(PermissionUtils.REQUEST_LOCATION), this, PermissionUtils.REQUEST_LOCATION)
-            }
+            PermissionUtils.requestPermissions(intArrayOf(PermissionUtils.REQUEST_LOCATION), this, PermissionUtils.REQUEST_LOCATION)
+//            if (PermissionUtils.hasAskedBefore(PermissionUtils.REQUEST_LOCATION) &&
+//                    !PermissionUtils.shouldShowRPR(PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION], this)) {
+//                showLaunchSystemSettingDialog()
+//            } else {
+//                PermissionUtils.requestPermissions(intArrayOf(PermissionUtils.REQUEST_LOCATION), this, PermissionUtils.REQUEST_LOCATION)
+//            }
         }
     }
 

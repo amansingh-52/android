@@ -9,6 +9,7 @@ import com.grofers.customerapp.service.location.LocationProvider
 import com.grofers.customerapp.service.location.LocationService
 import com.grofers.customerapp.ui.screens.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.myAddresses.models.AddressList
+import com.grofers.customerapp.ui.screens.myAddresses.models.ApiLocationInfoResponse
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.ApiParams
@@ -38,16 +39,10 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 
     var locationService: LocationService = locationProvider.getInstance()
 
-//    fun getLocationInfo(id: String?, lat: String?, lon: String?, listener: CustomListener<ApiLocationInfoResponse>, retroErrorListener: RetroErrorListener<Any>) {
-//        enqueue(service.getLocationInfo(id, lat, lon), listener, retroErrorListener)
-//    }
-
-//    suspend fun getLocationInfo(id: String?, lat: String?, lon: String?): ApiLocationInfoResponse {
-//        _loaderViewLd.postValue(true)
-//        return suspendCancellableCoroutine {
-//            service.getLocationInfo(id, lat, lon).enqueue(getCallback(it))
-//        }
-//    }
+    suspend fun getLocationInfo(id: String?, lat: String?, lon: String?): ApiLocationInfoResponse {
+        _loaderViewLd.postValue(true)
+        return service.getLocationInfo(id, lat, lon)
+    }
 
     fun getSearchSuggestionResults(query: String){
         _getSearchSuggestionsJob?.cancel()

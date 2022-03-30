@@ -34,6 +34,7 @@ import com.google.android.gms.common.api.GoogleApiClient;
 import com.grofers.customerapp.base.interfaces.ChangeFragment;
 import com.grofers.customerapp.base.interfaces.PermissionListener;
 import com.grofers.customerapp.common.CommonLib;
+import com.grofers.customerapp.common.preferences.PreferencesManager;
 import com.grofers.customerapp.utils.PermissionUtils;
 
 import java.util.HashMap;
@@ -648,7 +649,7 @@ public abstract class BaseActivity extends AppCompatActivity implements ChangeFr
             case REQUEST_EMAIL:
             case REQUEST_CONTACT:
                 hasAskedBefore.put(requestCode, true);
-//                DBWrapper.getInstance().save(CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE, hasAskedBefore).close();
+                // PreferencesManager.INSTANCE.putObject(CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE, hasAskedBefore);
 
                 if (verifyPermissions(grantResults)) {
                     permissionGranted(requestCode);

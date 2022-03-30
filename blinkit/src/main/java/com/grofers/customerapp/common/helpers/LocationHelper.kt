@@ -7,23 +7,23 @@ import com.grofers.quickdelivery.ui.screens.cart.CartConstants
 
 object LocationHelper {
     fun onLocationChanged(locationAndAddress: LocationAndAddress?) {
-        if (locationAndAddress?.address?.addressId?.equals(CartConstants.NO_ADDRESS_ID) == true) {
-            PreferencesManager.deleteStringNow(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID)
-            PreferencesManager.deleteStringNow(CommonLib.SharedPrefsKeys.ADDRESS_LABEL)
-            PreferencesManager.deleteStringNow(CommonLib.SharedPrefsKeys.ADDRESS_LINE_FIRST)
-        } else {
+        if (locationAndAddress?.address?.addressId?.equals(CartConstants.NO_ADDRESS_ID) == false) {
             PreferencesManager.putStringNow(
                 CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID,
-                locationAndAddress?.address?.addressId
+                locationAndAddress.address?.addressId
             )
             PreferencesManager.putStringNow(
                 CommonLib.SharedPrefsKeys.ADDRESS_LABEL,
-                locationAndAddress?.address?.label
+                locationAndAddress.address?.label
             )
             PreferencesManager.putStringNow(
                 CommonLib.SharedPrefsKeys.ADDRESS_LINE_FIRST,
-                locationAndAddress?.address?.addressLineFirst
+                locationAndAddress.address?.addressLineFirst
             )
+        } else {
+            PreferencesManager.deleteStringNow(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID)
+            PreferencesManager.deleteStringNow(CommonLib.SharedPrefsKeys.ADDRESS_LABEL)
+            PreferencesManager.deleteStringNow(CommonLib.SharedPrefsKeys.ADDRESS_LINE_FIRST)
         }
         PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LATITUDE, locationAndAddress?.location?.latitude.toString())
         PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LONGITUDE, locationAndAddress?.location?.longitude.toString())
