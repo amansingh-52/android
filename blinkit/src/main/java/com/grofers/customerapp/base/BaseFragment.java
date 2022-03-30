@@ -55,7 +55,6 @@ public abstract class BaseFragment extends Fragment {
 //    @Inject
 //    protected DeeplinkAction deeplinkAction;
 
-    @Inject
     protected GrofersToast grofersToast;
 
     private String uniqueId;
@@ -66,6 +65,7 @@ public abstract class BaseFragment extends Fragment {
         super.onAttach(context);
 //        AndroidSupportInjection.inject(this);
         mContext = context;
+        grofersToast = new GrofersToast(mContext);
         if (context instanceof ChangeFragment)
             mChangeFragment = (ChangeFragment) context;
         else

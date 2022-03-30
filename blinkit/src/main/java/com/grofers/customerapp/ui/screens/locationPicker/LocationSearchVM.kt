@@ -130,7 +130,7 @@ class LocationSearchVM(
         val iconRes = when (label) {
             Address.LABEL_HOME -> com.zomato.ui.atomiclib.R.string.icon_font_home_line
             Address.LABEL_OFFICE -> com.zomato.ui.atomiclib.R.string.icon_font_office_bag
-            else -> com.zomato.ui.atomiclib.R.string.icon_font_location
+            else -> com.zomato.ui.atomiclib.R.string.icon_font_location_pin
         }
         return AtomicUiKit.getString(iconRes)
     }
@@ -203,8 +203,14 @@ class LocationSearchVM(
     }
 
     override fun resetSearchResults() {
-        _isListEmptyLd.value = false
-        universalListUpdateEvent.value = SetItemDataUpdater(curatedAddressList)
+       when (curatedAddressList.isNotEmpty()) {
+           true -> {
+               universalListUpdateEvent.value = SetItemDataUpdater(curatedAddressList)
+           }
+           false -> {
+               _isListEmptyLd.value = true
+           }
+       }
     }
 
     private fun doSuccess(locationInfoResponse: ApiLocationInfoResponse) {
