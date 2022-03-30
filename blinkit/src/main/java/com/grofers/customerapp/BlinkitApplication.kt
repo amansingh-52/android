@@ -42,7 +42,6 @@ class BlinkitApplication : Application() {
         super.onCreate()
         PreferencesManager.init(this)
         startTracesForPerformanceMonitoring()
-        initLocationAndAddress()
         initFirebaseRemoteConfig()
         AtomicUiKit.initialize(applicationContext as Application,null)
         ResourceUtils.initialize(applicationContext)
@@ -99,6 +98,7 @@ class BlinkitApplication : Application() {
             }
         )
         initNetworkKit(this)
+        initLocationAndAddress()
 
 //        Should be called at the end
         stopTraceForOnCreate()
@@ -118,7 +118,8 @@ class BlinkitApplication : Application() {
                     PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0").toDouble(),
                     PreferencesManager.get(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS, "")
                 ),
-                label = PreferencesManager.get(CommonLib.SharedPrefsKeys.ADDRESS_LABEL, CartConstants.NO_ADDRESS_LABEL)
+                label = PreferencesManager.get(CommonLib.SharedPrefsKeys.ADDRESS_LABEL, CartConstants.NO_ADDRESS_LABEL),
+                addressLineFirst = PreferencesManager.get(CommonLib.SharedPrefsKeys.ADDRESS_LINE_FIRST, null)
             )
         )
     }

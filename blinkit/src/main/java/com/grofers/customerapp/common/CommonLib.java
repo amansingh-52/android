@@ -1648,6 +1648,8 @@ public class CommonLib {
         public static final String FASTER_DELIVERY_MODAL_SHOWN = "faster_delivery_modal_shown";
 
         public static final String ADDRESS_LABEL = "address_label";
+        
+        public static final String ADDRESS_LINE_FIRST = "address_line_first";
 
         public static final String BACKEND_ANALYTICS_PROPERTIES = "backend_analytics_properties";
 
