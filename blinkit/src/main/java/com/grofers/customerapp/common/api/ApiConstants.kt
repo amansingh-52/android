@@ -13,8 +13,18 @@ object ApiConstants {
         const val VERIFY_CODE = "verify_code"
         const val PAYLOAD = "payload"
         const val SIGNATURE = "signature"
+        const val PATH_MAPS = "maps"
+        const val PATH_API = "api"
+        const val KEY = "key"
+        const val PLACE_ID = "placeid"
+        const val FIELDS = "fields"
+        const val SESSION_TOKEN = "sessiontoken"
+        const val LOCATION = "location"
+        const val INPUT = "input"
+        const val QUERY_PARAM_PLACE_ID = "place_id"
+        const val QUERY_PARAM_LATITUDE = "lat"
+        const val QUERY_PARAM_LONGITUDE = "lon"
     }
-
 
     /**
      * Header constants

@@ -2,11 +2,17 @@ package com.grofers.customerapp.ui.screens.locationPicker
 
 import android.location.Location
 import android.view.Gravity
-import androidx.lifecycle.*
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.Observer
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import com.grofers.customerapp.R
+import com.grofers.customerapp.ui.screens.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.myAddresses.models.Address
 import com.grofers.customerapp.ui.screens.myAddresses.models.AddressList
-import com.grofers.quickdelivery.base.*
+import com.grofers.quickdelivery.base.ApiRequestType
+import com.grofers.quickdelivery.base.BaseRvDataHolderImpl
 import com.grofers.quickdelivery.base.init.LocationDetails
 import com.grofers.quickdelivery.base.init.UserAddress
 import com.grofers.quickdelivery.base.rv.updater.SetItemDataUpdater
@@ -43,17 +49,17 @@ class LocationSearchVM(
     private val _deviceLocationInfoLd = MutableLiveData<Address>()
     private val _apiFailureLd = MutableLiveData<Throwable>()
     private val _isListEmptyLd = MutableLiveData<Boolean?>()
-//    private val searchSuggestionsObserver: Observer<List<GooglePlacesLocationObject>> = Observer<List<GooglePlacesLocationObject>> {
-//        updateSearchResultsData(it)
-//    }
+    private val searchSuggestionsObserver: Observer<List<GooglePlacesLocationObject>> = Observer<List<GooglePlacesLocationObject>> {
+        updateSearchResultsData(it)
+    }
 
     private var curatedAddressList: MutableList<UniversalRvData> = mutableListOf()
 
-//    private var searchSuggestionsLd: LiveData<ArrayList<GooglePlacesLocationObject>>? = null
+    private var searchSuggestionsLd: LiveData<ArrayList<GooglePlacesLocationObject>>? = null
 
-//    init{
-//        repo.searchResultsLd.observeForever(searchSuggestionsObserver)
-//    }
+    init {
+        repo.searchResultsLd.observeForever(searchSuggestionsObserver)
+    }
 
     private fun getCuratedRvData(responseData: AddressList): List<UniversalRvData> {
         val list = mutableListOf<UniversalRvData>()
@@ -131,45 +137,46 @@ class LocationSearchVM(
         return AtomicUiKit.getString(iconRes)
     }
 
-//    private fun updateSearchResultsData(response: List<GooglePlacesLocationObject>) {
-//        val list = mutableListOf<UniversalRvData>()
-//        response.forEach {
-//            list.add(
-//                    BLocationItemViewRendererData(
-//                            ZTextItemData(
-//                                    ZTextData.create(
-//                                            text = getTitleText(it.name),
-//                                            textViewType = ZTextViewType.REGULAR_400,
-//                                            textColorRes = R.color.GRC1,
-//                                            maxLines = 1
-//                                    ),
-//                                    layoutConfigData = LayoutConfigData(marginTop = R.dimen.margin_4, marginBottom = R.dimen.margin_2),
-//                            ),
-//                            ZTextItemData(
-//                                    ZTextData.create(
-//                                            text = it.name,
-//                                            textViewType = ZTextViewType.REGULAR_200,
-//                                            textColorRes = R.color.GRC2,
-//                                            maxLines = 2
-//                                    ),
-//                                    layoutConfigData = LayoutConfigData(marginBottom = R.dimen.margin_4),
-//                            ),
-//                            BIconItemData(
-//                                    ZIconData.create(
-//                                            null,
-//                                            AtomicUiKit.getString(R.string.icon_search),
-//                                            size = R.dimen.font_icon_size_24
-//                                    ),
-//                                    layoutConfigData = LayoutConfigData(marginEnd = R.dimen.margin_16, paddingStart = R.dimen.padding_8, paddingEnd = R.dimen.padding_8, paddingTop = R.dimen.padding_8, paddingBottom = R.dimen.padding_8, layoutGravity = Gravity.CENTER_VERTICAL),
-//                                    bgDrawable = R.drawable.all_rounded_grey_12dp,
-//                                    iconColor = R.color.GRC2
-//                            ),
-//                            action = ActionItemData(actionType = ACTION_SUGGESTION_CLICK, actionData = it)
-//                    )
-//            )
-//        }
-//        curatedListRvLd.value = list
-//    }
+    private fun updateSearchResultsData(response: List<GooglePlacesLocationObject>) {
+        val list = mutableListOf<UniversalRvData>()
+        response.forEach {
+            list.add(
+                    BLocationItemViewRendererData(
+                            ZTextItemData(
+                                    ZTextData.create(
+                                            text = getTitleText(it.description ?: ""),
+                                            textViewType = ZTextViewType.REGULAR_400,
+                                            textColorRes = R.color.GRC1,
+                                            maxLines = 1
+                                    ),
+                                    layoutConfigData = LayoutConfigData(marginTop = R.dimen.margin_4, marginBottom = R.dimen.margin_2),
+                            ),
+                            ZTextItemData(
+                                    ZTextData.create(
+                                            text = it.description,
+                                            textViewType = ZTextViewType.REGULAR_200,
+                                            textColorRes = R.color.GRC2,
+                                            maxLines = 2
+                                    ),
+                                    layoutConfigData = LayoutConfigData(marginBottom = R.dimen.margin_4),
+                            ),
+                            BIconItemData(
+                                    ZIconData.create(
+                                            null,
+                                            AtomicUiKit.getString(com.grofers.quickdelivery.R.string.qd_icon_font_search),
+                                            size = R.dimen.font_icon_size_24
+                                    ),
+                                    layoutConfigData = LayoutConfigData(marginEnd = R.dimen.margin_16, paddingStart = R.dimen.padding_8, paddingEnd = R.dimen.padding_8, paddingTop = R.dimen.padding_8, paddingBottom = R.dimen.padding_8, layoutGravity = Gravity.CENTER_VERTICAL),
+                                    bgDrawable = R.drawable.all_rounded_grey_12dp,
+                                    iconColor = R.color.GRC2
+                            ),
+                            action = ActionItemData(actionType = ACTION_SUGGESTION_CLICK, actionData = it)
+                    )
+            )
+        }
+        _isListEmptyLd.value = false
+        universalListUpdateEvent.value = SetItemDataUpdater(list)
+    }
 
     private fun getTitleText(name: String): String {
         val firstCommaIndex = name.indexOf(",");
@@ -228,7 +235,7 @@ class LocationSearchVM(
     }
 
     override fun onCleared() {
-//        searchSuggestionsLd?.removeObserver(searchSuggestionsObserver)
+        searchSuggestionsLd?.removeObserver(searchSuggestionsObserver)
         super.onCleared()
     }
 
@@ -253,7 +260,7 @@ class LocationSearchVM(
                     val address = UserAddress(
                         addressId = (add1?.id ?: -1).toString(),
                         label = add1?.label ?: "",
-                        location = LocationDetails(add1?.lat ?: 0.0, add1?.lon ?: 0.0),
+                        location = LocationDetails(add1?.lat ?: 0.0, add1?.lon ?: 0.0, displayLocation =  add1?.addressLineFirst + add1?.addressLineSecond),
                         addressLineFirst = add1?.addressLineFirst,
                         addressLineSecond = add1?.addressLineSecond
                     )

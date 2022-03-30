@@ -23,6 +23,7 @@ import java.util.List;
 import java.util.Map;
 
 import javax.annotation.Nullable;
+import javax.inject.Inject;
 
 /**
  * Created by Rachit Watts on 17/05/17.
@@ -342,10 +343,11 @@ public class RemoteConfigUtils {
     }
 
     public MapTypes getMapType() {
-        if (getEnabledFeatures().contains(MapTypes.GOOGLE_MAPS.name().toLowerCase()))
-            return MapTypes.GOOGLE_MAPS;
-        else
-            return MapTypes.MAP_MY_INDIA;
+        return MapTypes.GOOGLE_MAPS;
+//        if (getEnabledFeatures().contains(MapTypes.GOOGLE_MAPS.name().toLowerCase()))
+//            return MapTypes.GOOGLE_MAPS;
+//        else
+//            return MapTypes.MAP_MY_INDIA;
     }
 
     public boolean isVoiceSearchOnHomeEnabled() {

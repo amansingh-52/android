@@ -12,11 +12,12 @@ import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.ResolvableApiException
 import com.google.android.gms.location.*
 import java.lang.ref.WeakReference
+import javax.inject.Inject
 
 /**
  * Created by swaraj on 09/05/17.
  */
-class DeviceLocation : LocationListener {
+class DeviceLocation: LocationListener {
     private val LOCATION_SETTINGS = 111
 
     /**

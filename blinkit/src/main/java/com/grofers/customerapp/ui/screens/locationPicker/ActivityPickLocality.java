@@ -45,9 +45,9 @@
 //import com.grofers.customerapp.interfaces.CustomListener;
 //import com.grofers.customerapp.interfaces.NoticeDialogListener;
 //import com.grofers.customerapp.interfaces.RetroErrorListener;
-//import com.grofers.customerapp.locationService.AutoSuggestionApiListener;
-//import com.grofers.customerapp.locationService.ILocationPresenter;
-//import com.grofers.customerapp.locationService.LocationDetailApiListener;
+//import com.grofers.customerapp.ui.screens.locationPicker.AutoSuggestionApiListener;
+//import com.grofers.customerapp.ui.screens.locationPicker.ILocationPresenter;
+//import com.grofers.customerapp.ui.screens.locationPicker.LocationDetailApiListener;
 //import com.grofers.customerapp.locationService.LocationProvider;
 //import com.grofers.customerapp.locationService.LocationService;
 //import com.grofers.customerapp.log.Log;

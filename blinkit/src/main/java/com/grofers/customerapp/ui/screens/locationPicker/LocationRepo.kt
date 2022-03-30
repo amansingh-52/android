@@ -3,41 +3,40 @@ package com.grofers.customerapp.ui.screens.locationPicker
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.service.location.LocationProvider
+import com.grofers.customerapp.service.location.LocationService
+import com.grofers.customerapp.ui.screens.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.myAddresses.models.AddressList
 import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.grofers.quickdelivery.base.*
-import kotlinx.coroutines.CancellableContinuation
-import kotlinx.coroutines.suspendCancellableCoroutine
+import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.base.ApiParams
+import com.grofers.quickdelivery.base.BaseRepository
+import com.grofers.quickdelivery.base.RvListHolder
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.*
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import javax.inject.Inject
 
 class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.java) {
-//    @Inject
-//    lateinit var apiManager: ApiManager
-//
-//    @Inject
-//    lateinit var deviceLocation: DeviceLocation
-//
-//    @Inject
-//    lateinit var remoteConfigUtils: RemoteConfigUtils
-//
-//    @Inject
-//    lateinit var locationProvider: LocationProvider
+     private var deviceLocation = DeviceLocation()
+     private var remoteConfigUtils = RemoteConfigUtils()
+     private var locationProvider = LocationProvider(remoteConfigUtils, deviceLocation)
 
-//    val searchResultsLd: LiveData<List<GooglePlacesLocationObject>>
-//        get() = _searchResultsLd
-//    private val _searchResultsLd = MutableLiveData<List<GooglePlacesLocationObject>>()
+    val searchResultsLd: LiveData<List<GooglePlacesLocationObject>>
+        get() = _searchResultsLd
+    private val _searchResultsLd = MutableLiveData<List<GooglePlacesLocationObject>>()
 
     val loaderViewLd: LiveData<Boolean>
         get() = _loaderViewLd
     private val _loaderViewLd = MutableLiveData<Boolean>(false)
 
-//    init {
-//        GrofersApplication.getApplicationComponent().inject(this)
-//    }
+    private var _getSearchSuggestionsJob: Job? = null
 
-//    var locationService: LocationService = LocationProvider(remoteConfigUtils, apiManager, deviceLocation).getInstance()
+    var locationService: LocationService = locationProvider.getInstance()
 
 //    fun getLocationInfo(id: String?, lat: String?, lon: String?, listener: CustomListener<ApiLocationInfoResponse>, retroErrorListener: RetroErrorListener<Any>) {
 //        enqueue(service.getLocationInfo(id, lat, lon), listener, retroErrorListener)
@@ -51,30 +50,11 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 //    }
 
     fun getSearchSuggestionResults(query: String){
-//        locationService.getSuggestionsForString(query,
-//            DBWrapper.get(CommonLib.SharedPrefsKeys.LATITUDE, "0").toDouble(),
-//            DBWrapper.get(CommonLib.SharedPrefsKeys.LATITUDE, "0").toDouble(),
-//            object : AutoSuggestionApiListener {
-//                override fun hideLoader() {
-//                    _loaderViewLd.value = false
-//                }
-//
-//                override fun processResponse(response: String, query: String) {
-//
-//                }
-//
-//                override fun showLoader() {
-//                    _loaderViewLd.value = true
-//                }
-//
-//                override fun showError(message: Int) {
-//
-//                }
-//
-//                override fun updateTheSearchResults(locationObjects: ArrayList<GooglePlacesLocationObject>) {
-//                    _searchResultsLd.value = locationObjects
-//                }
-//            })
+        _getSearchSuggestionsJob?.cancel()
+        _getSearchSuggestionsJob = CoroutineScope(Dispatchers.IO).launch {
+            val response = locationService.getSuggestionsForString(query, PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, ""), PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, ""))
+            _searchResultsLd.postValue(response)
+        }
     }
 
     fun clearSuggestionResults() {
@@ -132,7 +112,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
             true -> {
                 _loaderViewLd.postValue(true)
                 suspendCancellableCoroutine {
-                    service.userAddresses.enqueue(getUserAddressesFetchedCallback(it))
+                    service.userAddresses?.enqueue(getUserAddressesFetchedCallback(it))
                 }
             }
             false -> {
