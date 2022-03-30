@@ -58,4 +58,7 @@
 
     <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+
+    <string name="profile_header_title">your profile</string>
+    <string name="profile_header_subtitle">Log in ro sign up to view your complete profile</string>
 </resources>

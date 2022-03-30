@@ -30,6 +30,7 @@
                 android:layout_marginTop="@dimen/qd_margin_16"
                 android:singleLine="true"
                 android:visibility="visible"
+                android:text="@string/profile_header_title"
                 android:textColor="?android:attr/textColorPrimary"
                 app:textViewType="SEMIBOLD_800"
                 tools:text="User Name" />
@@ -43,12 +44,17 @@
                 android:layout_marginBottom="@dimen/qd_margin_4"
                 android:singleLine="true"
                 android:textColor="?android:attr/textColorPrimary"
+                android:text="@string/profile_header_title"
                 app:textViewType="REGULAR_400"
                 tools:text="user@email.com" />
 
             <com.zomato.ui.atomiclib.atom.ZButton
+                android:id="@+id/logIn"
                 android:layout_width="match_parent"
                 android:visibility="gone"
+                app:buttonType="outline"
+                app:buttonColor="@color/G01"
+                android:text="Continue"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
                 android:layout_marginVertical="@dimen/qd_margin_8"
