@@ -21,6 +21,7 @@ import com.grofers.customerapp.ui.component.bottomnavigationbar.HomeFragmentStat
 import com.grofers.customerapp.ui.screens.locationPicker.LocationSearchFragment
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.zomato.ui.atomiclib.init.AtomicUiKit
 import dagger.hilt.android.AndroidEntryPoint
 
@@ -89,19 +90,31 @@ class HomeActivity : BaseLocationActivity() {
         startNextActivity()
     }
 
+    private fun startActivityLogin() {
+        val oldIntent = intent
+        val newIntent = Intent(
+            oldIntent.action, oldIntent.data,
+            this, ActivityLogin::class.java
+        )
+        newIntent.putExtra(CommonLib.BundleConstants.SOURCE, "Home")
+        startActivityForResult(newIntent, CommonLib.ID_PHONE_VERIFICATION)
+    }
+
     private fun startNextActivity() {
-        if (LoginSignUpUtils.isUserLoggedIn()) {
-            openFeed()
+        if (!LoginSignUpUtils.isUserLoggedIn()) {
+            startActivityLogin()
+        } else if (AddressAndLocationHelper.checkIfLocationAbsent()){
+            openAddressBottomSheet()
         } else {
-            val oldIntent = intent
-            val newIntent = Intent(
-                oldIntent.action, oldIntent.data,
-                this, ActivityLogin::class.java
-            )
-            newIntent.putExtra(CommonLib.BundleConstants.SOURCE, "Home")
-            startActivityForResult(newIntent, CommonLib.ID_PHONE_VERIFICATION)
+            openFeed()
         }
     }
+
+    private fun openAddressBottomSheet() {
+        shimmerBackground.visibility = View.VISIBLE
+        LocationSearchFragment().show(supportFragmentManager, "location")
+    }
+
 
     fun openFeed() {
         shimmerBackground.visibility = View.GONE
@@ -114,8 +127,7 @@ class HomeActivity : BaseLocationActivity() {
             CommonLib.ID_PHONE_VERIFICATION -> {
                 when (resultCode == Activity.RESULT_OK) {
                     true -> {
-                        shimmerBackground.visibility = View.VISIBLE
-                        LocationSearchFragment().show(supportFragmentManager, "location")
+                        openAddressBottomSheet()
                     }
                     false -> {}
                 }

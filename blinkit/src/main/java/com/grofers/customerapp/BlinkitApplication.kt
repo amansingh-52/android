@@ -6,6 +6,7 @@ import android.content.Context
 import android.view.View
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
+import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
@@ -15,10 +16,17 @@ import com.grofers.customerapp.network.NetworkPreferences
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.*
+import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
+import com.grofers.quickdelivery.ui.screens.cart.CartConstants
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.NetworkConfig
 import com.zomato.ui.atomiclib.init.AtomicUiKit
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import java.lang.StringBuilder
 
 @HiltAndroidApp
 class BlinkitApplication : Application() {
@@ -32,7 +40,9 @@ class BlinkitApplication : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        PreferencesManager.init(this)
         startTracesForPerformanceMonitoring()
+        initLocationAndAddress()
         initFirebaseRemoteConfig()
         AtomicUiKit.initialize(applicationContext as Application,null)
         ResourceUtils.initialize(applicationContext)
@@ -40,10 +50,7 @@ class BlinkitApplication : Application() {
         QuickDeliveryLib.quickDeliveryProvider(
             InitModel(
                 PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null),
-                LocationDetails(
-                    28.45966777,
-                    77.094775
-                ),
+                AddressAndLocationHelper.getCurrentLocation(),
                 UserDetails("1234", ContactDetails("", ""), ""),
                 null,
                 HostAppType.BLINKIT,
@@ -89,15 +96,31 @@ class BlinkitApplication : Application() {
                 override fun addAerobar(deeplink: String) {
                     TODO("Not yet implemented")
                 }
-
-
             }
         )
         initNetworkKit(this)
-        PreferencesManager.init(this)
 
 //        Should be called at the end
         stopTraceForOnCreate()
+    }
+
+    private fun initLocationAndAddress() {
+        AddressAndLocationHelper.initLocationAndAddress(
+            LocationDetails(
+                PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0").toDouble(),
+                PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0").toDouble(),
+                PreferencesManager.get(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS, "")
+            ),
+            UserAddress(
+                addressId = PreferencesManager.get(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID, CartConstants.NO_ADDRESS_ID),
+                location =  LocationDetails(
+                    PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0").toDouble(),
+                    PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0").toDouble(),
+                    PreferencesManager.get(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS, "")
+                ),
+                label = PreferencesManager.get(CommonLib.SharedPrefsKeys.ADDRESS_LABEL, CartConstants.NO_ADDRESS_LABEL)
+            )
+        )
     }
 
     private fun startTracesForPerformanceMonitoring() {

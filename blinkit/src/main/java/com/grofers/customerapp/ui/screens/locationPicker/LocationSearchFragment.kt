@@ -8,21 +8,20 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.ImageView
-import android.widget.ProgressBar
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.ViewBindingBottomSheetFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
-import com.grofers.customerapp.common.helpers.AddressAndLocationHelper
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.databinding.LocationSearchFragmentBinding
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.screens.myAddresses.models.AddressList
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.SpacingHelper
-import com.grofers.quickdelivery.base.init.UserAddress
+import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
+import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.zomato.ui.atomiclib.atom.ZButton
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import java.io.IOException
@@ -102,6 +101,7 @@ class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFrag
     private fun setObservers(view: View) {
         viewModel.addressSelectionEventLd.observe(viewLifecycleOwner) {
             AddressAndLocationHelper.updateUserAddress(it)
+            LocationHelper.onLocationChanged(LocationAndAddress(location = it.location, it))
             dismiss()
             (activity as? HomeActivity)?.openFeed()
         }

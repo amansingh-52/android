@@ -40,6 +40,10 @@ object PreferencesManager : BasePreferencesManager() {
         getPrefs()?.edit()?.putString(key, value)?.commit()
     }
 
+    fun deleteStringNow(key: String?) {
+        getPrefs()?.edit()?.remove(key)?.commit()
+    }
+
     fun putIntNow(key: String?, value: Int) {
         getPrefs()?.edit()?.putInt(key, value)?.commit()
     }

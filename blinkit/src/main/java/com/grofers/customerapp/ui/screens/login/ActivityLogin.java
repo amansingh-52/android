@@ -434,7 +434,6 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
             }
             setResult(Activity.RESULT_OK);
             finish();
-//            new LocationSearchFragment().show(getSupportFragmentManager(), "location");
         }
     }
 

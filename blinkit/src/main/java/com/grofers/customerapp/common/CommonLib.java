@@ -1439,7 +1439,7 @@ public class CommonLib {
 
         public static final String SOURCE_FAQ = "fromFAQ";
 
-        public static final String PREFERRED_ADD_ID_FOR_CHECKOUT = "add_id_for_checkout";
+        public static final String CURRENT_ADDRESS_ID = "current_address_id";
 
         public static final String LAST_SAVED_VERSION_NUMBER = "last_saved_version_number";
 
