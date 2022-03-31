@@ -32,10 +32,10 @@ import java.lang.StringBuilder
 class BlinkitApplication : Application() {
 
     companion object {
-        private const val KEY_PART_1 = "16ed4c08e0"
-        private const val KEY_PART_2 = "19903dec9b221"
-        private const val KEY_PART_3 = "c71691a5869d0f47ba02e"
-        private const val KEY_PART_4 = "2902d3c085b16b42a509"
+        private const val KEY_PART_1 = "4e9f0f83-"
+        private const val KEY_PART_2 = "b674-dee4"
+        private const val KEY_PART_3 = "-9027-"
+        private const val KEY_PART_4 = "33b046cbf6f0"
     }
 
     override fun onCreate() {
