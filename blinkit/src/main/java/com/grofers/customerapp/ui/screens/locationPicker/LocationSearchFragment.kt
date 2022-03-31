@@ -11,6 +11,7 @@ import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.customerapp.R
+import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.base.ViewBindingBottomSheetFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
@@ -26,7 +27,7 @@ import com.zomato.ui.atomiclib.atom.ZButton
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import java.io.IOException
 
-class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFragmentBinding>(){
+class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBinding>(){
 
     private var bottomSheetHeightPx = 0f
     private var heightFactor = 0.8f
@@ -44,25 +45,23 @@ class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFrag
     }
 
     override fun getPeekHeight(): Int {
-        return CommonLib.convertPixelsToDp(bottomSheetHeightPx, context).toInt()
+        return bottomSheetHeightPx.toInt()
     }
 
-    override fun getLayoutId(): Int {
-        return R.layout.location_search_fragment
+    override fun modifyBottomSheetBehaviour(mBehavior: BottomSheetBehavior<View>) {
+        super.modifyBottomSheetBehaviour(mBehavior)
+        isCancelable = false
+        mBehavior.isDraggable = false
     }
 
-    override fun getTheme(): Int {
-        return R.style.Theme_NoWiredStrapInNavigationBar
-    }
-
-    override fun viewCreated(view: View, savedInstanceState: Bundle?) {
-        setupLayoutHeight(binding.root)
-        val recyclerView = binding.locationRecyclerView
-        recyclerView.setHasFixedSize(true)
+    override fun afterViewCreated() {
+        super.afterViewCreated()
+        setupLayoutHeight()
+        binding.locationRecyclerView.setHasFixedSize(true)
         setupLocationIntentText()
 
         baseRvView = BaseRecyclerViewInitializerImpl(
-            recyclerView = recyclerView,
+            recyclerView = binding.locationRecyclerView,
             owner = this,
             viewModel = viewModel,
             verticalRenders = mutableListOf(
@@ -72,8 +71,9 @@ class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFrag
             spacingConfigurationProvider = ::getSpacingConfigProvider,
             activity = requireActivity()
         )
-        setupListeners(view)
-        setObservers(view)
+        setupListeners()
+        setObservers()
+        baseRvView?.init()
     }
 
     private fun setupLocationIntentText() {
@@ -98,7 +98,7 @@ class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFrag
         return LocationItemSpacingHelper(adapter)
     }
 
-    private fun setObservers(view: View) {
+    private fun setObservers() {
         viewModel.addressSelectionEventLd.observe(viewLifecycleOwner) {
             AddressAndLocationHelper.updateUserAddress(it)
             LocationHelper.onLocationChanged(LocationAndAddress(it.location, it))
@@ -162,12 +162,7 @@ class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFrag
         }
     }
 
-    private fun setupListeners(view: View) {
-        val editText = binding.searchEdittext
-        val crossButton = binding.icDelete
-        val recyclerView = binding.locationRecyclerView
-        val progressView = binding.searchProgressView
-
+    private fun setupListeners() {
         binding.buttonView.setOnClickListener {
             (activity as? HomeActivity)?.detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
                 override fun gotLocation(location: Location?) {
@@ -181,21 +176,21 @@ class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFrag
                     (activity as? HomeActivity)?.showAToast("Device location fetching failed, retry or search fro a location")
                 }
                 override fun showLoader() {
-                    setVisibility(progressView, true)
+                    setVisibility(binding.searchProgressView, true)
                 }
                 override fun hideLoader() {
-                    setVisibility(progressView, false)
+                    setVisibility(binding.searchProgressView, false)
                 }
             }, DeviceLocation.LocationUpdateType.ONE_SHOT)
         }
 
-        crossButton.setOnClickListener{
-            editText.setText("")
+        binding.icDelete.setOnClickListener{
+            binding.searchEdittext.setText("")
             viewModel.resetSearchResults()
-            setVisibility(crossButton, false)
+            setVisibility(binding.icDelete, false)
         }
 
-        editText.addTextChangedListener(
+        binding.searchEdittext.addTextChangedListener(
             object : TextWatcher {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
 
@@ -203,7 +198,7 @@ class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFrag
 
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                     viewModel.onSearchQueryChanged(s.toString())
-                    setCrossButtonVisibility(crossButton, s.toString())
+                    setCrossButtonVisibility(binding.icDelete, s.toString())
                 }
 
                 override fun afterTextChanged(s: Editable?) {
@@ -213,7 +208,7 @@ class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFrag
             }
         )
 
-        recyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+        binding.locationRecyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
                 super.onScrollStateChanged(recyclerView, newState)
                 if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
@@ -235,22 +230,12 @@ class LocationSearchFragment : ViewBindingBottomSheetFragment<LocationSearchFrag
         }
     }
 
-    private fun setupLayoutHeight(view: View) {
+    private fun setupLayoutHeight() {
         val params = FrameLayout.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT)
         params.height = bottomSheetHeightPx.toInt()
-        view.layoutParams = params
-    }
-
-    override fun modifyBottomSheetBehaviour(mBehavior: BottomSheetBehavior<View>) {
-        super.modifyBottomSheetBehaviour(mBehavior)
-        isCancelable = false
-        mBehavior.isDraggable = false
+        binding.root.layoutParams = params
     }
 
     override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> LocationSearchFragmentBinding
         get() = LocationSearchFragmentBinding::inflate
-
-    override fun setup() {
-        baseRvView?.init()
-    }
 }

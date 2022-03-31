@@ -1,48 +1,22 @@
 package com.grofers.customerapp.base
 
-import android.os.Bundle
-import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
+import androidx.viewbinding.ViewBinding
 import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.grofers.customerapp.common.CommonLib
 
-abstract class BaseBottomSheetFragment : BottomSheetDialogFragment() {
+abstract class BaseBottomSheetFragment<VB: ViewBinding> : ViewBindingBottomSheetFragment<VB>() {
 
-    private var rootView: View? = null
-
-
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        rootView = inflater.inflate(getLayoutId(), container,
-                false)
-        return rootView
-    }
-
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        rootView?.let { viewCreated(it, savedInstanceState) }
-    }
-
-    override fun onStart() {
-        super.onStart()
+    override fun afterViewCreated() {
         val peekHeight = getPeekHeight()
-        var mBehavior: BottomSheetBehavior<View>? = null
-        rootView?.parent?.let {
-            mBehavior = BottomSheetBehavior.from(it as View)
-        }
+        val mBehavior: BottomSheetBehavior<View>?
+        mBehavior = BottomSheetBehavior.from(binding.root.parent as View)
         if (peekHeight > 0) {
-            mBehavior?.peekHeight = CommonLib.convertDpToPixel(peekHeight.toFloat(), context).toInt()
+            mBehavior.peekHeight = peekHeight
         }
-        mBehavior?.let { modifyBottomSheetBehaviour(it) }
+        modifyBottomSheetBehaviour(mBehavior)
     }
 
-    abstract fun getLayoutId(): Int
-    abstract fun viewCreated(view: View, savedInstanceState: Bundle?)
-
-    open fun modifyBottomSheetBehaviour(mBehavior: BottomSheetBehavior<View>) {
-    }
+    open fun modifyBottomSheetBehaviour(mBehavior: BottomSheetBehavior<View>) {}
 
     open fun getPeekHeight(): Int = 0
-
 }

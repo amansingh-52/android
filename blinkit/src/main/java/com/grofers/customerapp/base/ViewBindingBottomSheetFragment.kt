@@ -15,6 +15,7 @@ import androidx.annotation.NonNull
 import androidx.annotation.RequiresApi
 import androidx.viewbinding.ViewBinding
 import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.grofers.quickdelivery.base.SpacingConfigExtProvider
 import com.grofers.quickdelivery.base.SpacingHelper
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
@@ -24,7 +25,7 @@ import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
  * Created by shubhamgupta on {01/03/22}
  */
 
-abstract class ViewBindingBottomSheetFragment<VB : ViewBinding> : BaseBottomSheetFragment() {
+abstract class ViewBindingBottomSheetFragment<VB : ViewBinding> : BottomSheetDialogFragment() {
 
     private var _binding: ViewBinding? = null
     abstract val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> VB
@@ -45,7 +46,7 @@ abstract class ViewBindingBottomSheetFragment<VB : ViewBinding> : BaseBottomShee
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-        setup()
+        afterViewCreated()
     }
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
@@ -84,7 +85,7 @@ abstract class ViewBindingBottomSheetFragment<VB : ViewBinding> : BaseBottomShee
         }
     }
 
-    abstract fun setup()
+    abstract fun afterViewCreated()
 
     open fun onBottomSheetBackPress() {
         dialog?.dismiss()
