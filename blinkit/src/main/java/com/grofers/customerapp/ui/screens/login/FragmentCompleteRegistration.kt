@@ -248,7 +248,7 @@ class FragmentCompleteRegistration : ViewBindingFragment<FragmentCompleteregBind
                 updateOtpTextLength()
             }
             if (!isSuccess || !isSmsSent) {
-                binding.progress.visibility = View.VISIBLE
+                binding.progress.visibility = View.GONE
 //                binding.progress.text = "unable to request verification code, please retry."
             } else {
                 binding.progress.visibility = View.GONE
