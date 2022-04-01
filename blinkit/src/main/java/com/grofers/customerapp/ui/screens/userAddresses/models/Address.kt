@@ -1,4 +1,4 @@
-package com.grofers.customerapp.ui.screens.myAddresses.models
+package com.grofers.customerapp.ui.screens.userAddresses.models
 
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName

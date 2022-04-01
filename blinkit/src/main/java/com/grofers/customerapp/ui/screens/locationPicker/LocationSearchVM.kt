@@ -5,9 +5,9 @@ import android.view.Gravity
 import androidx.lifecycle.*
 import com.grofers.customerapp.R
 import com.grofers.customerapp.ui.screens.locationPicker.models.GooglePlacesLocationObject
-import com.grofers.customerapp.ui.screens.myAddresses.models.Address
-import com.grofers.customerapp.ui.screens.myAddresses.models.AddressList
-import com.grofers.customerapp.ui.screens.myAddresses.models.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.userAddresses.models.Address
+import com.grofers.customerapp.ui.screens.userAddresses.models.AddressList
+import com.grofers.customerapp.ui.screens.userAddresses.models.ApiLocationInfoResponse
 import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.BaseRvDataHolderImpl
 import com.grofers.quickdelivery.base.init.LocationDetails

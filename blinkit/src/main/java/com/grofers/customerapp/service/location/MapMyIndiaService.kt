@@ -10,7 +10,7 @@ import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.ui.screens.addAddress.MapsListener
 import com.grofers.customerapp.ui.screens.addAddress.models.Polygon
 import com.grofers.customerapp.ui.screens.locationPicker.models.GooglePlacesLocationObject
-import com.grofers.customerapp.ui.screens.myAddresses.models.Address
+import com.grofers.customerapp.ui.screens.userAddresses.models.Address
 
 class MapMyIndiaService(
     deviceLocation: DeviceLocation

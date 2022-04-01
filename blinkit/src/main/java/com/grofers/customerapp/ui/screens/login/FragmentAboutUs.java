@@ -2,7 +2,7 @@ package com.grofers.customerapp.ui.screens.login;
 
 import com.grofers.customerapp.base.BaseFragment;
 
-public class FragmentAboutUs extends BaseFragment{
+public class FragmentAboutUs extends BaseFragment {
 
 //    private final String LOG_TAG = FragmentAboutUs.class.getSimpleName();
 //

@@ -26,14 +26,14 @@ abstract class BaseLocationActivity: BaseActivity() {
 
     override fun onStart() {
         if (mGoogleApiClient != null) {
-            mGoogleApiClient.connect()
+            mGoogleApiClient?.connect()
         }
         super.onStart()
     }
 
     override fun onStop() {
-        if (mGoogleApiClient != null && mGoogleApiClient.isConnected) {
-            mGoogleApiClient.disconnect()
+        if (mGoogleApiClient != null && mGoogleApiClient?.isConnected == true) {
+            mGoogleApiClient?.disconnect()
         }
         super.onStop()
     }

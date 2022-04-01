@@ -3,8 +3,8 @@ package com.grofers.customerapp.ui.screens.locationPicker
 import com.grofers.customerapp.common.api.ApiConstants
 import com.grofers.customerapp.common.models.geocode.PlacesApiKeyResult
 import com.grofers.customerapp.ui.screens.locationPicker.models.GooglePlacesAutoCompleteResponse
-import com.grofers.customerapp.ui.screens.myAddresses.models.AddressList
-import com.grofers.customerapp.ui.screens.myAddresses.models.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.userAddresses.models.AddressList
+import com.grofers.customerapp.ui.screens.userAddresses.models.ApiLocationInfoResponse
 import retrofit2.Call
 import retrofit2.http.GET
 import retrofit2.http.Query

@@ -41,7 +41,7 @@ import com.truecaller.android.sdk.TrueProfile;
  * Created by Abhi1 on 09/01/15.
  */
 public class ActivityLogin extends BaseLocationActivity implements NoResourceButtonClickCallback, ButtonClickListener, ITrueCallback,
- TrueClientCallback, VerifyPhoneCallback {
+        TrueClientCallback, VerifyPhoneCallback {
 
     private final String LOG_TAG = ActivityLogin.class.getSimpleName();
 
@@ -220,7 +220,7 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
         call = false;
         callCount++;
 
-        if(loginVM == null) return;
+        if (loginVM == null) return;
         loginVM.verifyUser(phone);
         loginVM.getVerifyUserLd().observe(this, verification -> {
             if (verification.isVerified()) {
@@ -255,10 +255,9 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
     }
 
     private void finishActivityWithSuccess(Verification verification) {
-        if (!TextUtils.isEmpty(redirectUrl)){
+        if (!TextUtils.isEmpty(redirectUrl)) {
 //            deeplinkAction.performAction(this, redirectUrl, null);
-        }
-        else {
+        } else {
             Bundle bundle = new Bundle();
             bundle.putParcelable(CommonLib.BundleConstants.USER, verification.getUser());
 
@@ -309,7 +308,7 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
                     bundle.putString(CommonLib.BundleConstants.PHONE, phone);
                     fragment.setArguments(bundle);
                     getSupportFragmentManager().beginTransaction()
-                        .replace(R.id.login_container, fragment, tag).commit();
+                            .replace(R.id.login_container, fragment, tag).commit();
                 }
             }
             break;
@@ -331,21 +330,19 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
                     FragmentAboutUsDetail fragment = new FragmentAboutUsDetail();
                     fragment.setArguments(bundle);
                     FragmentTransitionUtil.getForwardAnimatedFragmentTransaction(getSupportFragmentManager())
-                        .replace(R.id.login_container, fragment, tag).addToBackStack(tag)
-                        .commit();
+                            .replace(R.id.login_container, fragment, tag).addToBackStack(tag)
+                            .commit();
                 } else {
 
                 }
             }
             break;
             case CommonLib.ID_SERVER_ERROR:
-            loadServerErrorFragment(bundle);
-            break;
+                break;
             case CommonLib.ID_NO_INTERNET:
-            loadNoInternetFragment(bundle);
-            break;
+                break;
             default:
-            throw new UnsupportedOperationException("Fragment with id " + fragmentId + " not found");
+                throw new UnsupportedOperationException("Fragment with id " + fragmentId + " not found");
         }
     }
 
@@ -366,16 +363,16 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
         switch (tag) {
             case CommonLib.ID_SERVER_ERROR:
             case CommonLib.ID_NO_INTERNET:
-            bundle.putString(ACTIVITY_TO_OPEN, getIntent().getStringExtra(ADDRESS_ACTIVITY));
-            bundle.putString(VERIFICATION_CODE, null);
+                bundle.putString(ACTIVITY_TO_OPEN, getIntent().getStringExtra(ADDRESS_ACTIVITY));
+                bundle.putString(VERIFICATION_CODE, null);
 
-            if (bundle.getString(CommonLib.BundleConstants.PHONE) == null) {
-                loadFragment(bundle, ID_TAKE_PHONE_NUMBER, TAG_TAKE_PHONE_NUMBER);
-                if (bundle.getInt(CommonLib.BundleConstants.API_CALL_ID) == TRUECALLER_VERIFY_REQUEST)
-                    mTrueClient.getTruecallerUserProfile(this);
-            } else
-                loadFragment(bundle, ID_COMPLETE_REGISTRATION, TAG_COMPLETE_REGISTRATION);
-            break;
+                if (bundle.getString(CommonLib.BundleConstants.PHONE) == null) {
+                    loadFragment(bundle, ID_TAKE_PHONE_NUMBER, TAG_TAKE_PHONE_NUMBER);
+                    if (bundle.getInt(CommonLib.BundleConstants.API_CALL_ID) == TRUECALLER_VERIFY_REQUEST)
+                        mTrueClient.getTruecallerUserProfile(this);
+                } else
+                    loadFragment(bundle, ID_COMPLETE_REGISTRATION, TAG_COMPLETE_REGISTRATION);
+                break;
         }
     }
 

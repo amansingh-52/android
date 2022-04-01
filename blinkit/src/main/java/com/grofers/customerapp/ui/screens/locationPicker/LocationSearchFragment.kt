@@ -10,20 +10,17 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
-import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseBottomSheetFragment
-import com.grofers.customerapp.base.ViewBindingBottomSheetFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.databinding.LocationSearchFragmentBinding
 import com.grofers.customerapp.ui.screens.home.HomeActivity
-import com.grofers.customerapp.ui.screens.myAddresses.models.AddressList
+import com.grofers.customerapp.ui.screens.userAddresses.models.AddressList
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.SpacingHelper
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.common.helpers.LocationAndAddress
-import com.zomato.ui.atomiclib.atom.ZButton
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import java.io.IOException
 

@@ -4,7 +4,7 @@ import android.os.Parcelable
 import com.google.gson.annotations.SerializedName
 import com.grofers.customerapp.common.models.orderhistory.OrderCancelReason
 import com.grofers.customerapp.ui.screens.locationPicker.models.LocationInfo
-import com.grofers.customerapp.ui.screens.myAddresses.models.Address
+import com.grofers.customerapp.ui.screens.userAddresses.models.Address
 import kotlinx.android.parcel.Parcelize
 
 
