@@ -58,6 +58,8 @@ class BlinkitApplication : Application() {
             ),
             object : QuickDeliverySDKCallback {
                 override suspend fun getAccessToken(): String {
+                    QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
+//                    Todo: Call Logout of blinkit
                     return PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null)
                 }
 

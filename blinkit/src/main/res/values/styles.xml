@@ -200,7 +200,7 @@
         <item name="colorControlActivated">@color/grofers_orange</item>
     </style>
     <style name="SplashTheme" parent="@style/Theme.AppCompat.Light.NoActionBar.Dark">
-<!--        <item name="android:windowBackground">@drawable/splash</item>-->
+        <item name="android:windowBackground">@drawable/splash</item>
         <item name="android:navigationBarColor">@color/GRO3</item>
     </style>
 
