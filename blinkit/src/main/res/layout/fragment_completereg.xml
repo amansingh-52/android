@@ -50,33 +50,18 @@
         android:visibility="visible"
         app:textViewType="REGULAR_200" />
 
-    <LinearLayout
+    <com.zomato.ui.atomiclib.atom.ZTextView
+        android:id="@+id/resend_text"
         android:layout_width="match_parent"
-        android:id="@+id/resend_container"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/sushi_spacing_extra"
-        android:layout_marginTop="@dimen/sushi_spacing_extra"
         android:gravity="center"
-        android:orientation="horizontal">
-
-        <com.zomato.ui.atomiclib.atom.ZButton
-            android:id="@+id/resendButton"
-            android:text="Resend SMS"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/sushi_spacing_mini"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:lines="1"
-            android:paddingHorizontal="@dimen/sushi_spacing_micro"
-            app:autoSizeMaxTextSize="@dimen/sushi_textsize_400"
-            app:autoSizeMinTextSize="@dimen/sushi_textsize_030"
-            app:autoSizeStepGranularity="1sp"
-            app:autoSizeTextType="uniform"
-            app:buttonType="outline"
-            app:cornerRadius="@dimen/sushi_corner_radius" />
-
-    </LinearLayout>
+        android:layout_height="wrap_content"
+        android:textAlignment="center"
+        android:padding="@dimen/sushi_spacing_base"
+        android:text="Resend SMS "
+        android:layout_marginTop="@dimen/sushi_spacing_base"
+        app:textViewType="SEMIBOLD_300"
+        android:onClick="@{() -> data.onTryOtherLoginClicked()}"
+        android:textColor="@color/sushi_red_500" />
 
     <com.zomato.ui.atomiclib.atom.ZProgressBar
         android:id="@+id/progress"

@@ -21,6 +21,7 @@ import android.text.TextUtils
 import android.content.IntentFilter
 import com.grofers.customerapp.ui.screens.login.models.Verification
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import android.text.Html
 import android.view.View
@@ -33,6 +34,7 @@ import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.base.ViewBindingFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.databinding.FragmentCompleteregBinding
+import com.zomato.ui.atomiclib.data.ColorData
 import java.lang.ClassCastException
 import java.util.concurrent.TimeUnit
 import java.util.regex.Pattern
@@ -151,7 +153,7 @@ class FragmentCompleteRegistration : ViewBindingFragment<FragmentCompleteregBind
     }
 
     private fun setClickListeners() {
-        binding.resendButton.setOnClickListener {
+        binding.resendText.setOnClickListener {
             initOtpRequest()
         }
     }
@@ -303,9 +305,9 @@ class FragmentCompleteRegistration : ViewBindingFragment<FragmentCompleteregBind
     }
 
     private fun restartTimerForOTP() {
-        binding.resendButton.text = resources.getString(R.string.resend_otp_in)
-        binding.resendButton.setTextColor(resources.getColor(R.color.black))
-        binding.resendButton.isEnabled = false
+        binding.resendText.text = resources.getString(R.string.resend_otp_in)
+        binding.resendText.setTextColor(resources.getColor(R.color.grey))
+        binding.resendText.isEnabled = false
 //        tvForward!!.visibility = View.GONE
         timer = object : CountDownTimer(
             RESEND_OTP_TIME_SECONDS * CommonLib.MS_IN_SECOND,
@@ -314,10 +316,10 @@ class FragmentCompleteRegistration : ViewBindingFragment<FragmentCompleteregBind
             @SuppressLint("StringFormatMatches")
             override fun onTick(millisLeft: Long) {
                 if (millisLeft / 1000 == 0L) {
-                    binding.resendButton.text =
-                        resources.getString(R.string.resend_sms)
+                    binding.resendText.text = resources.getString(R.string.resend_sms)
+                    binding.resendText.setTextColor(resources.getColor(R.color.green))
                 } else {
-                    binding.resendButton.text =
+                    binding.resendText.text =
                         resources.getString(R.string.resend_sms_in, millisLeft / 1000)
                 }
                 if (millisLeft < CommonLib.MS_IN_SECOND) onFinish() else {
@@ -330,7 +332,7 @@ class FragmentCompleteRegistration : ViewBindingFragment<FragmentCompleteregBind
                 binding.tvToastMessage.text = resources.getString(R.string.didnt_receive_code)
                 binding.tvToastMessage.setTextColor(resources.getColor(R.color.grofers_green))
                 binding.tvToastMessage.text = resources.getString(R.string.resend_otp)
-                binding.resendButton.isEnabled = true
+                binding.resendText.isEnabled = true
 //                tvForward!!.visibility = View.VISIBLE
             }
         }.start()
