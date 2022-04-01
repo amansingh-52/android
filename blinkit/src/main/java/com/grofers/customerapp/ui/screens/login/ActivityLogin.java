@@ -27,6 +27,7 @@ import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback;
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback;
 import com.grofers.customerapp.ui.screens.login.models.Verification;
 import com.grofers.customerapp.utils.FragmentTransitionUtil;
+import com.grofers.customerapp.utils.RemoteConfigUtils;
 import com.grofers.quickdelivery.QuickDeliveryLib;
 import com.grofers.quickdelivery.base.init.LocationDetails;
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper;
@@ -37,9 +38,15 @@ import com.truecaller.android.sdk.TrueClient;
 import com.truecaller.android.sdk.TrueError;
 import com.truecaller.android.sdk.TrueProfile;
 
+import javax.inject.Inject;
+
+import dagger.hilt.android.AndroidEntryPoint;
+
 /**
  * Created by Abhi1 on 09/01/15.
  */
+
+@AndroidEntryPoint
 public class ActivityLogin extends BaseLocationActivity implements NoResourceButtonClickCallback, ButtonClickListener, ITrueCallback,
         TrueClientCallback, VerifyPhoneCallback {
 
@@ -64,8 +71,8 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
     private final String TAG_TAKE_PHONE_NUMBER = "take_phone_number";
     private final int TRUECALLER_VERIFY_REQUEST = 1;
 
-//    @Inject
-//    public RemoteConfigUtils remoteConfigUtils;
+    @Inject
+    public RemoteConfigUtils remoteConfigUtils;
 //
 //    @Inject
 //    public GrofersDatabaseManager grofersDatabaseManager;
@@ -163,30 +170,30 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
 
     private void fetchDeviceLocation() {
         detectLocation(
-            new DeviceLocation.DeviceLocationResultCallback() {
-                @Override
-                public void gotLocation(Location location) {
-                    LocationDetails locationDetails = new LocationDetails(location.getLatitude(), location.getLongitude(), "");
-                    AddressAndLocationHelper.INSTANCE.updateUserLocation(locationDetails);
-                    LocationHelper.INSTANCE.onLocationChanged(new LocationAndAddress(locationDetails, null));
+                new DeviceLocation.DeviceLocationResultCallback() {
+                    @Override
+                    public void gotLocation(Location location) {
+                        LocationDetails locationDetails = new LocationDetails(location.getLatitude(), location.getLongitude(), "");
+                        AddressAndLocationHelper.INSTANCE.updateUserLocation(locationDetails);
+                        LocationHelper.INSTANCE.onLocationChanged(new LocationAndAddress(locationDetails, null));
+                    }
+
+                    @Override
+                    public void showLoader() {
+
+                    }
+
+                    @Override
+                    public void hideLoader() {
+
+                    }
+
+                    @Override
+                    public void failed() {
+
+                    }
                 }
-
-                @Override
-                public void showLoader() {
-
-                }
-
-                @Override
-                public void hideLoader() {
-
-                }
-
-                @Override
-                public void failed() {
-
-                }
-            }
-            , DeviceLocation.LocationUpdateType.ONE_SHOT);
+                , DeviceLocation.LocationUpdateType.ONE_SHOT);
     }
 
     @Override
@@ -292,6 +299,8 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
         if (currentId == ID_COMPLETE_REGISTRATION) {
             isOpenedFromBackPress = true;
             loadFragment(verificationBundle, ID_NU_LOGIN, TAG_TAKE_PHONE_NUMBER);
+        } else if (currentId == ID_ABOUT_US_DETAIL) {
+            getSupportFragmentManager().popBackStack();
         } else {
             super.onBackPressed();
         }
@@ -327,8 +336,7 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
             case ID_ABOUT_US_DETAIL: {
                 if (!isActivityDestroyed()) {
 //                    UIUtils.hideKeyboard(this);
-                    FragmentAboutUsDetail fragment = new FragmentAboutUsDetail();
-                    fragment.setArguments(bundle);
+                    FragmentAboutUsDetail fragment = FragmentAboutUsDetail.newInstance(bundle);
                     FragmentTransitionUtil.getForwardAnimatedFragmentTransaction(getSupportFragmentManager())
                             .replace(R.id.login_container, fragment, tag).addToBackStack(tag)
                             .commit();
