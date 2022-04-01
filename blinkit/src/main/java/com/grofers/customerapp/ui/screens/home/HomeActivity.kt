@@ -6,7 +6,9 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.LinearLayout
+import androidx.core.util.Supplier
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.ViewModelProvider
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.google.gson.Gson
@@ -14,6 +16,8 @@ import com.google.gson.reflect.TypeToken
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.ui.component.bottomnavigationbar.BottomNavigationBar
 import com.grofers.customerapp.ui.component.bottomnavigationbar.BottomTabData
 import com.grofers.customerapp.ui.component.bottomnavigationbar.FragmentViewPagerAdapter
@@ -22,11 +26,14 @@ import com.grofers.customerapp.ui.screens.locationPicker.LocationSearchFragment
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
+import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.ui.atomiclib.init.AtomicUiKit
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity() {
+    private var homeVM: HomeVM? = null
+
     private val bottomNavigationBar: BottomNavigationBar by lazy {
         findViewById(R.id.bottom_navigator_bar)
     }
@@ -40,6 +47,17 @@ class HomeActivity : BaseLocationActivity() {
     }
     private val viewPagerAdapter: FragmentViewPagerAdapter by lazy {
         HomeFragmentStateAdapter(this)
+    }
+
+
+    private fun setupViewModel() {
+        val supplier = Supplier { HomeVM(HomeRepo()) }
+        homeVM = ViewModelProvider(
+            this,
+            ViewModelProviderFactory(HomeVM::class.java, supplier)
+        ).get(
+            HomeVM::class.java
+        )
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -82,12 +100,27 @@ class HomeActivity : BaseLocationActivity() {
                     "    }\n" +
                     "  ]", object : TypeToken<List<BottomBarConfigData>>() {}.type
         ) ?: emptyList()
+        setupViewModel()
+        setUpObservers()
         viewPagerAdapter.setItems(
             itemList.mapIndexed { index, bottomBarConfigData ->
                 BottomTabData.getFromNetworkData(bottomBarConfigData, index)
             }
         )
         startNextActivity()
+    }
+
+    private fun setUpObservers() {
+        homeVM?.shimmerBgVisiblityLd?.observe(this) {
+            when (it) {
+                true -> shimmerBackground.visibility = View.VISIBLE
+                false -> {
+                    shimmerBackground.visibility = View.GONE
+                    // todo: remove this when config flow is ready
+                    openFeed()
+                }
+            }
+        }
     }
 
     private fun startActivityLogin() {
@@ -127,7 +160,12 @@ class HomeActivity : BaseLocationActivity() {
             CommonLib.ID_PHONE_VERIFICATION -> {
                 when (resultCode == Activity.RESULT_OK) {
                     true -> {
-                        openAddressBottomSheet()
+                        if (LocationHelper.isLatLonPresent()) {
+                            // todo: makeconfigcall here
+                            homeVM?.getLocationInfo(null, PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"), PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0.0"))
+                        } else {
+                            openAddressBottomSheet()
+                        }
                     }
                     false -> {}
                 }

@@ -2,6 +2,7 @@ package com.grofers.customerapp.ui.screens.login;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.location.Location;
 import android.os.Bundle;
 import android.os.Handler;
 import android.text.TextUtils;
@@ -16,6 +17,8 @@ import androidx.lifecycle.ViewModelProvider;
 import com.grofers.customerapp.R;
 import com.grofers.customerapp.base.BaseLocationActivity;
 import com.grofers.customerapp.common.CommonLib;
+import com.grofers.customerapp.common.DeviceLocation;
+import com.grofers.customerapp.common.helpers.LocationHelper;
 import com.grofers.customerapp.common.preferences.PreferencesManager;
 import com.grofers.customerapp.network.NetworkConstants;
 import com.grofers.customerapp.ui.screens.login.interfaces.ButtonClickListener;
@@ -24,6 +27,10 @@ import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback;
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback;
 import com.grofers.customerapp.ui.screens.login.models.Verification;
 import com.grofers.customerapp.utils.FragmentTransitionUtil;
+import com.grofers.quickdelivery.QuickDeliveryLib;
+import com.grofers.quickdelivery.base.init.LocationDetails;
+import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper;
+import com.grofers.quickdelivery.common.helpers.LocationAndAddress;
 import com.mindorks.framework.mvvm.ViewModelProviderFactory;
 import com.truecaller.android.sdk.ITrueCallback;
 import com.truecaller.android.sdk.TrueClient;
@@ -155,35 +162,31 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
     }
 
     private void fetchDeviceLocation() {
-//        detectLocation(
-//            new DeviceLocation.DeviceLocationResultCallback() {
-//                @Override
-//                public void gotLocation(Location location) {
-//                    CommonLib.onLocationChanged(
-//                        grofersDatabaseManager,
-//                        String.valueOf(location.getLatitude()),
-//                        String.valueOf(location.getLongitude()),
-//                        null,
-//                        Address.SOURCE_GPS
-//                    );
-//                }
-//
-//                @Override
-//                public void showLoader() {
-//
-//                }
-//
-//                @Override
-//                public void hideLoader() {
-//
-//                }
-//
-//                @Override
-//                public void failed() {
-//
-//                }
-//            }
-//            , DeviceLocation.LocationUpdateType.ONE_SHOT);
+        detectLocation(
+            new DeviceLocation.DeviceLocationResultCallback() {
+                @Override
+                public void gotLocation(Location location) {
+                    LocationDetails locationDetails = new LocationDetails(location.getLatitude(), location.getLongitude(), "");
+                    AddressAndLocationHelper.INSTANCE.updateUserLocation(locationDetails);
+                    LocationHelper.INSTANCE.onLocationChanged(new LocationAndAddress(locationDetails, null));
+                }
+
+                @Override
+                public void showLoader() {
+
+                }
+
+                @Override
+                public void hideLoader() {
+
+                }
+
+                @Override
+                public void failed() {
+
+                }
+            }
+            , DeviceLocation.LocationUpdateType.ONE_SHOT);
     }
 
     @Override
@@ -428,6 +431,7 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
         this.verification = verification;
         if (CommonLib.isUserVerifiedByServer(verification)) {
 //            deviceInfo.setUserAttributes(verification.getUserAttributes());
+            QuickDeliveryLib.INSTANCE.setAccessToken(verification.getAccessToken());
             saveUserDataInSharedPreferences(verification);
             if (!TextUtils.isEmpty(verification.getMessage())) {
                 showAToast(verification.getMessage());

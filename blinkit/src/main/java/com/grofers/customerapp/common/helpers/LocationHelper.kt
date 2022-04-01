@@ -29,4 +29,11 @@ object LocationHelper {
         PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LONGITUDE, locationAndAddress?.location?.longitude.toString())
         PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS, locationAndAddress?.location?.displayLocation)
     }
-}
+
+    fun isLatLonPresent(): Boolean {
+        if (PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "").isEmpty() || PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "").isEmpty()) {
+            return false
+        }
+        return true
+    }
+ }

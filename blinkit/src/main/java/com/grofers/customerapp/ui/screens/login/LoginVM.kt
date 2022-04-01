@@ -10,7 +10,7 @@ import com.grofers.quickdelivery.base.BaseApiVMImpl
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class LoginVM (val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
+class LoginVM (private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
     val requestOtpLd: LiveData<NumberVerification>
         get() = _requestOtpLd
     val verifyOtpLd: LiveData<Verification>
