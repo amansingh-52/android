@@ -117,4 +117,12 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
     override fun transformData(data: AddressList): RvListHolder {
         TODO("Not yet implemented")
     }
+
+    suspend fun fetchUserAddressList() : AddressList {
+        return service.getUserAddressList()
+    }
+
+    suspend fun deleteUserAddress(addressId: String) : Response<Any?> {
+        return service.deleteUserAddress(addressId)
+    }
 }

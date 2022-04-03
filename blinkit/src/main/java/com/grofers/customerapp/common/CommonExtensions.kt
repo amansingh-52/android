@@ -1,8 +1,10 @@
 package com.grofers.customerapp.common
 
 import android.content.Context
+import android.view.View
 import android.widget.Toast
 import androidx.fragment.app.FragmentManager
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.grofers.customerapp.base.BaseFragment
 
 enum class FragmentStackMethod {
@@ -31,6 +33,14 @@ fun FragmentManager.openFragment(
     }
 }
 
+fun FragmentManager.openBottomSheet(
+    bottomSheet: BottomSheetDialogFragment,
+    tag: String? = null
+
+) {
+    bottomSheet.show(this, tag)
+}
+
 fun Context?.showGrofersToast(message: String, duration:Int = Toast.LENGTH_SHORT, gravity: Int? = null) {
     this?.let { ctx ->
         GrofersToast(ctx).apply {
@@ -40,5 +50,12 @@ fun Context?.showGrofersToast(message: String, duration:Int = Toast.LENGTH_SHORT
                 showToastMessage(message,duration)
             }
         }
+    }
+}
+
+fun View.visibleGoneIf(condition: Boolean) {
+    when(condition) {
+        true -> this.visibility = View.VISIBLE
+        else -> this.visibility = View.GONE
     }
 }

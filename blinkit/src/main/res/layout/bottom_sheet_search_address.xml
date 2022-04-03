@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/yellow_fbf9de">
+
+    <FrameLayout
+        android:id="@+id/crossButtonContainer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        android:translationZ="@dimen/size_20"
+        app:layout_constraintTop_toTopOf="parent">
+
+        <com.zomato.ui.atomiclib.atom.ZIconFontTextView
+            android:id="@+id/crossButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="@dimen/sushi_spacing_extra"
+            android:background="@drawable/grey_circle"
+            android:backgroundTint="@color/sushi_black"
+            android:paddingHorizontal="@dimen/sushi_spacing_macro"
+            android:paddingVertical="@dimen/size_8"
+            android:text="@string/icon_font_cross"
+            android:textColor="@color/color_white"
+            android:textSize="@dimen/sushi_textsize_800"
+            tools:textColor="@color/sushi_white" />
+
+    </FrameLayout>
+
+    <com.zomato.ui.atomiclib.atom.ZTextView
+        android:id="@+id/search_address_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="@dimen/padding_12"
+        android:text="@string/select_a_location"
+        android:textColor="@color/sushi_black"
+        app:textViewType="SEMIBOLD_600"
+        app:layout_constraintTop_toBottomOf="@+id/crossButtonContainer"
+        app:layout_constraintStart_toStartOf="parent"/>
+
+
+
+</androidx.constraintlayout.widget.ConstraintLayout>

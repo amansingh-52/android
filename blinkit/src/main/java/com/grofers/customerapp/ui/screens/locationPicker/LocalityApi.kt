@@ -2,11 +2,15 @@ package com.grofers.customerapp.ui.screens.locationPicker
 
 import com.grofers.customerapp.common.api.ApiConstants
 import com.grofers.customerapp.common.models.geocode.PlacesApiKeyResult
+import com.grofers.customerapp.service.api.Constants
 import com.grofers.customerapp.ui.screens.locationPicker.models.GooglePlacesAutoCompleteResponse
 import com.grofers.customerapp.ui.screens.userAddresses.models.AddressList
 import com.grofers.customerapp.ui.screens.userAddresses.models.ApiLocationInfoResponse
 import retrofit2.Call
+import retrofit2.Response
+import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface LocalityApi {
@@ -30,4 +34,10 @@ interface LocalityApi {
 
     @get:GET("v3/address")
     val userAddresses: Call<AddressList>?
+
+    @GET(Constants.GrofersApi.PATH_ADDRESSES)
+    suspend fun getUserAddressList(): AddressList
+
+    @DELETE("v3/address/{addressId}")
+    suspend fun deleteUserAddress(@Path("addressId") addressID: String): Response<Any?>
 }

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <com.zomato.ui.atomiclib.atom.ZTextView
+        android:id="@+id/location_item"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="start|center_vertical"
+        android:paddingStart="@dimen/sushi_spacing_page_side"
+        android:paddingTop="@dimen/sushi_spacing_page_side"
+        android:paddingEnd="@dimen/sushi_spacing_page_side"
+        android:paddingBottom="@dimen/sushi_spacing_page_side"
+        android:text="@string/add_address"
+        android:textColor="@color/sushi_red_400"
+        app:drawablePadding="@dimen/sushi_spacing_macro"
+        app:drawableStart="@string/icon_font_plus"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:textViewType="MEDIUM_500"
+        tools:text="Current location" />
+
+    <com.grofers.customerapp.base.BNitroSeparator
+        android:id="@+id/location_item_separator"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sushi_spacing_page_side"
+        android:layout_marginEnd="@dimen/sushi_spacing_page_side"
+        android:visibility="gone"
+        app:layout_constraintTop_toBottomOf="@+id/location_item" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

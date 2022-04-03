@@ -435,8 +435,6 @@ public class ActivityLogin extends BaseLocationActivity implements NoResourceBut
     public void onSuccessResponse(Verification verification) {
         this.verification = verification;
         if (CommonLib.isUserVerifiedByServer(verification)) {
-//            deviceInfo.setUserAttributes(verification.getUserAttributes());
-            QuickDeliveryLib.INSTANCE.setAccessToken(verification.getAccessToken());
             saveUserDataInSharedPreferences(verification);
             if (!TextUtils.isEmpty(verification.getMessage())) {
                 showAToast(verification.getMessage());

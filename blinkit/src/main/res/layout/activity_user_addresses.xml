@@ -5,75 +5,20 @@
     android:layout_height="match_parent"
     android:background="@color/sushi_white">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/userAddressRV"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:background="@color/sushi_white"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar_user_address"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/size_56"
+        app:navigationIcon="@drawable/qd_ic_back_arrow"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <LinearLayout
-        android:id="@+id/progress_container"
+    <FrameLayout
+        android:id="@+id/fragment_container"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/sushi_white"
-        android:clickable="true"
-        android:focusable="true"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:visibility="gone">
+        android:layout_height="0dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/toolbar_user_address"
+        app:layout_constraintStart_toStartOf="parent"/>
 
-        <ProgressBar
-            style="?android:attr/progressBarStyleInverse"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/empty_results_container"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_gravity="center"
-        android:background="@color/sushi_white"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:visibility="gone">
-
-        <ImageView
-            android:id="@+id/empty_image"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:layout_marginBottom="@dimen/sushi_spacing_page_side"
-            android:adjustViewBounds="true"
-            android:contentDescription="@null"
-            android:gravity="center"
-            android:scaleType="fitCenter"
-            android:visibility="gone" />
-
-        <com.zomato.ui.atomiclib.atom.ZTextView
-            android:id="@+id/empty_image_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:paddingTop="@dimen/sushi_spacing_page_side"
-            android:text="@string/nothing_here"
-            android:textColor="?android:attr/textColorSecondary"
-            app:textViewType="REGULAR_200" />
-
-        <com.zomato.ui.atomiclib.atom.ZButton
-            android:id="@+id/add_address_button1"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/sushi_spacing_page_side"
-            android:gravity="center"
-            android:text="@string/add_address"
-            app:buttonColor="@color/sushi_red_500"
-            app:buttonDimension="large"
-            app:buttonType="text" />
-    </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

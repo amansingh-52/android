@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.profile.views
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -14,6 +15,7 @@ import com.grofers.customerapp.ui.screens.profile.ProfileSpacingHelper
 import com.grofers.customerapp.ui.screens.profile.ProfileViewModel
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVR
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterVR
+import com.grofers.customerapp.ui.screens.userAddresses.views.UserAddressesActivity
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.BaseRvViewInitializer
@@ -23,6 +25,7 @@ import com.grofers.quickdelivery.quickDeliveryCrystalPage.view.viewrenderer.Snip
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import com.zomato.ui.atomiclib.utils.rv.viewrenderer.ZTextVR
+import com.zomato.ui.lib.data.listing.TextListingData
 import com.zomato.ui.lib.utils.rv.viewrenderer.TextIconItemViewRenderer
 import com.zomato.ui.lib.utils.rv.viewrenderer.TextTagItemViewRenderer
 import dagger.hilt.android.AndroidEntryPoint
@@ -62,7 +65,13 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>() {
             ActionItemsBarVR(null),
             ZTextVR(),
             ProfileFooterVR(),
-            TextIconItemViewRenderer(null),
+            TextIconItemViewRenderer(object : TextIconItemViewRenderer.TextIconItemInteraction {
+                override fun onItemClicked(data: TextListingData) {
+                    if(data.title?.text == "address book") {
+                        startActivity(Intent(activity, UserAddressesActivity::class.java))
+                    }
+                }
+            }),
             TextTagItemViewRenderer(null),
         )
     }
