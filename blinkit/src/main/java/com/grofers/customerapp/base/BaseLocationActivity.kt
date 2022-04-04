@@ -1,6 +1,7 @@
 package com.grofers.customerapp.base
 
 import android.content.Intent
+import androidx.viewbinding.ViewBinding
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.utils.PermissionUtils
 
@@ -8,7 +9,7 @@ import com.grofers.customerapp.utils.PermissionUtils
  * Created by Vishu on 14/02/22.
  */
 
-abstract class BaseLocationActivity: BaseActivity() {
+abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
     private val deviceLocation: DeviceLocation = DeviceLocation()
 
     enum class LocationPermissionState {

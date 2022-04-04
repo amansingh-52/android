@@ -11,7 +11,7 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Android"
+        android:theme="@style/QDTheme.NoActionBar"
         tools:targetApi="S">
 
         <!-- Truecaller SDK partner key -->
@@ -48,18 +48,18 @@
         <activity
             android:name=".ui.screens.home.HomeActivity"
             android:exported="false"
-            android:theme="@style/QDBaseTheme"
             tools:node="merge" />
         <activity
             android:name=".ui.screens.login.ActivityLogin"
             android:exported="false"
-            android:theme="@style/QDBaseTheme"
             android:windowSoftInputMode="adjustResize"
             tools:node="merge" />
+        <!--suppress AndroidDomInspection -->
         <activity
             android:name="com.amazon.identity.auth.device.workflow.WorkflowActivity"
             android:exported="true"
             tools:node="merge" />
+        <!--suppress AndroidDomInspection -->
         <activity
             android:name="amazonpay.silentpay.RedirectUriReceiverActivity"
             android:exported="true"

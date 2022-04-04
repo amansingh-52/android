@@ -1,11 +1,6 @@
 package com.grofers.customerapp.base;
 
-import static com.grofers.customerapp.utils.PermissionUtils.REQUEST_CAMERA;
-import static com.grofers.customerapp.utils.PermissionUtils.REQUEST_CAM_STORAGE;
-import static com.grofers.customerapp.utils.PermissionUtils.REQUEST_CONTACT;
-import static com.grofers.customerapp.utils.PermissionUtils.REQUEST_EMAIL;
-import static com.grofers.customerapp.utils.PermissionUtils.REQUEST_LOCATION;
-import static com.grofers.customerapp.utils.PermissionUtils.REQUEST_STORAGE;
+import static com.grofers.customerapp.utils.PermissionUtils.*;
 
 import android.content.Context;
 import android.content.Intent;
@@ -23,19 +18,17 @@ import android.widget.ImageView;
 import androidx.annotation.CallSuper;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.NavUtils;
-import androidx.core.app.TaskStackBuilder;
 import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
+import androidx.viewbinding.ViewBinding;
 
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.api.GoogleApiClient;
 import com.grofers.customerapp.base.interfaces.ChangeFragment;
 import com.grofers.customerapp.base.interfaces.PermissionListener;
 import com.grofers.customerapp.common.CommonLib;
-import com.grofers.customerapp.common.preferences.PreferencesManager;
 import com.grofers.customerapp.utils.PermissionUtils;
+import com.grofers.quickdelivery.base.ViewBindingActivity;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -43,7 +36,7 @@ import java.util.Map;
 /**
  * Created by Amandeep Anguralla on 3/12/15.
  */
-public abstract class BaseActivity extends AppCompatActivity implements ChangeFragment, PermissionListener,
+public abstract class BaseActivity<VB extends ViewBinding> extends ViewBindingActivity<VB> implements ChangeFragment, PermissionListener,
         GoogleApiClient.ConnectionCallbacks, GoogleApiClient.OnConnectionFailedListener {
 
     public static final String FROM_DEEPLINK = "fromDeepLink";

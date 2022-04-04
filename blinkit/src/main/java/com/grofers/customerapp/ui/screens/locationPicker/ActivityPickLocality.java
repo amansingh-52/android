@@ -5,6 +5,7 @@
 //import android.content.Intent;
 //import android.location.Location;
 //import android.location.LocationManager;
+//import android.location.LocationProvider;
 //import android.os.Bundle;
 //import android.text.Editable;
 //import android.text.TextUtils;
@@ -20,6 +21,7 @@
 //
 //import androidx.annotation.NonNull;
 //import androidx.annotation.Nullable;
+//import androidx.appcompat.app.AppCompatActivity;
 //import androidx.appcompat.widget.Toolbar;
 //import androidx.core.content.ContextCompat;
 //import androidx.fragment.app.DialogFragment;
@@ -35,13 +37,15 @@
 //import com.grofers.customerapp.analyticsv2.screen.ScreenType;
 //import com.grofers.customerapp.analyticsv2.screen.ScreenVisitTrackMode;*/
 //import com.grofers.customerapp.common.CommonLib;
+//import com.grofers.customerapp.common.DeviceLocation;
 //import com.grofers.customerapp.common.models.geocode.GooglePlacesLocationObject;
 //import com.grofers.customerapp.common.preferences.PreferencesManager;
+//import com.grofers.customerapp.common.views.EditTextRegularFontKeyboard;
 //import com.grofers.customerapp.common.views.IconTextView;
-//import com.grofers.customerapp.customclickhandlers.RecyclerViewItemClick;
+//import com.grofers.customerapp.common.views.clickhandler.RecyclerViewItemClick;
 //import com.grofers.customerapp.customdialogs.CustomDialogBox;
-//import com.grofers.customerapp.customviews.EditTextRegularFontKeyboard;
-//import com.grofers.customerapp.data.DBWrapper;
+//
+////import com.grofers.customerapp.data.DBWrapper;
 //import com.grofers.customerapp.interfaces.CustomListener;
 //import com.grofers.customerapp.interfaces.NoticeDialogListener;
 //import com.grofers.customerapp.interfaces.RetroErrorListener;
@@ -50,24 +54,15 @@
 //import com.grofers.customerapp.ui.screens.locationPicker.LocationDetailApiListener;
 //import com.grofers.customerapp.locationService.LocationProvider;
 //import com.grofers.customerapp.locationService.LocationService;
-//import com.grofers.customerapp.log.Log;
-//import com.grofers.customerapp.models.GeoCodeJSON.GooglePlacesLocationObject;
-//import com.grofers.customerapp.models.GeoCodeJSON.PlacesApiKeyResult;
-//import com.grofers.customerapp.models.address.Address;
-//import com.grofers.customerapp.models.address.AddressList;
-//import com.grofers.customerapp.models.locationInfo.CoordinatesModel;
-//import com.grofers.customerapp.models.orderhistory.RecyclerItem;
 //import com.grofers.customerapp.singletons.DeviceLocation;
 //import com.grofers.customerapp.singletons.MerchantChange;
 //import com.grofers.customerapp.ui.screens.myAddresses.models.Address;
 //import com.grofers.customerapp.utils.AddressSelectionType;
 //import com.grofers.customerapp.utils.AddressUtils;
 //import com.grofers.customerapp.utils.Api;
-//import com.grofers.customerapp.utils.CommonLib;
 //import com.grofers.customerapp.utils.PermissionUtils;
 //import com.grofers.customerapp.utils.RemoteConfigUtils;
-//import com.grofers.customerapp.utils.analytics.AnalyticsManager;
-//import com.grofers.quickdelivery.base.ViewBindingActivity;
+////import com.grofers.customerapp.utils.analytics.AnalyticsManager;
 //
 //import org.androidannotations.annotations.*;
 //
@@ -87,8 +82,8 @@
 //import fr.castorflex.android.circularprogressbar.CircularProgressBar;
 //
 //@AndroidEntryPoint
-//public class ActivityPickLocality extends ViewBindingActivity<>
-//        implements NoticeDialogListener, DeviceLocation.DeviceLocationResultCallback,
+//public class ActivityPickLocality extends AppCompatActivity
+//        implements DeviceLocation.DeviceLocationResultCallback,
 //        EditTextRegularFontKeyboard.OnBackPressedInterface {
 //    private static final String LOG_TAG = ActivityPickLocality.class.getSimpleName();
 //
@@ -107,9 +102,6 @@
 //
 //    @Inject
 //    protected DeviceLocation deviceLocation;
-//
-//    @Inject
-//    protected MerchantChange merchantChange;
 //
 //    @Inject
 //    protected LocationProvider locationProvider;
@@ -495,12 +487,12 @@
 //        }, new RetroErrorListener() {
 //            @Override
 //            public void onErrorResponse(Throwable t) {
-//                Log.e(LOG_TAG, "onErrorResponse() called with " + "error = [" + t + "]", CommonLib.Priority.VERY_HIGH);
+////                Log.e(LOG_TAG, "onErrorResponse() called with " + "error = [" + t + "]", CommonLib.Priority.VERY_HIGH);
 //            }
 //
 //            @Override
 //            public void onErrorResponse(Object response, int statusCode, Map headers, String apiUrl) {
-//                Log.e(LOG_TAG, "onErrorResponse() called with " + "status code = [" + statusCode + "]", CommonLib.Priority.VERY_HIGH);
+////                Log.e(LOG_TAG, "onErrorResponse() called with " + "status code = [" + statusCode + "]", CommonLib.Priority.VERY_HIGH);
 //            }
 //        });
 //    }

@@ -15,7 +15,6 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.ViewBindingFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.databinding.BFragmentLoginBinding
-import com.grofers.customerapp.ui.screens.locationPicker.LocationSearchFragment
 import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback
 import com.grofers.customerapp.utils.LoginSignUpUtils.RC_HINT
 import com.grofers.customerapp.utils.LoginSignUpUtils.fetchLoginHints
@@ -34,7 +33,7 @@ class FragmentLogin : ViewBindingFragment<BFragmentLoginBinding>(), View.OnClick
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         unpackBundle(arguments)
-        (activity as? ActivityLogin)?.window?.statusBarColor = resources.getColor(R.color.purple_200)
+        (activity as? ActivityLogin)?.window?.statusBarColor = resources.getColor(R.color.GRO9)
     }
 
     private fun unpackBundle(bundle: Bundle?) {

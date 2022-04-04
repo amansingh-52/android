@@ -3,14 +3,9 @@ package com.grofers.customerapp.ui.component.bottomnavigationbar
 import android.annotation.SuppressLint
 import android.content.Context
 import android.database.DataSetObserver
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
-import android.graphics.ColorMatrix
-import android.graphics.ColorMatrixColorFilter
 import android.transition.TransitionManager
 import android.util.AttributeSet
-import android.util.Base64
-import android.util.Log
 import android.util.TypedValue
 import android.view.View
 import android.widget.LinearLayout
@@ -30,7 +25,6 @@ import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.animation.ZLottieAnimationView
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.atom.ZIconFontTextView
-import com.zomato.ui.atomiclib.atom.ZRoundedImageView
 import com.zomato.ui.atomiclib.atom.ZTag
 import com.zomato.ui.atomiclib.atom.ZTextView
 import com.zomato.ui.atomiclib.data.ColorData
@@ -47,7 +41,6 @@ import com.zomato.ui.atomiclib.utils.getTextBounds
 import com.zomato.ui.atomiclib.utils.setIconData
 import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawableWithStroke
 import com.zomato.ui.atomiclib.utils.setTextDataWithMarkdown
-import com.zomato.zimageloader.ZImageLoader
 import java.lang.ref.WeakReference
 
 class BottomNavigationBar @JvmOverloads constructor(
@@ -291,7 +284,7 @@ class BottomNavigationBar @JvmOverloads constructor(
 
     private inner class ViewPagerOnTabSelectedListener : OnTabSelectedListener {
         override fun onTabSelected(position: Int, tabId: String?) {
-            viewPager?.currentItem = position
+            viewPager?.setCurrentItem(position, false)
         }
     }
 

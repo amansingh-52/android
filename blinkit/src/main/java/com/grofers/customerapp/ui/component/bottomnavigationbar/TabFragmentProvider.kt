@@ -2,7 +2,6 @@ package com.grofers.customerapp.ui.component.bottomnavigationbar
 
 import android.os.Bundle
 import androidx.fragment.app.Fragment
-import com.grofers.customerapp.ui.screens.home.TempFragment
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
 import com.grofers.quickdelivery.common.deeplink.BlinkitDeeplinkHelper
 import com.grofers.quickdelivery.common.deeplink.BlinkitModelFetcher
