@@ -3,7 +3,7 @@ package com.grofers.customerapp.ui.screens.login.models
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
 import com.grofers.customerapp.common.User
-import com.grofers.customerapp.common.api.UserAttributes
+import com.grofers.customerapp.common.models.application.UserAttributes
 import java.io.Serializable
 
 data class Verification (

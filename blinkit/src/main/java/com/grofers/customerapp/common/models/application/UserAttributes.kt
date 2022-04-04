@@ -1,4 +1,4 @@
-package com.grofers.customerapp.common.api
+package com.grofers.customerapp.common.models.application
 
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
