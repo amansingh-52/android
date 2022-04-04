@@ -1,10 +1,12 @@
-package com.grofers.customerapp.ui.screens.myAddresses.models
+package com.grofers.customerapp.ui.screens.userAddresses.models
 
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
+import com.grofers.customerapp.ui.screens.userAddresses.ViewHolderType
+import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import java.io.Serializable
 
-data class Address (
+data class Address(
     @Expose @SerializedName("location_source")
     var locationSource: String? = null,
     @Expose @SerializedName("city")
@@ -34,15 +36,15 @@ data class Address (
     @Expose @SerializedName("id")
     var id: Int,
     @Expose @SerializedName("address_type")
-    var addressType: Int? = 0
-): Serializable {
+    var addressType: Int? = 0,
+
+    var addressTag: String? = null,
+) : Serializable, RecyclerViewDataInterface {
+    override fun getType(): Int = ViewHolderType.LOCATION_ITEM
+
     companion object {
         const val LABEL_HOME = "home"
         const val LABEL_OFFICE = "office"
         const val LABEL_OTHER = "other"
-
-        const val SOURCE_MAP = "map"
-        const val SOURCE_GPS = "gps"
-        const val SOURCE_KEYBOARD = "keyboard"
     }
 }

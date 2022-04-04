@@ -21,11 +21,13 @@ import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.Verification
 import com.grofers.customerapp.utils.FragmentTransitionUtil.getForwardAnimatedFragmentTransaction
+import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.truecaller.android.sdk.ITrueCallback
 import com.truecaller.android.sdk.TrueClient
 import com.truecaller.android.sdk.TrueError
 import com.truecaller.android.sdk.TrueProfile
+import javax.inject.Inject
 
 /**
  * Created by Abhi1 on 09/01/15.
@@ -47,8 +49,8 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
     private val TAG_TAKE_PHONE_NUMBER = "take_phone_number"
     private val TRUECALLER_VERIFY_REQUEST = 1
 
-    //    @Inject
-    //    public RemoteConfigUtils remoteConfigUtils;
+    @Inject
+    lateinit var remoteConfigUtils: RemoteConfigUtils
     //
     //    @Inject
     //    public GrofersDatabaseManager grofersDatabaseManager;
@@ -163,7 +165,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
 
     public override fun onResume() {
         super.onResume()
-        setFragmentContainerID(R.id.login_container)
+        fragmentContainerID = R.id.login_container
         if (call) {
             callCount = 0
             val handler = Handler()
@@ -265,7 +267,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         currentId = fragmentId
         when (fragmentId) {
             ID_NU_LOGIN -> {
-                if (!isActivityDestroyed) {
+                if (!isActivityDestroyed()) {
                     val fragment = FragmentLogin()
                     bundle!!.putString(CommonLib.BundleConstants.PHONE, phone)
                     fragment.arguments = bundle
@@ -274,7 +276,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                 }
             }
             ID_COMPLETE_REGISTRATION -> {
-                if (!isActivityDestroyed) {
+                if (!isActivityDestroyed()) {
                     verificationBundle = bundle
                     val fragment = FragmentCompleteRegistration()
                     bundle!!.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
@@ -290,7 +292,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                 }
             }
             ID_ABOUT_US_DETAIL -> {
-                if (!isActivityDestroyed) {
+                if (!isActivityDestroyed()) {
 //                    UIUtils.hideKeyboard(this);
                     val fragment = FragmentAboutUsDetail()
                     fragment.arguments = bundle
@@ -301,9 +303,9 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                         .commit()
                 } else {
                 }
-            }
-            CommonLib.ID_SERVER_ERROR -> loadServerErrorFragment(bundle)
-            CommonLib.ID_NO_INTERNET -> loadNoInternetFragment(bundle)
+            }/*
+            CommonLib.ID_SERVER_ERROR ->
+            CommonLib.ID_NO_INTERNET ->*/
             else -> throw UnsupportedOperationException("Fragment with id $fragmentId not found")
         }
     }

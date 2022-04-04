@@ -8,19 +8,22 @@ import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.service.location.LocationProvider
 import com.grofers.customerapp.service.location.LocationService
 import com.grofers.customerapp.ui.screens.locationPicker.models.GooglePlacesLocationObject
-import com.grofers.customerapp.ui.screens.myAddresses.models.AddressList
-import com.grofers.customerapp.ui.screens.myAddresses.models.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.userAddresses.models.AddressList
+import com.grofers.customerapp.ui.screens.userAddresses.models.ApiLocationInfoResponse
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.ApiParams
 import com.grofers.quickdelivery.base.BaseRepository
 import com.grofers.quickdelivery.base.RvListHolder
-import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
-import javax.inject.Inject
 
 class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.java) {
      private var deviceLocation = DeviceLocation()
@@ -81,8 +84,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
     private fun  getUserAddressesFetchedCallback(it: CancellableContinuation<AddressList>): Callback<AddressList> {
         return object : Callback<AddressList> {
             override fun onResponse(
-                    call: Call<AddressList>,
-                    response: Response<AddressList>
+                call: Call<AddressList>,
+                response: Response<AddressList>
             ) {
                 _loaderViewLd.value = false
                 response.body()?.let { it1 ->
@@ -118,5 +121,13 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 
     override fun transformData(data: AddressList): RvListHolder {
         TODO("Not yet implemented")
+    }
+
+    suspend fun fetchUserAddressList() : AddressList {
+        return service.getUserAddressList()
+    }
+
+    suspend fun deleteUserAddress(addressId: String) : Response<Any?> {
+        return service.deleteUserAddress(addressId)
     }
 }

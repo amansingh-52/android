@@ -14,6 +14,7 @@ import com.google.android.gms.auth.api.credentials.Credential
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.ViewBindingFragment
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BFragmentLoginBinding
 import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback
 import com.grofers.customerapp.utils.LoginSignUpUtils.RC_HINT
@@ -64,18 +65,18 @@ class FragmentLogin : ViewBindingFragment<BFragmentLoginBinding>(), View.OnClick
                     activity?.finish()
                 }
                 R.id.terms_of_service -> {
-//                    val bundle = Bundle()
-//                    bundle.putString(CommonLib.BundleConstants.URL, (activity as? ActivityLogin)?.remoteConfigUtils?.termsAndConditionsUrl)
-//                    bundle.putString(CommonLib.BundleConstants.TITLE, getString(R.string.str_terms_conditions))
-//                    (activity as? ActivityLogin)?.loadFragment(bundle,
-//                        Companion.ID_ABOUT_US_DETAIL, "terms&conditions")
+                    val bundle = Bundle()
+                    bundle.putString(CommonLib.BundleConstants.URL, (activity as? ActivityLogin)?.remoteConfigUtils?.termsAndConditionsUrl)
+                    bundle.putString(CommonLib.BundleConstants.TITLE, getString(R.string.str_terms_conditions))
+                    (activity as? ActivityLogin)?.loadFragment(bundle,
+                        Companion.ID_ABOUT_US_DETAIL, "terms&conditions")
                 }
                 R.id.privacy_policy -> {
-//                    val bundle = Bundle()
-//                    bundle.putString(CommonLib.BundleConstants.URL, (activity as? ActivityLogin)?.remoteConfigUtils?.privacyPolicyUrl)
-//                    bundle.putString(CommonLib.BundleConstants.TITLE, getString(R.string.str_privacy_policty))
-//                    (activity as? ActivityLogin)?.loadFragment(bundle,
-//                        Companion.ID_ABOUT_US_DETAIL, "privacy_policy")
+                    val bundle = Bundle()
+                    bundle.putString(CommonLib.BundleConstants.URL, (activity as? ActivityLogin)?.remoteConfigUtils?.privacyPolicyUrl)
+                    bundle.putString(CommonLib.BundleConstants.TITLE, getString(R.string.str_privacy_policty))
+                    (activity as? ActivityLogin)?.loadFragment(bundle,
+                        Companion.ID_ABOUT_US_DETAIL, "privacy_policy")
                 }
                 R.id.input_phone -> {
                     if (activity != null && TextUtils.isEmpty(binding.inputPhone.text) && isSimCardPresent(mContext)) {
@@ -143,9 +144,9 @@ class FragmentLogin : ViewBindingFragment<BFragmentLoginBinding>(), View.OnClick
         imm.hideSoftInputFromWindow(binding.inputPhone.windowToken, 0)
         if (isValidIndiaMobileNumber(mPhoneNumber)) {
             bundle.putString(CommonLib.BundleConstants.PHONE, mPhoneNumber)
-            fragmentLoader.loadFragment(bundle, ActivityLogin.ID_COMPLETE_REGISTRATION, "COMPLETE REGISTRATION")
+            baseFragmentLoader?.loadFragment(bundle, ActivityLogin.ID_COMPLETE_REGISTRATION, "COMPLETE REGISTRATION")
         } else {
-            grofersToast.showToastMessage("Please enter a valid phone number of 10 digits")
+            context?.showGrofersToast("Please enter a valid phone number of 10 digits")
         }
     }
 
@@ -169,7 +170,7 @@ class FragmentLogin : ViewBindingFragment<BFragmentLoginBinding>(), View.OnClick
                         binding.inputPhone.setSelection(binding.inputPhone.text?.length ?: 0)
                         onGetOtpAction(null)
                     } else {
-                        showAToast("Please try again with a different mobile number")
+                        context?.showGrofersToast("Please try again with a different mobile number")
                         binding.inputPhone.setSelection(binding.inputPhone.text?.length ?: 0)
                         showKeyboard(binding.inputPhone)
                     }

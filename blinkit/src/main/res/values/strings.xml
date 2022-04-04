@@ -15,17 +15,18 @@
     <!-- Phone login -->
     <string name="str_phone_verification_text">we will send an sms with a verification code to this number</string>
     <string name="get_otp">get verification code</string>
-    <string name="otp_sent">we\'ve sent a verification code to +91 %s </string>
+    <string name="otp_sent">we\'ve sent a verification code to &lt;br /&gt; &lt;b> +91%s &lt;/b></string>
     <string name="str_verification_code">verification code</string>
     <string name="enter_number">enter number</string>
     <string name="enter_code">enter code</string>
     <string name="resend_otp">resend verification code</string>
     <string name="resend_otp_in">resend verification code in</string>
     <string name="didnt_receive_code">didn\'t receive code</string>
+    <string name="resend_sms_in">Resend SMS in %s</string>
+    <string name="resend_sms">Resend SMS</string>
     <string name="one_tap_otp_sent" formatted="false">%s has sent an sms with an activation code to +91 %s</string>
     <string name="request_timed_out">request timed out. please try again later</string>
     <string name="cant_read_otp">could not detect OTP. please enter manually</string>
-
 
     <!--GPS Prompt constants-->
     <string name="permission_off_title">location permission is off</string>
@@ -61,4 +62,20 @@
 
     <string name="profile_header_title">your profile</string>
     <string name="profile_header_subtitle">Log in ro sign up to view your complete profile</string>
+
+    <string name="nothing_here">Nothing here yet</string>
+    <string name="add_address">Add Address</string>
+    <string name="emptycases_no_internet">Could not connect to the internet. Please check your network.</string>
+    <string name="ordersdk_location_not_found_message">Check for spelling errors or search for a nearby location</string>
+    <string name="delivery_address_tag">Delivery address</string>
+    <string name="edit_text">Edit</string>
+    <string name="delete_text">Delete</string>
+    <string name="address_delete_ask">Are you sure you want to delete this address?</string>
+    <string name="location_delete_ask">Are you sure you want to delete this location?</string>
+    <string name="yes">YES</string>
+    <string name="no">NO</string>
+    <string name="error_try_again">Something went wrong. \nPlease try again later</string>
+    <string name="address_deleted">Address deleted</string>
+    <string name="select_a_location">Select a location</string>
+
 </resources>

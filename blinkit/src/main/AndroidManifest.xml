@@ -24,6 +24,7 @@
             android:exported="false" />
         <activity
             android:name=".ui.screens.splash.SplashActivity"
+            android:theme="@style/SplashTheme"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -58,6 +59,16 @@
         <activity
             android:name="com.amazon.identity.auth.device.workflow.WorkflowActivity"
             android:exported="true"
+            tools:node="merge" />
+        <activity
+            android:name=".ui.screens.userAddresses.views.UserAddressesActivity"
+            android:exported="true"
+            android:theme="@style/QDTheme.NoActionBar"
+            tools:node="merge" />
+        <activity
+            android:name=".ui.screens.searchAddress.view.SearchAddressActivity"
+            android:exported="true"
+            android:theme="@style/QDTheme.Transparent"
             tools:node="merge" />
         <!--suppress AndroidDomInspection -->
         <activity

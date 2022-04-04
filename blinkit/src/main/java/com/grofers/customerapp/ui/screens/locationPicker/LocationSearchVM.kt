@@ -2,12 +2,17 @@ package com.grofers.customerapp.ui.screens.locationPicker
 
 import android.location.Location
 import android.view.Gravity
-import androidx.lifecycle.*
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.Observer
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import com.grofers.customerapp.R
 import com.grofers.customerapp.ui.screens.locationPicker.models.GooglePlacesLocationObject
-import com.grofers.customerapp.ui.screens.myAddresses.models.Address
-import com.grofers.customerapp.ui.screens.myAddresses.models.AddressList
-import com.grofers.customerapp.ui.screens.myAddresses.models.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.userAddresses.models.Address
+import com.grofers.customerapp.ui.screens.userAddresses.models.AddressList
+import com.grofers.customerapp.ui.screens.userAddresses.models.ApiLocationInfoResponse
 import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.BaseRvDataHolderImpl
 import com.grofers.quickdelivery.base.init.LocationDetails

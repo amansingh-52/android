@@ -1,136 +1,74 @@
 <?xml version="1.0" encoding="utf-8"?>
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/registration_scroll_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:clipToPadding="false"
+    android:background="@color/white"
     android:orientation="vertical">
 
-<!--    <com.grofers.customerapp.common.views.Toolbar-->
-<!--        android:id="@+id/toolbar"-->
-<!--        android:layout_width="match_parent"-->
-<!--        android:layout_height="@dimen/action_bar_size"-->
-<!--        app:state="0" />-->
-
-    <ScrollView
-        android:id="@+id/complete_reg_parent_view"
+    <com.zomato.ui.atomiclib.atom.ZTextView
+        android:id="@+id/verification_msg_text"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="@color/white"
-        android:fillViewport="true"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sushi_spacing_base"
+        android:layout_marginTop="@dimen/sushi_spacing_loose"
+        android:layout_marginEnd="@dimen/sushi_spacing_base"
         android:gravity="center"
-        android:scrollbarStyle="outsideOverlay">
+        android:text="Enter the verification code sent to" />
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingHorizontal="@dimen/qd_padding_16"
-            android:paddingBottom="@dimen/qd_padding_16">
+    <com.zomato.ui.lib.atom.ZOtpEditText
+        android:id="@+id/otp_edit_text"
+        android:text=""
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/size50"
+        android:layout_marginTop="@dimen/size_40"
+        android:digits="1234567890"
+        android:inputType="number"
+        android:maxLength="4"
+        android:paddingStart="@dimen/sushi_spacing_micro"
+        android:paddingEnd="@dimen/sushi_spacing_micro"
+        android:textSize="@dimen/sushi_textsize_600"
+        app:zotp_background_color="@color/sushi_white"
+        app:zotp_border_color="@color/sushi_grey_300"
+        app:zotp_focused_border_color="@color/sushi_black"
+        app:zotp_item_border_width="@dimen/border_stroke_width"
+        app:zotp_item_corner_radius="@dimen/corner_radius"
+        app:zotp_item_height="@dimen/sushi_action_item_size"
+        app:zotp_item_spacing="@dimen/sushi_spacing_extra"
+        app:zotp_item_width="@dimen/size_44" />
 
-            <com.grofers.customerapp.common.views.TextViewBoldFont
-                android:id="@+id/toolbar_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="@string/str_verification_code"
-                android:textColor="@color/GRC1"
-                android:textSize="@dimen/font_size_xxxxlarge"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
+    <com.zomato.ui.atomiclib.atom.ZTextView
+        android:id="@+id/tv_toast_message"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sushi_spacing_extra"
+        android:layout_marginTop="@dimen/sushi_spacing_macro"
+        android:layout_marginEnd="@dimen/sushi_spacing_extra"
+        android:alpha="0"
+        android:gravity="center"
+        android:visibility="visible"
+        app:textViewType="REGULAR_200" />
 
-            <com.grofers.customerapp.common.views.TextViewRegularFont
-                android:id="@+id/tv_message"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/qd_margin_8"
-                android:layout_marginEnd="@dimen/qd_margin_16"
-                android:text="@string/str_phone_verification_text"
-                android:textColor="@color/GRC2"
-                android:textSize="@dimen/font_size_mini"
-                app:layout_constraintTop_toBottomOf="@id/toolbar_title"
-                tools:text="we've sent a verification code on +91 9804470987 to proceed" />
+    <com.zomato.ui.atomiclib.atom.ZTextView
+        android:id="@+id/resend_text"
+        android:layout_width="match_parent"
+        android:gravity="center"
+        android:layout_height="wrap_content"
+        android:textAlignment="center"
+        android:padding="@dimen/sushi_spacing_base"
+        android:text="Resend SMS "
+        android:layout_marginTop="@dimen/sushi_spacing_base"
+        app:textViewType="SEMIBOLD_300"
+        android:onClick="@{() -> data.onTryOtherLoginClicked()}"
+        android:textColor="@color/sushi_red_500" />
 
-            <com.grofers.customerapp.common.views.EditTextBoldFont
-                android:id="@+id/et_enter_code"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/qd_margin_32"
-                android:background="@null"
-                android:digits="0123456789"
-                android:hint="@string/enter_code"
-                android:inputType="phone"
-                android:letterSpacing="0.075"
-                android:imeOptions="actionDone"
-                android:maxLength="4"
-                android:maxLines="1"
-                android:textColor="@color/GRC1"
-                android:textColorHint="@color/GRC6"
-                android:textCursorDrawable="@drawable/cursor_black_rounded"
-                android:textSize="@dimen/font_size_tera"
-                android:textStyle="bold"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tv_message"
-                tools:text="1234" />
+    <com.zomato.ui.atomiclib.atom.ZProgressBar
+        android:id="@+id/progress"
+        style="?android:attr/progressBarStyleInverse"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/sushi_spacing_extra"
+        android:visibility="invisible" />
 
-            <com.grofers.customerapp.common.views.TextViewRegularFont
-                android:id="@+id/tv_otp_error"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/qd_margin_8"
-                android:textColor="@color/red_ff3333"
-                android:textSize="@dimen/font_size_tiny"
-                android:visibility="gone"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/et_enter_code"
-                tools:text="please enter valid code" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="@dimen/qd_margin_16"
-                android:orientation="horizontal"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/tv_otp_error"
-                app:layout_constraintVertical_bias="1">
-
-                <com.grofers.customerapp.common.views.TextViewRegularFont
-                    android:id="@+id/tv_resend_code_1"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:maxLines="1"
-                    android:text="@string/didnt_receive_code"
-                    android:textColor="@color/light_grey_999999"
-                    android:textSize="@dimen/font_size_mini" />
-
-                <LinearLayout
-                    android:id="@+id/resend_code_container"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <com.grofers.customerapp.common.views.TextViewBoldFont
-                        android:id="@+id/tv_resend_code_2"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/qd_margin_8"
-                        android:maxLines="1"
-                        android:text="@string/resend_otp"
-                        android:textColor="@color/GRG1"
-                        android:textSize="@dimen/font_size_mini" />
-
-                    <com.grofers.customerapp.common.views.IconTextView
-                        android:id="@+id/tv_forward"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="@dimen/qd_margin_4"
-                        android:layout_marginTop="1dp"
-                        android:text="@string/icon_font_food_icon"
-                        android:textColor="@color/GRG1"
-                        android:textSize="@dimen/font_icon_size_12" />
-                </LinearLayout>
-            </LinearLayout>
-        </androidx.constraintlayout.widget.ConstraintLayout>
-    </ScrollView>
 </LinearLayout>

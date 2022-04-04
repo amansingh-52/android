@@ -15,18 +15,20 @@ import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.network.NetworkPreferences
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.quickdelivery.QuickDeliveryLib
-import com.grofers.quickdelivery.base.init.*
+import com.grofers.quickdelivery.base.init.ContactDetails
+import com.grofers.quickdelivery.base.init.HostAppType
+import com.grofers.quickdelivery.base.init.InitModel
+import com.grofers.quickdelivery.base.init.LoadingErrorStateData
+import com.grofers.quickdelivery.base.init.LocationDetails
+import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
+import com.grofers.quickdelivery.base.init.UserAddress
+import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.ui.screens.cart.CartConstants
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.NetworkConfig
 import com.zomato.ui.atomiclib.init.AtomicUiKit
 import dagger.hilt.android.HiltAndroidApp
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
-import java.lang.StringBuilder
 
 @HiltAndroidApp
 class BlinkitApplication : Application() {
@@ -58,6 +60,8 @@ class BlinkitApplication : Application() {
             ),
             object : QuickDeliverySDKCallback {
                 override suspend fun getAccessToken(): String {
+                    QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
+//                    Todo: Call Logout of blinkit
                     return PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null)
                 }
 

@@ -5,6 +5,7 @@ import com.grofers.customerapp.common.helpers.ScreenMetricsHelper
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
+import com.grofers.quickdelivery.network.authenticator.NetworkAuthKeyInterceptor
 import com.grofers.quickdelivery.network.authenticator.NetworkAuthenticator
 import com.grofers.quickdelivery.network.interceptor.DynamicHeaderInterceptor
 import com.zomato.commons.network.NetworkPreferencesInterface
@@ -167,6 +168,8 @@ internal class NetworkPreferences : NetworkPreferencesInterface {
         interceptorList.add(DynamicHeaderInterceptor)
 
         interceptorList.add(NetworkAuthenticator())
+
+        interceptorList.add(NetworkAuthKeyInterceptor())
 
         return interceptorList
     }

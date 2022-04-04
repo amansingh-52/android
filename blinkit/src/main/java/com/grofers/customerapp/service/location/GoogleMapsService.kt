@@ -12,7 +12,11 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.OnMapReadyCallback
-import com.google.android.gms.maps.model.*
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MarkerOptions
+import com.google.android.gms.maps.model.PolygonOptions
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.preferences.PreferencesManager
@@ -20,13 +24,9 @@ import com.grofers.customerapp.ui.screens.addAddress.MapsListener
 import com.grofers.customerapp.ui.screens.addAddress.models.Polygon
 import com.grofers.customerapp.ui.screens.locationPicker.LocalityApi
 import com.grofers.customerapp.ui.screens.locationPicker.models.GooglePlacesLocationObject
-import com.grofers.customerapp.ui.screens.myAddresses.models.Address
-import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.ui.screens.userAddresses.models.Address
 import com.grofers.quickdelivery.network.NetworkConstants
 import com.zomato.commons.network.retrofit.RetrofitHelper
-import org.json.JSONArray
-import org.json.JSONException
-import org.json.JSONObject
 import java.util.*
 
 class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(deviceLocation) {

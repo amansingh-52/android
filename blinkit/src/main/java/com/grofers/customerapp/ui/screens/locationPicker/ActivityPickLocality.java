@@ -56,7 +56,7 @@
 //import com.grofers.customerapp.locationService.LocationService;
 //import com.grofers.customerapp.singletons.DeviceLocation;
 //import com.grofers.customerapp.singletons.MerchantChange;
-//import com.grofers.customerapp.ui.screens.myAddresses.models.Address;
+//import com.grofers.customerapp.ui.screens.userAddresses.models.Address;
 //import com.grofers.customerapp.utils.AddressSelectionType;
 //import com.grofers.customerapp.utils.AddressUtils;
 //import com.grofers.customerapp.utils.Api;

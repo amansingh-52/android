@@ -2,9 +2,12 @@ package com.grofers.customerapp.ui.screens.home
 
 import android.app.Activity
 import android.content.Intent
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
+import androidx.core.util.Supplier
+import androidx.lifecycle.ViewModelProvider
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.google.gson.Gson
@@ -12,6 +15,8 @@ import com.google.gson.reflect.TypeToken
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.databinding.ActivityHomeBinding
 import com.grofers.customerapp.ui.component.bottomnavigationbar.BottomNavigationBar
 import com.grofers.customerapp.ui.component.bottomnavigationbar.BottomTabData
@@ -22,11 +27,14 @@ import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
+import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>() {
+    private var homeVM: HomeVM? = null
+
     private val bottomNavigationBar: BottomNavigationBar by lazy {
         findViewById(R.id.bottom_navigator_bar)
     }
@@ -34,7 +42,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>() {
         findViewById(R.id.shimmer_background)
     }
     private val viewPager: ViewPager2 by lazy {
-        findViewById(R.id.view_pager)
+        val viewPager = findViewById<ViewPager2>(R.id.view_pager)
+        viewPager.adapter = viewPagerAdapter as FragmentStateAdapter
+        viewPager
     }
     private val viewPagerAdapter: FragmentViewPagerAdapter by lazy {
         HomeFragmentStateAdapter(this)
@@ -43,57 +53,19 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>() {
     override fun customStatusBar(): QdStatusBarConfig? {
         return QdStatusBarConfig(QdStatusBarConfig.StatusBarColorType.LIGHT, ResourceUtils.getColor(R.color.GRO3))
     }
-    private fun startActivityLogin() {
-        val oldIntent = intent
-        val newIntent = Intent(
-            oldIntent.action, oldIntent.data,
-            this, ActivityLogin::class.java
+
+    private fun setupViewModel() {
+        val supplier = Supplier { HomeVM(HomeRepo()) }
+        homeVM = ViewModelProvider(
+            this,
+            ViewModelProviderFactory(HomeVM::class.java, supplier)
+        ).get(
+            HomeVM::class.java
         )
-        newIntent.putExtra(CommonLib.BundleConstants.SOURCE, "Home")
-        startActivityForResult(newIntent, CommonLib.ID_PHONE_VERIFICATION)
     }
 
-    private fun startNextActivity() {
-        if (!LoginSignUpUtils.isUserLoggedIn()) {
-            startActivityLogin()
-        } else if (AddressAndLocationHelper.checkIfLocationAbsent()){
-            openAddressBottomSheet()
-        } else {
-            openFeed()
-        }
-    }
-
-    private fun openAddressBottomSheet() {
-        shimmerBackground.visibility = View.VISIBLE
-        LocationSearchFragment().show(supportFragmentManager, "location")
-    }
-
-
-    fun openFeed() {
-        shimmerBackground.visibility = View.GONE
-        viewPager.adapter = viewPagerAdapter as FragmentStateAdapter
-        bottomNavigationBar.setupWithViewPager(viewPager)
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        when (requestCode) {
-            CommonLib.ID_PHONE_VERIFICATION -> {
-                when (resultCode == Activity.RESULT_OK) {
-                    true -> {
-                        openAddressBottomSheet()
-                    }
-                    false -> {}
-                }
-            }
-            else -> {}
-        }
-    }
-
-    override val bindingInflater: (LayoutInflater) -> ActivityHomeBinding
-        get() = ActivityHomeBinding::inflate
-
-    override fun setup() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
         val itemList = Gson().fromJson<List<BottomBarConfigData>>(
             "[\n" +
                     "    {\n" +
@@ -130,12 +102,83 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>() {
                     "    }\n" +
                     "  ]", object : TypeToken<List<BottomBarConfigData>>() {}.type
         ) ?: emptyList()
+        setupViewModel()
+        setUpObservers()
         viewPagerAdapter.setItems(
             itemList.mapIndexed { index, bottomBarConfigData ->
                 BottomTabData.getFromNetworkData(bottomBarConfigData, index)
             }
         )
-
         startNextActivity()
+    }
+
+    private fun setUpObservers() {
+        homeVM?.shimmerBgVisiblityLd?.observe(this) {
+            when (it) {
+                true -> shimmerBackground.visibility = View.VISIBLE
+                false -> {
+                    shimmerBackground.visibility = View.GONE
+                    // todo: remove this when config flow is ready
+                    openFeed()
+                }
+            }
+        }
+    }
+
+    private fun startActivityLogin() {
+        val oldIntent = intent
+        val newIntent = Intent(
+            oldIntent.action, oldIntent.data,
+            this, ActivityLogin::class.java
+        )
+        newIntent.putExtra(CommonLib.BundleConstants.SOURCE, "Home")
+        startActivityForResult(newIntent, CommonLib.ID_PHONE_VERIFICATION)
+    }
+
+    private fun startNextActivity() {
+        if (!LoginSignUpUtils.isUserLoggedIn()) {
+            startActivityLogin()
+        } else if (AddressAndLocationHelper.checkIfLocationAbsent()){
+            openAddressBottomSheet()
+        } else {
+            openFeed()
+        }
+    }
+
+    private fun openAddressBottomSheet() {
+        shimmerBackground.visibility = View.VISIBLE
+        LocationSearchFragment().show(supportFragmentManager, "location")
+    }
+
+
+    fun openFeed() {
+        shimmerBackground.visibility = View.GONE
+        bottomNavigationBar.setupWithViewPager(viewPager)
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        when (requestCode) {
+            CommonLib.ID_PHONE_VERIFICATION -> {
+                when (resultCode == Activity.RESULT_OK) {
+                    true -> {
+                        if (LocationHelper.isLatLonPresent()) {
+                            // todo: makeconfigcall here
+                            homeVM?.getLocationInfo(null, PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"), PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0.0"))
+                        } else {
+                            openAddressBottomSheet()
+                        }
+                    }
+                    false -> {}
+                }
+            }
+            else -> {}
+        }
+    }
+
+    override val bindingInflater: (LayoutInflater) -> ActivityHomeBinding
+        get() = ActivityHomeBinding::inflate
+
+    override fun setup() {
     }
 }
