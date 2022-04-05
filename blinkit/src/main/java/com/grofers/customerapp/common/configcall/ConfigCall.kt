@@ -6,7 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.grofers.customerapp.common.models.application.SecondaryConfigData
 import com.grofers.customerapp.network.NetworkConstants
-import com.grofers.customerapp.ui.screens.locationPicker.models.LatLon
+import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking

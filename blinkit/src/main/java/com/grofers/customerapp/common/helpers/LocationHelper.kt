@@ -3,7 +3,7 @@ package com.grofers.customerapp.common.helpers
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.quickdelivery.common.helpers.LocationAndAddress
-import com.grofers.quickdelivery.ui.screens.cart.CartConstants
+import com.grofers.quickdelivery.ui.screens.cart.utils.CartConstants
 
 object LocationHelper {
     fun onLocationChanged(locationAndAddress: LocationAndAddress?) {

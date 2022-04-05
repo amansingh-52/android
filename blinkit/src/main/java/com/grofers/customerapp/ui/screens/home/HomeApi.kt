@@ -1,7 +1,7 @@
 package com.grofers.customerapp.ui.screens.home
 
 import com.grofers.customerapp.common.api.ApiConstants
-import com.grofers.customerapp.ui.screens.userAddresses.models.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
 import retrofit2.http.GET
 import retrofit2.http.Query
 

@@ -27,7 +27,7 @@ open class BaseFragment : Fragment() {
         grofersToast = GrofersToast(mContext)
         mChangeFragment = when (context) {
             is ChangeFragment -> context
-            else -> throw ClassCastException(context.javaClass.simpleName + " does not implement ChangeFragment interface")
+            else -> null
         }
     }
 

@@ -1,7 +1,7 @@
 package com.grofers.customerapp.common.models.geocode
 
 import android.os.Parcelable
-import com.grofers.customerapp.ui.screens.userAddresses.models.Address
+import com.grofers.customerapp.ui.screens.address.common.models.Address
 import kotlinx.android.parcel.Parcelize
 
 /**

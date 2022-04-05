@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="?android:selectableItemBackground">
+
+    <com.zomato.ui.atomiclib.atom.ZIconFontTextView
+        android:id="@+id/location_icon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:paddingStart="@dimen/padding_12"
+        android:paddingEnd="0dp"
+        android:text="@string/icon_font_current_location"
+        android:visibility="visible"
+        android:textColor="@color/sushi_red_400"
+        app:layout_constraintBottom_toBottomOf="@+id/location_item"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/location_item" />
+
+    <com.zomato.ui.atomiclib.atom.ZTextView
+        android:id="@+id/location_item"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/margin_8"
+        android:layout_marginEnd="@dimen/margin_8"
+        android:paddingTop="@dimen/padding_18"
+        android:paddingBottom="@dimen/padding_18"
+        android:textColor="@color/sushi_red_400"
+        app:layout_constraintEnd_toStartOf="@+id/location_forward"
+        app:layout_constraintStart_toEndOf="@+id/location_icon"
+        app:layout_constraintTop_toTopOf="parent"
+        app:textViewType="MEDIUM_500"
+        tools:text="Current location" />
+
+    <com.zomato.ui.atomiclib.atom.ZIconFontTextView
+        android:id="@+id/location_forward"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:paddingStart="0dp"
+        android:paddingEnd="@dimen/padding_12"
+        android:text="@string/icon_font_current_location"
+        android:textColor="@color/sushi_red_400"
+        app:layout_constraintBottom_toBottomOf="@+id/location_item"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@+id/location_item" />
+
+    <com.zomato.ui.atomiclib.atom.ZTextView
+        android:id="@+id/location_subtitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/sushi_spacing_micro"
+        android:paddingStart="@dimen/sushi_spacing_macro"
+        android:paddingEnd="@dimen/sushi_spacing_page_side"
+        android:textColor="@color/sushi_black"
+        android:visibility="gone"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="@+id/location_item"
+        app:layout_constraintTop_toBottomOf="@+id/location_item"
+        app:textViewType="MEDIUM_300" />
+
+    <com.grofers.customerapp.base.BNitroSeparator
+        android:id="@+id/bottom_separator"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/sushi_spacing_page_side"
+        android:layout_marginEnd="@dimen/sushi_spacing_page_side"
+        app:layout_constraintTop_toBottomOf="@+id/location_subtitle" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

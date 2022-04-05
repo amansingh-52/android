@@ -1,7 +1,7 @@
 package com.grofers.customerapp.service.database.recentSearches
 
 import androidx.room.*
-import com.grofers.customerapp.ui.screens.userAddresses.models.Address
+import com.grofers.customerapp.ui.screens.address.common.models.Address
 import kotlinx.coroutines.flow.Flow
 
 @Dao

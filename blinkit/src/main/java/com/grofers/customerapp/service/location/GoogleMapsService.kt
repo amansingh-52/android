@@ -20,11 +20,11 @@ import com.google.android.gms.maps.model.PolygonOptions
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.preferences.PreferencesManager
-import com.grofers.customerapp.ui.screens.addAddress.MapsListener
-import com.grofers.customerapp.ui.screens.addAddress.models.Polygon
-import com.grofers.customerapp.ui.screens.locationPicker.LocalityApi
-import com.grofers.customerapp.ui.screens.locationPicker.models.GooglePlacesLocationObject
-import com.grofers.customerapp.ui.screens.userAddresses.models.Address
+import com.grofers.customerapp.ui.screens.address.addAddress.MapsListener
+import com.grofers.customerapp.ui.screens.address.addAddress.models.Polygon
+import com.grofers.customerapp.ui.screens.address.locationPicker.LocalityApi
+import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
+import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.quickdelivery.network.NetworkConstants
 import com.zomato.commons.network.retrofit.RetrofitHelper
 import java.util.*

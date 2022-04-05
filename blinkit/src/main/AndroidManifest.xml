@@ -61,12 +61,12 @@
             android:exported="true"
             tools:node="merge" />
         <activity
-            android:name=".ui.screens.userAddresses.views.UserAddressesActivity"
+            android:name="com.grofers.customerapp.ui.screens.address.userAddresses.views.UserAddressesActivity"
             android:exported="true"
             android:theme="@style/QDTheme.NoActionBar"
             tools:node="merge" />
         <activity
-            android:name=".ui.screens.searchAddress.view.SearchAddressActivity"
+            android:name="com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity"
             android:exported="true"
             android:theme="@style/QDTheme.Transparent"
             tools:node="merge" />

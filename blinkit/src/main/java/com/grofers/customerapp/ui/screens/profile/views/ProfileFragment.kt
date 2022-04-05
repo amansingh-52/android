@@ -15,8 +15,8 @@ import com.grofers.customerapp.ui.screens.profile.ProfileSpacingHelper
 import com.grofers.customerapp.ui.screens.profile.ProfileViewModel
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVR
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterVR
-import com.grofers.customerapp.ui.screens.searchAddress.view.SearchAddressActivity
-import com.grofers.customerapp.ui.screens.userAddresses.views.UserAddressesActivity
+import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
+import com.grofers.customerapp.ui.screens.address.userAddresses.views.UserAddressesActivity
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.BaseRvViewInitializer

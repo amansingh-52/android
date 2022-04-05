@@ -21,7 +21,7 @@ import com.grofers.customerapp.ui.bottomnavbar.interactors.IBottomNavBarInteract
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomNavBarConfigData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabReselectedListener
-import com.grofers.customerapp.ui.screens.locationPicker.LocationSearchFragment
+import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSearchFragment
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.common.QdStatusBarConfig

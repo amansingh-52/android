@@ -5,8 +5,8 @@ import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
 import com.grofers.customerapp.common.models.orderhistory.OrderCancelReason
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomNavBarConfigData
-import com.grofers.customerapp.ui.screens.locationPicker.models.LocationInfo
-import com.grofers.customerapp.ui.screens.userAddresses.models.Address
+import com.grofers.customerapp.ui.screens.address.locationPicker.models.LocationInfo
+import com.grofers.customerapp.ui.screens.address.common.models.Address
 import kotlinx.android.parcel.Parcelize
 
 

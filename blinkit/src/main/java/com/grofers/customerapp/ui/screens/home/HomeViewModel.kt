@@ -7,7 +7,7 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.preferences.PreferencesManager
-import com.grofers.customerapp.ui.screens.locationPicker.models.LatLon
+import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.quickdelivery.base.BaseViewModel
 import com.grofers.quickdelivery.base.init.LocationDetails
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
