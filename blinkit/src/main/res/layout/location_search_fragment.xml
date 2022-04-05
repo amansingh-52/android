@@ -84,7 +84,7 @@
         android:layout_marginTop="@dimen/qd_margin_16"
         android:layout_marginHorizontal="@dimen/qd_margin_16">
 
-        <com.grofers.customerapp.common.views.IconTextView
+        <com.zomato.ui.atomiclib.atom.ZIconFontTextView
             android:id="@+id/ic_search"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -132,7 +132,7 @@
             app:layout_constraintTop_toTopOf="parent"
             tools:visibility="visible"/>
 
-        <com.grofers.customerapp.common.views.IconTextView
+        <com.zomato.ui.atomiclib.atom.ZIconFontTextView
             android:id="@+id/ic_delete"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

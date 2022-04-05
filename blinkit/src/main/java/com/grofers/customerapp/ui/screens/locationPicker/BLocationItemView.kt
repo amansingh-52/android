@@ -5,8 +5,8 @@ import android.view.View
 import android.widget.LinearLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.grofers.customerapp.R
-import com.grofers.customerapp.common.views.IconTextView
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
+import com.zomato.ui.atomiclib.atom.ZIconFontTextView
 import com.zomato.ui.atomiclib.atom.ZTextView
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.text.ZTextData
@@ -20,7 +20,7 @@ class BLocationItemView(
 
     private val titleView = itemView.findViewById<ZTextView>(R.id.title)
     private val subTitleView = itemView.findViewById<ZTextView>(R.id.subtitle)
-    private val iconView = itemView.findViewById<IconTextView>(R.id.icon)
+    private val iconView = itemView.findViewById<ZIconFontTextView>(R.id.icon)
     private var itemData: BLocationItemViewRendererData? = null
 
     override fun setData(t: BLocationItemViewRendererData?) {

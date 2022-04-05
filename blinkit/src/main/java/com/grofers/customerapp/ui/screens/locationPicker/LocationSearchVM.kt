@@ -2,12 +2,7 @@ package com.grofers.customerapp.ui.screens.locationPicker
 
 import android.location.Location
 import android.view.Gravity
-import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
-import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.*
 import com.grofers.customerapp.R
 import com.grofers.customerapp.ui.screens.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.userAddresses.models.Address
@@ -18,12 +13,12 @@ import com.grofers.quickdelivery.base.BaseRvDataHolderImpl
 import com.grofers.quickdelivery.base.init.LocationDetails
 import com.grofers.quickdelivery.base.init.UserAddress
 import com.grofers.quickdelivery.base.rv.updater.SetItemDataUpdater
+import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.config.LayoutConfigData
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
-import com.zomato.ui.atomiclib.init.AtomicUiKit
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -137,7 +132,7 @@ class LocationSearchVM(
             Address.LABEL_OFFICE -> com.zomato.ui.atomiclib.R.string.icon_font_office_bag
             else -> com.zomato.ui.atomiclib.R.string.icon_font_location_pin
         }
-        return AtomicUiKit.getString(iconRes)
+        return ResourceUtils.getString(iconRes)
     }
 
     private fun updateSearchResultsData(response: List<GooglePlacesLocationObject>) {
@@ -166,7 +161,7 @@ class LocationSearchVM(
                             BIconItemData(
                                     ZIconData.create(
                                             null,
-                                            AtomicUiKit.getString(com.grofers.quickdelivery.R.string.qd_icon_font_search),
+                                        ResourceUtils.getString(com.grofers.quickdelivery.R.string.qd_icon_font_search),
                                             size = R.dimen.font_icon_size_24
                                     ),
                                     layoutConfigData = LayoutConfigData(marginEnd = R.dimen.margin_16, paddingStart = R.dimen.padding_8, paddingEnd = R.dimen.padding_8, paddingTop = R.dimen.padding_8, paddingBottom = R.dimen.padding_8, layoutGravity = Gravity.CENTER_VERTICAL),
@@ -181,9 +176,12 @@ class LocationSearchVM(
         universalListUpdateEvent.value = SetItemDataUpdater(list)
     }
 
-    private fun getTitleText(name: String): String {
-        val firstCommaIndex = name.indexOf(",");
-        return name.substring(0, firstCommaIndex).trim()
+    private fun getTitleText(name: String): String? {
+        val firstCommaIndex = name.indexOf(",")
+        return when(firstCommaIndex != -1) {
+            true -> name.substring(0, firstCommaIndex).trim()
+            false -> null
+        }
     }
 
     override fun onSearchQueryChanged(query: String) {
