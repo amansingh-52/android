@@ -38,17 +38,21 @@ class HomeVM(private val repo: HomeRepo): BaseViewModel() {
                 CommonLib.SharedPrefsKeys.LONGITUDE, "0.0"
             )
         )
-        ConfigCall.fetchPrimaryConfig(currentLocation, shouldFetchNearestAddress = false, null)
+        if (!AddressAndLocationHelper.checkIfLocationAbsent()) {
+            ConfigCall.fetchPrimaryConfig(currentLocation, shouldFetchNearestAddress = false, null)
+        }
     }
 
     fun fetchSecondaryConfig(){
-        viewModelScope.launch {
-            ConfigCall.fetchSecondaryConfig(
-                PreferencesManager.get(
-                    CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS,
-                    "0"
+        if (!AddressAndLocationHelper.checkIfLocationAbsent()) {
+            viewModelScope.launch {
+                ConfigCall.fetchSecondaryConfig(
+                    PreferencesManager.get(
+                        CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS,
+                        "0"
+                    )
                 )
-            )
+            }
         }
     }
 }
