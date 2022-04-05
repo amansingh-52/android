@@ -3,7 +3,11 @@ package com.grofers.customerapp.ui.screens.home
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.ui.screens.locationPicker.models.LatLon
 import com.grofers.quickdelivery.base.BaseViewModel
 import com.grofers.quickdelivery.base.init.LocationDetails
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
@@ -24,6 +28,27 @@ class HomeVM(private val repo: HomeRepo): BaseViewModel() {
             AddressAndLocationHelper.updateUserLocation(location)
             LocationHelper.onLocationChanged(LocationAndAddress(location, null))
             _shimmerBgVisiblityLd.postValue(false)
+        }
+    }
+
+    fun fetchPrimaryConfig() {
+        val currentLocation = LatLon(
+            PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"),
+            PreferencesManager.get(
+                CommonLib.SharedPrefsKeys.LONGITUDE, "0.0"
+            )
+        )
+        ConfigCall.fetchPrimaryConfig(currentLocation, shouldFetchNearestAddress = false, null)
+    }
+
+    fun fetchSecondaryConfig(){
+        viewModelScope.launch {
+            ConfigCall.fetchSecondaryConfig(
+                PreferencesManager.get(
+                    CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS,
+                    "0"
+                )
+            )
         }
     }
 }

@@ -7,7 +7,7 @@ import android.text.TextUtils;
 import android.util.DisplayMetrics;
 
 import com.grofers.customerapp.BuildConfig;
-import com.grofers.customerapp.common.models.application.Configuration;
+import com.grofers.customerapp.common.models.application.PrimaryConfigData;
 import com.grofers.customerapp.common.preferences.PreferencesManager;
 import com.grofers.customerapp.ui.screens.login.models.Verification;
 
@@ -342,7 +342,7 @@ public class CommonLib {
      */
     public static boolean isValidEmail(CharSequence email) {
         return android.util.Patterns.EMAIL_ADDRESS.matcher(email)
-            .matches();
+                .matches();
     }
 
     public static void changePlacesApiKey(String apiKey) {
@@ -491,7 +491,8 @@ public class CommonLib {
          */
         public static final int CART_NOT_FOUND = HttpURLConnection.HTTP_NOT_FOUND;
     }
-//
+
+    //
 //    /**
 //     * @param originalUri
 //     * @return pre-processed deeplink
@@ -810,6 +811,7 @@ public class CommonLib {
 //        DBWrapper.getInstance().delete(SharedPrefsKeys.COUPON_CODE).close();
 //    }
 //
+
     /**
      * This method converts device specific pixels to density independent pixels.
      *
@@ -836,6 +838,7 @@ public class CommonLib {
 //        return (int) (dps * scale + 0.5f);
 //    }
 //
+
     /**
      * Gets screen width.
      *
@@ -857,7 +860,8 @@ public class CommonLib {
         DisplayMetrics metrics = context.getResources().getDisplayMetrics();
         return metrics.heightPixels;
     }
-//
+
+    //
 //    /**
 //     * Mail us.
 //     *
@@ -1648,7 +1652,7 @@ public class CommonLib {
         public static final String FASTER_DELIVERY_MODAL_SHOWN = "faster_delivery_modal_shown";
 
         public static final String ADDRESS_LABEL = "address_label";
-        
+
         public static final String ADDRESS_LINE_FIRST = "address_line_first";
 
         public static final String BACKEND_ANALYTICS_PROPERTIES = "backend_analytics_properties";
@@ -1658,7 +1662,7 @@ public class CommonLib {
         public static final String IS_LEAK_CANARY_ENABLED = "is_leak_canary_enabled";
     }
 
-//
+    //
 //    public static class MimeTypes {
 //        public static final String IMAGE_JPEG = "image/jpeg";
 //        public static final String TEXT_PLAIN = "text/plain";
@@ -2346,37 +2350,37 @@ public class CommonLib {
 //        }
 //    }
 //
-public static boolean updateConfig(Configuration config, boolean checkForServiceArea) {
+    public static boolean updateConfig(PrimaryConfigData config, boolean checkForServiceArea) {
 
-    if (config.isSuccess() && (!checkForServiceArea || config.isServiceArea())) {
-        PreferencesManager.INSTANCE
-                .putString(CommonLib.SharedPrefsKeys.VERIFICATION_NUMBER, config.getVerificationNUmber())
-                .putString(CommonLib.SharedPrefsKeys.HELPLINE, config.getHelpline())
-                .putBoolean(CommonLib.SharedPrefsKeys.SHOW_CALL_US, config.isShowCallUs())
-                .putInt(CommonLib.SharedPrefsKeys.LOCATION_CHANGED_RADIUS, config.getNewLocalityRadius())
-                .putLong(CommonLib.SharedPrefsKeys.LOC_CHANGED_POPUP_INTERVAL, config.getNewLocPopupInterval())
-                .putBoolean(CommonLib.SharedPrefsKeys.SHOW_WRITE_TO_US, config.isShowWriteUs())
-                .putBoolean(CommonLib.SharedPrefsKeys.SHOW_CHAT_WITH_US, config.isShowChatWithUs())
-                .putObject(CommonLib.BundleConstants.CANCEL_REASONS, config.getOrderCancelReasonList())
-                .putString(CommonLib.SharedPrefsKeys.CITIES_STRING, config.getCitiesString())
-                .putString(CommonLib.SharedPrefsKeys.VERIFICATION_NUMBER, config.getVerificationNUmber())
-                .putString(CommonLib.SharedPrefsKeys.CDN_BASE_URL, config.getCdnBaseUrl())
-                .putString(CommonLib.SharedPrefsKeys.CDN_BUCKET, config.getCdnBucket())
-                .putString(CommonLib.SharedPrefsKeys.HELPLINE, config.getHelpline())
-                .putString(CommonLib.SharedPrefsKeys.APP_CITY, config.getAppCity());
+        if (config.isSuccess() && (!checkForServiceArea || config.isServiceArea())) {
+            PreferencesManager.INSTANCE
+                    .putString(CommonLib.SharedPrefsKeys.VERIFICATION_NUMBER, config.getVerificationNUmber())
+                    .putString(CommonLib.SharedPrefsKeys.HELPLINE, config.getHelpline())
+                    .putBoolean(CommonLib.SharedPrefsKeys.SHOW_CALL_US, config.isShowCallUs())
+                    .putInt(CommonLib.SharedPrefsKeys.LOCATION_CHANGED_RADIUS, config.getNewLocalityRadius())
+                    .putLong(CommonLib.SharedPrefsKeys.LOC_CHANGED_POPUP_INTERVAL, config.getNewLocPopupInterval())
+                    .putBoolean(CommonLib.SharedPrefsKeys.SHOW_WRITE_TO_US, config.isShowWriteUs())
+                    .putBoolean(CommonLib.SharedPrefsKeys.SHOW_CHAT_WITH_US, config.isShowChatWithUs())
+                    .putObject(CommonLib.BundleConstants.CANCEL_REASONS, config.getOrderCancelReasonList())
+                    .putString(CommonLib.SharedPrefsKeys.CITIES_STRING, config.getCitiesString())
+                    .putString(CommonLib.SharedPrefsKeys.VERIFICATION_NUMBER, config.getVerificationNUmber())
+                    .putString(CommonLib.SharedPrefsKeys.CDN_BASE_URL, config.getCdnBaseUrl())
+                    .putString(CommonLib.SharedPrefsKeys.CDN_BUCKET, config.getCdnBucket())
+                    .putString(CommonLib.SharedPrefsKeys.HELPLINE, config.getHelpline())
+                    .putString(CommonLib.SharedPrefsKeys.APP_CITY, config.getAppCity());
 
-        if (config.getPopupSessionTime() != null && config.getPopupSessionTime() != -1) {
-            PreferencesManager.INSTANCE.putLong(CommonLib.SharedPrefsKeys.POPUP_SESSION_TIME, config.getPopupSessionTime());
+            if (config.getPopupSessionTime() != null && config.getPopupSessionTime() != -1) {
+                PreferencesManager.INSTANCE.putLong(CommonLib.SharedPrefsKeys.POPUP_SESSION_TIME, config.getPopupSessionTime());
+            }
+
+            if (config.getAboutThisReleaseSessionTime() != -1) {
+                PreferencesManager.INSTANCE.putLong(SharedPrefsKeys.ABOUT_THIS_RELEASE_SESSION_TIME, config.getAboutThisReleaseSessionTime());
+            }
+            CommonLib.API_KEY = config.getGoogleAPIKey();
+            return true;
         }
-
-        if (config.getAboutThisReleaseSessionTime() != -1) {
-            PreferencesManager.INSTANCE.putLong(SharedPrefsKeys.ABOUT_THIS_RELEASE_SESSION_TIME, config.getAboutThisReleaseSessionTime());
-        }
-        CommonLib.API_KEY = config.getGoogleAPIKey();
-        return true;
+        return false;
     }
-    return false;
-}
 
     //
 //    public static boolean compareString(String firstString, String secondString) {

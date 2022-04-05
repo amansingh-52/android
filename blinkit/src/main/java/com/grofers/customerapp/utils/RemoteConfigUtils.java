@@ -11,8 +11,8 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.grofers.customerapp.R;
 import com.grofers.customerapp.common.CommonLib;
-import com.grofers.customerapp.common.models.application.Configuration;
-import com.grofers.customerapp.common.models.application.SecondaryData;
+import com.grofers.customerapp.common.models.application.PrimaryConfigData;
+import com.grofers.customerapp.common.models.application.SecondaryConfigData;
 import com.grofers.customerapp.common.models.cart.DialogBoxData;
 import com.grofers.customerapp.common.models.notification.NotificationChannels;
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager;
@@ -23,7 +23,6 @@ import java.util.List;
 import java.util.Map;
 
 import javax.annotation.Nullable;
-import javax.inject.Inject;
 
 /**
  * Created by Rachit Watts on 17/05/17.
@@ -33,8 +32,8 @@ import javax.inject.Inject;
 public class RemoteConfigUtils {
 
     private final String LOG_TAG = RemoteConfigUtils.class.getSimpleName();
-    private Configuration serverConfig;
-    private SecondaryData secondaryData;
+    private PrimaryConfigData serverConfig;
+    private SecondaryConfigData secondaryData;
     private FirebaseRemoteConfig firebaseRemoteConfig;
     private boolean isServerConfigFetched;
     private boolean isFirebaseConfigFetched;
@@ -46,11 +45,11 @@ public class RemoteConfigUtils {
         initFirebaseRemoteConfig();
     }
 
-    public Configuration getServerConfig() {
+    public PrimaryConfigData getServerConfig() {
         return serverConfig;
     }
 
-    public SecondaryData getSecondaryData() {
+    public SecondaryConfigData getSecondaryData() {
         return secondaryData;
     }
 
@@ -76,7 +75,7 @@ public class RemoteConfigUtils {
         PerformanceMonitoringManager.INSTANCE.stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_CONFIG_RESPONSE);
     }
 
-    public MutableLiveData<Boolean> savePrimaryConfig(Configuration configuration, final boolean checkForServiceArea) {
+    public MutableLiveData<Boolean> savePrimaryConfig(PrimaryConfigData configuration, final boolean checkForServiceArea) {
         serverConfig = configuration;
         isServerConfigFetched = true;
         sendConfigSuccess(checkForServiceArea);

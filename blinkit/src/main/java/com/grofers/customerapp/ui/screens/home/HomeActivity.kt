@@ -104,12 +104,18 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>() {
         ) ?: emptyList()
         setupViewModel()
         setUpObservers()
+        fetchConfig()
         viewPagerAdapter.setItems(
             itemList.mapIndexed { index, bottomBarConfigData ->
                 BottomTabData.getFromNetworkData(bottomBarConfigData, index)
             }
         )
         startNextActivity()
+    }
+
+    private fun fetchConfig() {
+        homeVM?.fetchPrimaryConfig()
+        homeVM?.fetchSecondaryConfig()
     }
 
     private fun setUpObservers() {
@@ -164,7 +170,13 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>() {
                     true -> {
                         if (LocationHelper.isLatLonPresent()) {
                             // todo: makeconfigcall here
-                            homeVM?.getLocationInfo(null, PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"), PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0.0"))
+                            homeVM?.fetchPrimaryConfig()
+                            homeVM?.fetchSecondaryConfig()
+                            homeVM?.getLocationInfo(
+                                null,
+                                PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"),
+                                PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0.0")
+                            )
                         } else {
                             openAddressBottomSheet()
                         }
