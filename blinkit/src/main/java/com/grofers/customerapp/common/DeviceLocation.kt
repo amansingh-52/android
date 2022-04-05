@@ -247,10 +247,10 @@ class DeviceLocation: LocationListener {
     }
 
     interface DeviceLocationResultCallback {
-        fun gotLocation(location: Location?)
-        fun showLoader()
-        fun hideLoader()
-        fun failed()
+        fun gotLocation(location: Location?) {}
+        fun showLoader() {}
+        fun hideLoader() {}
+        fun failed() {}
     }
 
     companion object {

@@ -1,8 +1,10 @@
 package com.grofers.customerapp.ui.screens.address.searchAddress.view
 
+import android.location.Location
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
@@ -10,15 +12,18 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.customerapp.base.BaseBottomSheetFragment
+import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
+import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BottomSheetSearchAddressBinding
-import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
-import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
-import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
+import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
+import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.isValidList
 import com.grofers.quickdelivery.R
@@ -31,6 +36,7 @@ import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.data.text.ZTextData
+import com.zomato.ui.atomiclib.molecules.VSearchBar
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import com.zomato.ui.atomiclib.utils.setTextData
 import com.grofers.customerapp.R as BR
@@ -61,12 +67,18 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun afterViewCreated() {
         super.afterViewCreated()
-        setUpTitle()
         setupLayoutHeight()
         setObservers()
         setListener()
+        setUpTitle()
+        setView()
         setupRecyclerview()
         viewModel.fetchUserAddressesWithRecentSearches()
+    }
+
+    private fun setView() {
+        binding.searchBar.setIconColorRes(ZR.color.sushi_green_700)
+        binding.searchBar.setImeOptions(EditorInfo.IME_ACTION_DONE)
     }
 
     private fun setupRecyclerview() {
@@ -169,6 +181,18 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         binding.crossButton.setOnClickListener {
             onBottomSheetCancel()
         }
+
+        binding.searchBar.setOnTextChangeListener(object : VSearchBar.Listener {
+            override fun beforeTextChanged() {}
+
+            override fun onTextChanged(text: String) {
+
+            }
+
+            override fun onTextCleared(clearedText: String) {
+
+            }
+        })
     }
 
     override fun getTheme(): Int {
@@ -177,14 +201,10 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun onCurrentLocationSnippetClicked(flow: String) {
         super.onCurrentLocationSnippetClicked(flow)
-        val dummyRecentSearches = arrayListOf(
-            Address(addressLineFirst = "House No 2993/89", addressLineSecond = "Sector 43, Sushant Lok Phase 3, Gurgoan", id = 101, lat = 12.45, lon = 12.34),
-            Address(addressLineFirst = "Khatu Shyaam Homes", addressLineSecond = "Sector 28, Gurgoan", id = 101, lat = 12.45, lon = 12.34),
-            Address(addressLineFirst = "House No 2993/89", addressLineSecond = "Sector 57, Sushant Lok Phase 1, Gurgoan", id = 101, lat = 12.45, lon = 12.34),
-            Address(addressLineFirst = "H.No 2993/9", addressLineSecond = "Sector 44, DLF Phase 2, Gurgoan", id = 101, lat = 12.45, lon = 12.34),
-            Address(addressLineFirst = "D2/485", addressLineSecond = "Sector 24, Sushant Lok Phase 3, Gurgoan", id = 101, lat = 12.45, lon = 12.34),
+        (activity as? BaseLocationActivity<*>)?.detectLocation(
+            detectLocationCallback,
+            DeviceLocation.LocationUpdateType.ONE_SHOT
         )
-        viewModel.saveRecentLocationSearches(dummyRecentSearches)
     }
 
     override fun onSeeMoreButtonClicked() {
@@ -196,6 +216,24 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     override fun onDeleteLocationClicked(data: Address) {
         super.onDeleteLocationClicked(data)
         viewModel.deleteUserAddress(data)
+    }
+
+    override fun onAddressClick(data: Address) {
+        super.onAddressClick(data)
+        when(data.addressType) {
+            ViewHolderType.SAVED_LOCATION_ITEM -> {
+
+            }
+            ViewHolderType.RECENT_LOCATION_ITEM -> {
+
+            }
+        }
+    }
+
+    private val detectLocationCallback = object : DeviceLocation.DeviceLocationResultCallback {
+        override fun gotLocation(location: Location?) {
+            context?.showGrofersToast("Open Map Screen: ${location?.latitude} and ${location?.longitude}")
+        }
     }
 
     private fun setUpTitle() {
