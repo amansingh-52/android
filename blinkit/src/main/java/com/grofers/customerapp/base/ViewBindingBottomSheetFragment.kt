@@ -1,6 +1,7 @@
 package com.grofers.customerapp.base
 
 import android.app.Dialog
+import android.content.DialogInterface
 import android.graphics.Color
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
@@ -49,6 +50,11 @@ abstract class ViewBindingBottomSheetFragment<VB : ViewBinding> : BottomSheetDia
         afterViewCreated()
     }
 
+    override fun onCancel(dialog: DialogInterface) {
+        super.onCancel(dialog)
+        onBottomSheetCancel()
+    }
+
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = object : BottomSheetDialog(requireActivity(), theme) {
             override fun onBackPressed() {
@@ -86,6 +92,8 @@ abstract class ViewBindingBottomSheetFragment<VB : ViewBinding> : BottomSheetDia
     }
 
     abstract fun afterViewCreated()
+
+    open fun onBottomSheetCancel() {}
 
     open fun onBottomSheetBackPress() {
         dialog?.dismiss()

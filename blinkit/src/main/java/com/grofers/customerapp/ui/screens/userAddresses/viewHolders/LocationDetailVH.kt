@@ -4,6 +4,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.PopupMenu
 import com.grofers.customerapp.base.roundedRectBgDrawableWithStrokeAndFeedback
+import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
 import com.grofers.customerapp.ui.screens.userAddresses.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.userAddresses.models.Address
@@ -95,19 +96,35 @@ class LocationDetailVH(
                 )
             )
 
-            itemBinding.locationSubtitle.setTextData(
-                ZTextData.create(
-                    textData = TextData(
-                        text = AddressUtils.getDisplayString(addressDetail),
-                        font = TextSizeData(
-                            weight = FontName.REGULAR,
-                            size = VariationType.VARIATION_300
-                        )
-                    ),
-                    textColorRes = R.color.sushi_grey_900,
-                    textViewType = ZTextViewType.REGULAR_300
+            if (addressDetail.label.isNullOrEmpty()) {
+                itemBinding.locationSubtitle.setTextData(
+                    ZTextData.create(
+                        textData = TextData(
+                            text = AddressUtils.getDisplayString(addressDetail),
+                            font = TextSizeData(
+                                weight = FontName.REGULAR,
+                                size = VariationType.VARIATION_400
+                            )
+                        ),
+                        textColorRes = R.color.sushi_black,
+                        textViewType = ZTextViewType.REGULAR_400
+                    )
                 )
-            )
+            } else {
+                itemBinding.locationSubtitle.setTextData(
+                    ZTextData.create(
+                        textData = TextData(
+                            text = AddressUtils.getDisplayString(addressDetail),
+                            font = TextSizeData(
+                                weight = FontName.REGULAR,
+                                size = VariationType.VARIATION_300
+                            )
+                        ),
+                        textColorRes = R.color.sushi_grey_900,
+                        textViewType = ZTextViewType.REGULAR_300
+                    )
+                )
+            }
 
             itemBinding.progress.visibility = View.GONE
 
@@ -139,7 +156,7 @@ class LocationDetailVH(
                 rippleColor = ResourceUtils.getColor(R.color.sushi_grey_300)
             )
 
-            itemBinding.bottomSeparator.visibility = View.VISIBLE
+            itemBinding.bottomSeparator.visibleGoneIf(addressDetail.showBottomSeparator == true)
         }
     }
 

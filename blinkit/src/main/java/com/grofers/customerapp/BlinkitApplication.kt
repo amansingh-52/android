@@ -14,6 +14,7 @@ import com.grofers.customerapp.network.BlinkitNetworkKit
 import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.network.NetworkPreferences
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
+import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.HostAppType
@@ -29,6 +30,7 @@ import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.NetworkConfig
 import com.zomato.ui.atomiclib.init.AtomicUiKit
 import dagger.hilt.android.HiltAndroidApp
+import java.lang.StringBuilder
 
 @HiltAndroidApp
 class BlinkitApplication : Application() {
@@ -45,6 +47,7 @@ class BlinkitApplication : Application() {
         PreferencesManager.init(this)
         startTracesForPerformanceMonitoring()
         initFirebaseRemoteConfig()
+        DatabaseManager.init(applicationContext)
         AtomicUiKit.initialize(applicationContext as Application,null)
         ResourceUtils.initialize(applicationContext)
         QuickDeliveryLib.init(applicationContext)

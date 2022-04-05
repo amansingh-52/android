@@ -19,4 +19,6 @@ abstract class BaseBottomSheetFragment<VB: ViewBinding> : ViewBindingBottomSheet
     open fun modifyBottomSheetBehaviour(mBehavior: BottomSheetBehavior<View>) {}
 
     open fun getPeekHeight(): Int = 0
+
+    override fun onBottomSheetCancel() {}
 }

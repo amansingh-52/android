@@ -15,6 +15,7 @@ import com.grofers.customerapp.ui.screens.profile.ProfileSpacingHelper
 import com.grofers.customerapp.ui.screens.profile.ProfileViewModel
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVR
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterVR
+import com.grofers.customerapp.ui.screens.searchAddress.view.SearchAddressActivity
 import com.grofers.customerapp.ui.screens.userAddresses.views.UserAddressesActivity
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
@@ -69,6 +70,8 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>() {
                 override fun onItemClicked(data: TextListingData) {
                     if(data.title?.text == "address book") {
                         startActivity(Intent(activity, UserAddressesActivity::class.java))
+                    } else if(data.title?.text == "order history") {
+                        startActivity(Intent(activity, SearchAddressActivity::class.java))
                     }
                 }
             }),

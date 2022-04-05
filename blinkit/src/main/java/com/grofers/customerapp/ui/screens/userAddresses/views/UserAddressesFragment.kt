@@ -13,10 +13,9 @@ import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.FragmentUserAddressesBinding
 import com.grofers.customerapp.ui.screens.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.userAddresses.UserAddressesViewModel
-import com.grofers.customerapp.ui.screens.userAddresses.ViewHolderType
 import com.grofers.customerapp.ui.screens.userAddresses.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.userAddresses.models.Address
-import com.grofers.customerapp.ui.screens.userAddresses.models.LocationTextIconData
+import com.grofers.customerapp.utils.AddressUtils
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 
@@ -76,10 +75,10 @@ class UserAddressesFragment : ViewBindingFragment<FragmentUserAddressesBinding>(
                 else -> {
                     binding.emptyResultsContainer.visibility = View.GONE
                     binding.userAddressRV.visibility = View.VISIBLE
-                    val addressItems = ArrayList<RecyclerViewDataInterface>(
-                        addressList.addresses ?: listOf()
-                    ).apply {
-                        addAll(0, headers)
+                    val addressItems = arrayListOf<RecyclerViewDataInterface>().apply {
+                        add(AddressUtils.myAddressItem)
+                        add(AddressUtils.addNewAddressItem)
+                        addAll(addressList.addresses ?: listOf())
                     }
                     locationSearchAdapter?.setItems(addressItems)
                 }
@@ -100,7 +99,7 @@ class UserAddressesFragment : ViewBindingFragment<FragmentUserAddressesBinding>(
     }
 
     private fun onEmptyAddressList() {
-        if(locationSearchAdapter?.items?.find { it is Address } == null) {
+        if (locationSearchAdapter?.items?.find { it is Address } == null) {
             locationSearchAdapter?.clearItems()
             binding.emptyResultsContainer.visibility = View.VISIBLE
             binding.userAddressRV.visibility = View.GONE
@@ -112,11 +111,6 @@ class UserAddressesFragment : ViewBindingFragment<FragmentUserAddressesBinding>(
             context.showGrofersToast("Add Address (Empty)")
         }
     }
-
-    private val headers = arrayListOf<RecyclerViewDataInterface>(
-        LocationTextIconData(title = "My Addresses", itemType = ViewHolderType.SECTION_HEADER),
-        LocationTextIconData(title = "Add New Address", itemType = ViewHolderType.ADD_ADDRESS),
-    )
 
     override fun onAddressClick(data: Address) {
         super.onAddressClick(data)

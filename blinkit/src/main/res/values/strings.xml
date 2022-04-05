@@ -77,5 +77,10 @@
     <string name="error_try_again">Something went wrong. \nPlease try again later</string>
     <string name="address_deleted">Address deleted</string>
     <string name="select_a_location">Select a location</string>
+    <string name="search_bar_hint">Start typing to search…</string>
+    <string name="use_current_location">Use current location</string>
+    <string name="saved_address">Saved Addresses</string>
+    <string name="recent_locations">Recent Locations</string>
+    <string name="see_more">see more</string>
 
 </resources>

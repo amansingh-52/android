@@ -40,7 +40,9 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
                 ViewHolderType.CURRENT_LOCATION -> getCurrentLocationVH(viewGroup)
                 ViewHolderType.ADD_ADDRESS -> getAddAddressFieldVH(viewGroup)
                 ViewHolderType.SECTION_HEADER -> getSectionHeaderVH(viewGroup)
-                ViewHolderType.LOCATION_ITEM -> getLocationItemVH(viewGroup)
+                ViewHolderType.SAVED_LOCATION_ITEM -> getLocationItemVH(viewGroup)
+                ViewHolderType.SEE_MORE -> getSeeMoreItemVH(viewGroup)
+                ViewHolderType.RECENT_LOCATION_ITEM -> getRecentLocationItemVH(viewGroup)
                 else -> ItemViewHolder<Any, ItemViewModelInterface<Any>>(
                     View(viewGroup.context), null
                 )
@@ -60,7 +62,7 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
         val layoutInflater = LayoutInflater.from(parent.context)
         val view = layoutInflater.inflate(R.layout.item_current_location_detail, parent, false)
         val binding = ItemCurrentLocationDetailBinding.bind(view)
-        return ItemViewHolder(binding.root, CurrentLocationVH(binding))
+        return ItemViewHolder(binding.root, CurrentLocationVH(binding, interactionListener))
     }
 
     private fun getAddAddressFieldVH(parent: ViewGroup): ItemViewHolder<*, *> {
@@ -82,6 +84,20 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
         val view = layoutInflater.inflate(R.layout.item_location_item, parent, false)
         val binding = ItemLocationItemBinding.bind(view)
         return ItemViewHolder(binding.root, LocationDetailVH(binding, interactionListener))
+    }
+
+    private fun getRecentLocationItemVH(parent: ViewGroup): ItemViewHolder<*, *> {
+        val layoutInflater = LayoutInflater.from(parent.context)
+        val view = layoutInflater.inflate(R.layout.item_location_item, parent, false)
+        val binding = ItemLocationItemBinding.bind(view)
+        return ItemViewHolder(binding.root, RecentLocationVH(binding, interactionListener))
+    }
+
+    private fun getSeeMoreItemVH(parent: ViewGroup): ItemViewHolder<*, *> {
+        val layoutInflater = LayoutInflater.from(parent.context)
+        val view = layoutInflater.inflate(R.layout.item_see_more, parent, false)
+        val binding = ItemSeeMoreBinding.bind(view)
+        return ItemViewHolder(binding.root, SeeMoreVH(binding, interactionListener))
     }
 
     private fun getSidePadding(): Int = ResourceUtils.getDimensionPixelOffset(R.dimen.nitro_side_padding)

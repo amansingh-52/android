@@ -1,16 +1,13 @@
 package com.grofers.customerapp.ui.screens.userAddresses.viewHolders
 
 import android.view.View
+import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.ItemLocationHeaderBinding
 import com.grofers.customerapp.ui.screens.userAddresses.models.LocationTextIconData
-import com.zomato.ui.atomiclib.annotations.FontName
-import com.zomato.ui.atomiclib.annotations.VariationType
-import com.zomato.ui.atomiclib.annotations.ZTextViewType
-import com.zomato.ui.atomiclib.data.text.TextData
-import com.zomato.ui.atomiclib.data.text.TextSizeData
-import com.zomato.ui.atomiclib.data.text.ZTextData
+import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModel
 import com.zomato.ui.atomiclib.utils.setTextData
+
 /**
  * Created by Himanshu Yadav
  */
@@ -25,20 +22,11 @@ class LocationSectionHeaderVH(private val itemBinding: ItemLocationHeaderBinding
         currentData = item_T
 
         currentData?.let { headerData ->
-            itemBinding.locationItem.setTextData(
-                ZTextData.create(
-                    textData = TextData(
-                        text = headerData.title,
-                        font = TextSizeData(
-                            weight = FontName.SEMI_BOLD,
-                            size = VariationType.VARIATION_700
-                        )
-                    ),
-                    textColorRes = com.zomato.ui.lib.R.color.sushi_black,
-                    textViewType = ZTextViewType.SEMIBOLD_700
-                )
-            )
-
+            itemBinding.locationItem.setTextData(headerData.title)
+            val paddingTop = headerData.topSpacing ?: ResourceUtils.getDimension(R.dimen.padding_12).toInt()
+            val paddingStart = ResourceUtils.getDimension(R.dimen.padding_12).toInt()
+            val paddingEnd = ResourceUtils.getDimension(R.dimen.padding_12).toInt()
+            itemBinding.locationItem.setPadding(paddingStart,paddingTop,paddingEnd,0)
             itemBinding.locationItemSeparator.visibility = View.GONE
         }
     }

@@ -30,24 +30,8 @@ class AddAddressVH(
         currentData = item_T
 
         currentData?.let { itemData ->
-            itemBinding.locationItem.setTextData(
-                ZTextData.create(
-                    textData = TextData(
-                        text = itemData.title,
-                        font = TextSizeData(
-                            weight = FontName.REGULAR,
-                            size = VariationType.VARIATION_400
-                        )
-                    ),
-                    textColorRes = R.color.sushi_black,
-                    textViewType = ZTextViewType.REGULAR_400,
-                    iconStart = ResourceUtils.getString(R.string.icon_font_plus),
-                    iconStartColorRes = R.color.sushi_avacado_700
-                )
-            )
-
+            itemBinding.locationItem.setTextData(itemData.title)
             itemBinding.locationItemSeparator.visibility = View.VISIBLE
-
             itemBinding.locationItem.setOnClickListener {
                 interaction?.onAddAddressClick()
             }

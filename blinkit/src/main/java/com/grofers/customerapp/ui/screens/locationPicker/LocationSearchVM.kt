@@ -8,6 +8,7 @@ import com.grofers.customerapp.ui.screens.locationPicker.models.GooglePlacesLoca
 import com.grofers.customerapp.ui.screens.userAddresses.models.Address
 import com.grofers.customerapp.ui.screens.userAddresses.models.AddressList
 import com.grofers.customerapp.ui.screens.userAddresses.models.ApiLocationInfoResponse
+import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.BaseRvDataHolderImpl
 import com.grofers.quickdelivery.base.init.LocationDetails
@@ -113,7 +114,7 @@ class LocationSearchVM(
                             BIconItemData(
                                     ZIconData.create(
                                             null,
-                                            getIconBasedOnLabel(it.label),
+                                            AddressUtils.getAddressLabelIcon(it),
                                             size = R.dimen.font_icon_size_24
                                     ),
                                     layoutConfigData = LayoutConfigData(marginEnd = R.dimen.margin_16, paddingStart = R.dimen.padding_8, paddingEnd = R.dimen.padding_8, paddingTop = R.dimen.padding_8, paddingBottom = R.dimen.padding_8, layoutGravity = Gravity.CENTER_VERTICAL),
@@ -124,15 +125,6 @@ class LocationSearchVM(
                     )
             )
         }
-    }
-
-    private fun getIconBasedOnLabel(label: String?) :String {
-        val iconRes = when (label) {
-            Address.LABEL_HOME -> com.zomato.ui.atomiclib.R.string.icon_font_home_line
-            Address.LABEL_OFFICE -> com.zomato.ui.atomiclib.R.string.icon_font_office_bag
-            else -> com.zomato.ui.atomiclib.R.string.icon_font_location_pin
-        }
-        return ResourceUtils.getString(iconRes)
     }
 
     private fun updateSearchResultsData(response: List<GooglePlacesLocationObject>) {

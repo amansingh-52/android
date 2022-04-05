@@ -5,9 +5,12 @@ import androidx.lifecycle.MutableLiveData
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.service.database.DatabaseManager
+import com.grofers.customerapp.service.database.recentSearches.RecentLocationSearchesDao
 import com.grofers.customerapp.service.location.LocationProvider
 import com.grofers.customerapp.service.location.LocationService
 import com.grofers.customerapp.ui.screens.locationPicker.models.GooglePlacesLocationObject
+import com.grofers.customerapp.ui.screens.userAddresses.models.Address
 import com.grofers.customerapp.ui.screens.userAddresses.models.AddressList
 import com.grofers.customerapp.ui.screens.userAddresses.models.ApiLocationInfoResponse
 import com.grofers.customerapp.utils.LoginSignUpUtils
@@ -21,14 +24,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.Flow
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
-class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.java) {
-     private var deviceLocation = DeviceLocation()
-     private var remoteConfigUtils = RemoteConfigUtils()
-     private var locationProvider = LocationProvider(remoteConfigUtils, deviceLocation)
+class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class.java) {
+    private var deviceLocation = DeviceLocation()
+    private var remoteConfigUtils = RemoteConfigUtils()
+    private var locationProvider = LocationProvider(remoteConfigUtils, deviceLocation)
+    private val recentSearchesDao: RecentLocationSearchesDao by lazy { DatabaseManager.database.recentSearchesDao() }
 
     val searchResultsLd: LiveData<List<GooglePlacesLocationObject>>
         get() = _searchResultsLd
@@ -47,10 +53,14 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
         return service.getLocationInfo(id, lat, lon)
     }
 
-    fun getSearchSuggestionResults(query: String){
+    fun getSearchSuggestionResults(query: String) {
         _getSearchSuggestionsJob?.cancel()
         _getSearchSuggestionsJob = CoroutineScope(Dispatchers.IO).launch {
-            val response = locationService.getSuggestionsForString(query, PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, ""), PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, ""))
+            val response = locationService.getSuggestionsForString(
+                query,
+                PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, ""),
+                PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "")
+            )
             _searchResultsLd.postValue(response)
         }
     }
@@ -62,8 +72,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
     private fun <T> getCallback(it: CancellableContinuation<T>): Callback<T> {
         return object : Callback<T> {
             override fun onResponse(
-                    call: Call<T>,
-                    response: Response<T>
+                call: Call<T>,
+                response: Response<T>
             ) {
                 _loaderViewLd.value = false
                 response.body()?.let { it1 ->
@@ -81,7 +91,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
     }
 
 
-    private fun  getUserAddressesFetchedCallback(it: CancellableContinuation<AddressList>): Callback<AddressList> {
+    private fun getUserAddressesFetchedCallback(it: CancellableContinuation<AddressList>): Callback<AddressList> {
         return object : Callback<AddressList> {
             override fun onResponse(
                 call: Call<AddressList>,
@@ -89,7 +99,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
             ) {
                 _loaderViewLd.value = false
                 response.body()?.let { it1 ->
-                    when (it1.addresses?.isNotEmpty()){
+                    when (it1.addresses?.isNotEmpty()) {
                         true -> it.resumeWith(Result.success(it1))
                         false -> it.resumeWith(Result.failure(Throwable(LocationConstants.EMPTY_ADDRESS_LIST)))
                     }
@@ -123,11 +133,19 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
         TODO("Not yet implemented")
     }
 
-    suspend fun fetchUserAddressList() : AddressList {
+    suspend fun fetchUserAddressList(): AddressList {
         return service.getUserAddressList()
     }
 
-    suspend fun deleteUserAddress(addressId: String) : Response<Any?> {
+    suspend fun deleteUserAddress(addressId: String): Response<Any?> {
         return service.deleteUserAddress(addressId)
+    }
+
+    suspend fun storeRecentLocationSearches(addressList: List<Address>) : List<Long> {
+        return recentSearchesDao.insertLocations(addressList)
+    }
+
+    fun fetchRecentSearches(): Flow<List<Address>> {
+        return recentSearchesDao.getAll()
     }
 }

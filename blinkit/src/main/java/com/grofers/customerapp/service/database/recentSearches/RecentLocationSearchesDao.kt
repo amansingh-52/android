@@ -1,0 +1,18 @@
+package com.grofers.customerapp.service.database.recentSearches
+
+import androidx.room.*
+import com.grofers.customerapp.ui.screens.userAddresses.models.Address
+import kotlinx.coroutines.flow.Flow
+
+@Dao
+interface RecentLocationSearchesDao {
+
+    @Query("SELECT * FROM recent_location_searches_table")
+    fun getAll(): Flow<List<Address>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertLocations(address: List<Address>): List<Long>
+
+    @Delete
+    suspend fun deleteLocation(address: Address)
+}

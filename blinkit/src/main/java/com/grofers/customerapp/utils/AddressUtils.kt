@@ -1,13 +1,27 @@
 package com.grofers.customerapp.utils
 
+import com.grofers.customerapp.ui.screens.userAddresses.ViewHolderType
 import com.grofers.customerapp.ui.screens.userAddresses.models.Address
+import com.grofers.customerapp.ui.screens.userAddresses.models.LocationTextIconData
+import com.grofers.customerapp.ui.screens.userAddresses.models.SeeMoreData
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.ui.atomiclib.annotations.FontName
+import com.zomato.ui.atomiclib.annotations.VariationType
+import com.zomato.ui.atomiclib.annotations.ZTextViewType
+import com.zomato.ui.atomiclib.data.text.TextData
+import com.zomato.ui.atomiclib.data.text.TextSizeData
+import com.zomato.ui.atomiclib.data.text.ZIconData
+import com.zomato.ui.atomiclib.data.text.ZTextData
+import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import com.zomato.ui.lib.R
+import com.grofers.customerapp.R as BR
 
 /**
  * Created by Himanshu Yadav
  */
 object AddressUtils {
+
+    const val MAX_SAVED_ADDRESS_TO_SHOW = 3
 
     fun getDisplayString(address: Address): String {
         var displayString = ""
@@ -34,4 +48,92 @@ object AddressUtils {
             else -> ResourceUtils.getString(R.string.icon_font_location)
         }
     }
+
+    val currentLocationItem: RecyclerViewDataInterface = LocationTextIconData(
+        title = ZTextData.create(
+            textData = TextData(
+                text = ResourceUtils.getString(BR.string.use_current_location),
+                font = TextSizeData(
+                    weight = FontName.SEMI_BOLD,
+                    size = VariationType.VARIATION_400
+                )
+            ),
+            textColorRes = R.color.sushi_green_700,
+            textViewType = ZTextViewType.SEMIBOLD_400
+        ),
+        icon = ZIconData.create(
+            icon = ResourceUtils.getString(R.string.icon_font_current_location),
+            colorRes = R.color.sushi_green_700,
+            size = ResourceUtils.getDimension(R.dimen.dimen_18).toInt()
+        ),
+        itemType = ViewHolderType.CURRENT_LOCATION,
+    )
+
+    val savedAddressHeader: RecyclerViewDataInterface = LocationTextIconData(
+        title = ZTextData.create(
+            textData = TextData(
+                text = ResourceUtils.getString(BR.string.saved_address),
+                font = TextSizeData(
+                    weight = FontName.BOLD,
+                    size = VariationType.VARIATION_500
+                ),
+            ),
+            textColorRes = R.color.sushi_black,
+            textViewType = ZTextViewType.BOLD_500
+        ),
+        topSpacing = ResourceUtils.getDimension(BR.dimen.padding_18).toInt(),
+        itemType = ViewHolderType.SECTION_HEADER
+    )
+
+    val recentSearchesHeader: RecyclerViewDataInterface = LocationTextIconData(
+        title = ZTextData.create(
+            textData = TextData(
+                text = ResourceUtils.getString(BR.string.recent_locations),
+                font = TextSizeData(
+                    weight = FontName.BOLD,
+                    size = VariationType.VARIATION_500
+                )
+            ),
+            textColorRes = R.color.sushi_black,
+            textViewType = ZTextViewType.BOLD_500
+        ),
+        itemType = ViewHolderType.SECTION_HEADER
+    )
+
+    val seeMoreItem: RecyclerViewDataInterface = SeeMoreData(
+        title = ResourceUtils.getString(R.string.see_more)
+    )
+
+    val addNewAddressItem: RecyclerViewDataInterface = LocationTextIconData(
+        title = ZTextData.create(
+            textData = TextData(
+                text = "Add New Address",
+                font = TextSizeData(
+                    weight = FontName.REGULAR,
+                    size = VariationType.VARIATION_400
+                )
+            ),
+            textColorRes = R.color.sushi_black,
+            textViewType = ZTextViewType.REGULAR_400,
+            iconStart = ResourceUtils.getString(R.string.icon_font_plus),
+            iconStartColorRes = R.color.sushi_avacado_700,
+            iconStartSize = ResourceUtils.getDimension(R.dimen.dimen_14).toInt()
+        ),
+        itemType = ViewHolderType.ADD_ADDRESS
+    )
+
+    val myAddressItem: RecyclerViewDataInterface = LocationTextIconData(
+        title = ZTextData.create(
+            textData = TextData(
+                text = "My Addresses",
+                font = TextSizeData(
+                    weight = FontName.SEMI_BOLD,
+                    size = VariationType.VARIATION_700
+                )
+            ),
+            textColorRes = R.color.sushi_black,
+            textViewType = ZTextViewType.SEMIBOLD_700
+        ),
+        itemType = ViewHolderType.SECTION_HEADER
+    )
 }

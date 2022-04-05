@@ -1,12 +1,17 @@
 package com.grofers.customerapp.ui.screens.userAddresses.models
 
+import androidx.room.Entity
+import androidx.room.PrimaryKey
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
 import com.grofers.customerapp.ui.screens.userAddresses.ViewHolderType
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import java.io.Serializable
 
+@Entity(tableName = "recent_location_searches_table")
 data class Address(
+    @PrimaryKey(autoGenerate = true) var primaryId: Int? = null,
+
     @Expose @SerializedName("location_source")
     var locationSource: String? = null,
     @Expose @SerializedName("city")
@@ -39,8 +44,9 @@ data class Address(
     var addressType: Int? = 0,
 
     var addressTag: String? = null,
+    var showBottomSeparator: Boolean? = true,
 ) : Serializable, RecyclerViewDataInterface {
-    override fun getType(): Int = ViewHolderType.LOCATION_ITEM
+    override fun getType(): Int = addressType ?: ViewHolderType.SAVED_LOCATION_ITEM
 
     companion object {
         const val LABEL_HOME = "home"

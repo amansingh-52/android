@@ -4,7 +4,7 @@ package com.grofers.customerapp.ui.screens.userAddresses
  */
 object ViewHolderType {
     const val SECTION_HEADER = 0
-    const val LOCATION_ITEM = 1
+    const val SAVED_LOCATION_ITEM = 1
     const val CURRENT_LOCATION = 2
     const val NO_RESULT_MSG = 3
     const val ADD_ADDRESS = 4
@@ -15,4 +15,5 @@ object ViewHolderType {
     const val CURRENT_LOCATION_V2 = 9
     const val TOP_SNIPPET_V2 = 10
     const val ERROR_ITEM = 11
+    const val RECENT_LOCATION_ITEM = 12
 }
