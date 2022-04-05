@@ -129,20 +129,12 @@ public class RemoteConfigUtils {
         return serverConfig != null && !TextUtils.isEmpty(serverConfig.getAppAboutUsText()) ? serverConfig.getAppAboutUsText() : null;
     }
 
-    public int getReferralPointsFromServer() {
-        return serverConfig == null || serverConfig.getReferralPoints() == null ? 0 : serverConfig.getReferralPoints();
-    }
-
     public Map<String, Integer> getProductSkuLimit() {
         return secondaryData == null ? null : secondaryData.getProductSkuLimit();
     }
 
     public boolean shouldShowEmailPermission() {
         return serverConfig != null && serverConfig.getShouldShowEmailPermission();
-    }
-
-    public boolean isShowReferralLogin() {
-        return serverConfig != null && serverConfig.getShowReferralLogin();
     }
 
     public boolean isPromiseTimeVisible() {
@@ -293,10 +285,6 @@ public class RemoteConfigUtils {
 
     public double getDealStoreImageRatio() {
         return firebaseRemoteConfig.getDouble(Parameters.DEAL_STORE_IMAGE_RATIO);
-    }
-
-    public boolean isShowRatings() {
-        return serverConfig != null && serverConfig.getShowRatings();
     }
 
     public String getWebInternalDomains() {
