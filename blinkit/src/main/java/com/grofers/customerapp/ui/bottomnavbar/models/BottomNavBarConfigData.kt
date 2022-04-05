@@ -1,4 +1,4 @@
-package com.grofers.customerapp.ui.screens.home
+package com.grofers.customerapp.ui.bottomnavbar.models
 
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
@@ -8,10 +8,10 @@ import java.io.Serializable
 /**
  * Created by sachin on 25/03/22.
  */
-data class BottomBarConfigData(
+data class BottomNavBarConfigData(
     @Expose @SerializedName("icon_font") val icon: String?,
     @Expose @SerializedName("animation_url") val animation: String?,
     @Expose @SerializedName("route") val route: String?,
     @Expose @SerializedName("data") val data: BlinkitDeeplinkActionData?,
     @Expose @SerializedName("text") val text: String?
-): Serializable
+) : Serializable

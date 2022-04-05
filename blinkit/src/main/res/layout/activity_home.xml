@@ -10,59 +10,54 @@
         android:id="@+id/view_pager"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        app:layout_constraintBottom_toTopOf="@id/bottomNavigationBarSeparator"
-        app:layout_constraintTop_toTopOf="parent"
-        />
+        android:layout_marginBottom="0.5dp"
+        app:layout_constraintBottom_toTopOf="@id/bottom_nav_bar"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="@dimen/sushi_spacing_mini"
         android:background="@drawable/bg_shadow"
-        app:layout_constraintBottom_toTopOf="@+id/bottom_navigator_bar" />
+        app:layout_constraintBottom_toTopOf="@+id/bottom_nav_bar" />
 
-    <View
-        android:id="@+id/bottomNavigationBarSeparator"
+    <com.grofers.customerapp.ui.bottomnavbar.indicators.BottomNavBarIndicator
+        android:id="@+id/bottom_nav_bar_indicator"
         android:layout_width="match_parent"
-        android:layout_height=".5dp"
-        android:background="@color/sushi_grey_200"
-        app:layout_constraintBottom_toTopOf="@+id/bottom_navigator_bar" />
+        android:layout_height="@dimen/sushi_spacing_nano"
+        android:layout_marginTop="-0.5dp"
+        app:layout_constraintTop_toTopOf="@id/bottom_nav_bar"
+        app:targetBottomNavBar="@id/bottom_nav_bar" />
 
-    <com.application.zomato.tabbed.bottomnavigationbar.BottomNavigationBarIndicator
-        android:id="@+id/bottom_navigator_bar_indicator"
-        app:layout_constraintBottom_toTopOf="@+id/bottom_navigator_bar"
-        app:targetBottomNavigation="@id/bottom_navigator_bar"
+    <com.grofers.customerapp.ui.bottomnavbar.BottomNavBar
+        android:id="@+id/bottom_nav_bar"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/size_3" />
-
-    <com.grofers.customerapp.ui.component.bottomnavigationbar.BottomNavigationBar
-        android:id="@+id/bottom_navigator_bar"
-        app:layout_constraintBottom_toBottomOf="parent"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content" />
+        android:layout_height="wrap_content"
+        android:background="@color/sushi_white"
+        app:layout_constraintBottom_toBottomOf="parent" />
 
     <LinearLayout
         android:id="@+id/shimmer_background"
-        android:layout_marginTop="@dimen/demarcation_shadow_depth_neg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:layout_marginTop="@dimen/demarcation_shadow_depth_neg"
+        android:orientation="vertical"
         android:visibility="gone"
-        tools:visibility="visible"
-        android:orientation="vertical">
+        tools:visibility="visible">
 
         <com.zomato.ui.atomiclib.atom.ZTextView
             android:id="@+id/tv1l"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:textColor="@color/black"
-            android:fontFamily="@font/okra_bold"
-            android:layout_marginTop="@dimen/margin_16"
             android:layout_marginStart="@dimen/margin_16"
+            android:layout_marginTop="@dimen/margin_16"
+            android:fontFamily="@font/okra_bold"
+            android:gravity="center_horizontal"
+            android:text="waiting for location"
+            android:textColor="@color/black"
             android:textSize="@dimen/font_icon_size_16"
-            app:layout_constraintTop_toTopOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
-            android:text="waiting for location"/>
+            app:layout_constraintTop_toTopOf="parent" />
 
         <com.facebook.shimmer.ShimmerFrameLayout
             android:id="@+id/shimmer_view_container"
@@ -70,8 +65,10 @@
             android:layout_height="match_parent"
             android:layout_marginTop="@dimen/margin_8"
             app:shimmer_duration="800">
-            <include layout="@layout/shimmer_background_onboarding"/>
+
+            <include layout="@layout/shimmer_background_onboarding" />
         </com.facebook.shimmer.ShimmerFrameLayout>
+
     </LinearLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

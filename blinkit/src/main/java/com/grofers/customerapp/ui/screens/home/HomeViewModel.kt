@@ -14,22 +14,11 @@ import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import kotlinx.coroutines.launch
 
-class HomeVM(private val repo: HomeRepo): BaseViewModel() {
-
-    val shimmerBgVisiblityLd: LiveData<Boolean>
-        get() = _shimmerBgVisiblityLd
-    private val _shimmerBgVisiblityLd = MutableLiveData<Boolean>()
-
-    fun getLocationInfo(id: String?, lat: String?, lon: String?) {
-        viewModelScope.launch(apiCoroutineContext) {
-            _shimmerBgVisiblityLd.postValue(true)
-            val response = repo.getLocationInfo(id,lat,lon)
-            val location = LocationDetails(response.coordinate.lat, response.coordinate.lon, response.displayAddress.addressLine)
-            AddressAndLocationHelper.updateUserLocation(location)
-            LocationHelper.onLocationChanged(LocationAndAddress(location, null))
-            _shimmerBgVisiblityLd.postValue(false)
-        }
-    }
+class HomeViewModel(private val repository: HomeRepository) : BaseViewModel() {
+    
+    private val _shimmerBgVisibility = MutableLiveData<Boolean>()
+    val shimmerBgVisibility: LiveData<Boolean>
+        get() = _shimmerBgVisibility
 
     fun fetchPrimaryConfig() {
         val currentLocation = LatLon(
@@ -53,6 +42,25 @@ class HomeVM(private val repo: HomeRepo): BaseViewModel() {
                     )
                 )
             }
+        }
+    }
+    
+    fun getLocationInfo(id: String?, lat: String?, lon: String?) {
+        _shimmerBgVisibility.value = true
+        
+        viewModelScope.launch(apiCoroutineContext) {
+            val response = repository.getLocationInfo(id, lat, lon)
+            
+            val location = LocationDetails(
+                response.coordinate.lat,
+                response.coordinate.lon,
+                response.displayAddress.addressLine
+            )
+            
+            AddressAndLocationHelper.updateUserLocation(location)
+            LocationHelper.onLocationChanged(LocationAndAddress(location, null))
+            
+            _shimmerBgVisibility.postValue(false)
         }
     }
 }

@@ -9,6 +9,7 @@ import com.grofers.customerapp.databinding.ItemCurrentLocationDetailBinding
 import com.grofers.customerapp.databinding.ItemLocationErrorBinding
 import com.grofers.customerapp.databinding.ItemLocationHeaderBinding
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
+import com.grofers.customerapp.databinding.ItemSeeMoreBinding
 import com.grofers.customerapp.ui.screens.userAddresses.ViewHolderType
 import com.grofers.customerapp.ui.screens.userAddresses.models.Address
 import com.grofers.customerapp.ui.screens.userAddresses.viewHolders.AddAddressVH
@@ -16,6 +17,8 @@ import com.grofers.customerapp.ui.screens.userAddresses.viewHolders.CurrentLocat
 import com.grofers.customerapp.ui.screens.userAddresses.viewHolders.ErrorItemVH
 import com.grofers.customerapp.ui.screens.userAddresses.viewHolders.LocationDetailVH
 import com.grofers.customerapp.ui.screens.userAddresses.viewHolders.LocationSectionHeaderVH
+import com.grofers.customerapp.ui.screens.userAddresses.viewHolders.RecentLocationVH
+import com.grofers.customerapp.ui.screens.userAddresses.viewHolders.SeeMoreVH
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.rv.ItemViewHolder
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModelInterface

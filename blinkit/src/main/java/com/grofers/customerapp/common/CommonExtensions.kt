@@ -59,3 +59,9 @@ fun View.visibleGoneIf(condition: Boolean) {
         else -> this.visibility = View.GONE
     }
 }
+
+fun <T> MutableList<T>.addIfNotExists(value: T) {
+    if (!contains(value)) {
+        add(value)
+    }
+}

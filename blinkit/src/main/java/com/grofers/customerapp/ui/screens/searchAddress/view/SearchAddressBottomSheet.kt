@@ -162,7 +162,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     }
 
     private fun finishBottomSheetActivity() {
-        (activity as? BaseActivity)?.finish()
+        (activity as? BaseActivity<*>)?.finish()
     }
 
     private fun setListener() {

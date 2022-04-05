@@ -34,7 +34,7 @@ allprojects {
             url = "https://zartifacts-406086765721.d.codeartifact.ap-southeast-1.amazonaws.com/maven/zomato-internal-android-libs"
             credentials {
                 username = "aws"
-                password = "eyJ2ZXIiOjEsImlzdSI6MTY0ODAyNzQ1MSwiZW5jIjoiQTEyOEdDTSIsInRhZyI6InhmSktXU2x0aHlrUTJCTVgzaDMzY0EiLCJleHAiOjE2NDgwNzA2NTEsImFsZyI6IkExMjhHQ01LVyIsIml2IjoiYjduMHVqcFpUNnVQRXZsZCJ9.EFFVR4nWiv4wNPBxiUFb1g._-gMqDosx5YzcIZa.NNJkQ5dvuLVTvQ6tZM8oq-XrqssyXlD_oawfGgfkNsundyPJ27KYYutPouegJn66VmlEiiOVQuppwqftNJe_Hds8csyUFfOj9Vp9cZQKZtAf3Ya0dUtPb_6wRsAvxxRpMRr599tumj2YsendgKV_-j9v1wnkYHPxE-96jxTgXB-Gi7qsjSIqD8aR9BLEisNtKOUIbzCcUArHJCajcxpMBXpeIHob6NexSQ3JX4FJVUo7utzjwnuAwXbOX0RKLd4jvAHWj05wiZAd-CZo1RABKUwTzkV_LQ7w3qMUuZtUZB5Odux4C3rGtCmGRaTvkGw5Az_5mBSRKWnG88V1mhsiVwYvyc9rSIIK6TR3j6zQb5kMEg3XSOkiJfaAmJZDVl4Td37NB3uIqcmK6L7ig5CUXA4plG9ixsprEiLtSPls3--eILo9B9ua11JjU--wAVQQUSz6quYnA-EjOriJZcJGqyJnPlf4-TNRQpDs7OlAJn0U5Cmk0oMQ3AsFQWGqYTbvJ3gosbczXVnDO6sxir95IjQAclpXnd1C4lpS8xQ8QbxVBUK-ciR4Ny8YlOk3FvbW3FEVet73Y8-s01hS0lOzyQNoMNvJG_ZXaEOPKc-hy7aSXHCbKaCQq98Kgv26jC2mmSUjC8UXJfCa89ciEdQhzcGbZG2237DiruwDOSStxnENxZfhVF2ugfjCFmcwue-LlFq27j15gBkhrWbVBU9BbDmsAzs29KbVyBZUQGKLHKh_msm6vdb2hc3W7cv11ZSG7x8aDgCaqqC00HCYh-VPeOnL01IqGlSdmVblR7HKKjoa8DmVlUgISmpt6ODsWrZJAXlgPZSbXg2vug9oohvElbZWtsMIf2NHZNHSuLIHv7tXDnLdPEaoQK5clGDcmVO4eqR-q9CN2vzJqy5jqAzo0skK8rRxusiPGcR7PUYAVdlSPtEQwVs7qZiS7pWB5nWYit0OMmqYzlNUPg.svMWLT7-kB-0GpC_j--ugg"
+                password = "***REMOVED***"
             }
         }
         maven { url 'https://developer.huawei.com/repo/' }
