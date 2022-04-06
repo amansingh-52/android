@@ -71,8 +71,6 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>() {
                 override fun onItemClicked(data: TextListingData) {
                     if(data.title?.text == "address book") {
                         startActivity(Intent(activity, UserAddressesActivity::class.java))
-                    } else if(data.title?.text == "order history") {
-                        startActivity(Intent(activity, SearchAddressActivity::class.java))
                     } else if (data.title?.text == "share the app") {
                         startActivity(Intent(activity, MapActivity::class.java))
                     }

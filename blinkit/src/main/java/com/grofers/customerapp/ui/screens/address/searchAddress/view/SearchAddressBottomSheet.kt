@@ -22,10 +22,10 @@ import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearch
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
+import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
 import com.grofers.customerapp.utils.AddressSource
 import com.grofers.customerapp.utils.AddressUtils
-import com.grofers.customerapp.utils.isValidList
 import com.grofers.quickdelivery.R
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
@@ -45,7 +45,10 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     LocationSearchAdapter.LocationInteraction {
     private val heightFactor = 0.95
     private var searchAdapter: LocationSearchAdapter? = null
-    private var showAllSavedAddress = false
+
+    private val starterConfig by lazy {
+        arguments?.getSerializable(Constants.Common.SEARCH_ADDRESS_CONFIG) as? SearchActivityStarterConfig
+    }
 
     private val viewModel: SearchAddressViewModel by lazy {
         val supplier: Supplier<SearchAddressViewModel> = Supplier<SearchAddressViewModel> {
@@ -72,10 +75,20 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         setUpTitle()
         setView()
         setupRecyclerview()
+        setupViewModelInfoAndFetch()
+    }
+
+    private fun setupViewModelInfoAndFetch() {
+        viewModel.setShowAllAddresses(false)
+        viewModel.setStarterConfig(starterConfig)
         viewModel.fetchUserAddressesWithRecentSearches()
     }
 
     private fun setView() {
+        binding.searchBar.visibility = when (starterConfig?.sectionsConfig?.showAddressSuggestions) {
+            true -> View.VISIBLE
+            else -> View.GONE
+        }
         binding.searchBar.setIconColorRes(ZR.color.sushi_green_700)
         binding.searchBar.setImeOptions(EditorInfo.IME_ACTION_DONE)
     }
@@ -125,7 +138,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         if (addressMap == null) return
 
         binding.progressContainer.visibility = View.GONE
-        val itemsToShow = getCuratedItems(addressMap)
+        val itemsToShow = viewModel.getCuratedItems(addressMap)
         when {
             itemsToShow.isNotEmpty() -> {
                 binding.rvSearchAddress.visibility = View.VISIBLE
@@ -141,35 +154,6 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                 binding.rvSearchAddress.visibility = View.GONE
             }
         }
-    }
-
-    private fun getCuratedItems(addressMap: HashMap<Int, ArrayList<RecyclerViewDataInterface>>): List<RecyclerViewDataInterface> {
-        val searchAddressItems: ArrayList<RecyclerViewDataInterface> = arrayListOf()
-        searchAddressItems.add(AddressUtils.currentLocationItem)
-
-        if (addressMap.containsKey(ViewHolderType.SAVED_LOCATION_ITEM) && addressMap[ViewHolderType.SAVED_LOCATION_ITEM].isValidList()) {
-            searchAddressItems.add(AddressUtils.savedAddressHeader)
-            var savedAddresses = addressMap[ViewHolderType.SAVED_LOCATION_ITEM] ?: listOf()
-            when {
-                !showAllSavedAddress && savedAddresses.size > AddressUtils.MAX_SAVED_ADDRESS_TO_SHOW -> {
-                    savedAddresses = savedAddresses.subList(0, AddressUtils.MAX_SAVED_ADDRESS_TO_SHOW)
-                    (savedAddresses.last() as? Address)?.showBottomSeparator = false
-                    searchAddressItems.addAll(savedAddresses)
-                    searchAddressItems.add(AddressUtils.seeMoreItem)
-                }
-                else -> {
-                    savedAddresses.forEach { (it as? Address)?.showBottomSeparator = true }
-                    searchAddressItems.addAll(savedAddresses)
-                }
-            }
-        }
-
-        if (addressMap.containsKey(ViewHolderType.RECENT_LOCATION_ITEM) && addressMap[ViewHolderType.RECENT_LOCATION_ITEM].isValidList()) {
-            searchAddressItems.add(AddressUtils.recentSearchesHeader)
-            searchAddressItems.addAll(addressMap[ViewHolderType.RECENT_LOCATION_ITEM] ?: listOf())
-        }
-
-        return searchAddressItems
     }
 
     private fun finishBottomSheetActivity() {
@@ -205,7 +189,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun onSeeMoreButtonClicked() {
         super.onSeeMoreButtonClicked()
-        showAllSavedAddress = true
+        viewModel.setShowAllAddresses(true)
         setAdapterItems(viewModel.curatedAddressMapLiveData.value)
     }
 
@@ -243,5 +227,13 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                 textViewType = ZTextViewType.SEMIBOLD_500
             )
         )
+    }
+
+    companion object {
+        @JvmStatic
+        fun newInstance(bundle: Bundle?) =
+            SearchAddressBottomSheet().apply {
+                arguments = bundle ?: Bundle()
+            }
     }
 }

@@ -322,5 +322,6 @@ object Constants {
         const val LATITUDE = "lat"
         const val LONGITUDE = "lon"
         const val MAP_ADDRESS_SOURCE = "map_address_source"
+        const val SEARCH_ADDRESS_CONFIG = "search_address_config"
     }
 }

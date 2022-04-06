@@ -7,6 +7,9 @@ import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIconData
 import com.grofers.customerapp.ui.screens.address.common.models.SectionHeaderData
 import com.grofers.customerapp.ui.screens.address.common.models.SeeMoreData
+import com.grofers.quickdelivery.QuickDeliveryLib
+import com.grofers.quickdelivery.base.init.LocationDetails
+import com.grofers.quickdelivery.base.init.UserAddress
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
@@ -62,6 +65,20 @@ object AddressUtils {
             putSerializable(Constants.Common.MAP_ADDRESS_SOURCE, source)
         }
 
+    }
+
+    fun sendAddressToQuickGrocery(address: Address?) {
+        address?.let {
+            QuickDeliveryLib.getQuickDeliveryCommunicator().setNewAddress(
+                UserAddress(
+                    addressId = it.id.toString(),
+                    location = LocationDetails(it.lat, it.lon),
+                    label = it.label,
+                    addressLineFirst = it.addressLineFirst,
+                    addressLineSecond = it.addressLineSecond
+                )
+            )
+        }
     }
 
     val currentLocationItem: RecyclerViewDataInterface = LocationTextIconData(

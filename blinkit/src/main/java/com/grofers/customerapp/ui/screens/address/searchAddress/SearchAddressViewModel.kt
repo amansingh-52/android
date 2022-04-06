@@ -3,9 +3,10 @@ package com.grofers.customerapp.ui.screens.address.searchAddress
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
+import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.isValidList
 import com.grofers.quickdelivery.base.BaseViewModel
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
@@ -19,25 +20,40 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
     val curatedAddressMapLiveData: LiveData<HashMap<Int, ArrayList<RecyclerViewDataInterface>>>
         get() = _curatedAddressMap
 
+    private var showAllSavedAddress = false
+    private var starterConfig: SearchActivityStarterConfig? = null
+
+    fun setShowAllAddresses(value: Boolean) {
+        showAllSavedAddress = value
+    }
+
+    fun setStarterConfig(starterConfig: SearchActivityStarterConfig?) {
+        this.starterConfig = starterConfig
+    }
+
     fun fetchUserAddressesWithRecentSearches() {
         viewModelScope.launch(apiCoroutineContext) {
             val addressHashMap = hashMapOf<Int, ArrayList<RecyclerViewDataInterface>>()
 
-            val userAddresses = apiRepo.fetchUserAddressList()
-            userAddresses.addresses?.map {
-                it.showBottomSeparator = true
-                it.addressType = ViewHolderType.SAVED_LOCATION_ITEM
+            if (starterConfig?.sectionsConfig?.showSavedAddress == true) {
+                val userAddresses = apiRepo.fetchUserAddressList()
+                userAddresses.addresses?.map {
+                    it.showBottomSeparator = true
+                    it.addressType = ViewHolderType.SAVED_LOCATION_ITEM
+                }
+                addressHashMap[ViewHolderType.SAVED_LOCATION_ITEM] = ArrayList(userAddresses.addresses ?: listOf())
+                _curatedAddressMap.postValue(addressHashMap)
             }
-            addressHashMap[ViewHolderType.SAVED_LOCATION_ITEM] = ArrayList(userAddresses.addresses ?: listOf())
-            _curatedAddressMap.postValue(addressHashMap)
 
-            val recentSearches: ArrayList<Address> = arrayListOf()
-            apiRepo.fetchRecentSearches().collect { list ->
-                if (list.isValidList()) {
-                    list.map { it.addressType = ViewHolderType.RECENT_LOCATION_ITEM }
-                    recentSearches.addAll(list)
-                    addressHashMap[ViewHolderType.RECENT_LOCATION_ITEM] = ArrayList(recentSearches)
-                    _curatedAddressMap.postValue(addressHashMap)
+            if (starterConfig?.sectionsConfig?.showRecentSearches == true) {
+                val recentSearches: ArrayList<Address> = arrayListOf()
+                apiRepo.fetchRecentSearches().collect { list ->
+                    if (list.isValidList()) {
+                        list.map { it.addressType = ViewHolderType.RECENT_LOCATION_ITEM }
+                        recentSearches.addAll(list)
+                        addressHashMap[ViewHolderType.RECENT_LOCATION_ITEM] = ArrayList(recentSearches)
+                        _curatedAddressMap.postValue(addressHashMap)
+                    }
                 }
             }
         }
@@ -62,5 +78,41 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
                 addressList?.let { apiRepo.storeRecentLocationSearches(it) }
             }
         }
+    }
+
+    fun getCuratedItems(addressMap: HashMap<Int, ArrayList<RecyclerViewDataInterface>>): List<RecyclerViewDataInterface> {
+        val searchAddressItems: ArrayList<RecyclerViewDataInterface> = arrayListOf()
+        when {
+            starterConfig?.sectionsConfig?.showCurrentLocation == true -> {
+                searchAddressItems.add(AddressUtils.currentLocationItem)
+            }
+            starterConfig?.sectionsConfig?.showAddNewAddress == true -> {
+                searchAddressItems.add(AddressUtils.addNewAddressItem)
+            }
+        }
+
+        if (addressMap.containsKey(ViewHolderType.SAVED_LOCATION_ITEM) && addressMap[ViewHolderType.SAVED_LOCATION_ITEM].isValidList()) {
+            searchAddressItems.add(AddressUtils.savedAddressHeader)
+            var savedAddresses = addressMap[ViewHolderType.SAVED_LOCATION_ITEM] ?: listOf()
+            when {
+                !showAllSavedAddress && savedAddresses.size > AddressUtils.MAX_SAVED_ADDRESS_TO_SHOW -> {
+                    savedAddresses = savedAddresses.subList(0, AddressUtils.MAX_SAVED_ADDRESS_TO_SHOW)
+                    (savedAddresses.last() as? Address)?.showBottomSeparator = false
+                    searchAddressItems.addAll(savedAddresses)
+                    searchAddressItems.add(AddressUtils.seeMoreItem)
+                }
+                else -> {
+                    savedAddresses.forEach { (it as? Address)?.showBottomSeparator = true }
+                    searchAddressItems.addAll(savedAddresses)
+                }
+            }
+        }
+
+        if (addressMap.containsKey(ViewHolderType.RECENT_LOCATION_ITEM) && addressMap[ViewHolderType.RECENT_LOCATION_ITEM].isValidList()) {
+            searchAddressItems.add(AddressUtils.recentSearchesHeader)
+            searchAddressItems.addAll(addressMap[ViewHolderType.RECENT_LOCATION_ITEM] ?: listOf())
+        }
+
+        return searchAddressItems
     }
 }

@@ -15,22 +15,17 @@ import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.network.NetworkPreferences
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.service.database.DatabaseManager
+import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
+import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
+import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.quickdelivery.QuickDeliveryLib
-import com.grofers.quickdelivery.base.init.ContactDetails
-import com.grofers.quickdelivery.base.init.HostAppType
-import com.grofers.quickdelivery.base.init.InitModel
-import com.grofers.quickdelivery.base.init.LoadingErrorStateData
-import com.grofers.quickdelivery.base.init.LocationDetails
-import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
-import com.grofers.quickdelivery.base.init.UserAddress
-import com.grofers.quickdelivery.base.init.UserDetails
+import com.grofers.quickdelivery.base.init.*
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
-import com.grofers.quickdelivery.ui.screens.cart.CartConstants
+import com.grofers.quickdelivery.ui.screens.cart.utils.CartConstants
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.NetworkConfig
 import com.zomato.ui.atomiclib.init.AtomicUiKit
 import dagger.hilt.android.HiltAndroidApp
-import java.lang.StringBuilder
 
 @HiltAndroidApp
 class BlinkitApplication : Application() {
@@ -87,7 +82,30 @@ class BlinkitApplication : Application() {
                 }
 
                 override fun openAddressAdditionAndSelectionScreen(activity: Activity) {
-                    TODO("Not yet implemented")
+                    SearchAddressActivity.startActivity(
+                        activity, SearchActivityStarterConfig(
+                            source = SearchAddressScreenSource.QUICK_GROCERY,
+                            sectionsConfig = BaseAddressSectionConfig(
+                                showRecentSearches = false,
+                                showAddNewAddress = true,
+                                showSavedAddress = false,
+                                showAddressSuggestions = false,
+                                showCurrentLocation = false
+                            )
+                        ), requestCode = SearchAddressActivity.QUICK_DELIVERY_REQUEST_CODE
+                    )
+                }
+
+                override fun openAddressAdditionAndSelectionScreen(
+                    activity: Activity,
+                    addressSectionsConfig: BaseAddressSectionConfig
+                ) {
+                    SearchAddressActivity.startActivity(
+                        activity, SearchActivityStarterConfig(
+                            source = SearchAddressScreenSource.QUICK_GROCERY,
+                            sectionsConfig = addressSectionsConfig
+                        ), requestCode = SearchAddressActivity.QUICK_DELIVERY_REQUEST_CODE
+                    )
                 }
 
                 override fun openSupportChatScreen(
