@@ -15,19 +15,22 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.databinding.BottomSheetSearchAddressBinding
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
-import com.grofers.customerapp.utils.AddressSource
-import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.utils.toLocationDetailsModel
+import com.grofers.customerapp.utils.toUserAddressModel
 import com.grofers.quickdelivery.R
+import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.FontName
@@ -218,6 +221,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             }
     }
 
+
     override fun onEditLocationClicked(data: Address) {
         super.onEditLocationClicked(data)
         AddressUtils.openMapActivity(context,data,MapEntrySource.EDIT_ADDRESS)
@@ -232,7 +236,14 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         super.onAddressClick(data)
         when (data.type) {
             ViewHolderType.SAVED_LOCATION_ITEM -> {
-                // finish and refresh app here
+                AddressUtils.sendAddressToQuickGrocery(data)
+                LocationHelper.onLocationChanged(
+                    LocationAndAddress(
+                        location = data.toLocationDetailsModel(),
+                        address = data.toUserAddressModel()
+                    )
+                )
+                finishBottomSheetActivity()
             }
             ViewHolderType.RECENT_LOCATION_ITEM -> {
                 AddressUtils.openMapActivity(context,data,MapEntrySource.RECENT_SEARCHES)

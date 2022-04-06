@@ -15,9 +15,8 @@ import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.network.NetworkPreferences
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.service.database.DatabaseManager
-import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
-import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
+import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.*
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
@@ -43,7 +42,7 @@ class BlinkitApplication : Application() {
         startTracesForPerformanceMonitoring()
         initFirebaseRemoteConfig()
         DatabaseManager.init(applicationContext)
-        AtomicUiKit.initialize(applicationContext as Application,null)
+        AtomicUiKit.initialize(applicationContext as Application, null)
         ResourceUtils.initialize(applicationContext)
         QuickDeliveryLib.init(applicationContext)
         QuickDeliveryLib.quickDeliveryProvider(
@@ -83,28 +82,20 @@ class BlinkitApplication : Application() {
 
                 override fun openAddressAdditionAndSelectionScreen(activity: Activity) {
                     SearchAddressActivity.startActivity(
-                        activity, SearchActivityStarterConfig(
-                            source = SearchAddressScreenSource.QUICK_GROCERY,
-                            sectionsConfig = BaseAddressSectionConfig(
-                                showRecentSearches = false,
-                                showAddNewAddress = true,
-                                showSavedAddress = false,
-                                showAddressSuggestions = false,
-                                showCurrentLocation = false
-                            )
-                        ), requestCode = SearchAddressActivity.QUICK_DELIVERY_REQUEST_CODE
+                        activity,
+                        AddressUtils.getSearchActivityConfig(),
+                        requestCode = SearchAddressActivity.QUICK_DELIVERY_REQUEST_CODE
                     )
                 }
 
                 override fun openAddressAdditionAndSelectionScreen(
                     activity: Activity,
-                    addressSectionsConfig: BaseAddressSectionConfig
+                    addressSelectionType: AddressSelectionType
                 ) {
                     SearchAddressActivity.startActivity(
-                        activity, SearchActivityStarterConfig(
-                            source = SearchAddressScreenSource.QUICK_GROCERY,
-                            sectionsConfig = addressSectionsConfig
-                        ), requestCode = SearchAddressActivity.QUICK_DELIVERY_REQUEST_CODE
+                        activity,
+                        AddressUtils.getSearchActivityConfig(addressSelectionType),
+                        requestCode = SearchAddressActivity.QUICK_DELIVERY_REQUEST_CODE
                     )
                 }
 
@@ -137,14 +128,23 @@ class BlinkitApplication : Application() {
                 PreferencesManager.get(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS, "")
             ),
             UserAddress(
-                addressId = PreferencesManager.get(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID, CartConstants.NO_ADDRESS_ID),
-                location =  LocationDetails(
+                addressId = PreferencesManager.get(
+                    CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID,
+                    CartConstants.NO_ADDRESS_ID
+                ),
+                location = LocationDetails(
                     PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0").toDouble(),
                     PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0").toDouble(),
                     PreferencesManager.get(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS, "")
                 ),
-                label = PreferencesManager.get(CommonLib.SharedPrefsKeys.ADDRESS_LABEL, CartConstants.NO_ADDRESS_LABEL),
-                addressLineFirst = PreferencesManager.get(CommonLib.SharedPrefsKeys.ADDRESS_LINE_FIRST, null)
+                label = PreferencesManager.get(
+                    CommonLib.SharedPrefsKeys.ADDRESS_LABEL,
+                    CartConstants.NO_ADDRESS_LABEL
+                ),
+                addressLineFirst = PreferencesManager.get(
+                    CommonLib.SharedPrefsKeys.ADDRESS_LINE_FIRST,
+                    null
+                )
             )
         )
     }
