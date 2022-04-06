@@ -3,7 +3,7 @@ package com.grofers.customerapp.common.helpers
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.quickdelivery.common.helpers.LocationAndAddress
-import com.grofers.quickdelivery.ui.screens.cart.utils.CartConstants
+import com.grofers.quickdelivery.ui.screens.cart.CartConstants
 
 object LocationHelper {
     fun onLocationChanged(locationAndAddress: LocationAndAddress?) {
@@ -35,5 +35,9 @@ object LocationHelper {
             return false
         }
         return true
+    }
+
+    fun isAddressEquator(latitude: Double, longitude: Double): Boolean {
+        return Math.floor(latitude) == 0.0 && Math.floor(longitude) == 0.0
     }
  }

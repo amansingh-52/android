@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
@@ -26,7 +27,6 @@ import com.grofers.customerapp.utils.AddressSource
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.isValidList
 import com.grofers.quickdelivery.R
-import com.grofers.quickdelivery.base.BaseActivity
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.FontName
@@ -173,7 +173,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     }
 
     private fun finishBottomSheetActivity() {
-        (activity as? BaseActivity)?.finish()
+        (activity as? AppCompatActivity)?.finish()
     }
 
     private fun setListener() {

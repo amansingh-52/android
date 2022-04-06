@@ -146,7 +146,7 @@ public class CommonLib {
     /**
      * The constant API_KEY.
      */
-    public static String API_KEY = "***REMOVED***";
+    public static String API_KEY = BuildConfig.API_KEY;
 
     public static final String NA = "NA";
 

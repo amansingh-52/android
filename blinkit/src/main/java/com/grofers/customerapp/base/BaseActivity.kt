@@ -13,9 +13,11 @@ import android.widget.ImageView
 import androidx.annotation.CallSuper
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
+import com.google.android.gms.appindexing.AppIndex
 import androidx.viewbinding.ViewBinding
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.api.GoogleApiClient
+import com.google.android.gms.location.LocationServices
 import com.grofers.customerapp.base.interfaces.ChangeFragment
 import com.grofers.customerapp.base.interfaces.PermissionListener
 import com.grofers.customerapp.common.CommonLib
@@ -265,6 +267,10 @@ abstract class BaseActivity<VB: ViewBinding> : ViewBindingActivity<VB>(), Change
         }
 
     protected fun initializeIndexingParams() {
+        mGoogleApiClient = GoogleApiClient.Builder(this.applicationContext)
+            .addApi(AppIndex.API)
+            .addApi(LocationServices.API)
+            .build()
         mTitle = "Online Grocery"
         mDescription = "Hyperlocal e-commerce"
     }

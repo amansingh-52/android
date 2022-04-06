@@ -140,6 +140,10 @@ class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class
         return service.deleteUserAddress(addressId)
     }
 
+    suspend fun saveUserAddress(address: Address): Address {
+        return service.saveUserAddress(address)
+    }
+    
     suspend fun storeRecentLocationSearches(addressList: List<Address>) : List<Long> {
         return recentSearchesDao.insertLocations(addressList)
     }

@@ -3,6 +3,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     package="com.grofers.customerapp">
 
+
     <application
         android:name=".BlinkitApplication"
         android:allowBackup="true"
@@ -51,6 +52,11 @@
             android:exported="false"
             tools:node="merge" />
         <activity
+            android:name=".ui.screens.map.MapActivity"
+            android:exported="false"
+            android:theme="@style/QDBaseTheme"
+            tools:node="merge" />
+        <activity
             android:name=".ui.screens.login.ActivityLogin"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"
@@ -76,9 +82,10 @@
             android:exported="true"
             tools:node="merge" />
 
+        <!--MAPS API KEY-->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="${mapApiKeyValue}" />
+            android:value="@string/maps_api_key" />
     </application>
 
     <permission
