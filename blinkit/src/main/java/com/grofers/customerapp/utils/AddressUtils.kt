@@ -65,7 +65,7 @@ object AddressUtils {
             QuickDeliveryLib.getQuickDeliveryCommunicator().setNewAddress(
                 UserAddress(
                     addressId = it.id.toString(),
-                    location = LocationDetails(it.lat, it.lon),
+                    location = LocationDetails(it.lat, it.lon, getDisplayString(it)),
                     label = it.label,
                     addressLineFirst = it.addressLineFirst,
                     addressLineSecond = it.addressLineSecond
@@ -212,4 +212,10 @@ fun Address.toUserAddressModel() = UserAddress(
     label = label,
     addressLineFirst = addressLineFirst,
     addressLineSecond = addressLineSecond
+)
+
+fun ApiLocationInfoResponse.toAddressModel() = Address(
+    lat = coordinate.lat,
+    lon = coordinate.lon,
+    addressLineFirst = displayAddress.addressLine
 )

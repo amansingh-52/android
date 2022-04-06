@@ -68,28 +68,6 @@ class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class
 //        locationService.clearSuggestionResultCallback()
     }
 
-    private fun <T> getCallback(it: CancellableContinuation<T>): Callback<T> {
-        return object : Callback<T> {
-            override fun onResponse(
-                call: Call<T>,
-                response: Response<T>
-            ) {
-                _loaderViewLd.value = false
-                response.body()?.let { it1 ->
-                    it.resumeWith(Result.success(it1))
-                    return
-                }
-                it.resumeWith(Result.failure(Throwable(response.message())))
-            }
-
-            override fun onFailure(call: Call<T>, t: Throwable) {
-                _loaderViewLd.value = false
-                it.resumeWith(Result.failure(t))
-            }
-        }
-    }
-
-
     private fun getUserAddressesFetchedCallback(it: CancellableContinuation<AddressList>): Callback<AddressList> {
         return object : Callback<AddressList> {
             override fun onResponse(
@@ -138,6 +116,10 @@ class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class
 
     suspend fun deleteUserAddress(addressId: String): Response<Any?> {
         return service.deleteUserAddress(addressId)
+    }
+
+    suspend fun getSearchSuggestions(query: String, latitude: String, longitude: String) : List<GooglePlacesLocationObject> {
+        return locationService.getSuggestionsForString(query, latitude, longitude)
     }
 
     suspend fun saveUserAddress(address: Address): Address {

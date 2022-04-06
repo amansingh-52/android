@@ -23,10 +23,12 @@ import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearch
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
+import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.utils.toAddressModel
 import com.grofers.customerapp.utils.toLocationDetailsModel
 import com.grofers.customerapp.utils.toUserAddressModel
 import com.grofers.quickdelivery.R
@@ -98,8 +100,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     }
 
     private fun setupRecyclerview() {
-        binding.rvSearchAddress.visibility = View.GONE
-        binding.progressContainer.visibility = View.VISIBLE
+        showPageLoader()
         searchAdapter = LocationSearchAdapter(this)
         binding.rvSearchAddress.layoutManager = DisabledAnimationLinearLayoutManager(context)
         binding.rvSearchAddress.adapter = searchAdapter
@@ -136,19 +137,22 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         viewModel.curatedAddressMapLiveData.observe(viewLifecycleOwner) { addressMap ->
             setAdapterItems(addressMap)
         }
+
+        viewModel.suggestedItemLocationInfo.observe(viewLifecycleOwner) {
+            hidePageLoader()
+            AddressUtils.openMapActivity(context, it.toAddressModel(), MapEntrySource.SEARCH_SUGGESTION)
+        }
     }
 
     private fun setAdapterItems(addressMap: HashMap<Int, ArrayList<RecyclerViewDataInterface>>?) {
         if (addressMap == null) return
-
         binding.progressContainer.visibility = View.GONE
         val itemsToShow = viewModel.getCuratedItems(addressMap)
         when {
             itemsToShow.isNotEmpty() -> {
                 binding.rvSearchAddress.visibility = View.VISIBLE
                 searchAdapter?.let { adapter ->
-                    val diffResult =
-                        DiffUtil.calculateDiff(RecyclerViewDiffCallback(adapter.items, itemsToShow))
+                    val diffResult = DiffUtil.calculateDiff(RecyclerViewDiffCallback(adapter.items, itemsToShow))
                     adapter.clearItems()
                     adapter.setItems(itemsToShow)
                     diffResult.dispatchUpdatesTo(adapter)
@@ -173,11 +177,11 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             override fun beforeTextChanged() {}
 
             override fun onTextChanged(text: String) {
-
+                viewModel.onSearchQueryChanged(text)
             }
 
             override fun onTextCleared(clearedText: String) {
-
+                viewModel.onClearSearchResults()
             }
         })
     }
@@ -221,7 +225,6 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             }
     }
 
-
     override fun onEditLocationClicked(data: Address) {
         super.onEditLocationClicked(data)
         AddressUtils.openMapActivity(context,data,MapEntrySource.EDIT_ADDRESS)
@@ -236,13 +239,13 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         super.onAddressClick(data)
         when (data.type) {
             ViewHolderType.SAVED_LOCATION_ITEM -> {
-                AddressUtils.sendAddressToQuickGrocery(data)
                 LocationHelper.onLocationChanged(
                     LocationAndAddress(
                         location = data.toLocationDetailsModel(),
                         address = data.toUserAddressModel()
                     )
                 )
+                AddressUtils.sendAddressToQuickGrocery(data)
                 finishBottomSheetActivity()
             }
             ViewHolderType.RECENT_LOCATION_ITEM -> {
@@ -252,5 +255,21 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                 AddressUtils.openMapActivity(context,data,MapEntrySource.SEARCH_SUGGESTION)
             }
         }
+    }
+
+    override fun onSuggestedItemClicked(googlePLaceModal: GooglePlacesLocationObject) {
+        super.onSuggestedItemClicked(googlePLaceModal)
+        showPageLoader()
+        viewModel.fetchLocationFromSuggestions(googlePLaceModal)
+    }
+
+    private fun showPageLoader() {
+        binding.rvSearchAddress.visibility = View.GONE
+        binding.progressContainer.visibility = View.VISIBLE
+    }
+
+    private fun hidePageLoader() {
+        binding.rvSearchAddress.visibility = View.VISIBLE
+        binding.progressContainer.visibility = View.GONE
     }
 }

@@ -3,13 +3,18 @@ package com.grofers.customerapp.ui.screens.address.searchAddress
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
+import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.isValidList
 import com.grofers.quickdelivery.base.BaseViewModel
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
@@ -20,6 +25,12 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
     val curatedAddressMapLiveData: LiveData<HashMap<Int, ArrayList<RecyclerViewDataInterface>>>
         get() = _curatedAddressMap
 
+    private val _suggestedItemLocationInfo: MutableLiveData<ApiLocationInfoResponse> =
+        MutableLiveData()
+    val suggestedItemLocationInfo: LiveData<ApiLocationInfoResponse>
+        get() = _suggestedItemLocationInfo
+
+    private var searchSuggestionJob: Job? = null
     private var showAllSavedAddress = false
     private var starterConfig: SearchActivityStarterConfig? = null
 
@@ -72,6 +83,47 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
         }
     }
 
+    fun onSearchQueryChanged(query: String) {
+        val lenQuery = query.length
+        when {
+            lenQuery > 2 -> {
+                fetchSuggestionsFromAPI(query)
+            }
+            else -> {
+                onClearSearchResults()
+            }
+        }
+    }
+
+    fun onClearSearchResults() {
+        _curatedAddressMap.postValue(_curatedAddressMap.value?.apply {
+            remove(ViewHolderType.SUGGESTION_ITEM)
+        })
+    }
+
+    fun fetchLocationFromSuggestions(googlePlaces: GooglePlacesLocationObject) {
+        viewModelScope.launch(apiCoroutineContext) {
+            val suggestedItemLocation = apiRepo.getLocationInfo(googlePlaces.placeId, null, null)
+            _suggestedItemLocationInfo.postValue(suggestedItemLocation)
+        }
+    }
+
+    private fun fetchSuggestionsFromAPI(query: String) {
+        searchSuggestionJob?.cancel()
+        searchSuggestionJob = viewModelScope.launch(apiCoroutineContext) {
+            val googleLocationSuggestions = apiRepo.getSearchSuggestions(query,
+                PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, ""),
+                PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "")
+            )
+
+            if(googleLocationSuggestions.isValidList()) {
+                _curatedAddressMap.postValue(_curatedAddressMap.value?.apply {
+                    put(ViewHolderType.SUGGESTION_ITEM, ArrayList(googleLocationSuggestions))
+                })
+            }
+        }
+    }
+
     fun saveRecentLocationSearches(addressList: List<Address>?) {
         viewModelScope.launch(apiCoroutineContext) {
             if (addressList.isValidList()) {
@@ -89,6 +141,11 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
             starterConfig?.sectionsConfig?.showAddNewAddress == true -> {
                 searchAddressItems.add(AddressUtils.addNewAddressItem)
             }
+        }
+
+        if(addressMap.containsKey(ViewHolderType.SUGGESTION_ITEM) && addressMap[ViewHolderType.SUGGESTION_ITEM].isValidList()) {
+            searchAddressItems.addAll(addressMap[ViewHolderType.SUGGESTION_ITEM] ?: listOf())
+            return searchAddressItems
         }
 
         if (addressMap.containsKey(ViewHolderType.SAVED_LOCATION_ITEM) && addressMap[ViewHolderType.SAVED_LOCATION_ITEM].isValidList()) {
