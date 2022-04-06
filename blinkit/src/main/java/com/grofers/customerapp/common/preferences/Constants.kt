@@ -318,5 +318,9 @@ object Constants {
 
         const val CART_DEEPLINK = "grofers://cart"
         const val PAYMENT_DIALOG_PROGRESS_END = "payment_dialog_progress_end"
+
+        const val LATITUDE = "lat"
+        const val LONGITUDE = "lon"
+        const val MAP_ADDRESS_SOURCE = "map_address_source"
     }
 }

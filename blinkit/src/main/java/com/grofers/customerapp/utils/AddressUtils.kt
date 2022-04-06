@@ -1,5 +1,7 @@
 package com.grofers.customerapp.utils
 
+import android.os.Bundle
+import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIconData
@@ -16,6 +18,11 @@ import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import com.zomato.ui.lib.R
 import com.grofers.customerapp.R as BR
+
+enum class AddressSource {
+    RECENT_SEARCHES,
+    CURRENT_LOCATION
+}
 
 /**
  * Created by Himanshu Yadav
@@ -48,6 +55,13 @@ object AddressUtils {
             Address.LABEL_OFFICE -> ResourceUtils.getString(R.string.icon_font_office_bag)
             else -> ResourceUtils.getString(R.string.icon_font_location)
         }
+    }
+
+    fun openMapScreen(source: AddressSource, bundle: Bundle? = null) {
+        val updatedBundle = (bundle ?: Bundle()).apply {
+            putSerializable(Constants.Common.MAP_ADDRESS_SOURCE, source)
+        }
+
     }
 
     val currentLocationItem: RecyclerViewDataInterface = LocationTextIconData(

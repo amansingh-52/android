@@ -1,6 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.searchAddress.view
 
-import android.location.Location
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,11 +12,9 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.customerapp.base.BaseBottomSheetFragment
-import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
-import com.grofers.customerapp.common.showGrofersToast
+import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.databinding.BottomSheetSearchAddressBinding
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
@@ -24,6 +22,7 @@ import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
+import com.grofers.customerapp.utils.AddressSource
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.isValidList
 import com.grofers.quickdelivery.R
@@ -201,10 +200,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun onCurrentLocationSnippetClicked(flow: String) {
         super.onCurrentLocationSnippetClicked(flow)
-        (activity as? BaseLocationActivity<*>)?.detectLocation(
-            detectLocationCallback,
-            DeviceLocation.LocationUpdateType.ONE_SHOT
-        )
+        AddressUtils.openMapScreen(AddressSource.CURRENT_LOCATION)
     }
 
     override fun onSeeMoreButtonClicked() {
@@ -225,14 +221,11 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
             }
             ViewHolderType.RECENT_LOCATION_ITEM -> {
-
+                AddressUtils.openMapScreen(AddressSource.RECENT_SEARCHES, Bundle().apply {
+                    putDouble(Constants.Common.LATITUDE, data.lat)
+                    putDouble(Constants.Common.LONGITUDE, data.lon)
+                })
             }
-        }
-    }
-
-    private val detectLocationCallback = object : DeviceLocation.DeviceLocationResultCallback {
-        override fun gotLocation(location: Location?) {
-            context?.showGrofersToast("Open Map Screen: ${location?.latitude} and ${location?.longitude}")
         }
     }
 
