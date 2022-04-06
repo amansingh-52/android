@@ -7,6 +7,7 @@ buildscript {
     ext.googleServicePlugin = '4.3.10'
     ext.firebaseCrashlyticsGradle = '2.8.1'
     ext.hiltAndroidGradlePlugin = '2.38.1'
+    ext.atomicUiKitVersion = '0.7.4'
     ext.supportedDebugBuildResConfigs = providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().isPresent() ?
             providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().get().split(",") :
             null
@@ -31,7 +32,7 @@ allprojects {
         }
         maven { url 'https://jitpack.io' }
         maven {
-            url = "https://zartifacts-406086765721.d.codeartifact.ap-southeast-1.amazonaws.com/maven/zomato-internal-android-libs"
+            url "https://maven.pkg.github.com/Zomato/*"
             credentials {
                 username = "aws"
                 password = "***REMOVED***"
