@@ -16,4 +16,5 @@ object ViewHolderType {
     const val TOP_SNIPPET_V2 = 10
     const val ERROR_ITEM = 11
     const val RECENT_LOCATION_ITEM = 12
+    const val SUGGESTION_ITEM = 13
 }

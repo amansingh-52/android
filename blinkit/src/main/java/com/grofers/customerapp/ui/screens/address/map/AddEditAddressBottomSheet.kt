@@ -19,8 +19,8 @@ import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.AddEditAddressBottomSheetBinding
 import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.common.models.AddressLabel
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
-import com.grofers.customerapp.ui.screens.userAddresses.models.AddressLabel
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.molecules.ZTextInputField

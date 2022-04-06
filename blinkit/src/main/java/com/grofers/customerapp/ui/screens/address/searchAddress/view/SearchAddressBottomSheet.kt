@@ -25,6 +25,7 @@ import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiff
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
 import com.grofers.customerapp.utils.AddressSource
+import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.R
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
@@ -182,11 +183,6 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         return R.style.QDCustomBottomSheetDialogTheme
     }
 
-    override fun onCurrentLocationSnippetClicked(flow: String) {
-        super.onCurrentLocationSnippetClicked(flow)
-        AddressUtils.openMapScreen(AddressSource.CURRENT_LOCATION)
-    }
-
     override fun onSeeMoreButtonClicked() {
         super.onSeeMoreButtonClicked()
         viewModel.setShowAllAddresses(true)
@@ -196,21 +192,6 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     override fun onDeleteLocationClicked(data: Address) {
         super.onDeleteLocationClicked(data)
         viewModel.deleteUserAddress(data)
-    }
-
-    override fun onAddressClick(data: Address) {
-        super.onAddressClick(data)
-        when(data.addressType) {
-            ViewHolderType.SAVED_LOCATION_ITEM -> {
-
-            }
-            ViewHolderType.RECENT_LOCATION_ITEM -> {
-                AddressUtils.openMapScreen(AddressSource.RECENT_SEARCHES, Bundle().apply {
-                    putDouble(Constants.Common.LATITUDE, data.lat)
-                    putDouble(Constants.Common.LONGITUDE, data.lon)
-                })
-            }
-        }
     }
 
     private fun setUpTitle() {
@@ -235,5 +216,30 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             SearchAddressBottomSheet().apply {
                 arguments = bundle ?: Bundle()
             }
+    }
+
+    override fun onEditLocationClicked(data: Address) {
+        super.onEditLocationClicked(data)
+        AddressUtils.openMapActivity(context,data,MapEntrySource.EDIT_ADDRESS)
+    }
+
+    override fun onDetectCurrentLocationClick(flow: String) {
+        super.onDetectCurrentLocationClick(flow)
+        AddressUtils.openMapActivity(context,null,MapEntrySource.USE_CURRENT_LOCATION)
+    }
+
+    override fun onAddressClick(data: Address) {
+        super.onAddressClick(data)
+        when (data.type) {
+            ViewHolderType.SAVED_LOCATION_ITEM -> {
+                // finish and refresh app here
+            }
+            ViewHolderType.RECENT_LOCATION_ITEM -> {
+                AddressUtils.openMapActivity(context,data,MapEntrySource.RECENT_SEARCHES)
+            }
+            ViewHolderType.SUGGESTION_ITEM -> {
+                AddressUtils.openMapActivity(context,data,MapEntrySource.SEARCH_SUGGESTION)
+            }
+        }
     }
 }

@@ -15,10 +15,17 @@ class MapActivity : BaseLocationActivity<MapActivityBinding>(){
     }
 
     private fun openMapFragment() {
+        val mapFragment = MapFragment()
+        mapFragment.arguments = intent.extras
         supportFragmentManager.openFragment(
-            MapFragment(),
+            mapFragment,
             containerId = R.id.fragment_map_container
         )
+    }
+
+    override fun onBackPressed() {
+        super.onBackPressed()
+        finish()
     }
 
     override val bindingInflater: (LayoutInflater) -> MapActivityBinding

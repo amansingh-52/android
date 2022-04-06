@@ -40,7 +40,7 @@ class CurrentLocationVH(
             itemBinding.bottomSeparator.visibility = View.VISIBLE
 
             itemBinding.root.setOnClickListener {
-                interaction?.onCurrentLocationSnippetClicked(LocationSearchAdapter.FLOW_LOCATION_PAGE)
+                interaction?.onDetectCurrentLocationClick(LocationSearchAdapter.FLOW_LOCATION_PAGE)
             }
         }
     }

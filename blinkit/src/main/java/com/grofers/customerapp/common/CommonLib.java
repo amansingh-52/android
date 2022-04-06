@@ -2528,6 +2528,8 @@ public class CommonLib {
 
         public static final String IS_NU_LOGIN_FLOW = "is_nu_login_flow";
 
+        public static final String MAP_ENTRY_SOURCE = "map_entry_source";
+
 
         /**
          * url of the webview

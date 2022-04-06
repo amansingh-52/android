@@ -1,12 +1,13 @@
 package com.grofers.customerapp.utils
 
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
-import com.grofers.customerapp.common.preferences.Constants
+import androidx.core.content.ContextCompat.startActivity
+import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
-import com.grofers.customerapp.ui.screens.address.common.models.Address
-import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIconData
-import com.grofers.customerapp.ui.screens.address.common.models.SectionHeaderData
-import com.grofers.customerapp.ui.screens.address.common.models.SeeMoreData
+import com.grofers.customerapp.ui.screens.address.common.models.*
+import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.LocationDetails
 import com.grofers.quickdelivery.base.init.UserAddress
@@ -60,13 +61,6 @@ object AddressUtils {
         }
     }
 
-    fun openMapScreen(source: AddressSource, bundle: Bundle? = null) {
-        val updatedBundle = (bundle ?: Bundle()).apply {
-            putSerializable(Constants.Common.MAP_ADDRESS_SOURCE, source)
-        }
-
-    }
-
     fun sendAddressToQuickGrocery(address: Address?) {
         address?.let {
             QuickDeliveryLib.getQuickDeliveryCommunicator().setNewAddress(
@@ -78,6 +72,16 @@ object AddressUtils {
                     addressLineSecond = it.addressLineSecond
                 )
             )
+        }
+    }
+    fun openMapActivity(context: Context?, address: Address?, entrySource: MapEntrySource) {
+        context?.let {
+            val bundle = Bundle()
+            bundle.putSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE, entrySource)
+            bundle.putSerializable(CommonLib.BundleConstants.ADDRESS, address)
+            val intent = Intent(context, MapActivity::class.java)
+            intent.putExtras(bundle)
+            startActivity(context,intent,null)
         }
     }
 

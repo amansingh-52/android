@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.userAddresses.views
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -8,6 +9,7 @@ import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.ViewBindingFragment
+import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.FragmentUserAddressesBinding
@@ -15,6 +17,8 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
+import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.utils.AddressUtils
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
@@ -112,19 +116,14 @@ class UserAddressesFragment : ViewBindingFragment<FragmentUserAddressesBinding>(
         }
     }
 
-    override fun onAddressClick(data: Address) {
-        super.onAddressClick(data)
-        context.showGrofersToast("Open Map Screen")
-    }
-
     override fun onAddAddressClick() {
         super.onAddAddressClick()
-        context.showGrofersToast("Open Map Screen")
+        AddressUtils.openMapActivity(context,null,MapEntrySource.ADD_ADDRESS)
     }
 
     override fun onEditLocationClicked(data: Address) {
         super.onEditLocationClicked(data)
-        context.showGrofersToast("Open Map Screen")
+        AddressUtils.openMapActivity(context,data,MapEntrySource.EDIT_ADDRESS)
     }
 
     override fun onDeleteLocationClicked(data: Address) {
@@ -134,7 +133,6 @@ class UserAddressesFragment : ViewBindingFragment<FragmentUserAddressesBinding>(
 
     override fun onShareAddressClicked(data: Address) {
         super.onShareAddressClicked(data)
-
     }
 
     companion object {

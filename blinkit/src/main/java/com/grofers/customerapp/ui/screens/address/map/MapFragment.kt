@@ -14,25 +14,31 @@ import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
+import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.ViewBindingFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.helpers.LocationHelper.isAddressEquator
+import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.MapFragmentBinding
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 
 class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
+    private var _mapEntrySource = MapEntrySource.USE_CURRENT_LOCATION
     private val RECURSION_MAX_COUNT = 3
     private val KEY_MAP_SAVED_STATE = "map_state"
     private val RECURSION_RETRY_INTERVAL = 50
     private val DEFAULT_ZOOM_LEVEL = 18
     private val PIN_TRANSLATION_Y_AMOUNT = 20
     private var _mapVM : MapVM? = null
-    private var curAddress: Address? = null
+    private var _curAddress: Address? = null
+    private var _isFirstMapOpen = false
     private lateinit var _mapView: MapView
     private lateinit var _googleMap: GoogleMap
     private lateinit var decelerateInterpolator: DecelerateInterpolator
@@ -42,8 +48,14 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setupViewModel()
+        unpackArguments()
         setupMapView(savedInstanceState)
         decelerateInterpolator = DecelerateInterpolator(1.5f)
+    }
+
+    private fun unpackArguments() {
+        _mapEntrySource = arguments?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as MapEntrySource
+        _curAddress = arguments?.getSerializable(CommonLib.BundleConstants.ADDRESS) as Address
     }
 
     private fun setupMapView(bundle: Bundle?) {
@@ -64,7 +76,36 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
     }
 
     private fun afterMapReady() {
-        setMapStartingLocation(0)
+        val startingLatLon: LatLng = getStartingLocationAsPerSource()
+        if (startingLatLon != LocationHelper.defaultLocation) {
+            setMapStartingLocation(0, startingLatLon)
+        } else {
+            (activity as? BaseLocationActivity<*>)?.detectLocation(
+                object : DeviceLocation.DeviceLocationResultCallback {
+                    override fun gotLocation(location: Location?) {
+                        location?.let {
+                            setMapStartingLocation(0, LatLng(it.latitude, it.longitude))
+                        } ?: run {
+                            context?.showGrofersToast("device location fetch failed")
+                        }
+                    }
+
+                    override fun showLoader() {
+                        // shimmer visible here
+                    }
+
+                    override fun hideLoader() {
+                        // shimmer gone here
+                    }
+
+                    override fun failed() {
+                        context?.showGrofersToast("device location fetch failed")
+                    }
+
+                },
+                DeviceLocation.LocationUpdateType.ONE_SHOT
+            )
+        }
         _googleMap.uiSettings.isRotateGesturesEnabled = false
         _googleMap.uiSettings.isMyLocationButtonEnabled = false
         _googleMap.mapType = GoogleMap.MAP_TYPE_NORMAL
@@ -86,6 +127,20 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
     }
 
     private fun onNewPinLocation() {
+//      todo: launch this to remove api call on map open
+//       when (_isFirstMapOpen) {
+//           true -> {
+//               animateMapPinDown()
+//               val currentLatLng: LatLng? = getCameraPositionFromMap(0)?.target
+//               if (currentLatLng != null && !isAddressEquator(currentLatLng.latitude, currentLatLng.longitude)) {
+//                   _mapVM?.getLocationInfo(currentLatLng)
+//               }
+//           }
+//           false -> {
+//               updateLocalityView("Vipul Tech Square", PreferencesManager.get(CommonLib.SharedPrefsKeys.ADDRESS_LINE_FIRST, ""))
+//               _isFirstMapOpen = true
+//           }
+//       }
         animateMapPinDown()
         val currentLatLng: LatLng? = getCameraPositionFromMap(0)?.target
         if (currentLatLng != null && !isAddressEquator(currentLatLng.latitude, currentLatLng.longitude)) {
@@ -93,23 +148,41 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
         }
     }
 
-    private fun setMapStartingLocation(recursionCount: Int) {
+    private fun setMapStartingLocation(recursionCount: Int, startingLocation: LatLng) {
         if (recursionCount >= RECURSION_MAX_COUNT) {
-            context?.showGrofersToast("unable to fetch device location")
+            context?.showGrofersToast("Something bad happened please retry")
             return
         }
-//        val startingLocation = AddressAndLocationHelper.getCurrentLocation()
-//        if (!AddressAndLocationHelper.checkIfLocationAbsent()) {
-//            try {
-//                _googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(28.457523834122334, 77.0965576171875), DEFAULT_ZOOM_LEVEL.toFloat()))
-//            } catch (e: Exception) {
-//                Handler().postDelayed({ setMapStartingLocation(recursionCount + 1) }, RECURSION_RETRY_INTERVAL.toLong())
-//            }
-//        }
         try {
-            _googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(28.457523834122334, 77.0965576171875), DEFAULT_ZOOM_LEVEL.toFloat()))
+            _googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(startingLocation, DEFAULT_ZOOM_LEVEL.toFloat()))
         } catch (e: Exception) {
-            Handler().postDelayed({ setMapStartingLocation(recursionCount + 1) }, RECURSION_RETRY_INTERVAL.toLong())
+            Handler().postDelayed({ setMapStartingLocation(recursionCount + 1, startingLocation) }, RECURSION_RETRY_INTERVAL.toLong())
+        }
+    }
+
+    private fun getStartingLocationAsPerSource(): LatLng {
+        return when (_mapEntrySource) {
+            MapEntrySource.ADD_ADDRESS -> {
+                LocationHelper.getCurrentLatLng()
+            }
+            MapEntrySource.EDIT_ADDRESS -> {
+                _curAddress?.let {
+                    LatLng(it.lat, it.lon)
+                } ?: LocationHelper.defaultLocation
+            }
+            MapEntrySource.SEARCH_SUGGESTION -> {
+                _curAddress?.let {
+                    LatLng(it.lat, it.lon)
+                } ?: LocationHelper.defaultLocation
+            }
+            MapEntrySource.RECENT_SEARCHES -> {
+                _curAddress?.let {
+                    LatLng(it.lat, it.lon)
+                } ?: LocationHelper.defaultLocation
+            }
+            MapEntrySource.USE_CURRENT_LOCATION -> {
+                LocationHelper.defaultLocation
+            }
         }
     }
 
@@ -159,20 +232,20 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
     private fun openAddEditAddressBottomSheet() {
         val dialogFragment = AddEditAddressBottomSheet()
         val bundle = Bundle()
-        bundle.putSerializable(CommonLib.BundleConstants.ADDRESS, curAddress)
+        bundle.putSerializable(CommonLib.BundleConstants.ADDRESS, _curAddress)
         dialogFragment.arguments = bundle
         dialogFragment.show(childFragmentManager,"map")
     }
 
     private fun setObservers() {
         _mapVM?.locationInfoLd?.observe(viewLifecycleOwner){
-            updateLocalityView(it)
+            updateLocalityView(it.displayAddress.title, it.displayAddress.description)
             updateCurrentAddress(it)
         }
     }
 
     private fun updateCurrentAddress(locationInfo: ApiLocationInfoResponse) {
-        curAddress = Address(
+        _curAddress = Address(
             lat = locationInfo.coordinate.lat,
             lon = locationInfo.coordinate.lon,
             title = locationInfo.displayAddress.title,
@@ -180,9 +253,9 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
         )
     }
 
-    private fun updateLocalityView(locationInfo: ApiLocationInfoResponse) {
-        binding.serviceableView.title.text = locationInfo.displayAddress.title
-        binding.serviceableView.subTitle.text = locationInfo.displayAddress.description
+    private fun updateLocalityView(title: String, subTitle: String) {
+        binding.serviceableView.title.text = title
+        binding.serviceableView.subTitle.text = subTitle
     }
 
     private fun getGoogleMapBundle(bundle: Bundle?): Bundle? {
@@ -229,6 +302,8 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        val mapState = Bundle()
+        outState.putBundle(KEY_MAP_SAVED_STATE, mapState)
         _mapView.onSaveInstanceState(outState)
     }
 }
