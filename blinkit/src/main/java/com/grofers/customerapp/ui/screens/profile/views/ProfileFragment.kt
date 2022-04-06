@@ -10,7 +10,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.databinding.FragmentProfileBinding
-import com.grofers.customerapp.ui.screens.map.MapActivity
+import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.profile.ProfileRepository
 import com.grofers.customerapp.ui.screens.profile.ProfileSpacingHelper
 import com.grofers.customerapp.ui.screens.profile.ProfileViewModel

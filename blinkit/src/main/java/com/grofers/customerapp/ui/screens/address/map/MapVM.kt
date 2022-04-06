@@ -1,4 +1,4 @@
-package com.grofers.customerapp.ui.screens.map
+package com.grofers.customerapp.ui.screens.address.map
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
