@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.searchAddress.view
 
+import android.location.Location
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -11,10 +12,11 @@ import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.gms.maps.model.LatLng
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.customerapp.base.BaseBottomSheetFragment
-import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
+import com.grofers.customerapp.base.BaseLocationActivity
+import com.grofers.customerapp.common.*
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.databinding.BottomSheetSearchAddressBinding
@@ -229,7 +231,36 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun onDetectCurrentLocationClick(flow: String) {
         super.onDetectCurrentLocationClick(flow)
-        AddressUtils.openMapActivity(context,null,MapEntrySource.USE_CURRENT_LOCATION)
+        (activity as? BaseLocationActivity<*>)?.detectLocation(
+            object : DeviceLocation.DeviceLocationResultCallback {
+                override fun gotLocation(location: Location?) {
+                    location?.let {
+                        AddressUtils.openMapActivity(context, Address(
+                            lat = it.latitude,
+                            lon = it.longitude
+                        ),MapEntrySource.USE_CURRENT_LOCATION)
+                    } ?: run {
+                        context?.showGrofersToast("device location fetch failed")
+                    }
+                }
+
+                override fun showLoader() {
+                    binding.rvSearchAddress.visibleGoneIf(false)
+                    binding.progressContainer.visibleGoneIf(true)
+                }
+
+                override fun hideLoader() {
+                    binding.progressContainer.visibleGoneIf(false)
+                    binding.rvSearchAddress.visibleGoneIf(true)
+                }
+
+                override fun failed() {
+                    context?.showGrofersToast("device location fetch failed")
+                }
+
+            },
+            DeviceLocation.LocationUpdateType.ONE_SHOT
+        )
     }
 
     override fun onAddressClick(data: Address) {

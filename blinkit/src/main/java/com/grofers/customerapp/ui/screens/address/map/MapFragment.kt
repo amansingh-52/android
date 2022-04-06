@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
+import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -27,6 +28,10 @@ import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
+import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.utils.toLocationDetailsModel
+import com.grofers.customerapp.utils.toUserAddressModel
+import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 
 class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
@@ -76,36 +81,7 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
     }
 
     private fun afterMapReady() {
-        val startingLatLon: LatLng = getStartingLocationAsPerSource()
-        if (startingLatLon != LocationHelper.defaultLocation) {
-            setMapStartingLocation(0, startingLatLon)
-        } else {
-            (activity as? BaseLocationActivity<*>)?.detectLocation(
-                object : DeviceLocation.DeviceLocationResultCallback {
-                    override fun gotLocation(location: Location?) {
-                        location?.let {
-                            setMapStartingLocation(0, LatLng(it.latitude, it.longitude))
-                        } ?: run {
-                            context?.showGrofersToast("device location fetch failed")
-                        }
-                    }
-
-                    override fun showLoader() {
-                        // shimmer visible here
-                    }
-
-                    override fun hideLoader() {
-                        // shimmer gone here
-                    }
-
-                    override fun failed() {
-                        context?.showGrofersToast("device location fetch failed")
-                    }
-
-                },
-                DeviceLocation.LocationUpdateType.ONE_SHOT
-            )
-        }
+        setMapStartingLocation(0)
         _googleMap.uiSettings.isRotateGesturesEnabled = false
         _googleMap.uiSettings.isMyLocationButtonEnabled = false
         _googleMap.mapType = GoogleMap.MAP_TYPE_NORMAL
@@ -148,7 +124,8 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
         }
     }
 
-    private fun setMapStartingLocation(recursionCount: Int, startingLocation: LatLng) {
+    private fun setMapStartingLocation(recursionCount: Int) {
+        val startingLocation = getStartingLocation()
         if (recursionCount >= RECURSION_MAX_COUNT) {
             context?.showGrofersToast("Something bad happened please retry")
             return
@@ -156,40 +133,31 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
         try {
             _googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(startingLocation, DEFAULT_ZOOM_LEVEL.toFloat()))
         } catch (e: Exception) {
-            Handler().postDelayed({ setMapStartingLocation(recursionCount + 1, startingLocation) }, RECURSION_RETRY_INTERVAL.toLong())
+            Handler().postDelayed({ setMapStartingLocation(recursionCount + 1) }, RECURSION_RETRY_INTERVAL.toLong())
         }
     }
 
-    private fun getStartingLocationAsPerSource(): LatLng {
-        return when (_mapEntrySource) {
-            MapEntrySource.ADD_ADDRESS -> {
-                LocationHelper.getCurrentLatLng()
-            }
-            MapEntrySource.EDIT_ADDRESS -> {
-                _curAddress?.let {
-                    LatLng(it.lat, it.lon)
-                } ?: LocationHelper.defaultLocation
-            }
-            MapEntrySource.SEARCH_SUGGESTION -> {
-                _curAddress?.let {
-                    LatLng(it.lat, it.lon)
-                } ?: LocationHelper.defaultLocation
-            }
-            MapEntrySource.RECENT_SEARCHES -> {
-                _curAddress?.let {
-                    LatLng(it.lat, it.lon)
-                } ?: LocationHelper.defaultLocation
-            }
-            MapEntrySource.USE_CURRENT_LOCATION -> {
-                LocationHelper.defaultLocation
-            }
-        }
+    private fun getStartingLocation(): LatLng {
+       return _curAddress?.let {
+           LatLng(it.lat, it.lon)
+       } ?: LocationHelper.defaultLocation
     }
 
     override fun setup() {
         binding.mapView.addView(_mapView)
         setObservers()
         setClickListeners()
+        setupViews()
+    }
+
+    private fun setupViews() {
+        when (_mapEntrySource) {
+            MapEntrySource.ADD_ADDRESS, MapEntrySource.EDIT_ADDRESS -> {
+                binding.enterAddress.text = "Enter Address Details"
+            } else -> {
+                binding.enterAddress.text = "Confirm Location"
+            }
+        }
     }
 
     private fun animateMapPinUp() {
@@ -207,7 +175,22 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
 
     private fun setClickListeners() {
         binding.enterAddress.setOnClickListener {
-            openAddEditAddressBottomSheet()
+            when (_mapEntrySource) {
+                MapEntrySource.ADD_ADDRESS, MapEntrySource.EDIT_ADDRESS -> {
+                    openAddEditAddressBottomSheet()
+                } else -> {
+                    AddressUtils.sendAddressToQuickGrocery(_curAddress)
+                    _curAddress?.let {
+                        LocationHelper.onLocationChanged(
+                            LocationAndAddress(
+                                location = it.toLocationDetailsModel(),
+                                address = it.toUserAddressModel()
+                            )
+                        )
+                    }
+                    (activity as? AppCompatActivity)?.finish()
+                }
+            }
         }
         binding.useMyLocation.setOnClickListener {
             (activity as? MapActivity)?.detectLocation(
@@ -224,7 +207,7 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
                     override fun hideLoader() {}
                     override fun failed() {}
                 },
-                DeviceLocation.LocationUpdateType.REGULAR
+                DeviceLocation.LocationUpdateType.ONE_SHOT
             )
         }
     }
