@@ -78,8 +78,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     
     override fun setup() {
         setUpViews()
-        
-        setUpObservers()
+        addAnimationListeners()
+//        setUpObservers()
         
         val itemList = Gson().fromJson<List<BottomNavBarConfigData>>(
             "[\n" +
@@ -134,7 +134,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         )
         
-        startNextActivity()
+//        startNextActivity()
     }
     
     override fun showBottomNavBar() {
@@ -206,7 +206,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     
     fun openFeed() {
         binding.shimmerBackground.visibility = View.GONE
-        
+
         binding.bottomNavBar.setUpWithViewPager(
             binding.viewPager,
             tabAnimationProvider = object : BottomTabData.AnimationProvider {
@@ -260,6 +260,30 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 putExtra(CommonLib.BundleConstants.SOURCE, "Home")
             }
         )
+    }
+
+    private fun addAnimationListeners() {
+        binding.lottieSplash.addAnimatorListener(object : Animator.AnimatorListener {
+            override fun onAnimationStart(p0: Animator?) {
+            }
+
+            override fun onAnimationEnd(p0: Animator?) {
+                onAnimationFinished()
+            }
+
+            override fun onAnimationCancel(p0: Animator?) {
+                onAnimationFinished()
+            }
+
+            override fun onAnimationRepeat(p0: Animator?) {
+            }
+        })
+    }
+
+    private fun onAnimationFinished(){
+        binding.lottieSplash.visibility = View.GONE
+        startNextActivity()
+        setUpObservers()
     }
     
     private fun startNextActivity() {
