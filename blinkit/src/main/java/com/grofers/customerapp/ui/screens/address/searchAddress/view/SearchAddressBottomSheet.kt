@@ -12,13 +12,15 @@ import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.gms.maps.model.LatLng
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.base.BaseLocationActivity
-import com.grofers.customerapp.common.*
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.preferences.Constants
+import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BottomSheetSearchAddressBinding
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
@@ -248,13 +250,11 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                 }
 
                 override fun showLoader() {
-                    binding.rvSearchAddress.visibleGoneIf(false)
-                    binding.progressContainer.visibleGoneIf(true)
+                    showPageLoader()
                 }
 
                 override fun hideLoader() {
-                    binding.progressContainer.visibleGoneIf(false)
-                    binding.rvSearchAddress.visibleGoneIf(true)
+                    hidePageLoader()
                 }
 
                 override fun failed() {
