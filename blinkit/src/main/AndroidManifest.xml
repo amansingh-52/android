@@ -52,7 +52,7 @@
             android:exported="false"
             tools:node="merge" />
         <activity
-            android:name=".ui.screens.map.MapActivity"
+            android:name="com.grofers.customerapp.ui.screens.address.map.MapActivity"
             android:exported="false"
             android:theme="@style/QDBaseTheme"
             tools:node="merge" />

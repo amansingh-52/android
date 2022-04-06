@@ -1,4 +1,4 @@
-package com.grofers.customerapp.ui.screens.map
+package com.grofers.customerapp.ui.screens.address.map
 
 import android.os.Bundle
 import android.text.Editable
