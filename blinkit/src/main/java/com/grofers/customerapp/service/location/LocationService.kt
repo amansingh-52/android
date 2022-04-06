@@ -8,10 +8,10 @@ import android.view.View
 import android.widget.FrameLayout
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.common.DeviceLocation
-import com.grofers.customerapp.ui.screens.address.addAddress.MapsListener
-import com.grofers.customerapp.ui.screens.address.addAddress.models.Polygon
-import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
+import com.grofers.customerapp.ui.screens.address.map.MapsListener
+import com.grofers.customerapp.ui.screens.address.map.models.Polygon
 
 abstract class LocationService(val deviceLocation: DeviceLocation) {
 
