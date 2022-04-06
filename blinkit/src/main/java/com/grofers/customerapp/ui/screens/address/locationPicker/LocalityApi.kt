@@ -4,6 +4,7 @@ import com.grofers.customerapp.common.api.ApiConstants
 import com.grofers.customerapp.common.models.geocode.PlacesApiKeyResult
 import com.grofers.customerapp.service.api.Constants
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesAutoCompleteResponse
+import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
 import retrofit2.Call
@@ -12,6 +13,9 @@ import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Path
 import retrofit2.http.Query
+import retrofit2.http.PUT
+import retrofit2.http.POST
+import retrofit2.http.Body
 
 interface LocalityApi {
     @GET("https://maps.googleapis.com/maps/api/place/autocomplete/json?radius=100000&language=en&components=country:in")
@@ -40,4 +44,10 @@ interface LocalityApi {
 
     @DELETE("v3/address/{addressId}")
     suspend fun deleteUserAddress(@Path("addressId") addressID: String): Response<Any?>
+
+    @PUT("v3/address/{addressId}")
+    suspend fun editAddress(@Path("addressId") addressID: String, @Body address: Address): Address
+
+    @POST("v3/address")
+    suspend fun saveUserAddress(@Body address: Address): Address
 }

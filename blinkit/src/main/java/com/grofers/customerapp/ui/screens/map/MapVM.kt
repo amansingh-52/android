@@ -1,0 +1,33 @@
+package com.grofers.customerapp.ui.screens.map
+
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.viewModelScope
+import com.google.android.gms.maps.model.LatLng
+import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
+import com.grofers.quickdelivery.base.BaseViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+
+class MapVM(private val repo: LocationRepo): BaseViewModel() {
+    val locationInfoLd: LiveData<ApiLocationInfoResponse>
+        get() = _locationInfoLd
+    private val _locationInfoLd = MutableLiveData<ApiLocationInfoResponse>()
+    private var _locationInfoJob: Job? = null
+
+    fun getLocationInfo(latLng: LatLng) {
+        _locationInfoJob?.cancel()
+        _locationInfoJob = viewModelScope.launch (apiCoroutineContext) {
+            val locationInfo = repo.getLocationInfo(null, latLng.latitude.toString(), latLng.longitude.toString())
+            _locationInfoLd.postValue(locationInfo)
+        }
+    }
+
+    fun saveUserAddress(address: Address) {
+        viewModelScope.launch(apiCoroutineContext) {
+            repo.saveUserAddress(address)
+        }
+    }
+}

@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.databinding.FragmentProfileBinding
+import com.grofers.customerapp.ui.screens.map.MapActivity
 import com.grofers.customerapp.ui.screens.profile.ProfileRepository
 import com.grofers.customerapp.ui.screens.profile.ProfileSpacingHelper
 import com.grofers.customerapp.ui.screens.profile.ProfileViewModel
@@ -72,6 +73,8 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>() {
                         startActivity(Intent(activity, UserAddressesActivity::class.java))
                     } else if(data.title?.text == "order history") {
                         startActivity(Intent(activity, SearchAddressActivity::class.java))
+                    } else if (data.title?.text == "share the app") {
+                        startActivity(Intent(activity, MapActivity::class.java))
                     }
                 }
             }),

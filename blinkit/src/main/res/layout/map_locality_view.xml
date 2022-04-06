@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingVertical="@dimen/margin_16"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <com.zomato.ui.atomiclib.atom.ZIconFontTextView
+        android:id="@+id/title_icon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/icon_font_location_fill"
+        android:textColor="@color/GRG1"
+        android:textSize="@dimen/font_size_xxlarge"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent"/>
+
+    <com.zomato.ui.atomiclib.atom.ZTextView
+        android:id="@+id/title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="vipul tech"
+        android:textSize="@dimen/font_size_20"
+        app:textFontWeight="bold"
+        android:layout_marginStart="@dimen/margin_8"
+        app:layout_constraintLeft_toRightOf="@+id/title_icon"
+        app:layout_constraintRight_toLeftOf="@id/change_cta"
+        app:layout_constraintTop_toTopOf="@id/title_icon"/>
+
+
+    <com.zomato.ui.atomiclib.atom.ZTextView
+        android:id="@+id/sub_title"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:text="sector 43 gurgaon"
+        android:textSize="@dimen/font_size_mini"
+        app:layout_constraintTop_toBottomOf="@+id/title"
+        app:layout_constraintLeft_toLeftOf="@+id/title"
+        app:layout_constraintRight_toRightOf="@id/title"/>
+
+    <com.zomato.ui.atomiclib.atom.ZTextView
+        android:id="@+id/change_cta"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/GRG1"
+        android:text="change"
+        app:textFontWeight="semibold"
+        android:textSize="@dimen/font_size_tiny"
+        android:layout_marginEnd="@dimen/margin_16"
+        android:textAllCaps="true"
+        app:layout_constraintRight_toRightOf="parent"
+        app:layout_constraintTop_toTopOf="@id/title"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

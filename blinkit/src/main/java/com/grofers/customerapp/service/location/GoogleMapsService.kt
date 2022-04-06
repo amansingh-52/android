@@ -189,12 +189,12 @@ class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(device
 
     @SuppressLint("MissingPermission")
     private fun afterMapReady(address: Address) {
-        if (isAddressEquator(address.lat, address.lon)) {
-            address.apply {
-                lat = PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0").toString().toDouble();
-                lon = PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0").toString().toDouble();
-            }
-        }
+//        if (isAddressEquator(location.latitude, location.longitude)) {
+//            location.apply {
+//                latitude = PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0").toString().toDouble();
+//                lon = PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0").toString().toDouble();
+//            }
+//        }
         mapsListener.afterMapReady()
         setMapStartingLocation(0, address)
 

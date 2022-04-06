@@ -63,6 +63,7 @@
     <string name="profile_header_title">your profile</string>
     <string name="profile_header_subtitle">Log in ro sign up to view your complete profile</string>
 
+    <string name="iconfont_my_location_precise" translatable="false">&#xe894;</string>
     <string name="nothing_here">Nothing here yet</string>
     <string name="add_address">Add Address</string>
     <string name="emptycases_no_internet">Could not connect to the internet. Please check your network.</string>

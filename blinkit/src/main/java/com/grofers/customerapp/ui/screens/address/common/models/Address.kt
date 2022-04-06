@@ -39,7 +39,7 @@ data class Address(
     @Expose @SerializedName("label")
     var label: String? = null,
     @Expose @SerializedName("id")
-    var id: Int,
+    var id: Int = -1,
     @Expose @SerializedName("address_type")
     var addressType: Int? = 0,
 
@@ -49,8 +49,9 @@ data class Address(
     override fun getType(): Int = addressType ?: ViewHolderType.SAVED_LOCATION_ITEM
 
     companion object {
-        const val LABEL_HOME = "home"
-        const val LABEL_OFFICE = "office"
-        const val LABEL_OTHER = "other"
+        const val LABEL_HOME = "Home"
+        const val LABEL_OFFICE = "Office"
+        const val LABEL_HOTEL = "Hotel"
+        const val LABEL_OTHER = "Other"
     }
 }

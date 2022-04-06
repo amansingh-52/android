@@ -23,7 +23,6 @@ android {
         versionCode 1
         versionName "1.0"
         manifestPlaceholders = [
-                mapApiKeyValue    : "***REMOVED***",
                 cleverTapAccountId: "TEST-5ZZ-455-W45Z",
                 cleverTapToken    : "TEST-554-115",
         ]
@@ -40,11 +39,8 @@ android {
             shrinkResources false
             proguardFile 'proguard-project.txt'
             applicationIdSuffix = ".staging"
-            resValue "string", "truecaller_key", "***REMOVED***"
-            buildConfigField "String", "MMI_REST_API_KEY", MMI_REST_DEBUG_API_KEY
-            buildConfigField "String", "MMI_MAPS_SDK_KEY", MMI_MAPS_SDK_DEBUG_KEY
-            buildConfigField "String", "MMI_CLIENT_ID", MMI_DEBUG_CLIENT_ID
-            buildConfigField "String", "MMI_CLIENT_SECRET", MMI_DEBUG_CLIENT_SECRET
+            resValue "string", "truecaller_key", TRUECALLER_DEBUG_KEY
+            resValue "string", "maps_api_key", MAPS_API_DEBUG_KEY
         }
         release {
             signingConfig signingConfigs.release
@@ -54,11 +50,8 @@ android {
             shrinkResources true
             ext.enableCrashlytics = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            resValue "string", "truecaller_key", "***REMOVED***"
-            buildConfigField "String", "MMI_REST_API_KEY", MMI_REST_RELEASE_API_KEY
-            buildConfigField "String", "MMI_MAPS_SDK_KEY", MMI_MAPS_SDK_RELEASE_KEY
-            buildConfigField "String", "MMI_CLIENT_ID", MMI_RELEASE_CLIENT_ID
-            buildConfigField "String", "MMI_CLIENT_SECRET", MMI_RELEASE_CLIENT_SECRET
+            resValue "string", "truecaller_key", TRUECALLER_RELEASE_KEY
+            resValue "string", "maps_api_key", MAPS_API_RELEASE_KEY
         }
     }
     flavorDimensions "environment"
@@ -147,7 +140,5 @@ dependencies {
 
     implementation "org.androidannotations:androidannotations-api:4.6.0"
     kapt "org.androidannotations:androidannotations:4.6.0"
-    // MapMyIndia (MMI)
     implementation 'com.mapmyindia.sdk:mapmyindia-android-raster-sdk:2.5.1'
-
 }
