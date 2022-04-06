@@ -55,7 +55,7 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
 
     private fun unpackArguments() {
         _mapEntrySource = arguments?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as MapEntrySource
-        _curAddress = arguments?.getSerializable(CommonLib.BundleConstants.ADDRESS) as Address
+        _curAddress = arguments?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address
     }
 
     private fun setupMapView(bundle: Bundle?) {
