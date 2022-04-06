@@ -126,8 +126,8 @@ class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class
         return service.saveUserAddress(address)
     }
     
-    suspend fun storeRecentLocationSearches(addressList: List<Address>) : List<Long> {
-        return recentSearchesDao.insertLocations(addressList)
+    suspend fun storeRecentLocationSearch(address: Address) : Long {
+        return recentSearchesDao.insertLocations(address)
     }
 
     fun fetchRecentSearches(): Flow<List<Address>> {

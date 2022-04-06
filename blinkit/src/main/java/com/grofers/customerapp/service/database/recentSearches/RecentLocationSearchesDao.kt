@@ -13,6 +13,9 @@ interface RecentLocationSearchesDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertLocations(address: List<Address>): List<Long>
 
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insertLocations(address: Address): Long
+
     @Delete
     suspend fun deleteLocation(address: Address)
 }

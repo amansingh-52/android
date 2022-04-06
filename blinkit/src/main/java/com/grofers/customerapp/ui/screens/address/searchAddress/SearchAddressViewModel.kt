@@ -12,6 +12,7 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.isValidList
+import com.grofers.customerapp.utils.toAddressModel
 import com.grofers.quickdelivery.base.BaseViewModel
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import kotlinx.coroutines.Job
@@ -105,6 +106,7 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
         viewModelScope.launch(apiCoroutineContext) {
             val suggestedItemLocation = apiRepo.getLocationInfo(googlePlaces.placeId, null, null)
             _suggestedItemLocationInfo.postValue(suggestedItemLocation)
+            apiRepo.storeRecentLocationSearch(suggestedItemLocation.toAddressModel())
         }
     }
 
@@ -120,14 +122,6 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
                 _curatedAddressMap.postValue(_curatedAddressMap.value?.apply {
                     put(ViewHolderType.SUGGESTION_ITEM, ArrayList(googleLocationSuggestions))
                 })
-            }
-        }
-    }
-
-    fun saveRecentLocationSearches(addressList: List<Address>?) {
-        viewModelScope.launch(apiCoroutineContext) {
-            if (addressList.isValidList()) {
-                addressList?.let { apiRepo.storeRecentLocationSearches(it) }
             }
         }
     }

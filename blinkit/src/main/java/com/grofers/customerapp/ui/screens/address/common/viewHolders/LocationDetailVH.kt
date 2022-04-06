@@ -3,7 +3,10 @@ package com.grofers.customerapp.ui.screens.address.common.viewHolders
 import android.view.Gravity
 import android.view.View
 import android.widget.PopupMenu
+import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.base.roundedRectBgDrawableWithStrokeAndFeedback
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
@@ -71,7 +74,7 @@ class LocationDetailVH(
             itemBinding.distance.setTextData(
                 ZTextData.create(
                     textData = TextData(
-                        text = "308 m",
+                        text = getDistance(),
                         font = TextSizeData(
                             weight = FontName.MEDIUM,
                             size = VariationType.VARIATION_100
@@ -158,6 +161,33 @@ class LocationDetailVH(
 
             itemBinding.bottomSeparator.visibleGoneIf(addressDetail.showBottomSeparator == true)
         }
+    }
+
+    private fun getDistance(): String {
+        if (currentData == null) return ""
+
+        val currentLat =
+            PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "").toDoubleOrNull()
+        val currentLon =
+            PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "").toDoubleOrNull()
+
+        if (currentLat != null && currentLon != null && currentData?.lat != null && currentData?.lon != null) {
+            val dist = AddressUtils.distanceBetweenInKm(
+                LatLng(currentLat, currentLon),
+                LatLng(currentData?.lat ?: 0.0, currentData?.lon ?: 0.0)
+            )
+
+            return if(dist > 0.0) {
+                String.format(
+                    ResourceUtils.getString(BR.string.dist_km),
+                    dist.toString()
+                )
+            } else {
+                ""
+            }
+        }
+
+        return ""
     }
 
     private fun setClickListeners(addressDetail: Address) {
