@@ -10,8 +10,12 @@ import com.zomato.ui.atomiclib.atom.ZIconFontTextView
 import com.zomato.ui.atomiclib.atom.ZTextView
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.text.ZTextData
-import com.zomato.ui.atomiclib.utils.*
+import com.zomato.ui.atomiclib.utils.DebouncedOnClickListener
+import com.zomato.ui.atomiclib.utils.UNSET
+import com.zomato.ui.atomiclib.utils.getDimensionPixelOffset
+import com.zomato.ui.atomiclib.utils.nonNull
 import com.zomato.ui.atomiclib.utils.rv.helper.DataBindable
+import com.zomato.ui.atomiclib.utils.setTextData
 
 class BLocationItemView(
         itemView: View,

@@ -9,10 +9,10 @@ import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.service.database.recentSearches.RecentLocationSearchesDao
 import com.grofers.customerapp.service.location.LocationProvider
 import com.grofers.customerapp.service.location.LocationService
-import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.ApiParams
@@ -22,9 +22,9 @@ import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.flow.Flow
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response

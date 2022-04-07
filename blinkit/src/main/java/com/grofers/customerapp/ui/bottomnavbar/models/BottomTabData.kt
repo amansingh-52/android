@@ -1,6 +1,5 @@
 package com.grofers.customerapp.ui.bottomnavbar.models
 
-import androidx.annotation.ColorInt
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
 import com.zomato.ui.atomiclib.data.ColorData

@@ -83,7 +83,11 @@ object LoginSignUpUtils {
                 INDIAN_MOBILE_NUMBER_DIGITS)
     }
 
-    private fun isMobileNumberLengthWithinRangeInclusive(mobileNumber: String, minLength: Int, maxLength: Int): Boolean {
+    private fun isMobileNumberLengthWithinRangeInclusive(
+        mobileNumber: String,
+        minLength: Int,
+        maxLength: Int
+    ): Boolean {
         return mobileNumber.length in minLength..maxLength
     }
 
@@ -93,10 +97,15 @@ object LoginSignUpUtils {
         return userPhone.isNotEmpty()
     }
 
-//    fun logoutUser(deleteCart: Boolean,
-//                   universalAttributes: UniversalAttributes,
-//                   grofersDatabaseManager: GrofersDatabaseManager) {
-//        universalAttributes.cartAttributes.invalidateCart()
-//        CommonLib.logoutUser(grofersDatabaseManager, deleteCart)
-//    }
+    fun logoutUser(deleteCart: Boolean) {
+        PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_ID)
+        PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_PHONE)
+        PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_NAME)
+        PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_EMAIL)
+        PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_IMAGE)
+        PreferencesManager.remove(CommonLib.SharedPrefsKeys.ORDER_ID)
+        PreferencesManager.remove(CommonLib.SharedPrefsKeys.WALLET_ID)
+        PreferencesManager.remove(CommonLib.SharedPrefsKeys.REORDER_ELIGIBLE)
+        PreferencesManager.remove(CommonLib.SharedPrefsKeys.AUTH_KEY)
+    }
 }

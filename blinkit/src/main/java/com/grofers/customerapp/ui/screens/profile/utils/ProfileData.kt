@@ -61,7 +61,13 @@ class ProfileData(val sections: List<ProfileSections>?) {
                 } else {
                     val items = mutableListOf<ProfileListingItem>()
                     section.items.mapTo(items) {
-                        ProfileListingItem(it.iconData, it.title, it.tag, it.clickAction).apply {
+                        ProfileListingItem(
+                            it.iconData,
+                            it.title,
+                            it.tag,
+                            it.deeplink,
+                            it.clickAction
+                        ).apply {
                             trackingDataList = it.trackingDataList
                             cleverTapTrackingDataList = it.cleverTapTrackingDataList
                         }
