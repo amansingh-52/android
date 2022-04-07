@@ -15,27 +15,29 @@ import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
-import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.ViewBindingFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.helpers.LocationHelper.isAddressEquator
-import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.showGrofersToast
+import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.MapFragmentBinding
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
+import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
+import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.toLocationDetailsModel
 import com.grofers.customerapp.utils.toUserAddressModel
+import com.grofers.quickdelivery.base.init.AddressSelectionType
 import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 
 class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
-    private var _mapEntrySource = MapEntrySource.USE_CURRENT_LOCATION
+    private var _mapEntrySource: MapEntrySource? = null
     private val RECURSION_MAX_COUNT = 3
     private val KEY_MAP_SAVED_STATE = "map_state"
     private val RECURSION_RETRY_INTERVAL = 50
@@ -53,14 +55,14 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setupViewModel()
-        unpackArguments()
+        unpackArguments(arguments)
         setupMapView(savedInstanceState)
         decelerateInterpolator = DecelerateInterpolator(1.5f)
     }
 
-    private fun unpackArguments() {
-        _mapEntrySource = arguments?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as MapEntrySource
-        _curAddress = arguments?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address
+    private fun unpackArguments(arg: Bundle?) {
+        _mapEntrySource = arg?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as? MapEntrySource
+        _curAddress = arg?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address
     }
 
     private fun setupMapView(bundle: Bundle?) {
@@ -85,8 +87,17 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
         _googleMap.uiSettings.isRotateGesturesEnabled = false
         _googleMap.uiSettings.isMyLocationButtonEnabled = false
         _googleMap.mapType = GoogleMap.MAP_TYPE_NORMAL
-        _googleMap.setOnCameraMoveStartedListener {}
+        _googleMap.setOnCameraMoveStartedListener {
+            binding.promptShimmer.visibleGoneIf(true)
+            binding.serviceableView.visibleGoneIf(false)
+            binding.nsaLayout.nonServiceableView.visibleGoneIf(false)
+        }
         _googleMap.setOnCameraIdleListener { onNewPinLocation() }
+    }
+
+    private fun onMapLocationChange(newBundle: Bundle?) {
+        unpackArguments(newBundle)
+        setMapStartingLocation(0)
     }
 
     private fun getCameraPositionFromMap(recursionCount: Int): CameraPosition? {
@@ -210,35 +221,64 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
                 DeviceLocation.LocationUpdateType.ONE_SHOT
             )
         }
+
+        binding.mapLocalityView.changeCta.setOnClickListener {
+            activity?.let {
+                SearchAddressActivity.startActivity(
+                    it,
+                    AddressUtils.getSearchActivityConfig(
+                        AddressSelectionType.SOURCE_MAP,
+                        SearchAddressScreenSource.BASE_APP
+                    )
+                )
+            }
+        }
     }
 
     private fun openAddEditAddressBottomSheet() {
         val dialogFragment = AddEditAddressBottomSheet()
         val bundle = Bundle()
         bundle.putSerializable(CommonLib.BundleConstants.ADDRESS, _curAddress)
+        bundle.putSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE, _mapEntrySource)
         dialogFragment.arguments = bundle
         dialogFragment.show(childFragmentManager,"map")
     }
 
     private fun setObservers() {
         _mapVM?.locationInfoLd?.observe(viewLifecycleOwner){
-            updateLocalityView(it.displayAddress.title, it.displayAddress.description)
+            updateLocalityView(it.displayAddress.title, it.displayAddress.description, it.isServiceable)
             updateCurrentAddress(it)
+        }
+
+        _mapVM?.mapLocationChange?.observe(viewLifecycleOwner) {
+            onMapLocationChange(it)
         }
     }
 
     private fun updateCurrentAddress(locationInfo: ApiLocationInfoResponse) {
-        _curAddress = Address(
-            lat = locationInfo.coordinate.lat,
-            lon = locationInfo.coordinate.lon,
-            title = locationInfo.displayAddress.title,
+        _curAddress?.apply {
+            lat = locationInfo.coordinate.lat
+            lon = locationInfo.coordinate.lon
+            city = locationInfo.displayAddress.title
             landmark = locationInfo.displayAddress.addressLine
-        )
+        } ?: run {
+            _curAddress = Address(
+                lat = locationInfo.coordinate.lat,
+                lon = locationInfo.coordinate.lon,
+                city = locationInfo.displayAddress.title,
+                landmark = locationInfo.displayAddress.addressLine
+            )
+        }
     }
 
-    private fun updateLocalityView(title: String, subTitle: String) {
-        binding.serviceableView.title.text = title
-        binding.serviceableView.subTitle.text = subTitle
+    private fun updateLocalityView(title: String, subTitle: String, isServiceable: Boolean) {
+        binding.promptShimmer.visibleGoneIf(false)
+        when (isServiceable) {
+            true -> binding.serviceableView.visibleGoneIf(true)
+            false -> binding.nsaLayout.nonServiceableView.visibleGoneIf(true)
+        }
+        binding.mapLocalityView.title.text = title
+        binding.mapLocalityView.subTitle.text = subTitle
     }
 
     private fun getGoogleMapBundle(bundle: Bundle?): Bundle? {

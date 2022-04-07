@@ -142,9 +142,9 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             setAdapterItems(addressMap)
         }
 
-        viewModel.suggestedItemLocationInfo.observe(viewLifecycleOwner) {
+        viewModel.locationInfoLiveData.observe(viewLifecycleOwner) {
             hidePageLoader()
-            AddressUtils.openMapActivity(context, it.toAddressModel(), MapEntrySource.SEARCH_SUGGESTION)
+            AddressUtils.openMapActivity(activity, it.toAddressModel(), MapEntrySource.SEARCH_SUGGESTION)
         }
     }
 
@@ -231,7 +231,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun onEditLocationClicked(data: Address) {
         super.onEditLocationClicked(data)
-        AddressUtils.openMapActivity(context,data,MapEntrySource.EDIT_ADDRESS)
+        AddressUtils.openMapActivity(activity,data,MapEntrySource.EDIT_ADDRESS)
     }
 
     override fun onDetectCurrentLocationClick(flow: String) {
@@ -240,7 +240,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             object : DeviceLocation.DeviceLocationResultCallback {
                 override fun gotLocation(location: Location?) {
                     location?.let {
-                        AddressUtils.openMapActivity(context, Address(
+                        AddressUtils.openMapActivity(activity, Address(
                             lat = it.latitude,
                             lon = it.longitude
                         ),MapEntrySource.USE_CURRENT_LOCATION)
@@ -249,13 +249,9 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                     }
                 }
 
-                override fun showLoader() {
-                    showPageLoader()
-                }
+                override fun showLoader() {}
 
-                override fun hideLoader() {
-                    hidePageLoader()
-                }
+                override fun hideLoader() {}
 
                 override fun failed() {
                     context?.showGrofersToast("device location fetch failed")
@@ -280,10 +276,11 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                 finishBottomSheetActivity()
             }
             ViewHolderType.RECENT_LOCATION_ITEM -> {
-                AddressUtils.openMapActivity(context,data,MapEntrySource.RECENT_SEARCHES)
-            }
-            ViewHolderType.SUGGESTION_ITEM -> {
-                AddressUtils.openMapActivity(context,data,MapEntrySource.SEARCH_SUGGESTION)
+                showPageLoader()
+                viewModel.fetchLocationInfo(GooglePlacesLocationObject().apply {
+                    lat = data.lat.toString()
+                    lon = data.lon.toString()
+                }, ViewHolderType.RECENT_LOCATION_ITEM)
             }
         }
     }
@@ -291,7 +288,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     override fun onSuggestedItemClicked(googlePLaceModal: GooglePlacesLocationObject) {
         super.onSuggestedItemClicked(googlePLaceModal)
         showPageLoader()
-        viewModel.fetchLocationFromSuggestions(googlePLaceModal)
+        viewModel.fetchLocationInfo(googlePLaceModal, ViewHolderType.SUGGESTION_ITEM)
     }
 
     private fun showPageLoader() {

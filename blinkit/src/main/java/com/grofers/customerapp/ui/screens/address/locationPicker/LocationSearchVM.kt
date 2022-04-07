@@ -2,12 +2,17 @@ package com.grofers.customerapp.ui.screens.address.locationPicker
 
 import android.location.Location
 import android.view.Gravity
-import androidx.lifecycle.*
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.Observer
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
 import com.grofers.customerapp.R
-import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.BaseRvDataHolderImpl
@@ -258,7 +263,7 @@ class LocationSearchVM(
                 ACTION_ADDRESS_CLICK -> {
                     val add1 = (clickAction.actionData as? Address)
                     val address = UserAddress(
-                        addressId = (add1?.id ?: -1).toString(),
+                        addressId = (add1?.id ?: -1),
                         label = add1?.label ?: "",
                         location = LocationDetails(add1?.lat ?: 0.0, add1?.lon ?: 0.0, displayLocation =  add1?.addressLineFirst + add1?.addressLineSecond),
                         addressLineFirst = add1?.addressLineFirst,

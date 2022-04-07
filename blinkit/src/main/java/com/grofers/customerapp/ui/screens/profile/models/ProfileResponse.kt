@@ -57,6 +57,9 @@ data class SideBarItem(
     @SerializedName("tag")
     @Expose
     val tag: TagData?,
+    @SerializedName("deeplink")
+    @Expose
+    val deeplink: String?,
     @SerializedName("click_action")
     @Expose
     val clickAction: ActionItemData?,
@@ -139,6 +142,7 @@ data class ProfileListingItem(
     val icon: IconData?,
     val title: TextData?,
     val tag: TagData?,
+    val deeplink: String?,
     val clickAction: ActionItemData?
 ) : BaseTrackingData()
 

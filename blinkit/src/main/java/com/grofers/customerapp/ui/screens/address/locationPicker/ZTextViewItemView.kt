@@ -10,8 +10,13 @@ import com.zomato.ui.atomiclib.atom.ZIconSupportTextView
 import com.zomato.ui.atomiclib.atom.ZTextView
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.text.ZTextData
-import com.zomato.ui.atomiclib.utils.*
+import com.zomato.ui.atomiclib.utils.DebouncedOnClickListener
+import com.zomato.ui.atomiclib.utils.TextIconSupportUtils
+import com.zomato.ui.atomiclib.utils.UNSET
+import com.zomato.ui.atomiclib.utils.getDimensionPixelOffset
+import com.zomato.ui.atomiclib.utils.nonNull
 import com.zomato.ui.atomiclib.utils.rv.helper.DataBindable
+import com.zomato.ui.atomiclib.utils.setTextData
 
 class ZTextViewItemView(
         itemView: View,

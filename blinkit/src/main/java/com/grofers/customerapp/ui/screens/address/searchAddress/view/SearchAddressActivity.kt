@@ -54,7 +54,6 @@ class SearchAddressActivity : BaseLocationActivity<ActivitySearchAddressBinding>
             intent.putExtras(Bundle().apply {
                 putSerializable(Constants.Common.SEARCH_ADDRESS_CONFIG, starterConfig)
             })
-            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             return intent
         }
     }

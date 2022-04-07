@@ -12,7 +12,7 @@ object LocationHelper {
         if (locationAndAddress?.address?.addressId?.equals(CartConstants.NO_ADDRESS_ID) == false) {
             PreferencesManager.putStringNow(
                 CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID,
-                locationAndAddress.address?.addressId
+                locationAndAddress.address?.addressId.toString()
             )
             PreferencesManager.putStringNow(
                 CommonLib.SharedPrefsKeys.ADDRESS_LABEL,

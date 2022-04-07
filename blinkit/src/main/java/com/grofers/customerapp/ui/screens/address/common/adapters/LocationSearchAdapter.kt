@@ -4,7 +4,11 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.grofers.customerapp.R
-import com.grofers.customerapp.databinding.*
+import com.grofers.customerapp.databinding.ItemLocationErrorBinding
+import com.grofers.customerapp.databinding.ItemLocationHeaderBinding
+import com.grofers.customerapp.databinding.ItemLocationItemBinding
+import com.grofers.customerapp.databinding.ItemLocationTextIconBinding
+import com.grofers.customerapp.databinding.ItemSeeMoreBinding
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.viewHolders.*

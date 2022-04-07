@@ -53,7 +53,7 @@
                 android:layout_width="match_parent"
                 android:visibility="gone"
                 app:buttonType="outline"
-                app:buttonColor="@color/G01"
+                app:buttonColor="@color/GRG1"
                 android:text="Continue"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"

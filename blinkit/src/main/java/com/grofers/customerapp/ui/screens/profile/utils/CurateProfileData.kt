@@ -5,7 +5,9 @@ import com.grofers.customerapp.ui.screens.profile.models.ProfileListingSectionDa
 import com.grofers.customerapp.ui.screens.profile.models.ProfileTagSection
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarData
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterData
+import com.grofers.quickdelivery.base.action.blinkitaction.BlinkitDeeplinkActionData
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
+import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.data.text.ZTextRvData
@@ -36,7 +38,7 @@ class CurateProfileData {
                             TextData(it.title?.text),
                             it.icon,
                             it.tag,
-                            null,
+                            ActionItemData(actionData = BlinkitDeeplinkActionData(it.deeplink)),
                             null
                         )
                     })

@@ -125,11 +125,11 @@
             </LinearLayout>
 
             <com.zomato.ui.atomiclib.molecules.ZTextInputField
-                android:id="@+id/flat_house_text"
+                android:id="@+id/line1"
                 style="@style/OrderTextInputLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Flat, House no., Building, Apartment"
+                android:hint="Flat, House no, Floor, Tower"
                 android:inputType="textNoSuggestions"
                 android:translationZ="10dp"
                 app:hintEnabled="true"
@@ -146,11 +146,11 @@
                 app:layout_constraintLeft_toLeftOf="parent"/>
 
             <com.zomato.ui.atomiclib.molecules.ZTextInputField
-                android:id="@+id/floor_text"
+                android:id="@+id/line2"
                 style="@style/OrderTextInputLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Floor (optional)"
+                android:hint="Street, Society, Landmark"
                 android:inputType="textNoSuggestions"
                 android:translationZ="10dp"
                 app:hintEnabled="true"
@@ -163,15 +163,15 @@
                 android:textColorHint="@color/sushi_grey_400"
                 android:elevation="@dimen/sushi_spacing_pico"
                 app:errorEnabled="true"
-                app:layout_constraintTop_toBottomOf="@id/flat_house_text"
-                app:layout_constraintLeft_toLeftOf="@id/flat_house_text"/>
+                app:layout_constraintTop_toBottomOf="@id/line1"
+                app:layout_constraintLeft_toLeftOf="@id/line1"/>
 
             <com.zomato.ui.atomiclib.molecules.ZTextInputField
-                android:id="@+id/landmark_text"
+                android:id="@+id/recipient_name"
                 style="@style/OrderTextInputLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:hint="Nearby Landmark (optional)"
+                android:hint="Recepient's name"
                 android:inputType="textNoSuggestions"
                 android:translationZ="10dp"
                 app:hintEnabled="true"
@@ -184,8 +184,8 @@
                 android:textColorHint="@color/sushi_grey_400"
                 android:elevation="@dimen/sushi_spacing_pico"
                 app:errorEnabled="true"
-                app:layout_constraintTop_toBottomOf="@id/floor_text"
-                app:layout_constraintLeft_toLeftOf="@id/floor_text"/>
+                app:layout_constraintTop_toBottomOf="@id/line2"
+                app:layout_constraintLeft_toLeftOf="@id/line2"/>
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 

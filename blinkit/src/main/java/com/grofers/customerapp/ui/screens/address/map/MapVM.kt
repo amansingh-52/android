@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.map
 
+import android.os.Bundle
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -17,6 +18,10 @@ class MapVM(private val repo: LocationRepo): BaseViewModel() {
     private val _locationInfoLd = MutableLiveData<ApiLocationInfoResponse>()
     private var _locationInfoJob: Job? = null
 
+    val mapLocationChange: LiveData<Bundle?>
+        get() = _mapLocationChange
+    private val _mapLocationChange = MutableLiveData<Bundle?>()
+
     fun getLocationInfo(latLng: LatLng) {
         _locationInfoJob?.cancel()
         _locationInfoJob = viewModelScope.launch (apiCoroutineContext) {
@@ -25,9 +30,19 @@ class MapVM(private val repo: LocationRepo): BaseViewModel() {
         }
     }
 
+    fun updateMapLocation(newBundle: Bundle?) {
+        _mapLocationChange.postValue(newBundle)
+    }
+
     fun saveUserAddress(address: Address) {
         viewModelScope.launch(apiCoroutineContext) {
             repo.saveUserAddress(address)
+        }
+    }
+
+    fun editUserAddress(address: Address) {
+        viewModelScope.launch(apiCoroutineContext) {
+            repo.editUserAddress(address)
         }
     }
 }

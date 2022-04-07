@@ -15,6 +15,7 @@ import com.grofers.customerapp.common.preferences.PreferencesManager.putLongNow
 import com.grofers.customerapp.common.preferences.PreferencesManager.putStringNow
 import com.grofers.customerapp.databinding.ActivityLoginBinding
 import com.grofers.customerapp.network.NetworkConstants
+import com.grofers.customerapp.ui.screens.login.FragmentAboutUsDetail.Companion.newInstance
 import com.grofers.customerapp.ui.screens.login.interfaces.ButtonClickListener
 import com.grofers.customerapp.ui.screens.login.interfaces.NoResourceButtonClickCallback
 import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback
@@ -27,11 +28,13 @@ import com.truecaller.android.sdk.ITrueCallback
 import com.truecaller.android.sdk.TrueClient
 import com.truecaller.android.sdk.TrueError
 import com.truecaller.android.sdk.TrueProfile
+import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 /**
  * Created by Abhi1 on 09/01/15.
  */
+@AndroidEntryPoint
 class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceButtonClickCallback,
     ButtonClickListener, ITrueCallback, TrueClientCallback, VerifyPhoneCallback {
     private val LOG_TAG = ActivityLogin::class.java.simpleName
@@ -257,6 +260,8 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         if (currentId == ID_COMPLETE_REGISTRATION) {
             isOpenedFromBackPress = true
             loadFragment(verificationBundle, ID_NU_LOGIN, TAG_TAKE_PHONE_NUMBER)
+        } else if (currentId == ID_ABOUT_US_DETAIL) {
+            supportFragmentManager.popBackStack()
         } else {
             super.onBackPressed()
         }
@@ -294,8 +299,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
             ID_ABOUT_US_DETAIL -> {
                 if (!isActivityDestroyed()) {
 //                    UIUtils.hideKeyboard(this);
-                    val fragment = FragmentAboutUsDetail()
-                    fragment.arguments = bundle
+                    val fragment = newInstance(bundle)
                     getForwardAnimatedFragmentTransaction(
                         supportFragmentManager
                     )

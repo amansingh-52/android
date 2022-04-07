@@ -20,6 +20,7 @@ import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.AddEditAddressBottomSheetBinding
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.AddressLabel
+import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
@@ -27,7 +28,8 @@ import com.zomato.ui.atomiclib.molecules.ZTextInputField
 
 class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomSheetBinding>() {
     private var bottomSheetHeightPx = 0f
-    private var curAddress: Address? = null
+    private var _curAddress: Address? = null
+    private var _mapEntrySource: MapEntrySource? = null
     private var heightFactor = 0.6f
     private var _mapVM: MapVM? = null
     private var _labelWithViewMap: MutableMap<AddressLabel, View> = mutableMapOf()
@@ -51,7 +53,8 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
     }
 
     private fun unpackArguments() {
-        curAddress = arguments?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address
+        _curAddress = arguments?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address
+        _mapEntrySource = arguments?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as? MapEntrySource
     }
 
     override fun modifyBottomSheetBehaviour(mBehavior: BottomSheetBehavior<View>) {
@@ -80,13 +83,24 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
     }
 
     private fun updateViews() {
-        curAddress?.let {
-            binding.locality.title.text = it.title
+        _curAddress?.let {
+            binding.locality.title.text = it.city
             binding.locality.subTitle.text = it.landmark
         } ?: run {
             binding.locality.root.visibleGoneIf(false)
         }
-        updateLabelOnTouch(AddressLabel.HOME)
+        when (_mapEntrySource) {
+            MapEntrySource.ADD_ADDRESS -> {
+                updateLabelOnTouch(AddressLabel.HOME)
+            }
+            MapEntrySource.EDIT_ADDRESS -> {
+                updateLabelOnTouch(AddressLabel.HOME)
+                binding.line1.editText.setText(_curAddress?.addressLineFirst)
+                binding.line2.editText.setText(_curAddress?.addressLineSecond)
+                binding.recipientName.editText.setText(_curAddress?.name)
+            }
+            else -> {}
+        }
     }
 
     private fun updateLabelOnTouch(label: AddressLabel) {
@@ -118,7 +132,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
             updateLabelOnTouch(AddressLabel.HOTEL)
         }
         binding.btnNicknameOthers.setOnClickListener {
-            _labelWithViewMap.forEach { addressLabel, view ->
+            _labelWithViewMap.forEach { (addressLabel, view) ->
                 when (addressLabel != AddressLabel.OTHERS) {
                     true -> {
                         view.visibleGoneIf(false)
@@ -148,7 +162,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                 }
             }
         )
-        binding.flatHouseText.apply {
+        binding.line1.apply {
             setTextWatcher(getEditTextWatcher(this))
             setCrossClickListener(
                 object : ZTextInputField.CrossClickListener {
@@ -158,7 +172,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                 }
             )
         }
-        binding.floorText.apply {
+        binding.line2.apply {
             setTextWatcher(getEditTextWatcher(this))
             setCrossClickListener(
                 object : ZTextInputField.CrossClickListener {
@@ -168,7 +182,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                 }
             )
         }
-        binding.landmarkText.apply {
+        binding.recipientName.apply {
             setTextWatcher(getEditTextWatcher(this))
             setCrossClickListener(
                 object : ZTextInputField.CrossClickListener {
@@ -179,12 +193,20 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
             )
         }
         binding.saveAddress.setOnClickListener {
-            curAddress?.let {
+            _curAddress?.let {
                 val address = it
-                address.addressLineFirst = binding.floorText.editText.text.toString() + binding.flatHouseText.editText.text.toString()
-                address.addressLineSecond = binding.landmarkText.editText.text.toString()
-                address.name = "Vishu" // backend made this required
-                _mapVM?.saveUserAddress(address)
+                address.addressLineFirst = binding.line1.editText.text.toString()
+                address.addressLineSecond = binding.line2.editText.text.toString()
+                address.name = binding.recipientName.editText.text.toString()
+                when (_mapEntrySource) {
+                    MapEntrySource.ADD_ADDRESS -> {
+                        _mapVM?.saveUserAddress(address)
+                    }
+                    MapEntrySource.EDIT_ADDRESS -> {
+                        _mapVM?.editUserAddress(address)
+                    }
+                    else -> {}
+                }
                 (activity as? AppCompatActivity)?.finish()
             }
         }

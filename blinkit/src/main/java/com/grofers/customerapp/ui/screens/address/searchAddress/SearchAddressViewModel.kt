@@ -21,15 +21,15 @@ import kotlinx.coroutines.launch
 
 class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel() {
 
-    private val _curatedAddressMap: MutableLiveData<HashMap<Int, ArrayList<RecyclerViewDataInterface>>> =
+    private val _curatedAddressMapLiveData: MutableLiveData<HashMap<Int, ArrayList<RecyclerViewDataInterface>>> =
         MutableLiveData()
     val curatedAddressMapLiveData: LiveData<HashMap<Int, ArrayList<RecyclerViewDataInterface>>>
-        get() = _curatedAddressMap
+        get() = _curatedAddressMapLiveData
 
-    private val _suggestedItemLocationInfo: MutableLiveData<ApiLocationInfoResponse> =
+    private val _locationInfoLiveData: MutableLiveData<ApiLocationInfoResponse> =
         MutableLiveData()
-    val suggestedItemLocationInfo: LiveData<ApiLocationInfoResponse>
-        get() = _suggestedItemLocationInfo
+    val locationInfoLiveData: LiveData<ApiLocationInfoResponse>
+        get() = _locationInfoLiveData
 
     private var searchSuggestionJob: Job? = null
     private var showAllSavedAddress = false
@@ -54,7 +54,7 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
                     it.addressType = ViewHolderType.SAVED_LOCATION_ITEM
                 }
                 addressHashMap[ViewHolderType.SAVED_LOCATION_ITEM] = ArrayList(userAddresses.addresses ?: listOf())
-                _curatedAddressMap.postValue(addressHashMap)
+                _curatedAddressMapLiveData.postValue(addressHashMap)
             }
 
             if (starterConfig?.sectionsConfig?.showRecentSearches == true) {
@@ -64,7 +64,7 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
                         list.map { it.addressType = ViewHolderType.RECENT_LOCATION_ITEM }
                         recentSearches.addAll(list)
                         addressHashMap[ViewHolderType.RECENT_LOCATION_ITEM] = ArrayList(recentSearches)
-                        _curatedAddressMap.postValue(addressHashMap)
+                        _curatedAddressMapLiveData.postValue(addressHashMap)
                     }
                 }
             }
@@ -76,7 +76,7 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
             addressData?.id?.let { id ->
                 val deleteAddressResponse = apiRepo.deleteUserAddress(id.toString())
                 if (deleteAddressResponse.isSuccessful) {
-                    _curatedAddressMap.postValue(_curatedAddressMap.value.apply {
+                    _curatedAddressMapLiveData.postValue(_curatedAddressMapLiveData.value.apply {
                         this?.get(ViewHolderType.SAVED_LOCATION_ITEM)?.remove(addressData)
                     })
                 }
@@ -97,16 +97,19 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
     }
 
     fun onClearSearchResults() {
-        _curatedAddressMap.postValue(_curatedAddressMap.value?.apply {
+        _curatedAddressMapLiveData.postValue(_curatedAddressMapLiveData.value?.apply {
             remove(ViewHolderType.SUGGESTION_ITEM)
         })
     }
 
-    fun fetchLocationFromSuggestions(googlePlaces: GooglePlacesLocationObject) {
+    fun fetchLocationInfo(googlePlaces: GooglePlacesLocationObject, viewHolderType: Int) {
         viewModelScope.launch(apiCoroutineContext) {
-            val suggestedItemLocation = apiRepo.getLocationInfo(googlePlaces.placeId, null, null)
-            _suggestedItemLocationInfo.postValue(suggestedItemLocation)
-            apiRepo.storeRecentLocationSearch(suggestedItemLocation.toAddressModel())
+            val itemLocationInfo = apiRepo.getLocationInfo(googlePlaces.placeId, googlePlaces.lat, googlePlaces.lon)
+            _locationInfoLiveData.postValue(itemLocationInfo)
+
+            if (viewHolderType == ViewHolderType.SUGGESTION_ITEM) {
+                apiRepo.storeRecentLocationSearch(itemLocationInfo.toAddressModel())
+            }
         }
     }
 
@@ -119,7 +122,7 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
             )
 
             if(googleLocationSuggestions.isValidList()) {
-                _curatedAddressMap.postValue(_curatedAddressMap.value?.apply {
+                _curatedAddressMapLiveData.postValue(_curatedAddressMapLiveData.value?.apply {
                     put(ViewHolderType.SUGGESTION_ITEM, ArrayList(googleLocationSuggestions))
                 })
             }

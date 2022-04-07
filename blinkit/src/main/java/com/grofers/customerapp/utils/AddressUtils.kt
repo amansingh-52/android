@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.core.content.ContextCompat.startActivity
+import androidx.fragment.app.FragmentActivity
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
@@ -95,7 +96,7 @@ object AddressUtils {
         address?.let {
             QuickDeliveryLib.getQuickDeliveryCommunicator().setNewAddress(
                 UserAddress(
-                    addressId = it.id.toString(),
+                    addressId = it.id,
                     location = LocationDetails(it.lat, it.lon, getDisplayString(it)),
                     label = it.label,
                     addressLineFirst = it.addressLineFirst,
@@ -106,21 +107,22 @@ object AddressUtils {
     }
 
     fun openMapActivity(context: Context?, address: Address?, entrySource: MapEntrySource) {
-        context?.let {
-            val bundle = Bundle()
-            bundle.putSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE, entrySource)
-            bundle.putSerializable(CommonLib.BundleConstants.ADDRESS, address)
-            val intent = Intent(context, MapActivity::class.java)
-            intent.putExtras(bundle)
-            startActivity(context,intent,null)
+        (context as? FragmentActivity)?.let {
+            MapActivity.startActivity(it, Bundle().apply {
+                putSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE, entrySource)
+                putSerializable(CommonLib.BundleConstants.ADDRESS, address)
+            })
         }
     }
 
-    fun getSearchActivityConfig(addressSelectionType: AddressSelectionType? = null) : SearchActivityStarterConfig {
-        return when(addressSelectionType) {
+    fun getSearchActivityConfig(
+        addressSelectionType: AddressSelectionType? = null,
+        source: SearchAddressScreenSource = SearchAddressScreenSource.QUICK_GROCERY
+    ): SearchActivityStarterConfig {
+        return when (addressSelectionType) {
             AddressSelectionType.SOURCE_FEED -> {
                 SearchActivityStarterConfig(
-                    source = SearchAddressScreenSource.QUICK_GROCERY,
+                    source = source,
                     sectionsConfig = BaseAddressSectionConfig(
                         showCurrentLocation = true,
                         showSavedAddress = true,
@@ -130,13 +132,25 @@ object AddressUtils {
                     )
                 )
             }
+            AddressSelectionType.SOURCE_MAP -> {
+                SearchActivityStarterConfig(
+                    source = source,
+                    sectionsConfig = BaseAddressSectionConfig(
+                        showCurrentLocation = true,
+                        showSavedAddress = false,
+                        showAddressSuggestions = true,
+                        showRecentSearches = true,
+                        showAddNewAddress = false
+                    )
+                )
+            }
             else -> {
                 SearchActivityStarterConfig(
-                    source = SearchAddressScreenSource.QUICK_GROCERY,
+                    source = source,
                     sectionsConfig = BaseAddressSectionConfig(
                         showRecentSearches = false,
                         showAddNewAddress = true,
-                        showSavedAddress = false,
+                        showSavedAddress = true,
                         showAddressSuggestions = false,
                         showCurrentLocation = false
                     )
@@ -238,7 +252,7 @@ fun Address.toLocationDetailsModel() =
     LocationDetails(lat, lon, AddressUtils.getDisplayString(this))
 
 fun Address.toUserAddressModel() = UserAddress(
-    addressId = id.toString(),
+    addressId = id,
     location = LocationDetails(lat, lon),
     label = label,
     addressLineFirst = addressLineFirst,

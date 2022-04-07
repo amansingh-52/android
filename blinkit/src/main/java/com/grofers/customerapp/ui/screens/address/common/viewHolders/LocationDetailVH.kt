@@ -145,19 +145,7 @@ class LocationDetailVH(
                 rippleColor = ResourceUtils.getColor(R.color.sushi_grey_300)
             )
 
-            itemBinding.btnShare.setIconData(
-                ZIconData.create(
-                    icon = ResourceUtils.getString(R.string.icon_font_share_thick),
-                    colorRes = R.color.sushi_green_700
-                )
-            )
-
-            itemBinding.btnShare.roundedRectBgDrawableWithStrokeAndFeedback(
-                backgroundColor = ResourceUtils.getColor(R.color.sushi_white),
-                cornerRadius = ResourceUtils.getDimension(R.dimen.size_100),
-                strokeColor = ResourceUtils.getColor(R.color.sushi_grey_300),
-                rippleColor = ResourceUtils.getColor(R.color.sushi_grey_300)
-            )
+            itemBinding.btnShare.visibility = View.GONE
 
             itemBinding.bottomSeparator.visibleGoneIf(addressDetail.showBottomSeparator == true)
         }
@@ -177,14 +165,10 @@ class LocationDetailVH(
                 LatLng(currentData?.lat ?: 0.0, currentData?.lon ?: 0.0)
             )
 
-            return if(dist > 0.0) {
-                String.format(
-                    ResourceUtils.getString(BR.string.dist_km),
-                    dist.toString()
-                )
-            } else {
-                ""
-            }
+            return String.format(
+                ResourceUtils.getString(BR.string.dist_km),
+                dist.toString()
+            )
         }
 
         return ""
