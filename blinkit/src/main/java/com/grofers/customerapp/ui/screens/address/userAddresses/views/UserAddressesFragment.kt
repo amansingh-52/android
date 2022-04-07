@@ -14,10 +14,10 @@ import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.FragmentUserAddressesBinding
-import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
-import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
+import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.utils.AddressUtils
@@ -122,7 +122,7 @@ class UserAddressesFragment : ViewBindingFragment<FragmentUserAddressesBinding>(
         val location = LocationHelper.getCurrentLatLng()
         AddressUtils.openMapActivity(context,Address(
             lat = location.latitude,
-            lon = location.latitude
+            lon = location.longitude
         ),MapEntrySource.ADD_ADDRESS)
     }
 

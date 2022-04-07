@@ -1,7 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.locationPicker
 
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
-import java.util.*
 
 interface AutoSuggestionApiListener {
     fun hideLoader()

@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import com.grofers.customerapp.service.database.recentSearches.RecentLocationSearchesDao
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 
-@Database(entities = [Address::class], version = 1, exportSchema = false)
+@Database(entities = [Address::class], version = 2, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun recentSearchesDao(): RecentLocationSearchesDao
 

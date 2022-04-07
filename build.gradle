@@ -33,7 +33,7 @@ allprojects {
         }
         maven { url 'https://jitpack.io' }
         maven {
-            url "https://maven.pkg.github.com/Zomato/*"
+            url "https://zartifacts-406086765721.d.codeartifact.ap-southeast-1.amazonaws.com/maven/zomato-internal-android-libs"
             credentials {
                 username = "aws"
                 password = "***REMOVED***"

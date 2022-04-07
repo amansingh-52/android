@@ -15,8 +15,8 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.databinding.LocationSearchFragmentBinding
-import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
+import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.SpacingHelper
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper

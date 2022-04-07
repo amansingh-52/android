@@ -136,6 +136,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         
 //        startNextActivity()
     }
+
     
     override fun showBottomNavBar() {
         binding.bottomNavBar.apply {
@@ -202,6 +203,17 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         if (fragment is TopLevelNavigator) {
             fragment.goToTopLevel()
         }
+    }
+
+    fun refreshFeed(){
+        homeViewModel.fetchPrimaryConfig()
+        homeViewModel.fetchSecondaryConfig()
+        homeViewModel.getLocationInfo(
+            null,
+            PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"),
+            PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0.0")
+        )
+        binding.bottomNavBar.selectTab(0)
     }
     
     fun openFeed() {
@@ -286,7 +298,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         setUpObservers()
     }
     
-    private fun startNextActivity() {
+    fun startNextActivity() {
         if (!LoginSignUpUtils.isUserLoggedIn()) {
             startActivityLogin()
         } else if (AddressAndLocationHelper.checkIfLocationAbsent()) {
