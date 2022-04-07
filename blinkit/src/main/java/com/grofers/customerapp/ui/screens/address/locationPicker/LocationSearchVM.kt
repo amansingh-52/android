@@ -263,7 +263,7 @@ class LocationSearchVM(
                 ACTION_ADDRESS_CLICK -> {
                     val add1 = (clickAction.actionData as? Address)
                     val address = UserAddress(
-                        addressId = (add1?.id ?: -1).toString(),
+                        addressId = (add1?.id ?: -1),
                         label = add1?.label ?: "",
                         location = LocationDetails(add1?.lat ?: 0.0, add1?.lon ?: 0.0, displayLocation =  add1?.addressLineFirst + add1?.addressLineSecond),
                         addressLineFirst = add1?.addressLineFirst,

@@ -128,18 +128,32 @@
         android:paddingHorizontal="@dimen/margin_12"
         android:background="@drawable/all_rounded_white_16"
         app:layout_constraintBottom_toBottomOf="parent">
-        <include
-            layout="@layout/map_locality_view"
-            android:id="@+id/serviceable_view" />
-        <com.zomato.ui.atomiclib.atom.ZButton
-            android:id="@+id/enter_address"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            app:buttonColor="@color/GRG1"
-            tools:text="enter complete address"/>
+            android:orientation="vertical"
+            android:id="@+id/serviceable_view"
+            android:visibility="gone">
+            <include
+                layout="@layout/map_locality_view"
+                android:id="@+id/map_locality_view"/>
+            <com.zomato.ui.atomiclib.atom.ZButton
+                android:id="@+id/enter_address"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:buttonColor="@color/GRG1"
+                tools:text="enter complete address"/>
+        </LinearLayout>
         <include
             layout="@layout/non_serviceable_map_view"
             android:id="@+id/nsa_layout"
             android:visibility="gone"/>
+        <com.facebook.shimmer.ShimmerFrameLayout
+            android:id="@+id/prompt_shimmer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            app:shimmer_duration="800">
+            <include layout="@layout/map_prompt_shimmer_layout"/>
+        </com.facebook.shimmer.ShimmerFrameLayout>
     </LinearLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>
