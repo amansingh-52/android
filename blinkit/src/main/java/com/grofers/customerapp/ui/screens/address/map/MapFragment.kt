@@ -172,16 +172,11 @@ class MapFragment: BaseFragment<MapFragmentBinding>() {
     }
 
     private fun animateMapPinUp() {
-        binding.mapPin.animate().translationY(-CommonLib.convertDpToPixel(PIN_TRANSLATION_Y_AMOUNT.toFloat(), context)).setDuration(500).setInterpolator(decelerateInterpolator).start()
-//        location_icon_shadow.animate().translationX(CommonLib.convertDpToPixel(SHADOW_TRANSLATION_X_AMOUNT.toFloat(), this))
-//            .translationY(-CommonLib.convertDpToPixel(SHADOW_TRANSLATION_Y_AMOUNT.toFloat(), this))
-//            .alpha(SHADOW_MOVE_STATE_ALPHA)
-//            .setDuration(GrAnimationUtils.DURATION_500.toLong()).setInterpolator(decelerateInterpolator).start()
+        binding.pinMessageLayout.animate().translationY(-CommonLib.convertDpToPixel(PIN_TRANSLATION_Y_AMOUNT.toFloat(), context)).setDuration(500).setInterpolator(decelerateInterpolator).start()
     }
 
     private fun animateMapPinDown() {
-        binding.mapPin.animate().translationY(0f).setDuration(500).setInterpolator(decelerateInterpolator).start()
-//        location_icon_shadow.animate().translationX(0f).translationY(0f).alpha(1f).setDuration(GrAnimationUtils.DURATION_500.toLong()).setInterpolator(decelerateInterpolator).start()
+        binding.pinMessageLayout.animate().translationY(0f).setDuration(500).setInterpolator(decelerateInterpolator).start()
     }
 
     private fun setClickListeners() {
@@ -206,6 +201,7 @@ class MapFragment: BaseFragment<MapFragmentBinding>() {
             }
         }
         binding.useMyLocation.setOnClickListener {
+            animateMapPinUp()
             (activity as? MapActivity)?.detectLocation(
                 object : DeviceLocation.DeviceLocationResultCallback {
                     override fun gotLocation(location: Location?) {
@@ -218,6 +214,8 @@ class MapFragment: BaseFragment<MapFragmentBinding>() {
                     }
                     override fun showLoader() {
                         binding.promptShimmer.visibleGoneIf(true)
+                        binding.serviceableView.visibleGoneIf(false)
+                        binding.nsaLayout.nonServiceableView.visibleGoneIf(false)
                     }
                     override fun hideLoader() {
                         binding.promptShimmer.visibleGoneIf(false)

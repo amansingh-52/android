@@ -154,6 +154,7 @@
             android:id="@+id/prompt_shimmer"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:paddingTop="@dimen/qd_margin_28"
             app:shimmer_duration="800">
             <include layout="@layout/map_prompt_shimmer_layout"/>
         </com.facebook.shimmer.ShimmerFrameLayout>
