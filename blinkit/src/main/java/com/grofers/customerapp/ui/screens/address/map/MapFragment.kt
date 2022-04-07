@@ -201,8 +201,7 @@ class MapFragment: BaseFragment<MapFragmentBinding>() {
                         )
                     }
 
-                    (activity as? AppCompatActivity)?.setResult(SearchAddressActivity.FINISH)
-                    (activity as? AppCompatActivity)?.finish()
+                    onAddressSelectionCompleted()
                 }
             }
         }
@@ -238,6 +237,11 @@ class MapFragment: BaseFragment<MapFragmentBinding>() {
         }
     }
 
+    private fun onAddressSelectionCompleted() {
+        (activity as? AppCompatActivity)?.setResult(SearchAddressActivity.FINISH)
+        (activity as? AppCompatActivity)?.finish()
+    }
+
     private fun openAddEditAddressBottomSheet() {
         val dialogFragment = AddEditAddressBottomSheet()
         val bundle = Bundle()
@@ -271,6 +275,10 @@ class MapFragment: BaseFragment<MapFragmentBinding>() {
                 city = locationInfo.displayAddress.title,
                 landmark = locationInfo.displayAddress.addressLine
             )
+        }
+
+        if(_mapEntrySource == MapEntrySource.SEARCH_SUGGESTION) {
+            _mapVM?.storeSuggestedAddress(_curAddress)
         }
     }
 

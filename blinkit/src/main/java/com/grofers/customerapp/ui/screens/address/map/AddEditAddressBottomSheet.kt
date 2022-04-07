@@ -221,10 +221,14 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                     )
                 )
 
-                (activity as? AppCompatActivity)?.setResult(SearchAddressActivity.FINISH)
-                (activity as? AppCompatActivity)?.finish()
+                onAddressSelectionCompleted()
             }
         }
+    }
+
+    private fun onAddressSelectionCompleted() {
+        (activity as? AppCompatActivity)?.setResult(SearchAddressActivity.FINISH)
+        (activity as? AppCompatActivity)?.finish()
     }
 
     private fun getEditTextWatcher(view: ZTextInputField): TextWatcher {

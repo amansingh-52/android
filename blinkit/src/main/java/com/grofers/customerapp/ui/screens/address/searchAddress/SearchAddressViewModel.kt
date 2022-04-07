@@ -106,10 +106,6 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
         viewModelScope.launch(apiCoroutineContext) {
             val itemLocationInfo = apiRepo.getLocationInfo(googlePlaces.placeId, googlePlaces.lat, googlePlaces.lon)
             _locationInfoLiveData.postValue(itemLocationInfo)
-
-            if (viewHolderType == ViewHolderType.SUGGESTION_ITEM) {
-                apiRepo.storeRecentLocationSearch(itemLocationInfo.toAddressModel())
-            }
         }
     }
 

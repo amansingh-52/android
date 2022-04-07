@@ -143,7 +143,6 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         }
 
         viewModel.locationInfoLiveData.observe(viewLifecycleOwner) {
-            hidePageLoader()
             AddressUtils.openMapActivity(activity, it.toAddressModel(), MapEntrySource.SEARCH_SUGGESTION)
         }
     }
@@ -265,7 +264,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     override fun onAddressClick(data: Address) {
         super.onAddressClick(data)
         when (data.type) {
-            ViewHolderType.SAVED_LOCATION_ITEM -> {
+            ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
                 LocationHelper.onLocationChanged(
                     LocationAndAddress(
                         location = data.toLocationDetailsModel(),
@@ -275,19 +274,11 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                 AddressUtils.sendAddressToQuickGrocery(data)
                 finishBottomSheetActivity()
             }
-            ViewHolderType.RECENT_LOCATION_ITEM -> {
-                showPageLoader()
-                viewModel.fetchLocationInfo(GooglePlacesLocationObject().apply {
-                    lat = data.lat.toString()
-                    lon = data.lon.toString()
-                }, ViewHolderType.RECENT_LOCATION_ITEM)
-            }
         }
     }
 
     override fun onSuggestedItemClicked(googlePLaceModal: GooglePlacesLocationObject) {
         super.onSuggestedItemClicked(googlePLaceModal)
-        showPageLoader()
         viewModel.fetchLocationInfo(googlePLaceModal, ViewHolderType.SUGGESTION_ITEM)
     }
 
