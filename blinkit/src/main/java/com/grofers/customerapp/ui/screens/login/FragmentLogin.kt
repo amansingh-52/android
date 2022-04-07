@@ -12,7 +12,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import com.google.android.gms.auth.api.credentials.Credential
 import com.grofers.customerapp.R
-import com.grofers.customerapp.base.ViewBindingFragment
+import com.grofers.customerapp.base.BaseFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BFragmentLoginBinding
@@ -25,7 +25,7 @@ import com.grofers.customerapp.utils.LoginSignUpUtils.isValidIndiaMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidMobile
 import com.truecaller.android.sdk.TrueClient
 
-class FragmentLogin : ViewBindingFragment<BFragmentLoginBinding>(), View.OnClickListener{
+class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListener{
     private var mTrueClient: TrueClient? = null
     private var trueClientCallback: TrueClientCallback? = null
     private var isPhoneInputFocused = false

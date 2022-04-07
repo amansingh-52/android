@@ -7,12 +7,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebViewClient
-import com.grofers.customerapp.base.ViewBindingFragment
+import com.grofers.customerapp.base.BaseFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.databinding.FragmentAboutusDetailBinding
 
 
-class FragmentAboutUsDetail : ViewBindingFragment<FragmentAboutusDetailBinding>() {
+class FragmentAboutUsDetail : BaseFragment<FragmentAboutusDetailBinding>() {
     //    private val LOG_TAG = FragmentAboutUsDetail::class.java.simpleName
 //    private var webView: WebView? = null
 //    private var url: String? = null

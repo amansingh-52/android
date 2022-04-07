@@ -5,7 +5,7 @@ import android.view.View
 import android.widget.Toast
 import androidx.fragment.app.FragmentManager
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.grofers.customerapp.base.BaseFragment
+import com.grofers.quickdelivery.base.BaseFragment
 
 enum class FragmentStackMethod {
     ADD,

@@ -1,6 +1,5 @@
 package com.grofers.customerapp.ui.screens.address.userAddresses.views
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -8,8 +7,7 @@ import android.view.ViewGroup
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import com.grofers.customerapp.R
-import com.grofers.customerapp.base.ViewBindingFragment
-import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.base.BaseFragment
 import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
@@ -19,7 +17,6 @@ import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
-import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.utils.AddressUtils
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
@@ -28,7 +25,7 @@ import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
  * Created by Himanshu Yadav
  */
 
-class UserAddressesFragment : ViewBindingFragment<FragmentUserAddressesBinding>(),
+class UserAddressesFragment : BaseFragment<FragmentUserAddressesBinding>(),
     LocationSearchAdapter.LocationInteraction {
 
     private var locationSearchAdapter: LocationSearchAdapter? = null

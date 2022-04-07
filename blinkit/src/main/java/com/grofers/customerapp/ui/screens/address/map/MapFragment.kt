@@ -15,7 +15,7 @@ import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
-import com.grofers.customerapp.base.ViewBindingFragment
+import com.grofers.customerapp.base.BaseFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.helpers.LocationHelper
@@ -35,7 +35,7 @@ import com.grofers.quickdelivery.base.init.AddressSelectionType
 import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 
-class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
+class MapFragment: BaseFragment<MapFragmentBinding>() {
     private var _mapEntrySource: MapEntrySource? = null
     private val RECURSION_MAX_COUNT = 3
     private val KEY_MAP_SAVED_STATE = "map_state"
