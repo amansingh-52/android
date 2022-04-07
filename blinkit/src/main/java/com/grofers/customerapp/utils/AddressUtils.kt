@@ -4,14 +4,20 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.core.content.ContextCompat.startActivity
+import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.models.*
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
+import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
+import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
+import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.quickdelivery.QuickDeliveryLib
+import com.grofers.quickdelivery.base.init.AddressSelectionType
 import com.grofers.quickdelivery.base.init.LocationDetails
 import com.grofers.quickdelivery.base.init.UserAddress
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.commons.helpers.isValid
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
@@ -21,12 +27,10 @@ import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import com.zomato.ui.lib.R
+import kotlin.math.acos
+import kotlin.math.cos
+import kotlin.math.sin
 import com.grofers.customerapp.R as BR
-
-enum class AddressSource {
-    RECENT_SEARCHES,
-    CURRENT_LOCATION
-}
 
 /**
  * Created by Himanshu Yadav
@@ -61,12 +65,38 @@ object AddressUtils {
         }
     }
 
+    fun distanceBetweenInKm(latLong1: LatLng, latLong2: LatLng): Double {
+        val theta = latLong1.longitude - latLong2.longitude
+        var dist = (sin(deg2rad(latLong1.latitude))
+                * sin(deg2rad(latLong2.latitude))
+                + (cos(deg2rad(latLong1.latitude))
+                * cos(deg2rad(latLong2.latitude))
+                * cos(deg2rad(theta))))
+        dist = acos(dist)
+        dist = rad2deg(dist)
+        dist *= 60 * 1.1515 * 1.60934
+        dist = String.format("%.2f", dist).toDouble()
+        return if(dist.isValid() && dist.isNaN().not()) {
+            dist
+        } else {
+            0.0
+        }
+    }
+
+    private fun deg2rad(deg: Double): Double {
+        return deg * Math.PI / 180.0
+    }
+
+    private fun rad2deg(rad: Double): Double {
+        return rad * 180.0 / Math.PI
+    }
+
     fun sendAddressToQuickGrocery(address: Address?) {
         address?.let {
             QuickDeliveryLib.getQuickDeliveryCommunicator().setNewAddress(
                 UserAddress(
                     addressId = it.id.toString(),
-                    location = LocationDetails(it.lat, it.lon),
+                    location = LocationDetails(it.lat, it.lon, getDisplayString(it)),
                     label = it.label,
                     addressLineFirst = it.addressLineFirst,
                     addressLineSecond = it.addressLineSecond
@@ -74,6 +104,7 @@ object AddressUtils {
             )
         }
     }
+
     fun openMapActivity(context: Context?, address: Address?, entrySource: MapEntrySource) {
         context?.let {
             val bundle = Bundle()
@@ -82,6 +113,35 @@ object AddressUtils {
             val intent = Intent(context, MapActivity::class.java)
             intent.putExtras(bundle)
             startActivity(context,intent,null)
+        }
+    }
+
+    fun getSearchActivityConfig(addressSelectionType: AddressSelectionType? = null) : SearchActivityStarterConfig {
+        return when(addressSelectionType) {
+            AddressSelectionType.SOURCE_FEED -> {
+                SearchActivityStarterConfig(
+                    source = SearchAddressScreenSource.QUICK_GROCERY,
+                    sectionsConfig = BaseAddressSectionConfig(
+                        showCurrentLocation = true,
+                        showSavedAddress = true,
+                        showAddressSuggestions = true,
+                        showRecentSearches = true,
+                        showAddNewAddress = false
+                    )
+                )
+            }
+            else -> {
+                SearchActivityStarterConfig(
+                    source = SearchAddressScreenSource.QUICK_GROCERY,
+                    sectionsConfig = BaseAddressSectionConfig(
+                        showRecentSearches = false,
+                        showAddNewAddress = true,
+                        showSavedAddress = false,
+                        showAddressSuggestions = false,
+                        showCurrentLocation = false
+                    )
+                )
+            }
         }
     }
 
@@ -173,3 +233,20 @@ object AddressUtils {
         ),
     )
 }
+
+fun Address.toLocationDetailsModel() =
+    LocationDetails(lat, lon, AddressUtils.getDisplayString(this))
+
+fun Address.toUserAddressModel() = UserAddress(
+    addressId = id.toString(),
+    location = LocationDetails(lat, lon),
+    label = label,
+    addressLineFirst = addressLineFirst,
+    addressLineSecond = addressLineSecond
+)
+
+fun ApiLocationInfoResponse.toAddressModel() = Address(
+    lat = coordinate.lat,
+    lon = coordinate.lon,
+    addressLineFirst = displayAddress.addressLine
+)

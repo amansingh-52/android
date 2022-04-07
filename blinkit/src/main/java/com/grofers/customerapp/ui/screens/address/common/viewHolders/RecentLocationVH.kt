@@ -1,6 +1,9 @@
 package com.grofers.customerapp.ui.screens.address.common.viewHolders
 
 import android.view.View
+import com.google.android.gms.maps.model.LatLng
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
@@ -26,7 +29,11 @@ class RecentLocationVH(
 ) :
     ItemViewModel<Address?>() {
 
+    private var currentData: Address? = null
+
     override fun setItem(item_T: Address?) {
+        currentData = item_T
+
         item_T?.let { addressDetail ->
             setClickListeners(addressDetail)
 
@@ -48,7 +55,7 @@ class RecentLocationVH(
 
             itemBinding.icon.setIconData(
                 ZIconData.create(
-                    icon = ResourceUtils.getString(R.string.icon_font_precise_location),
+                    icon = ResourceUtils.getString(R.string.icon_font_time),
                     colorRes = R.color.sushi_black,
                     size = ResourceUtils.getDimension(R.dimen.dimen_16).toInt()
                 )
@@ -57,7 +64,7 @@ class RecentLocationVH(
             itemBinding.distance.setTextData(
                 ZTextData.create(
                     textData = TextData(
-                        text = "308 m",
+                        text = getDistance(),
                         font = TextSizeData(
                             weight = FontName.MEDIUM,
                             size = VariationType.VARIATION_100
@@ -101,6 +108,33 @@ class RecentLocationVH(
             itemBinding.edit.visibility = View.GONE
             itemBinding.bottomSeparator.visibleGoneIf(addressDetail.showBottomSeparator == true)
         }
+    }
+
+    private fun getDistance(): String {
+        if (currentData == null) return ""
+
+        val currentLat =
+            PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "").toDoubleOrNull()
+        val currentLon =
+            PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "").toDoubleOrNull()
+
+        if (currentLat != null && currentLon != null && currentData?.lat != null && currentData?.lon != null) {
+            val dist = AddressUtils.distanceBetweenInKm(
+                LatLng(currentLat, currentLon),
+                LatLng(currentData?.lat ?: 0.0, currentData?.lon ?: 0.0)
+            )
+
+            return if(dist > 0.0) {
+                String.format(
+                    ResourceUtils.getString(com.grofers.customerapp.R.string.dist_km),
+                    dist.toString()
+                )
+            } else {
+                ""
+            }
+        }
+
+        return ""
     }
 
     private fun setClickListeners(addressDetail: Address) {

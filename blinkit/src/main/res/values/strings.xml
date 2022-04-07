@@ -82,6 +82,7 @@
     <string name="use_current_location">Use current location</string>
     <string name="saved_address">Saved Addresses</string>
     <string name="recent_locations">Recent Locations</string>
+    <string name="dist_km">%1$s km</string>
     <string name="see_more">see more</string>
 
 </resources>

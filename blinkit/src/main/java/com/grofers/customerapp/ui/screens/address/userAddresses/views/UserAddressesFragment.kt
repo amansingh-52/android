@@ -11,6 +11,7 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.ViewBindingFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.FragmentUserAddressesBinding
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
@@ -118,7 +119,11 @@ class UserAddressesFragment : ViewBindingFragment<FragmentUserAddressesBinding>(
 
     override fun onAddAddressClick() {
         super.onAddAddressClick()
-        AddressUtils.openMapActivity(context,null,MapEntrySource.ADD_ADDRESS)
+        val location = LocationHelper.getCurrentLatLng()
+        AddressUtils.openMapActivity(context,Address(
+            lat = location.latitude,
+            lon = location.latitude
+        ),MapEntrySource.ADD_ADDRESS)
     }
 
     override fun onEditLocationClicked(data: Address) {

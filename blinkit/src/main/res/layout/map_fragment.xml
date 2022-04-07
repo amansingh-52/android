@@ -136,7 +136,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             app:buttonColor="@color/GRG1"
-            android:text="enter complete address"/>
+            tools:text="enter complete address"/>
         <include
             layout="@layout/non_serviceable_map_view"
             android:id="@+id/nsa_layout"

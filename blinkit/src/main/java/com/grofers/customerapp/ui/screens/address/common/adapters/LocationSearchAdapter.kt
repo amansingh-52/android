@@ -7,13 +7,8 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.*
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.models.Address
-import com.grofers.customerapp.ui.screens.address.common.viewHolders.AddAddressVH
-import com.grofers.customerapp.ui.screens.address.common.viewHolders.CurrentLocationVH
-import com.grofers.customerapp.ui.screens.address.common.viewHolders.ErrorItemVH
-import com.grofers.customerapp.ui.screens.address.common.viewHolders.LocationDetailVH
-import com.grofers.customerapp.ui.screens.address.common.viewHolders.LocationSectionHeaderVH
-import com.grofers.customerapp.ui.screens.address.common.viewHolders.RecentLocationVH
-import com.grofers.customerapp.ui.screens.address.common.viewHolders.SeeMoreVH
+import com.grofers.customerapp.ui.screens.address.common.viewHolders.*
+import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.rv.ItemViewHolder
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModelInterface
@@ -41,6 +36,7 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
                 ViewHolderType.SAVED_LOCATION_ITEM -> getLocationItemVH(viewGroup)
                 ViewHolderType.SEE_MORE -> getSeeMoreItemVH(viewGroup)
                 ViewHolderType.RECENT_LOCATION_ITEM -> getRecentLocationItemVH(viewGroup)
+                ViewHolderType.SUGGESTION_ITEM -> getSuggestionItemVH(viewGroup)
                 else -> ItemViewHolder<Any, ItemViewModelInterface<Any>>(
                     View(viewGroup.context), null
                 )
@@ -91,6 +87,13 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
         return ItemViewHolder(binding.root, RecentLocationVH(binding, interactionListener))
     }
 
+    private fun getSuggestionItemVH(parent: ViewGroup): ItemViewHolder<*, *> {
+        val layoutInflater = LayoutInflater.from(parent.context)
+        val view = layoutInflater.inflate(R.layout.item_location_item, parent, false)
+        val binding = ItemLocationItemBinding.bind(view)
+        return ItemViewHolder(binding.root, LocationSuggestionsVH(binding, interactionListener))
+    }
+
     private fun getSeeMoreItemVH(parent: ViewGroup): ItemViewHolder<*, *> {
         val layoutInflater = LayoutInflater.from(parent.context)
         val view = layoutInflater.inflate(R.layout.item_see_more, parent, false)
@@ -106,12 +109,10 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
         fun onAddressClick(data: Address) {}
         fun onAddAddressClick() {}
         fun onDetectCurrentLocationClick(flow: String) {}
-        fun detectLocationAndDisplay(loading: Boolean) {}
-        fun onCurrentLocationSnippetClicked(flow: String) {}
-        fun onLocationClick(data: Address, identifier: String) {}
         fun onEditLocationClicked(data: Address) {}
         fun onDeleteLocationClicked(data: Address) {}
         fun onShareAddressClicked(data: Address) {}
         fun onSeeMoreButtonClicked() {}
+        fun onSuggestedItemClicked(googlePLaceModal: GooglePlacesLocationObject) {}
     }
 }

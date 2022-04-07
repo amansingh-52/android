@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.searchAddress.view
 
+import android.location.Location
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -13,21 +14,29 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.customerapp.base.BaseBottomSheetFragment
+import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.preferences.Constants
+import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BottomSheetSearchAddressBinding
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
+import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
-import com.grofers.customerapp.utils.AddressSource
-import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.utils.toAddressModel
+import com.grofers.customerapp.utils.toLocationDetailsModel
+import com.grofers.customerapp.utils.toUserAddressModel
 import com.grofers.quickdelivery.R
+import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.FontName
@@ -95,8 +104,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     }
 
     private fun setupRecyclerview() {
-        binding.rvSearchAddress.visibility = View.GONE
-        binding.progressContainer.visibility = View.VISIBLE
+        showPageLoader()
         searchAdapter = LocationSearchAdapter(this)
         binding.rvSearchAddress.layoutManager = DisabledAnimationLinearLayoutManager(context)
         binding.rvSearchAddress.adapter = searchAdapter
@@ -133,19 +141,22 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         viewModel.curatedAddressMapLiveData.observe(viewLifecycleOwner) { addressMap ->
             setAdapterItems(addressMap)
         }
+
+        viewModel.suggestedItemLocationInfo.observe(viewLifecycleOwner) {
+            hidePageLoader()
+            AddressUtils.openMapActivity(context, it.toAddressModel(), MapEntrySource.SEARCH_SUGGESTION)
+        }
     }
 
     private fun setAdapterItems(addressMap: HashMap<Int, ArrayList<RecyclerViewDataInterface>>?) {
         if (addressMap == null) return
-
         binding.progressContainer.visibility = View.GONE
         val itemsToShow = viewModel.getCuratedItems(addressMap)
         when {
             itemsToShow.isNotEmpty() -> {
                 binding.rvSearchAddress.visibility = View.VISIBLE
                 searchAdapter?.let { adapter ->
-                    val diffResult =
-                        DiffUtil.calculateDiff(RecyclerViewDiffCallback(adapter.items, itemsToShow))
+                    val diffResult = DiffUtil.calculateDiff(RecyclerViewDiffCallback(adapter.items, itemsToShow))
                     adapter.clearItems()
                     adapter.setItems(itemsToShow)
                     diffResult.dispatchUpdatesTo(adapter)
@@ -170,11 +181,11 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             override fun beforeTextChanged() {}
 
             override fun onTextChanged(text: String) {
-
+                viewModel.onSearchQueryChanged(text)
             }
 
             override fun onTextCleared(clearedText: String) {
-
+                viewModel.onClearSearchResults()
             }
         })
     }
@@ -225,14 +236,48 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun onDetectCurrentLocationClick(flow: String) {
         super.onDetectCurrentLocationClick(flow)
-        AddressUtils.openMapActivity(context,null,MapEntrySource.USE_CURRENT_LOCATION)
+        (activity as? BaseLocationActivity<*>)?.detectLocation(
+            object : DeviceLocation.DeviceLocationResultCallback {
+                override fun gotLocation(location: Location?) {
+                    location?.let {
+                        AddressUtils.openMapActivity(context, Address(
+                            lat = it.latitude,
+                            lon = it.longitude
+                        ),MapEntrySource.USE_CURRENT_LOCATION)
+                    } ?: run {
+                        context?.showGrofersToast("device location fetch failed")
+                    }
+                }
+
+                override fun showLoader() {
+                    showPageLoader()
+                }
+
+                override fun hideLoader() {
+                    hidePageLoader()
+                }
+
+                override fun failed() {
+                    context?.showGrofersToast("device location fetch failed")
+                }
+
+            },
+            DeviceLocation.LocationUpdateType.ONE_SHOT
+        )
     }
 
     override fun onAddressClick(data: Address) {
         super.onAddressClick(data)
         when (data.type) {
             ViewHolderType.SAVED_LOCATION_ITEM -> {
-                // finish and refresh app here
+                LocationHelper.onLocationChanged(
+                    LocationAndAddress(
+                        location = data.toLocationDetailsModel(),
+                        address = data.toUserAddressModel()
+                    )
+                )
+                AddressUtils.sendAddressToQuickGrocery(data)
+                finishBottomSheetActivity()
             }
             ViewHolderType.RECENT_LOCATION_ITEM -> {
                 AddressUtils.openMapActivity(context,data,MapEntrySource.RECENT_SEARCHES)
@@ -241,5 +286,21 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                 AddressUtils.openMapActivity(context,data,MapEntrySource.SEARCH_SUGGESTION)
             }
         }
+    }
+
+    override fun onSuggestedItemClicked(googlePLaceModal: GooglePlacesLocationObject) {
+        super.onSuggestedItemClicked(googlePLaceModal)
+        showPageLoader()
+        viewModel.fetchLocationFromSuggestions(googlePLaceModal)
+    }
+
+    private fun showPageLoader() {
+        binding.rvSearchAddress.visibility = View.GONE
+        binding.progressContainer.visibility = View.VISIBLE
+    }
+
+    private fun hidePageLoader() {
+        binding.rvSearchAddress.visibility = View.VISIBLE
+        binding.progressContainer.visibility = View.GONE
     }
 }

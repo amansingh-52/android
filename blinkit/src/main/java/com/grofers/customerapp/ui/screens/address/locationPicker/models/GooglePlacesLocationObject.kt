@@ -2,6 +2,8 @@ package com.grofers.customerapp.ui.screens.address.locationPicker.models
 
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
+import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
+import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import java.io.Serializable
 
 data class GooglePlacesLocationObject(
@@ -11,7 +13,7 @@ data class GooglePlacesLocationObject(
     val placeId: String? = null,
     @Expose @SerializedName("description")
     var description: String? = null
-): Serializable {
+): Serializable, RecyclerViewDataInterface {
     var lat: String? = null
     var lon: String? = null
     var locality: String? = null
@@ -21,4 +23,6 @@ data class GooglePlacesLocationObject(
     var cached: Boolean? = false
     var locationType: String? = null
     var searchQuery: String? = null
+
+    override fun getType(): Int = ViewHolderType.SUGGESTION_ITEM
 }
