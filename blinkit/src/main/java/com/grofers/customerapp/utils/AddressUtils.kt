@@ -28,6 +28,7 @@ import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import com.zomato.ui.lib.R
+import java.util.*
 import kotlin.math.acos
 import kotlin.math.cos
 import kotlin.math.sin
@@ -60,8 +61,8 @@ object AddressUtils {
 
     fun getAddressLabelIcon(address: Address): String {
         return when (address.label) {
-            Address.LABEL_HOME -> ResourceUtils.getString(R.string.icon_font_home_line)
-            Address.LABEL_OFFICE -> ResourceUtils.getString(R.string.icon_font_office_bag)
+            Address.LABEL_HOME.toLowerCase(Locale.getDefault()) -> ResourceUtils.getString(R.string.icon_font_home_line)
+            Address.LABEL_OFFICE.toLowerCase(Locale.getDefault()) -> ResourceUtils.getString(R.string.icon_font_office_bag)
             else -> ResourceUtils.getString(R.string.icon_font_location)
         }
     }

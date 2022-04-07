@@ -81,59 +81,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         addAnimationListeners()
 //        setUpObservers()
         
-        val itemList = Gson().fromJson<List<BottomNavBarConfigData>>(
-            "[\n" +
-                    "    {\n" +
-                    "      \"icon_font\": \"e828\",\n" +
-                    "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/home.json\",\n" +
-                    "      \"route\": \"home-tab\",\n" +
-                    "      \"data\": {},\n" +
-                    "      \"text\": \"home\"\n" +
-                    "    },\n" +
-                    "    {\n" +
-                    "      \"icon_font\": \"e91e\",\n" +
-                    "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/category.json\",\n" +
-                    "      \"route\": \"brands-tab\",\n" +
-                    "      \"data\": {\n" +
-                    "        \"deeplink\": \"grofers://layout?widget_layout_id=shop_category\"\n" +
-                    "      },\n" +
-                    "      \"text\": \"categories\"\n" +
-                    "    },\n" +
-                    "    {\n" +
-                    "      \"icon_font\": \"e806\",\n" +
-                    "      \"route\": \"search-tab\",\n" +
-                    "      \"data\": {\n" +
-                    "        \"deeplink\": \"grofers://search-products\"\n" +
-                    "      },\n" +
-                    "      \"text\": \"search\"\n" +
-                    "    },\n" +
-                    "    {\n" +
-                    "      \"icon_font\": \"e8b6\",\n" +
-                    "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/offer.json\",\n" +
-                    "      \"route\": \"offers-tab\",\n" +
-                    "      \"data\": {\n" +
-                    "        \"deeplink\": \"grofers://layout?widget_layout_id=bottom_nav_sales_feed\"\n" +
-                    "      },\n" +
-                    "      \"text\": \"offers\"\n" +
-                    "    },\n" +
-                    "    {\n" +
-                    "      \"icon_font\": \"e88f\",\n" +
-                    "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/user.json\",\n" +
-                    "      \"route\": \"account-tab\",\n" +
-                    "      \"data\": {},\n" +
-                    "      \"text\": \"account\"\n" +
-                    "    }\n" +
-                    "  ]", object : TypeToken<List<BottomNavBarConfigData>>() {}.type
-        ) ?: emptyList()
-        
         fetchConfig()
-        
-        viewPagerAdapter.setItems(
-            itemList.mapIndexedNotNull { index, bottomBarConfigData ->
-                BottomTabData.getFromNetworkData(index, bottomBarConfigData)
-            }
-        )
-        
 //        startNextActivity()
     }
 
@@ -218,7 +166,55 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     
     fun openFeed() {
         binding.shimmerBackground.visibility = View.GONE
-
+        val itemList = Gson().fromJson<List<BottomNavBarConfigData>>(
+            "[\n" +
+                    "    {\n" +
+                    "      \"icon_font\": \"e828\",\n" +
+                    "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/home.json\",\n" +
+                    "      \"route\": \"home-tab\",\n" +
+                    "      \"data\": {},\n" +
+                    "      \"text\": \"home\"\n" +
+                    "    },\n" +
+                    "    {\n" +
+                    "      \"icon_font\": \"e91e\",\n" +
+                    "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/category.json\",\n" +
+                    "      \"route\": \"brands-tab\",\n" +
+                    "      \"data\": {\n" +
+                    "        \"deeplink\": \"grofers://layout?widget_layout_id=shop_category\"\n" +
+                    "      },\n" +
+                    "      \"text\": \"categories\"\n" +
+                    "    },\n" +
+                    "    {\n" +
+                    "      \"icon_font\": \"e806\",\n" +
+                    "      \"route\": \"search-tab\",\n" +
+                    "      \"data\": {\n" +
+                    "        \"deeplink\": \"grofers://search-products\"\n" +
+                    "      },\n" +
+                    "      \"text\": \"search\"\n" +
+                    "    },\n" +
+                    "    {\n" +
+                    "      \"icon_font\": \"e8b6\",\n" +
+                    "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/offer.json\",\n" +
+                    "      \"route\": \"offers-tab\",\n" +
+                    "      \"data\": {\n" +
+                    "        \"deeplink\": \"grofers://layout?widget_layout_id=bottom_nav_sales_feed\"\n" +
+                    "      },\n" +
+                    "      \"text\": \"offers\"\n" +
+                    "    },\n" +
+                    "    {\n" +
+                    "      \"icon_font\": \"e88f\",\n" +
+                    "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/user.json\",\n" +
+                    "      \"route\": \"account-tab\",\n" +
+                    "      \"data\": {},\n" +
+                    "      \"text\": \"account\"\n" +
+                    "    }\n" +
+                    "  ]", object : TypeToken<List<BottomNavBarConfigData>>() {}.type
+        ) ?: emptyList()
+        viewPagerAdapter.setItems(
+            itemList.mapIndexedNotNull { index, bottomBarConfigData ->
+                BottomTabData.getFromNetworkData(index, bottomBarConfigData)
+            }
+        )
         binding.bottomNavBar.setUpWithViewPager(
             binding.viewPager,
             tabAnimationProvider = object : BottomTabData.AnimationProvider {

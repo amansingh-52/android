@@ -67,13 +67,15 @@
             android:rotation="180"
             android:src="@drawable/arrow"
             app:tint="@color/black"/>
-        
-        <com.zomato.ui.atomiclib.atom.ZIconFontTextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+
+        <ImageView
             android:id="@+id/map_pin"
-            android:text="@string/icon_font_location_pin"
-            android:textSize="@dimen/font_icon_size_42"
+            android:layout_width="@dimen/dimen_map_pin_size"
+            android:layout_height="@dimen/dimen_map_pin_size"
+            android:layout_centerInParent="true"
+            android:paddingBottom="@dimen/dimen_map_pin_bottom_padding"
+            android:src="@drawable/marker_pin_map"
+            android:visibility="visible"
             app:layout_constraintTop_toBottomOf="@id/arrow"
             app:layout_constraintLeft_toLeftOf="@id/arrow"
             app:layout_constraintRight_toRightOf="@id/arrow"/>
