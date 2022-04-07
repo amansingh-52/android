@@ -1,8 +1,10 @@
 package com.grofers.customerapp.ui.screens.address.searchAddress.view
 
+import android.annotation.SuppressLint
 import android.location.Location
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
@@ -38,6 +40,7 @@ import com.grofers.customerapp.utils.toUserAddressModel
 import com.grofers.quickdelivery.R
 import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
+import com.zomato.commons.helpers.KeyboardUtil
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
@@ -103,11 +106,16 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         binding.searchBar.setImeOptions(EditorInfo.IME_ACTION_DONE)
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private fun setupRecyclerview() {
         showPageLoader()
         searchAdapter = LocationSearchAdapter(this)
         binding.rvSearchAddress.layoutManager = DisabledAnimationLinearLayoutManager(context)
         binding.rvSearchAddress.adapter = searchAdapter
+        binding.rvSearchAddress.setOnTouchListener { _, _ ->
+
+            false
+        }
     }
 
     override fun getPeekHeight(): Int = (CommonLib.getScreenHeight(context) * heightFactor).toInt()
@@ -248,11 +256,14 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                     }
                 }
 
-                override fun showLoader() {}
+                override fun showLoader() {
+                    viewModel.showLoader(true)
+                }
 
                 override fun hideLoader() {}
 
                 override fun failed() {
+                    viewModel.showLoader(false)
                     context?.showGrofersToast("device location fetch failed")
                 }
 

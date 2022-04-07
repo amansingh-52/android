@@ -8,11 +8,11 @@ import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.address.common.models.LoaderItemData
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.isValidList
-import com.grofers.customerapp.utils.toAddressModel
 import com.grofers.quickdelivery.base.BaseViewModel
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import kotlinx.coroutines.Job
@@ -104,6 +104,7 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
 
     fun fetchLocationInfo(googlePlaces: GooglePlacesLocationObject, viewHolderType: Int) {
         viewModelScope.launch(apiCoroutineContext) {
+            showLoader(true)
             val itemLocationInfo = apiRepo.getLocationInfo(googlePlaces.placeId, googlePlaces.lat, googlePlaces.lon)
             _locationInfoLiveData.postValue(itemLocationInfo)
         }
@@ -125,6 +126,21 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
         }
     }
 
+    fun showLoader(show: Boolean?) {
+        when (show) {
+            true -> {
+                _curatedAddressMapLiveData.postValue(_curatedAddressMapLiveData.value?.apply {
+                    put(ViewHolderType.LOADER, arrayListOf(LoaderItemData(true)))
+                })
+            }
+            else -> {
+                _curatedAddressMapLiveData.postValue(_curatedAddressMapLiveData.value?.apply {
+                    remove(ViewHolderType.LOADER)
+                })
+            }
+        }
+    }
+
     fun getCuratedItems(addressMap: HashMap<Int, ArrayList<RecyclerViewDataInterface>>): List<RecyclerViewDataInterface> {
         val searchAddressItems: ArrayList<RecyclerViewDataInterface> = arrayListOf()
         when {
@@ -132,8 +148,13 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
                 searchAddressItems.add(AddressUtils.currentLocationItem)
             }
             starterConfig?.sectionsConfig?.showAddNewAddress == true -> {
-                searchAddressItems.add(AddressUtils.addNewAddressItem)
+                searchAddressItems.add(AddressUtils.addNewAddressItemV2)
             }
+        }
+
+        if(addressMap.containsKey(ViewHolderType.LOADER) && addressMap[ViewHolderType.LOADER].isValidList()) {
+            searchAddressItems.addAll(addressMap[ViewHolderType.LOADER] ?: listOf())
+            return searchAddressItems
         }
 
         if(addressMap.containsKey(ViewHolderType.SUGGESTION_ITEM) && addressMap[ViewHolderType.SUGGESTION_ITEM].isValidList()) {
