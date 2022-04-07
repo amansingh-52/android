@@ -18,8 +18,6 @@ data class Address(
     var city: String? = null,
     @Expose @SerializedName("name")
     var name: String? = null,
-    @Expose @SerializedName("title")
-    var title: String? = null,
     @Expose @SerializedName("country")
     var country: String? = null,
     @Expose @SerializedName("line1")

@@ -133,4 +133,8 @@ class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class
     fun fetchRecentSearches(): Flow<List<Address>> {
         return recentSearchesDao.getAll()
     }
+
+    suspend fun editUserAddress(address: Address): Address {
+        return service.editAddress(address.id.toString(), address)
+    }
 }

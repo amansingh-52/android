@@ -35,7 +35,7 @@ import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 
 class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
-    private var _mapEntrySource = MapEntrySource.USE_CURRENT_LOCATION
+    private var _mapEntrySource: MapEntrySource? = null
     private val RECURSION_MAX_COUNT = 3
     private val KEY_MAP_SAVED_STATE = "map_state"
     private val RECURSION_RETRY_INTERVAL = 50
@@ -59,7 +59,7 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
     }
 
     private fun unpackArguments() {
-        _mapEntrySource = arguments?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as MapEntrySource
+        _mapEntrySource = arguments?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as? MapEntrySource
         _curAddress = arguments?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address
     }
 
@@ -216,6 +216,7 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
         val dialogFragment = AddEditAddressBottomSheet()
         val bundle = Bundle()
         bundle.putSerializable(CommonLib.BundleConstants.ADDRESS, _curAddress)
+        bundle.putSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE, _mapEntrySource)
         dialogFragment.arguments = bundle
         dialogFragment.show(childFragmentManager,"map")
     }
@@ -228,12 +229,19 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
     }
 
     private fun updateCurrentAddress(locationInfo: ApiLocationInfoResponse) {
-        _curAddress = Address(
-            lat = locationInfo.coordinate.lat,
-            lon = locationInfo.coordinate.lon,
-            title = locationInfo.displayAddress.title,
+        _curAddress?.apply {
+            lat = locationInfo.coordinate.lat
+            lon = locationInfo.coordinate.lon
+            city = locationInfo.displayAddress.title
             landmark = locationInfo.displayAddress.addressLine
-        )
+        } ?: run {
+            _curAddress = Address(
+                lat = locationInfo.coordinate.lat,
+                lon = locationInfo.coordinate.lon,
+                city = locationInfo.displayAddress.title,
+                landmark = locationInfo.displayAddress.addressLine
+            )
+        }
     }
 
     private fun updateLocalityView(title: String, subTitle: String) {

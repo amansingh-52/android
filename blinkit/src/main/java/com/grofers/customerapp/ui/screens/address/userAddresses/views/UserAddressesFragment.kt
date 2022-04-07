@@ -122,7 +122,7 @@ class UserAddressesFragment : ViewBindingFragment<FragmentUserAddressesBinding>(
         val location = LocationHelper.getCurrentLatLng()
         AddressUtils.openMapActivity(context,Address(
             lat = location.latitude,
-            lon = location.latitude
+            lon = location.longitude
         ),MapEntrySource.ADD_ADDRESS)
     }
 

@@ -30,4 +30,10 @@ class MapVM(private val repo: LocationRepo): BaseViewModel() {
             repo.saveUserAddress(address)
         }
     }
+
+    fun editUserAddress(address: Address) {
+        viewModelScope.launch(apiCoroutineContext) {
+            repo.editUserAddress(address)
+        }
+    }
 }
