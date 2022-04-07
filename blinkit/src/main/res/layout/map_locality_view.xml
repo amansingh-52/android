@@ -20,7 +20,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:text="vipul tech"
-        android:textSize="@dimen/font_size_20"
+        android:textSize="@dimen/font_size_large"
         app:textFontWeight="bold"
         android:layout_marginStart="@dimen/margin_8"
         android:maxLines="1"

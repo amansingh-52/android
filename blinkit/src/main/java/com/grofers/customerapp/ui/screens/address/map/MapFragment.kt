@@ -216,8 +216,12 @@ class MapFragment: BaseFragment<MapFragmentBinding>() {
                             }
                         }
                     }
-                    override fun showLoader() {}
-                    override fun hideLoader() {}
+                    override fun showLoader() {
+                        binding.promptShimmer.visibleGoneIf(true)
+                    }
+                    override fun hideLoader() {
+                        binding.promptShimmer.visibleGoneIf(false)
+                    }
                     override fun failed() {}
                 },
                 DeviceLocation.LocationUpdateType.ONE_SHOT
