@@ -1,18 +1,21 @@
 package com.grofers.customerapp.ui.screens.address.map
 
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
+import androidx.lifecycle.ViewModelProvider
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.openFragment
 import com.grofers.customerapp.databinding.MapActivityBinding
+import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
+import com.mindorks.framework.mvvm.ViewModelProviderFactory
 
-class MapActivity : BaseLocationActivity<MapActivityBinding>(){
+class MapActivity : BaseLocationActivity<MapActivityBinding>() {
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        openMapFragment()
-    }
+    private lateinit var _mapVM: MapVM
 
     private fun openMapFragment() {
         val mapFragment = MapFragment()
@@ -23,6 +26,11 @@ class MapActivity : BaseLocationActivity<MapActivityBinding>(){
         )
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        _mapVM.updateMapLocation(intent?.extras)
+    }
+
     override fun onBackPressed() {
         super.onBackPressed()
         finish()
@@ -31,5 +39,29 @@ class MapActivity : BaseLocationActivity<MapActivityBinding>(){
     override val bindingInflater: (LayoutInflater) -> MapActivityBinding
         get() = MapActivityBinding::inflate
 
-    override fun setup() {}
+    override fun setup() {
+        setupViewModel()
+        openMapFragment()
+    }
+
+    private fun setupViewModel() {
+        _mapVM = ViewModelProvider(this, ViewModelProviderFactory(MapVM::class.java) {
+            MapVM(LocationRepo())
+        }).get(MapVM::class.java)
+    }
+
+    companion object {
+        const val TAG = "map_activity"
+
+        fun startActivity(activity: Activity, newArguments: Bundle?) {
+            activity.startActivity(getIntent(activity, newArguments))
+        }
+
+        private fun getIntent(context: Context, newArguments: Bundle?): Intent {
+            val intent = Intent(context, MapActivity::class.java)
+            intent.putExtras(newArguments ?: Bundle())
+            intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            return intent
+        }
+    }
 }

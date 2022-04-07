@@ -15,22 +15,23 @@ import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
-import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.ViewBindingFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.helpers.LocationHelper.isAddressEquator
-import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.MapFragmentBinding
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
+import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
+import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.toLocationDetailsModel
 import com.grofers.customerapp.utils.toUserAddressModel
+import com.grofers.quickdelivery.base.init.AddressSelectionType
 import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 
@@ -53,14 +54,14 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setupViewModel()
-        unpackArguments()
+        unpackArguments(arguments)
         setupMapView(savedInstanceState)
         decelerateInterpolator = DecelerateInterpolator(1.5f)
     }
 
-    private fun unpackArguments() {
-        _mapEntrySource = arguments?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as MapEntrySource
-        _curAddress = arguments?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address
+    private fun unpackArguments(arg: Bundle?) {
+        _mapEntrySource = arg?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as MapEntrySource
+        _curAddress = arg.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address
     }
 
     private fun setupMapView(bundle: Bundle?) {
@@ -87,6 +88,11 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
         _googleMap.mapType = GoogleMap.MAP_TYPE_NORMAL
         _googleMap.setOnCameraMoveStartedListener {}
         _googleMap.setOnCameraIdleListener { onNewPinLocation() }
+    }
+
+    private fun onMapLocationChange(newBundle: Bundle?) {
+        unpackArguments(newBundle)
+        setMapStartingLocation(0)
     }
 
     private fun getCameraPositionFromMap(recursionCount: Int): CameraPosition? {
@@ -210,6 +216,18 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
                 DeviceLocation.LocationUpdateType.ONE_SHOT
             )
         }
+
+        binding.serviceableView.changeCta.setOnClickListener {
+            activity?.let {
+                SearchAddressActivity.startActivity(
+                    it,
+                    AddressUtils.getSearchActivityConfig(
+                        AddressSelectionType.SOURCE_MAP,
+                        SearchAddressScreenSource.BASE_APP
+                    )
+                )
+            }
+        }
     }
 
     private fun openAddEditAddressBottomSheet() {
@@ -224,6 +242,10 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
         _mapVM?.locationInfoLd?.observe(viewLifecycleOwner){
             updateLocalityView(it.displayAddress.title, it.displayAddress.description)
             updateCurrentAddress(it)
+        }
+
+        _mapVM?.mapLocationChange?.observe(viewLifecycleOwner) {
+            onMapLocationChange(it)
         }
     }
 

@@ -124,14 +124,10 @@ class RecentLocationVH(
                 LatLng(currentData?.lat ?: 0.0, currentData?.lon ?: 0.0)
             )
 
-            return if(dist > 0.0) {
-                String.format(
-                    ResourceUtils.getString(com.grofers.customerapp.R.string.dist_km),
-                    dist.toString()
-                )
-            } else {
-                ""
-            }
+            return String.format(
+                ResourceUtils.getString(com.grofers.customerapp.R.string.dist_km),
+                dist.toString()
+            )
         }
 
         return ""

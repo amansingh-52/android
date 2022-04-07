@@ -75,6 +75,7 @@
             android:name="com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity"
             android:exported="true"
             android:theme="@style/QDTheme.Transparent"
+            android:launchMode="singleTop"
             tools:node="merge" />
         <!--suppress AndroidDomInspection -->
         <activity
