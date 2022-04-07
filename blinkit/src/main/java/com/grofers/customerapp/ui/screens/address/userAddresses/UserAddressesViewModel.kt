@@ -25,7 +25,10 @@ class UserAddressesViewModel(private val apiLocationRepo: LocationRepo) : BaseVi
             when {
                 LoginSignUpUtils.isUserLoggedIn() -> {
                     val userAddressList = apiLocationRepo.fetchUserAddressList()
-                    userAddressList.addresses?.map { it.addressType = ViewHolderType.SAVED_LOCATION_ITEM }
+                    userAddressList.addresses?.map {
+                        it.showBottomSeparator = true
+                        it.addressType = ViewHolderType.SAVED_LOCATION_ITEM
+                    }
                     _userAddressesLiveData.postValue(userAddressList)
                 }
             }

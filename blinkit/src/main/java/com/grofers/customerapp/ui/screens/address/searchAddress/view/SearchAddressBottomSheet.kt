@@ -298,8 +298,8 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         binding.progressContainer.visibility = View.VISIBLE
     }
 
-    private fun hidePageLoader() {
-        binding.rvSearchAddress.visibility = View.VISIBLE
-        binding.progressContainer.visibility = View.GONE
+    override fun onStop() {
+        super.onStop()
+        viewModel.showLoader(false)
     }
 }

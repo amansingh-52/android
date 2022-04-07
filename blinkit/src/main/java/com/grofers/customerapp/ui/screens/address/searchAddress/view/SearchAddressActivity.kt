@@ -61,8 +61,6 @@ class SearchAddressActivity : BaseLocationActivity<ActivitySearchAddressBinding>
         super.onActivityResult(requestCode, resultCode, data)
         if(requestCode == MapActivity.REQUEST_CODE && resultCode == FINISH) {
             finish()
-        } else {
-            viewModel.showLoader(false)
         }
     }
 
