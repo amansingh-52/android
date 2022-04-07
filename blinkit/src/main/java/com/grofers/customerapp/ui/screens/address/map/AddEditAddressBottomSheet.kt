@@ -227,7 +227,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
     }
 
     private fun areInputFieldsValidated(): Boolean {
-        var isValidationSuccessful = false
+        var isValidationSuccessful = true
         when (binding.line1.editText.text?.isEmpty()) {
             true -> {
                 isValidationSuccessful = false
@@ -235,7 +235,6 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
             }
             false -> {
                 binding.line1.error = ""
-                isValidationSuccessful = true
             }
         }
         when (binding.line2.editText.text?.isEmpty()) {
@@ -244,8 +243,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                 binding.line2.error = "Please enter your nearby landmark"
             }
             false -> {
-                binding.line1.error = ""
-                isValidationSuccessful = true
+                binding.line2.error = ""
             }
         }
         when (binding.recipientName.editText.text?.isEmpty()) {
@@ -254,8 +252,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                 binding.recipientName.error = "Please enter your name"
             }
             false -> {
-                binding.line1.error = ""
-                isValidationSuccessful = true
+                binding.recipientName.error = ""
             }
         }
         return isValidationSuccessful
