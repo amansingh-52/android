@@ -21,6 +21,7 @@ import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.helpers.LocationHelper.isAddressEquator
 import com.grofers.customerapp.common.showGrofersToast
+import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.MapFragmentBinding
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
@@ -86,7 +87,11 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
         _googleMap.uiSettings.isRotateGesturesEnabled = false
         _googleMap.uiSettings.isMyLocationButtonEnabled = false
         _googleMap.mapType = GoogleMap.MAP_TYPE_NORMAL
-        _googleMap.setOnCameraMoveStartedListener {}
+        _googleMap.setOnCameraMoveStartedListener {
+            binding.promptShimmer.visibleGoneIf(true)
+            binding.serviceableView.visibleGoneIf(false)
+            binding.nsaLayout.nonServiceableView.visibleGoneIf(false)
+        }
         _googleMap.setOnCameraIdleListener { onNewPinLocation() }
     }
 
@@ -241,7 +246,7 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
 
     private fun setObservers() {
         _mapVM?.locationInfoLd?.observe(viewLifecycleOwner){
-            updateLocalityView(it.displayAddress.title, it.displayAddress.description)
+            updateLocalityView(it.displayAddress.title, it.displayAddress.description, it.isServiceable)
             updateCurrentAddress(it)
         }
 
@@ -266,9 +271,14 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
         }
     }
 
-    private fun updateLocalityView(title: String, subTitle: String) {
-        binding.serviceableView.title.text = title
-        binding.serviceableView.subTitle.text = subTitle
+    private fun updateLocalityView(title: String, subTitle: String, isServiceable: Boolean) {
+        binding.promptShimmer.visibleGoneIf(false)
+        when (isServiceable) {
+            true -> binding.serviceableView.visibleGoneIf(true)
+            false -> binding.nsaLayout.nonServiceableView.visibleGoneIf(true)
+        }
+        binding.mapLocalityView.title.text = title
+        binding.mapLocalityView.subTitle.text = subTitle
     }
 
     private fun getGoogleMapBundle(bundle: Bundle?): Bundle? {
