@@ -96,7 +96,7 @@ object AddressUtils {
         address?.let {
             QuickDeliveryLib.getQuickDeliveryCommunicator().setNewAddress(
                 UserAddress(
-                    addressId = it.id.toString(),
+                    addressId = it.id,
                     location = LocationDetails(it.lat, it.lon, getDisplayString(it)),
                     label = it.label,
                     addressLineFirst = it.addressLineFirst,
@@ -252,7 +252,7 @@ fun Address.toLocationDetailsModel() =
     LocationDetails(lat, lon, AddressUtils.getDisplayString(this))
 
 fun Address.toUserAddressModel() = UserAddress(
-    addressId = id.toString(),
+    addressId = id,
     location = LocationDetails(lat, lon),
     label = label,
     addressLineFirst = addressLineFirst,

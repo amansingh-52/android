@@ -222,7 +222,7 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
             )
         }
 
-        binding.serviceableView.changeCta.setOnClickListener {
+        binding.mapLocalityView.changeCta.setOnClickListener {
             activity?.let {
                 SearchAddressActivity.startActivity(
                     it,

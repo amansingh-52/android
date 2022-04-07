@@ -52,7 +52,7 @@ class BlinkitApplication : Application() {
                 UserDetails("1234", ContactDetails("", ""), ""),
                 null,
                 HostAppType.BLINKIT,
-                UserAddress(addressId = "18080267", LocationDetails(28.454954, 77.074848), "home"),
+                UserAddress(addressId = 18080267, LocationDetails(28.454954, 77.074848), "home"),
                 getClientRequestKey()
             ),
             object : QuickDeliverySDKCallback {
@@ -131,7 +131,7 @@ class BlinkitApplication : Application() {
                 addressId = PreferencesManager.get(
                     CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID,
                     CartConstants.NO_ADDRESS_ID
-                ),
+                ).toInt(),
                 location = LocationDetails(
                     PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0").toDouble(),
                     PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0").toDouble(),
