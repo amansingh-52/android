@@ -142,7 +142,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             setAdapterItems(addressMap)
         }
 
-        viewModel.suggestedItemLocationInfo.observe(viewLifecycleOwner) {
+        viewModel.locationInfoLiveData.observe(viewLifecycleOwner) {
             hidePageLoader()
             AddressUtils.openMapActivity(activity, it.toAddressModel(), MapEntrySource.SEARCH_SUGGESTION)
         }
@@ -276,10 +276,11 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                 finishBottomSheetActivity()
             }
             ViewHolderType.RECENT_LOCATION_ITEM -> {
-                AddressUtils.openMapActivity(activity,data,MapEntrySource.RECENT_SEARCHES)
-            }
-            ViewHolderType.SUGGESTION_ITEM -> {
-                AddressUtils.openMapActivity(activity,data,MapEntrySource.SEARCH_SUGGESTION)
+                showPageLoader()
+                viewModel.fetchLocationInfo(GooglePlacesLocationObject().apply {
+                    lat = data.lat.toString()
+                    lon = data.lon.toString()
+                }, ViewHolderType.RECENT_LOCATION_ITEM)
             }
         }
     }
@@ -287,7 +288,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     override fun onSuggestedItemClicked(googlePLaceModal: GooglePlacesLocationObject) {
         super.onSuggestedItemClicked(googlePLaceModal)
         showPageLoader()
-        viewModel.fetchLocationFromSuggestions(googlePLaceModal)
+        viewModel.fetchLocationInfo(googlePLaceModal, ViewHolderType.SUGGESTION_ITEM)
     }
 
     private fun showPageLoader() {
