@@ -10,6 +10,7 @@ import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.openBottomSheet
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.databinding.ActivitySearchAddressBinding
+import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.zomato.commons.helpers.ResourceUtils
@@ -37,16 +38,21 @@ class SearchAddressActivity : BaseLocationActivity<ActivitySearchAddressBinding>
         supportFragmentManager.openBottomSheet(SearchAddressBottomSheet.newInstance(intent.extras), SEARCH_ADDRESS_TAG)
     }
 
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if(requestCode == MapActivity.REQUEST_CODE && resultCode == FINISH) {
+            finish()
+        }
+    }
+
     companion object {
         const val QUICK_DELIVERY_REQUEST_CODE = 666
+        const val REQUEST_CODE = 1100
+        const val FINISH = 1200
 
         fun startActivity(activity: Activity, starterConfig: SearchActivityStarterConfig, requestCode: Int? = null) {
             val intent = getIntent(activity, starterConfig)
-            requestCode?.let {
-                activity.startActivityForResult(intent, it)
-            } ?: run {
-                activity.startActivity(intent)
-            }
+            activity.startActivityForResult(intent, REQUEST_CODE)
         }
 
         private fun getIntent(context: Context, starterConfig: SearchActivityStarterConfig): Intent {

@@ -184,7 +184,8 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
             when (_mapEntrySource) {
                 MapEntrySource.ADD_ADDRESS, MapEntrySource.EDIT_ADDRESS -> {
                     openAddEditAddressBottomSheet()
-                } else -> {
+                }
+                else -> {
                     AddressUtils.sendAddressToQuickGrocery(_curAddress)
                     _curAddress?.let {
                         LocationHelper.onLocationChanged(
@@ -194,6 +195,8 @@ class MapFragment: ViewBindingFragment<MapFragmentBinding>() {
                             )
                         )
                     }
+
+                    (activity as? AppCompatActivity)?.setResult(SearchAddressActivity.FINISH)
                     (activity as? AppCompatActivity)?.finish()
                 }
             }
