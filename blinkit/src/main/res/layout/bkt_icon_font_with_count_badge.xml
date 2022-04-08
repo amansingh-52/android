@@ -10,7 +10,7 @@
         android:layout_margin="@dimen/sushi_spacing_micro"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:background="@drawable/qd_nitro_toolbar_feedback"
+        android:background="@color/qd_color_transparent"
         android:textSize="@dimen/sushi_textsize_600"
         android:textColor="?android:textColorPrimary"
         android:gravity="center"

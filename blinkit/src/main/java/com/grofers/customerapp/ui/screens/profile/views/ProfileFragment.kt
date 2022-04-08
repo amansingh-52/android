@@ -11,8 +11,8 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.databinding.FragmentProfileBinding
+import com.grofers.customerapp.ui.screens.aboutUs.AboutUsActivity
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
-import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
 import com.grofers.customerapp.ui.screens.address.userAddresses.views.UserAddressesActivity
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.screens.profile.ProfileRepository
@@ -159,7 +159,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                             // viewModel.fetchLogoutResponse()
                         }
                         "about" -> {
-                            startActivity(Intent(activity, SearchAddressActivity::class.java))
+                            startActivity(Intent(activity, AboutUsActivity::class.java))
                         }
                         "share the app" -> {
                             startActivity(Intent(activity, MapActivity::class.java))

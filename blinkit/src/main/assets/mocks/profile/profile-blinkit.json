@@ -88,7 +88,7 @@
     },
     "action_bar_items": [{
       "title": {
-        "text": "Likes"
+        "text": "Wallet"
       },
       "click_action": {
         "type": "deeplink",
@@ -97,7 +97,7 @@
         }
       },
       "icon": {
-        "code": "e889"
+        "code": "e96e"
       },
       "notification_badge": {
         "key": "bookmarks",
@@ -119,13 +119,13 @@
       }
     }, {
       "title": {
-        "text": "Settings"
+        "text": "Support"
       },
       "click_action": {
         "type": "open_settings"
       },
       "icon": {
-        "code": "e833"
+        "code": "e88c"
       }
     }, {
       "title": {
