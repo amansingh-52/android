@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    android:orientation="vertical">
+
+    <RelativeLayout
+        android:id="@+id/relative_aboutUs_Below"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_alignParentBottom="true">
+
+        <View
+            android:id="@+id/divider"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/divider_view_height"
+            android:background="@color/dbdbdb" />
+
+        <View
+            android:id="@+id/divider_above_subview"
+            android:layout_width="match_parent"
+            android:layout_height="10dp"
+            android:layout_below="@id/divider"
+            android:background="@color/GBL5"
+            android:visibility="gone" />
+
+        <View
+            android:id="@+id/divider_aboutUs"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_below="@id/divider_above_subview"
+            android:background="@color/dbdbdb" />
+
+        <RelativeLayout
+            android:id="@+id/relative_privacy_policy"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/divider_aboutUs"
+            android:padding="@dimen/padding_18">
+
+            <com.zomato.ui.atomiclib.atom.ZTextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_toLeftOf="@+id/icon_privacy_policy"
+                android:text="@string/str_privacy_policty"
+                android:textColor="@color/GBL1"
+                android:textSize="@dimen/font_size_medium" />
+
+            <com.zomato.ui.atomiclib.atom.ZIconFontTextView
+                android:id="@+id/icon_privacy_policy"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentRight="true"
+                android:textColor="@color/GBL1"
+                android:textSize="@dimen/font_size_medium" />
+        </RelativeLayout>
+
+        <View
+            android:id="@+id/divider_aboutUs_privacyTerms"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_below="@+id/relative_privacy_policy"
+            android:background="@color/divider_color" />
+
+        <RelativeLayout
+            android:id="@+id/relative_terms_conditions"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_below="@+id/divider_aboutUs_privacyTerms"
+            android:padding="@dimen/padding_18">
+
+            <com.zomato.ui.atomiclib.atom.ZTextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_toLeftOf="@+id/icon_terms_cond"
+                android:text="@string/str_terms_conditions"
+                android:textColor="@color/GBL1"
+                android:textSize="@dimen/font_size_medium" />
+
+            <com.zomato.ui.atomiclib.atom.ZIconFontTextView
+                android:id="@+id/icon_terms_cond"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignParentRight="true"
+                android:textColor="@color/GBL1"
+                android:textSize="@dimen/font_size_medium" />
+        </RelativeLayout>
+    </RelativeLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_above="@+id/relative_aboutUs_Below"
+        android:layout_alignParentTop="true"
+        android:clipToPadding="false"
+        android:paddingTop="@dimen/padding_18"
+        android:paddingBottom="@dimen/padding_18"
+        android:scrollbarStyle="outsideOverlay">
+
+        <RelativeLayout
+            android:id="@+id/relative_aboutUs_1"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingLeft="@dimen/padding_18"
+            android:paddingRight="@dimen/padding_18">
+
+            <com.zomato.ui.atomiclib.atom.ZTextView
+                android:id="@+id/title_aboutUs"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/GBL1"
+                android:textSize="@dimen/font_size_xxlarge" />
+
+            <com.zomato.ui.atomiclib.atom.ZTextView
+                android:id="@+id/about_us_version"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_alignBottom="@+id/title_aboutUs"
+                android:layout_marginLeft="@dimen/padding_12"
+                android:layout_marginBottom="@dimen/margin_3"
+                android:layout_toRightOf="@+id/title_aboutUs"
+                android:textColor="@color/GBL1"
+                android:textSize="@dimen/font_size_medium" />
+
+            <com.zomato.ui.atomiclib.atom.ZTextView
+                android:id="@+id/desc_about_us"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_below="@+id/title_aboutUs"
+                android:layout_marginTop="@dimen/padding_18"
+                android:textColor="@color/GBL1"
+                android:textSize="@dimen/font_size_tiny" />
+        </RelativeLayout>
+    </ScrollView>
+</RelativeLayout>

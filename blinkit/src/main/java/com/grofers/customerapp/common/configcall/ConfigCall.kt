@@ -20,8 +20,11 @@ object ConfigCall {
 
     private val _primaryConfigData = MutableLiveData<PrimaryConfigData?>()
 
-    val primaryConfigData: LiveData<PrimaryConfigData?>
+    val primaryConfigDataLD: LiveData<PrimaryConfigData?>
         get() = _primaryConfigData
+
+    val primaryConfigData: PrimaryConfigData?
+        get() = _primaryConfigData.value
 
     private val _secondaryConfigFetched = MutableLiveData<Boolean>()
 
