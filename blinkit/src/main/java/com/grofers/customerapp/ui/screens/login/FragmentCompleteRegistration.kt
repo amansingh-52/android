@@ -27,7 +27,7 @@ import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Status
 import com.grofers.customerapp.R
-import com.grofers.customerapp.base.BaseFragment
+import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.databinding.FragmentCompleteregBinding
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
@@ -35,7 +35,7 @@ import com.grofers.customerapp.ui.screens.login.models.Verification
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import java.util.regex.Pattern
 
-class FragmentCompleteRegistration : BaseFragment<FragmentCompleteregBinding>() {
+class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBinding>() {
     private val LOG_TAG = FragmentCompleteRegistration::class.java.simpleName
     private val GROFERS_LOGIN_REGEX = "[0-9]{4}"
     private val ONE_TAP_LOGIN_REGEX = "[0-9]{6}"
@@ -382,4 +382,6 @@ class FragmentCompleteRegistration : BaseFragment<FragmentCompleteregBinding>() 
     override fun setup() {
         return
     }
+
+    override fun getInitialScreenTitle(): String = getString(R.string.otp_verification_title)
 }

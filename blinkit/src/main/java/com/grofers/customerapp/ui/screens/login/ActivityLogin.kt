@@ -63,7 +63,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
     private var phone: String? = null
     private var callCount = 0
     private var handler: Handler? = null
-    private var runnable: Runnable? = null
+    private lateinit var runnable: Runnable
     private var oneTapOtpRequest = false
     private var payableAmount = 0
     private var verificationBundle: Bundle? = null
@@ -74,7 +74,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
     private var redirectUrl: String? = null
     private var verification: Verification? = null
     private var isOpenedFromBackPress = false
-    private var loginVM: LoginVM? = null
+    private lateinit var loginVM: LoginVM
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setupViewModel()
@@ -90,12 +90,12 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                 payableAmount = intent.getIntExtra(CommonLib.BundleConstants.AMOUNT, 0)
                 referralCode = intent.getStringExtra(CommonLib.BundleConstants.REFERRAL_CODE)
                 redirectUrl = intent.getStringExtra(CommonLib.BundleConstants.REDIRECT_DEEPLINK)
-                bundle!!.putString(CommonLib.BundleConstants.REFERRAL_CODE, referralCode)
-                bundle!!.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
-                bundle!!.putBoolean(CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, oneTapOtpRequest)
+                bundle?.putString(CommonLib.BundleConstants.REFERRAL_CODE, referralCode)
+                bundle?.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
+                bundle?.putBoolean(CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, oneTapOtpRequest)
                 var isReferralFlowEnabled = false
                 isReferralFlowEnabled = isReferralFlowEnabled || !TextUtils.isEmpty(referralCode)
-                bundle!!.putBoolean(
+                bundle?.putBoolean(
                     CommonLib.BundleConstants.IS_REFERRAL_FLOW_ENABLED,
                     isReferralFlowEnabled
                 )
@@ -182,38 +182,46 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
 
     public override fun onPause() {
         super.onPause()
-        handler!!.removeCallbacks(runnable!!)
+        if (::runnable.isInitialized) {
+            handler?.removeCallbacks(runnable)
+        }
     }
 
     private fun verifyUser() {
         call = false
         callCount++
-        if (loginVM == null) return
-        loginVM!!.verifyUser(phone!!)
-        loginVM!!.verifyUserLd.observe(this) { verification: Verification ->
-            if (verification.isVerified) {
-                saveUserDataInSharedPreferences(verification)
-                if (!TextUtils.isEmpty(verification.message)) {
-                    showAToast(verification.message)
+        if (::loginVM.isInitialized) {
+
+            phone?.let { loginVM.verifyUser(it) }
+            loginVM.verifyUserLd.observe(this) { verification: Verification ->
+                if (verification.isVerified) {
+                    saveUserDataInSharedPreferences(verification)
+                    if (!TextUtils.isEmpty(verification.message)) {
+                        showAToast(verification.message)
+                    }
+                    showAToast(getString(R.string.logged_in_text))
+                    finishActivityWithSuccess(verification)
+                } else {
+                    if (::runnable.isInitialized) {
+                        handler?.postDelayed(runnable, DEFAULT_SLEEP_TIME)
+                    }
                 }
-                showAToast(getString(R.string.logged_in_text))
-                finishActivityWithSuccess(verification)
-            } else {
-                handler!!.postDelayed(runnable!!, DEFAULT_SLEEP_TIME)
             }
         }
     }
 
-    private fun saveUserDataInSharedPreferences(verification: Verification?) {
-        val userId = verification!!.user!!.id!!
-        val name = verification.user!!.name
-        val phone = verification.user!!.phone
+    private fun saveUserDataInSharedPreferences(verification: Verification) {
+        val userId = verification.user?.id
+        val name = verification.user?.name
+        val phone = verification.user?.phone
         putStringNow(
             NetworkConstants.Headers.ACCESS_TOKEN, verification.accessToken
         )
-        putLongNow(
-            CommonLib.SharedPrefsKeys.USER_ID, userId
-        )
+        userId?.let {
+            putLongNow(
+                CommonLib.SharedPrefsKeys.USER_ID, userId
+            )
+        }
         putStringNow(
             CommonLib.SharedPrefsKeys.USER_NAME, name
         )
@@ -274,7 +282,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
             ID_NU_LOGIN -> {
                 if (!isActivityDestroyed()) {
                     val fragment = FragmentLogin()
-                    bundle!!.putString(CommonLib.BundleConstants.PHONE, phone)
+                    bundle?.putString(CommonLib.BundleConstants.PHONE, phone)
                     fragment.arguments = bundle
                     supportFragmentManager.beginTransaction()
                         .replace(R.id.login_container, fragment, tag).commit()
@@ -284,8 +292,8 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                 if (!isActivityDestroyed()) {
                     verificationBundle = bundle
                     val fragment = FragmentCompleteRegistration()
-                    bundle!!.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
-                    bundle.putBoolean(
+                    bundle?.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
+                    bundle?.putBoolean(
                         CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST,
                         oneTapOtpRequest
                     )
@@ -325,14 +333,14 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
     }
 
     override fun noResourceButtonClicked(bundle: Bundle?) {
-        val tag = bundle!!.getInt(CommonLib.NoResourceConstants.TAG)
+        val tag = bundle?.getInt(CommonLib.NoResourceConstants.TAG)
         when (tag) {
             CommonLib.ID_SERVER_ERROR, CommonLib.ID_NO_INTERNET -> {
                 bundle.putString(ACTIVITY_TO_OPEN, intent.getStringExtra(ADDRESS_ACTIVITY))
                 bundle.putString(VERIFICATION_CODE, null)
                 if (bundle.getString(CommonLib.BundleConstants.PHONE) == null) {
                     loadFragment(bundle, ID_TAKE_PHONE_NUMBER, TAG_TAKE_PHONE_NUMBER)
-                    if (bundle.getInt(CommonLib.BundleConstants.API_CALL_ID) == TRUECALLER_VERIFY_REQUEST) mTrueClient!!.getTruecallerUserProfile(
+                    if (bundle.getInt(CommonLib.BundleConstants.API_CALL_ID) == TRUECALLER_VERIFY_REQUEST) mTrueClient?.getTruecallerUserProfile(
                         this
                     )
                 } else loadFragment(bundle, ID_COMPLETE_REGISTRATION, TAG_COMPLETE_REGISTRATION)
@@ -366,16 +374,16 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (mTrueClient != null && mTrueClient!!.onActivityResult(requestCode, resultCode, data)) {
-            return
+        mTrueClient?.let {
+            if (it.onActivityResult(requestCode, resultCode, data))
+                return
         }
         super.onActivityResult(requestCode, resultCode, data)
     }
 
     private fun verifyTruecaller(trueProfile: TrueProfile) {
-        if (loginVM == null) return
-        loginVM!!.verifyTruecaller(trueProfile.payload, trueProfile.signature)
-        loginVM!!.verifyTruecallerLd.observe(this) { verification: Verification? ->
+        loginVM.verifyTruecaller(trueProfile.payload, trueProfile.signature)
+        loginVM.verifyTruecallerLd.observe(this) { verification: Verification? ->
             onSuccessResponse(
                 verification
             )
@@ -384,14 +392,16 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
 
     override fun onSuccessResponse(verification: Verification?) {
         this.verification = verification
-        if (CommonLib.isUserVerifiedByServer(verification)) {
+        verification?.let {
+            if (CommonLib.isUserVerifiedByServer(it)) {
 //            deviceInfo.setUserAttributes(verification.getUserAttributes());
-            saveUserDataInSharedPreferences(verification)
-            if (!TextUtils.isEmpty(verification!!.message)) {
-                showAToast(verification.message)
+                saveUserDataInSharedPreferences(it)
+                if (!TextUtils.isEmpty(it.message)) {
+                    showAToast(it.message)
+                }
+                setResult(RESULT_OK)
+                finish()
             }
-            setResult(RESULT_OK)
-            finish()
         }
     }
 
@@ -399,8 +409,8 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         this.referralCode = referralCode
     }
 
-    override fun getTrueClient(): TrueClient {
-        return mTrueClient!!
+    override fun getTrueClient(): TrueClient? {
+        return mTrueClient
     }
 
     override fun onPointerCaptureChanged(hasCapture: Boolean) {

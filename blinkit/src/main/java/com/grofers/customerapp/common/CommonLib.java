@@ -2530,6 +2530,8 @@ public class CommonLib {
 
         public static final String MAP_ENTRY_SOURCE = "map_entry_source";
 
+        public static final String MAP_TITLE = "map_title";
+
 
         /**
          * url of the webview

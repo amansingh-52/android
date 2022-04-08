@@ -13,6 +13,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.CommonLib
@@ -35,7 +36,6 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.toAddressModel
 import com.grofers.customerapp.utils.toLocationDetailsModel
 import com.grofers.customerapp.utils.toUserAddressModel
-import com.grofers.quickdelivery.R
 import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
@@ -48,8 +48,6 @@ import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.molecules.VSearchBar
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import com.zomato.ui.atomiclib.utils.setTextData
-import com.grofers.customerapp.R as BR
-import com.zomato.ui.lib.R as ZR
 
 class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddressBinding>(),
     LocationSearchAdapter.LocationInteraction {
@@ -99,7 +97,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             true -> View.VISIBLE
             else -> View.GONE
         }
-        binding.searchBar.setIconColorRes(ZR.color.sushi_green_700)
+        binding.searchBar.setIconColorRes(R.color.sushi_green_700)
         binding.searchBar.setImeOptions(EditorInfo.IME_ACTION_DONE)
     }
 
@@ -144,7 +142,8 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
         viewModel.locationInfoLiveData.observe(viewLifecycleOwner) {
             hidePageLoader()
-            AddressUtils.openMapActivity(activity, it.toAddressModel(), MapEntrySource.SEARCH_SUGGESTION)
+            AddressUtils.openMapActivity(activity, it.toAddressModel(), MapEntrySource.SEARCH_SUGGESTION,
+                getString(R.string.confirm_location_title))
         }
     }
 
@@ -209,13 +208,13 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         binding.searchAddressTitle.setTextData(
             ZTextData.create(
                 textData = TextData(
-                    text = ResourceUtils.getString(BR.string.select_a_location),
+                    text = ResourceUtils.getString(R.string.select_a_location),
                     font = TextSizeData(
                         weight = FontName.SEMI_BOLD,
                         size = VariationType.VARIATION_500
                     )
                 ),
-                textColorRes = ZR.color.sushi_black,
+                textColorRes = R.color.sushi_black,
                 textViewType = ZTextViewType.SEMIBOLD_500
             )
         )
@@ -231,7 +230,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun onEditLocationClicked(data: Address) {
         super.onEditLocationClicked(data)
-        AddressUtils.openMapActivity(activity,data,MapEntrySource.EDIT_ADDRESS)
+        AddressUtils.openMapActivity(activity,data,MapEntrySource.EDIT_ADDRESS, getString(R.string.edit_address_title))
     }
 
     override fun onDetectCurrentLocationClick(flow: String) {
@@ -243,7 +242,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                         AddressUtils.openMapActivity(activity, Address(
                             lat = it.latitude,
                             lon = it.longitude
-                        ),MapEntrySource.USE_CURRENT_LOCATION)
+                        ),MapEntrySource.USE_CURRENT_LOCATION, getString(R.string.confirm_location_title))
                     } ?: run {
                         context?.showGrofersToast("device location fetch failed")
                     }

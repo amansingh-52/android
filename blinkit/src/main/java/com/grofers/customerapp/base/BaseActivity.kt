@@ -13,8 +13,8 @@ import android.widget.ImageView
 import androidx.annotation.CallSuper
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
-import com.google.android.gms.appindexing.AppIndex
 import androidx.viewbinding.ViewBinding
+import com.google.android.gms.appindexing.AppIndex
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.api.GoogleApiClient
 import com.google.android.gms.location.LocationServices
@@ -248,11 +248,6 @@ abstract class BaseActivity<VB: ViewBinding> : ViewBindingActivity<VB>(), Change
         if (!isActivityDestroyed() && !isFinishing && isInstanceStateRestored && !dialogFragment.isAdded) dialogFragment.show(
             supportFragmentManager, tag
         )
-    }
-
-    override fun onBackPressed() {
-        if (!isInstanceStateRestored) return
-        isBackToBeHandledByParent = true
     }
 
     val currentFragment: Fragment?

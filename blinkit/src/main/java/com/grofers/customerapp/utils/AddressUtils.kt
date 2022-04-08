@@ -1,14 +1,17 @@
 package com.grofers.customerapp.utils
 
 import android.content.Context
-import android.content.Intent
 import android.os.Bundle
-import androidx.core.content.ContextCompat.startActivity
 import androidx.fragment.app.FragmentActivity
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
-import com.grofers.customerapp.ui.screens.address.common.models.*
+import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIconData
+import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
+import com.grofers.customerapp.ui.screens.address.common.models.SectionHeaderData
+import com.grofers.customerapp.ui.screens.address.common.models.SeeMoreData
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
@@ -106,10 +109,16 @@ object AddressUtils {
         }
     }
 
-    fun openMapActivity(context: Context?, address: Address?, entrySource: MapEntrySource) {
+    fun openMapActivity(
+        context: Context?,
+        address: Address?,
+        entrySource: MapEntrySource,
+        screenTitle: String
+    ) {
         (context as? FragmentActivity)?.let {
             MapActivity.startActivity(it, Bundle().apply {
                 putSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE, entrySource)
+                putSerializable(CommonLib.BundleConstants.MAP_TITLE, screenTitle)
                 putSerializable(CommonLib.BundleConstants.ADDRESS, address)
             })
         }

@@ -118,7 +118,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     private fun setupTrueCaller() {
         if (isTrueCallerPresent()){
             binding.truecallerSection.visibility = View.VISIBLE
-            mTrueClient = trueClientCallback!!.trueClient
+            mTrueClient = trueClientCallback?.trueClient
         }
     }
 

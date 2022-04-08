@@ -41,11 +41,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             ViewModelProviderFactory(HomeViewModel::class.java) { HomeViewModel(HomeRepository()) }
         ).get(HomeViewModel::class.java)
     }
-    
+
     private val viewPagerAdapter by lazy {
         HomeFragmentStateAdapter(this)
     }
-    
+
     private val getResultForPhoneVerification =
         registerForActivityResult(StartActivityForResult()) { result ->
             when (result.resultCode) {
@@ -65,17 +65,17 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 else -> {}
             }
         }
-    
+
     override val bindingInflater: (LayoutInflater) -> ActivityHomeBinding
         get() = ActivityHomeBinding::inflate
-    
+
     override fun customStatusBar(): QdStatusBarConfig {
         return QdStatusBarConfig(
             QdStatusBarConfig.StatusBarColorType.LIGHT,
             ResourceUtils.getColor(R.color.GRO3)
         )
     }
-    
+
     override fun setup() {
         setUpViews()
         addAnimationListeners()
@@ -125,19 +125,19 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     "    }\n" +
                     "  ]", object : TypeToken<List<BottomNavBarConfigData>>() {}.type
         ) ?: emptyList()
-        
+
         fetchConfig()
-        
+
         viewPagerAdapter.setItems(
             itemList.mapIndexedNotNull { index, bottomBarConfigData ->
                 BottomTabData.getFromNetworkData(index, bottomBarConfigData)
             }
         )
-        
+
 //        startNextActivity()
     }
 
-    
+
     override fun showBottomNavBar() {
         binding.bottomNavBar.apply {
             post {
@@ -149,17 +149,17 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                         override fun onAnimationStart(animation: Animator?) {
                             binding.bottomNavBar.visibility = View.VISIBLE
                         }
-                        
+
                         override fun onAnimationEnd(animation: Animator?) {}
-                        
+
                         override fun onAnimationCancel(animation: Animator?) {}
-                        
+
                         override fun onAnimationRepeat(animation: Animator?) {}
                     })
             }
         }
     }
-    
+
     override fun hideBottomNavBar() {
         binding.bottomNavBar.apply {
             post {
@@ -169,35 +169,35 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     .translationY(this.height.toFloat())
                     .setListener(object : Animator.AnimatorListener {
                         override fun onAnimationStart(animation: Animator?) {}
-                        
+
                         override fun onAnimationEnd(animation: Animator?) {
                             binding.bottomNavBar.visibility = View.GONE
                         }
-                        
+
                         override fun onAnimationCancel(animation: Animator?) {}
-                        
+
                         override fun onAnimationRepeat(animation: Animator?) {}
                     })
             }
         }
     }
-    
+
     override fun setBottomNavBarOffset(offset: Float) {
         val translation = when {
             offset < 0 -> 1f
             offset > 1 -> 0f
             else -> offset
         }
-        
+
         binding.bottomNavBar.apply {
             translationY = translation * height
         }
     }
-    
+
     override fun getBottomNavBarHeight(): Int = binding.bottomNavBar.height
-    
+
     override fun getBottomNavBarVisibility(): Int = binding.bottomNavBar.visibility
-    
+
     override fun onTabReselected(tabData: BottomTabData?) {
         val fragment = tabData?.let { viewPagerAdapter.getFragmentAt(it.position) }
         if (fragment is TopLevelNavigator) {
@@ -228,16 +228,16 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             })
         binding.bottomNavBar.addOnTabReselectedListener(this)
     }
-    
+
     private fun setUpViews() {
         setUpViewPager()
     }
-    
+
     private fun setUpViewPager() {
         binding.viewPager.apply {
             isUserInputEnabled = false
             adapter = viewPagerAdapter
-            
+
             // Required since ViewPager Scraps the Fragments without this
             try {
                 offscreenPageLimit = 5
@@ -246,7 +246,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         }
     }
-    
+
     private fun setUpObservers() {
         homeViewModel.shimmerBgVisibility.observe(this) {
             if (it) {
@@ -258,12 +258,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         }
     }
-    
+
     private fun fetchConfig() {
         homeViewModel.fetchPrimaryConfig()
         homeViewModel.fetchSecondaryConfig()
     }
-    
+
     private fun startActivityLogin() {
         getResultForPhoneVerification.launch(
             Intent(this, ActivityLogin::class.java).apply {
@@ -297,7 +297,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         startNextActivity()
         setUpObservers()
     }
-    
+
     fun startNextActivity() {
         if (!LoginSignUpUtils.isUserLoggedIn()) {
             startActivityLogin()
@@ -307,13 +307,14 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             openFeed()
         }
     }
-    
+
     private fun openAddressBottomSheet() {
         binding.shimmerBackground.visibility = View.VISIBLE
         LocationSearchFragment().show(supportFragmentManager, "location")
     }
-    
+
     companion object {
         private const val ANIMATION_DURATION = 150L
     }
+
 }

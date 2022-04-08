@@ -10,14 +10,7 @@ class UserAddressesActivity : ViewBindingActivity<ActivityUserAddressesBinding>(
         get() = ActivityUserAddressesBinding::inflate
 
     override fun setup() {
-        binding.toolbarUserAddress.setNavigationOnClickListener {
-            finish()
-        }
         supportFragmentManager.openFragment(UserAddressesFragment.newInstance(), binding.fragmentContainer.id)
     }
 
-    override fun onNavigateUp(): Boolean {
-        onBackPressed()
-        return super.onNavigateUp()
-    }
 }

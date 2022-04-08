@@ -7,16 +7,16 @@ import android.view.ViewGroup
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import com.grofers.customerapp.R
-import com.grofers.customerapp.base.BaseFragment
+import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.FragmentUserAddressesBinding
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
-import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.utils.AddressUtils
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
@@ -25,7 +25,7 @@ import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
  * Created by Himanshu Yadav
  */
 
-class UserAddressesFragment : BaseFragment<FragmentUserAddressesBinding>(),
+class UserAddressesFragment : BaseToolbarFragment<FragmentUserAddressesBinding>(),
     LocationSearchAdapter.LocationInteraction {
 
     private var locationSearchAdapter: LocationSearchAdapter? = null
@@ -120,12 +120,12 @@ class UserAddressesFragment : BaseFragment<FragmentUserAddressesBinding>(),
         AddressUtils.openMapActivity(context,Address(
             lat = location.latitude,
             lon = location.longitude
-        ),MapEntrySource.ADD_ADDRESS)
+        ),MapEntrySource.ADD_ADDRESS, getString(R.string.add_address))
     }
 
     override fun onEditLocationClicked(data: Address) {
         super.onEditLocationClicked(data)
-        AddressUtils.openMapActivity(context,data,MapEntrySource.EDIT_ADDRESS)
+        AddressUtils.openMapActivity(context,data,MapEntrySource.EDIT_ADDRESS, getString(R.string.edit_address_title))
     }
 
     override fun onDeleteLocationClicked(data: Address) {
@@ -144,4 +144,6 @@ class UserAddressesFragment : BaseFragment<FragmentUserAddressesBinding>(),
                 arguments = bundle ?: Bundle()
             }
     }
+
+    override fun getInitialScreenTitle(): String = ""
 }

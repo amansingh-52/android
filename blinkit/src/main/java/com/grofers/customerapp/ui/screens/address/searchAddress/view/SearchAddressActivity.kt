@@ -63,4 +63,5 @@ class SearchAddressActivity : BaseLocationActivity<ActivitySearchAddressBinding>
             return intent
         }
     }
+
 }

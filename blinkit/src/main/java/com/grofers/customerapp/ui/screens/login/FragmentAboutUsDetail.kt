@@ -7,12 +7,12 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebViewClient
-import com.grofers.customerapp.base.BaseFragment
+import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.databinding.FragmentAboutusDetailBinding
 
 
-class FragmentAboutUsDetail : BaseFragment<FragmentAboutusDetailBinding>() {
+class FragmentAboutUsDetail : BaseToolbarFragment<FragmentAboutusDetailBinding>() {
     //    private val LOG_TAG = FragmentAboutUsDetail::class.java.simpleName
 //    private var webView: WebView? = null
 //    private var url: String? = null
@@ -114,6 +114,7 @@ class FragmentAboutUsDetail : BaseFragment<FragmentAboutusDetailBinding>() {
 
 
     override fun setup() {
+        title?.let { setScreenTitle(it) }
         initViews()
     }
 
@@ -124,8 +125,8 @@ class FragmentAboutUsDetail : BaseFragment<FragmentAboutusDetailBinding>() {
     ): View? {
         if (savedInstanceState == null) {
             val bundle = arguments
-            url = bundle!!.getString(CommonLib.BundleConstants.URL)
-            title = bundle.getString(CommonLib.BundleConstants.TITLE)
+            url = bundle?.getString(CommonLib.BundleConstants.URL)
+            title = bundle?.getString(CommonLib.BundleConstants.TITLE)
         } else {
             url = savedInstanceState.getString(CommonLib.BundleConstants.URL)
             title = savedInstanceState.getString(CommonLib.BundleConstants.TITLE)
@@ -155,5 +156,7 @@ class FragmentAboutUsDetail : BaseFragment<FragmentAboutusDetailBinding>() {
                 arguments = bundle ?: Bundle()
             }
     }
+
+    override fun getInitialScreenTitle(): String = ""
 
 }

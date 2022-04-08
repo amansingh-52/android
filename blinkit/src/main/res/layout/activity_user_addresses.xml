@@ -5,20 +5,12 @@
     android:layout_height="match_parent"
     android:background="@color/sushi_white">
 
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbar_user_address"
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/size_56"
-        app:navigationIcon="@drawable/qd_ic_back_arrow"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
     <FrameLayout
         android:id="@+id/fragment_container"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/toolbar_user_address"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
