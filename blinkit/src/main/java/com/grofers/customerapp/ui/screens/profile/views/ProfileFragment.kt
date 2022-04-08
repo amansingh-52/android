@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.FragmentProfileBinding
 import com.grofers.customerapp.ui.screens.aboutUs.AboutUsActivity
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
@@ -112,7 +113,11 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                 override fun onItemClicked(data: TextListingData) {
                     when (data.title?.text) {
                         "address book" -> {
-                            UserAddressesActivity.startActivity(activity)
+                            if(LoginSignUpUtils.isUserLoggedIn()) {
+                                UserAddressesActivity.startActivity(activity)
+                            } else {
+                                activity?.showGrofersToast("please log in")
+                            }
                         }
                         "order history" -> {
                             startActivity(Intent(activity, BlinkitOrderHistoryActivity::class.java))
