@@ -24,7 +24,7 @@ const val SEARCH_ADDRESS_TAG = "search_address"
 
 enum class SearchAddressScreenSource {
     QUICK_GROCERY,
-    BASE_APP
+    BASE_APP_MAP,
 }
 
 class SearchAddressActivity : BaseLocationActivity<ActivitySearchAddressBinding>() {

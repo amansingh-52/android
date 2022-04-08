@@ -142,7 +142,7 @@ class MapFragment: BaseFragment<MapFragmentBinding>() {
             return
         }
         try {
-            _googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(startingLocation, DEFAULT_ZOOM_LEVEL.toFloat()))
+            _googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(startingLocation, DEFAULT_ZOOM_LEVEL.toFloat()))
         } catch (e: Exception) {
             Handler().postDelayed({ setMapStartingLocation(recursionCount + 1) }, RECURSION_RETRY_INTERVAL.toLong())
         }
@@ -195,53 +195,68 @@ class MapFragment: BaseFragment<MapFragmentBinding>() {
                             )
                         )
                     }
-
                     onAddressSelectionCompleted()
                 }
             }
         }
         binding.useMyLocation.setOnClickListener {
-            animateMapPinUp()
-            (activity as? MapActivity)?.detectLocation(
-                object : DeviceLocation.DeviceLocationResultCallback {
-                    override fun gotLocation(location: Location?) {
-                        location?.let {
-                            animateMapPinUp()
-                            if (::_googleMap.isInitialized) {
-                                _googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(location.latitude, location.longitude), DEFAULT_ZOOM_LEVEL.toFloat()))
-                            }
-                        }
-                    }
-                    override fun showLoader() {
-                        binding.promptShimmer.visibleGoneIf(true)
-                        binding.serviceableView.visibleGoneIf(false)
-                        binding.nsaLayout.nonServiceableView.visibleGoneIf(false)
-                    }
-                    override fun hideLoader() {
-                        binding.promptShimmer.visibleGoneIf(false)
-                    }
-                    override fun failed() {}
-                },
-                DeviceLocation.LocationUpdateType.ONE_SHOT
-            )
+            goToCurrentLocation()
         }
 
         binding.mapLocalityView.changeCta.setOnClickListener {
-            activity?.let {
-                SearchAddressActivity.startActivity(
-                    it,
-                    AddressUtils.getSearchActivityConfig(
-                        AddressSelectionType.SOURCE_MAP,
-                        SearchAddressScreenSource.BASE_APP
-                    )
-                )
-            }
+            goToSearchActivity()
+        }
+
+        binding.nsaLayout.useGps.setOnClickListener {
+            goToCurrentLocation()
+        }
+
+        binding.nsaLayout.setLocationManually.setOnClickListener {
+            goToSearchActivity()
         }
     }
 
     private fun onAddressSelectionCompleted() {
         (activity as? AppCompatActivity)?.setResult(SearchAddressActivity.FINISH)
         (activity as? AppCompatActivity)?.finish()
+    }
+
+    private fun goToCurrentLocation() {
+        animateMapPinUp()
+        (activity as? MapActivity)?.detectLocation(
+            object : DeviceLocation.DeviceLocationResultCallback {
+                override fun gotLocation(location: Location?) {
+                    location?.let {
+                        animateMapPinUp()
+                        if (::_googleMap.isInitialized) {
+                            _googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(location.latitude, location.longitude), DEFAULT_ZOOM_LEVEL.toFloat()))
+                        }
+                    }
+                }
+                override fun showLoader() {
+                    binding.promptShimmer.visibleGoneIf(true)
+                    binding.serviceableView.visibleGoneIf(false)
+                    binding.nsaLayout.nonServiceableView.visibleGoneIf(false)
+                }
+                override fun hideLoader() {
+                    binding.promptShimmer.visibleGoneIf(false)
+                }
+                override fun failed() {}
+            },
+            DeviceLocation.LocationUpdateType.ONE_SHOT
+        )
+    }
+
+    private fun goToSearchActivity() {
+        activity?.let {
+            SearchAddressActivity.startActivity(
+                it,
+                AddressUtils.getSearchActivityConfig(
+                    AddressSelectionType.SOURCE_MAP,
+                    SearchAddressScreenSource.BASE_APP_MAP
+                )
+            )
+        }
     }
 
     private fun openAddEditAddressBottomSheet() {

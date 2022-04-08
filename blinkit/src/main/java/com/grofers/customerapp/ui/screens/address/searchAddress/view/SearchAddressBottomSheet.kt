@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.location.Location
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
@@ -40,7 +39,6 @@ import com.grofers.customerapp.utils.toUserAddressModel
 import com.grofers.quickdelivery.R
 import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
-import com.zomato.commons.helpers.KeyboardUtil
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
@@ -276,14 +274,21 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         super.onAddressClick(data)
         when (data.type) {
             ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
-                LocationHelper.onLocationChanged(
-                    LocationAndAddress(
-                        location = data.toLocationDetailsModel(),
-                        address = data.toUserAddressModel()
-                    )
-                )
-                AddressUtils.sendAddressToQuickGrocery(data)
-                finishBottomSheetActivity()
+                when(starterConfig?.source) {
+                    SearchAddressScreenSource.BASE_APP_MAP -> {
+                        AddressUtils.openMapActivity(activity,data, MapEntrySource.RECENT_SEARCHES)
+                    }
+                    else -> {
+                        LocationHelper.onLocationChanged(
+                            LocationAndAddress(
+                                location = data.toLocationDetailsModel(),
+                                address = data.toUserAddressModel()
+                            )
+                        )
+                        AddressUtils.sendAddressToQuickGrocery(data)
+                        finishBottomSheetActivity()
+                    }
+                }
             }
         }
     }
