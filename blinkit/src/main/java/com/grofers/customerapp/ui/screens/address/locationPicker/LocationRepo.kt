@@ -130,6 +130,12 @@ class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class
         return recentSearchesDao.insertLocations(address)
     }
 
+    suspend fun checkIfLocationExistsInDB(address: Address?) : Boolean {
+        return address?.let {
+            recentSearchesDao.locationExists(it.lat,it.lon)
+        } ?: false
+    }
+
     fun fetchRecentSearches(): Flow<List<Address>> {
         return recentSearchesDao.getAll()
     }

@@ -22,4 +22,7 @@ interface RecentLocationSearchesDao {
 
     @Delete
     suspend fun deleteLocation(address: Address)
+
+    @Query("SELECT EXISTS (SELECT 1 FROM recent_location_searches_table WHERE lat = :lat AND lon = :lon)")
+    suspend fun locationExists(lat: Double, lon: Double): Boolean
 }
