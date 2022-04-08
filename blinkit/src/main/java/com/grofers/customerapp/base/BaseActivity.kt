@@ -1,15 +1,19 @@
 package com.grofers.customerapp.base
 
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.ParseException
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
+import android.provider.Settings
 import android.text.TextUtils
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.ImageView
+import android.widget.Toast
 import androidx.annotation.CallSuper
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
@@ -21,8 +25,11 @@ import com.google.android.gms.location.LocationServices
 import com.grofers.customerapp.base.interfaces.ChangeFragment
 import com.grofers.customerapp.base.interfaces.PermissionListener
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.base.ViewBindingActivity
+import com.zomato.ui.atomiclib.utils.activity
 
 /**
  * Created by Amandeep Anguralla on 3/12/15.
@@ -302,7 +309,7 @@ abstract class BaseActivity<VB: ViewBinding> : ViewBindingActivity<VB>(), Change
         when (requestCode) {
             PermissionUtils.REQUEST_CAMERA, PermissionUtils.REQUEST_STORAGE, PermissionUtils.REQUEST_LOCATION, PermissionUtils.REQUEST_EMAIL, PermissionUtils.REQUEST_CONTACT -> {
                 hasAskedBefore[requestCode] = true
-                // PreferencesManager.INSTANCE.putObject(CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE, hasAskedBefore);
+                 PreferencesManager.putObject(CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE, hasAskedBefore);
                 if (verifyPermissions(grantResults)) {
                     permissionGranted(requestCode)
                 } else {
@@ -322,7 +329,7 @@ abstract class BaseActivity<VB: ViewBinding> : ViewBindingActivity<VB>(), Change
                 permsCodes[0] = PermissionUtils.REQUEST_STORAGE
                 permsCodes[1] = PermissionUtils.REQUEST_CAMERA
                 for (code in permsCodes) hasAskedBefore[code] = true
-                //                DBWrapper.getInstance().save(CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE, hasAskedBefore).close();
+                PreferencesManager.putObject(CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE, hasAskedBefore)
                 if (verifyPermissions(grantResults)) {
                     permissionGranted(requestCode)
                 } else {
@@ -342,6 +349,26 @@ abstract class BaseActivity<VB: ViewBinding> : ViewBindingActivity<VB>(), Change
             else -> {
             }
         }
+    }
+
+    fun launchSystemSettings(context: Context) {
+        val parentActivity: BaseActivity<*> = context as BaseActivity<*>
+        val dialogBox: CustomDialogBox = parentActivity.supportFragmentManager
+            .findFragmentByTag(CommonLib.DialogConstants.LAUNCH_PERM_SETTINGS) as CustomDialogBox
+        dialogBox.dismiss()
+        val intent = Intent()
+        intent.action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
+        intent.flags = Intent.FLAG_ACTIVITY_NO_HISTORY
+        val uri = Uri.fromParts(
+            "package",
+            context.packageName,
+            null
+        )
+        intent.data = uri
+        parentActivity.startActivityForResult(
+            intent,
+            LOCATION_SETTINGS
+        )
     }
 
     @CallSuper

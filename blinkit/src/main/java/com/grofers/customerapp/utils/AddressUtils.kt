@@ -2,9 +2,14 @@ package com.grofers.customerapp.utils
 
 import android.content.Context
 import android.os.Bundle
+import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentActivity
 import com.google.android.gms.maps.model.LatLng
+import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.views.CustomDialogBox
+import com.grofers.customerapp.common.views.clickhandler.ActionCallback
+import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
@@ -276,6 +281,52 @@ object AddressUtils {
             textViewType = ZTextViewType.SEMIBOLD_700
         ),
     )
+
+    fun openLaunchLocationSettingsDialog(activity: BaseActivity<*>, actionCallback: ActionCallback?) {
+        val dialogBox = CustomDialogBox()
+        val bundle = Bundle()
+        bundle.putString(
+            CustomDialogBox.TITLE,
+            "location permission denied"
+        )
+        bundle.putString(
+            CustomDialogBox.MESSAGE,
+            ResourceUtils.getString(com.grofers.customerapp.R.string.location_perm_post_never_ask_msg)
+        )
+        bundle.putString(
+            CustomDialogBox.BUTTON_POSITIVE,
+            ResourceUtils.getString(com.grofers.customerapp.R.string.go_to_settings)
+        )
+        bundle.putString(
+            CustomDialogBox.BUTTON_NEGATIVE,
+            ResourceUtils.getString(com.grofers.customerapp.R.string.cancel)
+        )
+        bundle.putInt(CustomDialogBox.ID, CommonLib.DialogIds.ID_DIALOG_POST_NEVER_ASK_AGAIN)
+        dialogBox.arguments = bundle
+        dialogBox.isCancelable = false
+        dialogBox.setNoticeDialogListener(object : NoticeDialogListener {
+            override fun onDialogPositiveClick(dialog: DialogFragment, bundle: Bundle?, id: Int) {
+                if (id == CommonLib.DialogIds.ID_DIALOG_POST_NEVER_ASK_AGAIN) {
+                    activity.launchSystemSettings(activity)
+                }
+                actionCallback?.positiveAction()
+            }
+
+            override fun onDialogNegativeClick(dialog: DialogFragment, bundle: Bundle?, id: Int) {
+                val settingsDialog =
+                    activity.supportFragmentManager.findFragmentByTag(CommonLib.DialogConstants.LAUNCH_PERM_SETTINGS) as? CustomDialogBox
+                settingsDialog?.dismiss()
+                actionCallback?.negativeAction()
+            }
+
+            override fun onDialogNeutralClick(dialog: DialogFragment, bundle: Bundle?, id: Int) {}
+            override fun onDialogDismiss(dialog: DialogFragment, bundle: Bundle?, id: Int) {}
+        })
+        dialogBox.show(
+            activity.supportFragmentManager,
+            CommonLib.DialogConstants.LAUNCH_PERM_SETTINGS
+        )
+    }
 }
 
 fun Address.toLocationDetailsModel() =

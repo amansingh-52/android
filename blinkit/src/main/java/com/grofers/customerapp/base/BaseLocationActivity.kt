@@ -3,6 +3,7 @@ package com.grofers.customerapp.base
 import android.content.Intent
 import androidx.viewbinding.ViewBinding
 import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.PermissionUtils
 
 /**
@@ -74,14 +75,12 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
         if (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)) {
             requestLocation()
         } else {
-            val properties = HashMap<String, Any?>()
-            PermissionUtils.requestPermissions(intArrayOf(PermissionUtils.REQUEST_LOCATION), this, PermissionUtils.REQUEST_LOCATION)
-//            if (PermissionUtils.hasAskedBefore(PermissionUtils.REQUEST_LOCATION) &&
-//                    !PermissionUtils.shouldShowRPR(PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION], this)) {
-//                showLaunchSystemSettingDialog()
-//            } else {
-//                PermissionUtils.requestPermissions(intArrayOf(PermissionUtils.REQUEST_LOCATION), this, PermissionUtils.REQUEST_LOCATION)
-//            }
+            if (PermissionUtils.hasAskedBefore(PermissionUtils.REQUEST_LOCATION) &&
+                    !PermissionUtils.shouldShowRPR(PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION], this)) {
+                showLaunchSystemSettingDialog()
+            } else {
+                PermissionUtils.requestPermissions(intArrayOf(PermissionUtils.REQUEST_LOCATION), this, PermissionUtils.REQUEST_LOCATION)
+            }
         }
     }
 
@@ -111,7 +110,7 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
     }
 
     private fun showLaunchSystemSettingDialog() {
-//        openLaunchLocationSettingsDialog(this, null)
+        AddressUtils.openLaunchLocationSettingsDialog(this, null)
     }
 
     private fun requestLocation() {

@@ -8,6 +8,9 @@ import androidx.core.app.ActivityCompat;
 import androidx.core.content.PermissionChecker;
 
 import com.google.gson.reflect.TypeToken;
+import com.grofers.customerapp.base.BaseActivity;
+import com.grofers.customerapp.common.CommonLib;
+import com.grofers.customerapp.common.preferences.PreferencesManager;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -108,11 +111,11 @@ public class PermissionUtils {
         if(context == null)
             return false;
 
-//        for(String permission : permissions) {
-//            if (ActivityCompat.shouldShowRequestPermissionRationale((BaseActivity) context, permission)) {
-//                return true;
-//            }
-//        }
+        for(String permission : permissions) {
+            if (ActivityCompat.shouldShowRequestPermissionRationale((BaseActivity) context, permission)) {
+                return true;
+            }
+        }
         return false;
     }
 
@@ -120,10 +123,8 @@ public class PermissionUtils {
         Map<Integer, Boolean> hasAskedBefore = null;
         try {
             Type listType = new TypeToken<Map<Integer,Boolean>>() {}.getType();
-//            hasAskedBefore = DBWrapper.getObject(CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE, listType, null);
-        } catch (Exception e) {
-//            Log.e(LOG_TAG, e, CommonLib.Priority.MEDIUM);
-        }
+            hasAskedBefore = PreferencesManager.INSTANCE.getObject(CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE, listType, null);
+        } catch (Exception e) {}
 
         if(hasAskedBefore == null) {
             hasAskedBefore = new HashMap<>();
