@@ -126,10 +126,13 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                                     BottomShowcaseData.getFromNetworkData(
                                         BlinkitPopupData(
                                             null, null, BlinkitPopupData.ExtraData(
-                                                null, null,
+                                                null,
+                                                heading = BlinkitPopupData.PopupTextObject(
+                                                    text = "LOG OUT"
+                                                ),
                                                 body = BlinkitPopupData.PopupTextObject(
                                                     text = "Are your sure do you want to logout?",
-                                                    textAlign = "center"
+                                                    textAlign = "left"
                                                 ),
                                                 buttons = BlinkitPopupData.PopupButtonListHolder(
                                                     null,
@@ -145,6 +148,10 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                                                         BlinkitPopupData.PopupButton(
                                                             action = null,
                                                             text = "Cancel"
+                                                        ),
+                                                        BlinkitPopupData.PopupButton(
+                                                            action = null,
+                                                            text = null
                                                         )
                                                     )
                                                 ),

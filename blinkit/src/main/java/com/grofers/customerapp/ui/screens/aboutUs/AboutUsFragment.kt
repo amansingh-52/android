@@ -33,13 +33,13 @@ class AboutUsFragment : BaseToolbarFragment<FragmentAboutUsBinding>() {
     var title: String? = null
 
     override fun setup() {
-        title = arguments?.getString(CommonLib.BundleConstants.TITLE)
+        title = R.string.title_aboutUs.toString()
         title?.let { setScreenTitle(it) }
         initViews()
     }
 
     fun initViews() {
-        binding.titleAboutUs.text = title
+        binding.titleAboutUs.text = R.string.title_aboutUs.toString()
         binding.aboutUsVersion.text =
             getString(R.string.about_us_v) + NetworkConstants.HeaderValues.APP_VERSION_STRING
         binding.descAboutUs.text =
