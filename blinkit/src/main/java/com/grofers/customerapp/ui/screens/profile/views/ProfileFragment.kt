@@ -110,54 +110,60 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
             ProfileFooterVR(),
             TextIconItemViewRenderer(object : TextIconItemViewRenderer.TextIconItemInteraction {
                 override fun onItemClicked(data: TextListingData) {
-                    if (data.title?.text == "address book") {
-                        startActivity(Intent(activity, UserAddressesActivity::class.java))
-                    } else if (data.title?.text == "order history") {
-                        startActivity(Intent(activity, BlinkitOrderHistoryActivity::class.java))
-                    } else if (data.title?.text == "Log Out") {
-                        this@ProfileFragment.childFragmentManager?.let {
-                            it.fragments.find { it1 -> it1 is BlinkitDialogFragment }
-                                ?.let { return }
+                    when (data.title?.text) {
+                        "address book" -> {
+                            UserAddressesActivity.startActivity(activity)
+                        }
+                        "order history" -> {
+                            startActivity(Intent(activity, BlinkitOrderHistoryActivity::class.java))
+                        }
+                        "Log Out" -> {
+                            this@ProfileFragment.childFragmentManager?.let {
+                                it.fragments.find { it1 -> it1 is BlinkitDialogFragment }
+                                    ?.let { return }
 
-                            BlinkitDialogFragment.showFragment(
-                                BottomShowcaseData.getFromNetworkData(
-                                    BlinkitPopupData(
-                                        null, null, BlinkitPopupData.ExtraData(
-                                            null, null,
-                                            body = BlinkitPopupData.PopupTextObject(
-                                                text = "Are your sure do you want to logout?",
-                                                textAlign = "center"
-                                            ),
-                                            buttons = BlinkitPopupData.PopupButtonListHolder(
-                                                null,
-                                                "horizontal",
-                                                mutableListOf<BlinkitPopupData.PopupButton>(
-                                                    BlinkitPopupData.PopupButton(
-                                                        action = BlinkitGenericActionData(
-                                                            "Logout",
+                                BlinkitDialogFragment.showFragment(
+                                    BottomShowcaseData.getFromNetworkData(
+                                        BlinkitPopupData(
+                                            null, null, BlinkitPopupData.ExtraData(
+                                                null, null,
+                                                body = BlinkitPopupData.PopupTextObject(
+                                                    text = "Are your sure do you want to logout?",
+                                                    textAlign = "center"
+                                                ),
+                                                buttons = BlinkitPopupData.PopupButtonListHolder(
+                                                    null,
+                                                    "horizontal",
+                                                    mutableListOf<BlinkitPopupData.PopupButton>(
+                                                        BlinkitPopupData.PopupButton(
+                                                            action = BlinkitGenericActionData(
+                                                                "Logout",
+                                                                "Logout"
+                                                            ),
                                                             "Logout"
                                                         ),
-                                                        "Logout"
-                                                    ),
-                                                    BlinkitPopupData.PopupButton(
-                                                        action = null,
-                                                        text = "Cancel"
+                                                        BlinkitPopupData.PopupButton(
+                                                            action = null,
+                                                            text = "Cancel"
+                                                        )
                                                     )
-                                                )
-                                            ),
-                                            true,
-                                            false,
+                                                ),
+                                                true,
+                                                false,
+                                            )
                                         )
-                                    )
-                                ),
-                                it
-                            )
+                                    ),
+                                    it
+                                )
+                            }
+                            // viewModel.fetchLogoutResponse()
                         }
-                        // viewModel.fetchLogoutResponse()
-                    } else if (data.title?.text == "about") {
-                        startActivity(Intent(activity, SearchAddressActivity::class.java))
-                    } else if (data.title?.text == "share the app") {
-                        startActivity(Intent(activity, MapActivity::class.java))
+                        "about" -> {
+                            startActivity(Intent(activity, SearchAddressActivity::class.java))
+                        }
+                        "share the app" -> {
+                            startActivity(Intent(activity, MapActivity::class.java))
+                        }
                     }
                 }
             }),

@@ -53,6 +53,7 @@ class MapActivity : BaseLocationActivity<MapActivityBinding>() {
     companion object {
         const val TAG = "map_activity"
         const val REQUEST_CODE = 1111
+        const val ADDRESS_CHANGED = 1110
 
         fun startActivity(activity: Activity, newArguments: Bundle?) {
             activity.startActivityForResult(getIntent(activity, newArguments), REQUEST_CODE)

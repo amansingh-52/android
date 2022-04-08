@@ -59,7 +59,7 @@ class SearchAddressActivity : BaseLocationActivity<ActivitySearchAddressBinding>
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if(requestCode == MapActivity.REQUEST_CODE && resultCode == FINISH) {
+        if(requestCode == MapActivity.REQUEST_CODE && resultCode == MapActivity.ADDRESS_CHANGED) {
             finish()
         }
     }
@@ -67,7 +67,6 @@ class SearchAddressActivity : BaseLocationActivity<ActivitySearchAddressBinding>
     companion object {
         const val QUICK_DELIVERY_REQUEST_CODE = 666
         const val REQUEST_CODE = 1100
-        const val FINISH = 1200
 
         fun startActivity(activity: Activity, starterConfig: SearchActivityStarterConfig, requestCode: Int? = null) {
             val intent = getIntent(activity, starterConfig)

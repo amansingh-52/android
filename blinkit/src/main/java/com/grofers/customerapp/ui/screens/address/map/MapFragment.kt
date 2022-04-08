@@ -222,7 +222,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
     }
 
     private fun onAddressSelectionCompleted() {
-        (activity as? AppCompatActivity)?.setResult(SearchAddressActivity.FINISH)
+        (activity as? AppCompatActivity)?.setResult(MapActivity.ADDRESS_CHANGED)
         (activity as? AppCompatActivity)?.finish()
     }
 

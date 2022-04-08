@@ -6,6 +6,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
+import androidx.recyclerview.widget.DiffUtil
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
@@ -16,6 +17,7 @@ import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearch
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
+import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
 import com.grofers.customerapp.utils.AddressUtils
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
@@ -82,7 +84,12 @@ class UserAddressesFragment : BaseToolbarFragment<FragmentUserAddressesBinding>(
                         add(AddressUtils.addNewAddressItem)
                         addAll(addressList.addresses ?: listOf())
                     }
-                    locationSearchAdapter?.setItems(addressItems)
+                    locationSearchAdapter?.let {
+                        val diffResult = DiffUtil.calculateDiff(RecyclerViewDiffCallback(it.items, addressItems))
+                        locationSearchAdapter?.clearItems()
+                        locationSearchAdapter?.setItems(addressItems)
+                        diffResult.dispatchUpdatesTo(it)
+                    }
                 }
             }
         }
@@ -131,10 +138,6 @@ class UserAddressesFragment : BaseToolbarFragment<FragmentUserAddressesBinding>(
     override fun onDeleteLocationClicked(data: Address) {
         super.onDeleteLocationClicked(data)
         viewModel.deleteUserAddress(data.id.toString())
-    }
-
-    override fun onShareAddressClicked(data: Address) {
-        super.onShareAddressClicked(data)
     }
 
     companion object {

@@ -54,7 +54,7 @@
         <activity
             android:name="com.grofers.customerapp.ui.screens.address.map.MapActivity"
             android:exported="false"
-            android:theme="@style/QDBaseTheme"
+            android:theme="@style/QDTheme.NoActionBar"
             tools:node="merge" />
         <activity
             android:name=".ui.screens.login.ActivityLogin"
