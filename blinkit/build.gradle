@@ -12,6 +12,7 @@ apply from: './signingconfigs.gradle'
 
 android {
     buildFeatures {
+        dataBinding true
         viewBinding true
     }
     compileSdk 31

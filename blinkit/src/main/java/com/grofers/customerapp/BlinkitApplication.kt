@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.Application
 import android.content.Context
 import android.view.View
+import androidx.fragment.app.FragmentActivity
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.grofers.customerapp.common.CommonLib
@@ -74,6 +75,10 @@ class BlinkitApplication : Application() {
                 getClientRequestKey()
             ),
             object : QuickDeliverySDKCallback {
+                override fun onFeedActivityResume(activity: FragmentActivity) {
+                    TODO("Not yet implemented")
+                }
+
                 override suspend fun getAccessToken(): String {
                     QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
 //                    Todo: Call Logout of blinkit
@@ -349,7 +354,7 @@ class BlinkitApplication : Application() {
                 }
 
                 override fun addAerobar(aerobartitle: String, deeplink: String, aerobarId: String) {
-
+                    TODO("Not yet implemented")
                 }
 
             }
