@@ -108,10 +108,6 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         searchAdapter = LocationSearchAdapter(this)
         binding.rvSearchAddress.layoutManager = DisabledAnimationLinearLayoutManager(context)
         binding.rvSearchAddress.adapter = searchAdapter
-        binding.rvSearchAddress.setOnTouchListener { _, _ ->
-
-            false
-        }
     }
 
     override fun getPeekHeight(): Int = (CommonLib.getScreenHeight(context) * heightFactor).toInt()
@@ -236,6 +232,15 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     override fun onEditLocationClicked(data: Address) {
         super.onEditLocationClicked(data)
         AddressUtils.openMapActivity(activity,data,MapEntrySource.EDIT_ADDRESS, getString(R.string.edit_address_title))
+    }
+
+    override fun onAddAddressClick() {
+        super.onAddAddressClick()
+        val location = LocationHelper.getCurrentLatLng()
+        AddressUtils.openMapActivity(context,Address(
+            lat = location.latitude,
+            lon = location.longitude
+        ),MapEntrySource.ADD_ADDRESS, getString(R.string.add_address))
     }
 
     override fun onDetectCurrentLocationClick(flow: String) {

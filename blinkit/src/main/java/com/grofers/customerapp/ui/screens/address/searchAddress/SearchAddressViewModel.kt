@@ -14,6 +14,7 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePl
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.isValidList
 import com.grofers.quickdelivery.base.BaseViewModel
+import com.grofers.quickdelivery.base.ScreenType
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collect
@@ -46,6 +47,7 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
     fun fetchUserAddressesWithRecentSearches() {
         viewModelScope.launch(apiCoroutineContext) {
             val addressHashMap = hashMapOf<Int, ArrayList<RecyclerViewDataInterface>>()
+            var noDataFound = true
 
             if (starterConfig?.sectionsConfig?.showSavedAddress == true) {
                 val userAddresses = apiRepo.fetchUserAddressList()
@@ -55,6 +57,7 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
                 }
                 addressHashMap[ViewHolderType.SAVED_LOCATION_ITEM] = ArrayList(userAddresses.addresses ?: listOf())
                 _curatedAddressMapLiveData.postValue(addressHashMap)
+                noDataFound = false
             }
 
             if (starterConfig?.sectionsConfig?.showRecentSearches == true) {
@@ -65,6 +68,8 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
                         recentSearches.addAll(list)
                         addressHashMap[ViewHolderType.RECENT_LOCATION_ITEM] = ArrayList(recentSearches)
                         _curatedAddressMapLiveData.postValue(addressHashMap)
+                    } else if (noDataFound) {
+                        _curatedAddressMapLiveData.postValue(hashMapOf())
                     }
                 }
             }
