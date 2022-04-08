@@ -424,4 +424,6 @@
     <color name="b_color_separator">@color/sushi_color_dodgy_grey</color>
     <color name="color_pink_separator">#F64976</color>
 
+    <color name="default_shimmer_color_force_dark">#525252</color>color>
+
 </resources>

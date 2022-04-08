@@ -114,4 +114,11 @@
     <dimen name="menu_triangle_half_width">6dp</dimen>
     <dimen name="menu_separator_height">12dp</dimen>
 
+    <dimen name="b_progressview_size_default">42dp</dimen>
+    <dimen name="b_progressview_size_mini">16dp</dimen>
+    <dimen name="b_progressview_horizontal_height_default">3.2dp</dimen>
+    <dimen name="b_progressview_horizontal_height_mini">2dp</dimen>
+    <dimen name="size_48">48dp</dimen>
+
+
 </resources>
