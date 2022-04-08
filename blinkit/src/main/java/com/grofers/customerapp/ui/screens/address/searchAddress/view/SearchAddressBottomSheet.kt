@@ -275,7 +275,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
                 when(starterConfig?.source) {
                     SearchAddressScreenSource.BASE_APP_MAP -> {
-                        AddressUtils.openMapActivity(activity,data, MapEntrySource.RECENT_SEARCHES)
+                        AddressUtils.openMapActivity(activity,data, MapEntrySource.RECENT_SEARCHES, "")
                     }
                     else -> {
                         LocationHelper.onLocationChanged(

@@ -340,7 +340,7 @@ class BlinkitApplication : Application() {
                     TODO("Not yet implemented")
                 }
 
-                override fun addAerobar(deeplink: String) {
+                override fun addAerobar(aerobartitle: String, deeplink: String, aerobarId: String) {
                     TODO("Not yet implemented")
                 }
             }

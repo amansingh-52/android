@@ -18,9 +18,12 @@ import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.screens.profile.ProfileRepository
 import com.grofers.customerapp.ui.screens.profile.ProfileSpacingHelper
 import com.grofers.customerapp.ui.screens.profile.ProfileViewModel
+import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionBarItemData
+import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVH
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVR
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterVR
 import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.BaseRvViewInitializer
 import com.grofers.quickdelivery.base.SpacingHelper
@@ -74,6 +77,16 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
         )
     }
 
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        QuickDeliveryLib.initializePaymentsClient(requireActivity())
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        QuickDeliveryLib.resetPaymentsClient()
+    }
+
     override fun onResume() {
         super.onResume()
         initViews()
@@ -82,7 +95,17 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
     private fun getVerticalRenderers(): MutableList<Any> {
         return arrayListOf(
             SnippetSeparatorVR(),
-            ActionItemsBarVR(null),
+            ActionItemsBarVR(object : ActionItemsBarVH.ActionItemBarInteraction {
+                override fun onActionItemClicked(actionBarItemData: ActionBarItemData) {
+                    when (actionBarItemData.clickAction?.actionType) {
+                        "open_payments_settings" -> {
+                            QuickDeliveryLib.getManagePaymentsIntent(requireActivity())?.let { intent ->
+                                    startActivity(intent)
+                                }
+                        }
+                    }
+                }
+            }),
             ZTextVR(),
             ProfileFooterVR(),
             TextIconItemViewRenderer(object : TextIconItemViewRenderer.TextIconItemInteraction {
