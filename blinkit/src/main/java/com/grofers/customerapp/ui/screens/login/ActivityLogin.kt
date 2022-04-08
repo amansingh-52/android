@@ -1,6 +1,7 @@
 package com.grofers.customerapp.ui.screens.login
 
 import android.content.Intent
+import android.location.Location
 import android.os.Bundle
 import android.os.Handler
 import android.text.TextUtils
@@ -11,6 +12,8 @@ import androidx.lifecycle.ViewModelProvider
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.preferences.PreferencesManager.putLongNow
 import com.grofers.customerapp.common.preferences.PreferencesManager.putStringNow
 import com.grofers.customerapp.databinding.ActivityLoginBinding
@@ -135,35 +138,14 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
     }
 
     private fun fetchDeviceLocation() {
-//        detectLocation(
-//            new DeviceLocation.DeviceLocationResultCallback() {
-//                @Override
-//                public void gotLocation(Location location) {
-//                    CommonLib.onLocationChanged(
-//                        grofersDatabaseManager,
-//                        String.valueOf(location.getLatitude()),
-//                        String.valueOf(location.getLongitude()),
-//                        null,
-//                        Address.SOURCE_GPS
-//                    );
-//                }
-//
-//                @Override
-//                public void showLoader() {
-//
-//                }
-//
-//                @Override
-//                public void hideLoader() {
-//
-//                }
-//
-//                @Override
-//                public void failed() {
-//
-//                }
-//            }
-//            , DeviceLocation.LocationUpdateType.ONE_SHOT);
+        detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
+                override fun gotLocation(location: Location?) {
+                    location?.let {
+                        putStringNow(CommonLib.SharedPrefsKeys.LATITUDE, location.latitude.toString())
+                        putStringNow(CommonLib.SharedPrefsKeys.LONGITUDE, location.longitude.toString())
+                    }
+                }
+            },DeviceLocation.LocationUpdateType.ONE_SHOT)
     }
 
     public override fun onResume() {
