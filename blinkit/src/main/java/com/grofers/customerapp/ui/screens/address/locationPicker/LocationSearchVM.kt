@@ -158,7 +158,7 @@ class LocationSearchVM(
                             BIconItemData(
                                     ZIconData.create(
                                             null,
-                                        ResourceUtils.getString(com.grofers.quickdelivery.R.string.qd_icon_font_search),
+                                        ResourceUtils.getString(com.zomato.ui.lib.R.string.icon_font_location),
                                             size = R.dimen.font_icon_size_24
                                     ),
                                     layoutConfigData = LayoutConfigData(marginEnd = R.dimen.margin_16, paddingStart = R.dimen.padding_8, paddingEnd = R.dimen.padding_8, paddingTop = R.dimen.padding_8, paddingBottom = R.dimen.padding_8, layoutGravity = Gravity.CENTER_VERTICAL),

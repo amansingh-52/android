@@ -4,11 +4,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import com.grofers.customerapp.R
-import com.grofers.customerapp.databinding.ItemLocationErrorBinding
-import com.grofers.customerapp.databinding.ItemLocationHeaderBinding
-import com.grofers.customerapp.databinding.ItemLocationItemBinding
-import com.grofers.customerapp.databinding.ItemLocationTextIconBinding
-import com.grofers.customerapp.databinding.ItemSeeMoreBinding
+import com.grofers.customerapp.databinding.*
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.viewHolders.*
@@ -41,6 +37,7 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
                 ViewHolderType.SEE_MORE -> getSeeMoreItemVH(viewGroup)
                 ViewHolderType.RECENT_LOCATION_ITEM -> getRecentLocationItemVH(viewGroup)
                 ViewHolderType.SUGGESTION_ITEM -> getSuggestionItemVH(viewGroup)
+                ViewHolderType.LOADER -> getLoaderVH(viewGroup)
                 else -> ItemViewHolder<Any, ItemViewModelInterface<Any>>(
                     View(viewGroup.context), null
                 )
@@ -54,6 +51,13 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
         view.setPadding(getSidePadding() , 0, getSidePadding(), getBitSmallPadding())
         val binding = ItemLocationErrorBinding.bind(view)
         return ItemViewHolder(binding.root, ErrorItemVH(binding))
+    }
+
+    private fun getLoaderVH(parent: ViewGroup): ItemViewHolder<*, out ItemViewModelInterface<*>> {
+        val layoutInflater = LayoutInflater.from(parent.context)
+        val view = layoutInflater.inflate(R.layout.item_address_loader, parent, false)
+        val binding = ItemAddressLoaderBinding.bind(view)
+        return ItemViewHolder(binding.root, LoaderVH(binding))
     }
 
     private fun getCurrentLocationVH(parent: ViewGroup): ItemViewHolder<*, *> {

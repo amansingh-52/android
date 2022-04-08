@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.searchAddress.view
 
+import android.annotation.SuppressLint
 import android.location.Location
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -101,11 +102,16 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         binding.searchBar.setImeOptions(EditorInfo.IME_ACTION_DONE)
     }
 
+    @SuppressLint("ClickableViewAccessibility")
     private fun setupRecyclerview() {
         showPageLoader()
         searchAdapter = LocationSearchAdapter(this)
         binding.rvSearchAddress.layoutManager = DisabledAnimationLinearLayoutManager(context)
         binding.rvSearchAddress.adapter = searchAdapter
+        binding.rvSearchAddress.setOnTouchListener { _, _ ->
+
+            false
+        }
     }
 
     override fun getPeekHeight(): Int = (CommonLib.getScreenHeight(context) * heightFactor).toInt()
@@ -141,7 +147,6 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         }
 
         viewModel.locationInfoLiveData.observe(viewLifecycleOwner) {
-            hidePageLoader()
             AddressUtils.openMapActivity(activity, it.toAddressModel(), MapEntrySource.SEARCH_SUGGESTION,
                 getString(R.string.confirm_location_title))
         }
@@ -248,11 +253,14 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                     }
                 }
 
-                override fun showLoader() {}
+                override fun showLoader() {
+                    viewModel.showLoader(true)
+                }
 
                 override fun hideLoader() {}
 
                 override fun failed() {
+                    viewModel.showLoader(false)
                     context?.showGrofersToast("device location fetch failed")
                 }
 
@@ -264,29 +272,28 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     override fun onAddressClick(data: Address) {
         super.onAddressClick(data)
         when (data.type) {
-            ViewHolderType.SAVED_LOCATION_ITEM -> {
-                LocationHelper.onLocationChanged(
-                    LocationAndAddress(
-                        location = data.toLocationDetailsModel(),
-                        address = data.toUserAddressModel()
-                    )
-                )
-                AddressUtils.sendAddressToQuickGrocery(data)
-                finishBottomSheetActivity()
-            }
-            ViewHolderType.RECENT_LOCATION_ITEM -> {
-                showPageLoader()
-                viewModel.fetchLocationInfo(GooglePlacesLocationObject().apply {
-                    lat = data.lat.toString()
-                    lon = data.lon.toString()
-                }, ViewHolderType.RECENT_LOCATION_ITEM)
+            ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
+                when(starterConfig?.source) {
+                    SearchAddressScreenSource.BASE_APP_MAP -> {
+                        AddressUtils.openMapActivity(activity,data, MapEntrySource.RECENT_SEARCHES)
+                    }
+                    else -> {
+                        LocationHelper.onLocationChanged(
+                            LocationAndAddress(
+                                location = data.toLocationDetailsModel(),
+                                address = data.toUserAddressModel()
+                            )
+                        )
+                        AddressUtils.sendAddressToQuickGrocery(data)
+                        finishBottomSheetActivity()
+                    }
+                }
             }
         }
     }
 
     override fun onSuggestedItemClicked(googlePLaceModal: GooglePlacesLocationObject) {
         super.onSuggestedItemClicked(googlePLaceModal)
-        showPageLoader()
         viewModel.fetchLocationInfo(googlePLaceModal, ViewHolderType.SUGGESTION_ITEM)
     }
 
@@ -295,8 +302,8 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         binding.progressContainer.visibility = View.VISIBLE
     }
 
-    private fun hidePageLoader() {
-        binding.rvSearchAddress.visibility = View.VISIBLE
-        binding.progressContainer.visibility = View.GONE
+    override fun onStop() {
+        super.onStop()
+        viewModel.showLoader(false)
     }
 }

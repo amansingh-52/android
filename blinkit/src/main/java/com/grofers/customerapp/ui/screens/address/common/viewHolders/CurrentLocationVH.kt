@@ -31,7 +31,7 @@ class CurrentLocationVH(
             itemBinding.locationIcon.setIconData(itemData.icon)
             itemBinding.locationForward.setIconData(
                 ZIconData.create(
-                    icon = ResourceUtils.getString(R.string.icon_font_current_location_arrow),
+                    icon = ResourceUtils.getString(R.string.icon_font_chevron_right_large),
                     colorRes = R.color.sushi_grey_600,
                     size = ResourceUtils.getDimension(R.dimen.dimen_14).toInt()
                 )

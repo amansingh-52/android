@@ -31,6 +31,7 @@ import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import com.zomato.ui.lib.R
+import java.util.*
 import kotlin.math.acos
 import kotlin.math.cos
 import kotlin.math.sin
@@ -63,8 +64,8 @@ object AddressUtils {
 
     fun getAddressLabelIcon(address: Address): String {
         return when (address.label) {
-            Address.LABEL_HOME -> ResourceUtils.getString(R.string.icon_font_home_line)
-            Address.LABEL_OFFICE -> ResourceUtils.getString(R.string.icon_font_office_bag)
+            Address.LABEL_HOME.toLowerCase(Locale.getDefault()) -> ResourceUtils.getString(R.string.icon_font_home_line)
+            Address.LABEL_OFFICE.toLowerCase(Locale.getDefault()) -> ResourceUtils.getString(R.string.icon_font_office_bag)
             else -> ResourceUtils.getString(R.string.icon_font_location)
         }
     }
@@ -233,6 +234,26 @@ object AddressUtils {
             ),
             textColorRes = R.color.sushi_black,
             textViewType = ZTextViewType.REGULAR_400
+        ),
+        icon = ZIconData.create(
+            icon = ResourceUtils.getString(R.string.icon_font_plus),
+            colorRes = R.color.sushi_avacado_700,
+            size = ResourceUtils.getDimension(R.dimen.dimen_14).toInt()
+        ),
+        itemType = ViewHolderType.ADD_ADDRESS
+    )
+
+    val addNewAddressItemV2: RecyclerViewDataInterface = LocationTextIconData(
+        title = ZTextData.create(
+            textData = TextData(
+                text = "Add New Address",
+                font = TextSizeData(
+                    weight = FontName.SEMI_BOLD,
+                    size = VariationType.VARIATION_400
+                )
+            ),
+            textColorRes = R.color.sushi_green_700,
+            textViewType = ZTextViewType.SEMIBOLD_400
         ),
         icon = ZIconData.create(
             icon = ResourceUtils.getString(R.string.icon_font_plus),

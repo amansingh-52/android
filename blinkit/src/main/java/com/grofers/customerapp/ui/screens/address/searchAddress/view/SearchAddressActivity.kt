@@ -5,24 +5,43 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
+import androidx.core.util.Supplier
+import androidx.lifecycle.ViewModelProvider
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.openBottomSheet
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.databinding.ActivitySearchAddressBinding
+import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
+import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
 import com.grofers.quickdelivery.common.QdStatusBarConfig
+import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 
 const val SEARCH_ADDRESS_TAG = "search_address"
 
 enum class SearchAddressScreenSource {
     QUICK_GROCERY,
-    BASE_APP
+    BASE_APP_MAP,
 }
 
 class SearchAddressActivity : BaseLocationActivity<ActivitySearchAddressBinding>() {
+
+    private val viewModel: SearchAddressViewModel by lazy {
+        val supplier: Supplier<SearchAddressViewModel> = Supplier<SearchAddressViewModel> {
+            SearchAddressViewModel(
+                LocationRepo()
+            )
+        }
+        ViewModelProvider(
+            this,
+            ViewModelProviderFactory(SearchAddressViewModel::class.java, supplier)
+        ).get(
+            SearchAddressViewModel::class.java
+        )
+    }
 
     override fun customStatusBar(): QdStatusBarConfig {
         return QdStatusBarConfig(

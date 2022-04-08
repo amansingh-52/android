@@ -36,7 +36,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
     private var bottomSheetHeightPx = 0f
     private var _curAddress: Address? = null
     private var _mapEntrySource: MapEntrySource? = null
-    private var heightFactor = 0.6f
+    private var heightFactor = 0.7f
     private var _mapVM: MapVM? = null
     private var _labelWithViewMap: MutableMap<AddressLabel, View> = mutableMapOf()
     override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> AddEditAddressBottomSheetBinding
@@ -124,10 +124,6 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
 
 
     private fun setClickListeners() {
-        binding.saveAddress.setOnClickListener {
-            context?.showGrofersToast("himanshu ka address")
-            _mapVM?.saveUserAddress(Address(id=-1, lat = 24.34, lon = 76.123))
-        }
         binding.btnNicknameHome.setOnClickListener { 
             updateLabelOnTouch(AddressLabel.HOME)
         }
@@ -199,32 +195,72 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
             )
         }
         binding.saveAddress.setOnClickListener {
-            _curAddress?.let {
-                val address = it
-                address.addressLineFirst = binding.line1.editText.text.toString()
-                address.addressLineSecond = binding.line2.editText.text.toString()
-                address.name = binding.recipientName.editText.text.toString()
-                when (_mapEntrySource) {
-                    MapEntrySource.ADD_ADDRESS -> {
-                        _mapVM?.saveUserAddress(address)
+            when (areInputFieldsValidated()) {
+                true -> {
+                    _curAddress?.let {
+                        val address = it
+                        address.addressLineFirst = binding.line1.editText.text.toString()
+                        address.addressLineSecond = binding.line2.editText.text.toString()
+                        address.name = binding.recipientName.editText.text.toString()
+                        when (_mapEntrySource) {
+                            MapEntrySource.ADD_ADDRESS -> {
+                                _mapVM?.saveUserAddress(address)
+                            }
+                            MapEntrySource.EDIT_ADDRESS -> {
+                                _mapVM?.editUserAddress(address)
+                            }
+                            else -> {}
+                        }
+                        AddressUtils.sendAddressToQuickGrocery(address)
+                        LocationHelper.onLocationChanged(
+                            LocationAndAddress(
+                                location = address.toLocationDetailsModel(),
+                                address = address.toUserAddressModel()
+                            )
+                        )
+                        onAddressSelectionCompleted()
                     }
-                    MapEntrySource.EDIT_ADDRESS -> {
-                        _mapVM?.editUserAddress(address)
-                    }
-                    else -> {}
                 }
-                AddressUtils.sendAddressToQuickGrocery(address)
-                LocationHelper.onLocationChanged(
-                    LocationAndAddress(
-                        location = address.toLocationDetailsModel(),
-                        address = address.toUserAddressModel()
-                    )
-                )
-
-                (activity as? AppCompatActivity)?.setResult(SearchAddressActivity.FINISH)
-                (activity as? AppCompatActivity)?.finish()
+                false -> {}
             }
         }
+    }
+
+    private fun areInputFieldsValidated(): Boolean {
+        var isValidationSuccessful = true
+        when (binding.line1.editText.text?.isEmpty()) {
+            true -> {
+                isValidationSuccessful = false
+                binding.line1.error = "Please enter your specific details"
+            }
+            false -> {
+                binding.line1.error = ""
+            }
+        }
+        when (binding.line2.editText.text?.isEmpty()) {
+            true -> {
+                isValidationSuccessful = false
+                binding.line2.error = "Please enter your nearby landmark"
+            }
+            false -> {
+                binding.line2.error = ""
+            }
+        }
+        when (binding.recipientName.editText.text?.isEmpty()) {
+            true -> {
+                isValidationSuccessful = false
+                binding.recipientName.error = "Please enter your name"
+            }
+            false -> {
+                binding.recipientName.error = ""
+            }
+        }
+        return isValidationSuccessful
+    }
+
+    private fun onAddressSelectionCompleted() {
+        (activity as? AppCompatActivity)?.setResult(SearchAddressActivity.FINISH)
+        (activity as? AppCompatActivity)?.finish()
     }
 
     private fun getEditTextWatcher(view: ZTextInputField): TextWatcher {

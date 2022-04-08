@@ -45,4 +45,13 @@ class MapVM(private val repo: LocationRepo): BaseViewModel() {
             repo.editUserAddress(address)
         }
     }
+
+    fun storeSuggestedAddress(address: Address?) {
+        viewModelScope.launch(apiCoroutineContext) {
+            val locationExists = repo.checkIfLocationExistsInDB(address)
+            if(locationExists.not()) {
+                address?.let { repo.storeRecentLocationSearch(it) }
+            }
+        }
+    }
 }
