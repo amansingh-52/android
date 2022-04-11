@@ -192,14 +192,6 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
                 }
                 else -> {
                     AddressUtils.sendAddressToQuickGrocery(_curAddress)
-                    _curAddress?.let {
-                        LocationHelper.onLocationChanged(
-                            LocationAndAddress(
-                                location = it.toLocationDetailsModel(),
-                                address = it.toUserAddressModel()
-                            )
-                        )
-                    }
                     onAddressSelectionCompleted()
                 }
             }

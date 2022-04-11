@@ -3,33 +3,28 @@ package com.grofers.customerapp.common.helpers
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.preferences.PreferencesManager
-import com.grofers.quickdelivery.common.helpers.LocationAndAddress
-import com.grofers.quickdelivery.ui.screens.cart.utils.CartConstants
+import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.utils.AddressUtils
 
 object LocationHelper {
     val defaultLocation = LatLng(0.0,0.0)
-    fun onLocationChanged(locationAndAddress: LocationAndAddress?) {
-        if (locationAndAddress?.address?.addressId?.equals(CartConstants.NO_ADDRESS_ID) == false) {
+    fun onLocationChanged(address: Address?) {
+        if (address?.id == -1) {
             PreferencesManager.putStringNow(
                 CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID,
-                locationAndAddress.address?.addressId.toString()
+                address.id.toString()
             )
             PreferencesManager.putStringNow(
                 CommonLib.SharedPrefsKeys.ADDRESS_LABEL,
-                locationAndAddress.address?.label
-            )
-            PreferencesManager.putStringNow(
-                CommonLib.SharedPrefsKeys.ADDRESS_LINE_FIRST,
-                locationAndAddress.location.displayLocation
+                address.label
             )
         } else {
             PreferencesManager.deleteStringNow(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID)
             PreferencesManager.deleteStringNow(CommonLib.SharedPrefsKeys.ADDRESS_LABEL)
-            PreferencesManager.deleteStringNow(CommonLib.SharedPrefsKeys.ADDRESS_LINE_FIRST)
         }
-        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LATITUDE, locationAndAddress?.location?.latitude.toString())
-        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LONGITUDE, locationAndAddress?.location?.longitude.toString())
-        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS, locationAndAddress?.location?.displayLocation)
+        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LATITUDE, address?.lat.toString())
+        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LONGITUDE, address?.lon.toString())
+        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS, AddressUtils.getDisplayString(address))
     }
 
     fun isLatLonPresent(): Boolean {

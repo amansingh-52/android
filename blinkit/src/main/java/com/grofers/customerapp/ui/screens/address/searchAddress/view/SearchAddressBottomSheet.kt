@@ -98,7 +98,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             true -> View.VISIBLE
             else -> View.GONE
         }
-        binding.searchBar.setIconColorRes(R.color.sushi_green_700)
+        binding.searchBar.setIconColorRes(com.zomato.sushilib.R.color.sushi_green_700)
         binding.searchBar.setImeOptions(EditorInfo.IME_ACTION_DONE)
     }
 
@@ -191,7 +191,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     }
 
     override fun getTheme(): Int {
-        return R.style.QDCustomBottomSheetDialogTheme
+//        return com.zomato.sushilib.R.style.QDCustomBottomSheetDialogTheme
     }
 
     override fun onSeeMoreButtonClicked() {
@@ -215,7 +215,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                         size = VariationType.VARIATION_500
                     )
                 ),
-                textColorRes = R.color.sushi_black,
+                textColorRes = com.zomato.sushilib.R.color.sushi_black,
                 textViewType = ZTextViewType.SEMIBOLD_500
             )
         )
@@ -283,12 +283,6 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                         AddressUtils.openMapActivity(activity,data, MapEntrySource.RECENT_SEARCHES, getString(R.string.confirm_location_title))
                     }
                     else -> {
-                        LocationHelper.onLocationChanged(
-                            LocationAndAddress(
-                                location = data.toLocationDetailsModel(),
-                                address = data.toUserAddressModel()
-                            )
-                        )
                         AddressUtils.sendAddressToQuickGrocery(data)
                         finishBottomSheetActivity()
                     }

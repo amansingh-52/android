@@ -7,6 +7,7 @@ import androidx.fragment.app.FragmentActivity
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.common.views.clickhandler.ActionCallback
 import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
@@ -25,6 +26,7 @@ import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.AddressSelectionType
 import com.grofers.quickdelivery.base.init.LocationDetails
 import com.grofers.quickdelivery.base.init.UserAddress
+import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.isValid
 import com.zomato.ui.atomiclib.annotations.FontName
@@ -49,19 +51,19 @@ object AddressUtils {
 
     const val MAX_SAVED_ADDRESS_TO_SHOW = 3
 
-    fun getDisplayString(address: Address): String {
+    fun getDisplayString(address: Address?): String {
         var displayString = ""
 
-        address.addressLineFirst?.let {
-            displayString = "$displayString$it "
-        }
-
-        address.addressLineSecond?.let {
-            displayString = "$displayString$it "
-        }
-
-        address.landmark?.let {
+        address?.addressLineFirst?.let {
             displayString = "$displayString$it"
+        }
+
+        address?.addressLineSecond?.let {
+            displayString = " $displayString$it"
+        }
+
+        address?.landmark?.let {
+            displayString = " $displayString$it"
         }
 
         return displayString
@@ -112,6 +114,7 @@ object AddressUtils {
                     addressLineSecond = it.addressLineSecond
                 )
             )
+            LocationHelper.onLocationChanged(it)
         }
     }
 
@@ -334,7 +337,7 @@ fun Address.toLocationDetailsModel() =
 
 fun Address.toUserAddressModel() = UserAddress(
     addressId = id,
-    location = LocationDetails(lat, lon),
+    location = LocationDetails(lat, lon, AddressUtils.getDisplayString(this)),
     label = label,
     addressLineFirst = addressLineFirst,
     addressLineSecond = addressLineSecond

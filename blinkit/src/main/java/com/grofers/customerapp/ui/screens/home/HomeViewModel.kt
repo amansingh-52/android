@@ -7,7 +7,9 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
+import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.BaseViewModel
 import com.grofers.quickdelivery.base.init.LocationDetails
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
@@ -51,15 +53,14 @@ class HomeViewModel(private val repository: HomeRepository) : BaseViewModel() {
         viewModelScope.launch(apiCoroutineContext) {
             val response = repository.getLocationInfo(id, lat, lon)
             
-            val location = LocationDetails(
-                response.coordinate.lat,
-                response.coordinate.lon,
-                response.displayAddress.addressLine
+            val address = Address(
+                lat = response.coordinate.lat,
+                lon = response.coordinate.lon,
+                addressLineFirst = response.displayAddress.addressLine,
+                addressLineSecond = response.displayAddress.description
             )
             
-            AddressAndLocationHelper.updateUserLocation(location)
-            LocationHelper.onLocationChanged(LocationAndAddress(location, null))
-            
+           AddressUtils.sendAddressToQuickGrocery(address)
             _shimmerBgVisibility.postValue(false)
         }
     }

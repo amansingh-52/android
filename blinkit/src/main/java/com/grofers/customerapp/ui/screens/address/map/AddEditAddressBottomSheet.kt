@@ -16,14 +16,12 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.helpers.LocationHelper
-import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.AddEditAddressBottomSheetBinding
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.AddressLabel
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
-import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.toLocationDetailsModel
 import com.grofers.customerapp.utils.toUserAddressModel
@@ -212,12 +210,6 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                             else -> {}
                         }
                         AddressUtils.sendAddressToQuickGrocery(address)
-                        LocationHelper.onLocationChanged(
-                            LocationAndAddress(
-                                location = address.toLocationDetailsModel(),
-                                address = address.toUserAddressModel()
-                            )
-                        )
                         onAddressSelectionCompleted()
                     }
                 }
