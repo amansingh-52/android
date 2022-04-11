@@ -95,7 +95,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 override fun gotLocation(location: Location?) {
                     super.gotLocation(location)
                     if (location != null) {
-                        AddressUtils.sendAddressToQuickGrocery(Address(lat = location.latitude, lon = location.longitude))
+                        saveLatLonInPreferences(location.latitude.toString(), location.longitude.toString())
                         fetchConfig(true, LatLon(previousLatLon.latitude.toString(), previousLatLon.longitude.toString()))
                     } else {
                         fetchConfig(false, null)
