@@ -10,11 +10,11 @@
     <LinearLayout
         android:id="@+id/icon_container"
         android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_height="@dimen/size_26"
         android:layout_marginTop="14dp"
         android:layout_marginBottom="@dimen/sushi_spacing_nano"
         android:gravity="center_horizontal|top"
-        android:orientation="horizontal"
+        android:orientation="vertical"
         app:layout_constraintBottom_toTopOf="@id/text_view"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
@@ -25,13 +25,13 @@
             android:layout_width="@dimen/size_26"
             android:layout_height="@dimen/size_26"
             android:textSize="@dimen/size_24"
+            android:textColor="@color/sushi_avacado_700"
             tools:text="@string/icon_font_offer_fill" />
 
         <com.zomato.ui.atomiclib.animation.ZLottieAnimationView
             android:id="@+id/lottie"
             android:layout_width="@dimen/size_26"
             android:layout_height="@dimen/size_26"
-            app:lottie_autoPlay="true"
             app:lottie_repeatMode="restart" />
 
     </LinearLayout>

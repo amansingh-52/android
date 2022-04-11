@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.bottomnavbar.tabs
 
+import android.animation.Animator
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
@@ -57,28 +58,40 @@ class TabView constructor(
     }
     
     private fun setSelectedData() {
-        if (shouldAnimate) {
-            binding.icon.visibility = View.GONE
-            
-            binding.lottie.visibility = View.VISIBLE
-            binding.lottie.setAnimationFromUrl(data.animation?.url)
-            binding.lottie.repeatCount = data.animation?.repeatCount ?: 0
-            binding.lottie.playAnimation()
-        } else {
-            binding.lottie.visibility = View.GONE
-            
-            binding.icon.visibility = View.VISIBLE
-            binding.icon.setIconData(
-                ZIconData.create(
-                    IconData(
-                        data.activeIcon ?: data.inactiveIcon,
-                        color = data.activeColor ?: ColorData(
-                            ColorName.AVACADO,
-                            VariationType.VARIATION_700
-                        )
+        binding.lottie.visibility = View.GONE
+        
+        binding.icon.visibility = View.VISIBLE
+        binding.icon.setIconData(
+            ZIconData.create(
+                IconData(
+                    data.activeIcon ?: data.inactiveIcon,
+                    color = data.activeColor ?: ColorData(
+                        ColorName.AVACADO,
+                        VariationType.VARIATION_700
                     )
                 )
             )
+        )
+        
+        if (shouldAnimate) {
+            binding.lottie.visibility = View.VISIBLE
+            binding.lottie.setAnimationFromUrl(data.animation?.url)
+            binding.lottie.repeatCount = data.animation?.repeatCount ?: 0
+            binding.lottie.addAnimatorListener(object : Animator.AnimatorListener {
+                override fun onAnimationStart(animation: Animator?) {
+                    /**
+                     * Doing this instead of directly assigning in shouldAnimate as
+                     * loading from url is slow sometimes and lottie is coming empty
+                     * while lottie is downloading/loading
+                     */
+                    binding.icon.visibility = View.GONE
+                }
+                
+                override fun onAnimationEnd(animation: Animator?) {}
+                override fun onAnimationCancel(animation: Animator?) {}
+                override fun onAnimationRepeat(animation: Animator?) {}
+            })
+            binding.lottie.playAnimation()
         }
         
         data.title?.let { title ->
