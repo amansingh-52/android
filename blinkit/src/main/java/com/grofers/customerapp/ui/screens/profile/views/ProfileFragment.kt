@@ -22,6 +22,7 @@ import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionBarIt
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVH
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVR
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterVR
+import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
@@ -102,6 +103,9 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                             QuickDeliveryLib.getManagePaymentsIntent(requireActivity())?.let { intent ->
                                     startActivity(intent)
                                 }
+                        }
+                        "open_support" -> {
+                            startActivity(Intent(activity, CustomerSupportActivity::class.java))
                         }
                     }
                 }

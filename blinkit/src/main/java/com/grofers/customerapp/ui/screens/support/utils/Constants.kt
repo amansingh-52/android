@@ -1,0 +1,18 @@
+package com.grofers.customerapp.ui.screens.support.utils
+
+object Constants {
+    const val ZOMATO_CHAT_CLIENT_ID = "ZOMATO_CHAT_CLIENT_ID"
+    const val ZOMATO_CHAT_USER_ID = "ZOMATO_CHAT_USER_ID"
+    const val ZOMATO_CHAT_USER_NAME = "ZOMATO_CHAT_USER_NAME"
+    const val ZOMATO_CHAT_BOT_REQUEST_CODE = 101
+    const val JUMBO_SYNC_DURATION = 3600
+    const val STAGING_SERVER_COOKIE_NAME = "forceserver"
+    const val STAGING_SERVER_COOKIE_VALUE = "aa132"
+    const val JUMBO_URL = "https://jumbo.blinkit.com/"
+    const val JUMBO_SOURCE = "android"
+    const val JUMBO_MARKET_TYPE = "android_market"
+    const val DEFAULT_CLIENT_ID = 10
+    const val PAYLOAD_FLOWTYPE = "flowType"
+    const val PAYLOAD_ORDER_ID = "order_id"
+    const val FLOWTYPE_VALUE =  "support"
+}

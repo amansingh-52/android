@@ -8,7 +8,7 @@ import android.widget.LinearLayout
 import androidx.annotation.IntDef
 import androidx.annotation.StyleRes
 import com.grofers.customerapp.R
-import com.grofers.customerapp.databinding.NoContentViewBinding
+import com.grofers.customerapp.databinding.BlinkitNoContentViewBinding
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.utils.INVALID_INT
@@ -22,7 +22,7 @@ class NoContentView @JvmOverloads constructor(
 ) : LinearLayout(context, attrs, defStyleAttr), ItemViewModelInterface<NoContentViewData> {
 
 
-    private val binding = NoContentViewBinding.inflate(LayoutInflater.from(context), this, true)
+    private val binding = BlinkitNoContentViewBinding.inflate(LayoutInflater.from(context), this, true)
 
     private var noContentViewData = NoContentViewData()
 
