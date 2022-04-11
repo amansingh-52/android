@@ -12,12 +12,7 @@ import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.common.views.clickhandler.ActionCallback
 import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
-import com.grofers.customerapp.ui.screens.address.common.models.Address
-import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
-import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIconData
-import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
-import com.grofers.customerapp.ui.screens.address.common.models.SectionHeaderData
-import com.grofers.customerapp.ui.screens.address.common.models.SeeMoreData
+import com.grofers.customerapp.ui.screens.address.common.models.*
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
@@ -26,7 +21,6 @@ import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.AddressSelectionType
 import com.grofers.quickdelivery.base.init.LocationDetails
 import com.grofers.quickdelivery.base.init.UserAddress
-import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.isValid
 import com.zomato.ui.atomiclib.annotations.FontName
@@ -59,11 +53,11 @@ object AddressUtils {
         }
 
         address?.addressLineSecond?.let {
-            displayString = " $displayString$it"
+            displayString = "$displayString, $it"
         }
 
         address?.landmark?.let {
-            displayString = " $displayString$it"
+            displayString = "$displayString, $it"
         }
 
         return displayString

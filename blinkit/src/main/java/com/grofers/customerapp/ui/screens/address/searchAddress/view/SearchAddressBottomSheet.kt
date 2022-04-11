@@ -35,9 +35,6 @@ import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivitySt
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.toAddressModel
-import com.grofers.customerapp.utils.toLocationDetailsModel
-import com.grofers.customerapp.utils.toUserAddressModel
-import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.FontName
@@ -98,7 +95,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             true -> View.VISIBLE
             else -> View.GONE
         }
-        binding.searchBar.setIconColorRes(com.zomato.sushilib.R.color.sushi_green_700)
+        binding.searchBar.setIconColorRes(R.color.sushi_green_700)
         binding.searchBar.setImeOptions(EditorInfo.IME_ACTION_DONE)
     }
 
@@ -191,7 +188,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     }
 
     override fun getTheme(): Int {
-//        return com.zomato.sushilib.R.style.QDCustomBottomSheetDialogTheme
+        return R.style.QDCustomBottomSheetDialogTheme
     }
 
     override fun onSeeMoreButtonClicked() {
@@ -215,7 +212,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                         size = VariationType.VARIATION_500
                     )
                 ),
-                textColorRes = com.zomato.sushilib.R.color.sushi_black,
+                textColorRes = R.color.sushi_black,
                 textViewType = ZTextViewType.SEMIBOLD_500
             )
         )
@@ -236,7 +233,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun onAddAddressClick() {
         super.onAddAddressClick()
-        val location = LocationHelper.getCurrentLatLng()
+        val location = LocationHelper.getPreviousLatLng()
         AddressUtils.openMapActivity(context,Address(
             lat = location.latitude,
             lon = location.longitude

@@ -1,8 +1,8 @@
 package com.grofers.customerapp.common.models.geocode
 
-import android.os.Parcelable
+import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
-import kotlinx.android.parcel.Parcelize
+import java.io.Serializable
 
 /**
  * Created by shubhamgupta on {28/03/22}
@@ -20,9 +20,9 @@ const val ADMINISTRATIVE_AREA_2 = "administrative_area_level_2"
 const val NAME = "name"
 const val ESTABLISHMENT = "establishment"
 
-@Parcelize
+
 data class AddressComponent(
-    @SerializedName("long_name")
+    @Expose @SerializedName("long_name")
     var name: String? = null,
     var types: ArrayList<String>? = null
-) : Parcelable
+) : Serializable

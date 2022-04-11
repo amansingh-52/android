@@ -1,5 +1,6 @@
 package com.grofers.customerapp.common.helpers
 
+import android.location.LocationManager
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.preferences.PreferencesManager
@@ -27,7 +28,7 @@ object LocationHelper {
         PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS, AddressUtils.getDisplayString(address))
     }
 
-    fun isLatLonPresent(): Boolean {
+    fun isPreviousLatLonPresent(): Boolean {
         if (PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "").isEmpty() || PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "").isEmpty()) {
             return false
         }
@@ -38,10 +39,44 @@ object LocationHelper {
         return Math.floor(latitude) == 0.0 && Math.floor(longitude) == 0.0
     }
 
-    fun getCurrentLatLng(): LatLng {
+    fun getPreviousLatLng(): LatLng {
         return LatLng(
             PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0").toDouble(),
             PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0").toDouble()
         )
+    }
+
+    fun isProviderEnabled(locationManager: LocationManager?): Boolean {
+        locationManager?.let {
+            return (isGPSEnabled(locationManager) || isNetworkEnabled(locationManager))
+        } ?: run {
+            return false
+        }
+    }
+
+    private fun isGPSEnabled(locationManager: LocationManager?): Boolean {
+        locationManager?.let {
+            try {
+                return when (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                    true -> true
+                    false -> false
+                }
+            }
+            catch (exception: Exception) {}
+        }
+        return false
+    }
+
+    private fun isNetworkEnabled(locationManager: LocationManager?): Boolean {
+        locationManager?.let {
+            try {
+                return when (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                    true -> true
+                    false -> false
+                }
+            }
+            catch (exception: Exception) {}
+        }
+        return false
     }
  }

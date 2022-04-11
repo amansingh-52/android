@@ -1,11 +1,17 @@
 package com.grofers.customerapp.ui.screens.home
 
+import android.Manifest
 import android.animation.Animator
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
+import androidx.core.app.ActivityCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.ViewModelProvider
 import com.google.gson.Gson
@@ -13,7 +19,10 @@ import com.google.gson.reflect.TypeToken
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.databinding.ActivityHomeBinding
 import com.grofers.customerapp.ui.bottomnavbar.adapters.HomeFragmentStateAdapter
@@ -21,13 +30,20 @@ import com.grofers.customerapp.ui.bottomnavbar.interactors.IBottomNavBarInteract
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomNavBarConfigData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabReselectedListener
+import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSearchFragment
+import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
+import com.grofers.customerapp.ui.screens.address.locationPicker.models.LocationInfo
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
-import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.grofers.customerapp.utils.*
+import com.grofers.quickdelivery.base.init.LocationDetails
+import com.grofers.quickdelivery.base.init.UserAddress
 import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
+import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.commons.helpers.getSafely
 import com.zomato.ui.lib.data.interfaces.TopLevelNavigator
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
@@ -35,6 +51,10 @@ import timber.log.Timber
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
     OnTabReselectedListener {
+    private lateinit var locationManager: LocationManager
+    private val previousLatLon = LocationHelper.getPreviousLatLng()
+    private val MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT = 1
+    private var refetchLocationChangeConfigCount = 0
     private val homeViewModel by lazy {
         ViewModelProvider(
             this,
@@ -50,9 +70,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         registerForActivityResult(StartActivityForResult()) { result ->
             when (result.resultCode) {
                 Activity.RESULT_OK -> {
-                    if (LocationHelper.isLatLonPresent()) {
-                        homeViewModel.fetchPrimaryConfig()
-                        homeViewModel.fetchSecondaryConfig()
+                    if (LocationHelper.isPreviousLatLonPresent()) {
+                        fetchConfig(false, null)
                         homeViewModel.getLocationInfo(
                             null,
                             PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"),
@@ -66,6 +85,38 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)) {
+            locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
+        }
+        if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
+            detectLocation(object: DeviceLocation.DeviceLocationResultCallback{
+                override fun gotLocation(location: Location?) {
+                    super.gotLocation(location)
+                    if (location != null) {
+                        AddressUtils.sendAddressToQuickGrocery(Address(lat = location.latitude, lon = location.longitude))
+                        fetchConfig(true, LatLon(previousLatLon.latitude.toString(), previousLatLon.longitude.toString()))
+                    } else {
+                        fetchConfig(false, null)
+                    }
+                }
+            }, DeviceLocation.LocationUpdateType.ONE_SHOT)
+        } else {
+            fetchConfig(false, null)
+        }
+    }
+
+    private fun canFetchDeviceLatLon(): Boolean {
+        return (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)
+                && LocationHelper.isProviderEnabled(locationManager)
+                && ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
+                == PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED)
+    }
+    
     override val bindingInflater: (LayoutInflater) -> ActivityHomeBinding
         get() = ActivityHomeBinding::inflate
 
@@ -80,8 +131,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         setUpViews()
         addAnimationListeners()
 //        setUpObservers()
-
-        fetchConfig()
 //        startNextActivity()
     }
 
@@ -154,8 +203,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     fun refreshFeed(){
-        homeViewModel.fetchPrimaryConfig()
-        homeViewModel.fetchSecondaryConfig()
+        fetchConfig(false, null)
         homeViewModel.getLocationInfo(
             null,
             PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"),
@@ -253,10 +301,43 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 openFeed()
             }
         }
+        ConfigCall.primaryConfigDataLD.observe(this) {
+            if (it?.isSuccess == true) {
+                if (it.shouldRefetchConfig && refetchLocationChangeConfigCount < MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT) {
+                    saveLatLonInPreferences(previousLatLon.latitude.toString(), previousLatLon.longitude.toString())
+                    fetchConfig(false, null)
+                    refetchLocationChangeConfigCount++
+                } else {
+                    updateCurrentAddress(it)
+                }
+            } else {
+                // todo handle failure
+            }
+        }
     }
 
-    private fun fetchConfig() {
-        homeViewModel.fetchPrimaryConfig()
+    private fun updateCurrentAddress(config: PrimaryConfigData) {
+        val nearestAddresses: List<Address>? = config.nearestAddresses
+        val locationInfo: LocationInfo? = config.locationInfo
+        if (nearestAddresses?.isNotEmpty() == true) {
+            val nearestAddress: Address = nearestAddresses[0]
+            AddressUtils.sendAddressToQuickGrocery(nearestAddress)
+        } else if (locationInfo != null) {
+            val geocodeAddressResult = locationInfo.geocodeResult?.addressResults.getSafely(0)
+            AddressUtils.sendAddressToQuickGrocery(Address(
+                lat = LocationHelper.getPreviousLatLng().latitude,
+                lon =  LocationHelper.getPreviousLatLng().longitude,
+                addressLineFirst = geocodeAddressResult?.formattedAddress ?: ""))
+        }
+    }
+
+    private fun saveLatLonInPreferences(lat: String, lon: String) {
+        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LATITUDE, lat)
+        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LONGITUDE, lon)
+    }
+    
+    private fun fetchConfig(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
+        homeViewModel.fetchPrimaryConfig(shouldFetchNearestAddress, previousLatLon)
         homeViewModel.fetchSecondaryConfig()
     }
 

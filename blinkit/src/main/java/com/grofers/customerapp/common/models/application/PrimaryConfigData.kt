@@ -66,7 +66,7 @@ data class PrimaryConfigData(
     var isShowWriteUs: Boolean = false,
     
     @Expose @SerializedName("fetch_config_on_previous_location")
-    protected var shouldRefetchConfig: Boolean = false,
+    var shouldRefetchConfig: Boolean = false,
     
     @Expose @SerializedName("service_area")
     var isServiceArea: Boolean = false,

@@ -22,15 +22,13 @@ class HomeViewModel(private val repository: HomeRepository) : BaseViewModel() {
     val shimmerBgVisibility: LiveData<Boolean>
         get() = _shimmerBgVisibility
 
-    fun fetchPrimaryConfig() {
+    fun fetchPrimaryConfig(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
         val currentLocation = LatLon(
             PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"),
-            PreferencesManager.get(
-                CommonLib.SharedPrefsKeys.LONGITUDE, "0.0"
-            )
+            PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0.0")
         )
         if (!AddressAndLocationHelper.checkIfLocationAbsent()) {
-            ConfigCall.fetchPrimaryConfig(currentLocation, shouldFetchNearestAddress = false, null)
+            ConfigCall.fetchPrimaryConfig(currentLocation, shouldFetchNearestAddress , previousLatLon)
         }
     }
 

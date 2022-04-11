@@ -123,7 +123,7 @@ class UserAddressesFragment : BaseToolbarFragment<FragmentUserAddressesBinding>(
 
     override fun onAddAddressClick() {
         super.onAddAddressClick()
-        val location = LocationHelper.getCurrentLatLng()
+        val location = LocationHelper.getPreviousLatLng()
         AddressUtils.openMapActivity(context,Address(
             lat = location.latitude,
             lon = location.longitude

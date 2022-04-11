@@ -1,26 +1,23 @@
 package com.grofers.customerapp.common.models.geocode
 
-import android.os.Parcelable
+import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
-import kotlinx.android.parcel.Parcelize
+import java.io.Serializable
 
 /**
  * Created by shubhamgupta on {28/03/22}
  */
 
-@Parcelize
 data class AddressResult(
-    @SerializedName("name")
+    @Expose @SerializedName("name")
     var name: String? = null,
 
-    @SerializedName("address_components")
+    @Expose @SerializedName("address_components")
     var addresses: ArrayList<AddressComponent>? = null,
 
-    @SerializedName("geometry")
+    @Expose @SerializedName("geometry")
     var geometry: Geometry? = null,
 
-    @SerializedName("formatted_address")
+    @Expose @SerializedName("formatted_address")
     var formattedAddress: String? = null
-) : Parcelable {
-
-}
+) : Serializable
