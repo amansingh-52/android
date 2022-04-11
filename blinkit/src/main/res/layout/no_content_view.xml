@@ -21,9 +21,11 @@
 
     <com.zomato.ui.atomiclib.atom.ZButton
         android:id="@+id/ncv_button"
-        android:text="refresh"
+        android:text="try again"
+        app:buttonColor="@color/GRG1"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:textSize="@dimen/size_8"
         android:layout_gravity="center"
         android:gravity="center" />
 
