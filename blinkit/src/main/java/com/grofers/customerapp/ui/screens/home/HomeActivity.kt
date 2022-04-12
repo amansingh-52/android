@@ -341,7 +341,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         homeViewModel.fetchSecondaryConfig()
     }
 
-    private fun startActivityLogin() {
+    fun startActivityLogin() {
         getResultForPhoneVerification.launch(
             Intent(this, ActivityLogin::class.java).apply {
                 action = intent.action

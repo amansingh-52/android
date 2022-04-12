@@ -112,7 +112,11 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                 override fun onItemClicked(data: TextListingData) {
                     when (data.title?.text) {
                         "address book" -> {
-                            UserAddressesActivity.startActivity(activity)
+                            if (LoginSignUpUtils.isUserLoggedIn()) {
+                                UserAddressesActivity.startActivity(activity)
+                            } else {
+                                openLoginActivity()
+                            }
                         }
                         "order history" -> {
                             startActivity(Intent(activity, BlinkitOrderHistoryActivity::class.java))
@@ -167,9 +171,6 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                         }
                         "about" -> {
                             startActivity(Intent(activity, AboutUsActivity::class.java))
-                        }
-                        "share the app" -> {
-                            startActivity(Intent(activity, MapActivity::class.java))
                         }
                     }
                 }
@@ -259,7 +260,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
     }
 
     private fun openLoginActivity() {
-        (activity as HomeActivity).startNextActivity()
+        (activity as HomeActivity).startActivityLogin()
     }
 
     override fun handleClickActionEvent(
