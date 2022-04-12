@@ -87,6 +87,7 @@
     <string name="otp_verification_title">OTP Verification</string>
     <string name="confirm_location_title">Confirm Location</string>
     <string name="edit_address_title">Edit Address</string>
+    <string name="try_again">Try Again</string>
 
     <string name="title_aboutUs">About Us</string>
     <string name="about_us_url">https://grofers.com/aboutus</string>
