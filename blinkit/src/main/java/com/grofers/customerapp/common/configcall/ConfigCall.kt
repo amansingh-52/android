@@ -43,6 +43,11 @@ object ConfigCall {
 
     }
 
+    fun invalidate() {
+        _primaryConfigFetched.postValue(false)
+        _primaryConfigData.postValue(null)
+    }
+
     fun fetchPrimaryConfig(
         currentLatLon: LatLon?,
         shouldFetchNearestAddress: Boolean,

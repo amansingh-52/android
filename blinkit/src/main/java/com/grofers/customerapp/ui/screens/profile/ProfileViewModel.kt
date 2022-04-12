@@ -3,6 +3,7 @@ package com.grofers.customerapp.ui.screens.profile
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.ui.screens.profile.models.ProfileResponse
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
@@ -34,6 +35,7 @@ class ProfileViewModel @Inject constructor(private val apiFetcher: ProfileReposi
         viewModelScope.launch {
             val isLogoutSuccessful = apiFetcher.fetchLogoutData().success ?: false
             if (isLogoutSuccessful && LoginSignUpUtils.isUserLoggedIn()) {
+                ConfigCall.invalidate()
                 viewModelScope.launch(Dispatchers.Main) {
                     LoginSignUpUtils.logoutUser(false)
                 }
