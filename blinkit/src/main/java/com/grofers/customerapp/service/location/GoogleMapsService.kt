@@ -87,30 +87,30 @@ class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(device
     }
 
     override fun setUpPolygonOverlay(polygon: Polygon) {
-        googleMap.addPolygon(
-                PolygonOptions()
-                        .addAll(polygon.coordinates)
-                        .fillColor(POLYGON_FILL_COLOUR)
-                        .strokeColor(POLYGON_STROKE_COLOUR.toInt())
-                        .strokeWidth(POLYGON_STROKE_WIDTH)
-        )
+//        googleMap.addPolygon(
+//                PolygonOptions()
+//                        .addAll(polygon.coordinates)
+//                        .fillColor(POLYGON_FILL_COLOUR)
+//                        .strokeColor(POLYGON_STROKE_COLOUR.toInt())
+//                        .strokeWidth(POLYGON_STROKE_WIDTH)
+//        )
     }
 
     override fun setUpTooltipOverlay(polygon: Polygon, view: View, surfaceView: FrameLayout) {
-        val point = googleMap.projection.toScreenLocation(polygon.centroid)
-        view.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
-        view.x = point.x - CommonLib.convertDpToPixel(MARKER_PADDING, context)
-        view.y = point.y - markerHeight - view.measuredHeight.toFloat()
-        surfaceView.addView(view)
+//        val point = googleMap.projection.toScreenLocation(polygon.centroid)
+//        view.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+//                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+//        view.x = point.x - CommonLib.convertDpToPixel(MARKER_PADDING, context)
+//        view.y = point.y - markerHeight - view.measuredHeight.toFloat()
+//        surfaceView.addView(view)
     }
 
     override fun setUpMarkerOverlay(polygon: Polygon) {
-        googleMap.addMarker(
-                MarkerOptions()
-                        .position(polygon.centroid)
-                        .icon(BitmapDescriptorFactory.fromBitmap(poiMarker))
-        )
+//        googleMap.addMarker(
+//                MarkerOptions()
+//                        .position(polygon.centroid)
+//                        .icon(BitmapDescriptorFactory.fromBitmap(poiMarker))
+//        )
     }
 
     override suspend fun getSuggestionsForString(searchQuery: String, latitude: String, longitude: String): List<GooglePlacesLocationObject> {

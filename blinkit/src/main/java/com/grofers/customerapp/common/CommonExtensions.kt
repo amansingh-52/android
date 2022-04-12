@@ -4,7 +4,9 @@ import android.content.Context
 import android.view.View
 import android.widget.Toast
 import androidx.fragment.app.FragmentManager
+import com.google.android.gms.maps.model.LatLng
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.grofers.customerapp.common.models.geocode.Coordinate
 import com.grofers.quickdelivery.base.BaseFragment
 
 enum class FragmentStackMethod {
@@ -64,4 +66,8 @@ fun <T> MutableList<T>.addIfNotExists(value: T) {
     if (!contains(value)) {
         add(value)
     }
+}
+
+fun Coordinate.toLatLng(): LatLng {
+    return LatLng(this.latitude, this.longitude)
 }

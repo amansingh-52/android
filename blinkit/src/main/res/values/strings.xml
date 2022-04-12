@@ -99,5 +99,6 @@
     <string name="go_to_settings">go to settings</string>
     <string name="cancel">cancel</string>
     <string name="bullet">\u2022</string>
+    <string name="your_order_will_be_delivered_here">your order will be delivered here</string>
 
 </resources>
