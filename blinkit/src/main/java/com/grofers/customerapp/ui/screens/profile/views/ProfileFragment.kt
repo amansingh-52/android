@@ -192,29 +192,19 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
     override fun setup() {
         initViews()
         baseRvView.init()
-//        viewModel.getProfileResponse().observe(viewLifecycleOwner){
-//            binding.header.title.text =
-//            binding.header.subtitle.text =
-//        }
+        viewModel.universalListUpdateEvent.observe(viewLifecycleOwner) {
+            it.updateAdapter(baseRvView.getAdapter())
+        }
+        viewModel.isUserLogoutSuccess.observe(viewLifecycleOwner) {
+            if (it) {
+                (activity as? HomeActivity)?.refreshFeed()
+            }
+        }
     }
 
     private fun initViews() {
         initProfileHeader()
         viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
-        viewModel.getProfileMockResponse().observe(viewLifecycleOwner) { responseData ->
-            val transformedData = viewModel.transformListingData(responseData)
-            baseRvView.getAdapter().clearItems()
-            baseRvView.getAdapter().setItems(transformedData.itemList)
-        }
-        viewModel.isUserLogoutSuccess.observe(viewLifecycleOwner) {
-            if (it && LoginSignUpUtils.isUserLoggedIn()) {
-                viewModel.logoutUser()
-                (activity as? HomeActivity)?.refreshFeed()
-            }
-        }
-        viewModel.getSideMenuData().observe(viewLifecycleOwner) {
-
-        }
     }
 
     private fun initProfileHeader() {
@@ -223,11 +213,11 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                 Constants.SharedPrefsKeys.USER_NAME,
                 null
             ).let {
-                if (!it.isNullOrBlank())
+                if (it.isNotBlank())
                     binding.header.title.text = it
             }
             PreferencesManager.get(Constants.SharedPrefsKeys.USER_PHONE, null).let {
-                if (!it.isNullOrBlank())
+                if (it.isNotBlank())
                     binding.header.subtitle.text = it
                 else
                     binding.header.subtitle.text =
