@@ -27,8 +27,10 @@ data class NitroOverlayData(
     
     var ncvData: NoContentViewData = NoContentViewData(),
     
-    var ncvRefreshClickListener: OnButtonClickListener? = null,
-    
+    var ncvSolidButtonRefreshClickListener: OnButtonClickListener? = null,
+
+    var ncvTextButtonRefreshClickListener: OnButtonClickListener? = null,
+
     var backgroundColor: Int = ResourceUtils.getColor(R.color.white),
     
     @LayoutRes

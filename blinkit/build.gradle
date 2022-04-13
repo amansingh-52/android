@@ -151,4 +151,7 @@ dependencies {
     implementation 'com.mapmyindia.sdk:mapmyindia-android-raster-sdk:2.5.1'
 
     implementation "com.zomato.chat:chatsdk-gms-release:0.6.4"
+
+    // Chrome Custom Tabs
+    implementation "androidx.browser:browser:1.4.0"
 }

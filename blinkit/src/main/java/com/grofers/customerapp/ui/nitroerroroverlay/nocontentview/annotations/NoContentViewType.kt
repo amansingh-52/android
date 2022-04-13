@@ -12,6 +12,7 @@ import androidx.annotation.IntDef
     NoContentViewType.TYPE_SOMETHING_WRONG,
     NoContentViewType.TYPE_NO_CONTENT,
     NoContentViewType.TYPE_NO_LOCATION,
+    NoContentViewType.TYPE_NON_SERVICEABLE,
 )
 @kotlin.annotation.Retention(AnnotationRetention.SOURCE)
 annotation class NoContentViewType {
@@ -21,5 +22,6 @@ annotation class NoContentViewType {
         const val TYPE_SOMETHING_WRONG = 1
         const val TYPE_NO_CONTENT = 2
         const val TYPE_NO_LOCATION = 3
+        const val TYPE_NON_SERVICEABLE = 4
     }
 }
