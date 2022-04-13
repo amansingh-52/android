@@ -42,6 +42,7 @@ class ProfileViewModel @Inject constructor(private val apiFetcher: ProfileReposi
                 QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
             }
             _isUserLogoutSuccess.postValue(isLogoutSuccessful)
+            _loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.NONE(getScreenType())
         }
     }
 }

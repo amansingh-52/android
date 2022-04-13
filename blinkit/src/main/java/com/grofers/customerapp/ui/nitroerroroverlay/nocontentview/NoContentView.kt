@@ -76,33 +76,28 @@ class NoContentView @JvmOverloads constructor(
     private fun populateNoContentViewData() {
         when (ncvData.ncvType) {
             NoContentViewType.TYPE_NO_INTERNET -> {
-                ncvData.imageDrawableId = ncvData.imageDrawableId ?: R.drawable.emp_no_internet
-                ncvData.titleTextId = ncvData.titleTextId ?: R.string.emptycases_no_internet
+                ncvData.imageDrawableId = R.drawable.emp_no_internet
+                ncvData.titleTextId = R.string.emptycases_no_internet
                 ncvData.solidButtonTextId = R.string.try_again
             }
             NoContentViewType.TYPE_SOMETHING_WRONG -> {
-                ncvData.imageDrawableId = ncvData.imageDrawableId ?: R.drawable.emp_server_error
-                ncvData.titleTextId = ncvData.titleTextId ?: R.string.something_went_wrong_try_again
-                ncvData.solidButtonTextId = ncvData.solidButtonTextId ?: R.string.try_again
+                ncvData.imageDrawableId = R.drawable.emp_server_error
+                ncvData.titleTextId = R.string.something_went_wrong_try_again
+                ncvData.solidButtonTextId = R.string.try_again
             }
             NoContentViewType.TYPE_NO_CONTENT -> {
-                ncvData.imageDrawableId = ncvData.imageDrawableId ?: R.drawable.emp_no_results
-                ncvData.titleTextId = ncvData.titleTextId ?: R.string.nothing_here
+                ncvData.imageDrawableId = R.drawable.emp_no_results
+                ncvData.titleTextId = R.string.nothing_here
             }
             NoContentViewType.TYPE_NO_LOCATION -> {
-                ncvData.imageDrawableId =
-                    ncvData.imageDrawableId ?: R.drawable.emp_location_not_found
-                ncvData.titleTextId = ncvData.titleTextId ?: R.string.location_not_found
+                ncvData.imageDrawableId = R.drawable.emp_location_not_found
+                ncvData.titleTextId = R.string.location_not_found
             }
             NoContentViewType.TYPE_NON_SERVICEABLE -> {
-                ncvData.imageDrawableId = ncvData.imageDrawableId ?: R.drawable.emp_non_serviceable
-                ncvData.titleTextId = ncvData.titleTextId ?: R.string.location_not_found
+                ncvData.imageDrawableId = R.drawable.emp_non_serviceable
+                ncvData.titleTextId = R.string.location_not_found
             }
-            else -> {
-                ncvData.imageDrawableId = ncvData.imageDrawableId ?: R.drawable.emp_server_error
-                ncvData.titleTextId = ncvData.titleTextId ?: R.string.something_went_wrong_try_again
-                ncvData.solidButtonTextId = ncvData.solidButtonTextId ?: R.string.try_again
-            }
+            else -> {}
         }
         
         populateNoContentView()

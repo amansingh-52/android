@@ -11,8 +11,12 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.databinding.FragmentProfileBinding
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
+import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
+import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.aboutUs.AboutUsActivity
-import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.userAddresses.views.UserAddressesActivity
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.screens.profile.ProfileRepository
@@ -35,12 +39,15 @@ import com.grofers.quickdelivery.base.action.popup.BlinkitPopupData
 import com.grofers.quickdelivery.base.action.popup.BottomShowcaseData
 import com.grofers.quickdelivery.base.interaction.InteractionClickHandler
 import com.grofers.quickdelivery.base.interaction.NextActionListener
+import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.base.Provider
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.view.viewrenderer.SnippetSeparatorVR
 import com.grofers.quickdelivery.ui.screens.orderhistory.BlinkitOrderHistoryActivity
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.action.ActionItemData
+import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import com.zomato.ui.atomiclib.utils.rv.viewrenderer.ZTextVR
 import com.zomato.ui.lib.data.listing.TextListingData
@@ -51,7 +58,7 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), InteractionClickHandler,
     Provider {
-
+    
     private val baseRvView: BaseRvViewInitializer by lazy {
         BaseRecyclerViewInitializerImpl(
             recyclerView = binding.rv,
@@ -62,7 +69,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
             spacingConfigurationProvider = ::getSpacingConfigProvider,
         )
     }
-
+    
     private val viewModel: ProfileViewModel by lazy {
         val supplier: Supplier<ProfileViewModel> =
             Supplier<ProfileViewModel> {
@@ -77,22 +84,22 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
             ProfileViewModel::class.java
         )
     }
-
+    
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         QuickDeliveryLib.initializePaymentsClient(requireActivity())
     }
-
+    
     override fun onDestroy() {
         super.onDestroy()
         QuickDeliveryLib.resetPaymentsClient()
     }
-
+    
     override fun onResume() {
         super.onResume()
         initViews()
     }
-
+    
     private fun getVerticalRenderers(): MutableList<Any> {
         return arrayListOf(
             SnippetSeparatorVR(),
@@ -100,7 +107,8 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                 override fun onActionItemClicked(actionBarItemData: ActionBarItemData) {
                     when (actionBarItemData.clickAction?.actionType) {
                         "open_payments_settings" -> {
-                            QuickDeliveryLib.getManagePaymentsIntent(requireActivity())?.let { intent ->
+                            QuickDeliveryLib.getManagePaymentsIntent(requireActivity())
+                                ?.let { intent ->
                                     startActivity(intent)
                                 }
                         }
@@ -129,7 +137,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                             this@ProfileFragment.childFragmentManager?.let {
                                 it.fragments.find { it1 -> it1 is BlinkitDialogFragment }
                                     ?.let { return }
-
+                                
                                 BlinkitDialogFragment.showFragment(
                                     BottomShowcaseData.getFromNetworkData(
                                         BlinkitPopupData(
@@ -182,35 +190,97 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
             TextTagItemViewRenderer(null),
         )
     }
-
+    
     companion object {
         fun newInstance(bundle: Bundle?) =
             ProfileFragment().apply {
                 arguments = bundle
             }
     }
-
+    
     override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentProfileBinding
         get() = FragmentProfileBinding::inflate
-
+    
     override fun setup() {
         initViews()
+        
         baseRvView.init()
+        
         viewModel.universalListUpdateEvent.observe(viewLifecycleOwner) {
             it.updateAdapter(baseRvView.getAdapter())
         }
+        
         viewModel.isUserLogoutSuccess.observe(viewLifecycleOwner) {
             if (it) {
                 (activity as? HomeActivity)?.refreshFeed()
             }
         }
+        
+        viewModel.loadingErrorOverlayDataType.observe(viewLifecycleOwner) {
+            when (it.state) {
+                LoadingErrorState.LOADING -> {
+                    binding.mainContent.visibility = View.GONE
+                    binding.nitroOverlay.apply {
+                        visibility = View.VISIBLE
+                        setItem(NitroOverlayData().apply {
+                            overlayType = OverlayType.PROGRESS_VIEW
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            progressBarSizeType = ProgressBarSizeType.DEFAULT
+                        })
+                    }
+                }
+                
+                LoadingErrorState.ERROR -> {
+                    binding.mainContent.visibility = View.GONE
+                    binding.nitroOverlay.apply {
+                        visibility = View.VISIBLE
+                        setItem(NitroOverlayData().apply {
+                            overlayType = OverlayType.NO_CONTENT_VIEW
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            ncvType =
+                                if (NetworkUtils.isNetworkAvailable(requireContext())) NoContentViewType.TYPE_SOMETHING_WRONG
+                                else NoContentViewType.TYPE_NO_INTERNET
+                            ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
+                            }
+                        })
+                    }
+                }
+                
+                LoadingErrorState.EMPTY -> {
+                    binding.mainContent.visibility = View.GONE
+                    binding.nitroOverlay.apply {
+                        visibility = View.VISIBLE
+                        setItem(NitroOverlayData().apply {
+                            overlayType = OverlayType.NO_CONTENT_VIEW
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            ncvType = NoContentViewType.TYPE_NO_CONTENT
+                            ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
+                            }
+                        })
+                    }
+                }
+                
+                LoadingErrorState.NONE -> {
+                    binding.mainContent.visibility = View.VISIBLE
+                    binding.nitroOverlay.apply {
+                        visibility = View.GONE
+                        setItem(NitroOverlayData().apply {
+                            overlayType = OverlayType.NONE
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                        })
+                    }
+                }
+            }
+        }
     }
-
+    
     private fun initViews() {
         initProfileHeader()
         viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
     }
-
+    
     private fun initProfileHeader() {
         if (LoginSignUpUtils.isUserLoggedIn()) {
             PreferencesManager.get(
@@ -237,7 +307,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
             }
         }
     }
-
+    
     private fun getEmptyProfileJsonFromAssets(): String {
         if (LoginSignUpUtils.isUserLoggedIn()) return context?.let { ctx ->
             ctx.assets.open("mocks/profile/profile-blinkit.json").bufferedReader()
@@ -248,15 +318,15 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                 .use { it.readText() }
         } ?: ""
     }
-
+    
     override fun getSpacingHelper(adapter: UniversalAdapter): SpacingHelper {
         return ProfileSpacingHelper(adapter)
     }
-
+    
     private fun openLoginActivity() {
         (activity as HomeActivity).startActivityLogin()
     }
-
+    
     override fun handleClickActionEvent(
         actionData: ActionItemData?,
         nextActionListener: NextActionListener?
@@ -265,7 +335,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
             viewModel.fetchLogoutResponse()
         }
     }
-
+    
     override fun <T> get(clazz: Class<T>): T? {
         if (clazz.isAssignableFrom(InteractionClickHandler::class.java))
             return this as? T?
