@@ -87,9 +87,18 @@
     <string name="otp_verification_title">OTP Verification</string>
     <string name="confirm_location_title">Confirm Location</string>
     <string name="edit_address_title">Edit Address</string>
+    <string name="try_again">Try Again</string>
 
     <string name="title_aboutUs">About Us</string>
     <string name="about_us_url">https://grofers.com/aboutus</string>
     <string name="about_us_v">v</string>
+
+    <string name="contacts_perm_never_ask_msg">You have denied the contacts permission. Please enable it from the \'Settings\' section of your phone.</string>
+    <string name="location_perm_post_never_ask_msg">you have denied the location permission. please enable it from the \'Settings\' section of your phone.</string>
+
+    <string name="go_to_settings">go to settings</string>
+    <string name="cancel">cancel</string>
+    <string name="bullet">\u2022</string>
+    <string name="your_order_will_be_delivered_here">your order will be delivered here</string>
 
 </resources>

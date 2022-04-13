@@ -26,7 +26,7 @@
 
 
     <!--NitroOverlay View-->
-    <declare-styleable name="BNitroOverlay">
+    <declare-styleable name="NitroOverlay">
         <attr name="overlay_size_type" format="enum">
             <enum name="FULL_SCREEN" value="1" />
             <enum name="RECYCLER_VIEW_ITEM" value="2" />
@@ -34,22 +34,21 @@
             <enum name="MINI" value="4" />
             <enum name="FULL_SCREEN_NO_BOUNDS" value="5" />
         </attr>
-        <attr name="nitro_overlay_background_color" format="color|reference" />
+        <attr name="background_color" format="color|reference" />
     </declare-styleable>
 
     <declare-styleable name="NoContentView">
         <attr name="title" format="string|reference"/>
-        <attr name="message" format="string|reference"/>
-        <attr name="nocontentview_type" format="enum">
+        <attr name="subtitle" format="string|reference"/>
+        <attr name="ncv_type" format="enum">
             <enum name="DEFAULT" value="-1"/>
             <enum name="NO_INTERNET" value="0"/>
             <enum name="SOMETHING_WRONG" value="1"/>
             <enum name="NO_CONTENT" value="2"/>
             <enum name="NO_LOCATION" value="3"/>
         </attr>
-        <attr name="buttonVisiblity" format="boolean"/>
-        <attr name="buttonText" format="string|reference"/>
-
+        <attr name="button" format="string|reference"/>
+        <attr name="button_visiblity" format="boolean"/>
     </declare-styleable>
 
 </resources>

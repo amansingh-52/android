@@ -82,6 +82,13 @@ def rootConfiguration = rootProject.ext
 repositories {
     maven { url 'https://maven.mapmyindia.com/repository/mapmyindia/' }
     flatDir { dirs 'libs' }
+    maven {
+        url = "https://zartifacts-406086765721.d.codeartifact.ap-southeast-1.amazonaws.com/maven/zomato-android-libs"
+        credentials {
+            username = "aws"
+            password = "***REMOVED***"
+        }
+    }
 }
 
 dependencies {
@@ -142,4 +149,6 @@ dependencies {
     implementation "org.androidannotations:androidannotations-api:4.6.0"
     kapt "org.androidannotations:androidannotations:4.6.0"
     implementation 'com.mapmyindia.sdk:mapmyindia-android-raster-sdk:2.5.1'
+
+    implementation "com.zomato.chat:chatsdk-gms-release:0.6.4"
 }

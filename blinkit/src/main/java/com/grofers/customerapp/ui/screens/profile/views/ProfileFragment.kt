@@ -23,6 +23,7 @@ import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionBarIt
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVH
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVR
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterVR
+import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
@@ -104,6 +105,9 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                                     startActivity(intent)
                                 }
                         }
+                        "open_support" -> {
+                            startActivity(Intent(activity, CustomerSupportActivity::class.java))
+                        }
                     }
                 }
             }),
@@ -113,10 +117,10 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                 override fun onItemClicked(data: TextListingData) {
                     when (data.title?.text) {
                         "address book" -> {
-                            if(LoginSignUpUtils.isUserLoggedIn()) {
+                            if (LoginSignUpUtils.isUserLoggedIn()) {
                                 UserAddressesActivity.startActivity(activity)
                             } else {
-                                activity?.showGrofersToast("please log in")
+                                openLoginActivity()
                             }
                         }
                         "order history" -> {
@@ -131,10 +135,13 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                                     BottomShowcaseData.getFromNetworkData(
                                         BlinkitPopupData(
                                             null, null, BlinkitPopupData.ExtraData(
-                                                null, null,
+                                                null,
+                                                heading = BlinkitPopupData.PopupTextObject(
+                                                    text = "LOG OUT"
+                                                ),
                                                 body = BlinkitPopupData.PopupTextObject(
                                                     text = "Are your sure do you want to logout?",
-                                                    textAlign = "center"
+                                                    textAlign = "left"
                                                 ),
                                                 buttons = BlinkitPopupData.PopupButtonListHolder(
                                                     null,
@@ -150,6 +157,10 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                                                         BlinkitPopupData.PopupButton(
                                                             action = null,
                                                             text = "Cancel"
+                                                        ),
+                                                        BlinkitPopupData.PopupButton(
+                                                            action = null,
+                                                            text = null
                                                         )
                                                     )
                                                 ),
@@ -165,9 +176,6 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                         }
                         "about" -> {
                             startActivity(Intent(activity, AboutUsActivity::class.java))
-                        }
-                        "share the app" -> {
-                            startActivity(Intent(activity, MapActivity::class.java))
                         }
                     }
                 }
@@ -189,29 +197,19 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
     override fun setup() {
         initViews()
         baseRvView.init()
-//        viewModel.getProfileResponse().observe(viewLifecycleOwner){
-//            binding.header.title.text =
-//            binding.header.subtitle.text =
-//        }
+        viewModel.universalListUpdateEvent.observe(viewLifecycleOwner) {
+            it.updateAdapter(baseRvView.getAdapter())
+        }
+        viewModel.isUserLogoutSuccess.observe(viewLifecycleOwner) {
+            if (it) {
+                (activity as? HomeActivity)?.refreshFeed()
+            }
+        }
     }
 
     private fun initViews() {
         initProfileHeader()
         viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
-        viewModel.getProfileMockResponse().observe(viewLifecycleOwner) { responseData ->
-            val transformedData = viewModel.transformListingData(responseData)
-            baseRvView.getAdapter().clearItems()
-            baseRvView.getAdapter().setItems(transformedData.itemList)
-        }
-        viewModel.isUserLogoutSuccess.observe(viewLifecycleOwner) {
-            if (it && LoginSignUpUtils.isUserLoggedIn()) {
-                viewModel.logoutUser()
-                (activity as? HomeActivity)?.refreshFeed()
-            }
-        }
-        viewModel.getSideMenuData().observe(viewLifecycleOwner) {
-
-        }
     }
 
     private fun initProfileHeader() {
@@ -220,11 +218,11 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                 Constants.SharedPrefsKeys.USER_NAME,
                 null
             ).let {
-                if (!it.isNullOrBlank())
+                if (it.isNotBlank())
                     binding.header.title.text = it
             }
             PreferencesManager.get(Constants.SharedPrefsKeys.USER_PHONE, null).let {
-                if (!it.isNullOrBlank())
+                if (it.isNotBlank())
                     binding.header.subtitle.text = it
                 else
                     binding.header.subtitle.text =
@@ -257,7 +255,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
     }
 
     private fun openLoginActivity() {
-        (activity as HomeActivity).startNextActivity()
+        (activity as HomeActivity).startActivityLogin()
     }
 
     override fun handleClickActionEvent(

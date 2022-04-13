@@ -7,7 +7,6 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.databinding.ActivityAboutUsBinding
-import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.FragmentAboutUsDetail
 import com.grofers.customerapp.utils.FragmentTransitionUtil.getBackwardAnimatedFragmentTransaction
 import com.grofers.customerapp.utils.FragmentTransitionUtil.getForwardAnimatedFragmentTransaction
@@ -42,8 +41,12 @@ class AboutUsActivity : BaseActivity<ActivityAboutUsBinding>() {
     }
 
     override fun onBackPressed() {
-        if (currentId == ActivityLogin.ID_ABOUT_US_DETAIL) {
-            supportFragmentManager.popBackStack()
+        if (currentId == ID_ABOUT_US_DETAIL) {
+            loadFragment(
+                null,
+                ID_ABOUT_US,
+                TAG_ABOUT_US
+            )
         } else {
             super.onBackPressed()
         }

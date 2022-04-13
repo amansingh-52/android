@@ -7,7 +7,7 @@ buildscript {
     ext.googleServicePlugin = '4.3.10'
     ext.firebaseCrashlyticsGradle = '2.8.1'
     ext.hiltAndroidGradlePlugin = '2.38.1'
-    ext.atomicUiKitVersion = '0.7.4'
+    ext.atomicUiKitVersion = '0.7.6'
     ext.paymentSDK = '1.6.2'
     ext.blurviewLibVersion = '1.6.6'
     ext.supportedDebugBuildResConfigs = providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().isPresent() ?
@@ -37,7 +37,7 @@ allprojects {
             url "https://zartifacts-406086765721.d.codeartifact.ap-southeast-1.amazonaws.com/maven/zomato-internal-android-libs"
             credentials {
                 username = "aws"
-                password = "***REMOVED***"
+                password = "***REMOVED***\n"
             }
         }
         maven { url 'https://developer.huawei.com/repo/' }

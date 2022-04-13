@@ -13,7 +13,8 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/QDTheme.NoActionBar"
-        tools:targetApi="S">
+        tools:targetApi="S"
+        tools:replace="android:supportsRtl">
 
         <!-- Truecaller SDK partner key -->
         <meta-data
@@ -77,6 +78,11 @@
             android:theme="@style/QDTheme.Transparent"
             android:launchMode="singleTop"
             tools:node="merge" />
+        <activity
+            android:name=".ui.screens.support.views.CustomerSupportActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            tools:node="merge"/>
         <!--suppress AndroidDomInspection -->
         <activity
             android:name="com.grofers.customerapp.ui.screens.aboutUs.AboutUsActivity"

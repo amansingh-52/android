@@ -37,7 +37,7 @@ data class BottomTabData(
                     route,
                     position,
                     networkData.text,
-                    networkData.data?.deeplink,
+                    networkData.data?.deeplink ?: networkData.action?.data?.deeplink,
                     networkData.icon,
                     networkData.icon,
                     animation = AnimationData(networkData.animation),

@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!--use tint to set color-->
     <ProgressBar
-        android:id="@+id/progress_bar2"
+        android:id="@+id/progress_bar"
         style="?android:attr/progressBarStyleSmall"
         android:indeterminateTint="?android:colorAccent"
         android:layout_width="@dimen/b_progressview_size_mini"
@@ -11,7 +10,7 @@
         android:layout_gravity="center" />
 
     <ViewStub
-        android:id="@+id/view_stub_shimmer_import"
+        android:id="@+id/view_stub_shimmer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_gravity="center"
@@ -19,7 +18,7 @@
         android:layout="@layout/layout_shimmer_wrapper" />
 
     <ViewStub
-        android:id="@+id/view_stub_ncv_import"
+        android:id="@+id/view_stub_ncv"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_gravity="center"

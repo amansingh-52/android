@@ -1,11 +1,17 @@
 package com.grofers.customerapp.ui.screens.home
 
+import android.Manifest
 import android.animation.Animator
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.location.Location
+import android.location.LocationManager
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
+import androidx.core.app.ActivityCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.ViewModelProvider
 import com.google.gson.Gson
@@ -13,7 +19,10 @@ import com.google.gson.reflect.TypeToken
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.databinding.ActivityHomeBinding
 import com.grofers.customerapp.ui.bottomnavbar.adapters.HomeFragmentStateAdapter
@@ -21,13 +30,19 @@ import com.grofers.customerapp.ui.bottomnavbar.interactors.IBottomNavBarInteract
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomNavBarConfigData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabReselectedListener
+import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSearchFragment
+import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
+import com.grofers.customerapp.ui.screens.address.locationPicker.models.LocationInfo
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
+import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.commons.helpers.getSafely
 import com.zomato.ui.lib.data.interfaces.TopLevelNavigator
 import dagger.hilt.android.AndroidEntryPoint
 import timber.log.Timber
@@ -35,24 +50,27 @@ import timber.log.Timber
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
     OnTabReselectedListener {
+    private lateinit var locationManager: LocationManager
+    private val previousLatLon = LocationHelper.getPreviousLatLng()
+    private val MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT = 1
+    private var refetchLocationChangeConfigCount = 0
     private val homeViewModel by lazy {
         ViewModelProvider(
             this,
             ViewModelProviderFactory(HomeViewModel::class.java) { HomeViewModel(HomeRepository()) }
         ).get(HomeViewModel::class.java)
     }
-
+    
     private val viewPagerAdapter by lazy {
         HomeFragmentStateAdapter(this)
     }
-
+    
     private val getResultForPhoneVerification =
         registerForActivityResult(StartActivityForResult()) { result ->
             when (result.resultCode) {
                 Activity.RESULT_OK -> {
-                    if (LocationHelper.isLatLonPresent()) {
-                        homeViewModel.fetchPrimaryConfig()
-                        homeViewModel.fetchSecondaryConfig()
+                    if (LocationHelper.isPreviousLatLonPresent()) {
+                        fetchConfig(false, null)
                         homeViewModel.getLocationInfo(
                             null,
                             PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"),
@@ -65,27 +83,69 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 else -> {}
             }
         }
-
+    
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        if (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)) {
+            locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
+        }
+        if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
+            detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
+                override fun gotLocation(location: Location?) {
+                    super.gotLocation(location)
+                    if (location != null) {
+                        saveLatLonInPreferences(
+                            location.latitude.toString(),
+                            location.longitude.toString()
+                        )
+                        fetchConfig(
+                            true,
+                            LatLon(
+                                previousLatLon.latitude.toString(),
+                                previousLatLon.longitude.toString()
+                            )
+                        )
+                    } else {
+                        fetchConfig(false, null)
+                    }
+                }
+            }, DeviceLocation.LocationUpdateType.ONE_SHOT)
+        } else {
+            fetchConfig(false, null)
+        }
+    }
+    
+    private fun canFetchDeviceLatLon(): Boolean {
+        return (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)
+                && LocationHelper.isProviderEnabled(locationManager)
+                && ActivityCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_FINE_LOCATION
+        )
+                == PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
+            this,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        ) == PackageManager.PERMISSION_GRANTED)
+    }
+    
     override val bindingInflater: (LayoutInflater) -> ActivityHomeBinding
         get() = ActivityHomeBinding::inflate
-
+    
     override fun customStatusBar(): QdStatusBarConfig {
         return QdStatusBarConfig(
             QdStatusBarConfig.StatusBarColorType.LIGHT,
             ResourceUtils.getColor(R.color.GRO3)
         )
     }
-
+    
     override fun setup() {
         setUpViews()
         addAnimationListeners()
 //        setUpObservers()
-
-        fetchConfig()
 //        startNextActivity()
     }
-
-
+    
+    
     override fun showBottomNavBar() {
         binding.bottomNavBar.apply {
             post {
@@ -97,17 +157,17 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                         override fun onAnimationStart(animation: Animator?) {
                             binding.bottomNavBar.visibility = View.VISIBLE
                         }
-
+                        
                         override fun onAnimationEnd(animation: Animator?) {}
-
+                        
                         override fun onAnimationCancel(animation: Animator?) {}
-
+                        
                         override fun onAnimationRepeat(animation: Animator?) {}
                     })
             }
         }
     }
-
+    
     override fun hideBottomNavBar() {
         binding.bottomNavBar.apply {
             post {
@@ -117,45 +177,44 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     .translationY(this.height.toFloat())
                     .setListener(object : Animator.AnimatorListener {
                         override fun onAnimationStart(animation: Animator?) {}
-
+                        
                         override fun onAnimationEnd(animation: Animator?) {
                             binding.bottomNavBar.visibility = View.GONE
                         }
-
+                        
                         override fun onAnimationCancel(animation: Animator?) {}
-
+                        
                         override fun onAnimationRepeat(animation: Animator?) {}
                     })
             }
         }
     }
-
+    
     override fun setBottomNavBarOffset(offset: Float) {
         val translation = when {
             offset < 0 -> 1f
             offset > 1 -> 0f
             else -> offset
         }
-
+        
         binding.bottomNavBar.apply {
             translationY = translation * height
         }
     }
-
+    
     override fun getBottomNavBarHeight(): Int = binding.bottomNavBar.height
-
+    
     override fun getBottomNavBarVisibility(): Int = binding.bottomNavBar.visibility
-
+    
     override fun onTabReselected(tabData: BottomTabData?) {
         val fragment = tabData?.let { viewPagerAdapter.getFragmentAt(it.position) }
         if (fragment is TopLevelNavigator) {
             fragment.goToTopLevel()
         }
     }
-
-    fun refreshFeed(){
-        homeViewModel.fetchPrimaryConfig()
-        homeViewModel.fetchSecondaryConfig()
+    
+    fun refreshFeed() {
+        fetchConfig(false, null)
         homeViewModel.getLocationInfo(
             null,
             PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"),
@@ -187,6 +246,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     "    {\n" +
                     "      \"icon_font\": \"e806\",\n" +
                     "      \"route\": \"search-tab\",\n" +
+                    "      \"action\": {\n" +
+                    "           \"type\": \"deeplink\",\n" +
+                    "           \"data\": {\n" +
+                    "               \"deeplink\": \"grofers://search-products\"\n" +
+                    "           }\n" +
+                    "      },\n" +
                     "      \"data\": {\n" +
                     "        \"deeplink\": \"grofers://search-products\"\n" +
                     "      },\n" +
@@ -215,6 +280,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 BottomTabData.getFromNetworkData(index, bottomBarConfigData)
             }
         )
+        // TODO: Uncomment for driving bottom tabs from network once icons come correct
+//        ConfigCall.primaryConfigData?.bottomBarConfig?.let {
+//            viewPagerAdapter.setItems(it.mapIndexedNotNull { index, bottomBarConfigData ->
+//                BottomTabData.getFromNetworkData(index, bottomBarConfigData)
+//            })
+//        }
         binding.bottomNavBar.setUpWithViewPager(
             binding.viewPager,
             tabAnimationProvider = object : BottomTabData.AnimationProvider {
@@ -224,16 +295,16 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             })
         binding.bottomNavBar.addOnTabReselectedListener(this)
     }
-
+    
     private fun setUpViews() {
         setUpViewPager()
     }
-
+    
     private fun setUpViewPager() {
         binding.viewPager.apply {
             isUserInputEnabled = false
             adapter = viewPagerAdapter
-
+            
             // Required since ViewPager Scraps the Fragments without this
             try {
                 offscreenPageLimit = 5
@@ -242,7 +313,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         }
     }
-
+    
     private fun setUpObservers() {
         homeViewModel.shimmerBgVisibility.observe(this) {
             if (it) {
@@ -253,14 +324,53 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 openFeed()
             }
         }
+        ConfigCall.primaryConfigDataLD.observe(this) {
+            if (it?.isSuccess == true) {
+                if (it.shouldRefetchConfig && refetchLocationChangeConfigCount < MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT) {
+                    saveLatLonInPreferences(
+                        previousLatLon.latitude.toString(),
+                        previousLatLon.longitude.toString()
+                    )
+                    fetchConfig(false, null)
+                    refetchLocationChangeConfigCount++
+                } else {
+                    updateCurrentAddress(it)
+                }
+            } else {
+                // todo handle failure
+            }
+        }
     }
-
-    private fun fetchConfig() {
-        homeViewModel.fetchPrimaryConfig()
+    
+    private fun updateCurrentAddress(config: PrimaryConfigData) {
+        val nearestAddresses: List<Address>? = config.nearestAddresses
+        val locationInfo: LocationInfo? = config.locationInfo
+        if (nearestAddresses?.isNotEmpty() == true) {
+            val nearestAddress: Address = nearestAddresses[0]
+            AddressUtils.sendAddressToQuickGrocery(nearestAddress)
+        } else if (locationInfo != null) {
+            val geocodeAddressResult = locationInfo.geocodeResult?.addressResults.getSafely(0)
+            AddressUtils.sendAddressToQuickGrocery(
+                Address(
+                    lat = LocationHelper.getPreviousLatLng().latitude,
+                    lon = LocationHelper.getPreviousLatLng().longitude,
+                    addressLineFirst = geocodeAddressResult?.formattedAddress ?: ""
+                )
+            )
+        }
+    }
+    
+    private fun saveLatLonInPreferences(lat: String, lon: String) {
+        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LATITUDE, lat)
+        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LONGITUDE, lon)
+    }
+    
+    private fun fetchConfig(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
+        homeViewModel.fetchPrimaryConfig(shouldFetchNearestAddress, previousLatLon)
         homeViewModel.fetchSecondaryConfig()
     }
-
-    private fun startActivityLogin() {
+    
+    fun startActivityLogin() {
         getResultForPhoneVerification.launch(
             Intent(this, ActivityLogin::class.java).apply {
                 action = intent.action
@@ -269,31 +379,31 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         )
     }
-
+    
     private fun addAnimationListeners() {
         binding.lottieSplash.addAnimatorListener(object : Animator.AnimatorListener {
             override fun onAnimationStart(p0: Animator?) {
             }
-
+            
             override fun onAnimationEnd(p0: Animator?) {
                 onAnimationFinished()
             }
-
+            
             override fun onAnimationCancel(p0: Animator?) {
                 onAnimationFinished()
             }
-
+            
             override fun onAnimationRepeat(p0: Animator?) {
             }
         })
     }
-
-    private fun onAnimationFinished(){
+    
+    private fun onAnimationFinished() {
         binding.lottieSplash.visibility = View.GONE
         startNextActivity()
         setUpObservers()
     }
-
+    
     fun startNextActivity() {
         if (!LoginSignUpUtils.isUserLoggedIn()) {
             startActivityLogin()
@@ -303,14 +413,14 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             openFeed()
         }
     }
-
+    
     private fun openAddressBottomSheet() {
         binding.shimmerBackground.visibility = View.VISIBLE
         LocationSearchFragment().show(supportFragmentManager, "location")
     }
-
+    
     companion object {
         private const val ANIMATION_DURATION = 150L
     }
-
+    
 }

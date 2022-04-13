@@ -8,77 +8,88 @@
     <FrameLayout
         android:id="@+id/map_view"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"/>
+        android:layout_height="match_parent" />
+
+    <FrameLayout
+        android:id="@+id/poi_title_container"
+        android:layout_width="match_parent"
+        app:layout_constraintStart_toStartOf="parent"
+        android:layout_height="match_parent" />
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/pin_message_layout"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/prompt_layout"
-        android:layout_marginBottom="@dimen/size_50"
-        android:layout_width="wrap_content"
-        android:visibility="visible"
-        android:orientation="vertical"
-        android:layout_height="wrap_content">
+        app:layout_constraintBottom_toTopOf="@id/prompt_layout">
 
-        <LinearLayout
-            android:orientation="vertical"
-            android:background="@drawable/rounded_rectangle_black_8"
-            android:padding="@dimen/padding_8"
-            android:id="@+id/pin_message_text_layout"
-            android:gravity="center"
+        <com.grofers.customerapp.common.views.TextViewRegularFont
+            android:id="@+id/txt_map_marker"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
-
-            <com.zomato.ui.atomiclib.atom.ZTextView
-                android:id="@+id/pin_title"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="@color/sushi_white"
-                android:textSize="@dimen/font_size_mini"
-                android:text="your order will be delivered here"
-                app:textViewType="SEMIBOLD_300"
-                tools:textColor="@color/color_white"
-                tools:text="your order will be delivered here"/>
-
-            <com.zomato.ui.atomiclib.atom.ZTextView
-                android:id="@+id/pin_subtitle"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="@dimen/font_size_tiny"
-                android:text="move pin to your exact location"
-                android:textColor="@color/sushi_white"
-                app:textViewType="REGULAR_200"
-                tools:textColor="@color/color_white"
-                tools:text="move pin to your exact location"/>
-        </LinearLayout>
+            android:background="@drawable/rounded_rectangle_black_48"
+            android:maxLines="1"
+            android:paddingLeft="@dimen/padding_12"
+            android:paddingTop="@dimen/padding_6"
+            android:paddingRight="@dimen/padding_12"
+            android:paddingBottom="@dimen/padding_6"
+            android:text="@string/your_order_will_be_delivered_here"
+            android:textColor="@color/white"
+            android:textSize="@dimen/font_icon_size_12"
+            app:layout_constraintBottom_toTopOf="@+id/img_map_marker"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent" />
 
         <ImageView
-            android:id="@+id/arrow"
+            android:id="@+id/img_map_marker_arrow"
             android:layout_width="wrap_content"
             android:layout_height="12dp"
-            app:layout_constraintTop_toBottomOf="@+id/pin_message_text_layout"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
             android:rotation="180"
             android:src="@drawable/arrow"
-            app:tint="@color/black"/>
+            app:tint="@color/black"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/txt_map_marker" />
 
         <ImageView
-            android:id="@+id/map_pin"
-            android:layout_width="@dimen/dimen_map_pin_size"
-            android:layout_height="@dimen/dimen_map_pin_size"
-            android:layout_centerInParent="true"
-            android:paddingBottom="@dimen/dimen_map_pin_bottom_padding"
-            android:src="@drawable/marker_pin_map"
-            android:visibility="visible"
-            app:layout_constraintTop_toBottomOf="@id/arrow"
-            app:layout_constraintLeft_toLeftOf="@id/arrow"
-            app:layout_constraintRight_toRightOf="@id/arrow"/>
+            android:id="@+id/img_map_marker"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:src="@drawable/map_location_pin"
+            android:paddingTop="@dimen/padding_10"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <LinearLayout
+            android:id="@+id/poi_marker_pin"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:gravity="center_horizontal"
+            android:paddingTop="@dimen/padding_10"
+            android:visibility="gone"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintRight_toRightOf="parent">
+
+            <com.grofers.customerapp.common.views.TextViewRegularFont
+                android:id="@+id/poi_marker_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/white"
+                android:paddingVertical="@dimen/padding_6"
+                android:paddingHorizontal="@dimen/padding_12"
+                android:textSize="@dimen/font_icon_size_12"
+                android:background="@drawable/rounded_rectangle_black_48" />
+
+            <ImageView
+                android:layout_width="@dimen/margin_2"
+                android:layout_height="@dimen/margin_24"
+                android:background="@drawable/rounded_rectangle_background_black" />
+        </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -154,7 +165,7 @@
             android:id="@+id/prompt_shimmer"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:paddingTop="@dimen/qd_margin_28"
+            android:paddingTop="@dimen/qd_margin_26"
             app:shimmer_duration="800">
             <include layout="@layout/map_prompt_shimmer_layout"/>
         </com.facebook.shimmer.ShimmerFrameLayout>

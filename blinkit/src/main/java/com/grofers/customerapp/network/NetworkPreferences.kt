@@ -1,6 +1,7 @@
 package com.grofers.customerapp.network;
 
 import android.util.Pair
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.helpers.ScreenMetricsHelper
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.common.preferences.PreferencesManager
@@ -145,11 +146,11 @@ internal class NetworkPreferences : NetworkPreferencesInterface {
             )
             put(
                 NetworkConstants.Headers.LATITUDE,
-                AddressAndLocationHelper.getCurrentLocation().latitude.toString()
+                LocationHelper.getPreviousLatLng().latitude.toString()
             )
             put(
                 NetworkConstants.Headers.LONGITUDE,
-                AddressAndLocationHelper.getCurrentLocation().longitude.toString()
+                LocationHelper.getPreviousLatLng().longitude.toString()
             )
 
             val cookie: String = PreferencesManager.get(

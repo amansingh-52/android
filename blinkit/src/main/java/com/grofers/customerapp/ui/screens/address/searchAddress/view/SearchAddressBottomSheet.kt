@@ -35,9 +35,6 @@ import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivitySt
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.toAddressModel
-import com.grofers.customerapp.utils.toLocationDetailsModel
-import com.grofers.customerapp.utils.toUserAddressModel
-import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.FontName
@@ -236,7 +233,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun onAddAddressClick() {
         super.onAddAddressClick()
-        val location = LocationHelper.getCurrentLatLng()
+        val location = LocationHelper.getPreviousLatLng()
         AddressUtils.openMapActivity(context,Address(
             lat = location.latitude,
             lon = location.longitude
@@ -283,12 +280,6 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                         AddressUtils.openMapActivity(activity,data, MapEntrySource.RECENT_SEARCHES, getString(R.string.confirm_location_title))
                     }
                     else -> {
-                        LocationHelper.onLocationChanged(
-                            LocationAndAddress(
-                                location = data.toLocationDetailsModel(),
-                                address = data.toUserAddressModel()
-                            )
-                        )
                         AddressUtils.sendAddressToQuickGrocery(data)
                         finishBottomSheetActivity()
                     }

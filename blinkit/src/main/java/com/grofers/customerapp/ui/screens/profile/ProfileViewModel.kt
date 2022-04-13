@@ -3,68 +3,45 @@ package com.grofers.customerapp.ui.screens.profile
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.ui.screens.profile.models.ProfileResponse
-import com.grofers.customerapp.ui.screens.profile.models.SideMenuData
-import com.grofers.customerapp.ui.screens.profile.utils.CurateProfileData
-import com.grofers.customerapp.ui.screens.profile.utils.ProfileData
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
+import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.BaseRvDataHolderImpl
-import com.grofers.quickdelivery.base.RvListHolder
-import com.grofers.quickdelivery.base.action.blinkitaction.deserializer.BlinkitGenericActionData
-import com.grofers.quickdelivery.ui.screens.widgetizedlayout.models.WidgetizedLayoutResponse
-import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
+import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorOverlayDataType
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(private val apiFetcher: ProfileRepository) :
-    BaseRvDataHolderImpl<WidgetizedLayoutResponse>(apiFetcher, apiFetcher) {
-
-
-    private val profileAPIData: MutableLiveData<ProfileResponse> = MutableLiveData()
-    private val profileWidgetizedData: MutableLiveData<WidgetizedLayoutResponse?> =
-        MutableLiveData()
-    private val logoutUser: MutableLiveData<Boolean> = MutableLiveData()
-
+    BaseRvDataHolderImpl<ProfileResponse>(apiFetcher, apiFetcher) {
+    
+    private val _isUserLogoutSuccess: MutableLiveData<Boolean> = MutableLiveData()
     val isUserLogoutSuccess: LiveData<Boolean>
-        get() = logoutUser
-    private val data: MutableLiveData<SideMenuData> = MutableLiveData()
-
+        get() = _isUserLogoutSuccess
+    
     fun fetchMockData(emptyJsonString: String) {
-        viewModelScope.launch() {
-            val profileApiData = apiFetcher.fetchMockProfile(emptyJsonString)
-            profileAPIData.postValue(profileApiData)
-            data.postValue(profileApiData.sideMenuData!!)
+        _loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.LOADING(getScreenType())
+        viewModelScope.launch {
+            handleResponseBase(apiFetcher.fetchMockProfile(emptyJsonString), ApiRequestType.DEFAULT)
         }
     }
-
+    
     fun fetchLogoutResponse() {
+        _loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.LOADING(getScreenType())
         viewModelScope.launch {
-            logoutUser.postValue(apiFetcher.fetchLogoutData().success!!)
+            val isLogoutSuccessful = apiFetcher.fetchLogoutData().success ?: false
+            if (isLogoutSuccessful && LoginSignUpUtils.isUserLoggedIn()) {
+                ConfigCall.invalidate()
+                viewModelScope.launch(Dispatchers.Main) {
+                    LoginSignUpUtils.logoutUser(false)
+                }
+                QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
+            }
+            _isUserLogoutSuccess.postValue(isLogoutSuccessful)
         }
-    }
-
-    fun getSideMenuData(): LiveData<SideMenuData> = data
-    fun getProfileMockResponse(): LiveData<ProfileResponse> = profileAPIData
-
-    fun logoutUser() {
-        LoginSignUpUtils.logoutUser(false)
-        viewModelScope.launch {
-            QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
-        }
-    }
-
-    fun getProfileResponse(): MutableLiveData<WidgetizedLayoutResponse?> = profileWidgetizedData
-
-    fun transformListingData(data: ProfileResponse?): RvListHolder {
-        val transformItems =
-            data?.sideMenuData?.let { CurateProfileData().curateData(ProfileData.create(it)) }
-        return CuratedDataHolder(transformItems ?: mutableListOf())
-    }
-
-    override fun handlePageActions(pageActions: List<BlinkitGenericActionData>) {
-        super.handlePageActions(pageActions)
     }
 }

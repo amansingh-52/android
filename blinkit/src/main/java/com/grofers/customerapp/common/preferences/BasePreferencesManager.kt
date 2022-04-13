@@ -3,10 +3,11 @@ package com.grofers.customerapp.common.preferences
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.SharedPreferences
+import android.text.TextUtils
 import com.google.gson.Gson
+import java.lang.reflect.Type
 
 open class BasePreferencesManager {
-
 
     private var prefs: SharedPreferences? = null
     private var editor: SharedPreferences.Editor? = null
@@ -118,6 +119,15 @@ open class BasePreferencesManager {
 
     open fun getInt(key: String?, minValue: Int): Int {
         return prefs?.getInt(key, minValue) ?: minValue
+    }
+
+    open fun <T> getObject(key: String?, classType: Type?, defaultValue: T): T {
+        val gson = Gson()
+        val jsonString: String? = prefs?.getString(key, null)
+        return if (TextUtils.isEmpty(jsonString)) defaultValue else gson.fromJson(
+            jsonString,
+            classType
+        )
     }
 
     @Synchronized

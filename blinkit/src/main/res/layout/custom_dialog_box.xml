@@ -1,0 +1,173 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/all_rounded_white_12dp"
+    android:orientation="vertical">
+
+    <com.grofers.customerapp.common.views.IconTextView
+        android:id="@+id/ic_dialog_pic"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textColor="@color/black"
+        android:textSize="80sp"
+        android:visibility="visible" />
+
+    <ImageView
+        android:id="@+id/dialog_image_top"
+        android:layout_width="144dp"
+        android:layout_height="144dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="@dimen/margin_18"
+        android:adjustViewBounds="true"
+        android:visibility="gone" />
+
+    <com.grofers.customerapp.common.views.TextViewBoldFont
+        android:id="@+id/dialog_delivery_title"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/ic_dialog_pic"
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="@dimen/margin_16"
+        android:layout_marginTop="@dimen/margin_24"
+        android:gravity="center"
+        android:textAlignment="center"
+        android:textColor="@color/black"
+        android:textSize="@dimen/font_size_xmedium"
+        tools:text="Title of Dialog" />
+
+    <com.grofers.customerapp.common.views.TextViewRegularFont
+        android:id="@+id/dialog_delivery_desc"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/dialog_delivery_title"
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="@dimen/margin_16"
+        android:layout_marginTop="@dimen/margin_4"
+        android:gravity="center"
+        android:maxLines="10"
+        android:scrollbars="vertical"
+        android:textAlignment="center"
+        android:textColor="@color/light_grey_666666"
+        android:textSize="@dimen/font_size_tiny"
+        tools:text="This is the description of the Dialog" />
+
+    <com.grofers.customerapp.common.views.TextViewRegularFont
+        android:id="@+id/desc_part2"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/dialog_delivery_desc"
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="@dimen/margin_16"
+        android:layout_marginTop="@dimen/margin_4"
+        android:gravity="center"
+        android:maxLines="10"
+        android:scrollbars="vertical"
+        android:textAlignment="center"
+        android:textColor="@color/light_grey_666666"
+        android:textSize="@dimen/font_size_small"
+        tools:text="This is 2nd description of the Dialog" />
+
+    <ImageView
+        android:id="@+id/dialog_image"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/dialog_delivery_desc"
+        android:layout_centerHorizontal="true"
+        android:layout_marginLeft="@dimen/padding_18"
+        android:layout_marginRight="@dimen/padding_18"
+        android:adjustViewBounds="true"
+        android:maxWidth="120dp"
+        android:maxHeight="120dp"
+        android:visibility="gone" />
+
+    <ScrollView
+        android:id="@+id/dialog_bullet_list_parent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@+id/dialog_delivery_desc"
+        android:layout_marginLeft="-3dp"
+        android:paddingTop="@dimen/padding_6"
+        android:paddingBottom="@dimen/padding_6"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/dialog_bullet_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="@dimen/margin_24"
+        android:background="@color/GBL5" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <com.grofers.customerapp.common.views.TextViewMediumFont
+                android:id="@+id/btn_negative"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="@dimen/padding_4"
+                android:paddingVertical="@dimen/padding_12"
+                android:textColor="@color/black"
+                android:textSize="@dimen/font_size_mini"
+                tools:text="Negative Button" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="match_parent"
+                android:background="@color/GBL5" />
+
+            <com.grofers.customerapp.common.views.TextViewMediumFont
+                android:id="@+id/btn_positive"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:gravity="center"
+                android:maxLines="1"
+                android:paddingHorizontal="@dimen/padding_4"
+                android:paddingVertical="@dimen/padding_12"
+                android:textColor="@color/grofers_green"
+                android:textSize="@dimen/font_size_mini"
+                tools:text="Positive Button" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/cancel_separator"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="@color/GBL5" />
+
+        <com.grofers.customerapp.common.views.TextViewMediumFont
+            android:id="@+id/btn_cancel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:paddingHorizontal="@dimen/padding_4"
+            android:paddingVertical="@dimen/padding_12"
+            android:textColor="@color/black"
+            android:textSize="@dimen/font_size_mini"
+            android:visibility="visible"
+            tools:text="Cancel Button" />
+    </LinearLayout>
+</LinearLayout>

@@ -1,6 +1,7 @@
 package com.grofers.customerapp.ui.screens.profile
 
 import com.grofers.customerapp.ui.screens.login.models.LogoutResponse
+import com.grofers.customerapp.ui.screens.profile.models.ProfileResponse
 import com.grofers.quickdelivery.ui.screens.widgetizedlayout.models.WidgetizedLayoutResponse
 import com.grofers.quickdelivery.ui.screens.widgetizedlayout.utils.WidgetizedLayoutConstants
 import retrofit2.http.FieldMap
@@ -20,5 +21,5 @@ interface ProfileApi {
     suspend fun loadLayout(
         @Path(WidgetizedLayoutConstants.Api.PATH_PARAM_WIDGET_LAYOUT_ID) widgetLayoutId: String,
         @QueryMap queryParams: Map<String, String?>
-    ): WidgetizedLayoutResponse
+    ): ProfileResponse
 }

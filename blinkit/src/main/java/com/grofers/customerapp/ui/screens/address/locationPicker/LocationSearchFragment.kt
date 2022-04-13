@@ -17,6 +17,7 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.databinding.LocationSearchFragmentBinding
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.home.HomeActivity
+import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.SpacingHelper
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
@@ -97,22 +98,19 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
 
     private fun setObservers() {
         viewModel.addressSelectionEventLd.observe(viewLifecycleOwner) {
-            AddressAndLocationHelper.updateUserAddress(it)
-            LocationHelper.onLocationChanged(LocationAndAddress(it.location, it))
+            AddressUtils.sendAddressToQuickGrocery(it)
             dismiss()
             (activity as? HomeActivity)?.openFeed()
         }
 
         viewModel.suggestionSelectionEventLd.observe(viewLifecycleOwner) {
-            AddressAndLocationHelper.updateUserLocation(it)
-            LocationHelper.onLocationChanged(LocationAndAddress(it, null))
+            AddressUtils.sendAddressToQuickGrocery(it)
             dismiss()
             (activity as? HomeActivity)?.openFeed()
         }
 
         viewModel.deviceLocationInfoLd.observe(viewLifecycleOwner) {
-            AddressAndLocationHelper.updateUserLocation(it)
-            LocationHelper.onLocationChanged(LocationAndAddress(it, null))
+            AddressUtils.sendAddressToQuickGrocery(it)
             dismiss()
             (activity as? HomeActivity)?.openFeed()
         }

@@ -3,6 +3,7 @@ package com.grofers.customerapp
 import android.app.Activity
 import android.app.Application
 import android.content.Context
+import android.content.Intent
 import android.view.View
 import androidx.fragment.app.FragmentActivity
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
@@ -16,13 +17,18 @@ import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.network.NetworkPreferences
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.service.database.DatabaseManager
-import com.grofers.customerapp.ui.overlay.NitroOverlay
-import com.grofers.customerapp.ui.overlay.NitroOverlayData
-import com.grofers.customerapp.ui.overlay.NitroOverlayType
-import com.grofers.customerapp.ui.overlay.NoContentView
-import com.grofers.customerapp.ui.overlay.NoContentViewData
+import com.grofers.customerapp.ui.nitroerroroverlay.NitroOverlay
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
+import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
+import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.ui.screens.support.utils.Constants
+import com.grofers.customerapp.ui.screens.support.utils.JumboAppCommunicatorImpl
+import com.grofers.customerapp.ui.screens.support.utils.ZomatoChatSdkImpl
+import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.ScreenType
@@ -38,11 +44,15 @@ import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.ui.screens.cart.utils.CartConstants
+import com.library.zomato.jumbo2.Jumbo
+import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.commons.network.HttpManager
 import com.zomato.commons.network.NetworkConfig
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.init.AtomicUiKit
+import com.zomato.zimageloader.ZImageLoader
 import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
@@ -96,10 +106,10 @@ class BlinkitApplication : Application() {
                                         setItem(NitroOverlayData().apply {
                                             overlayType =
                                                 if (getShimmerLayoutId(loadingErrorStateData.screenType) != null)
-                                                    NitroOverlayType.OverlayType.SHIMMER
-                                                else NitroOverlayType.OverlayType.PROGRESS_VIEW
-                                            sizeType = NitroOverlayType.OverlaySizeType.FULL_SCREEN
-                                            progressBarType = NitroOverlayType.ProgressBarType.DEFAULT
+                                                    OverlayType.SHIMMER_VIEW
+                                                else OverlayType.PROGRESS_VIEW
+                                            overlaySizeType = OverlaySizeType.FULL_SCREEN
+                                            progressBarSizeType = ProgressBarSizeType.DEFAULT
                                             shimmerLayoutID =
                                                 getShimmerLayoutId(loadingErrorStateData.screenType) ?: 0
                                         })
@@ -109,11 +119,11 @@ class BlinkitApplication : Application() {
                                 LoadingErrorState.ERROR -> {
                                     NitroOverlay<NitroOverlayData>(context).apply {
                                         setItem(NitroOverlayData().apply {
-                                            overlayType = NitroOverlayType.OverlayType.NO_CONTENT_VIEW
-                                            sizeType = NitroOverlayType.OverlaySizeType.FULL_SCREEN
+                                            overlayType = OverlayType.NO_CONTENT_VIEW
+                                            overlaySizeType = OverlaySizeType.FULL_SCREEN
                                             ncvType =
-                                                if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentView.TYPE_SOMETHING_WRONG
-                                                else NoContentView.TYPE_NO_INTERNET
+                                                if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
+                                                else NoContentViewType.TYPE_NO_INTERNET
                                             ncvRefreshClickListener =
                                                 OnButtonClickListener {
                                                     loadingErrorStateData.refreshClickListener?.onClick(it)
@@ -125,9 +135,9 @@ class BlinkitApplication : Application() {
                                 LoadingErrorState.EMPTY -> {
                                     NitroOverlay<NitroOverlayData>(context).apply {
                                         setItem(NitroOverlayData().apply {
-                                            overlayType = NitroOverlayType.OverlayType.NO_CONTENT_VIEW
-                                            sizeType = NitroOverlayType.OverlaySizeType.FULL_SCREEN
-                                            ncvType = NoContentView.TYPE_NO_CONTENT
+                                            overlayType = OverlayType.NO_CONTENT_VIEW
+                                            overlaySizeType = OverlaySizeType.FULL_SCREEN
+                                            ncvType = NoContentViewType.TYPE_NO_CONTENT
                                             ncvRefreshClickListener =
                                                 OnButtonClickListener {
                                                     loadingErrorStateData.refreshClickListener?.onClick(it)
@@ -139,8 +149,8 @@ class BlinkitApplication : Application() {
                                 LoadingErrorState.NONE -> {
                                     NitroOverlay<NitroOverlayData>(context).apply {
                                         setItem(NitroOverlayData().apply {
-                                            overlayType = NitroOverlayType.OverlayType.NONE
-                                            sizeType = NitroOverlayType.OverlaySizeType.FULL_SCREEN
+                                            overlayType = OverlayType.NONE
+                                            overlaySizeType = OverlaySizeType.FULL_SCREEN
                                         })
                                     }
                                 }
@@ -155,9 +165,9 @@ class BlinkitApplication : Application() {
                                 LoadingErrorState.LOADING -> {
                                     NitroOverlay<NitroOverlayData>(context).apply {
                                         setItem(NitroOverlayData().apply {
-                                            overlayType = NitroOverlayType.OverlayType.PROGRESS_VIEW
-                                            sizeType = NitroOverlayType.OverlaySizeType.RECYCLER_VIEW_ITEM
-                                            progressBarType = NitroOverlayType.ProgressBarType.MINI
+                                            overlayType = OverlayType.PROGRESS_VIEW
+                                            overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
+                                            progressBarSizeType = ProgressBarSizeType.MINI
                                         })
                                     }
                                 }
@@ -165,12 +175,11 @@ class BlinkitApplication : Application() {
                                 LoadingErrorState.ERROR -> {
                                     NitroOverlay<NitroOverlayData>(context).apply {
                                         setItem(NitroOverlayData().apply {
-                                            overlayType = NitroOverlayType.OverlayType.NO_CONTENT_VIEW
-                                            sizeType = NitroOverlayType.OverlaySizeType.RECYCLER_VIEW_ITEM
-                                            noContentViewData = NoContentViewData(
-                                                if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentView.TYPE_SOMETHING_WRONG
-                                                else NoContentView.TYPE_NO_INTERNET
-                                            )
+                                            overlayType = OverlayType.NO_CONTENT_VIEW
+                                            overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
+                                            ncvType =
+                                                if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
+                                                else NoContentViewType.TYPE_NO_INTERNET
                                             ncvRefreshClickListener =
                                                 OnButtonClickListener {
                                                     loadingErrorStateData.refreshClickListener?.onClick(it)
@@ -182,9 +191,9 @@ class BlinkitApplication : Application() {
                                 LoadingErrorState.EMPTY -> {
                                     NitroOverlay<NitroOverlayData>(context).apply {
                                         setItem(NitroOverlayData().apply {
-                                            overlayType = NitroOverlayType.OverlayType.NO_CONTENT_VIEW
-                                            sizeType = NitroOverlayType.OverlaySizeType.RECYCLER_VIEW_ITEM
-                                            ncvType = NoContentView.TYPE_NO_CONTENT
+                                            overlayType = OverlayType.NO_CONTENT_VIEW
+                                            overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
+                                            ncvType = NoContentViewType.TYPE_NO_CONTENT
                                             ncvRefreshClickListener =
                                                 OnButtonClickListener {
                                                     loadingErrorStateData.refreshClickListener?.onClick(it)
@@ -196,8 +205,8 @@ class BlinkitApplication : Application() {
                                 LoadingErrorState.NONE -> {
                                     NitroOverlay<NitroOverlayData>(context).apply {
                                         setItem(NitroOverlayData().apply {
-                                            overlayType = NitroOverlayType.OverlayType.NONE
-                                            sizeType = NitroOverlayType.OverlaySizeType.RECYCLER_VIEW_ITEM
+                                            overlayType = OverlayType.NONE
+                                            overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
                                         })
                                     }
                                 }
@@ -220,10 +229,10 @@ class BlinkitApplication : Application() {
                                         setItem(NitroOverlayData().apply {
                                             overlayType =
                                                 if (getShimmerLayoutId(loadingErrorStateData.screenType) != null)
-                                                    NitroOverlayType.OverlayType.SHIMMER
-                                                else NitroOverlayType.OverlayType.PROGRESS_VIEW
-                                            sizeType = NitroOverlayType.OverlaySizeType.FULL_SCREEN_NO_BOUNDS
-                                            progressBarType = NitroOverlayType.ProgressBarType.DEFAULT
+                                                    OverlayType.SHIMMER_VIEW
+                                                else OverlayType.PROGRESS_VIEW
+                                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                                            progressBarSizeType = ProgressBarSizeType.DEFAULT
                                             shimmerLayoutID =
                                                 getShimmerLayoutId(loadingErrorStateData.screenType) ?: 0
                                         })
@@ -231,11 +240,11 @@ class BlinkitApplication : Application() {
 
                                     LoadingErrorState.ERROR -> {
                                         setItem(NitroOverlayData().apply {
-                                            overlayType = NitroOverlayType.OverlayType.NO_CONTENT_VIEW
-                                            sizeType = NitroOverlayType.OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                                            overlayType = OverlayType.NO_CONTENT_VIEW
+                                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
                                             ncvType =
-                                                if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentView.TYPE_SOMETHING_WRONG
-                                                else  NoContentView.TYPE_NO_INTERNET
+                                                if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
+                                                else  NoContentViewType.TYPE_NO_INTERNET
                                             ncvRefreshClickListener = OnButtonClickListener {
                                                 loadingErrorStateData.refreshClickListener?.onClick(it)
                                             }
@@ -244,9 +253,9 @@ class BlinkitApplication : Application() {
 
                                     LoadingErrorState.EMPTY -> {
                                         setItem(NitroOverlayData().apply {
-                                            overlayType = NitroOverlayType.OverlayType.NO_CONTENT_VIEW
-                                            sizeType = NitroOverlayType.OverlaySizeType.FULL_SCREEN_NO_BOUNDS
-                                            ncvType = NoContentView.TYPE_NO_CONTENT
+                                            overlayType = OverlayType.NO_CONTENT_VIEW
+                                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                                            ncvType = NoContentViewType.TYPE_NO_CONTENT
                                             ncvRefreshClickListener = OnButtonClickListener {
                                                 loadingErrorStateData.refreshClickListener?.onClick(it)
                                             }
@@ -255,8 +264,8 @@ class BlinkitApplication : Application() {
 
                                     LoadingErrorState.NONE -> {
                                         setItem(NitroOverlayData().apply {
-                                            overlayType = NitroOverlayType.OverlayType.NONE
-                                            sizeType = NitroOverlayType.OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                                            overlayType = OverlayType.NONE
+                                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
                                         })
                                     }
 
@@ -269,20 +278,19 @@ class BlinkitApplication : Application() {
 
                                     LoadingErrorState.LOADING -> {
                                         setItem(NitroOverlayData().apply {
-                                            overlayType = NitroOverlayType.OverlayType.PROGRESS_VIEW
-                                            sizeType = NitroOverlayType.OverlaySizeType.RECYCLER_VIEW_ITEM
-                                            progressBarType = NitroOverlayType.ProgressBarType.MINI
+                                            overlayType = OverlayType.PROGRESS_VIEW
+                                            overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
+                                            progressBarSizeType = ProgressBarSizeType.MINI
                                         })
                                     }
 
                                     LoadingErrorState.ERROR -> {
                                         setItem(NitroOverlayData().apply {
-                                            overlayType = NitroOverlayType.OverlayType.NO_CONTENT_VIEW
-                                            sizeType = NitroOverlayType.OverlaySizeType.RECYCLER_VIEW_ITEM
-                                            noContentViewData = NoContentViewData(
-                                                if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentView.TYPE_SOMETHING_WRONG
-                                                else NoContentView.TYPE_NO_INTERNET
-                                            )
+                                            overlayType = OverlayType.NO_CONTENT_VIEW
+                                            overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
+                                            ncvType =
+                                                if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
+                                                else  NoContentViewType.TYPE_NO_INTERNET
                                             ncvRefreshClickListener = OnButtonClickListener {
                                                 loadingErrorStateData.refreshClickListener?.onClick(it)
                                             }
@@ -291,9 +299,9 @@ class BlinkitApplication : Application() {
 
                                     LoadingErrorState.EMPTY -> {
                                         setItem(NitroOverlayData().apply {
-                                            overlayType = NitroOverlayType.OverlayType.NO_CONTENT_VIEW
-                                            sizeType = NitroOverlayType.OverlaySizeType.RECYCLER_VIEW_ITEM
-                                            ncvType = NoContentView.TYPE_NO_CONTENT
+                                            overlayType = OverlayType.NO_CONTENT_VIEW
+                                            overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
+                                            ncvType = NoContentViewType.TYPE_NO_CONTENT
                                             ncvRefreshClickListener = OnButtonClickListener {
                                                 loadingErrorStateData.refreshClickListener?.onClick(it)
                                             }
@@ -302,8 +310,8 @@ class BlinkitApplication : Application() {
 
                                     LoadingErrorState.NONE -> {
                                         setItem(NitroOverlayData().apply {
-                                            overlayType = NitroOverlayType.OverlayType.NONE
-                                            sizeType = NitroOverlayType.OverlaySizeType.RECYCLER_VIEW_ITEM
+                                            overlayType = OverlayType.NONE
+                                            overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
                                         })
                                     }
 
@@ -350,10 +358,18 @@ class BlinkitApplication : Application() {
                     source: String?,
                     orderId: String?
                 ) {
-                    TODO("Not yet implemented")
+                    Intent(context, CustomerSupportActivity::class.java).apply {
+                        this.putExtra(CommonLib.BundleConstants.ORDER_ID, orderId)
+                        startActivity(this)
+                    }
                 }
 
-                override fun addAerobar(aerobartitle: String, deeplink: String, aerobarId: String) {
+                override fun addAerobar(
+                    aerobartitle: String,
+                    deeplink: String,
+                    aerobarId: String,
+                    shouldShowCrossIcon: Boolean
+                ) {
                     TODO("Not yet implemented")
                 }
 
@@ -361,9 +377,22 @@ class BlinkitApplication : Application() {
         )
         initNetworkKit(this)
         initLocationAndAddress()
+        initialiseZomatoChatSDK()
 
 //        Should be called at the end
         stopTraceForOnCreate()
+    }
+
+    private fun initialiseZomatoChatSDK() {
+        ZImageLoader.initialise(this)
+        Jumbo.initialize(JumboAppCommunicatorImpl(applicationContext))
+        if (!Jumbo.isSessionValid()) {
+            Jumbo.updateSessionId()
+            Jumbo.scheduleJumboSyncService(Constants.JUMBO_SYNC_DURATION)
+        }
+        ResourceUtils.initialize(this)
+        ChatSdk.initialize(this, ZomatoChatSdkImpl())
+        HttpManager.useZomatoClient = false
     }
 
     private fun initLocationAndAddress() {

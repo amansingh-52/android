@@ -824,20 +824,20 @@ public class CommonLib {
         DisplayMetrics metrics = resources.getDisplayMetrics();
         return px / (metrics.densityDpi / 160f);
     }
-//
-//    /**
-//     * converts an integer to device independent density pixel
-//     *
-//     * @param context is the application context
-//     * @param dps     is the
-//     *                to be converted
-//     * @return screen independent density pixels
-//     */
-//    public static int getDensityPixels(Context context, int dps) {
-//        final float scale = context.getResources().getDisplayMetrics().density;
-//        return (int) (dps * scale + 0.5f);
-//    }
-//
+
+    /**
+     * converts an integer to device independent density pixel
+     *
+     * @param context is the application context
+     * @param dps     is the
+     *                to be converted
+     * @return screen independent density pixels
+     */
+    public static int getDensityPixels(Context context, int dps) {
+        final float scale = context.getResources().getDisplayMetrics().density;
+        return (int) (dps * scale + 0.5f);
+    }
+
 
     /**
      * Gets screen width.
@@ -1671,131 +1671,131 @@ public class CommonLib {
 //    /**
 //     * This class is used for custom dialog box constants
 //     */
-//    public static class DialogConstants {
-//
-//        /**
-//         * The constant CHANGE_LOCALITY_DIALOG_BOX.
-//         */
-//        public static final String DIALOG_PRIORITY_QUEUE = "dialog_priority_queue";
-//
-//        public static final String CHANGE_LOCALITY_DIALOG_BOX = "change_locality";
-//
-//        public static final String NEW_LOC_DETECTED_DIALOG_BOX = "New Location Detected";
-//
-//        public static final String PLACE_ID_FAILED = "place_id_failed";
-//
-//        /**
-//         * The constant CALL_US.
-//         */
-//        public static final String CALL_US = "call us";
-//        /**
-//         * The constant CONFIRM_MISSED_CALL.
-//         */
-//        public static final String CONFIRM_MISSED_CALL = "confirm_missed_call";
-//        /**
-//         * The constant ID_PICK_LOCALITY.
-//         */
-//        public static final int ID_PICK_LOCALITY = 1;
-//
-//        /**
-//         * The constant CANCEL_ORDER.
-//         */
-//        public static final String CANCEL_ORDER = "cancel_invoice";
-//
-//        /**
-//         * The constant CVV_PAYMENT.
-//         */
-//        public static final String CVV_PAYMENT = "cvv_payment";
-//
-//        /**
-//         * The constant SHOPPING_EXPERIENCE.
-//         */
-//        public static final String SHOPPING_EXPERIENCE = "shopping_experience";
-//
-//        /**
-//         * The constant SHOPPING_EXPERIENCE.
-//         */
-//        public static final String RATE_US = "rate_us";
-//
-//        /**
-//         * The constant SHOPPING_EXPERIENCE.
-//         */
-//        public static final String FEEDBACK = "feedback";
-//
-//        /**
-//         * The constant PAYMENT_FAILURE.
-//         */
-//        public static final String PAYMENT_FAILURE = "payment_failure";
-//
-//        public static final String MIN_ORDER_PROMPT = "min_order_prompt";
-//
-//        /**
-//         * The constant SHOPPING_EXPERIENCE.
-//         */
-//        public static final String DELIVERY_EXPERIENCE = "delivery_experience";
-//
-//        /**
-//         * The constant SHOPPING_EXPERIENCE.
-//         */
-//        public static final String DELIVERY_EXPERIENCE_POSITIVE = "delivery_experience_positive";
-//
-//        /**
-//         * The constant SHOPPING_EXPERIENCE.
-//         */
-//        public static final String DELIVERY_EXPERIENCE_NEGATIVE = "delivery_experience_negative";
-//        /**
-//         * The constant DELETE_LEAF_STATE.
-//         */
-//        public static final String DELETE_LEAF_STATE = "delete_leaf_state";
-//        /**
-//         * The constant DELETE_IMAGE.
-//         */
-//        public static final String DELETE_IMAGE_UPLOADED = "delete_image_uploaded";
-//
-//        public static final String CAMERA_PERMISSION_DENIED = "camera_permission_denied";
-//
-//        public static final String STORAGE_PERMISSION_DENIED = "storage_permission_denied";
-//
-//        public static final String STORAGE_CAMERA_PERMISSION_DENIED = "camera_storage_permission_denied";
-//
-//        public static final String PERMISSION_DENIED = "permission_denied";
-//
-//        public static final String LAUNCH_PERM_SETTINGS = "launch_permissions_settings";
-//
-//        public static final String DELETE_CARD_DIALOG = "delete_card_dialog";
-//
-//        public static final String DIALOG_UPDATE_LOCATION_ON_MAP = "update_location_on_map";
-//
-//        public static final String SCRATCH_CARD = "scratch_card";
-//
-//        public static final String FASTER_DELIVERY_MODAL = "faster_delivery_modal";
-//
-//    }
-//
-//
-//    public static class DialogIds {
-//        public static final int ID_DIALOG_UPDATE_1 = 2;
-//        public static final int ID_DIALOG_UPDATE_2 = 3;
-//        public static final int ID_DIALOG_SHARE = 7;
-//        public static final int ID_DIALOG_ORDERHISTORY = 8;
-//        public static final int ID_WEB_LINK = 9;
-//        public static final int ID_DIALOG_INTERSTITIAL = 10;
-//        public static final int ID_DIALOG_DEEPLINK_FEEDBACK = 11;
-//        //public static final int ID_DIALOG_DEMARCATION = 12;
-//        public static final int ID_DIALOG_BANNER_INFO = 13;
-//        public static final int ID_DIALOG_CALLUS = 201;
-//        public static final int ID_DIALOG_RATE_US = 203;
-//        public static final int ID_DIALOG_SHOPPING_EXP = 204;
-//        public static final int ID_DIALOG_FEEDBACK = 205;
-//        public static final int STORAGE_PERMISSION_DENIED = 206;
-//        public static final int ID_DIALOG_POST_NEVER_ASK_AGAIN = 207;
-//        public static final int ID_DIALOG_CARD_CVV = 208;
-//        public static final int ID_DIALOG_DELETE_CARD = 209;
-//        public static final int ID_UPDATE_LOCATION_ON_MAP = 210;
-//        public static final int ID_CONTACTS_DIALOG_POST_NEVER_ASK_AGAIN = 211;
-//        public static final int ID_SCRATCH_CARD = 212;
-//        public static final int ID_CLAIM_REWARD_DIALOG = 213;
-//    }
+    public static class DialogConstants {
+
+        /**
+         * The constant CHANGE_LOCALITY_DIALOG_BOX.
+         */
+        public static final String DIALOG_PRIORITY_QUEUE = "dialog_priority_queue";
+
+        public static final String CHANGE_LOCALITY_DIALOG_BOX = "change_locality";
+
+        public static final String NEW_LOC_DETECTED_DIALOG_BOX = "New Location Detected";
+
+        public static final String PLACE_ID_FAILED = "place_id_failed";
+
+        /**
+         * The constant CALL_US.
+         */
+        public static final String CALL_US = "call us";
+        /**
+         * The constant CONFIRM_MISSED_CALL.
+         */
+        public static final String CONFIRM_MISSED_CALL = "confirm_missed_call";
+        /**
+         * The constant ID_PICK_LOCALITY.
+         */
+        public static final int ID_PICK_LOCALITY = 1;
+
+        /**
+         * The constant CANCEL_ORDER.
+         */
+        public static final String CANCEL_ORDER = "cancel_invoice";
+
+        /**
+         * The constant CVV_PAYMENT.
+         */
+        public static final String CVV_PAYMENT = "cvv_payment";
+
+        /**
+         * The constant SHOPPING_EXPERIENCE.
+         */
+        public static final String SHOPPING_EXPERIENCE = "shopping_experience";
+
+        /**
+         * The constant SHOPPING_EXPERIENCE.
+         */
+        public static final String RATE_US = "rate_us";
+
+        /**
+         * The constant SHOPPING_EXPERIENCE.
+         */
+        public static final String FEEDBACK = "feedback";
+
+        /**
+         * The constant PAYMENT_FAILURE.
+         */
+        public static final String PAYMENT_FAILURE = "payment_failure";
+
+        public static final String MIN_ORDER_PROMPT = "min_order_prompt";
+
+        /**
+         * The constant SHOPPING_EXPERIENCE.
+         */
+        public static final String DELIVERY_EXPERIENCE = "delivery_experience";
+
+        /**
+         * The constant SHOPPING_EXPERIENCE.
+         */
+        public static final String DELIVERY_EXPERIENCE_POSITIVE = "delivery_experience_positive";
+
+        /**
+         * The constant SHOPPING_EXPERIENCE.
+         */
+        public static final String DELIVERY_EXPERIENCE_NEGATIVE = "delivery_experience_negative";
+        /**
+         * The constant DELETE_LEAF_STATE.
+         */
+        public static final String DELETE_LEAF_STATE = "delete_leaf_state";
+        /**
+         * The constant DELETE_IMAGE.
+         */
+        public static final String DELETE_IMAGE_UPLOADED = "delete_image_uploaded";
+
+        public static final String CAMERA_PERMISSION_DENIED = "camera_permission_denied";
+
+        public static final String STORAGE_PERMISSION_DENIED = "storage_permission_denied";
+
+        public static final String STORAGE_CAMERA_PERMISSION_DENIED = "camera_storage_permission_denied";
+
+        public static final String PERMISSION_DENIED = "permission_denied";
+
+        public static final String LAUNCH_PERM_SETTINGS = "launch_permissions_settings";
+
+        public static final String DELETE_CARD_DIALOG = "delete_card_dialog";
+
+        public static final String DIALOG_UPDATE_LOCATION_ON_MAP = "update_location_on_map";
+
+        public static final String SCRATCH_CARD = "scratch_card";
+
+        public static final String FASTER_DELIVERY_MODAL = "faster_delivery_modal";
+
+    }
+
+
+    public static class DialogIds {
+        public static final int ID_DIALOG_UPDATE_1 = 2;
+        public static final int ID_DIALOG_UPDATE_2 = 3;
+        public static final int ID_DIALOG_SHARE = 7;
+        public static final int ID_DIALOG_ORDERHISTORY = 8;
+        public static final int ID_WEB_LINK = 9;
+        public static final int ID_DIALOG_INTERSTITIAL = 10;
+        public static final int ID_DIALOG_DEEPLINK_FEEDBACK = 11;
+        //public static final int ID_DIALOG_DEMARCATION = 12;
+        public static final int ID_DIALOG_BANNER_INFO = 13;
+        public static final int ID_DIALOG_CALLUS = 201;
+        public static final int ID_DIALOG_RATE_US = 203;
+        public static final int ID_DIALOG_SHOPPING_EXP = 204;
+        public static final int ID_DIALOG_FEEDBACK = 205;
+        public static final int STORAGE_PERMISSION_DENIED = 206;
+        public static final int ID_DIALOG_POST_NEVER_ASK_AGAIN = 207;
+        public static final int ID_DIALOG_CARD_CVV = 208;
+        public static final int ID_DIALOG_DELETE_CARD = 209;
+        public static final int ID_UPDATE_LOCATION_ON_MAP = 210;
+        public static final int ID_CONTACTS_DIALOG_POST_NEVER_ASK_AGAIN = 211;
+        public static final int ID_SCRATCH_CARD = 212;
+        public static final int ID_CLAIM_REWARD_DIALOG = 213;
+    }
 //
 //    public static class DialogFrequency {
 //        public static final int FREQ_UNLIMITED = 0;
