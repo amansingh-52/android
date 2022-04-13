@@ -117,9 +117,9 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignBottom="@+id/title_aboutUs"
-                android:layout_marginLeft="@dimen/padding_12"
+                android:layout_marginStart="@dimen/padding_12"
                 android:layout_marginBottom="@dimen/margin_3"
-                android:layout_toRightOf="@+id/title_aboutUs"
+                android:layout_toEndOf="@+id/title_aboutUs"
                 android:textColor="@color/GBL1"
                 android:textSize="@dimen/font_size_medium" />
 

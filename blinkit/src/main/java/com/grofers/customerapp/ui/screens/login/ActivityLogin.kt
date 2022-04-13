@@ -13,17 +13,16 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
-import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.preferences.PreferencesManager.putLongNow
 import com.grofers.customerapp.common.preferences.PreferencesManager.putStringNow
 import com.grofers.customerapp.databinding.ActivityLoginBinding
 import com.grofers.customerapp.network.NetworkConstants
-import com.grofers.customerapp.ui.screens.login.FragmentAboutUsDetail.Companion.newInstance
 import com.grofers.customerapp.ui.screens.login.interfaces.ButtonClickListener
 import com.grofers.customerapp.ui.screens.login.interfaces.NoResourceButtonClickCallback
 import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.Verification
+import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.FragmentTransitionUtil.getForwardAnimatedFragmentTransaction
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
@@ -54,9 +53,10 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
     private val ARG_CURRENT_FRAGMENT_ID = "current_fragment_id"
     private val TAG_TAKE_PHONE_NUMBER = "take_phone_number"
     private val TRUECALLER_VERIFY_REQUEST = 1
-
+    
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
+    
     //
     //    @Inject
     //    public GrofersDatabaseManager grofersDatabaseManager;
@@ -118,7 +118,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         handler = Handler()
         runnable = Runnable { makeApiCall() }
     }
-
+    
     private fun setupViewModel() {
         val supplier = Supplier { LoginVM(LoginRepo()) }
         loginVM = ViewModelProvider(
@@ -128,7 +128,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
             LoginVM::class.java
         )
     }
-
+    
     private fun openLoginFragment(bundle: Bundle?) {
         fetchDeviceLocation()
         val fragmentLogin = FragmentLogin()
@@ -136,18 +136,18 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         supportFragmentManager.beginTransaction()
             .add(R.id.login_container, fragmentLogin, "Take Phone Number").commit()
     }
-
+    
     private fun fetchDeviceLocation() {
         detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
-                override fun gotLocation(location: Location?) {
-                    location?.let {
-                        putStringNow(CommonLib.SharedPrefsKeys.LATITUDE, location.latitude.toString())
-                        putStringNow(CommonLib.SharedPrefsKeys.LONGITUDE, location.longitude.toString())
-                    }
+            override fun gotLocation(location: Location?) {
+                location?.let {
+                    putStringNow(CommonLib.SharedPrefsKeys.LATITUDE, location.latitude.toString())
+                    putStringNow(CommonLib.SharedPrefsKeys.LONGITUDE, location.longitude.toString())
                 }
-            },DeviceLocation.LocationUpdateType.ONE_SHOT)
+            }
+        }, DeviceLocation.LocationUpdateType.ONE_SHOT)
     }
-
+    
     public override fun onResume() {
         super.onResume()
         fragmentContainerID = R.id.login_container
@@ -157,23 +157,19 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
             handler.postDelayed({ makeApiCall() }, DEFAULT_SLEEP_TIME)
         }
     }
-
-    public override fun onPostResume() {
-        super.onPostResume()
-    }
-
+    
     public override fun onPause() {
         super.onPause()
         if (::runnable.isInitialized) {
             handler?.removeCallbacks(runnable)
         }
     }
-
+    
     private fun verifyUser() {
         call = false
         callCount++
         if (::loginVM.isInitialized) {
-
+            
             phone?.let { loginVM.verifyUser(it) }
             loginVM.verifyUserLd.observe(this) { verification: Verification ->
                 if (verification.isVerified) {
@@ -191,7 +187,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
             }
         }
     }
-
+    
     private fun saveUserDataInSharedPreferences(verification: Verification) {
         val userId = verification.user?.id
         val name = verification.user?.name
@@ -211,7 +207,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
             CommonLib.SharedPrefsKeys.USER_PHONE, phone
         )
     }
-
+    
     private fun finishActivityWithSuccess(verification: Verification) {
         if (!TextUtils.isEmpty(redirectUrl)) {
 //            deeplinkAction.performAction(this, redirectUrl, null);
@@ -229,7 +225,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         }
         finish()
     }
-
+    
     private fun makeApiCall() {
         if (checkCallCountLimit(callCount)) {
             if (!oneTapOtpRequest) verifyUser()
@@ -237,26 +233,24 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
             showAToast("could not verify the number")
         }
     }
-
+    
     fun setPhone(phone: String?) {
         this.phone = phone
     }
-
+    
     fun checkCallCountLimit(callCount: Int): Boolean {
         return callCount < CALL_COUNT_LIMIT
     }
-
+    
     override fun onBackPressed() {
         if (currentId == ID_COMPLETE_REGISTRATION) {
             isOpenedFromBackPress = true
             loadFragment(verificationBundle, ID_NU_LOGIN, TAG_TAKE_PHONE_NUMBER)
-        } else if (currentId == ID_ABOUT_US_DETAIL) {
-            supportFragmentManager.popBackStack()
         } else {
             super.onBackPressed()
         }
     }
-
+    
     override fun loadFragment(bundle: Bundle?, fragmentId: Int, tag: String?) {
         super.loadFragment(bundle, fragmentId, tag)
         currentId = fragmentId
@@ -282,20 +276,15 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                     fragment.arguments = bundle
                     getForwardAnimatedFragmentTransaction(
                         supportFragmentManager
-                    )
-                        .replace(R.id.login_container, fragment, tag).commit()
+                    ).replace(R.id.login_container, fragment, tag).commit()
                 }
             }
             ID_ABOUT_US_DETAIL -> {
                 if (!isActivityDestroyed()) {
-//                    UIUtils.hideKeyboard(this);
-                    val fragment = newInstance(bundle)
-                    getForwardAnimatedFragmentTransaction(
-                        supportFragmentManager
-                    )
-                        .replace(R.id.login_container, fragment, tag).addToBackStack(tag)
-                        .commit()
-                } else {
+                    val url = bundle?.getString(CommonLib.BundleConstants.URL)
+                    url?.let {
+                        ChromeCustomTab.openCustomTab(url, this)
+                    }
                 }
             }/*
             CommonLib.ID_SERVER_ERROR ->
@@ -303,7 +292,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
             else -> throw UnsupportedOperationException("Fragment with id $fragmentId not found")
         }
     }
-
+    
     public override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putInt(ARG_CURRENT_FRAGMENT_ID, currentId)
@@ -313,7 +302,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         outState.putBoolean(CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, oneTapOtpRequest)
         outState.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
     }
-
+    
     override fun noResourceButtonClicked(bundle: Bundle?) {
         val tag = bundle?.getInt(CommonLib.NoResourceConstants.TAG)
         when (tag) {
@@ -329,32 +318,39 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
             }
         }
     }
-
+    
     override fun onButtonClicked(view: View?) {}
     override fun onDestroy() {
         super.onDestroy()
     }
-
+    
     override fun onSuccesProfileShared(trueProfile: TrueProfile) {
         mTrueProfile = trueProfile
         verifyTruecaller(trueProfile)
     }
-
+    
     override fun onFailureProfileShared(trueError: TrueError) {
         val handler = Handler()
         handler.postDelayed({
-            if (trueError.errorType == TrueError.ERROR_TYPE_NETWORK) {
-                val bundle = Bundle()
-                bundle.putInt(CommonLib.BundleConstants.API_CALL_ID, TRUECALLER_VERIFY_REQUEST)
-                loadFragment(bundle, CommonLib.ID_NO_INTERNET, CommonLib.TAG_NO_INTERNET)
-            } else if (trueError.errorType == TrueError.ERROR_TYPE_TRUESDK_TOO_OLD) showAToast(
-                getString(R.string.truecaller_not_updated)
-            ) else if (trueError.errorType != TrueError.ERROR_TYPE_USER_DENIED && trueError.errorType != TrueError.ERROR_TYPE_UNAUTHORIZED_USER) showAToast(
-                getString(R.string.truecaller_login_error_message)
-            )
-        }, 0)
+                                if (trueError.errorType == TrueError.ERROR_TYPE_NETWORK) {
+                                    val bundle = Bundle()
+                                    bundle.putInt(
+                                        CommonLib.BundleConstants.API_CALL_ID,
+                                        TRUECALLER_VERIFY_REQUEST
+                                    )
+                                    loadFragment(
+                                        bundle,
+                                        CommonLib.ID_NO_INTERNET,
+                                        CommonLib.TAG_NO_INTERNET
+                                    )
+                                } else if (trueError.errorType == TrueError.ERROR_TYPE_TRUESDK_TOO_OLD) showAToast(
+                                    getString(R.string.truecaller_not_updated)
+                                ) else if (trueError.errorType != TrueError.ERROR_TYPE_USER_DENIED && trueError.errorType != TrueError.ERROR_TYPE_UNAUTHORIZED_USER) showAToast(
+                                    getString(R.string.truecaller_login_error_message)
+                                )
+                            }, 0)
     }
-
+    
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         mTrueClient?.let {
             if (it.onActivityResult(requestCode, resultCode, data))
@@ -362,7 +358,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         }
         super.onActivityResult(requestCode, resultCode, data)
     }
-
+    
     private fun verifyTruecaller(trueProfile: TrueProfile) {
         loginVM.verifyTruecaller(trueProfile.payload, trueProfile.signature)
         loginVM.verifyTruecallerLd.observe(this) { verification: Verification? ->
@@ -371,7 +367,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
             )
         }
     }
-
+    
     override fun onSuccessResponse(verification: Verification?) {
         this.verification = verification
         verification?.let {
@@ -386,31 +382,27 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
             }
         }
     }
-
+    
     override fun setReferralCode(referralCode: String?) {
         this.referralCode = referralCode
     }
-
+    
     override fun getTrueClient(): TrueClient? {
         return mTrueClient
     }
-
-    override fun onPointerCaptureChanged(hasCapture: Boolean) {
-        super.onPointerCaptureChanged(hasCapture)
-    }
-
+    
     override fun noResourceBackPressed() {}
-
+    
     companion object {
         const val ID_COMPLETE_REGISTRATION = 2
         const val ID_ABOUT_US_DETAIL = 101
         const val VERIFICATION_CODE = "CODE"
     }
-
+    
     override val bindingInflater: (LayoutInflater) -> ActivityLoginBinding
         get() = ActivityLoginBinding::inflate
-
+    
     override fun setup() {
-
+    
     }
 }
