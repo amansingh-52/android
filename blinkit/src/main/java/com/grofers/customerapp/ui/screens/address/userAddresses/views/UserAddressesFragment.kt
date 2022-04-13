@@ -127,12 +127,12 @@ class UserAddressesFragment : BaseToolbarFragment<FragmentUserAddressesBinding>(
         AddressUtils.openMapActivity(context,Address(
             lat = location.latitude,
             lon = location.longitude
-        ),MapEntrySource.ADD_ADDRESS, getString(R.string.add_address))
+        ),MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, getString(R.string.add_address))
     }
 
     override fun onEditLocationClicked(data: Address) {
         super.onEditLocationClicked(data)
-        AddressUtils.openMapActivity(context,data,MapEntrySource.EDIT_ADDRESS, getString(R.string.edit_address_title))
+        AddressUtils.openMapActivity(context,data,AddressUtils.getEditAddressEntrySource(data.id), getString(R.string.edit_address_title))
     }
 
     override fun onDeleteLocationClicked(data: Address) {

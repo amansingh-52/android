@@ -403,10 +403,10 @@ class BlinkitApplication : Application() {
                 PreferencesManager.get(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS, "")
             ),
             UserAddress(
-                addressId = PreferencesManager.get(
+                addressId = PreferencesManager.getInt(
                     CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID,
-                    CartConstants.NO_ADDRESS_ID
-                ).toInt(),
+                    -1
+                ),
                 location = LocationDetails(
                     PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0").toDouble(),
                     PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0").toDouble(),

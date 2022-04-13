@@ -57,8 +57,8 @@ class HomeViewModel(private val repository: HomeRepository) : BaseViewModel() {
                 addressLineFirst = response.displayAddress.addressLine,
                 addressLineSecond = response.displayAddress.description
             )
-            
-           AddressUtils.sendAddressToQuickGrocery(address)
+            LocationHelper.onLocationChanged(address)
+           AddressUtils.sendAddressToQdSdk(address)
             _shimmerBgVisibility.postValue(false)
         }
     }

@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.map
 
+import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -23,9 +24,6 @@ import com.grofers.customerapp.ui.screens.address.common.models.AddressLabel
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.utils.AddressUtils
-import com.grofers.customerapp.utils.toLocationDetailsModel
-import com.grofers.customerapp.utils.toUserAddressModel
-import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.molecules.ZTextInputField
@@ -94,10 +92,10 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
             binding.locality.root.visibleGoneIf(false)
         }
         when (_mapEntrySource) {
-            MapEntrySource.ADD_ADDRESS -> {
+            MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH -> {
                 updateLabelOnTouch(AddressLabel.HOME)
             }
-            MapEntrySource.EDIT_ADDRESS -> {
+            MapEntrySource.EDIT_ADDRESS_WITH_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH -> {
                 updateLabelOnTouch(AddressLabel.HOME)
                 binding.line1.editText.setText(_curAddress?.addressLineFirst)
                 binding.line2.editText.setText(_curAddress?.addressLineSecond)
@@ -195,23 +193,29 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
         binding.saveAddress.setOnClickListener {
             when (areInputFieldsValidated()) {
                 true -> {
-                    _curAddress?.let {
-                        val address = it
-                        address.addressLineFirst = binding.line1.editText.text.toString()
-                        address.addressLineSecond = binding.line2.editText.text.toString()
-                        address.name = binding.recipientName.editText.text.toString()
+                    _curAddress?.apply {
+                        addressLineFirst = binding.line1.editText.text.toString()
+                        addressLineSecond = binding.line2.editText.text.toString()
+                        name = binding.recipientName.editText.text.toString()
                         when (_mapEntrySource) {
-                            MapEntrySource.ADD_ADDRESS -> {
-                                _mapVM?.saveUserAddress(address)
+                            MapEntrySource.ADD_ADDRESS_WITH_REFRESH-> {
+                                LocationHelper.onLocationChanged(this)
+                                _mapVM?.saveUserAddress(this)
                             }
-                            MapEntrySource.EDIT_ADDRESS -> {
-                                _mapVM?.editUserAddress(address)
+                            MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH -> {
+                                _mapVM?.saveUserAddress(this)
+                            }
+                            MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
+                                LocationHelper.onLocationChanged(this)
+                                _mapVM?.editUserAddress(this)
+                            }
+                            MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH -> {
+                                _mapVM?.editUserAddress(this)
                             }
                             else -> {}
                         }
-                        AddressUtils.sendAddressToQuickGrocery(address)
-                        onAddressSelectionCompleted()
                     }
+                    onAddressSelectionCompleted()
                 }
                 false -> {}
             }
@@ -251,7 +255,11 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
     }
 
     private fun onAddressSelectionCompleted() {
-        (activity as? AppCompatActivity)?.setResult(MapActivity.ADDRESS_CHANGED)
+        val intent = Intent()
+        AddressUtils.getAddressBundle(_curAddress, _mapEntrySource)?.let {
+            intent.putExtras(it)
+        }
+        (activity as? AppCompatActivity)?.setResult(MapActivity.ADDRESS_CHANGED, intent)
         (activity as? AppCompatActivity)?.finish()
     }
 

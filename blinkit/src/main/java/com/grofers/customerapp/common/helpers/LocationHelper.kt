@@ -10,10 +10,10 @@ import com.grofers.customerapp.utils.AddressUtils
 object LocationHelper {
     val defaultLocation = LatLng(0.0,0.0)
     fun onLocationChanged(address: Address?) {
-        if (address?.id == -1) {
-            PreferencesManager.putStringNow(
+        if (address != null && address.id != -1) {
+            PreferencesManager.putIntNow(
                 CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID,
-                address.id.toString()
+                address.id
             )
             PreferencesManager.putStringNow(
                 CommonLib.SharedPrefsKeys.ADDRESS_LABEL,

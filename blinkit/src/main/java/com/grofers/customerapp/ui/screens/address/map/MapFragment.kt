@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.map
 
+import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.drawable.BitmapDrawable
@@ -203,7 +204,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 
     private fun setupViews() {
         when (_mapEntrySource) {
-            MapEntrySource.ADD_ADDRESS, MapEntrySource.EDIT_ADDRESS -> {
+            MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
                 binding.enterAddress.text = "Enter Address Details"
             } else -> {
                 binding.enterAddress.text = "Confirm Location"
@@ -222,11 +223,11 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
     private fun setClickListeners() {
         binding.enterAddress.setOnClickListener {
             when (_mapEntrySource) {
-                MapEntrySource.ADD_ADDRESS, MapEntrySource.EDIT_ADDRESS -> {
+                MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH-> {
                     openAddEditAddressBottomSheet()
                 }
                 else -> {
-                    AddressUtils.sendAddressToQuickGrocery(_curAddress)
+                    LocationHelper.onLocationChanged(_curAddress)
                     onAddressSelectionCompleted()
                 }
             }
@@ -252,7 +253,11 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
         if(_mapEntrySource == MapEntrySource.SEARCH_SUGGESTION) {
             _mapVM?.storeSuggestedAddress(_curAddress)
         }
-        (activity as? AppCompatActivity)?.setResult(MapActivity.ADDRESS_CHANGED)
+        val intent = Intent()
+        AddressUtils.getAddressBundle(_curAddress, _mapEntrySource)?.let {
+            intent.putExtras(it)
+        }
+        (activity as? AppCompatActivity)?.setResult(MapActivity.ADDRESS_CHANGED, intent)
         (activity as? AppCompatActivity)?.finish()
     }
 
@@ -296,10 +301,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 
     private fun openAddEditAddressBottomSheet() {
         val dialogFragment = AddEditAddressBottomSheet()
-        val bundle = Bundle()
-        bundle.putSerializable(CommonLib.BundleConstants.ADDRESS, _curAddress)
-        bundle.putSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE, _mapEntrySource)
-        dialogFragment.arguments = bundle
+        dialogFragment.arguments = AddressUtils.getAddressBundle(_curAddress, _mapEntrySource)
         dialogFragment.show(childFragmentManager,"map")
     }
 
