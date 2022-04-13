@@ -15,40 +15,49 @@ data class NoContentViewData(
     var ncvType: Int = NoContentViewType.DEFAULT,
     
     @DrawableRes
-    var imageDrawableId: Int = INVALID_INT,
+    var imageDrawableId: Int? = null,
     
     var titleText: String? = null,
     
     var subtitleText: String? = null,
-
-    var buttonText: String? = null,
-
-    var buttonVisibility: Boolean = false,
+    
+    var solidButtonText: String? = null,
+    
+    var textButtonText: String? = null,
 ) {
     @StringRes
-    var titleTextId: Int = INVALID_INT
+    var titleTextId: Int? = null
         set(value) {
-            if (value != INVALID_INT) {
+            if (value != null && value != INVALID_INT) {
                 field = value
                 titleText = AtomicUiKit.getString(value)
             }
         }
     
     @StringRes
-    var subtitleTextId: Int = INVALID_INT
+    var subtitleTextId: Int? = null
         set(value) {
-            if (value != INVALID_INT) {
+            if (value != null && value != INVALID_INT) {
                 field = value
                 subtitleText = AtomicUiKit.getString(value)
             }
         }
     
     @StringRes
-    var buttonTextId: Int = INVALID_INT
+    var solidButtonTextId: Int? = null
+        set(value) {
+            if (value != null && value != INVALID_INT) {
+                field = value
+                solidButtonText = AtomicUiKit.getString(value)
+            }
+        }
+    
+    @StringRes
+    var textButtonTextId: Int = INVALID_INT
         set(value) {
             if (value != INVALID_INT) {
                 field = value
-                buttonText = AtomicUiKit.getString(value)
+                textButtonText = AtomicUiKit.getString(value)
             }
         }
 }

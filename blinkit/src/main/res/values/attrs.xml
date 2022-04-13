@@ -47,8 +47,8 @@
             <enum name="NO_CONTENT" value="2"/>
             <enum name="NO_LOCATION" value="3"/>
         </attr>
-        <attr name="button" format="string|reference"/>
-        <attr name="button_visiblity" format="boolean"/>
+        <attr name="solid_button" format="string|reference"/>
+        <attr name="text_button" format="string|reference"/>
     </declare-styleable>
 
 </resources>

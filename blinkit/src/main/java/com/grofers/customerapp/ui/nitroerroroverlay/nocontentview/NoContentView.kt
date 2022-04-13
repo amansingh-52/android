@@ -3,17 +3,25 @@ package com.grofers.customerapp.ui.nitroerroroverlay.nocontentview
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
-import android.view.View
 import android.widget.LinearLayout
 import androidx.annotation.StyleRes
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.BlinkitNoContentViewBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.models.NoContentViewData
-import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.sushilib.annotations.ColorName
+import com.zomato.ui.atomiclib.annotations.ButtonSize
+import com.zomato.ui.atomiclib.annotations.ButtonType
+import com.zomato.ui.atomiclib.annotations.VariationType
+import com.zomato.ui.atomiclib.annotations.ZTextViewType
+import com.zomato.ui.atomiclib.data.ColorData
+import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
+import com.zomato.ui.atomiclib.data.text.TextData
+import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.INVALID_INT
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModelInterface
+import com.zomato.ui.atomiclib.utils.setTextData
 
 /**
  * Created by Karan Gourisaria on 11/04/22
@@ -34,6 +42,11 @@ class NoContentView @JvmOverloads constructor(
         populateNoContentView()
     }
     
+    override fun setItem(item_T: NoContentViewData) {
+        ncvData = item_T
+        populateNoContentViewData()
+    }
+    
     private fun getStuffFromXml(attrs: AttributeSet?) {
         val styleAttrs = context.theme.obtainStyledAttributes(
             attrs, R.styleable.NoContentView,
@@ -51,51 +64,112 @@ class NoContentView @JvmOverloads constructor(
         ncvData.subtitleTextId =
             styleAttrs.getResourceId(R.styleable.NoContentView_subtitle, INVALID_INT)
         
-        ncvData.buttonTextId =
-            styleAttrs.getResourceId(R.styleable.NoContentView_button, INVALID_INT)
+        ncvData.solidButtonTextId =
+            styleAttrs.getResourceId(R.styleable.NoContentView_solid_button, INVALID_INT)
         
-        ncvData.buttonVisibility =
-            styleAttrs.getBoolean(R.styleable.NoContentView_button_visiblity, false)
+        ncvData.textButtonTextId =
+            styleAttrs.getResourceId(R.styleable.NoContentView_text_button, INVALID_INT)
         
         styleAttrs.recycle();
     }
     
-    private fun populateNoContentView() {
+    private fun populateNoContentViewData() {
         when (ncvData.ncvType) {
             NoContentViewType.TYPE_NO_INTERNET -> {
-                binding.ncvImage.setImageResource(R.drawable.emp_no_internet)
-                binding.ncvTitle.text = ResourceUtils.getString(R.string.emptycases_no_internet)
-            }
-            NoContentViewType.TYPE_NO_CONTENT -> {
-                binding.ncvImage.setImageResource(R.drawable.emp_no_results)
-                binding.ncvTitle.text = ResourceUtils.getString(R.string.nothing_here)
-                binding.ncvButton.visibility = View.GONE
+                ncvData.imageDrawableId = ncvData.imageDrawableId ?: R.drawable.emp_no_internet
+                ncvData.titleTextId = ncvData.titleTextId ?: R.string.emptycases_no_internet
+                ncvData.solidButtonTextId = R.string.try_again
             }
             NoContentViewType.TYPE_SOMETHING_WRONG -> {
-                binding.ncvImage.setImageResource(R.drawable.emp_server_error)
-                binding.ncvTitle.text =
-                    ResourceUtils.getString(R.string.something_went_wrong_try_again)
+                ncvData.imageDrawableId = ncvData.imageDrawableId ?: R.drawable.emp_server_error
+                ncvData.titleTextId = ncvData.titleTextId ?: R.string.something_went_wrong_try_again
+                ncvData.solidButtonTextId = ncvData.solidButtonTextId ?: R.string.try_again
+            }
+            NoContentViewType.TYPE_NO_CONTENT -> {
+                ncvData.imageDrawableId = ncvData.imageDrawableId ?: R.drawable.emp_no_results
+                ncvData.titleTextId = ncvData.titleTextId ?: R.string.nothing_here
             }
             NoContentViewType.TYPE_NO_LOCATION -> {
-                binding.ncvImage.setImageResource(R.drawable.emp_location_not_found)
-                binding.ncvTitle.text = ResourceUtils.getString(R.string.location_not_found)
-                binding.ncvButton.visibility = View.GONE
+                ncvData.imageDrawableId =
+                    ncvData.imageDrawableId ?: R.drawable.emp_location_not_found
+                ncvData.titleTextId = ncvData.titleTextId ?: R.string.location_not_found
+            }
+            NoContentViewType.TYPE_NON_SERVICEABLE -> {
+                ncvData.imageDrawableId = ncvData.imageDrawableId ?: R.drawable.emp_non_serviceable
+                ncvData.titleTextId = ncvData.titleTextId ?: R.string.location_not_found
             }
             else -> {
-                binding.ncvImage.setImageResource(R.drawable.emp_server_error)
-                binding.ncvTitle.text =
-                    ResourceUtils.getString(R.string.something_went_wrong_try_again)
+                ncvData.imageDrawableId = ncvData.imageDrawableId ?: R.drawable.emp_server_error
+                ncvData.titleTextId = ncvData.titleTextId ?: R.string.something_went_wrong_try_again
+                ncvData.solidButtonTextId = ncvData.solidButtonTextId ?: R.string.try_again
             }
         }
-        binding.ncvButton.setOnClickListener {  }
-    }
-    
-    fun setButtonClickListener(onButtonClickListener: OnButtonClickListener?) {
-        binding.ncvButton.setOnClickListener { onButtonClickListener?.onClick(it) }
-    }
-    
-    override fun setItem(item_T: NoContentViewData) {
-        ncvData = item_T
+        
         populateNoContentView()
+    }
+    
+    fun setSolidButtonClickListener(onButtonClickListener: OnButtonClickListener?) {
+        binding.ncvSolidButton.setOnClickListener { onButtonClickListener?.onClick(it) }
+    }
+    
+    fun setTextButtonClickListener(onButtonClickListener: OnButtonClickListener?) {
+        binding.ncvTextButton.setOnClickListener { onButtonClickListener?.onClick(it) }
+    }
+    
+    private fun populateNoContentView() {
+        ncvData.imageDrawableId?.let {
+            binding.ncvImage.apply {
+                visibility = VISIBLE
+                setImageResource(it)
+            }
+        } ?: run {
+            binding.ncvImage.visibility = GONE
+        }
+        
+        ncvData.titleText?.let {
+            binding.ncvTitle.apply {
+                visibility = VISIBLE
+                setTextData(ZTextData.create(ZTextViewType.MEDIUM_700, TextData(it)))
+            }
+        } ?: run {
+            binding.ncvTitle.visibility = GONE
+        }
+        
+        ncvData.subtitleText?.let {
+            binding.ncvSubtitle.apply {
+                visibility = VISIBLE
+                setTextData(ZTextData.create(ZTextViewType.REGULAR_300, TextData(it)))
+            }
+        } ?: run {
+            binding.ncvSubtitle.visibility = GONE
+        }
+        
+        ncvData.solidButtonText?.let {
+            binding.ncvSolidButton.apply {
+                visibility = VISIBLE
+                setButtonData(ButtonData().apply {
+                    text = it
+                    type = ButtonType.SOLID
+                    size = ButtonSize.LARGE
+                    bgColor = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
+                })
+            }
+        } ?: run {
+            binding.ncvSolidButton.visibility = GONE
+        }
+        
+        ncvData.textButtonText?.let {
+            binding.ncvTextButton.apply {
+                visibility = VISIBLE
+                setButtonData(ButtonData().apply {
+                    text = it
+                    type = ButtonType.TEXT
+                    size = ButtonSize.LARGE
+                    color = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
+                })
+            }
+        } ?: run {
+            binding.ncvTextButton.visibility = GONE
+        }
     }
 }
