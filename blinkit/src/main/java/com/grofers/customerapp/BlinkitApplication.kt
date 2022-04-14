@@ -108,14 +108,10 @@ class BlinkitApplication : Application() {
                                 LoadingErrorState.LOADING -> {
                                     NitroOverlay<NitroOverlayData>(context).apply {
                                         setItem(NitroOverlayData().apply {
-                                            overlayType =
-                                                if (getShimmerLayoutId(loadingErrorStateData.screenType) != null)
-                                                    OverlayType.SHIMMER_VIEW
-                                                else OverlayType.PROGRESS_VIEW
+                                            overlayType = OverlayType.SHIMMER_VIEW
                                             overlaySizeType = OverlaySizeType.FULL_SCREEN
                                             progressBarSizeType = ProgressBarSizeType.DEFAULT
-                                            shimmerLayoutID =
-                                                getShimmerLayoutId(loadingErrorStateData.screenType) ?: 0
+                                            shimmerLayoutID = loadingErrorStateData.shimmerLayoutId ?: getShimmerLayoutId(loadingErrorStateData.screenType)
                                         })
                                     }
                                 }
@@ -327,10 +323,10 @@ class BlinkitApplication : Application() {
                         }
                     }
                 }
-                private fun getShimmerLayoutId(screenType: ScreenType): Int? {
+                private fun getShimmerLayoutId(screenType: ScreenType): Int {
                     return when (screenType) {
                        // ScreenType.PRODUCT_LISTING -> BR.layout.shimmer_qd_plp
-                        else -> null
+                        else -> R.layout.default_loader
                     }
                 }
                 override fun fetchCurrentAddress(): UserAddress {
