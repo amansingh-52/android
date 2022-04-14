@@ -33,6 +33,7 @@ import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.ScreenType
 import com.grofers.quickdelivery.base.init.AddressSelectionType
+import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.HostAppType
 import com.grofers.quickdelivery.base.init.InitModel
@@ -87,6 +88,9 @@ class BlinkitApplication : Application() {
             object : QuickDeliverySDKCallback {
                 override fun onFeedActivityResume(activity: FragmentActivity) {
                     TODO("Not yet implemented")
+                }
+
+                override fun logApiException(apiExceptionData: ApiExceptionData) {
                 }
 
                 override suspend fun getAccessToken(): String {

@@ -28,7 +28,6 @@ import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItems
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterVR
 import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.BaseRvViewInitializer
 import com.grofers.quickdelivery.base.SpacingHelper
@@ -84,17 +83,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
             ProfileViewModel::class.java
         )
     }
-    
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        QuickDeliveryLib.initializePaymentsClient(requireActivity())
-    }
-    
-    override fun onDestroy() {
-        super.onDestroy()
-        QuickDeliveryLib.resetPaymentsClient()
-    }
-    
+
     override fun onResume() {
         super.onResume()
         initViews()
@@ -107,10 +96,10 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                 override fun onActionItemClicked(actionBarItemData: ActionBarItemData) {
                     when (actionBarItemData.clickAction?.actionType) {
                         "open_payments_settings" -> {
-                            QuickDeliveryLib.getManagePaymentsIntent(requireActivity())
-                                ?.let { intent ->
-                                    startActivity(intent)
-                                }
+//                            QuickDeliveryLib.getManagePaymentsIntent(requireActivity())
+//                                ?.let { intent ->
+//                                    startActivity(intent)
+//                                }
                         }
                         "open_support" -> {
                             startActivity(Intent(activity, CustomerSupportActivity::class.java))
