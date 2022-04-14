@@ -34,6 +34,8 @@ import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSearchFragment
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LocationInfo
+import com.grofers.customerapp.ui.screens.address.map.MapActivity
+import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
@@ -50,6 +52,7 @@ import timber.log.Timber
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
     OnTabReselectedListener {
+    private var _curAddress: Address? = null
     private lateinit var locationManager: LocationManager
     private val previousLatLon = LocationHelper.getPreviousLatLng()
     private val MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT = 1
@@ -341,22 +344,31 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         }
     }
-    
+
     private fun updateCurrentAddress(config: PrimaryConfigData) {
         val nearestAddresses: List<Address>? = config.nearestAddresses
         val locationInfo: LocationInfo? = config.locationInfo
+
+        // Case when nearby address is autoselected
         if (nearestAddresses?.isNotEmpty() == true) {
             val nearestAddress: Address = nearestAddresses[0]
-            AddressUtils.sendAddressToQuickGrocery(nearestAddress)
-        } else if (locationInfo != null) {
+            LocationHelper.onLocationChanged(nearestAddress)
+            AddressUtils.sendAddressToQdSdk(nearestAddress)
+        }
+        // Case when current location is autoselected
+        else if (locationInfo != null) {
             val geocodeAddressResult = locationInfo.geocodeResult?.addressResults.getSafely(0)
-            AddressUtils.sendAddressToQuickGrocery(
-                Address(
-                    lat = LocationHelper.getPreviousLatLng().latitude,
-                    lon = LocationHelper.getPreviousLatLng().longitude,
-                    addressLineFirst = geocodeAddressResult?.formattedAddress ?: ""
-                )
+            val address = Address(
+                lat = LocationHelper.getPreviousLatLng().latitude,
+                lon = LocationHelper.getPreviousLatLng().longitude,
+                addressLineFirst = geocodeAddressResult?.formattedAddress ?: ""
             )
+            LocationHelper.onLocationChanged(address)
+            AddressUtils.sendAddressToQdSdk(address)
+        }
+        // Case when manual location is selected
+        else {
+            AddressUtils.sendAddressToQdSdk(_curAddress)
         }
     }
     
@@ -411,6 +423,16 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             openAddressBottomSheet()
         } else {
             openFeed()
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        when(resultCode) {
+            MapActivity.ADDRESS_CHANGED -> {
+                _curAddress = data?.extras?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address
+                fetchConfig(false, null)
+            }
         }
     }
     

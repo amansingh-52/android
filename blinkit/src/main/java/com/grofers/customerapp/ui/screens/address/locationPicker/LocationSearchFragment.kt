@@ -98,19 +98,22 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
 
     private fun setObservers() {
         viewModel.addressSelectionEventLd.observe(viewLifecycleOwner) {
-            AddressUtils.sendAddressToQuickGrocery(it)
+            LocationHelper.onLocationChanged(it)
+            AddressUtils.sendAddressToQdSdk(it)
             dismiss()
             (activity as? HomeActivity)?.openFeed()
         }
 
         viewModel.suggestionSelectionEventLd.observe(viewLifecycleOwner) {
-            AddressUtils.sendAddressToQuickGrocery(it)
+            LocationHelper.onLocationChanged(it)
+            AddressUtils.sendAddressToQdSdk(it)
             dismiss()
             (activity as? HomeActivity)?.openFeed()
         }
 
         viewModel.deviceLocationInfoLd.observe(viewLifecycleOwner) {
-            AddressUtils.sendAddressToQuickGrocery(it)
+            LocationHelper.onLocationChanged(it)
+            AddressUtils.sendAddressToQdSdk(it)
             dismiss()
             (activity as? HomeActivity)?.openFeed()
         }

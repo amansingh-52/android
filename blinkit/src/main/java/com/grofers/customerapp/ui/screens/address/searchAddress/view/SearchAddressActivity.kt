@@ -9,9 +9,11 @@ import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
+import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.openBottomSheet
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.databinding.ActivitySearchAddressBinding
+import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
@@ -60,6 +62,11 @@ class SearchAddressActivity : BaseLocationActivity<ActivitySearchAddressBinding>
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if(requestCode == MapActivity.REQUEST_CODE && resultCode == MapActivity.ADDRESS_CHANGED) {
+            when (data?.extras?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE)) {
+                MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
+                    setResult(MapActivity.ADDRESS_CHANGED, data)
+                }
+            }
             finish()
         }
     }

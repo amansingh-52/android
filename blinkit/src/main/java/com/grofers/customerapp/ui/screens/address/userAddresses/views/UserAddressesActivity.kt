@@ -6,8 +6,10 @@ import android.content.Intent
 import android.view.LayoutInflater
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
+import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.openFragment
 import com.grofers.customerapp.databinding.ActivityUserAddressesBinding
+import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
@@ -18,19 +20,14 @@ class UserAddressesActivity : ViewBindingActivity<ActivityUserAddressesBinding>(
 
     private val viewModel: UserAddressesViewModel by lazy {
         val supplier: Supplier<UserAddressesViewModel> = Supplier<UserAddressesViewModel> {
-            UserAddressesViewModel(
-                LocationRepo()
-            )
+            UserAddressesViewModel(LocationRepo())
         }
         ViewModelProvider(
             this,
             ViewModelProviderFactory(UserAddressesViewModel::class.java, supplier)
-        ).get(
-            UserAddressesViewModel::class.java
-        )
+        ).get(UserAddressesViewModel::class.java)
     }
-
-
+    
     override val bindingInflater: (LayoutInflater) -> ActivityUserAddressesBinding
         get() = ActivityUserAddressesBinding::inflate
 
@@ -41,8 +38,20 @@ class UserAddressesActivity : ViewBindingActivity<ActivityUserAddressesBinding>(
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         if(requestCode == MapActivity.REQUEST_CODE && resultCode == MapActivity.ADDRESS_CHANGED) {
+            data?.let {
+                intent.putExtras(it)
+            }
             viewModel.fetchUserAddresses()
         }
+    }
+
+    override fun onBackPressed() {
+        when (intent?.extras?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE)) {
+            MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
+                setResult(MapActivity.ADDRESS_CHANGED, intent)
+            }
+        }
+        super.onBackPressed()
     }
 
     companion object {
@@ -59,5 +68,4 @@ class UserAddressesActivity : ViewBindingActivity<ActivityUserAddressesBinding>(
             return Intent(context, UserAddressesActivity::class.java)
         }
     }
-
 }

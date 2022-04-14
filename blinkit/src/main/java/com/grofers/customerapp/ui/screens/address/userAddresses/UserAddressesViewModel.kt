@@ -7,20 +7,23 @@ import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.BaseViewModel
+import com.grofers.quickdelivery.base.ScreenType
+import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorOverlayDataType
 import kotlinx.coroutines.launch
 
 class UserAddressesViewModel(private val apiLocationRepo: LocationRepo) : BaseViewModel() {
-
     private val _userAddressesLiveData: MutableLiveData<AddressList> = MutableLiveData()
     val userAddressesLiveData: LiveData<AddressList>
         get() = _userAddressesLiveData
-
+    
     private val _deleteAddressLiveData: MutableLiveData<String?> = MutableLiveData()
     val deleteAddressLiveData: LiveData<String?>
         get() = _deleteAddressLiveData
-
+    
     fun fetchUserAddresses() {
+        _loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.LOADING(getScreenType())
         viewModelScope.launch(apiCoroutineContext) {
             when {
                 LoginSignUpUtils.isUserLoggedIn() -> {
@@ -29,18 +32,37 @@ class UserAddressesViewModel(private val apiLocationRepo: LocationRepo) : BaseVi
                         it.showBottomSeparator = true
                         it.addressType = ViewHolderType.SAVED_LOCATION_ITEM
                     }
+                    _loadingErrorOverlayDataType.postValue(
+                        if (userAddressList.addresses?.isNullOrEmpty() == true)
+                            LoadingErrorOverlayDataType.EMPTY(getScreenType())
+                        else
+                            LoadingErrorOverlayDataType.NONE(getScreenType())
+                    )
+                    
                     _userAddressesLiveData.postValue(userAddressList)
                 }
             }
         }
     }
-
+    
     fun deleteUserAddress(addressId: String?) {
+        _loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.LOADING(getScreenType())
         viewModelScope.launch(apiCoroutineContext) {
             addressId?.let { id ->
                 val deleteAddressResponse = apiLocationRepo.deleteUserAddress(id)
-                _deleteAddressLiveData.postValue(if(deleteAddressResponse.isSuccessful) id else null)
+                _deleteAddressLiveData.postValue(if (deleteAddressResponse.isSuccessful) id else null)
+                _loadingErrorOverlayDataType.postValue(
+                    LoadingErrorOverlayDataType.NONE(getScreenType())
+                )
             }
         }
     }
+    
+    override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
+        super.onErrorMain(apiRequestType, throwable)
+        _loadingErrorOverlayDataType.value =
+            LoadingErrorOverlayDataType.ERROR(getScreenType(), null)
+    }
+    
+    private fun getScreenType() = ScreenType.OTHER
 }

@@ -1,6 +1,7 @@
 package com.grofers.customerapp.utils
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentActivity
@@ -8,6 +9,7 @@ import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.common.views.clickhandler.ActionCallback
 import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
@@ -97,7 +99,7 @@ object AddressUtils {
         return rad * 180.0 / Math.PI
     }
 
-    fun sendAddressToQuickGrocery(address: Address?) {
+    fun sendAddressToQdSdk(address: Address?) {
         address?.let {
             QuickDeliveryLib.getQuickDeliveryCommunicator().setNewAddress(
                 UserAddress(
@@ -108,7 +110,17 @@ object AddressUtils {
                     addressLineSecond = it.addressLineSecond
                 )
             )
-            LocationHelper.onLocationChanged(it)
+        }
+    }
+
+    fun getAddressBundle(address: Address?, entrySource: MapEntrySource?) : Bundle? {
+        address?.let {
+            val bundle = Bundle()
+            bundle.putSerializable(CommonLib.BundleConstants.ADDRESS, address)
+            bundle.putSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE, entrySource)
+            return bundle
+        } ?: run {
+            return null
         }
     }
 
@@ -124,6 +136,13 @@ object AddressUtils {
                 putSerializable(CommonLib.BundleConstants.MAP_TITLE, screenTitle)
                 putSerializable(CommonLib.BundleConstants.ADDRESS, address)
             })
+        }
+    }
+
+    fun getEditAddressEntrySource(addressId: Int): MapEntrySource {
+        return when (PreferencesManager.getInt(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID, -1) == addressId) {
+            true -> MapEntrySource.EDIT_ADDRESS_WITH_REFRESH
+            false -> MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH
         }
     }
 
@@ -326,19 +345,9 @@ object AddressUtils {
     }
 }
 
-fun Address.toLocationDetailsModel() =
-    LocationDetails(lat, lon, AddressUtils.getDisplayString(this))
-
-fun Address.toUserAddressModel() = UserAddress(
-    addressId = id,
-    location = LocationDetails(lat, lon, AddressUtils.getDisplayString(this)),
-    label = label,
-    addressLineFirst = addressLineFirst,
-    addressLineSecond = addressLineSecond
-)
-
 fun ApiLocationInfoResponse.toAddressModel() = Address(
     lat = coordinate.lat,
     lon = coordinate.lon,
-    addressLineFirst = displayAddress.addressLine
+    addressLineFirst = displayAddress.addressLine,
+    addressLineSecond = displayAddress.description
 )

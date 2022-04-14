@@ -13,6 +13,11 @@ import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.FragmentUserAddressesBinding
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
+import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
+import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
@@ -20,7 +25,10 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
+import com.zomato.commons.network.utils.NetworkUtils
+import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 
 /**
@@ -29,117 +37,156 @@ import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 
 class UserAddressesFragment : BaseToolbarFragment<FragmentUserAddressesBinding>(),
     LocationSearchAdapter.LocationInteraction {
-
+    
     private var locationSearchAdapter: LocationSearchAdapter? = null
-
+    
+    override fun getInitialScreenTitle(): String = ""
+    
     override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentUserAddressesBinding
         get() = FragmentUserAddressesBinding::inflate
-
+    
     private val viewModel: UserAddressesViewModel by lazy {
         val supplier: Supplier<UserAddressesViewModel> = Supplier<UserAddressesViewModel> {
-            UserAddressesViewModel(
-                LocationRepo()
-            )
+            UserAddressesViewModel(LocationRepo())
         }
         ViewModelProvider(
             requireActivity(),
             ViewModelProviderFactory(UserAddressesViewModel::class.java, supplier)
-        ).get(
-            UserAddressesViewModel::class.java
-        )
+        ).get(UserAddressesViewModel::class.java)
     }
-
+    
     override fun setup() {
-        initView()
-        initObserver()
-        initListeners()
         setUpRecyclerView()
+        
+        initObservers()
+    }
+    
+    override fun onResume() {
+        super.onResume()
         viewModel.fetchUserAddresses()
     }
-
-    private fun initView() {
-        binding.progressContainer.visibility = View.VISIBLE
-        binding.userAddressRV.visibility = View.GONE
-    }
-
+    
     private fun setUpRecyclerView() {
         locationSearchAdapter = LocationSearchAdapter(this)
-        binding.userAddressRV.layoutManager = DisabledAnimationLinearLayoutManager(context)
-        binding.userAddressRV.adapter = locationSearchAdapter
+        binding.rvUserAddress.layoutManager = DisabledAnimationLinearLayoutManager(context)
+        binding.rvUserAddress.adapter = locationSearchAdapter
     }
-
-    private fun initObserver() {
+    
+    private fun initObservers() {
         viewModel.userAddressesLiveData.observe(viewLifecycleOwner) { addressList ->
-            binding.progressContainer.visibility = View.GONE
-            when {
-                addressList.addresses.isNullOrEmpty() -> {
-                    binding.emptyResultsContainer.visibility = View.VISIBLE
-                    binding.userAddressRV.visibility = View.GONE
+            if (!addressList.addresses.isNullOrEmpty()) {
+                val addressItems = arrayListOf<RecyclerViewDataInterface>().apply {
+                    add(AddressUtils.myAddressItem)
+                    add(AddressUtils.addNewAddressItem)
+                    addAll(addressList.addresses ?: listOf())
                 }
-                else -> {
-                    binding.emptyResultsContainer.visibility = View.GONE
-                    binding.userAddressRV.visibility = View.VISIBLE
-                    val addressItems = arrayListOf<RecyclerViewDataInterface>().apply {
-                        add(AddressUtils.myAddressItem)
-                        add(AddressUtils.addNewAddressItem)
-                        addAll(addressList.addresses ?: listOf())
-                    }
-                    locationSearchAdapter?.let {
-                        val diffResult = DiffUtil.calculateDiff(RecyclerViewDiffCallback(it.items, addressItems))
-                        locationSearchAdapter?.clearItems()
-                        locationSearchAdapter?.setItems(addressItems)
-                        diffResult.dispatchUpdatesTo(it)
-                    }
+                locationSearchAdapter?.let {
+                    val diffResult =
+                        DiffUtil.calculateDiff(RecyclerViewDiffCallback(it.items, addressItems))
+                    locationSearchAdapter?.clearItems()
+                    locationSearchAdapter?.setItems(addressItems)
+                    diffResult.dispatchUpdatesTo(it)
                 }
             }
         }
-
+        
         viewModel.deleteAddressLiveData.observe(viewLifecycleOwner) { deletedAddressId ->
-            deletedAddressId?.let { deleteId ->
+            deletedAddressId?.let { deletedId ->
                 locationSearchAdapter?.removeItem(locationSearchAdapter?.items?.find {
-                    (it as? Address)?.id == deleteId.toInt()
+                    (it as? Address)?.id == deletedId.toInt()
                 })
-                onEmptyAddressList()
                 context.showGrofersToast(getString(R.string.address_deleted))
             } ?: run {
                 context.showGrofersToast(getString(R.string.error_try_again))
             }
         }
-    }
-
-    private fun onEmptyAddressList() {
-        if (locationSearchAdapter?.items?.find { it is Address } == null) {
-            locationSearchAdapter?.clearItems()
-            binding.emptyResultsContainer.visibility = View.VISIBLE
-            binding.userAddressRV.visibility = View.GONE
+        
+        viewModel.loadingErrorOverlayDataType.observe(viewLifecycleOwner) {
+            when (it.state) {
+                LoadingErrorState.LOADING -> {
+                    binding.rvUserAddress.visibility = View.GONE
+                    binding.nitroOverlay.apply {
+                        visibility = View.VISIBLE
+                        setItem(NitroOverlayData().apply {
+                            overlayType = OverlayType.PROGRESS_VIEW
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            progressBarSizeType = ProgressBarSizeType.DEFAULT
+                        })
+                    }
+                }
+                
+                LoadingErrorState.ERROR -> {
+                    binding.rvUserAddress.visibility = View.GONE
+                    binding.nitroOverlay.apply {
+                        visibility = View.VISIBLE
+                        setItem(NitroOverlayData().apply {
+                            overlayType = OverlayType.NO_CONTENT_VIEW
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            ncvType =
+                                if (NetworkUtils.isNetworkAvailable(requireContext())) NoContentViewType.TYPE_SOMETHING_WRONG
+                                else NoContentViewType.TYPE_NO_INTERNET
+                            ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                viewModel.fetchUserAddresses()
+                            }
+                        })
+                    }
+                }
+                
+                LoadingErrorState.EMPTY -> {
+                    binding.rvUserAddress.visibility = View.GONE
+                    binding.nitroOverlay.apply {
+                        visibility = View.VISIBLE
+                        setItem(NitroOverlayData().apply {
+                            overlayType = OverlayType.NO_CONTENT_VIEW
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            ncvType = NoContentViewType.TYPE_EMPTY_ADDRESS
+                            ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                onAddAddressClick()
+                            }
+                        })
+                    }
+                }
+                
+                LoadingErrorState.NONE -> {
+                    binding.rvUserAddress.visibility = View.VISIBLE
+                    binding.nitroOverlay.apply {
+                        visibility = View.GONE
+                        setItem(NitroOverlayData().apply {
+                            overlayType = OverlayType.NONE
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                        })
+                    }
+                }
+            }
         }
     }
-
-    private fun initListeners() {
-        binding.addAddressButton1.setOnClickListener {
-            context.showGrofersToast("Add Address (Empty)")
-        }
-    }
-
+    
     override fun onAddAddressClick() {
         super.onAddAddressClick()
         val location = LocationHelper.getPreviousLatLng()
-        AddressUtils.openMapActivity(context,Address(
-            lat = location.latitude,
-            lon = location.longitude
-        ),MapEntrySource.ADD_ADDRESS, getString(R.string.add_address))
+        AddressUtils.openMapActivity(
+            context, Address(
+                lat = location.latitude,
+                lon = location.longitude
+            ), MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, getString(R.string.add_address)
+        )
     }
-
+    
     override fun onEditLocationClicked(data: Address) {
         super.onEditLocationClicked(data)
-        AddressUtils.openMapActivity(context,data,MapEntrySource.EDIT_ADDRESS, getString(R.string.edit_address_title))
+        AddressUtils.openMapActivity(
+            context,
+            data,
+            AddressUtils.getEditAddressEntrySource(data.id),
+            getString(R.string.edit_address_title)
+        )
     }
-
+    
     override fun onDeleteLocationClicked(data: Address) {
         super.onDeleteLocationClicked(data)
         viewModel.deleteUserAddress(data.id.toString())
     }
-
+    
     companion object {
         @JvmStatic
         fun newInstance(bundle: Bundle? = null) =
@@ -147,6 +194,4 @@ class UserAddressesFragment : BaseToolbarFragment<FragmentUserAddressesBinding>(
                 arguments = bundle ?: Bundle()
             }
     }
-
-    override fun getInitialScreenTitle(): String = ""
 }

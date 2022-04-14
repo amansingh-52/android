@@ -33,6 +33,7 @@ import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.ScreenType
 import com.grofers.quickdelivery.base.init.AddressSelectionType
+import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.HostAppType
 import com.grofers.quickdelivery.base.init.InitModel
@@ -89,6 +90,9 @@ class BlinkitApplication : Application() {
                     TODO("Not yet implemented")
                 }
 
+                override fun logApiException(apiExceptionData: ApiExceptionData) {
+                }
+
                 override suspend fun getAccessToken(): String {
                     QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
 //                    Todo: Call Logout of blinkit
@@ -137,7 +141,7 @@ class BlinkitApplication : Application() {
                                         setItem(NitroOverlayData().apply {
                                             overlayType = OverlayType.NO_CONTENT_VIEW
                                             overlaySizeType = OverlaySizeType.FULL_SCREEN
-                                            ncvType = NoContentViewType.TYPE_NO_CONTENT
+                                            ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
                                             ncvSolidButtonRefreshClickListener =
                                                 OnButtonClickListener {
                                                     loadingErrorStateData.refreshClickListener?.onClick(it)
@@ -193,7 +197,7 @@ class BlinkitApplication : Application() {
                                         setItem(NitroOverlayData().apply {
                                             overlayType = OverlayType.NO_CONTENT_VIEW
                                             overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
-                                            ncvType = NoContentViewType.TYPE_NO_CONTENT
+                                            ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
                                             ncvSolidButtonRefreshClickListener =
                                                 OnButtonClickListener {
                                                     loadingErrorStateData.refreshClickListener?.onClick(it)
@@ -255,7 +259,7 @@ class BlinkitApplication : Application() {
                                         setItem(NitroOverlayData().apply {
                                             overlayType = OverlayType.NO_CONTENT_VIEW
                                             overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
-                                            ncvType = NoContentViewType.TYPE_NO_CONTENT
+                                            ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
                                             ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                                 loadingErrorStateData.refreshClickListener?.onClick(it)
                                             }
@@ -301,7 +305,7 @@ class BlinkitApplication : Application() {
                                         setItem(NitroOverlayData().apply {
                                             overlayType = OverlayType.NO_CONTENT_VIEW
                                             overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
-                                            ncvType = NoContentViewType.TYPE_NO_CONTENT
+                                            ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
                                             ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                                 loadingErrorStateData.refreshClickListener?.onClick(it)
                                             }
@@ -403,10 +407,10 @@ class BlinkitApplication : Application() {
                 PreferencesManager.get(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS, "")
             ),
             UserAddress(
-                addressId = PreferencesManager.get(
+                addressId = PreferencesManager.getInt(
                     CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID,
-                    CartConstants.NO_ADDRESS_ID
-                ).toInt(),
+                    -1
+                ),
                 location = LocationDetails(
                     PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0").toDouble(),
                     PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0").toDouble(),

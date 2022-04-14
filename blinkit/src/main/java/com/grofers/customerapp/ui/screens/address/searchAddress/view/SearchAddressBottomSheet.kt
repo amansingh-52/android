@@ -1,6 +1,7 @@
 package com.grofers.customerapp.ui.screens.address.searchAddress.view
 
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.location.Location
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -30,6 +31,7 @@ import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
+import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
@@ -117,12 +119,12 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun onBottomSheetCancel() {
         super.onBottomSheetCancel()
-        finishBottomSheetActivity()
+        finishBottomSheetActivity(null)
     }
 
     override fun onBottomSheetBackPress() {
         super.onBottomSheetBackPress()
-        finishBottomSheetActivity()
+        finishBottomSheetActivity(null)
     }
 
     private fun setupLayoutHeight() {
@@ -165,7 +167,12 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         }
     }
 
-    private fun finishBottomSheetActivity() {
+    private fun finishBottomSheetActivity(address: Address?) {
+        val intent = Intent()
+        AddressUtils.getAddressBundle(address, null)?.let {
+            intent.putExtras(it)
+        }
+        (activity as? AppCompatActivity)?.setResult(MapActivity.ADDRESS_CHANGED, intent)
         (activity as? AppCompatActivity)?.finish()
     }
 
@@ -228,7 +235,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun onEditLocationClicked(data: Address) {
         super.onEditLocationClicked(data)
-        AddressUtils.openMapActivity(activity,data,MapEntrySource.EDIT_ADDRESS, getString(R.string.edit_address_title))
+        AddressUtils.openMapActivity(activity,data,AddressUtils.getEditAddressEntrySource(data.id), getString(R.string.edit_address_title))
     }
 
     override fun onAddAddressClick() {
@@ -237,7 +244,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         AddressUtils.openMapActivity(context,Address(
             lat = location.latitude,
             lon = location.longitude
-        ),MapEntrySource.ADD_ADDRESS, getString(R.string.add_address))
+        ),MapEntrySource.ADD_ADDRESS_WITH_REFRESH, getString(R.string.add_address))
     }
 
     override fun onDetectCurrentLocationClick(flow: String) {
@@ -275,15 +282,8 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         super.onAddressClick(data)
         when (data.type) {
             ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
-                when(starterConfig?.source) {
-                    SearchAddressScreenSource.BASE_APP_MAP -> {
-                        AddressUtils.openMapActivity(activity,data, MapEntrySource.RECENT_SEARCHES, getString(R.string.confirm_location_title))
-                    }
-                    else -> {
-                        AddressUtils.sendAddressToQuickGrocery(data)
-                        finishBottomSheetActivity()
-                    }
-                }
+                LocationHelper.onLocationChanged(data)
+                finishBottomSheetActivity(data)
             }
         }
     }

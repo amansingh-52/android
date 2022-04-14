@@ -1,11 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/color_white">
-
 
     <LinearLayout
         android:id="@+id/main_content"
@@ -13,7 +11,6 @@
         android:layout_height="match_parent"
         android:orientation="vertical"
         android:visibility="visible">
-
 
         <include
             android:id="@+id/header"
@@ -25,7 +22,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/rv"
             android:layout_width="match_parent"
@@ -34,4 +30,10 @@
             android:paddingBottom="@dimen/size_80" />
 
     </LinearLayout>
+
+    <com.grofers.customerapp.ui.nitroerroroverlay.NitroOverlay
+        android:id="@+id/nitro_overlay"
+        android:visibility="gone"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
 </FrameLayout>
