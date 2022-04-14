@@ -85,7 +85,7 @@ class NoContentView @JvmOverloads constructor(
                 ncvData.titleTextId = R.string.something_went_wrong_try_again
                 ncvData.solidButtonTextId = R.string.try_again
             }
-            NoContentViewType.TYPE_NO_CONTENT -> {
+            NoContentViewType.TYPE_EMPTY_CONTENT -> {
                 ncvData.imageDrawableId = R.drawable.emp_no_results
                 ncvData.titleTextId = R.string.nothing_here
             }
@@ -96,6 +96,11 @@ class NoContentView @JvmOverloads constructor(
             NoContentViewType.TYPE_NON_SERVICEABLE -> {
                 ncvData.imageDrawableId = R.drawable.emp_non_serviceable
                 ncvData.titleTextId = R.string.location_not_found
+            }
+            NoContentViewType.TYPE_EMPTY_ADDRESS -> {
+                ncvData.imageDrawableId = R.drawable.no_location
+                ncvData.titleTextId = R.string.nothing_here
+                ncvData.solidButtonTextId = R.string.add_address
             }
             else -> {}
         }

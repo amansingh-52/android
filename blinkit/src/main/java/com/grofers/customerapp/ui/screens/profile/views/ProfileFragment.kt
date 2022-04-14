@@ -243,7 +243,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                         setItem(NitroOverlayData().apply {
                             overlayType = OverlayType.NO_CONTENT_VIEW
                             overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
-                            ncvType = NoContentViewType.TYPE_NO_CONTENT
+                            ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
                             ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                 viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
                             }

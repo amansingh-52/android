@@ -20,19 +20,14 @@ class UserAddressesActivity : ViewBindingActivity<ActivityUserAddressesBinding>(
 
     private val viewModel: UserAddressesViewModel by lazy {
         val supplier: Supplier<UserAddressesViewModel> = Supplier<UserAddressesViewModel> {
-            UserAddressesViewModel(
-                LocationRepo()
-            )
+            UserAddressesViewModel(LocationRepo())
         }
         ViewModelProvider(
             this,
             ViewModelProviderFactory(UserAddressesViewModel::class.java, supplier)
-        ).get(
-            UserAddressesViewModel::class.java
-        )
+        ).get(UserAddressesViewModel::class.java)
     }
-
-
+    
     override val bindingInflater: (LayoutInflater) -> ActivityUserAddressesBinding
         get() = ActivityUserAddressesBinding::inflate
 
@@ -73,5 +68,4 @@ class UserAddressesActivity : ViewBindingActivity<ActivityUserAddressesBinding>(
             return Intent(context, UserAddressesActivity::class.java)
         }
     }
-
 }

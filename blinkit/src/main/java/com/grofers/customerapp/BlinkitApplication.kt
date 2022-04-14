@@ -141,7 +141,7 @@ class BlinkitApplication : Application() {
                                         setItem(NitroOverlayData().apply {
                                             overlayType = OverlayType.NO_CONTENT_VIEW
                                             overlaySizeType = OverlaySizeType.FULL_SCREEN
-                                            ncvType = NoContentViewType.TYPE_NO_CONTENT
+                                            ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
                                             ncvSolidButtonRefreshClickListener =
                                                 OnButtonClickListener {
                                                     loadingErrorStateData.refreshClickListener?.onClick(it)
@@ -197,7 +197,7 @@ class BlinkitApplication : Application() {
                                         setItem(NitroOverlayData().apply {
                                             overlayType = OverlayType.NO_CONTENT_VIEW
                                             overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
-                                            ncvType = NoContentViewType.TYPE_NO_CONTENT
+                                            ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
                                             ncvSolidButtonRefreshClickListener =
                                                 OnButtonClickListener {
                                                     loadingErrorStateData.refreshClickListener?.onClick(it)
@@ -259,7 +259,7 @@ class BlinkitApplication : Application() {
                                         setItem(NitroOverlayData().apply {
                                             overlayType = OverlayType.NO_CONTENT_VIEW
                                             overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
-                                            ncvType = NoContentViewType.TYPE_NO_CONTENT
+                                            ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
                                             ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                                 loadingErrorStateData.refreshClickListener?.onClick(it)
                                             }
@@ -305,7 +305,7 @@ class BlinkitApplication : Application() {
                                         setItem(NitroOverlayData().apply {
                                             overlayType = OverlayType.NO_CONTENT_VIEW
                                             overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
-                                            ncvType = NoContentViewType.TYPE_NO_CONTENT
+                                            ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
                                             ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                                 loadingErrorStateData.refreshClickListener?.onClick(it)
                                             }
