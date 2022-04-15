@@ -75,306 +75,12 @@ class BlinkitApplication : Application() {
         AtomicUiKit.initialize(applicationContext as Application, null)
         ResourceUtils.initialize(applicationContext)
         QuickDeliveryLib.init(applicationContext)
-        QuickDeliveryLib.quickDeliveryProvider(
-            InitModel(
-                PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null),
-                AddressAndLocationHelper.getCurrentLocation(),
-                UserDetails("1234", ContactDetails("", ""), ""),
-                null,
-                HostAppType.BLINKIT,
-                UserAddress(addressId = 18080267, LocationDetails(28.454954, 77.074848), "home"),
-                getClientRequestKey()
-            ),
-            object : QuickDeliverySDKCallback {
-                override fun onFeedActivityResume(activity: FragmentActivity) {
-                    TODO("Not yet implemented")
-                }
-
-                override fun logApiException(apiExceptionData: ApiExceptionData) {
-                }
-
-                override suspend fun getAccessToken(): String {
-                    QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
-//                    Todo: Call Logout of blinkit
-                    return PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null)
-                }
-
-                override fun getView(context: Context, loadingErrorStateData: LoadingErrorStateData): View {
-                    return when (loadingErrorStateData.apiRequestType) {
-
-                        ApiRequestType.DEFAULT -> {
-                            when (loadingErrorStateData.state) {
-
-                                LoadingErrorState.LOADING -> {
-                                    NitroOverlay<NitroOverlayData>(context).apply {
-                                        setItem(NitroOverlayData().apply {
-                                            overlayType = OverlayType.SHIMMER_VIEW
-                                            overlaySizeType = OverlaySizeType.FULL_SCREEN
-                                            progressBarSizeType = ProgressBarSizeType.DEFAULT
-                                            shimmerLayoutID = loadingErrorStateData.shimmerLayoutId ?: getShimmerLayoutId(loadingErrorStateData.screenType)
-                                        })
-                                    }
-                                }
-
-                                LoadingErrorState.ERROR -> {
-                                    NitroOverlay<NitroOverlayData>(context).apply {
-                                        setItem(NitroOverlayData().apply {
-                                            overlayType = OverlayType.NO_CONTENT_VIEW
-                                            overlaySizeType = OverlaySizeType.FULL_SCREEN
-                                            ncvType =
-                                                if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
-                                                else NoContentViewType.TYPE_NO_INTERNET
-                                            ncvSolidButtonRefreshClickListener =
-                                                OnButtonClickListener {
-                                                    loadingErrorStateData.refreshClickListener?.onClick(it)
-                                                }
-                                        })
-                                    }
-                                }
-
-                                LoadingErrorState.EMPTY -> {
-                                    NitroOverlay<NitroOverlayData>(context).apply {
-                                        setItem(NitroOverlayData().apply {
-                                            overlayType = OverlayType.NO_CONTENT_VIEW
-                                            overlaySizeType = OverlaySizeType.FULL_SCREEN
-                                            ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
-                                            ncvSolidButtonRefreshClickListener =
-                                                OnButtonClickListener {
-                                                    loadingErrorStateData.refreshClickListener?.onClick(it)
-                                                }
-                                        })
-                                    }
-                                }
-
-                                LoadingErrorState.NONE -> {
-                                    NitroOverlay<NitroOverlayData>(context).apply {
-                                        setItem(NitroOverlayData().apply {
-                                            overlayType = OverlayType.NONE
-                                            overlaySizeType = OverlaySizeType.FULL_SCREEN
-                                        })
-                                    }
-                                }
-
-                                else -> View(context)
-                            }
-                        }
-
-                        ApiRequestType.PAGINATED -> {
-                            when (loadingErrorStateData.state) {
-
-                                LoadingErrorState.LOADING -> {
-                                    NitroOverlay<NitroOverlayData>(context).apply {
-                                        setItem(NitroOverlayData().apply {
-                                            overlayType = OverlayType.PROGRESS_VIEW
-                                            overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
-                                            progressBarSizeType = ProgressBarSizeType.MINI
-                                        })
-                                    }
-                                }
-
-                                LoadingErrorState.ERROR -> {
-                                    NitroOverlay<NitroOverlayData>(context).apply {
-                                        setItem(NitroOverlayData().apply {
-                                            overlayType = OverlayType.NO_CONTENT_VIEW
-                                            overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
-                                            ncvType =
-                                                if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
-                                                else NoContentViewType.TYPE_NO_INTERNET
-                                            ncvSolidButtonRefreshClickListener =
-                                                OnButtonClickListener {
-                                                    loadingErrorStateData.refreshClickListener?.onClick(it)
-                                                }
-                                        })
-                                    }
-                                }
-
-                                LoadingErrorState.EMPTY -> {
-                                    NitroOverlay<NitroOverlayData>(context).apply {
-                                        setItem(NitroOverlayData().apply {
-                                            overlayType = OverlayType.NO_CONTENT_VIEW
-                                            overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
-                                            ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
-                                            ncvSolidButtonRefreshClickListener =
-                                                OnButtonClickListener {
-                                                    loadingErrorStateData.refreshClickListener?.onClick(it)
-                                                }
-                                        })
-                                    }
-                                }
-
-                                LoadingErrorState.NONE -> {
-                                    NitroOverlay<NitroOverlayData>(context).apply {
-                                        setItem(NitroOverlayData().apply {
-                                            overlayType = OverlayType.NONE
-                                            overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
-                                        })
-                                    }
-                                }
-
-                                else -> View(context)
-                            }
-                        }
-                        else -> View(context)
-                    }
-                }
-
-                override fun setDataInView(view: View, loadingErrorStateData: LoadingErrorStateData) {
-                    (view as? NitroOverlay<NitroOverlayData>)?.apply {
-                        when (loadingErrorStateData.apiRequestType) {
-
-                            ApiRequestType.DEFAULT -> {
-                                when (loadingErrorStateData.state) {
-
-                                    LoadingErrorState.LOADING -> {
-                                        setItem(NitroOverlayData().apply {
-                                            overlayType = OverlayType.SHIMMER_VIEW
-                                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
-                                            progressBarSizeType = ProgressBarSizeType.DEFAULT
-                                            shimmerLayoutID = getShimmerLayoutId(loadingErrorStateData.screenType)
-                                        })
-                                    }
-
-                                    LoadingErrorState.ERROR -> {
-                                        setItem(NitroOverlayData().apply {
-                                            overlayType = OverlayType.NO_CONTENT_VIEW
-                                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
-                                            ncvType =
-                                                if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
-                                                else  NoContentViewType.TYPE_NO_INTERNET
-                                            ncvSolidButtonRefreshClickListener = OnButtonClickListener {
-                                                loadingErrorStateData.refreshClickListener?.onClick(it)
-                                            }
-                                        })
-                                    }
-
-                                    LoadingErrorState.EMPTY -> {
-                                        setItem(NitroOverlayData().apply {
-                                            overlayType = OverlayType.NO_CONTENT_VIEW
-                                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
-                                            ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
-                                            ncvSolidButtonRefreshClickListener = OnButtonClickListener {
-                                                loadingErrorStateData.refreshClickListener?.onClick(it)
-                                            }
-                                        })
-                                    }
-
-                                    LoadingErrorState.NONE -> {
-                                        setItem(NitroOverlayData().apply {
-                                            overlayType = OverlayType.NONE
-                                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
-                                        })
-                                    }
-
-                                    else -> {}
-                                }
-                            }
-
-                            ApiRequestType.PAGINATED -> {
-                                when (loadingErrorStateData.state) {
-
-                                    LoadingErrorState.LOADING -> {
-                                        setItem(NitroOverlayData().apply {
-                                            overlayType = OverlayType.PROGRESS_VIEW
-                                            overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
-                                            progressBarSizeType = ProgressBarSizeType.MINI
-                                        })
-                                    }
-
-                                    LoadingErrorState.ERROR -> {
-                                        setItem(NitroOverlayData().apply {
-                                            overlayType = OverlayType.NO_CONTENT_VIEW
-                                            overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
-                                            ncvType =
-                                                if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
-                                                else  NoContentViewType.TYPE_NO_INTERNET
-                                            ncvSolidButtonRefreshClickListener = OnButtonClickListener {
-                                                loadingErrorStateData.refreshClickListener?.onClick(it)
-                                            }
-                                        })
-                                    }
-
-                                    LoadingErrorState.EMPTY -> {
-                                        setItem(NitroOverlayData().apply {
-                                            overlayType = OverlayType.NO_CONTENT_VIEW
-                                            overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
-                                            ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
-                                            ncvSolidButtonRefreshClickListener = OnButtonClickListener {
-                                                loadingErrorStateData.refreshClickListener?.onClick(it)
-                                            }
-                                        })
-                                    }
-
-                                    LoadingErrorState.NONE -> {
-                                        setItem(NitroOverlayData().apply {
-                                            overlayType = OverlayType.NONE
-                                            overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
-                                        })
-                                    }
-
-                                    else -> {}
-                                }
-                            }
-
-                            else -> {}
-                        }
-                    }
-                }
-
-                private fun getShimmerLayoutId(screenType: ScreenType): Int {
-                    return R.layout.default_loader
-                }
-
-                override fun fetchCurrentAddress(): UserAddress {
-                    TODO("Not yet implemented")
-                }
-
-                override fun openAddressAdditionAndSelectionScreen(activity: Activity) {
-                    SearchAddressActivity.startActivity(
-                        activity,
-                        AddressUtils.getSearchActivityConfig(),
-                        requestCode = SearchAddressActivity.QUICK_DELIVERY_REQUEST_CODE
-                    )
-                }
-
-                override fun openAddressAdditionAndSelectionScreen(
-                    activity: Activity,
-                    addressSelectionType: AddressSelectionType
-                ) {
-                    SearchAddressActivity.startActivity(
-                        activity,
-                        AddressUtils.getSearchActivityConfig(addressSelectionType),
-                        requestCode = SearchAddressActivity.QUICK_DELIVERY_REQUEST_CODE
-                    )
-                }
-
-                override fun openSupportChatScreen(
-                    context: Context?,
-                    type: String?,
-                    source: String?,
-                    orderId: String?
-                ) {
-                    Intent(context, CustomerSupportActivity::class.java).apply {
-                        this.putExtra(CommonLib.BundleConstants.ORDER_ID, orderId)
-                        startActivity(this)
-                    }
-                }
-
-                override fun addAerobar(
-                    aerobartitle: String,
-                    deeplink: String,
-                    aerobarId: String,
-                    shouldShowCrossIcon: Boolean
-                ) {
-                    TODO("Not yet implemented")
-                }
-
-            }
-        )
+        QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel,quickDeliverySDKCallback)
         initNetworkKit(this)
         initLocationAndAddress()
         initialiseZomatoChatSDK()
 
-//        Should be called at the end
+//      Should be called at the end
         stopTraceForOnCreate()
     }
 
@@ -449,5 +155,300 @@ class BlinkitApplication : Application() {
             .append(KEY_PART_2.reversed())
             .append(KEY_PART_3).append(KEY_PART_4.reversed())
             .toString()
+    }
+
+    private val quickDeliveryInitModel = InitModel(
+        PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null),
+        AddressAndLocationHelper.getCurrentLocation(),
+        UserDetails("1234", ContactDetails("", ""), ""),
+        null,
+        HostAppType.BLINKIT,
+        UserAddress(addressId = 18080267, LocationDetails(28.454954, 77.074848), "home"),
+        getClientRequestKey()
+    )
+
+    private val quickDeliverySDKCallback = object : QuickDeliverySDKCallback {
+        override fun onFeedActivityResume(activity: FragmentActivity) {
+            TODO("Not yet implemented")
+        }
+
+        override fun logApiException(apiExceptionData: ApiExceptionData) {
+        }
+
+        override suspend fun getAccessToken(): String {
+            QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
+//                    Todo: Call Logout of blinkit
+            return PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null)
+        }
+
+        override fun getView(context: Context, loadingErrorStateData: LoadingErrorStateData): View {
+            return when (loadingErrorStateData.apiRequestType) {
+
+                ApiRequestType.DEFAULT -> {
+                    when (loadingErrorStateData.state) {
+
+                        LoadingErrorState.LOADING -> {
+                            NitroOverlay<NitroOverlayData>(context).apply {
+                                setItem(NitroOverlayData().apply {
+                                    overlayType = OverlayType.SHIMMER_VIEW
+                                    overlaySizeType = OverlaySizeType.FULL_SCREEN
+                                    progressBarSizeType = ProgressBarSizeType.DEFAULT
+                                    shimmerLayoutID = loadingErrorStateData.shimmerLayoutId ?: getShimmerLayoutId(loadingErrorStateData.screenType)
+                                })
+                            }
+                        }
+
+                        LoadingErrorState.ERROR -> {
+                            NitroOverlay<NitroOverlayData>(context).apply {
+                                setItem(NitroOverlayData().apply {
+                                    overlayType = OverlayType.NO_CONTENT_VIEW
+                                    overlaySizeType = OverlaySizeType.FULL_SCREEN
+                                    ncvType =
+                                        if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
+                                        else NoContentViewType.TYPE_NO_INTERNET
+                                    ncvSolidButtonRefreshClickListener =
+                                        OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
+                                })
+                            }
+                        }
+
+                        LoadingErrorState.EMPTY -> {
+                            NitroOverlay<NitroOverlayData>(context).apply {
+                                setItem(NitroOverlayData().apply {
+                                    overlayType = OverlayType.NO_CONTENT_VIEW
+                                    overlaySizeType = OverlaySizeType.FULL_SCREEN
+                                    ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
+                                    ncvSolidButtonRefreshClickListener =
+                                        OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
+                                })
+                            }
+                        }
+
+                        LoadingErrorState.NONE -> {
+                            NitroOverlay<NitroOverlayData>(context).apply {
+                                setItem(NitroOverlayData().apply {
+                                    overlayType = OverlayType.NONE
+                                    overlaySizeType = OverlaySizeType.FULL_SCREEN
+                                })
+                            }
+                        }
+
+                        else -> View(context)
+                    }
+                }
+
+                ApiRequestType.PAGINATED -> {
+                    when (loadingErrorStateData.state) {
+
+                        LoadingErrorState.LOADING -> {
+                            NitroOverlay<NitroOverlayData>(context).apply {
+                                setItem(NitroOverlayData().apply {
+                                    overlayType = OverlayType.PROGRESS_VIEW
+                                    overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
+                                    progressBarSizeType = ProgressBarSizeType.MINI
+                                })
+                            }
+                        }
+
+                        LoadingErrorState.ERROR -> {
+                            NitroOverlay<NitroOverlayData>(context).apply {
+                                setItem(NitroOverlayData().apply {
+                                    overlayType = OverlayType.NO_CONTENT_VIEW
+                                    overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
+                                    ncvType =
+                                        if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
+                                        else NoContentViewType.TYPE_NO_INTERNET
+                                    ncvSolidButtonRefreshClickListener =
+                                        OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
+                                })
+                            }
+                        }
+
+                        LoadingErrorState.EMPTY -> {
+                            NitroOverlay<NitroOverlayData>(context).apply {
+                                setItem(NitroOverlayData().apply {
+                                    overlayType = OverlayType.NO_CONTENT_VIEW
+                                    overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
+                                    ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
+                                    ncvSolidButtonRefreshClickListener =
+                                        OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
+                                })
+                            }
+                        }
+
+                        LoadingErrorState.NONE -> {
+                            NitroOverlay<NitroOverlayData>(context).apply {
+                                setItem(NitroOverlayData().apply {
+                                    overlayType = OverlayType.NONE
+                                    overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
+                                })
+                            }
+                        }
+
+                        else -> View(context)
+                    }
+                }
+                else -> View(context)
+            }
+        }
+
+        override fun setDataInView(view: View, loadingErrorStateData: LoadingErrorStateData) {
+            (view as? NitroOverlay<NitroOverlayData>)?.apply {
+                when (loadingErrorStateData.apiRequestType) {
+
+                    ApiRequestType.DEFAULT -> {
+                        when (loadingErrorStateData.state) {
+
+                            LoadingErrorState.LOADING -> {
+                                setItem(NitroOverlayData().apply {
+                                    overlayType = OverlayType.SHIMMER_VIEW
+                                    overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                                    progressBarSizeType = ProgressBarSizeType.DEFAULT
+                                    shimmerLayoutID = getShimmerLayoutId(loadingErrorStateData.screenType)
+                                })
+                            }
+
+                            LoadingErrorState.ERROR -> {
+                                setItem(NitroOverlayData().apply {
+                                    overlayType = OverlayType.NO_CONTENT_VIEW
+                                    overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                                    ncvType =
+                                        if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
+                                        else  NoContentViewType.TYPE_NO_INTERNET
+                                    ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                        loadingErrorStateData.refreshClickListener?.onClick(it)
+                                    }
+                                })
+                            }
+
+                            LoadingErrorState.EMPTY -> {
+                                setItem(NitroOverlayData().apply {
+                                    overlayType = OverlayType.NO_CONTENT_VIEW
+                                    overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                                    ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
+                                    ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                        loadingErrorStateData.refreshClickListener?.onClick(it)
+                                    }
+                                })
+                            }
+
+                            LoadingErrorState.NONE -> {
+                                setItem(NitroOverlayData().apply {
+                                    overlayType = OverlayType.NONE
+                                    overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                                })
+                            }
+
+                            else -> {}
+                        }
+                    }
+
+                    ApiRequestType.PAGINATED -> {
+                        when (loadingErrorStateData.state) {
+
+                            LoadingErrorState.LOADING -> {
+                                setItem(NitroOverlayData().apply {
+                                    overlayType = OverlayType.PROGRESS_VIEW
+                                    overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
+                                    progressBarSizeType = ProgressBarSizeType.MINI
+                                })
+                            }
+
+                            LoadingErrorState.ERROR -> {
+                                setItem(NitroOverlayData().apply {
+                                    overlayType = OverlayType.NO_CONTENT_VIEW
+                                    overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
+                                    ncvType =
+                                        if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
+                                        else  NoContentViewType.TYPE_NO_INTERNET
+                                    ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                        loadingErrorStateData.refreshClickListener?.onClick(it)
+                                    }
+                                })
+                            }
+
+                            LoadingErrorState.EMPTY -> {
+                                setItem(NitroOverlayData().apply {
+                                    overlayType = OverlayType.NO_CONTENT_VIEW
+                                    overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
+                                    ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
+                                    ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                        loadingErrorStateData.refreshClickListener?.onClick(it)
+                                    }
+                                })
+                            }
+
+                            LoadingErrorState.NONE -> {
+                                setItem(NitroOverlayData().apply {
+                                    overlayType = OverlayType.NONE
+                                    overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
+                                })
+                            }
+
+                            else -> {}
+                        }
+                    }
+
+                    else -> {}
+                }
+            }
+        }
+
+        private fun getShimmerLayoutId(screenType: ScreenType): Int {
+            return R.layout.default_loader
+        }
+
+        override fun fetchCurrentAddress(): UserAddress {
+            TODO("Not yet implemented")
+        }
+
+        override fun openAddressAdditionAndSelectionScreen(activity: Activity) {
+            SearchAddressActivity.startActivity(
+                activity,
+                AddressUtils.getSearchActivityConfig(),
+                requestCode = SearchAddressActivity.QUICK_DELIVERY_REQUEST_CODE
+            )
+        }
+
+        override fun openAddressAdditionAndSelectionScreen(
+            activity: Activity,
+            addressSelectionType: AddressSelectionType
+        ) {
+            SearchAddressActivity.startActivity(
+                activity,
+                AddressUtils.getSearchActivityConfig(addressSelectionType),
+                requestCode = SearchAddressActivity.QUICK_DELIVERY_REQUEST_CODE
+            )
+        }
+
+        override fun openSupportChatScreen(
+            context: Context?,
+            type: String?,
+            source: String?,
+            orderId: String?
+        ) {
+            Intent(context, CustomerSupportActivity::class.java).apply {
+                this.putExtra(CommonLib.BundleConstants.ORDER_ID, orderId)
+                startActivity(this)
+            }
+        }
+
+        override fun addAerobar(
+            aerobartitle: String,
+            deeplink: String,
+            aerobarId: String,
+            shouldShowCrossIcon: Boolean
+        ) {
+            TODO("Not yet implemented")
+        }
+
     }
 }
