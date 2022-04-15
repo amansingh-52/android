@@ -24,6 +24,7 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeT
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
+import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.ui.screens.support.utils.Constants
 import com.grofers.customerapp.ui.screens.support.utils.JumboAppCommunicatorImpl
@@ -448,6 +449,10 @@ class BlinkitApplication : Application() {
             shouldShowCrossIcon: Boolean
         ) {
             TODO("Not yet implemented")
+        }
+
+        override fun openLoginScreen(context: Context?) {
+            (context as? HomeActivity)?.startActivityLogin()
         }
 
     }
