@@ -2,6 +2,7 @@ package com.grofers.customerapp.ui.screens.login
 
 import android.app.Activity
 import android.content.Intent
+import android.location.Location
 import android.os.Bundle
 import android.text.TextUtils
 import android.view.LayoutInflater
@@ -14,9 +15,12 @@ import com.google.android.gms.auth.api.credentials.Credential
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseFragment
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BFragmentLoginBinding
 import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback
+import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.utils.LoginSignUpUtils.RC_HINT
 import com.grofers.customerapp.utils.LoginSignUpUtils.fetchLoginHints
 import com.grofers.customerapp.utils.LoginSignUpUtils.getIndianMobileNumber
@@ -41,10 +45,32 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         mPhone = bundle?.getString(CommonLib.BundleConstants.PHONE, CommonLib.EMPTY_STRING) ?: CommonLib.EMPTY_STRING
     }
 
-    private fun setupImageView() {
+    private fun setupView() {
         val screenWidth = CommonLib.getScreenWidth(context)
         binding.imageViewLogin.layoutParams.width = screenWidth
         binding.imageViewLogin.layoutParams.height = screenWidth
+        arguments?.getString(CommonLib.BundleConstants.SOURCE)?.let {
+            when (it) {
+                LoginEntrySource.APP_LAUNCH.name -> {
+                    binding.skipLogin.visibility = View.VISIBLE
+                    (activity as? ActivityLogin)?.detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
+                        override fun gotLocation(location: Location?) {
+                            location?.let {
+                                PreferencesManager.putStringNow(
+                                    CommonLib.SharedPrefsKeys.LATITUDE,
+                                    location.latitude.toString()
+                                )
+                                PreferencesManager.putStringNow(
+                                    CommonLib.SharedPrefsKeys.LONGITUDE,
+                                    location.longitude.toString()
+                                )
+                            }
+                        }
+                    }, DeviceLocation.LocationUpdateType.ONE_SHOT)
+                }
+                else -> {}
+            }
+        }
     }
 
     private fun setupEditTextView() {
@@ -188,7 +214,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     }
 
     override fun setup() {
-        setupImageView()
+        setupView()
         initListeners()
         setupTrueCaller()
         setupEditTextView()

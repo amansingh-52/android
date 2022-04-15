@@ -20,6 +20,7 @@ import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.No
 import com.grofers.customerapp.ui.screens.aboutUs.AboutUsActivity
 import com.grofers.customerapp.ui.screens.address.userAddresses.views.UserAddressesActivity
 import com.grofers.customerapp.ui.screens.home.HomeActivity
+import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.profile.ProfileRepository
 import com.grofers.customerapp.ui.screens.profile.ProfileSpacingHelper
 import com.grofers.customerapp.ui.screens.profile.ProfileViewModel
@@ -311,7 +312,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
     }
     
     private fun openLoginActivity() {
-        (activity as HomeActivity).startActivityLogin()
+        (activity as HomeActivity).startActivityLogin(LoginEntrySource.OTHERS)
     }
     
     override fun handleClickActionEvent(

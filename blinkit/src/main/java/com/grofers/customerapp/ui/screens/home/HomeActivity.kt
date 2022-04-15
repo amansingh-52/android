@@ -37,6 +37,7 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.Location
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
+import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
@@ -382,12 +383,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         homeViewModel.fetchSecondaryConfig()
     }
     
-    fun startActivityLogin() {
+    fun startActivityLogin(entrySource: LoginEntrySource) {
         getResultForPhoneVerification.launch(
             Intent(this, ActivityLogin::class.java).apply {
                 action = intent.action
                 data = intent.data
-                putExtra(CommonLib.BundleConstants.SOURCE, "Home")
+                putExtra(CommonLib.BundleConstants.SOURCE, entrySource)
             }
         )
     }
@@ -418,7 +419,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     
     fun startNextActivity() {
         if (!LoginSignUpUtils.isUserLoggedIn()) {
-            startActivityLogin()
+            startActivityLogin(LoginEntrySource.APP_LAUNCH)
         } else if (AddressAndLocationHelper.checkIfLocationAbsent()) {
             openAddressBottomSheet()
         } else {
