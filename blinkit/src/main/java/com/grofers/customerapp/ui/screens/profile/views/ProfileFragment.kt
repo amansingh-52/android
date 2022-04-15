@@ -117,10 +117,12 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                             UserAddressesActivity.startActivity(activity)
                         }
                         "order history" -> {
-                            startActivity(Intent(activity, BlinkitOrderHistoryActivity::class.java))
+                            if (LoginSignUpUtils.isUserLoggedIn()) {
+                                startActivity(Intent(activity, BlinkitOrderHistoryActivity::class.java))
+                            }
                         }
                         "Log Out" -> {
-                            this@ProfileFragment.childFragmentManager?.let {
+                            this@ProfileFragment.childFragmentManager.let {
                                 it.fragments.find { it1 -> it1 is BlinkitDialogFragment }
                                     ?.let { return }
                                 
@@ -165,7 +167,6 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                                     it
                                 )
                             }
-                            // viewModel.fetchLogoutResponse()
                         }
                         "about" -> {
                             startActivity(Intent(activity, AboutUsActivity::class.java))
