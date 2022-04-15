@@ -95,6 +95,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                 redirectUrl = intent.getStringExtra(CommonLib.BundleConstants.REDIRECT_DEEPLINK)
                 bundle?.putString(CommonLib.BundleConstants.REFERRAL_CODE, referralCode)
                 bundle?.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
+                bundle?.putString(CommonLib.BundleConstants.SOURCE, intent.extras?.get(CommonLib.BundleConstants.SOURCE).toString())
                 bundle?.putBoolean(CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, oneTapOtpRequest)
                 var isReferralFlowEnabled = false
                 isReferralFlowEnabled = isReferralFlowEnabled || !TextUtils.isEmpty(referralCode)
@@ -130,22 +131,10 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
     }
     
     private fun openLoginFragment(bundle: Bundle?) {
-        fetchDeviceLocation()
         val fragmentLogin = FragmentLogin()
         fragmentLogin.arguments = bundle
         supportFragmentManager.beginTransaction()
             .add(R.id.login_container, fragmentLogin, "Take Phone Number").commit()
-    }
-    
-    private fun fetchDeviceLocation() {
-        detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
-            override fun gotLocation(location: Location?) {
-                location?.let {
-                    putStringNow(CommonLib.SharedPrefsKeys.LATITUDE, location.latitude.toString())
-                    putStringNow(CommonLib.SharedPrefsKeys.LONGITUDE, location.longitude.toString())
-                }
-            }
-        }, DeviceLocation.LocationUpdateType.ONE_SHOT)
     }
     
     public override fun onResume() {

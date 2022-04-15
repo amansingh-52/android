@@ -99,30 +99,6 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
         }
     }
 
-    //    private void initializeActionBar(com.grofers.customerapp.customviews.Toolbar toolbar) {
-    //        if (toolbar == null) return;
-    //        final ActionBar actionBar;
-    //        if (getContext() != null){
-    //            ((ActivityLogin)getContext()).setSupportActionBar(toolbar);
-    //            actionBar = ((ActivityLogin)getContext()).getSupportActionBar();
-    //            if (actionBar != null) {
-    //                actionBar.setDisplayShowHomeEnabled(true);
-    //                actionBar.setDisplayShowCustomEnabled(true);
-    //                actionBar.setDisplayHomeAsUpEnabled(true);
-    //                actionBar.setElevation(0f);
-    //            }
-    //        }
-    //    }
-    //    @Override
-    //    public boolean onOptionsItemSelected(MenuItem item) {
-    //        if (item.getItemId() == android.R.id.home) {
-    //            if (getContext() != null) {
-    //                ((ActivityLogin) getContext()).setPhone(mPhoneNumber);
-    //                ((ActivityLogin) getContext()).onBackPressed();
-    //            }
-    //        }
-    //        return super.onOptionsItemSelected(item);
-    //    }
     private fun setupView() {
         parentActivity!!.window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
         setHasOptionsMenu(true)

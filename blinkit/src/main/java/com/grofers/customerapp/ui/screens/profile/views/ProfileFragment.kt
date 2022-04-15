@@ -10,6 +10,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.FragmentProfileBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
@@ -19,6 +20,7 @@ import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.No
 import com.grofers.customerapp.ui.screens.aboutUs.AboutUsActivity
 import com.grofers.customerapp.ui.screens.address.userAddresses.views.UserAddressesActivity
 import com.grofers.customerapp.ui.screens.home.HomeActivity
+import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.profile.ProfileRepository
 import com.grofers.customerapp.ui.screens.profile.ProfileSpacingHelper
 import com.grofers.customerapp.ui.screens.profile.ProfileViewModel
@@ -113,17 +115,15 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                 override fun onItemClicked(data: TextListingData) {
                     when (data.title?.text) {
                         "address book" -> {
-                            if (LoginSignUpUtils.isUserLoggedIn()) {
-                                UserAddressesActivity.startActivity(activity)
-                            } else {
-                                openLoginActivity()
-                            }
+                            UserAddressesActivity.startActivity(activity)
                         }
                         "order history" -> {
-                            startActivity(Intent(activity, BlinkitOrderHistoryActivity::class.java))
+                            if (LoginSignUpUtils.isUserLoggedIn()) {
+                                startActivity(Intent(activity, BlinkitOrderHistoryActivity::class.java))
+                            }
                         }
                         "Log Out" -> {
-                            this@ProfileFragment.childFragmentManager?.let {
+                            this@ProfileFragment.childFragmentManager.let {
                                 it.fragments.find { it1 -> it1 is BlinkitDialogFragment }
                                     ?.let { return }
                                 
@@ -168,7 +168,6 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                                     it
                                 )
                             }
-                            // viewModel.fetchLogoutResponse()
                         }
                         "about" -> {
                             startActivity(Intent(activity, AboutUsActivity::class.java))
@@ -313,7 +312,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
     }
     
     private fun openLoginActivity() {
-        (activity as HomeActivity).startActivityLogin()
+        (activity as HomeActivity).startActivityLogin(LoginEntrySource.OTHERS)
     }
     
     override fun handleClickActionEvent(
