@@ -18,6 +18,9 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
+import com.grofers.customerapp.ui.screens.address.userAddresses.views.UserAddressesActivity
+import com.grofers.customerapp.ui.screens.home.HomeActivity
+import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
@@ -76,8 +79,10 @@ class SearchAddressActivity : BaseLocationActivity<ActivitySearchAddressBinding>
         const val REQUEST_CODE = 1100
 
         fun startActivity(activity: Activity, starterConfig: SearchActivityStarterConfig, requestCode: Int? = null) {
-            val intent = getIntent(activity, starterConfig)
-            activity.startActivityForResult(intent, REQUEST_CODE)
+            if (LoginSignUpUtils.isUserLoggedIn()) {
+                val intent = getIntent(activity, starterConfig)
+                activity.startActivityForResult(intent, REQUEST_CODE)
+            }
         }
 
         private fun getIntent(context: Context, starterConfig: SearchActivityStarterConfig): Intent {

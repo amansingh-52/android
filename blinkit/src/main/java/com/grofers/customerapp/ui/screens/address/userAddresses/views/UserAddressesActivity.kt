@@ -13,6 +13,8 @@ import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
+import com.grofers.customerapp.ui.screens.home.HomeActivity
+import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.ViewBindingActivity
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 
@@ -59,8 +61,12 @@ class UserAddressesActivity : ViewBindingActivity<ActivityUserAddressesBinding>(
 
         fun startActivity(activity: Activity?, requestCode: Int? = null) {
             activity?.let {
-                val intent = getIntent(it)
-                it.startActivityForResult(intent, requestCode ?: REQUEST_CODE)
+                if (LoginSignUpUtils.isUserLoggedIn()) {
+                    val intent = getIntent(it)
+                    it.startActivityForResult(intent, requestCode ?: REQUEST_CODE)
+                } else {
+                    (activity as? HomeActivity)?.startActivityLogin()
+                }
             }
         }
 

@@ -114,11 +114,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                 override fun onItemClicked(data: TextListingData) {
                     when (data.title?.text) {
                         "address book" -> {
-                            if (LoginSignUpUtils.isUserLoggedIn()) {
-                                UserAddressesActivity.startActivity(activity)
-                            } else {
-                                openLoginActivity()
-                            }
+                            UserAddressesActivity.startActivity(activity)
                         }
                         "order history" -> {
                             startActivity(Intent(activity, BlinkitOrderHistoryActivity::class.java))
