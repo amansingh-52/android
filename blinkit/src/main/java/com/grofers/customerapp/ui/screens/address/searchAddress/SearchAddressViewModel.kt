@@ -12,9 +12,9 @@ import com.grofers.customerapp.ui.screens.address.common.models.LoaderItemData
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.isValidList
 import com.grofers.quickdelivery.base.BaseViewModel
-import com.grofers.quickdelivery.base.ScreenType
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collect
@@ -49,7 +49,7 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
             val addressHashMap = hashMapOf<Int, ArrayList<RecyclerViewDataInterface>>()
             var noDataFound = true
 
-            if (starterConfig?.sectionsConfig?.showSavedAddress == true) {
+            if (starterConfig?.sectionsConfig?.showSavedAddress == true && LoginSignUpUtils.isUserLoggedIn()) {
                 val userAddresses = apiRepo.fetchUserAddressList()
                 userAddresses.addresses?.map {
                     it.showBottomSeparator = true
@@ -68,10 +68,12 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
                         recentSearches.addAll(list)
                         addressHashMap[ViewHolderType.RECENT_LOCATION_ITEM] = ArrayList(recentSearches)
                         _curatedAddressMapLiveData.postValue(addressHashMap)
-                    } else if (noDataFound) {
+                    } else if(noDataFound) {
                         _curatedAddressMapLiveData.postValue(hashMapOf())
                     }
                 }
+            } else if(noDataFound) {
+                _curatedAddressMapLiveData.postValue(hashMapOf())
             }
         }
     }

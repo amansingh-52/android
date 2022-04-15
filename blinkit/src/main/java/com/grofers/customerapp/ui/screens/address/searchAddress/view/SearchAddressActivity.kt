@@ -79,10 +79,8 @@ class SearchAddressActivity : BaseLocationActivity<ActivitySearchAddressBinding>
         const val REQUEST_CODE = 1100
 
         fun startActivity(activity: Activity, starterConfig: SearchActivityStarterConfig, requestCode: Int? = null) {
-            if (LoginSignUpUtils.isUserLoggedIn()) {
-                val intent = getIntent(activity, starterConfig)
-                activity.startActivityForResult(intent, REQUEST_CODE)
-            }
+            val intent = getIntent(activity, starterConfig)
+            activity.startActivityForResult(intent, REQUEST_CODE)
         }
 
         private fun getIntent(context: Context, starterConfig: SearchActivityStarterConfig): Intent {
