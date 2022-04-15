@@ -20,8 +20,6 @@ import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.SpacingHelper
-import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
-import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import java.io.IOException
 

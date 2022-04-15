@@ -35,7 +35,6 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSearchF
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LocationInfo
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
-import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.utils.AddressUtils
@@ -118,6 +117,13 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             fetchConfig(false, null)
         }
     }
+
+    override fun customStatusBar(): QdStatusBarConfig? {
+        return QdStatusBarConfig(
+            QdStatusBarConfig.StatusBarColorType.LIGHT,
+            ResourceUtils.getColor(R.color.GRO3)
+        )
+    }
     
     private fun canFetchDeviceLatLon(): Boolean {
         return (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)
@@ -134,13 +140,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     
     override val bindingInflater: (LayoutInflater) -> ActivityHomeBinding
         get() = ActivityHomeBinding::inflate
-    
-    override fun customStatusBar(): QdStatusBarConfig {
-        return QdStatusBarConfig(
-            QdStatusBarConfig.StatusBarColorType.LIGHT,
-            ResourceUtils.getColor(R.color.GRO3)
-        )
-    }
     
     override fun setup() {
         setUpViews()
@@ -410,11 +409,17 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         })
     }
-    
+
     private fun onAnimationFinished() {
         binding.lottieSplash.visibility = View.GONE
         startNextActivity()
         setUpObservers()
+        configureStatusBar(
+            QdStatusBarConfig(
+                QdStatusBarConfig.StatusBarColorType.LIGHT,
+                ResourceUtils.getColor(R.color.GRC9)
+            )
+        )
     }
     
     fun startNextActivity() {

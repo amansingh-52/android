@@ -5,6 +5,7 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.view.View
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.FragmentActivity
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
@@ -24,25 +25,15 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeT
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
-import com.grofers.customerapp.ui.screens.home.HomeActivity
-import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.ui.screens.support.utils.Constants
 import com.grofers.customerapp.ui.screens.support.utils.JumboAppCommunicatorImpl
 import com.grofers.customerapp.ui.screens.support.utils.ZomatoChatSdkImpl
 import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
+import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.ScreenType
-import com.grofers.quickdelivery.base.init.AddressSelectionType
-import com.grofers.quickdelivery.base.init.ApiExceptionData
-import com.grofers.quickdelivery.base.init.ContactDetails
-import com.grofers.quickdelivery.base.init.HostAppType
-import com.grofers.quickdelivery.base.init.InitModel
-import com.grofers.quickdelivery.base.init.LoadingErrorStateData
-import com.grofers.quickdelivery.base.init.LocationDetails
-import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
-import com.grofers.quickdelivery.base.init.UserAddress
-import com.grofers.quickdelivery.base.init.UserDetails
+import com.grofers.quickdelivery.base.init.*
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.ui.screens.cart.utils.CartConstants
@@ -70,6 +61,7 @@ class BlinkitApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         PreferencesManager.init(this)
+        disableNightModeAppWide()
         startTracesForPerformanceMonitoring()
         initFirebaseRemoteConfig()
         DatabaseManager.init(applicationContext)
@@ -136,6 +128,13 @@ class BlinkitApplication : Application() {
 
     private fun initNetworkKit(appContext: Context) {
         BlinkitNetworkKit.initialize(appContext, NetworkConfig(NetworkPreferences()))
+    }
+
+    /**
+     * Force disable Night mode across the app. Even if users have selected the night mode theme in their devices
+     */
+    private fun disableNightModeAppWide() {
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
     }
 
     private fun initFirebaseRemoteConfig() {
@@ -452,7 +451,7 @@ class BlinkitApplication : Application() {
         }
 
         override fun openLoginScreen(context: Context?) {
-            (context as? HomeActivity)?.startActivityLogin()
+            //(context as? HomeActivity)?.startActivityLogin()
         }
 
     }
