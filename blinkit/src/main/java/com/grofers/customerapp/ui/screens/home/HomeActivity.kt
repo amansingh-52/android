@@ -89,6 +89,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.navigationBarColor = ResourceUtils.getColor(R.color.sushi_corn_700)
         if (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)) {
             locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
         }
@@ -420,8 +421,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 ResourceUtils.getColor(R.color.GRC9)
             )
         )
+        window.navigationBarColor = ResourceUtils.getColor(R.color.sushi_white)
     }
-    
+
     fun startNextActivity() {
         if (!LoginSignUpUtils.isUserLoggedIn()) {
             startActivityLogin(LoginEntrySource.APP_LAUNCH)
