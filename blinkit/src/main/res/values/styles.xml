@@ -282,4 +282,9 @@
     <style name="ZUITheme.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="android:theme">@style/ThemeOverlay.OkraFont</item>
     </style>
+
+    <style name="CustomPopupMenuBackground" parent="Widget.AppCompat.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_popup_menu</item>
+    </style>
+
 </resources>

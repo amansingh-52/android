@@ -11,6 +11,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
+import androidx.work.WorkManager
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.gms.tasks.Task
 import com.google.firebase.messaging.FirebaseMessaging
@@ -94,6 +95,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
             ActivityLifecycleCallback.register(this)
             super.onCreate()
             PreferencesManager.init(this)
+            WorkManager.initialize(this,workManagerConfiguration)
             disableNightModeAppWide()
             startTracesForPerformanceMonitoring()
             initFirebaseRemoteConfig()
@@ -157,10 +159,10 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 PreferencesManager.get(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS, "")
             ),
             UserAddress(
-                addressId = PreferencesManager.get(
+                addressId = PreferencesManager.getInt(
                     CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID,
-                    CartConstants.NO_ADDRESS_ID
-                ).toInt(),
+                    CartConstants.NO_ADDRESS_ID.toInt()
+                ),
                 location = LocationDetails(
                     PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0").toDouble(),
                     PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0").toDouble(),

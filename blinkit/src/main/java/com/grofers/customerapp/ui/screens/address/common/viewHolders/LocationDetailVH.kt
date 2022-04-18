@@ -3,7 +3,9 @@ package com.grofers.customerapp.ui.screens.address.common.viewHolders
 import android.view.Gravity
 import android.view.View
 import android.widget.PopupMenu
+import androidx.appcompat.view.ContextThemeWrapper
 import com.google.android.gms.maps.model.LatLng
+import com.grofers.customerapp.R
 import com.grofers.customerapp.base.roundedRectBgDrawableWithStrokeAndFeedback
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.preferences.PreferencesManager
@@ -24,9 +26,8 @@ import com.zomato.ui.atomiclib.snippets.dialog.ZCustomDialog
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModel
 import com.zomato.ui.atomiclib.utils.setIconData
 import com.zomato.ui.atomiclib.utils.setTextData
-import com.zomato.ui.lib.R
 import java.util.*
-import com.grofers.customerapp.R as BR
+
 
 /**
  * Created by Himanshu Yadav
@@ -166,7 +167,7 @@ class LocationDetailVH(
             )
 
             return String.format(
-                ResourceUtils.getString(BR.string.dist_km),
+                ResourceUtils.getString(R.string.dist_km),
                 dist.toString()
             )
         }
@@ -177,21 +178,22 @@ class LocationDetailVH(
     private fun setClickListeners(addressDetail: Address) {
         itemBinding.edit.setOnClickListener { view ->
             val isAddressItem = addressDetail.id != 0
-            val popupMenu = PopupMenu(itemBinding.root.context, view, Gravity.END)
-            popupMenu.inflate(BR.menu.address_edit_options)
+            val wrapper = ContextThemeWrapper(itemBinding.root.context, R.style.CustomPopupMenuBackground)
+            val popupMenu = PopupMenu(wrapper, view, Gravity.END)
+            popupMenu.inflate(R.menu.address_edit_options)
             popupMenu.setOnMenuItemClickListener { item ->
                 val i = item.itemId
-                if (i == BR.id.action_edit) {
+                if (i == R.id.action_edit) {
                     interaction?.onEditLocationClicked(addressDetail)
-                } else if (i == BR.id.action_delete) {
+                } else if (i == R.id.action_delete) {
                     ZCustomDialog.Builder(view.context).setMessage(
                         if (isAddressItem)
-                            ResourceUtils.getString(BR.string.address_delete_ask) else ResourceUtils.getString(
-                            BR.string.location_delete_ask
+                            ResourceUtils.getString(R.string.address_delete_ask) else ResourceUtils.getString(
+                            R.string.location_delete_ask
                         )
                     )
-                        .setPositiveButtonText(ResourceUtils.getString(BR.string.yes))
-                        .setNegativeButtonText(ResourceUtils.getString(BR.string.no))
+                        .setPositiveButtonText(ResourceUtils.getString(R.string.yes))
+                        .setNegativeButtonText(ResourceUtils.getString(R.string.no))
                         .setDialogClickListener(object : ZCustomDialog.DialogClickListener {
                             override fun onPositiveButtonClicked(zCustomDialog: ZCustomDialog) {
                                 zCustomDialog.dismiss()

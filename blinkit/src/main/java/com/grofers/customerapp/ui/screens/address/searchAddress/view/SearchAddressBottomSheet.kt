@@ -113,7 +113,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun modifyBottomSheetBehaviour(mBehavior: BottomSheetBehavior<View>) {
         super.modifyBottomSheetBehaviour(mBehavior)
-        isCancelable = false
+        isCancelable = true
         mBehavior.isDraggable = false
     }
 
@@ -177,7 +177,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     }
 
     private fun setListener() {
-        binding.crossButton.setOnClickListener {
+        binding.crossButtonContainer.setOnClickListener {
             onBottomSheetCancel()
         }
 
