@@ -1,5 +1,6 @@
 package com.grofers.customerapp.di
 
+import com.grofers.customerapp.common.deviceInfo.DeviceInfoRepo
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import dagger.Module
 import dagger.Provides
@@ -19,5 +20,10 @@ object BlinkitModule {
     @Provides
     fun providesRemoteConfigUtil() : RemoteConfigUtils{
         return RemoteConfigUtils()
+    }
+
+    @Provides
+    fun providesDeviceInfoRepo() : DeviceInfoRepo {
+        return DeviceInfoRepo()
     }
 }
