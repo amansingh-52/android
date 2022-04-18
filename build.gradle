@@ -37,7 +37,7 @@ allprojects {
             url "https://zartifacts-406086765721.d.codeartifact.ap-southeast-1.amazonaws.com/maven/zomato-internal-android-libs"
             credentials {
                 username = "aws"
-                password = "***REMOVED***"
+                password = System.getenv("CODEARTIFACT_AUTH_TOKEN")
             }
         }
         maven { url 'https://developer.huawei.com/repo/' }
