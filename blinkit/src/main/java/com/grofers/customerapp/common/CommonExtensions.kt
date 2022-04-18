@@ -1,13 +1,19 @@
 package com.grofers.customerapp.common
 
 import android.content.Context
+import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.fragment.app.FragmentManager
+import androidx.work.Constraints
+import androidx.work.ListenableWorker
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequest
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.grofers.customerapp.common.models.geocode.Coordinate
 import com.grofers.quickdelivery.base.BaseFragment
+import com.zomato.commons.helpers.toBundle
 
 enum class FragmentStackMethod {
     ADD,
@@ -70,4 +76,29 @@ fun <T> MutableList<T>.addIfNotExists(value: T) {
 
 fun Coordinate.toLatLng(): LatLng {
     return LatLng(this.latitude, this.longitude)
+}
+
+fun Bundle.toHashMap() : HashMap<String, Any?> {
+    val map = hashMapOf<String,Any?>()
+    for (key in keySet()) {
+        val obj = get(key)
+        if (obj is Bundle) {
+            map.putAll(obj.toHashMap())
+        } else {
+            map[key] = get(key) ?: EventConstants.Value.DUMMY_STRING
+        }
+    }
+    return map
+}
+
+fun builderOneTimeRequest(clazz: Class<out ListenableWorker>): OneTimeWorkRequest {
+    return OneTimeWorkRequest.Builder(clazz)
+        .setConstraints(requiresInternet())
+        .build()
+}
+
+private fun requiresInternet(): Constraints {
+    return Constraints.Builder()
+        .setRequiredNetworkType(NetworkType.CONNECTED)
+        .build()
 }

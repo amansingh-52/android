@@ -1,14 +1,23 @@
 package com.grofers.customerapp
 
 import android.app.Activity
+import android.app.ActivityManager
 import android.app.Application
 import android.content.Context
 import android.content.Intent
+import android.os.Process
 import android.view.View
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.FragmentActivity
+import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.Configuration
+import com.clevertap.android.sdk.ActivityLifecycleCallback
+import com.google.android.gms.tasks.Task
+import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
+import com.grofers.customerapp.base.fcm.ClevertapManager
+import com.grofers.customerapp.base.fcm.NotificationUtil
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
@@ -32,9 +41,9 @@ import com.grofers.customerapp.ui.screens.support.utils.JumboAppCommunicatorImpl
 import com.grofers.customerapp.ui.screens.support.utils.ZomatoChatSdkImpl
 import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.ApiRequestType
-import com.grofers.quickdelivery.base.ScreenType
 import com.grofers.quickdelivery.base.init.*
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
@@ -49,38 +58,87 @@ import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.init.AtomicUiKit
 import com.zomato.zimageloader.ZImageLoader
 import dagger.hilt.android.HiltAndroidApp
+import timber.log.Timber
+import javax.inject.Inject
 
 @HiltAndroidApp
-class BlinkitApplication : Application() {
+class BlinkitApplication : Application(), Configuration.Provider {
+
+    private val TAG: String = BlinkitApplication::class.java.simpleName
+
+    @Inject
+    lateinit var workerFactory: HiltWorkerFactory
+
+    @Inject
+    lateinit var remoteConfigUtils: RemoteConfigUtils
+
+    init {
+        instance = this
+    }
 
     companion object {
         private const val KEY_PART_1 = "4e9f0f83-"
         private const val KEY_PART_2 = "b674-dee4"
         private const val KEY_PART_3 = "-9027-"
         private const val KEY_PART_4 = "33b046cbf6f0"
+
+        private var instance: BlinkitApplication? = null
+
+        fun applicationContext(): Context? {
+            return instance?.applicationContext
+        }
     }
 
     override fun onCreate() {
-        super.onCreate()
-        PreferencesManager.init(this)
-        disableNightModeAppWide()
-        startTracesForPerformanceMonitoring()
-        initFirebaseRemoteConfig()
-        DatabaseManager.init(applicationContext)
-        AtomicUiKit.initialize(applicationContext as Application, null)
-        ResourceUtils.initialize(applicationContext)
-        QuickDeliveryLib.init(applicationContext)
-        QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel,quickDeliverySDKCallback)
-        initNetworkKit(this)
-        initLocationAndAddress()
-        initialiseZomatoChatSDK()
+        if (isMainProcess()) {
+            ActivityLifecycleCallback.register(this)
+            super.onCreate()
+            PreferencesManager.init(this)
+            disableNightModeAppWide()
+            startTracesForPerformanceMonitoring()
+            initFirebaseRemoteConfig()
+            DatabaseManager.init(applicationContext)
+            AtomicUiKit.initialize(applicationContext as Application, null)
+            ResourceUtils.initialize(applicationContext)
+            QuickDeliveryLib.init(applicationContext)
+            QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
+            ZImageLoader.initialise(this)
+            initNetworkKit(this)
+            initialiseThirdPartyLibs()
+            initLocationAndAddress()
+            initialiseZomatoChatSDK()
 
-//      Should be called at the end
-        stopTraceForOnCreate()
+//        Should be called at the end
+            stopTraceForOnCreate()
+        }
+    }
+
+    private fun isMainProcess(): Boolean {
+        val am = getSystemService(ACTIVITY_SERVICE) as ActivityManager
+        val processInfoList = am.runningAppProcesses
+        val mainProcessName = packageName
+        val myPid = Process.myPid()
+        for (info in processInfoList) {
+            if (info.pid == myPid && mainProcessName == info.processName) {
+                return true
+            }
+        }
+        return false
+    }
+
+    private fun initialiseThirdPartyLibs() {
+        FirebaseMessaging.getInstance().token.addOnCompleteListener { task: Task<String> ->
+            if (!task.isSuccessful) {
+                Timber.tag(TAG).d("getInstanceId failed")
+                return@addOnCompleteListener
+            }
+            NotificationUtil.updateFCMToken(applicationContext, task.result.toString())
+        }
+
+        ClevertapManager.init(this, remoteConfigUtils)
     }
 
     private fun initialiseZomatoChatSDK() {
-        ZImageLoader.initialise(this)
         Jumbo.initialize(JumboAppCommunicatorImpl(applicationContext))
         if (!Jumbo.isSessionValid()) {
             Jumbo.updateSessionId()
@@ -99,10 +157,10 @@ class BlinkitApplication : Application() {
                 PreferencesManager.get(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS, "")
             ),
             UserAddress(
-                addressId = PreferencesManager.getInt(
+                addressId = PreferencesManager.get(
                     CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID,
-                    -1
-                ),
+                    CartConstants.NO_ADDRESS_ID
+                ).toInt(),
                 location = LocationDetails(
                     PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0").toDouble(),
                     PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0").toDouble(),
@@ -169,7 +227,7 @@ class BlinkitApplication : Application() {
         getClientRequestKey()
     )
 
-    private val quickDeliverySDKCallback = object : QuickDeliverySDKCallback {
+    private val quickDeliveryCallback = object : QuickDeliverySDKCallback {
         override fun onFeedActivityResume(activity: FragmentActivity) {
             TODO("Not yet implemented")
         }
@@ -195,7 +253,8 @@ class BlinkitApplication : Application() {
                                     overlayType = OverlayType.SHIMMER_VIEW
                                     overlaySizeType = OverlaySizeType.FULL_SCREEN
                                     progressBarSizeType = ProgressBarSizeType.DEFAULT
-                                    shimmerLayoutID = loadingErrorStateData.shimmerLayoutId ?: getShimmerLayoutId(loadingErrorStateData.screenType)
+                                    shimmerLayoutID =
+                                        getShimmerLayoutId()
                                 })
                             }
                         }
@@ -314,7 +373,8 @@ class BlinkitApplication : Application() {
                                     overlayType = OverlayType.SHIMMER_VIEW
                                     overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
                                     progressBarSizeType = ProgressBarSizeType.DEFAULT
-                                    shimmerLayoutID = getShimmerLayoutId(loadingErrorStateData.screenType)
+                                    shimmerLayoutID =
+                                        getShimmerLayoutId()
                                 })
                             }
 
@@ -324,7 +384,7 @@ class BlinkitApplication : Application() {
                                     overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
                                     ncvType =
                                         if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
-                                        else  NoContentViewType.TYPE_NO_INTERNET
+                                        else NoContentViewType.TYPE_NO_INTERNET
                                     ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                         loadingErrorStateData.refreshClickListener?.onClick(it)
                                     }
@@ -349,7 +409,8 @@ class BlinkitApplication : Application() {
                                 })
                             }
 
-                            else -> {}
+                            else -> {
+                            }
                         }
                     }
 
@@ -370,7 +431,7 @@ class BlinkitApplication : Application() {
                                     overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
                                     ncvType =
                                         if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
-                                        else  NoContentViewType.TYPE_NO_INTERNET
+                                        else NoContentViewType.TYPE_NO_INTERNET
                                     ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                         loadingErrorStateData.refreshClickListener?.onClick(it)
                                     }
@@ -395,16 +456,18 @@ class BlinkitApplication : Application() {
                                 })
                             }
 
-                            else -> {}
+                            else -> {
+                            }
                         }
                     }
 
-                    else -> {}
+                    else -> {
+                    }
                 }
             }
         }
 
-        private fun getShimmerLayoutId(screenType: ScreenType): Int {
+        private fun getShimmerLayoutId(): Int {
             return R.layout.default_loader
         }
 
@@ -457,4 +520,8 @@ class BlinkitApplication : Application() {
         }
 
     }
+
+    override fun getWorkManagerConfiguration(): Configuration = Configuration.Builder()
+        .setWorkerFactory(workerFactory)
+        .build()
 }

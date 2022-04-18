@@ -3,14 +3,22 @@ package com.grofers.customerapp.common;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
+import android.net.Uri;
+import android.provider.BaseColumns;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
+
+import androidx.annotation.IntDef;
 
 import com.grofers.customerapp.BuildConfig;
 import com.grofers.customerapp.common.models.application.PrimaryConfigData;
 import com.grofers.customerapp.common.preferences.PreferencesManager;
+import com.grofers.customerapp.service.api.Constants;
 import com.grofers.customerapp.ui.screens.login.models.Verification;
+import com.grofers.quickdelivery.common.deeplink.PageConstant;
 
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
 import java.net.HttpURLConnection;
 import java.util.HashMap;
 
@@ -1252,34 +1260,36 @@ public class CommonLib {
 //        public static final long DEFAULT_LONG = 0L;
 //    }
 //
-//    public static class UserAttributeConstants {
-//        public static final String CART_COUNT = "cart_count";
-//
-//        public static final String IS_FIRST_ORDER_DELIVERED = "is_first_order_delivered";
-//
-//        public static final String IS_DEVICE_ID_NEW = "is_device_id_new";
-//
-//        public static final String IS_UNDELIVERED_ORDER_PRESENT = "is_undelivered_order_present";
-//
-//        public static final String IS_FIRST_ORDER_PLACED = "is_first_order_placed";
-//    }
+    public static class UserAttributeConstants {
+        public static final String CART_COUNT = "cart_count";
+
+        public static final String IS_FIRST_ORDER_DELIVERED = "is_first_order_delivered";
+
+        public static final String IS_DEVICE_ID_NEW = "is_device_id_new";
+
+        public static final String IS_UNDELIVERED_ORDER_PRESENT = "is_undelivered_order_present";
+
+        public static final String IS_FIRST_ORDER_PLACED = "is_first_order_placed";
+    }
 //
 //    public static final String DELIMITER = "|";
 //
 //
-//    public static class Firebase {
-//
-//        public static final String TAG_SOURCE = "Source";
-//
-//        public static final String TAG_PRODUCT_ID_LIST = "Product IDS";
-//
-//        public static final String TAG_ROOT_CAT_ID_LIST = "Root Category IDS";
-//
-//        public static final String TAG_SUB_CAT_ID_LIST = "Sub Category IDS";
-//
-//        public static final String TAG_ORDER_AMOUNT = "Order Amount";
-//
-//    }
+    public static class Firebase {
+
+        public static final String TAG_SOURCE = "Source";
+
+        public static final String TAG_PRODUCT_ID_LIST = "Product IDS";
+
+        public static final String TAG_ROOT_CAT_ID_LIST = "Root Category IDS";
+
+        public static final String TAG_SUB_CAT_ID_LIST = "Sub Category IDS";
+
+        public static final String TAG_ORDER_AMOUNT = "Order Amount";
+
+        public static final String SOURCE_NOTIFICATION = "Source Notification";
+
+    }
 //
 //    public static class EventBus {
 //        public static final int TOOLBAR_SHOW_SUBTITLE = 0;
@@ -1819,37 +1829,37 @@ public class CommonLib {
 //    /**
 //     * The type Priority.
 //     */
-//    public static class Priority {
-//
-//        /**
-//         * The interface Priority constants.
-//         */
-//        @Retention(RetentionPolicy.SOURCE)
-//        @IntDef({VERY_LOW, LOW, MEDIUM, HIGH, VERY_HIGH})
-//        public @interface PriorityConstants {
-//        }
-//
-//        /**
-//         * The constant VERY_LOW.
-//         */
-//        public static final int VERY_LOW = 0;
-//        /**
-//         * The constant LOW.
-//         */
-//        public static final int LOW = 1;
-//        /**
-//         * The constant MEDIUM.
-//         */
-//        public static final int MEDIUM = 2;
-//        /**
-//         * The constant HIGH.
-//         */
-//        public static final int HIGH = 3;
-//        /**
-//         * The constant VERY_HIGH.
-//         */
-//        public static final int VERY_HIGH = 4;
-//    }
+    public static class Priority {
+
+        /**
+         * The interface Priority constants.
+         */
+        @Retention(RetentionPolicy.SOURCE)
+        @IntDef({VERY_LOW, LOW, MEDIUM, HIGH, VERY_HIGH})
+        public @interface PriorityConstants {
+        }
+
+        /**
+         * The constant VERY_LOW.
+         */
+        public static final int VERY_LOW = 0;
+        /**
+         * The constant LOW.
+         */
+        public static final int LOW = 1;
+        /**
+         * The constant MEDIUM.
+         */
+        public static final int MEDIUM = 2;
+        /**
+         * The constant HIGH.
+         */
+        public static final int HIGH = 3;
+        /**
+         * The constant VERY_HIGH.
+         */
+        public static final int VERY_HIGH = 4;
+    }
 //
 //    public class AnimStates {
 //        public static final int DO_NOTHING = 0;
@@ -2098,16 +2108,6 @@ public class CommonLib {
 //            return getIndianFormatCurrency(0);
 //    }
 //
-//    public static Uri getDefaultUri() {
-//        Uri.Builder builder = new Uri.Builder();
-//        builder.scheme(DeeplinkAction.GROFERS_HOST);
-//        builder.authority(AppActions.HOME.toString());
-//        return builder.build();
-//    }
-//
-//    public static String getDefaultUriString() {
-//        return getDefaultUri().toString();
-//    }
 //
 //    public static int getStatusBarHeightInPx(Context context) {
 //        int result = 0;
@@ -3442,4 +3442,41 @@ public class CommonLib {
 //    public static Boolean isKeyboardOpen(View view,Context context) {
 //        return (view.getRootView().getHeight() - view.getHeight()) > CommonLib.convertDpToPixel(200F,context);
 //    }
+
+    public static class NotificationEntry implements BaseColumns {
+        public static final int NOTIFICATION_PENDING_CHECKOUT = 2;
+        public static final int NOTIFICATION_APP_UPDATE = 3;
+
+        public static final int NOTIFICATION_TYPE_OFFER = 7;
+        public static final int NOTIFICATION_CANCEL_NOTIFICATION = 8;
+        public static final int NOTIFICATION_TYPE_MESSAGE = 9;
+        public static final int NOTIFICATION_TYPE_MERCHANT_OFFER = 10;
+        public static final int NOTIFICATION_TYPE_DELIVERY = 11;
+        public static final int READ = 0;
+        public static final int UNREAD = 1;
+        public static final int NOT_LOCATION_SPECIFIC = 0;
+        public static final int LOCATION_SPECIFIC = 1;
+        public static final String TABLE_NAME = "notification_table";        // mime types
+        public static final String NOTIFICATION_TEXT = "text";
+        public static final String NOTIFICATION_TITLE = "title";
+        public static final String EXPIRY_TIMESTAMP = "expiry_timestamp";
+        public static final String IS_READ = "is_read";
+        public static final String TYPE = "type";
+        public static final String DATA = "data";
+        public static final String OFFER_TIMESTAMP = "offer_timestamp";
+        public static final String SORT_GROUP = "sort_order";
+        public static final String IS_LOCATION_SPECIFIC = "is_location_specific";
+        public static final String NOTIFICATION_ID = "notification_id";
+    }
+
+    public static Uri getDefaultUri() {
+        Uri.Builder builder = new Uri.Builder();
+        builder.scheme(Constants.GrofersApi.SCHEME_GROFERS);
+        builder.authority(PageConstant.HOME);
+        return builder.build();
+    }
+
+    public static String getDefaultUriString() {
+        return getDefaultUri().toString();
+    }
 }

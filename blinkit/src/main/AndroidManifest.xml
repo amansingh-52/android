@@ -95,10 +95,61 @@
             android:exported="true"
             tools:node="merge" />
 
+        <service
+            android:name=".base.fcm.BlinkitFcmService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_logo_blinkit_white" />
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/colorPrimary" />
+
         <!--MAPS API KEY-->
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="@string/maps_api_key" />
+
+        <!--CleverTap-->
+        <meta-data
+            tools:replace="android:value"
+            android:name="CLEVERTAP_ACCOUNT_ID"
+            android:value="@string/clevertap_id"
+            />
+        <meta-data
+            tools:replace="android:value"
+            android:name="CLEVERTAP_TOKEN"
+            android:value="@string/clevertap_token" />
+        <meta-data
+            android:name="CLEVERTAP_USE_GOOGLE_AD_ID"
+            android:value="1"
+            tools:replace="android:value"/>
+        <meta-data
+            android:name="CLEVERTAP_XIAOMI_APP_KEY"
+            android:value="@string/xiaomi_app_key" />
+
+        <meta-data
+            android:name="CLEVERTAP_XIAOMI_APP_ID"
+            android:value="@string/xiaomi_app_id" />
+        <meta-data
+            android:name="CLEVERTAP_NOTIFICATION_ICON"
+            android:value="app_logo" />
+        <meta-data
+            android:name="CLEVERTAP_BACKGROUND_SYNC"
+            android:value="1"/>
+
+        <!--Otherwise, the default initializer will still run, wiping out your custom initialization and its HiltWorkerFactory-->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            tools:node="remove" />
+
     </application>
 
     <permission
