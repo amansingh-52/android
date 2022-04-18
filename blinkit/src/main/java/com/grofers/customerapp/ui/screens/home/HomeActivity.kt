@@ -5,6 +5,7 @@ import android.animation.Animator
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.location.Location
 import android.location.LocationManager
 import android.os.Bundle
@@ -57,17 +58,18 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private val previousLatLon = LocationHelper.getPreviousLatLng()
     private val MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT = 1
     private var refetchLocationChangeConfigCount = 0
+    private var defaultNavigationBarColor = 0
     private val homeViewModel by lazy {
         ViewModelProvider(
             this,
             ViewModelProviderFactory(HomeViewModel::class.java) { HomeViewModel(HomeRepository()) }
         ).get(HomeViewModel::class.java)
     }
-    
+
     private val viewPagerAdapter by lazy {
         HomeFragmentStateAdapter(this)
     }
-    
+
     private val getResultForPhoneVerification =
         registerForActivityResult(StartActivityForResult()) { result ->
             when (result.resultCode) {
@@ -86,9 +88,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 else -> {}
             }
         }
-    
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        defaultNavigationBarColor = window.navigationBarColor
         window.navigationBarColor = ResourceUtils.getColor(R.color.sushi_corn_700)
         if (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)) {
             locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
@@ -119,13 +122,13 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
     }
 
-    override fun customStatusBar(): QdStatusBarConfig? {
+    override fun customStatusBar(): QdStatusBarConfig {
         return QdStatusBarConfig(
             QdStatusBarConfig.StatusBarColorType.LIGHT,
             ResourceUtils.getColor(R.color.GRO3)
         )
     }
-    
+
     private fun canFetchDeviceLatLon(): Boolean {
         return (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)
                 && LocationHelper.isProviderEnabled(locationManager)
@@ -138,18 +141,18 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             Manifest.permission.ACCESS_COARSE_LOCATION
         ) == PackageManager.PERMISSION_GRANTED)
     }
-    
+
     override val bindingInflater: (LayoutInflater) -> ActivityHomeBinding
         get() = ActivityHomeBinding::inflate
-    
+
     override fun setup() {
         setUpViews()
         addAnimationListeners()
 //        setUpObservers()
 //        startNextActivity()
     }
-    
-    
+
+
     override fun showBottomNavBar() {
         binding.bottomNavBar.apply {
             post {
@@ -161,17 +164,17 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                         override fun onAnimationStart(animation: Animator?) {
                             binding.bottomNavBar.visibility = View.VISIBLE
                         }
-                        
+
                         override fun onAnimationEnd(animation: Animator?) {}
-                        
+
                         override fun onAnimationCancel(animation: Animator?) {}
-                        
+
                         override fun onAnimationRepeat(animation: Animator?) {}
                     })
             }
         }
     }
-    
+
     override fun hideBottomNavBar() {
         binding.bottomNavBar.apply {
             post {
@@ -181,42 +184,42 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     .translationY(this.height.toFloat())
                     .setListener(object : Animator.AnimatorListener {
                         override fun onAnimationStart(animation: Animator?) {}
-                        
+
                         override fun onAnimationEnd(animation: Animator?) {
                             binding.bottomNavBar.visibility = View.GONE
                         }
-                        
+
                         override fun onAnimationCancel(animation: Animator?) {}
-                        
+
                         override fun onAnimationRepeat(animation: Animator?) {}
                     })
             }
         }
     }
-    
+
     override fun setBottomNavBarOffset(offset: Float) {
         val translation = when {
             offset < 0 -> 1f
             offset > 1 -> 0f
             else -> offset
         }
-        
+
         binding.bottomNavBar.apply {
             translationY = translation * height
         }
     }
-    
+
     override fun getBottomNavBarHeight(): Int = binding.bottomNavBar.height
-    
+
     override fun getBottomNavBarVisibility(): Int = binding.bottomNavBar.visibility
-    
+
     override fun onTabReselected(tabData: BottomTabData?) {
         val fragment = tabData?.let { viewPagerAdapter.getFragmentAt(it.position) }
         if (fragment is TopLevelNavigator) {
             fragment.goToTopLevel()
         }
     }
-    
+
     fun refreshFeed() {
         fetchConfig(false, null)
         homeViewModel.getLocationInfo(
@@ -226,7 +229,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         )
         binding.bottomNavBar.selectTab(0)
     }
-    
+
     fun openFeed() {
         binding.shimmerBackground.visibility = View.GONE
         val itemList = Gson().fromJson<List<BottomNavBarConfigData>>(
@@ -299,16 +302,16 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             })
         binding.bottomNavBar.addOnTabReselectedListener(this)
     }
-    
+
     private fun setUpViews() {
         setUpViewPager()
     }
-    
+
     private fun setUpViewPager() {
         binding.viewPager.apply {
             isUserInputEnabled = false
             adapter = viewPagerAdapter
-            
+
             // Required since ViewPager Scraps the Fragments without this
             try {
                 offscreenPageLimit = 5
@@ -317,7 +320,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         }
     }
-    
+
     private fun setUpObservers() {
         homeViewModel.shimmerBgVisibility.observe(this) {
             if (it) {
@@ -372,17 +375,17 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             AddressUtils.sendAddressToQdSdk(_curAddress)
         }
     }
-    
+
     private fun saveLatLonInPreferences(lat: String, lon: String) {
         PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LATITUDE, lat)
         PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LONGITUDE, lon)
     }
-    
+
     private fun fetchConfig(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
         homeViewModel.fetchPrimaryConfig(shouldFetchNearestAddress, previousLatLon)
         homeViewModel.fetchSecondaryConfig()
     }
-    
+
     fun startActivityLogin(entrySource: LoginEntrySource) {
         getResultForPhoneVerification.launch(
             Intent(this, ActivityLogin::class.java).apply {
@@ -392,20 +395,20 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         )
     }
-    
+
     private fun addAnimationListeners() {
         binding.lottieSplash.addAnimatorListener(object : Animator.AnimatorListener {
             override fun onAnimationStart(p0: Animator?) {
             }
-            
+
             override fun onAnimationEnd(p0: Animator?) {
                 onAnimationFinished()
             }
-            
+
             override fun onAnimationCancel(p0: Animator?) {
                 onAnimationFinished()
             }
-            
+
             override fun onAnimationRepeat(p0: Animator?) {
             }
         })
@@ -421,10 +424,15 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 ResourceUtils.getColor(R.color.GRC9)
             )
         )
-        window.navigationBarColor = ResourceUtils.getColor(R.color.sushi_white)
+        window.navigationBarColor = Color.parseColor(
+            String.format(
+                "#%06X",
+                0xFFFFFF and defaultNavigationBarColor
+            )
+        )
     }
 
-    fun startNextActivity() {
+    private fun startNextActivity() {
         if (!LoginSignUpUtils.isUserLoggedIn()) {
             startActivityLogin(LoginEntrySource.APP_LAUNCH)
         } else if (AddressAndLocationHelper.checkIfLocationAbsent()) {
@@ -443,14 +451,14 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         }
     }
-    
+
     private fun openAddressBottomSheet() {
         binding.shimmerBackground.visibility = View.VISIBLE
         LocationSearchFragment().show(supportFragmentManager, "location")
     }
-    
+
     companion object {
         private const val ANIMATION_DURATION = 150L
     }
-    
+
 }

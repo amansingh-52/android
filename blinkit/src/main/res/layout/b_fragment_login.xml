@@ -24,7 +24,6 @@
         android:background="@drawable/ic_back_skip_login"
         android:fontFamily="@font/okra"
         android:textColor="@color/white"
-        android:visibility="gone"
         android:paddingVertical="@dimen/qd_padding_4"
         android:paddingHorizontal="@dimen/qd_padding_8"
         android:layout_marginTop="@dimen/qd_margin_32"

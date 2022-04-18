@@ -35,6 +35,10 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     private var isPhoneInputFocused = false
     private var mPhone = CommonLib.EMPTY_STRING
 
+    private val source by lazy {
+        arguments?.getString(CommonLib.BundleConstants.SOURCE)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         unpackBundle(arguments)
@@ -49,7 +53,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         val screenWidth = CommonLib.getScreenWidth(context)
         binding.imageViewLogin.layoutParams.width = screenWidth
         binding.imageViewLogin.layoutParams.height = screenWidth
-        arguments?.getString(CommonLib.BundleConstants.SOURCE)?.let {
+        source?.let {
             when (it) {
                 LoginEntrySource.APP_LAUNCH.name -> {
                     binding.skipLogin.visibility = View.VISIBLE
@@ -68,7 +72,9 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                         }
                     }, DeviceLocation.LocationUpdateType.ONE_SHOT)
                 }
-                else -> {}
+                else -> {
+                    binding.skipLogin.visibility = View.GONE
+                }
             }
         }
     }
@@ -94,13 +100,13 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                     val bundle = Bundle()
                     bundle.putString(CommonLib.BundleConstants.URL, (activity as? ActivityLogin)?.remoteConfigUtils?.termsAndConditionsUrl)
                     (activity as? ActivityLogin)?.loadFragment(bundle,
-                                                               ID_ABOUT_US_DETAIL, null)
+                        ID_ABOUT_US_DETAIL, null)
                 }
                 R.id.privacy_policy -> {
                     val bundle = Bundle()
                     bundle.putString(CommonLib.BundleConstants.URL, (activity as? ActivityLogin)?.remoteConfigUtils?.privacyPolicyUrl)
                     (activity as? ActivityLogin)?.loadFragment(bundle,
-                                                               ID_ABOUT_US_DETAIL, null)
+                        ID_ABOUT_US_DETAIL, null)
                 }
                 R.id.input_phone -> {
                     if (activity != null && TextUtils.isEmpty(binding.inputPhone.text) && isSimCardPresent(mContext)) {
@@ -164,7 +170,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         val bundle = Bundle()
         val mPhoneNumber: String = binding.inputPhone.text.toString().trim { it <= ' ' }
         val imm = requireContext().getSystemService(
-                Activity.INPUT_METHOD_SERVICE) as InputMethodManager
+            Activity.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(binding.inputPhone.windowToken, 0)
         if (isValidIndiaMobileNumber(mPhoneNumber)) {
             bundle.putString(CommonLib.BundleConstants.PHONE, mPhoneNumber)

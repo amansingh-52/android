@@ -15,7 +15,7 @@
         android:layout_marginTop="@dimen/sushi_spacing_loose"
         android:layout_marginEnd="@dimen/sushi_spacing_base"
         android:gravity="center"
-        android:text="Enter the verification code sent to" />
+        android:text="@string/enter_the_verification_code_sent_to" />
 
     <com.zomato.ui.lib.atom.ZOtpEditText
         android:id="@+id/otp_edit_text"
@@ -30,7 +30,7 @@
         android:paddingEnd="@dimen/sushi_spacing_micro"
         android:textSize="@dimen/sushi_textsize_600"
         app:zotp_background_color="@color/sushi_white"
-        app:zotp_border_color="@color/sushi_grey_300"
+        app:zotp_border_color="@color/sushi_grey_400"
         app:zotp_focused_border_color="@color/sushi_black"
         app:zotp_item_border_width="@dimen/border_stroke_width"
         app:zotp_item_corner_radius="@dimen/corner_radius"

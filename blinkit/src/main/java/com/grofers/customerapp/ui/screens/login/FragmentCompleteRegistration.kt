@@ -9,12 +9,8 @@ import android.content.IntentFilter
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.telephony.TelephonyManager
-import android.text.Editable
-import android.text.Html
-import android.text.InputFilter
+import android.text.*
 import android.text.InputFilter.LengthFilter
-import android.text.TextUtils
-import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -27,12 +23,15 @@ import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Status
 import com.grofers.customerapp.R
+import com.grofers.customerapp.base.interfaces.StatusBarCallback
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.databinding.FragmentCompleteregBinding
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.Verification
+import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
+import com.zomato.commons.helpers.ResourceUtils
 import java.util.regex.Pattern
 
 class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBinding>() {
@@ -65,6 +64,7 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
     private var oneTapOtpRequest = false
     private var isOTPAutoDetect = false
     private var verifyPhoneCallback: VerifyPhoneCallback? = null
+    private var statusBarCallbackCallback: StatusBarCallback? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -72,6 +72,10 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
         setupView()
         setupViewModel()
         setClickListeners()
+    }
+
+    fun setConfigureStatusBarCallback(statusBarCallback: StatusBarCallback) {
+        this.statusBarCallbackCallback = statusBarCallback
     }
 
     private fun setupViewModel() {
@@ -100,10 +104,9 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
     }
 
     private fun setupView() {
-        parentActivity!!.window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
+        parentActivity?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
         setHasOptionsMenu(true)
-        binding.verificationMsgText.text =
-            Html.fromHtml(resources.getString(R.string.otp_sent, mPhoneNumber))
+        binding.verificationMsgText.text = Html.fromHtml(resources.getString(R.string.otp_sent, mPhoneNumber))
         showKeyboard(binding.otpEditText)
         binding.otpEditText.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(charSequence: CharSequence, i: Int, i2: Int, i3: Int) {}
@@ -146,7 +149,7 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
             showKeyboard(binding.otpEditText)
         }
         val telMgr =
-            parentActivity!!.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
+            parentActivity?.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
         val mIsSimPresent = telMgr.simState == TelephonyManager.SIM_STATE_READY
         val code = requireArguments().getString(ActivityLogin.VERIFICATION_CODE)
         if (!TextUtils.isEmpty(code)) {
@@ -164,7 +167,7 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
     private fun registerFilter(intentFilter: IntentFilter) {
         intentFilter.priority = HIGHEST_PRIORITY
         receiver = SmsListener()
-        parentActivity!!.registerReceiver(receiver, intentFilter)
+        parentActivity?.registerReceiver(receiver, intentFilter)
     }
 
     override fun onPause() {
@@ -175,9 +178,9 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
     override fun onDestroy() {
         super.onDestroy()
         if (receiver != null) {
-            parentActivity!!.unregisterReceiver(receiver)
+            parentActivity?.unregisterReceiver(receiver)
         }
-        if (timer != null) timer!!.cancel()
+        if (timer != null) timer?.cancel()
     }
 
     override fun onSaveInstanceState(outstate: Bundle) {
@@ -210,8 +213,8 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
 
     private fun requestNormalOtp() {
         if (loginVM == null) return
-        loginVM!!.requestOtp(mPhoneNumber!!)
-        loginVM!!.requestOtpLd.observe(viewLifecycleOwner) { (_, _, message1, isSuccess, isSmsSent, isNewOtpFormat) ->
+        mPhoneNumber?.let { loginVM?.requestOtp(it) }
+        loginVM?.requestOtpLd?.observe(viewLifecycleOwner) { (_, _, message1, isSuccess, isSmsSent, isNewOtpFormat) ->
             if (isSuccess) {
                 showAToast(message1)
                 smsSent = true
@@ -234,10 +237,10 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
 
     private fun verifyNormalOtp() {
         if (loginVM == null) return
-        loginVM!!.verifyOtp(requestCode!!, mPhoneNumber!!)
-        loginVM!!.verifyOtpLd.observe(this) { responseBody: Verification ->
-            verifyPhoneCallback!!.setReferralCode(referralCode)
-            verifyPhoneCallback!!.onSuccessResponse(responseBody)
+        requestCode?.let { mPhoneNumber?.let { phoneNumber -> loginVM?.verifyOtp(it, phoneNumber) } }
+        loginVM?.verifyOtpLd?.observe(this) { responseBody: Verification ->
+            verifyPhoneCallback?.setReferralCode(referralCode)
+            verifyPhoneCallback?.onSuccessResponse(responseBody)
             if (!CommonLib.isUserVerifiedByServer(responseBody)) {
                 binding.tvToastMessage.visibility = View.VISIBLE
                 binding.tvToastMessage.text = responseBody.message
@@ -249,7 +252,7 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
         if (!TextUtils.isEmpty(otp)) {
             requestCode = otp
             verifyOtp()
-        } else if (verifyVerificationCodeLength(binding.otpEditText!!.text.toString())) {
+        } else if (verifyVerificationCodeLength(binding.otpEditText.text.toString())) {
             requestCode = binding.otpEditText.text.toString().trim { it <= ' ' }
             verifyOtp()
         } else {
@@ -322,7 +325,7 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
 
         private fun readSmsThroughRetriever(bundle: Bundle) {
             val status = bundle[SmsRetriever.EXTRA_STATUS] as Status?
-            when (status!!.statusCode) {
+            when (status?.statusCode) {
                 CommonStatusCodes.SUCCESS -> {
                     val message = bundle[SmsRetriever.EXTRA_SMS_MESSAGE] as String?
                     if (!TextUtils.isEmpty(message)) {
@@ -331,10 +334,10 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
                                 .matcher(message)
                         if (matcher.find()) {
                             requestCode = matcher.group().trim { it <= ' ' }
-                            binding.otpEditText!!.setText(requestCode)
+                            binding.otpEditText.setText(requestCode)
                             isOTPAutoDetect = true
                         } else {
-                            binding.progress!!.visibility = View.GONE
+                            binding.progress.visibility = View.GONE
                             if (context != null) {
 //                                otpError.setText(StringUtils.getString(getContext(), R.string.cant_read_otp));
                             }
@@ -343,7 +346,7 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
                 }
                 CommonStatusCodes.TIMEOUT -> {
                     // Waiting for SMS timed out (5 minutes)
-                    binding.progress!!.visibility = View.GONE
+                    binding.progress.visibility = View.GONE
                     if (context != null) {
 //                        otpError.setText(StringUtils.getString(getContext(), R.string.request_timed_out));
                     }
@@ -356,6 +359,12 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
         get() = FragmentCompleteregBinding::inflate
 
     override fun setup() {
+        statusBarCallbackCallback?.update(
+            QdStatusBarConfig(
+                QdStatusBarConfig.StatusBarColorType.LIGHT,
+                ResourceUtils.getColor(R.color.GRC9)
+            )
+        )
         return
     }
 
