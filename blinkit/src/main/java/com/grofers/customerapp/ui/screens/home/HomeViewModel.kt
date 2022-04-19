@@ -11,13 +11,11 @@ import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.BaseViewModel
-import com.grofers.quickdelivery.base.init.LocationDetails
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
-import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import kotlinx.coroutines.launch
 
 class HomeViewModel(private val repository: HomeRepository) : BaseViewModel() {
-    
+
     private val _shimmerBgVisibility = MutableLiveData<Boolean>()
     val shimmerBgVisibility: LiveData<Boolean>
         get() = _shimmerBgVisibility
@@ -28,11 +26,15 @@ class HomeViewModel(private val repository: HomeRepository) : BaseViewModel() {
             PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0.0")
         )
         if (!AddressAndLocationHelper.checkIfLocationAbsent()) {
-            ConfigCall.fetchPrimaryConfig(currentLocation, shouldFetchNearestAddress , previousLatLon)
+            ConfigCall.fetchPrimaryConfig(
+                currentLocation,
+                shouldFetchNearestAddress,
+                previousLatLon
+            )
         }
     }
 
-    fun fetchSecondaryConfig(){
+    fun fetchSecondaryConfig() {
         if (!AddressAndLocationHelper.checkIfLocationAbsent()) {
             viewModelScope.launch {
                 ConfigCall.fetchSecondaryConfig(
@@ -44,13 +46,13 @@ class HomeViewModel(private val repository: HomeRepository) : BaseViewModel() {
             }
         }
     }
-    
+
     fun getLocationInfo(id: String?, lat: String?, lon: String?) {
         _shimmerBgVisibility.value = true
-        
+
         viewModelScope.launch(apiCoroutineContext) {
             val response = repository.getLocationInfo(id, lat, lon)
-            
+
             val address = Address(
                 lat = response.coordinate.lat,
                 lon = response.coordinate.lon,
@@ -58,7 +60,7 @@ class HomeViewModel(private val repository: HomeRepository) : BaseViewModel() {
                 addressLineSecond = response.displayAddress.description
             )
             LocationHelper.onLocationChanged(address)
-           AddressUtils.sendAddressToQdSdk(address)
+            AddressUtils.sendAddressToQdSdk(address)
             _shimmerBgVisibility.postValue(false)
         }
     }

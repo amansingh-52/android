@@ -52,7 +52,7 @@
             android:layout_marginTop="@dimen/margin_16"
             android:fontFamily="@font/okra_bold"
             android:gravity="center_horizontal"
-            android:text="waiting for location"
+            android:text="@string/waiting_for_location"
             android:textColor="@color/black"
             android:textSize="@dimen/font_icon_size_16"
             app:layout_constraintLeft_toLeftOf="parent"

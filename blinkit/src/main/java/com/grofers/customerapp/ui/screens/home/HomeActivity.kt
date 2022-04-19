@@ -25,6 +25,7 @@ import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.ActivityHomeBinding
 import com.grofers.customerapp.ui.bottomnavbar.adapters.HomeFragmentStateAdapter
 import com.grofers.customerapp.ui.bottomnavbar.interactors.IBottomNavBarInteractor
@@ -59,6 +60,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private val MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT = 1
     private var refetchLocationChangeConfigCount = 0
     private var defaultNavigationBarColor = 0
+    private var entrySource: LoginEntrySource? = null
+
     private val homeViewModel by lazy {
         ViewModelProvider(
             this,
@@ -322,12 +325,17 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
     
     private fun setUpObservers() {
-        homeViewModel.shimmerBgVisibility.observe(this) {
-            if (it) {
-                binding.shimmerBackground.visibility = View.VISIBLE
-            } else {
-                binding.shimmerBackground.visibility = View.GONE
-                // todo: remove this when config flow is ready
+        homeViewModel.shimmerBgVisibility.observe(this) { showShimmer ->
+            when (entrySource) {
+                LoginEntrySource.APP_LAUNCH -> {
+                    binding.shimmerBackground.visibleGoneIf(showShimmer)
+                }
+                else -> {
+                    binding.shimmerBackground.visibility = View.GONE
+                }
+            }
+
+            if(showShimmer.not()) {
                 openFeed()
             }
         }
@@ -387,6 +395,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
     
     fun startActivityLogin(entrySource: LoginEntrySource) {
+        this.entrySource = entrySource
         getResultForPhoneVerification.launch(
             Intent(this, ActivityLogin::class.java).apply {
                 action = intent.action
