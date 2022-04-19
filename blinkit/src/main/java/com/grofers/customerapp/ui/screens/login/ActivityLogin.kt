@@ -186,6 +186,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         val userId = verification.user?.id
         val name = verification.user?.name
         val phone = verification.user?.phone
+        val walletId = verification.user?.walletId
         putStringNow(
             NetworkConstants.Headers.ACCESS_TOKEN, verification.accessToken
         )
@@ -194,6 +195,11 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         }
         putStringNow(CommonLib.SharedPrefsKeys.USER_NAME, name)
         putStringNow(CommonLib.SharedPrefsKeys.USER_PHONE, phone)
+        walletId?.let {
+            putLongNow(
+                CommonLib.SharedPrefsKeys.WALLET_ID, it
+            )
+        }
     }
 
     private fun finishActivityWithSuccess(verification: Verification) {

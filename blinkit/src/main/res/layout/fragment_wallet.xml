@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:paddingHorizontal="@dimen/dimen_12">
+
+
+    <com.zomato.ui.atomiclib.atom.ZTextView
+        android:id="@+id/tv_balance"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/okra_extrabold"
+        android:textSize="@dimen/font_icon_size_36"
+        android:textColor="@color/qd_black_1C1C1C"
+        android:layout_marginTop="@dimen/dimen_12"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <com.zomato.ui.atomiclib.atom.ZTextView
+        android:id="@+id/tv_avail_balance"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fontFamily="@font/okra_medium"
+        android:textSize="@dimen/font_icon_size_13"
+        android:textColor="@color/qd_black_1C1C1C"
+        app:layout_constraintTop_toBottomOf="@id/tv_balance" />
+
+    <View
+        android:id="@+id/separator"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="@dimen/margin_20"
+        android:background="@color/sushi_grey_200"
+        app:layout_constraintTop_toBottomOf="@id/tv_avail_balance" />
+
+    <com.zomato.ui.atomiclib.atom.ZTextView
+        android:id="@+id/tv_transaction_history"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/size28"
+        android:fontFamily="@font/okra_bold"
+        android:textColor="@color/qd_black_1C1C1C"
+        app:layout_constraintTop_toBottomOf="@id/separator" />
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/rv_wallet"
+        android:layout_width="match_parent"
+        android:layout_height="@dimen/dimen_0"
+        android:background="@color/sushi_white"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:visibility="visible"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tv_transaction_history" />
+
+    <com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorOverlay
+        android:id="@+id/loading_error_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+</androidx.constraintlayout.widget.ConstraintLayout>

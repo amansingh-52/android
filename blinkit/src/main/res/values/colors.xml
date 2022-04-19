@@ -164,6 +164,7 @@
     <color name="very_light_grey">#CCCCCC</color>
     <color name="black_333333">#333333</color>
     <color name="black_1C1C1C">#A61C1C1C</color>
+    <color name="qd_black_1C1C1C">#1C1C1C</color>
     <color name="light_grey_666666">#666666</color>
     <color name="light_grey_999999">#999999</color>
     <color name="grey_c2c2c2">#c2c2c2</color>

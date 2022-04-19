@@ -18,7 +18,7 @@ object BlinkitModule {
 
     @Singleton
     @Provides
-    fun providesRemoteConfigUtil() : RemoteConfigUtils{
+    fun providesRemoteConfigUtil(): RemoteConfigUtils {
         return RemoteConfigUtils()
     }
 

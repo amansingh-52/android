@@ -94,7 +94,9 @@
             android:name="amazonpay.silentpay.RedirectUriReceiverActivity"
             android:exported="true"
             tools:node="merge" />
-
+        <activity
+            android:name=".ui.screens.wallet.views.WalletActivity"
+            android:exported="false" />
         <service
             android:name=".base.fcm.BlinkitFcmService"
             android:exported="false">
