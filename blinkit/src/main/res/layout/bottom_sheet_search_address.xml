@@ -64,27 +64,18 @@
             android:id="@+id/rvSearchAddress"
             android:layout_width="match_parent"
             android:layout_height="0dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/search_bar" />
 
-        <LinearLayout
-            android:id="@+id/progress_container"
+        <com.grofers.customerapp.ui.nitroerroroverlay.NitroOverlay
+            android:id="@+id/nitro_overlay"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:background="@color/sushi_white"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:visibility="visible"
+            android:visibility="gone"
             app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/search_bar" >
-
-            <ProgressBar
-                style="?android:attr/progressBarStyleInverse"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
-        </LinearLayout>
+            app:layout_constraintTop_toBottomOf="@+id/search_bar"/>
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 

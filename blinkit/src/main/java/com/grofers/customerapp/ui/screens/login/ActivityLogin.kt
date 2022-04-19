@@ -371,7 +371,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
             if (CommonLib.isUserVerifiedByServer(it)) {
                 DeviceInfo.setUserAttributes(it.userAttributes)
                 saveUserDataInSharedPreferences(it)
-                QuickDeliveryLib.getQuickDeliveryCommunicator().setNewAccessToken(it.accessToken ?: "")
+                QuickDeliveryLib.getQuickDeliveryCommunicator().refreshAccessToken(it.accessToken ?: "")
                 if (!TextUtils.isEmpty(it.message)) {
                     showAToast(it.message)
                 }

@@ -25,6 +25,11 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BottomSheetSearchAddressBinding
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
+import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
+import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.address.common.models.Address
@@ -37,11 +42,14 @@ import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivitySt
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.toAddressModel
+import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
+import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.data.text.ZTextData
@@ -103,7 +111,6 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     @SuppressLint("ClickableViewAccessibility")
     private fun setupRecyclerview() {
-        showPageLoader()
         searchAdapter = LocationSearchAdapter(this)
         binding.rvSearchAddress.layoutManager = DisabledAnimationLinearLayoutManager(context)
         binding.rvSearchAddress.adapter = searchAdapter
@@ -145,24 +152,75 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             AddressUtils.openMapActivity(activity, it.toAddressModel(), MapEntrySource.SEARCH_SUGGESTION,
                 getString(R.string.confirm_location_title))
         }
+
+        viewModel.loadingErrorOverlayDataType.observe(viewLifecycleOwner) {
+            when(it.state) {
+                LoadingErrorState.LOADING -> {
+                    binding.rvSearchAddress.visibility = View.GONE
+                    binding.nitroOverlay.apply {
+                        visibility = View.VISIBLE
+                        setItem(NitroOverlayData().apply {
+                            overlayType = OverlayType.PROGRESS_VIEW
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            progressBarSizeType = ProgressBarSizeType.DEFAULT
+                        })
+                    }
+                }
+                LoadingErrorState.NONE -> {
+                    binding.rvSearchAddress.visibility = View.VISIBLE
+                    binding.nitroOverlay.apply {
+                        visibility = View.GONE
+                        setItem(NitroOverlayData().apply {
+                            overlayType = OverlayType.NONE
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                        })
+                    }
+                }
+                LoadingErrorState.EMPTY -> {
+                    binding.rvSearchAddress.visibility = View.GONE
+                    binding.nitroOverlay.apply {
+                        visibility = View.VISIBLE
+                        setItem(NitroOverlayData().apply {
+                            overlayType = OverlayType.NO_CONTENT_VIEW
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            ncvType = NoContentViewType.TYPE_EMPTY_ADDRESS
+                            ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                onAddAddressClick()
+                            }
+                        })
+                    }
+                }
+                LoadingErrorState.ERROR -> {
+                    binding.rvSearchAddress.visibility = View.GONE
+                    binding.nitroOverlay.apply {
+                        visibility = View.VISIBLE
+                        setItem(NitroOverlayData().apply {
+                            overlayType = OverlayType.NO_CONTENT_VIEW
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            ncvType =
+                                if (NetworkUtils.isNetworkAvailable(requireContext())) NoContentViewType.TYPE_SOMETHING_WRONG
+                                else NoContentViewType.TYPE_NO_INTERNET
+                            ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                viewModel.fetchUserAddressesWithRecentSearches()
+                            }
+                        })
+                    }
+                }
+            }
+        }
     }
 
     private fun setAdapterItems(addressMap: HashMap<Int, ArrayList<RecyclerViewDataInterface>>?) {
         if (addressMap == null) return
-        binding.progressContainer.visibility = View.GONE
         val itemsToShow = viewModel.getCuratedItems(addressMap)
         when {
             itemsToShow.isNotEmpty() -> {
-                binding.rvSearchAddress.visibility = View.VISIBLE
                 searchAdapter?.let { adapter ->
                     val diffResult = DiffUtil.calculateDiff(RecyclerViewDiffCallback(adapter.items, itemsToShow))
                     adapter.clearItems()
                     adapter.setItems(itemsToShow)
                     diffResult.dispatchUpdatesTo(adapter)
                 }
-            }
-            else -> {
-                binding.rvSearchAddress.visibility = View.GONE
             }
         }
     }
@@ -291,11 +349,6 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     override fun onSuggestedItemClicked(googlePLaceModal: GooglePlacesLocationObject) {
         super.onSuggestedItemClicked(googlePLaceModal)
         viewModel.fetchLocationInfo(googlePLaceModal, ViewHolderType.SUGGESTION_ITEM)
-    }
-
-    private fun showPageLoader() {
-        binding.rvSearchAddress.visibility = View.GONE
-        binding.progressContainer.visibility = View.VISIBLE
     }
 
     override fun onStop() {

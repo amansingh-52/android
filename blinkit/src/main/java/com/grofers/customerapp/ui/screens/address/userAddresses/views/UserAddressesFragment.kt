@@ -57,7 +57,6 @@ class UserAddressesFragment : BaseToolbarFragment<FragmentUserAddressesBinding>(
     
     override fun setup() {
         setUpRecyclerView()
-        
         initObservers()
     }
     

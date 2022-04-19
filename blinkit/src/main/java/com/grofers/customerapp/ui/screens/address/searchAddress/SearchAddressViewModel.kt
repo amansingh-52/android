@@ -14,7 +14,10 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePl
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.isValidList
+import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.BaseViewModel
+import com.grofers.quickdelivery.base.ScreenType
+import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorOverlayDataType
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collect
@@ -46,6 +49,7 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
 
     fun fetchUserAddressesWithRecentSearches() {
         viewModelScope.launch(apiCoroutineContext) {
+            _loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.LOADING(getScreenType()))
             val addressHashMap = hashMapOf<Int, ArrayList<RecyclerViewDataInterface>>()
             var noDataFound = true
 
@@ -56,6 +60,7 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
                     it.addressType = ViewHolderType.SAVED_LOCATION_ITEM
                 }
                 addressHashMap[ViewHolderType.SAVED_LOCATION_ITEM] = ArrayList(userAddresses.addresses ?: listOf())
+                _loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
                 _curatedAddressMapLiveData.postValue(addressHashMap)
                 noDataFound = false
             }
@@ -67,12 +72,15 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
                         list.map { it.addressType = ViewHolderType.RECENT_LOCATION_ITEM }
                         recentSearches.addAll(list)
                         addressHashMap[ViewHolderType.RECENT_LOCATION_ITEM] = ArrayList(recentSearches)
+                        _loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
                         _curatedAddressMapLiveData.postValue(addressHashMap)
                     } else if(noDataFound) {
+                        _loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.EMPTY(getScreenType()))
                         _curatedAddressMapLiveData.postValue(hashMapOf())
                     }
                 }
             } else if(noDataFound) {
+                _loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.EMPTY(getScreenType()))
                 _curatedAddressMapLiveData.postValue(hashMapOf())
             }
         }
@@ -193,4 +201,12 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
 
         return searchAddressItems
     }
+
+    override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
+        super.onErrorMain(apiRequestType, throwable)
+        _loadingErrorOverlayDataType.value =
+            LoadingErrorOverlayDataType.ERROR(getScreenType(), null)
+    }
+
+    private fun getScreenType() = ScreenType.SEARCH_ADDRESS
 }
