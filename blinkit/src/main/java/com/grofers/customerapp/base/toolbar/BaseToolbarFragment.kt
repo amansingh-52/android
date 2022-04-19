@@ -1,10 +1,12 @@
 package com.grofers.customerapp.base.toolbar
 
 import android.widget.LinearLayout
+import androidx.annotation.Dimension
 import androidx.viewbinding.ViewBinding
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseFragment
 import com.grofers.customerapp.databinding.FragmentToolbarBaseBinding
+import com.zomato.commons.helpers.ResourceUtils
 
 /**
  * Created by shubhamgupta on 07/04/22
@@ -31,6 +33,10 @@ abstract class BaseToolbarFragment<VB : ViewBinding> : BaseFragment<VB>() {
         toolbarManager.prepareToolbar()
         setScreenTitle(getInitialScreenTitle())
         return requireNotNull(_toolbarBinding).root as LinearLayout
+    }
+
+    fun removeToolbarElevation(){
+        toolbarBinding.toolbar.elevation = ResourceUtils.getDimension(R.dimen.dimen_0)
     }
 
     fun setScreenTitle(title: String) {

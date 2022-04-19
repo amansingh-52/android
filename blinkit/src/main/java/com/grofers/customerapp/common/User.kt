@@ -12,6 +12,8 @@ data class User (
     val name: String? = null,
     @Expose @SerializedName("phone")
     val phone: String? = null,
+    @Expose @SerializedName("wallet_id")
+    var walletId: Long? = 0
 ): Parcelable {
     constructor(parcel: Parcel) : this(
         parcel.readValue(Long::class.java.classLoader) as? Long,

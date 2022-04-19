@@ -10,7 +10,6 @@ import androidx.lifecycle.ViewModelProvider
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.common.preferences.PreferencesManager
-import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.FragmentProfileBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
@@ -29,6 +28,7 @@ import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItems
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVR
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterVR
 import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
+import com.grofers.customerapp.ui.screens.wallet.views.WalletActivity
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.BaseRvViewInitializer
@@ -105,6 +105,10 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                         }
                         "open_support" -> {
                             startActivity(Intent(activity, CustomerSupportActivity::class.java))
+                        }
+                        //TODO: Replace this once deeplink flow is implemented
+                        "deeplink" ->{
+                            startActivity(Intent(activity,WalletActivity::class.java))
                         }
                     }
                 }

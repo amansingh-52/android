@@ -107,6 +107,7 @@ dependencies {
     implementation "com.zomato.atomicuikit:atomicuikit-release:${rootConfiguration.atomicUiKitVersion}"
     implementation 'com.zomato.jumbo:jumbo2:2.1.5'
     implementation 'com.zomato.commons:commonskit-android-gms-release:0.6.8'
+    implementation "com.google.android.exoplayer:exoplayer:2.16.1"
 
     implementation 'androidx.core:core-ktx:1.7.0'
     implementation 'androidx.appcompat:appcompat:1.4.1'
