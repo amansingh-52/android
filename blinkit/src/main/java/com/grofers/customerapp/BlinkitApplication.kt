@@ -488,7 +488,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
         override fun openAddressAdditionAndSelectionScreen(
             activity: Activity,
             addressSelectionType: AddressSelectionType
-        ) {
+        )   {
             SearchAddressActivity.startActivity(
                 activity,
                 AddressUtils.getSearchActivityConfig(addressSelectionType),

@@ -3,6 +3,7 @@ package com.grofers.customerapp.ui.screens.login
 import android.content.Intent
 import android.os.Bundle
 import android.os.Handler
+import android.os.Looper
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
@@ -12,6 +13,7 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.interfaces.StatusBarCallback
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.preferences.PreferencesManager.putLongNow
 import com.grofers.customerapp.common.preferences.PreferencesManager.putStringNow
 import com.grofers.customerapp.databinding.ActivityLoginBinding
@@ -25,6 +27,7 @@ import com.grofers.customerapp.ui.screens.login.models.Verification
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.FragmentTransitionUtil.getForwardAnimatedFragmentTransaction
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.truecaller.android.sdk.ITrueCallback
@@ -58,9 +61,6 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
 
-    //
-    //    @Inject
-    //    public GrofersDatabaseManager grofersDatabaseManager;
     var smsSent = false
     private var currentId = 0
     private var call = false
@@ -190,16 +190,10 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
             NetworkConstants.Headers.ACCESS_TOKEN, verification.accessToken
         )
         userId?.let {
-            putLongNow(
-                CommonLib.SharedPrefsKeys.USER_ID, userId
-            )
+            putLongNow(CommonLib.SharedPrefsKeys.USER_ID, it)
         }
-        putStringNow(
-            CommonLib.SharedPrefsKeys.USER_NAME, name
-        )
-        putStringNow(
-            CommonLib.SharedPrefsKeys.USER_PHONE, phone
-        )
+        putStringNow(CommonLib.SharedPrefsKeys.USER_NAME, name)
+        putStringNow(CommonLib.SharedPrefsKeys.USER_PHONE, phone)
     }
 
     private fun finishActivityWithSuccess(verification: Verification) {
@@ -323,11 +317,11 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
 
     override fun onSuccesProfileShared(trueProfile: TrueProfile) {
         mTrueProfile = trueProfile
-        verifyTruecaller(trueProfile)
+        verifyTrueCaller(trueProfile)
     }
 
     override fun onFailureProfileShared(trueError: TrueError) {
-        val handler = Handler()
+        val handler = Handler(Looper.getMainLooper())
         handler.postDelayed({
             if (trueError.errorType == TrueError.ERROR_TYPE_NETWORK) {
                 val bundle = Bundle()
@@ -356,7 +350,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         super.onActivityResult(requestCode, resultCode, data)
     }
 
-    private fun verifyTruecaller(trueProfile: TrueProfile) {
+    private fun verifyTrueCaller(trueProfile: TrueProfile) {
         loginVM.verifyTruecaller(trueProfile.payload, trueProfile.signature)
         loginVM.verifyTruecallerLd.observe(this) { verification: Verification? ->
             onSuccessResponse(
@@ -369,8 +363,9 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         this.verification = verification
         verification?.let {
             if (CommonLib.isUserVerifiedByServer(it)) {
-//            deviceInfo.setUserAttributes(verification.getUserAttributes());
+                DeviceInfo.setUserAttributes(it.userAttributes)
                 saveUserDataInSharedPreferences(it)
+                QuickDeliveryLib.getQuickDeliveryCommunicator().setNewAccessToken(it.accessToken ?: "")
                 if (!TextUtils.isEmpty(it.message)) {
                     showAToast(it.message)
                 }
@@ -399,9 +394,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
     override val bindingInflater: (LayoutInflater) -> ActivityLoginBinding
         get() = ActivityLoginBinding::inflate
 
-    override fun setup() {
-
-    }
+    override fun setup() {}
 
     override fun update(statusBarConfig: QdStatusBarConfig?) {
         statusBarConfig?.let { configureStatusBar(it) }
