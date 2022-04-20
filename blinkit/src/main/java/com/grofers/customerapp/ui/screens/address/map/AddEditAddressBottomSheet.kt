@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.map
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.text.Editable
@@ -7,6 +8,7 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.util.Supplier
@@ -38,12 +40,16 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
     override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> AddEditAddressBottomSheetBinding
         get() = AddEditAddressBottomSheetBinding::inflate
 
+    private val imm: InputMethodManager? by lazy {
+        context?.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager?
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        bottomSheetHeightPx = CommonLib.getScreenHeight(context)*heightFactor
+        bottomSheetHeightPx = CommonLib.getScreenHeight(context) * heightFactor
         return super.onCreateView(inflater, container, savedInstanceState)
     }
 
@@ -134,6 +140,8 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                 when (addressLabel != AddressLabel.OTHERS) {
                     true -> {
                         view.visibleGoneIf(false)
+                        binding.othersTextInput.requestFocus()
+                        imm?.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0)
                         binding.othersTextInput.visibleGoneIf(true)
                     }
                     false -> {
@@ -149,8 +157,11 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
             object : ZTextInputField.CrossClickListener{
                 override fun onCrossClicked(text: String) {
                     if (text.isNotEmpty()) {
+                        binding.othersTextInput.requestFocus()
                         binding.othersTextInput.editText.setText("")
                     } else {
+                        binding.othersTextInput.clearFocus()
+                        imm?.hideSoftInputFromWindow(binding.othersTextInput.windowToken, 0)
                         binding.btnNicknameHome.visibleGoneIf(true)
                         binding.btnNicknameOffice.visibleGoneIf(true)
                         binding.btnNicknameHotel.visibleGoneIf(true)

@@ -131,15 +131,22 @@
             app:textViewType="MEDIUM_300" />
     </LinearLayout>
 
+    <View
+        android:id="@+id/cart_strip_shadow"
+        android:layout_width="match_parent"
+        android:layout_height="16dp"
+        android:background="@drawable/bg_shadow"
+        app:layout_constraintTop_toBottomOf="@id/use_my_location" />
+
     <LinearLayout
         android:id="@+id/prompt_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingTop="@dimen/margin_8"
-        android:paddingBottom="@dimen/margin_32"
+        android:paddingBottom="@dimen/margin_20"
         android:paddingHorizontal="@dimen/margin_12"
-        android:background="@drawable/all_rounded_white_16"
+        android:background="@drawable/all_rounded_white_shadow_16"
         app:layout_constraintBottom_toBottomOf="parent">
         <LinearLayout
             android:layout_width="match_parent"
