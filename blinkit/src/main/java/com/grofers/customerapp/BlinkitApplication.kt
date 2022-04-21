@@ -5,6 +5,7 @@ import android.app.ActivityManager
 import android.app.Application
 import android.content.Context
 import android.content.Intent
+import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.os.Process
 import android.view.View
 import androidx.appcompat.app.AppCompatDelegate
@@ -57,11 +58,11 @@ import com.zomato.commons.network.HttpManager
 import com.zomato.commons.network.NetworkConfig
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
-import com.zomato.ui.atomiclib.init.AtomicUiKit
 import com.zomato.zimageloader.ZImageLoader
 import dagger.hilt.android.HiltAndroidApp
 import timber.log.Timber
 import javax.inject.Inject
+import com.grofers.customerapp.uikit.initialize
 
 @HiltAndroidApp
 class BlinkitApplication : Application(), Configuration.Provider {
@@ -101,7 +102,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
             startTracesForPerformanceMonitoring()
             initFirebaseRemoteConfig()
             DatabaseManager.init(applicationContext)
-            AtomicUiKit.initialize(applicationContext as Application, null)
+            initialize(applicationContext as Application)
             ResourceUtils.initialize(applicationContext)
             QuickDeliveryLib.init(applicationContext)
             QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
@@ -502,10 +503,11 @@ class BlinkitApplication : Application(), Configuration.Provider {
             source: String?,
             orderId: String?
         ) {
-            Intent(context, CustomerSupportActivity::class.java).apply {
+            val intent = Intent(context, CustomerSupportActivity::class.java).apply {
                 this.putExtra(CommonLib.BundleConstants.ORDER_ID, orderId)
-                startActivity(this)
             }
+            intent.addFlags(FLAG_ACTIVITY_NEW_TASK)
+            startActivity(intent)
         }
 
         override fun addAerobar(
@@ -522,7 +524,6 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 putExtra(CommonLib.BundleConstants.SOURCE, LoginEntrySource.OTHERS)
             })
         }
-
     }
 
     override fun getWorkManagerConfiguration(): Configuration = Configuration.Builder()
