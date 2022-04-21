@@ -20,9 +20,9 @@ object TabsFragmentProvider {
             tabData.tabId == BottomTabIds.HOME_TAB.route -> FeedFragment.newInstance()
             
             tabData.tabId == BottomTabIds.SEARCH_TAB.route -> SearchListingFragment.newInstance(null)
-    
+            
             tabData.tabId == BottomTabIds.ACCOUNT_TAB.route -> ProfileFragment.newInstance(null)
-    
+            
             tabData.deeplink != null -> WidgetizedLayoutFragment.newInstance(Bundle().apply {
                 putSerializable(
                     BlinkitDeeplinkHelper.MODEL,

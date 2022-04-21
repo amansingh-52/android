@@ -14,10 +14,14 @@ import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.grofers.customerapp.common.addIfNotExists
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
-import com.grofers.customerapp.ui.bottomnavbar.tabs.*
+import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
+import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabClickedListener
+import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabReselectedListener
+import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
+import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabUnSelectedListener
+import com.grofers.customerapp.ui.bottomnavbar.tabs.TabView
 import com.grofers.quickdelivery.ui.screens.searchListing.views.SearchListingActivity
 import com.zomato.ui.atomiclib.utils.activity
-import com.zomato.ui.lib.utils.getActivity
 
 /**
  * Created by Karan Gourisaria on 06/04/22
@@ -105,6 +109,10 @@ class BottomNavBar @JvmOverloads constructor(
         }
     }
     
+    fun getSelectedTabData(): BottomTabData? {
+        return tabDataProvider?.getTabData(selectedPosition)
+    }
+    
     fun populateTabData(newSelectedPosition: Int = 0) {
         removeAllViews()
         
@@ -117,10 +125,11 @@ class BottomNavBar @JvmOverloads constructor(
             tabDataProvider?.getTabData(idx)?.let { tabData ->
                 addView(TabView(context, tabData, shouldProceedWithLottieAnim(tabData)).apply {
                     tabClickedListener = OnClickListener {
-                        if(tabData.title==TabConstants.search.name){
-                            val intent = Intent(context.activity(), SearchListingActivity::class.java)
+                        if (tabData.tabId == BottomTabIds.SEARCH_TAB.route) {
+                            val intent =
+                                Intent(context.activity(), SearchListingActivity::class.java)
                             context.startActivity(intent)
-                        }else{
+                        } else {
                             selectTab(tabData.position)
                         }
                     }

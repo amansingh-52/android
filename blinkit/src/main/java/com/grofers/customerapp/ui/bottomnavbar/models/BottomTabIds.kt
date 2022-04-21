@@ -6,7 +6,7 @@ package com.grofers.customerapp.ui.bottomnavbar.models
  */
 enum class BottomTabIds(val route: String) {
     HOME_TAB("home-tab"),
-    BRANDS_TAB("brands-tab"),
+    CATEGORIES_TAB("brands-tab"),
     SEARCH_TAB("search-tab"),
     OFFERS_TAB("offers-tab"),
     ACCOUNT_TAB("account-tab"),

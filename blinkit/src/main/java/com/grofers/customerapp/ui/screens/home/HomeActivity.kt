@@ -15,8 +15,6 @@ import androidx.activity.result.contract.ActivityResultContracts.StartActivityFo
 import androidx.core.app.ActivityCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.ViewModelProvider
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.CommonLib
@@ -29,8 +27,8 @@ import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.ActivityHomeBinding
 import com.grofers.customerapp.ui.bottomnavbar.adapters.HomeFragmentStateAdapter
 import com.grofers.customerapp.ui.bottomnavbar.interactors.IBottomNavBarInteractor
-import com.grofers.customerapp.ui.bottomnavbar.models.BottomNavBarConfigData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
+import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabReselectedListener
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSearchFragment
@@ -60,7 +58,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private var refetchLocationChangeConfigCount = 0
     private var defaultNavigationBarColor = 0
     private var entrySource: LoginEntrySource? = null
-
+    
+    private var homeTabPosition = 0
+    
     private val homeViewModel by lazy {
         ViewModelProvider(
             this,
@@ -68,9 +68,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         ).get(HomeViewModel::class.java)
     }
     
-    private val viewPagerAdapter by lazy {
-        HomeFragmentStateAdapter(this)
-    }
+    private val viewPagerAdapter by lazy { HomeFragmentStateAdapter(this) }
     
     private val getResultForPhoneVerification =
         registerForActivityResult(StartActivityForResult()) { result ->
@@ -90,6 +88,17 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 else -> {}
             }
         }
+    
+    override fun onBackPressed() {
+        val currentSelectedTabData = binding.bottomNavBar.getSelectedTabData()
+        currentSelectedTabData?.let {
+            if (it.position != homeTabPosition && it.tabId != BottomTabIds.HOME_TAB.route) {
+                binding.bottomNavBar.selectTab(homeTabPosition)
+            } else {
+                super.onBackPressed()
+            }
+        } ?: run { super.onBackPressed() }
+    }
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -123,7 +132,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             fetchConfig(false, null)
         }
     }
-
+    
     override fun customStatusBar(): QdStatusBarConfig {
         return QdStatusBarConfig(
             QdStatusBarConfig.StatusBarColorType.LIGHT,
@@ -150,10 +159,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     override fun setup() {
         setUpViews()
         addAnimationListeners()
-//        setUpObservers()
-//        startNextActivity()
     }
-    
     
     override fun showBottomNavBar() {
         binding.bottomNavBar.apply {
@@ -229,72 +235,21 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"),
             PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0.0")
         )
-        binding.bottomNavBar.selectTab(0)
+        binding.bottomNavBar.selectTab(homeTabPosition)
     }
     
     fun openFeed() {
         binding.shimmerBackground.visibility = View.GONE
-        val itemList = Gson().fromJson<List<BottomNavBarConfigData>>(
-            "[\n" +
-                    "    {\n" +
-                    "      \"icon_font\": \"e828\",\n" +
-                    "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/home.json\",\n" +
-                    "      \"route\": \"home-tab\",\n" +
-                    "      \"data\": {},\n" +
-                    "      \"text\": \"home\"\n" +
-                    "    },\n" +
-                    "    {\n" +
-                    "      \"icon_font\": \"e91e\",\n" +
-                    "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/category.json\",\n" +
-                    "      \"route\": \"brands-tab\",\n" +
-                    "      \"data\": {\n" +
-                    "        \"deeplink\": \"grofers://layout?widget_layout_id=shop_category\"\n" +
-                    "      },\n" +
-                    "      \"text\": \"categories\"\n" +
-                    "    },\n" +
-                    "    {\n" +
-                    "      \"icon_font\": \"e806\",\n" +
-                    "      \"route\": \"search-tab\",\n" +
-                    "      \"action\": {\n" +
-                    "           \"type\": \"deeplink\",\n" +
-                    "           \"data\": {\n" +
-                    "               \"deeplink\": \"grofers://search-products\"\n" +
-                    "           }\n" +
-                    "      },\n" +
-                    "      \"data\": {\n" +
-                    "        \"deeplink\": \"grofers://search-products\"\n" +
-                    "      },\n" +
-                    "      \"text\": \"search\"\n" +
-                    "    },\n" +
-                    "    {\n" +
-                    "      \"icon_font\": \"e8b6\",\n" +
-                    "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/offer.json\",\n" +
-                    "      \"route\": \"offers-tab\",\n" +
-                    "      \"data\": {\n" +
-                    "        \"deeplink\": \"grofers://layout?widget_layout_id=bottom_nav_sales_feed\"\n" +
-                    "      },\n" +
-                    "      \"text\": \"offers\"\n" +
-                    "    },\n" +
-                    "    {\n" +
-                    "      \"icon_font\": \"e88f\",\n" +
-                    "      \"animation_url\": \"https://cdn.grofers.com/assets/ui/lottie/user.json\",\n" +
-                    "      \"route\": \"account-tab\",\n" +
-                    "      \"data\": {},\n" +
-                    "      \"text\": \"account\"\n" +
-                    "    }\n" +
-                    "  ]", object : TypeToken<List<BottomNavBarConfigData>>() {}.type
-        ) ?: emptyList()
-        viewPagerAdapter.setItems(
-            itemList.mapIndexedNotNull { index, bottomBarConfigData ->
+        
+        ConfigCall.primaryConfigData?.bottomBarConfig?.let {
+            viewPagerAdapter.setItems(it.mapIndexedNotNull { index, bottomBarConfigData ->
+                if (bottomBarConfigData.route == BottomTabIds.HOME_TAB.route) {
+                    homeTabPosition = index
+                }
                 BottomTabData.getFromNetworkData(index, bottomBarConfigData)
-            }
-        )
-        // TODO: Uncomment for driving bottom tabs from network once icons come correct
-//        ConfigCall.primaryConfigData?.bottomBarConfig?.let {
-//            viewPagerAdapter.setItems(it.mapIndexedNotNull { index, bottomBarConfigData ->
-//                BottomTabData.getFromNetworkData(index, bottomBarConfigData)
-//            })
-//        }
+            })
+        }
+        
         binding.bottomNavBar.setUpWithViewPager(
             binding.viewPager,
             tabAnimationProvider = object : BottomTabData.AnimationProvider {
@@ -333,12 +288,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     binding.shimmerBackground.visibility = View.GONE
                 }
             }
-
-            if(showShimmer.not()) {
+            
+            if (showShimmer.not()) {
                 openFeed()
             }
         }
-
+        
         ConfigCall.primaryConfigDataLD.observe(this) {
             if (it?.isSuccess == true) {
                 if (it.shouldRefetchConfig && refetchLocationChangeConfigCount < MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT) {
@@ -355,17 +310,17 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 // todo handle failure
             }
         }
-
+        
         AddressUtils.locationChangeLiveData.observe(this) {
             _curAddress = it
             fetchConfig(false, null)
         }
     }
-
+    
     private fun updateCurrentAddress(config: PrimaryConfigData) {
         val nearestAddresses: List<Address>? = config.nearestAddresses
         val locationInfo: LocationInfo? = config.locationInfo
-
+        
         // Case when nearby address is autoselected
         if (nearestAddresses?.isNotEmpty() == true) {
             val nearestAddress: Address = nearestAddresses[0]
@@ -427,7 +382,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         })
     }
-
+    
     private fun onAnimationFinished() {
         binding.lottieSplash.visibility = View.GONE
         startNextActivity()
@@ -445,7 +400,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             )
         )
     }
-
+    
     private fun startNextActivity() {
         if (!LoginSignUpUtils.isUserLoggedIn()) {
             startActivityLogin(LoginEntrySource.APP_LAUNCH)

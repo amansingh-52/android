@@ -23,14 +23,12 @@ class HomeFragmentStateAdapter(activity: FragmentActivity) : FragmentStateAdapte
     override fun getFragmentAt(position: Int): Fragment? = fragmentsMap.get(position)
     
     override fun createFragment(position: Int): Fragment {
-        val fragment = TabsFragmentProvider.getFragment(bottomTabsData[position]).apply {
-//            lifecycle.addObserver(this@HomeFragmentStateAdapter)
-        }
+        val fragment = TabsFragmentProvider.getFragment(bottomTabsData[position])
         fragmentsMap.put(position, fragment)
         return fragment
     }
     
-    override fun getTabData(position: Int): BottomTabData = bottomTabsData[position]
+    override fun getTabData(position: Int): BottomTabData? = bottomTabsData.getOrNull(position)
     
     @SuppressLint("NotifyDataSetChanged")
     override fun setItems(items: List<BottomTabData>) {
@@ -41,16 +39,4 @@ class HomeFragmentStateAdapter(activity: FragmentActivity) : FragmentStateAdapte
         }
         notifyDataSetChanged()
     }
-    
-    /*override fun onStateChanged(source: LifecycleOwner, event: Lifecycle.Event) {
-        when (event) {
-            Lifecycle.Event.ON_DESTROY -> {
-                fragmentsMap.indexOfValue(source as? Fragment).takeIf { it > 0 }?.let {
-                    fragmentsMap.remove(it)
-                }
-                source.lifecycle.removeObserver(this)
-            }
-            else -> {}
-        }
-    }*/
 }
