@@ -62,13 +62,13 @@ class BottomNavBarIndicator @JvmOverloads constructor(
                     )
                 if (clippableId == NO_ID) {
                     indicatorDrawable.setColor(
-                        ContextCompat.getColor(context, R.color.GRG2)
+                        ContextCompat.getColor(context, R.color.GRC1)
                     )
                 } else {
                     indicatorDrawable.setColor(
                         getColor(
                             clippableId,
-                            ContextCompat.getColor(context, R.color.GRG2)
+                            ContextCompat.getColor(context, R.color.GRC1)
                         )
                     )
                 }

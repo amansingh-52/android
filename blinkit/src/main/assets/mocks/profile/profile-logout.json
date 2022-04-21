@@ -153,14 +153,6 @@
     "bottom_sections": [
       {
         "title": {
-          "text": "Send Feedback"
-        },
-        "click_action": {
-          "type": "open_feedback"
-        }
-      },
-      {
-        "title": {
           "text": "Rate us on the Play Store"
         },
         "click_action": {

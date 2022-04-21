@@ -205,8 +205,11 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
         }
         
         viewModel.isUserLogoutSuccess.observe(viewLifecycleOwner) {
-            if (it) {
-                (activity as? HomeActivity)?.refreshFeed()
+            when(it) {
+                true -> {
+                    (activity as? HomeActivity)?.refreshFeed()
+                    initFetchData()
+                }
             }
         }
         

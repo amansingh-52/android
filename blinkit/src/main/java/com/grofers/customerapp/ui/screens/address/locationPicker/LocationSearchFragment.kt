@@ -232,6 +232,10 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
         binding.root.layoutParams = params
     }
 
+    override fun onBottomSheetBackPress() {
+        activity?.finish()
+    }
+
     override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> LocationSearchFragmentBinding
         get() = LocationSearchFragmentBinding::inflate
 }

@@ -25,7 +25,6 @@ class ProfileViewModel @Inject constructor(private val apiFetcher: ProfileReposi
         get() = _isUserLogoutSuccess
     
     fun fetchMockData(emptyJsonString: String) {
-        _loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.LOADING(getScreenType())
         viewModelScope.launch {
             handleResponseBase(apiFetcher.fetchMockProfile(emptyJsonString), ApiRequestType.DEFAULT)
         }
@@ -34,7 +33,6 @@ class ProfileViewModel @Inject constructor(private val apiFetcher: ProfileReposi
     override fun onAddressChange(locationAndAddress: LocationAndAddress) {}
     
     fun fetchLogoutResponse() {
-        _loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.LOADING(getScreenType())
         viewModelScope.launch {
             val isLogoutSuccessful = apiFetcher.fetchLogoutData().success ?: false
             if (isLogoutSuccessful && LoginSignUpUtils.isUserLoggedIn()) {

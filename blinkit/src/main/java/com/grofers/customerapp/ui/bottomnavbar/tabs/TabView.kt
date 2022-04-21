@@ -66,7 +66,7 @@ class TabView constructor(
                 IconData(
                     data.activeIcon ?: data.inactiveIcon,
                     color = data.activeColor ?: ColorData(
-                        ColorName.AVACADO,
+                        ColorName.BLACK,
                         VariationType.VARIATION_700
                     )
                 )
@@ -102,7 +102,7 @@ class TabView constructor(
                     TextData(
                         title,
                         color = data.activeColor ?: ColorData(
-                            ColorName.AVACADO,
+                            ColorName.BLACK,
                             VariationType.VARIATION_700
                         )
                     )

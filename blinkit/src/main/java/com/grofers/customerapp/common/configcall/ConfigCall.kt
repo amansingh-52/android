@@ -7,18 +7,21 @@ import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.grofers.customerapp.common.models.application.SecondaryConfigData
 import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
-import kotlinx.coroutines.CoroutineExceptionHandler
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 
 object ConfigCall {
 
     private val configRepo by lazy { ConfigRepo() }
 
-    private val _primaryConfigFetched = MutableLiveData<Boolean>()
-
     private val _primaryConfigData = MutableLiveData<PrimaryConfigData?>()
+
+    private val appConfigRefreshFlow = MutableSharedFlow<PrimaryConfigData?>()
+
+    fun getAppConfigRefreshFlow(): SharedFlow<PrimaryConfigData?> {
+        return appConfigRefreshFlow
+    }
 
     val primaryConfigDataLD: LiveData<PrimaryConfigData?>
         get() = _primaryConfigData
@@ -43,9 +46,12 @@ object ConfigCall {
 
     }
 
+    @DelicateCoroutinesApi
     fun invalidate() {
-        _primaryConfigFetched.postValue(false)
         _primaryConfigData.postValue(null)
+        GlobalScope.launch {
+            appConfigRefreshFlow.emit(null)
+        }
     }
 
     fun fetchPrimaryConfig(
@@ -78,10 +84,8 @@ object ConfigCall {
                     previousLon
                 )
             primaryConfigData?.let {
-                _primaryConfigFetched.postValue(true)
                 _primaryConfigData.postValue(primaryConfigData)
-            } ?: run {
-                _primaryConfigFetched.postValue(false)
+                appConfigRefreshFlow.emit(primaryConfigData)
             }
         }
     }

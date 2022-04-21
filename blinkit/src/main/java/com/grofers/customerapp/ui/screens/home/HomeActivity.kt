@@ -15,6 +15,9 @@ import androidx.activity.result.contract.ActivityResultContracts.StartActivityFo
 import androidx.core.app.ActivityCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.CommonLib
@@ -41,11 +44,17 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
+import com.grofers.quickdelivery.common.helpers.AppConfigHelper
+import com.grofers.quickdelivery.common.helpers.AppRefreshHelper
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.ui.lib.data.interfaces.TopLevelNavigator
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import timber.log.Timber
 
 @AndroidEntryPoint
@@ -58,9 +67,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private var refetchLocationChangeConfigCount = 0
     private var defaultNavigationBarColor = 0
     private var entrySource: LoginEntrySource? = null
-    
+
     private var homeTabPosition = 0
-    
+
     private val homeViewModel by lazy {
         ViewModelProvider(
             this,
@@ -99,7 +108,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         } ?: run { super.onBackPressed() }
     }
-    
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         defaultNavigationBarColor = window.navigationBarColor
@@ -132,7 +141,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             fetchConfig(false, null)
         }
     }
-    
+
     override fun customStatusBar(): QdStatusBarConfig {
         return QdStatusBarConfig(
             QdStatusBarConfig.StatusBarColorType.LIGHT,
@@ -240,7 +249,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     
     fun openFeed() {
         binding.shimmerBackground.visibility = View.GONE
-        
+
         ConfigCall.primaryConfigData?.bottomBarConfig?.let {
             viewPagerAdapter.setItems(it.mapIndexedNotNull { index, bottomBarConfigData ->
                 if (bottomBarConfigData.route == BottomTabIds.HOME_TAB.route) {
@@ -249,7 +258,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 BottomTabData.getFromNetworkData(index, bottomBarConfigData)
             })
         }
-        
+
         binding.bottomNavBar.setUpWithViewPager(
             binding.viewPager,
             tabAnimationProvider = object : BottomTabData.AnimationProvider {
@@ -288,39 +297,43 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     binding.shimmerBackground.visibility = View.GONE
                 }
             }
-            
+
             if (showShimmer.not()) {
                 openFeed()
             }
         }
-        
-        ConfigCall.primaryConfigDataLD.observe(this) {
-            if (it?.isSuccess == true) {
-                if (it.shouldRefetchConfig && refetchLocationChangeConfigCount < MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT) {
-                    saveLatLonInPreferences(
-                        previousLatLon.latitude.toString(),
-                        previousLatLon.longitude.toString()
-                    )
-                    fetchConfig(false, null)
-                    refetchLocationChangeConfigCount++
+
+        lifecycleScope.launch {
+            ConfigCall.getAppConfigRefreshFlow().collectLatest {
+                if (it?.isSuccess == true) {
+                    if (it.shouldRefetchConfig && refetchLocationChangeConfigCount < MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT) {
+                        saveLatLonInPreferences(
+                            previousLatLon.latitude.toString(),
+                            previousLatLon.longitude.toString()
+                        )
+                        fetchConfig(false, null)
+                        refetchLocationChangeConfigCount++
+                    } else {
+                        updateCurrentAddress(it)
+                    }
                 } else {
-                    updateCurrentAddress(it)
+                    // todo handle failure
                 }
-            } else {
-                // todo handle failure
             }
         }
-        
-        AddressUtils.locationChangeLiveData.observe(this) {
-            _curAddress = it
-            fetchConfig(false, null)
+
+        lifecycleScope.launch {
+            AddressUtils.getAppAddressRefreshFlow().collectLatest {
+                _curAddress = it.address
+                fetchConfig(false, null)
+            }
         }
     }
-    
+
     private fun updateCurrentAddress(config: PrimaryConfigData) {
         val nearestAddresses: List<Address>? = config.nearestAddresses
         val locationInfo: LocationInfo? = config.locationInfo
-        
+
         // Case when nearby address is autoselected
         if (nearestAddresses?.isNotEmpty() == true) {
             val nearestAddress: Address = nearestAddresses[0]
@@ -382,7 +395,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         })
     }
-    
+
     private fun onAnimationFinished() {
         binding.lottieSplash.visibility = View.GONE
         startNextActivity()
@@ -400,7 +413,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             )
         )
     }
-    
+
     private fun startNextActivity() {
         if (!LoginSignUpUtils.isUserLoggedIn()) {
             startActivityLogin(LoginEntrySource.APP_LAUNCH)
