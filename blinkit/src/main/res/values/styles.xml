@@ -19,6 +19,7 @@
     <!-- Application theme. -->
     <style name="AppTheme" parent="AppBaseTheme">
         <item name="colorPrimaryDark">@color/actionbar</item>
+        <item name="fontFamilyIcon">@font/wasabicons</item>
         <!-- All customizations that are NOT specific to a particular API-level can go here. -->
     </style>
 

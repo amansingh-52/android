@@ -108,4 +108,9 @@
     <string name="enter_the_verification_code_sent_to">Enter the verification code sent to</string>
     <string name="waiting_for_location">waiting for location</string>
 
+    <string name="icon_home_line">E828</string>
+    <string name="icon_category_line">EA07</string>
+    <string name="icon_search">E929</string>
+    <string name="icon_offer_line">E8D8</string>
+    <string name="icon_profile_user">E8D9</string>
 </resources>

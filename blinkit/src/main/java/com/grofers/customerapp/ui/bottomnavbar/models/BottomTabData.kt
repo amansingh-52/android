@@ -2,6 +2,8 @@ package com.grofers.customerapp.ui.bottomnavbar.models
 
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
+import com.grofers.customerapp.R
+import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.image.AnimationData
 import java.io.Serializable
@@ -38,10 +40,21 @@ data class BottomTabData(
                     position,
                     networkData.text,
                     networkData.data?.deeplink ?: networkData.action?.data?.deeplink,
-                    networkData.icon,
-                    networkData.icon,
+                    getIconFromTab(route),
+                    getIconFromTab(route),
                     animation = AnimationData(networkData.animation),
                 )
+            }
+        }
+        
+        private fun getIconFromTab(tabId: String?): String {
+            return when (tabId) {
+                BottomTabIds.HOME_TAB.route -> ResourceUtils.getString(R.string.icon_home_line)
+                BottomTabIds.CATEGORIES_TAB.route -> ResourceUtils.getString(R.string.icon_category_line)
+                BottomTabIds.SEARCH_TAB.route -> ResourceUtils.getString(R.string.icon_search)
+                BottomTabIds.OFFERS_TAB.route -> ResourceUtils.getString(R.string.icon_offer_line)
+                BottomTabIds.ACCOUNT_TAB.route -> ResourceUtils.getString(R.string.icon_profile_user)
+                else -> ResourceUtils.getString(R.string.icon_home_line)
             }
         }
     }

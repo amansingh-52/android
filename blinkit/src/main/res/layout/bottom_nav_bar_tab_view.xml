@@ -20,11 +20,13 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
-        <com.zomato.ui.atomiclib.atom.ZRoundedImageView
-            android:id="@+id/ivIcon"
+        <com.zomato.ui.atomiclib.atom.ZIconFontTextView
+            android:id="@+id/icon"
             android:layout_width="@dimen/size_26"
-            android:layout_height="@dimen/size_24"
-            android:layout_marginBottom="@dimen/padding_2"/>
+            android:layout_height="@dimen/size_26"
+            android:textSize="@dimen/size_24"
+            android:textColor="@color/sushi_avacado_700"
+            tools:text="@string/icon_home_line" />
 
         <com.zomato.ui.atomiclib.animation.ZLottieAnimationView
             android:id="@+id/lottie"
