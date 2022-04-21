@@ -1,6 +1,8 @@
 package com.grofers.customerapp.ui.screens.profile.views
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -30,6 +32,7 @@ import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.Profile
 import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.grofers.customerapp.ui.screens.wallet.views.WalletActivity
 import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.grofers.customerapp.utils.ShareUtils
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.BaseRvViewInitializer
 import com.grofers.quickdelivery.base.SpacingHelper
@@ -59,7 +62,7 @@ import dagger.hilt.android.AndroidEntryPoint
 @AndroidEntryPoint
 class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), InteractionClickHandler,
     Provider {
-    
+
     private val baseRvView: BaseRvViewInitializer by lazy {
         BaseRecyclerViewInitializerImpl(
             recyclerView = binding.rv,
@@ -70,7 +73,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
             spacingConfigurationProvider = ::getSpacingConfigProvider,
         )
     }
-    
+
     private val viewModel: ProfileViewModel by lazy {
         val supplier: Supplier<ProfileViewModel> =
             Supplier<ProfileViewModel> {
@@ -90,7 +93,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
         super.onResume()
         initViews()
     }
-    
+
     private fun getVerticalRenderers(): MutableList<Any> {
         return arrayListOf(
             SnippetSeparatorVR(),
@@ -98,20 +101,28 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                 override fun onActionItemClicked(actionBarItemData: ActionBarItemData) {
                     when (actionBarItemData.clickAction?.actionType) {
                         "open_payments_settings" -> {
-//                            QuickDeliveryLib.getManagePaymentsIntent(requireActivity())
+                            if (LoginSignUpUtils.isUserLoggedIn()) {
+//                                QuickDeliveryLib.getManagePaymentsIntent(requireActivity())
 //                                ?.let { intent ->
 //                                    startActivity(intent)
 //                                }
+                            } else {
+                                openLoginActivity()
+                            }
                         }
                         "open_support" -> {
-                            startActivity(Intent(activity, CustomerSupportActivity::class.java))
+                            if (LoginSignUpUtils.isUserLoggedIn()) {
+                                startActivity(Intent(activity, CustomerSupportActivity::class.java))
+                            } else {
+                                openLoginActivity()
+                            }
                         }
                         //TODO: Replace this once deeplink flow is implemented
-                        "deeplink" ->{
-                            if(LoginSignUpUtils.isUserLoggedIn()) {
-                                startActivity(Intent(activity,WalletActivity::class.java))
+                        "deeplink" -> {
+                            if (LoginSignUpUtils.isUserLoggedIn()) {
+                                startActivity(Intent(activity, WalletActivity::class.java))
                             } else {
-                                (context as? HomeActivity)?.startActivityLogin(LoginEntrySource.OTHERS)
+                                openLoginActivity()
                             }
                         }
                     }
@@ -123,18 +134,32 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                 override fun onItemClicked(data: TextListingData) {
                     when (data.title?.text) {
                         "address book" -> {
-                            UserAddressesActivity.startActivity(activity)
+                            if (LoginSignUpUtils.isUserLoggedIn()) {
+                                UserAddressesActivity.startActivity(activity)
+                            } else {
+                                openLoginActivity()
+                            }
                         }
                         "order history" -> {
                             if (LoginSignUpUtils.isUserLoggedIn()) {
-                                startActivity(Intent(activity, BlinkitOrderHistoryActivity::class.java))
+                                startActivity(
+                                    Intent(
+                                        activity,
+                                        BlinkitOrderHistoryActivity::class.java
+                                    )
+                                )
+                            } else {
+                                openLoginActivity()
                             }
+                        }
+                        "share the app" -> {
+                            activity?.let { ShareUtils.shareApp(it) }
                         }
                         "Log Out" -> {
                             this@ProfileFragment.childFragmentManager.let {
                                 it.fragments.find { it1 -> it1 is BlinkitDialogFragment }
                                     ?.let { return }
-                                
+
                                 BlinkitDialogFragment.showFragment(
                                     BottomShowcaseData.getFromNetworkData(
                                         BlinkitPopupData(
@@ -180,30 +205,46 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                         "about" -> {
                             startActivity(Intent(activity, AboutUsActivity::class.java))
                         }
+                        "Rate us on the Play Store" ->
+                            try {
+                                startActivity(
+                                    Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse("market://details?id=${context?.packageName}")
+                                    )
+                                )
+                            } catch (e: ActivityNotFoundException) {
+                                startActivity(
+                                    Intent(
+                                        Intent.ACTION_VIEW,
+                                        Uri.parse("https://play.google.com/store/apps/details?id=${context?.packageName}")
+                                    )
+                                )
+                            }
                     }
                 }
             }),
             TextTagItemViewRenderer(null),
         )
     }
-    
+
     companion object {
         fun newInstance(bundle: Bundle?) =
             ProfileFragment().apply {
                 arguments = bundle
             }
     }
-    
+
     override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentProfileBinding
         get() = FragmentProfileBinding::inflate
-    
+
     override fun setup() {
         baseRvView.init()
         initViews()
         viewModel.universalListUpdateEvent.observe(viewLifecycleOwner) {
             it.updateAdapter(baseRvView.getAdapter())
         }
-        
+
         viewModel.isUserLogoutSuccess.observe(viewLifecycleOwner) {
             when(it) {
                 true -> {
@@ -212,7 +253,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                 }
             }
         }
-        
+
         viewModel.loadingErrorOverlayDataType.observe(viewLifecycleOwner) {
             when (it.state) {
                 LoadingErrorState.LOADING -> {
@@ -226,7 +267,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                         })
                     }
                 }
-                
+
                 LoadingErrorState.ERROR -> {
                     binding.mainContent.visibility = View.GONE
                     binding.nitroOverlay.apply {
@@ -243,7 +284,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                         })
                     }
                 }
-                
+
                 LoadingErrorState.EMPTY -> {
                     binding.mainContent.visibility = View.GONE
                     binding.nitroOverlay.apply {
@@ -258,7 +299,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                         })
                     }
                 }
-                
+
                 LoadingErrorState.NONE -> {
                     binding.mainContent.visibility = View.VISIBLE
                     binding.nitroOverlay.apply {
@@ -272,7 +313,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
             }
         }
     }
-    
+
     private fun initViews() {
         initProfileHeader()
     }
@@ -280,7 +321,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
     private fun initFetchData() {
         viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
     }
-    
+
     private fun initProfileHeader() {
         if (LoginSignUpUtils.isUserLoggedIn()) {
             PreferencesManager.get(
@@ -307,7 +348,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
             }
         }
     }
-    
+
     private fun getEmptyProfileJsonFromAssets(): String {
         if (LoginSignUpUtils.isUserLoggedIn()) return context?.let { ctx ->
             ctx.assets.open("mocks/profile/profile-blinkit.json").bufferedReader()
@@ -318,15 +359,15 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                 .use { it.readText() }
         } ?: ""
     }
-    
+
     override fun getSpacingHelper(adapter: UniversalAdapter): SpacingHelper {
         return ProfileSpacingHelper(adapter)
     }
-    
+
     private fun openLoginActivity() {
         (activity as HomeActivity).startActivityLogin(LoginEntrySource.OTHERS)
     }
-    
+
     override fun handleClickActionEvent(
         actionData: ActionItemData?,
         nextActionListener: NextActionListener?
@@ -335,7 +376,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
             viewModel.fetchLogoutResponse()
         }
     }
-    
+
     override fun <T> get(clazz: Class<T>): T? {
         if (clazz.isAssignableFrom(InteractionClickHandler::class.java))
             return this as? T?
