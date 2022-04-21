@@ -113,4 +113,6 @@
     <string name="icon_search">E929</string>
     <string name="icon_offer_line">E8D8</string>
     <string name="icon_profile_user">E8D9</string>
+
+    <string name="share_app_message">Download blinkit app at %s</string>
 </resources>
