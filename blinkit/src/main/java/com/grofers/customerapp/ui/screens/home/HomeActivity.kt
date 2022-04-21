@@ -36,7 +36,6 @@ import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSearchFragment
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LocationInfo
-import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.utils.AddressUtils
@@ -339,6 +338,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 openFeed()
             }
         }
+
         ConfigCall.primaryConfigDataLD.observe(this) {
             if (it?.isSuccess == true) {
                 if (it.shouldRefetchConfig && refetchLocationChangeConfigCount < MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT) {
@@ -354,6 +354,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             } else {
                 // todo handle failure
             }
+        }
+
+        AddressUtils.locationChangeLiveData.observe(this) {
+            _curAddress = it
+            fetchConfig(false, null)
         }
     }
 
@@ -448,16 +453,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             openAddressBottomSheet()
         } else {
             openFeed()
-        }
-    }
-
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        when(resultCode) {
-            MapActivity.ADDRESS_CHANGED -> {
-                _curAddress = data?.extras?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address
-                fetchConfig(false, null)
-            }
         }
     }
     

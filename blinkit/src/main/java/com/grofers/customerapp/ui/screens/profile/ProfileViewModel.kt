@@ -10,6 +10,7 @@ import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.BaseRvDataHolderImpl
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorOverlayDataType
+import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -29,6 +30,8 @@ class ProfileViewModel @Inject constructor(private val apiFetcher: ProfileReposi
             handleResponseBase(apiFetcher.fetchMockProfile(emptyJsonString), ApiRequestType.DEFAULT)
         }
     }
+
+    override fun onAddressChange(locationAndAddress: LocationAndAddress) {}
     
     fun fetchLogoutResponse() {
         _loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.LOADING(getScreenType())

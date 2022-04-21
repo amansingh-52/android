@@ -13,4 +13,14 @@
         <item name="android:statusBarColor" tools:targetApi="l">?attr/colorPrimaryVariant</item>
         <!-- Customize your theme here. -->
     </style>
+
+    <style name="BTheme.Transparent.FullScreen" parent="QDTheme.Transparent">
+        <item name="android:windowFullscreen">true</item>
+        <item name="windowActionBar">false</item>
+    </style>
+
+    <style name="BTheme.NoActionBar.LightStatusBar" parent="QDTheme.NoActionBar">
+        <item name="android:statusBarColor">@color/sushi_white</item>
+    </style>
+
 </resources>

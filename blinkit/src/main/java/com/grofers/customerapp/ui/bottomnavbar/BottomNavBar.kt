@@ -1,6 +1,7 @@
 package com.grofers.customerapp.ui.bottomnavbar
 
 import android.content.Context
+import android.content.Intent
 import android.database.DataSetObserver
 import android.graphics.Canvas
 import android.util.AttributeSet
@@ -13,11 +14,10 @@ import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
 import com.grofers.customerapp.common.addIfNotExists
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
-import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabClickedListener
-import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabReselectedListener
-import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
-import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabUnSelectedListener
-import com.grofers.customerapp.ui.bottomnavbar.tabs.TabView
+import com.grofers.customerapp.ui.bottomnavbar.tabs.*
+import com.grofers.quickdelivery.ui.screens.searchListing.views.SearchListingActivity
+import com.zomato.ui.atomiclib.utils.activity
+import com.zomato.ui.lib.utils.getActivity
 
 /**
  * Created by Karan Gourisaria on 06/04/22
@@ -116,7 +116,14 @@ class BottomNavBar @JvmOverloads constructor(
         for (idx in 0 until adapterItemCount) {
             tabDataProvider?.getTabData(idx)?.let { tabData ->
                 addView(TabView(context, tabData, shouldProceedWithLottieAnim(tabData)).apply {
-                    tabClickedListener = OnClickListener { selectTab(tabData.position) }
+                    tabClickedListener = OnClickListener {
+                        if(tabData.title==TabConstants.search.name){
+                            val intent = Intent(context.activity(), SearchListingActivity::class.java)
+                            context.startActivity(intent)
+                        }else{
+                            selectTab(tabData.position)
+                        }
+                    }
                 })
             }
         }

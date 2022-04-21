@@ -22,8 +22,11 @@ class UserAddressesViewModel(private val apiLocationRepo: LocationRepo) : BaseVi
     val deleteAddressLiveData: LiveData<String?>
         get() = _deleteAddressLiveData
     
-    fun fetchUserAddresses() {
-        _loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.LOADING(getScreenType())
+    fun fetchUserAddresses(onInfoUpdate: Boolean = false) {
+        if(onInfoUpdate.not()) {
+            _loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.LOADING(getScreenType())
+        }
+
         viewModelScope.launch(apiCoroutineContext) {
             when {
                 LoginSignUpUtils.isUserLoggedIn() -> {

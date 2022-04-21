@@ -72,12 +72,12 @@
         <activity
             android:name="com.grofers.customerapp.ui.screens.address.userAddresses.views.UserAddressesActivity"
             android:exported="true"
-            android:theme="@style/QDTheme.NoActionBar"
+            android:theme="@style/BTheme.NoActionBar.LightStatusBar"
             tools:node="merge" />
         <activity
             android:name="com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity"
             android:exported="true"
-            android:theme="@style/QDTheme.Transparent"
+            android:theme="@style/BTheme.Transparent.FullScreen"
             android:launchMode="singleTop"
             tools:node="merge" />
         <activity
@@ -96,7 +96,8 @@
             tools:node="merge" />
         <activity
             android:name=".ui.screens.wallet.views.WalletActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:theme="@style/BTheme.NoActionBar.LightStatusBar"/>
         <service
             android:name=".base.fcm.BlinkitFcmService"
             android:exported="false">

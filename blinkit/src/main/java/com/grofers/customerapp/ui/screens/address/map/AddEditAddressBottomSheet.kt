@@ -266,11 +266,12 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
     }
 
     private fun onAddressSelectionCompleted() {
-        val intent = Intent()
-        AddressUtils.getAddressBundle(_curAddress, _mapEntrySource)?.let {
-            intent.putExtras(it)
-        }
-        (activity as? AppCompatActivity)?.setResult(MapActivity.ADDRESS_CHANGED, intent)
+        AddressUtils.updateAppLocation(address = _curAddress, source = _mapEntrySource)
+        (activity as? AppCompatActivity)?.setResult(MapActivity.ADDRESS_CHANGED, Intent().apply {
+            putExtras(Bundle().apply {
+                putSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE, _mapEntrySource)
+            })
+        })
         (activity as? AppCompatActivity)?.finish()
     }
 

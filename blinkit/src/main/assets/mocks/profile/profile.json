@@ -268,10 +268,7 @@
         "text": "Notifications"
       },
       "click_action": {
-        "type": "deeplink",
-        "deeplink": {
-          "url": "zomato:\/\/notifications"
-        }
+        "type": "deeplink"
       },
       "icon": {
         "code": "e834"

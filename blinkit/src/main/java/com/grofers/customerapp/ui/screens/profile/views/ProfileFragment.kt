@@ -108,7 +108,11 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                         }
                         //TODO: Replace this once deeplink flow is implemented
                         "deeplink" ->{
-                            startActivity(Intent(activity,WalletActivity::class.java))
+                            if(LoginSignUpUtils.isUserLoggedIn()) {
+                                startActivity(Intent(activity,WalletActivity::class.java))
+                            } else {
+                                (context as? HomeActivity)?.startActivityLogin(LoginEntrySource.OTHERS)
+                            }
                         }
                     }
                 }
@@ -194,10 +198,8 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
         get() = FragmentProfileBinding::inflate
     
     override fun setup() {
-        initViews()
-        
         baseRvView.init()
-        
+        initViews()
         viewModel.universalListUpdateEvent.observe(viewLifecycleOwner) {
             it.updateAdapter(baseRvView.getAdapter())
         }
@@ -270,6 +272,9 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
     
     private fun initViews() {
         initProfileHeader()
+    }
+
+    private fun initFetchData() {
         viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
     }
     

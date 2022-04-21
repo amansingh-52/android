@@ -47,9 +47,12 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
         this.starterConfig = starterConfig
     }
 
-    fun fetchUserAddressesWithRecentSearches() {
+    fun fetchUserAddressesWithRecentSearches(onInfoUpdate: Boolean = false) {
         viewModelScope.launch(apiCoroutineContext) {
-            _loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.LOADING(getScreenType()))
+            if(onInfoUpdate.not()) {
+                _loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.LOADING(getScreenType()))
+            }
+
             val addressHashMap = hashMapOf<Int, ArrayList<RecyclerViewDataInterface>>()
             var noDataFound = true
 

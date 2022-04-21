@@ -5,6 +5,8 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.common.CommonLib
@@ -23,6 +25,7 @@ import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.AddressSelectionType
 import com.grofers.quickdelivery.base.init.LocationDetails
 import com.grofers.quickdelivery.base.init.UserAddress
+import com.grofers.quickdelivery.ui.screens.productListing.models.ProductListingResponseModal
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.isValid
 import com.zomato.ui.atomiclib.annotations.FontName
@@ -44,6 +47,10 @@ import com.grofers.customerapp.R as BR
  * Created by Himanshu Yadav
  */
 object AddressUtils {
+
+    private val locationChangeMutableLiveData: MutableLiveData<Address> = MutableLiveData()
+    val locationChangeLiveData: LiveData<Address>
+        get() = locationChangeMutableLiveData
 
     const val MAX_SAVED_ADDRESS_TO_SHOW = 3
 
@@ -342,6 +349,16 @@ object AddressUtils {
             activity.supportFragmentManager,
             CommonLib.DialogConstants.LAUNCH_PERM_SETTINGS
         )
+    }
+
+    fun updateAppLocation(address: Address?, source: MapEntrySource? = null) {
+        if(source == MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH || source == MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH) {
+            return
+        }
+
+        address?.let {
+            locationChangeMutableLiveData.postValue(it)
+        }
     }
 }
 

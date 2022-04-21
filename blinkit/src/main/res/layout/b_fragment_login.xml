@@ -94,7 +94,7 @@
                 android:textSize="@dimen/font_size_mini"
                 android:text="@string/isd_ind"/>
 
-            <com.grofers.customerapp.common.views.EditTextBoldFont
+            <EditText
                 android:id="@+id/input_phone"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -105,7 +105,8 @@
                 android:inputType="phone"
                 android:imeOptions="actionDone"
                 android:letterSpacing="0.075"
-                android:fontFamily="@font/okra_medium"
+                android:fontFamily="@font/okra_bold"
+                android:textColorHighlight="@color/sushi_green_200"
                 android:textColor="@color/black"
                 android:textColorHint="@color/grey_D6D6D6"
                 android:maxLength="10"

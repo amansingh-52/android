@@ -2,12 +2,15 @@ package com.grofers.customerapp.ui.bottomnavbar.tabs
 
 import android.animation.Animator
 import android.content.Context
+import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
 import androidx.constraintlayout.widget.ConstraintLayout
+import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.BottomNavBarTabViewBinding
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
+import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
@@ -60,18 +63,8 @@ class TabView constructor(
     private fun setSelectedData() {
         binding.lottie.visibility = View.GONE
         
-        binding.icon.visibility = View.VISIBLE
-        binding.icon.setIconData(
-            ZIconData.create(
-                IconData(
-                    data.activeIcon ?: data.inactiveIcon,
-                    color = data.activeColor ?: ColorData(
-                        ColorName.AVACADO,
-                        VariationType.VARIATION_700
-                    )
-                )
-            )
-        )
+        binding.ivIcon.visibility = View.VISIBLE
+        binding.ivIcon.setImageDrawable(getDrawableForTab(data.title))
         
         if (shouldAnimate) {
             binding.lottie.visibility = View.VISIBLE
@@ -84,7 +77,7 @@ class TabView constructor(
                      * loading from url is slow sometimes and lottie is coming empty
                      * while lottie is downloading/loading
                      */
-                    binding.icon.visibility = View.GONE
+                    binding.ivIcon.visibility = View.GONE
                 }
                 
                 override fun onAnimationEnd(animation: Animator?) {}
@@ -116,17 +109,9 @@ class TabView constructor(
     private fun setUnSelectedData() {
         binding.lottie.visibility = View.GONE
         
-        binding.icon.visibility = View.VISIBLE
-        binding.icon.setIconData(
-            ZIconData.create(
-                IconData(
-                    data.inactiveIcon ?: data.activeIcon,
-                    color = data.inactiveColor ?: ColorData(
-                        ColorName.GREY,
-                        VariationType.VARIATION_500
-                    )
-                )
-            )
+        binding.ivIcon.visibility = View.VISIBLE
+        binding.ivIcon.setImageDrawable(
+            getDrawableForTab(data.title)
         )
         
         data.title?.let { title ->
@@ -146,5 +131,17 @@ class TabView constructor(
         } ?: run {
             binding.name.visibility = View.GONE
         }
+    }
+
+    private fun getDrawableForTab(title: String?): Drawable {
+        return when(title){
+            TabConstants.home.name-> ResourceUtils.getDrawable(R.drawable.ic_home)
+            TabConstants.offers.name-> ResourceUtils.getDrawable(R.drawable.ic_offer)
+            TabConstants.search.name-> ResourceUtils.getDrawable(R.drawable.ic_search)
+            TabConstants.account.name-> ResourceUtils.getDrawable(R.drawable.ic_user)
+            TabConstants.categories.name-> ResourceUtils.getDrawable(R.drawable.ic_categories)
+            else ->ResourceUtils.getDrawable(R.drawable.ic_home)
+        }
+
     }
 }

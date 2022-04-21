@@ -1,9 +1,7 @@
 package com.grofers.customerapp.ui.screens.address.map
 
-import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.drawable.BitmapDrawable
 import android.location.Location
 import android.os.Bundle
 import android.os.Handler
@@ -28,21 +26,19 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.helpers.LocationHelper.isAddressEquator
 import com.grofers.customerapp.common.models.geocode.Coordinate
 import com.grofers.customerapp.databinding.MapFragmentBinding
-import com.grofers.customerapp.ui.screens.address.common.models.*
+import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.address.common.models.CoordinatesModel
+import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.models.PinDrawableType
 import com.grofers.customerapp.ui.screens.address.map.models.Polygon
-import com.grofers.customerapp.ui.screens.address.map.models.PolygonList
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
-import com.grofers.customerapp.utils.UiUtils
 import com.grofers.quickdelivery.base.init.AddressSelectionType
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
-import com.zomato.commons.ZLatLng
 import com.zomato.commons.helpers.ResourceUtils
-import com.zomato.ui.atomiclib.atom.ZTextView
-import com.zomato.ui.lib.data.map.Coordinates
 
 class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
     private var _mapEntrySource: MapEntrySource? = null
@@ -253,11 +249,8 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
         if(_mapEntrySource == MapEntrySource.SEARCH_SUGGESTION) {
             _mapVM?.storeSuggestedAddress(_curAddress)
         }
-        val intent = Intent()
-        AddressUtils.getAddressBundle(_curAddress, _mapEntrySource)?.let {
-            intent.putExtras(it)
-        }
-        (activity as? AppCompatActivity)?.setResult(MapActivity.ADDRESS_CHANGED, intent)
+        AddressUtils.updateAppLocation(address = _curAddress, source = _mapEntrySource)
+        (activity as? AppCompatActivity)?.setResult(MapActivity.ADDRESS_CHANGED)
         (activity as? AppCompatActivity)?.finish()
     }
 

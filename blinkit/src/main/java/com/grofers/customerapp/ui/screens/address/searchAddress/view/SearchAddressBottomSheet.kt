@@ -1,7 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.searchAddress.view
 
 import android.annotation.SuppressLint
-import android.content.Intent
 import android.location.Location
 import android.os.Bundle
 import android.view.LayoutInflater
@@ -36,7 +35,6 @@ import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
-import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
@@ -126,12 +124,12 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun onBottomSheetCancel() {
         super.onBottomSheetCancel()
-        finishBottomSheetActivity(null)
+        finishBottomSheetActivity()
     }
 
     override fun onBottomSheetBackPress() {
         super.onBottomSheetBackPress()
-        finishBottomSheetActivity(null)
+        finishBottomSheetActivity()
     }
 
     private fun setupLayoutHeight() {
@@ -177,17 +175,19 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                     }
                 }
                 LoadingErrorState.EMPTY -> {
-                    binding.rvSearchAddress.visibility = View.GONE
-                    binding.nitroOverlay.apply {
-                        visibility = View.VISIBLE
-                        setItem(NitroOverlayData().apply {
-                            overlayType = OverlayType.NO_CONTENT_VIEW
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
-                            ncvType = NoContentViewType.TYPE_EMPTY_ADDRESS
-                            ncvSolidButtonRefreshClickListener = OnButtonClickListener {
-                                onAddAddressClick()
-                            }
-                        })
+                    if(areItemsEmpty(hashMapOf())) {
+                        binding.rvSearchAddress.visibility = View.GONE
+                        binding.nitroOverlay.apply {
+                            visibility = View.VISIBLE
+                            setItem(NitroOverlayData().apply {
+                                overlayType = OverlayType.NO_CONTENT_VIEW
+                                overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                                ncvType = NoContentViewType.TYPE_EMPTY_ADDRESS
+                                ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                    onAddAddressClick()
+                                }
+                            })
+                        }
                     }
                 }
                 LoadingErrorState.ERROR -> {
@@ -215,6 +215,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         val itemsToShow = viewModel.getCuratedItems(addressMap)
         when {
             itemsToShow.isNotEmpty() -> {
+                binding.rvSearchAddress.visibility = View.VISIBLE
                 searchAdapter?.let { adapter ->
                     val diffResult = DiffUtil.calculateDiff(RecyclerViewDiffCallback(adapter.items, itemsToShow))
                     adapter.clearItems()
@@ -225,12 +226,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         }
     }
 
-    private fun finishBottomSheetActivity(address: Address?) {
-        val intent = Intent()
-        AddressUtils.getAddressBundle(address, null)?.let {
-            intent.putExtras(it)
-        }
-        (activity as? AppCompatActivity)?.setResult(MapActivity.ADDRESS_CHANGED, intent)
+    private fun finishBottomSheetActivity() {
         (activity as? AppCompatActivity)?.finish()
     }
 
@@ -282,6 +278,11 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             )
         )
     }
+
+    private fun areItemsEmpty(addressMap: HashMap<Int, ArrayList<RecyclerViewDataInterface>>) =
+        starterConfig?.sectionsConfig?.showAddressSuggestions == false && viewModel.getCuratedItems(
+            addressMap
+        ).isNullOrEmpty()
 
     companion object {
         @JvmStatic
@@ -341,7 +342,8 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         when (data.type) {
             ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
                 LocationHelper.onLocationChanged(data)
-                finishBottomSheetActivity(data)
+                AddressUtils.updateAppLocation(address = data)
+                finishBottomSheetActivity()
             }
         }
     }

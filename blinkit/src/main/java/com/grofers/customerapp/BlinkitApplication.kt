@@ -36,6 +36,7 @@ import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
 import com.grofers.customerapp.ui.screens.home.HomeActivity
+import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.support.utils.Constants
 import com.grofers.customerapp.ui.screens.support.utils.JumboAppCommunicatorImpl
@@ -517,7 +518,9 @@ class BlinkitApplication : Application(), Configuration.Provider {
         }
 
         override fun openLoginScreen(context: Context?) {
-            (context as? HomeActivity)?.startActivityLogin(LoginEntrySource.OTHERS)
+            context?.startActivity(Intent(context, ActivityLogin::class.java).apply {
+                putExtra(CommonLib.BundleConstants.SOURCE, LoginEntrySource.OTHERS)
+            })
         }
 
     }

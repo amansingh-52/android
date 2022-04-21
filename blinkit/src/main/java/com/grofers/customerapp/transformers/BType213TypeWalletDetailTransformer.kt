@@ -23,8 +23,10 @@ class BType213TypeWalletDetailTransformer : BaseItemTransformer<WalletResponse> 
             universalRvList.add(
                 ImageTextSnippetTransactionData(
                     id = it?.id.toString(),
-                    //TODO: fix this imageUrl
-                    imageData = ImageData(url = "http://cdn.grofers.com/assets/ui/wallet_total_icon.png"),
+                    imageData = when (it?.typeEnum) {
+                        WalletConstants.PURCHASE -> ImageData(url = "https://cdn.grofers.com/assets/ui/spent.png")
+                        else -> ImageData(url = "https://cdn.grofers.com/assets/ui/earn.png")
+                    },
                     titleData = TextData(
                         text = it?.typeTitle?.capitalize(Locale.getDefault()),
                         color = ColorData(ColorName.BLACK, VariationType.VARIATION_900),
