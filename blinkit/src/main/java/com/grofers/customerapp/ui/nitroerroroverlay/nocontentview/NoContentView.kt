@@ -122,27 +122,21 @@ class NoContentView @JvmOverloads constructor(
                 visibility = VISIBLE
                 setImageResource(it)
             }
-        } ?: run {
-            binding.ncvImage.visibility = GONE
-        }
+        } ?: run { binding.ncvImage.visibility = GONE }
         
         ncvData.titleText?.let {
             binding.ncvTitle.apply {
                 visibility = VISIBLE
                 setTextData(ZTextData.create(ZTextViewType.MEDIUM_700, TextData(it)))
             }
-        } ?: run {
-            binding.ncvTitle.visibility = GONE
-        }
+        } ?: run { binding.ncvTitle.visibility = GONE }
         
         ncvData.subtitleText?.let {
             binding.ncvSubtitle.apply {
                 visibility = VISIBLE
                 setTextData(ZTextData.create(ZTextViewType.REGULAR_300, TextData(it)))
             }
-        } ?: run {
-            binding.ncvSubtitle.visibility = GONE
-        }
+        } ?: run { binding.ncvSubtitle.visibility = GONE }
         
         ncvData.solidButtonText?.let {
             binding.ncvSolidButton.apply {
@@ -154,9 +148,7 @@ class NoContentView @JvmOverloads constructor(
                     bgColor = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
                 })
             }
-        } ?: run {
-            binding.ncvSolidButton.visibility = GONE
-        }
+        } ?: run { binding.ncvSolidButton.visibility = GONE }
         
         ncvData.textButtonText?.let {
             binding.ncvTextButton.apply {
@@ -168,8 +160,6 @@ class NoContentView @JvmOverloads constructor(
                     color = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
                 })
             }
-        } ?: run {
-            binding.ncvTextButton.visibility = GONE
-        }
+        } ?: run { binding.ncvTextButton.visibility = GONE }
     }
 }

@@ -374,7 +374,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                             LoadingErrorState.LOADING -> {
                                 setItem(NitroOverlayData().apply {
                                     overlayType = OverlayType.SHIMMER_VIEW
-                                    overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                                    overlaySizeType = OverlaySizeType.FULL_SCREEN
                                     progressBarSizeType = ProgressBarSizeType.DEFAULT
                                     shimmerLayoutID =
                                         getShimmerLayoutId(loadingErrorStateData)
@@ -384,7 +384,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                             LoadingErrorState.ERROR -> {
                                 setItem(NitroOverlayData().apply {
                                     overlayType = OverlayType.NO_CONTENT_VIEW
-                                    overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                                    overlaySizeType = OverlaySizeType.FULL_SCREEN
                                     ncvType =
                                         if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
                                         else NoContentViewType.TYPE_NO_INTERNET
@@ -397,7 +397,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                             LoadingErrorState.EMPTY -> {
                                 setItem(NitroOverlayData().apply {
                                     overlayType = OverlayType.NO_CONTENT_VIEW
-                                    overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                                    overlaySizeType = OverlaySizeType.FULL_SCREEN
                                     ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
                                     ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                         loadingErrorStateData.refreshClickListener?.onClick(it)
@@ -408,7 +408,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                             LoadingErrorState.NONE -> {
                                 setItem(NitroOverlayData().apply {
                                     overlayType = OverlayType.NONE
-                                    overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                                    overlaySizeType = OverlaySizeType.FULL_SCREEN
                                 })
                             }
 

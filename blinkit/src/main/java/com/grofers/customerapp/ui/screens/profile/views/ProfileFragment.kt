@@ -262,7 +262,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                         visibility = View.VISIBLE
                         setItem(NitroOverlayData().apply {
                             overlayType = OverlayType.PROGRESS_VIEW
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN
                             progressBarSizeType = ProgressBarSizeType.DEFAULT
                         })
                     }
@@ -274,7 +274,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                         visibility = View.VISIBLE
                         setItem(NitroOverlayData().apply {
                             overlayType = OverlayType.NO_CONTENT_VIEW
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN
                             ncvType =
                                 if (NetworkUtils.isNetworkAvailable(requireContext())) NoContentViewType.TYPE_SOMETHING_WRONG
                                 else NoContentViewType.TYPE_NO_INTERNET
@@ -291,7 +291,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                         visibility = View.VISIBLE
                         setItem(NitroOverlayData().apply {
                             overlayType = OverlayType.NO_CONTENT_VIEW
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN
                             ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
                             ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                 viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
@@ -306,7 +306,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                         visibility = View.GONE
                         setItem(NitroOverlayData().apply {
                             overlayType = OverlayType.NONE
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN
                         })
                     }
                 }

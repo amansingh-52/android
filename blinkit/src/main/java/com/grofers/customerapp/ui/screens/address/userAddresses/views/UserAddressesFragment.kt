@@ -108,7 +108,7 @@ class UserAddressesFragment : BaseToolbarFragment<FragmentUserAddressesBinding>(
                         visibility = View.VISIBLE
                         setItem(NitroOverlayData().apply {
                             overlayType = OverlayType.PROGRESS_VIEW
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN
                             progressBarSizeType = ProgressBarSizeType.DEFAULT
                         })
                     }
@@ -120,7 +120,7 @@ class UserAddressesFragment : BaseToolbarFragment<FragmentUserAddressesBinding>(
                         visibility = View.VISIBLE
                         setItem(NitroOverlayData().apply {
                             overlayType = OverlayType.NO_CONTENT_VIEW
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN
                             ncvType =
                                 if (NetworkUtils.isNetworkAvailable(requireContext())) NoContentViewType.TYPE_SOMETHING_WRONG
                                 else NoContentViewType.TYPE_NO_INTERNET
@@ -137,7 +137,7 @@ class UserAddressesFragment : BaseToolbarFragment<FragmentUserAddressesBinding>(
                         visibility = View.VISIBLE
                         setItem(NitroOverlayData().apply {
                             overlayType = OverlayType.NO_CONTENT_VIEW
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN
                             ncvType = NoContentViewType.TYPE_EMPTY_ADDRESS
                             ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                 onAddAddressClick()
@@ -152,7 +152,7 @@ class UserAddressesFragment : BaseToolbarFragment<FragmentUserAddressesBinding>(
                         visibility = View.GONE
                         setItem(NitroOverlayData().apply {
                             overlayType = OverlayType.NONE
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN
                         })
                     }
                 }
