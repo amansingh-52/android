@@ -324,4 +324,8 @@ object Constants {
         const val MAP_ADDRESS_SOURCE = "map_address_source"
         const val SEARCH_ADDRESS_CONFIG = "search_address_config"
     }
+
+    object ProfileActionKeys {
+        const val OPEN_MANAGE_PAYMENTS = "open_payments_settings"
+    }
 }

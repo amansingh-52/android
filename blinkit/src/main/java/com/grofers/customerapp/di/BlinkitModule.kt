@@ -2,6 +2,7 @@ package com.grofers.customerapp.di
 
 import com.grofers.customerapp.common.deviceInfo.DeviceInfoRepo
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -26,4 +27,10 @@ object BlinkitModule {
     fun providesDeviceInfoRepo() : DeviceInfoRepo {
         return DeviceInfoRepo()
     }
+
+    @Provides
+    fun providerPaymentRepository() : PaymentRepository {
+        return PaymentRepository()
+    }
+
 }
