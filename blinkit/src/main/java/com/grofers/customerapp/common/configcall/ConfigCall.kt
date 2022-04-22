@@ -18,10 +18,10 @@ object ConfigCall {
     private var refetchLocationChangeConfigCount: Int = 0
     private val configRepo by lazy { ConfigRepo() }
 
-    private val primaryMutableConfigData = MutableLiveData<PrimaryConfigData?>()
+    private var appPrimaryConfigData: PrimaryConfigData? = null
 
-    val primaryConfigData: PrimaryConfigData?
-        get() = primaryMutableConfigData.value
+    val getAppPrimaryConfigData: PrimaryConfigData?
+        get() = appPrimaryConfigData
 
     private val appConfigRefreshFlow = MutableSharedFlow<PrimaryConfigData?>()
 
@@ -38,7 +38,7 @@ object ConfigCall {
 
     @DelicateCoroutinesApi
     fun invalidate() {
-        primaryMutableConfigData.postValue(null)
+        appPrimaryConfigData = null
         GlobalScope.launch {
             appConfigRefreshFlow.emit(null)
         }
@@ -49,7 +49,7 @@ object ConfigCall {
         shouldFetchNearestAddress: Boolean,
         previousLatLon: LatLon?
     ) {
-        val headers: MutableMap<String, String> = mutableMapOf<String, String>()
+        val headers: MutableMap<String, String> = mutableMapOf()
         val currentLat = currentLatLon?.lat
         val currentLon = currentLatLon?.lon
 
@@ -81,8 +81,8 @@ object ConfigCall {
                     fetchPrimaryConfig(previousLatLon, false, null)
                     refetchLocationChangeConfigCount++
                 } else {
-                    primaryMutableConfigData.postValue(primaryConfigData)
-                    appConfigRefreshFlow.emit(primaryConfigData)
+                    appPrimaryConfigData = it
+                    appConfigRefreshFlow.emit(it)
                 }
 
             } else {

@@ -278,7 +278,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private fun openFeed() {
         binding.shimmerBackground.visibility = View.GONE
 
-        ConfigCall.primaryConfigData?.bottomBarConfig?.let {
+        ConfigCall.getAppPrimaryConfigData?.bottomBarConfig?.let {
             viewPagerAdapter.setItems(it.mapIndexedNotNull { index, bottomBarConfigData ->
                 if (bottomBarConfigData.route == BottomTabIds.HOME_TAB.route) {
                     homeTabPosition = index
@@ -438,7 +438,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
 
     private fun canFetchConfig(): Boolean {
-        return LoginSignUpUtils.isUserLoggedIn() || !AddressAndLocationHelper.checkIfLocationAbsent()
+        return !AddressAndLocationHelper.checkIfLocationAbsent()
     }
 
     private fun openAddressBottomSheet() {

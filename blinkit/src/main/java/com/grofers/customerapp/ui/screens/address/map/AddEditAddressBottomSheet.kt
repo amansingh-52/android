@@ -126,7 +126,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
 
 
     private fun setClickListeners() {
-        binding.btnNicknameHome.setOnClickListener { 
+        binding.btnNicknameHome.setOnClickListener {
             updateLabelOnTouch(AddressLabel.HOME)
         }
         binding.btnNicknameOffice.setOnClickListener {

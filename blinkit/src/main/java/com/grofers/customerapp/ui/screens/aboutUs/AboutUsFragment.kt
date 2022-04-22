@@ -28,7 +28,7 @@ class AboutUsFragment : BaseToolbarFragment<FragmentAboutUsBinding>() {
         )
         
         binding.descAboutUs.text =
-            ConfigCall.primaryConfigData?.appAboutUsText?.let { getHtmlText(it) }
+            ConfigCall.getAppPrimaryConfigData?.appAboutUsText?.let { getHtmlText(it) }
         
         binding.relativePrivacyPolicy.setOnClickListener {
             val bundle = Bundle()
