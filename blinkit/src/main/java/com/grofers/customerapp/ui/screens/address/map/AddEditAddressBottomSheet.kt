@@ -120,6 +120,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
     }
 
     private fun updateLabelOnTouch(label: AddressLabel) {
+        selectedLabel = label
         AddressLabel.values().forEach {
             when(it == label) {
                 true -> {
