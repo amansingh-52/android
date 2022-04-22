@@ -6,27 +6,33 @@ import android.graphics.Bitmap
 import android.location.Location
 import android.os.Bundle
 import android.text.TextUtils
+import android.util.Log
 import android.view.View
 import android.widget.FrameLayout
+import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.OnMapReadyCallback
-import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.MarkerOptions
-import com.google.android.gms.maps.model.PolygonOptions
+import com.google.android.libraries.places.api.model.AutocompleteSessionToken
+import com.google.android.libraries.places.api.model.RectangularBounds
+import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRequest
+import com.google.android.libraries.places.api.net.FindAutocompletePredictionsResponse
+import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
-import com.grofers.customerapp.ui.screens.address.map.models.Polygon
+import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocalityApi
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
-import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.map.MapActivity.Companion.TAG
 import com.grofers.customerapp.ui.screens.address.map.MapsListener
+import com.grofers.customerapp.ui.screens.address.map.models.Polygon
 import com.grofers.quickdelivery.network.NetworkConstants
 import com.zomato.commons.network.retrofit.RetrofitHelper
 import java.util.*
+
 
 class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(deviceLocation) {
 
@@ -43,7 +49,10 @@ class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(device
     lateinit var context: Context
     lateinit var autocompleteSessionToken: String
     lateinit var poiMarker: Bitmap
-    private val service = RetrofitHelper.createNormalClientService(NetworkConstants.QUICK_DELIVERY_TAG, LocalityApi::class.java)
+    private val service = RetrofitHelper.createNormalClientService(
+        NetworkConstants.QUICK_DELIVERY_TAG,
+        LocalityApi::class.java
+    )
 
     init {
         initAutoCompleteSessionToken()
@@ -75,8 +84,9 @@ class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(device
     override fun getMapView(context: Context): View {
         mapView = MapView(context)
         val layoutParams = FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.MATCH_PARENT)
+            FrameLayout.LayoutParams.MATCH_PARENT,
+            FrameLayout.LayoutParams.MATCH_PARENT
+        )
 
         mapView.layoutParams = layoutParams
         return mapView
@@ -113,41 +123,49 @@ class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(device
 //        )
     }
 
-    override suspend fun getSuggestionsForString(searchQuery: String, latitude: String, longitude: String): List<GooglePlacesLocationObject> {
-//        runnableSearchSuggestion?.let {
-//            handlerSearchSuggestion.removeCallbacks(it)
-//        }
-//
-//        runnableSearchSuggestion = Runnable {
-//            if (TextUtils.isEmpty(autocompleteSessionToken)) {
-//                initAutoCompleteSessionToken()
-//            }
-//
-//            apiManager.asyncPlacesAutoCompleteCall(searchQuery, object : CustomListener<String> {
-//                override fun onResponse(response: String?, headers: MutableMap<String, String>?, apiUrl: String?) {
-//                    apiListener.hideLoader()
-//                    response?.let { apiListener.processResponse(it, searchQuery) }
-//                }
-//
-//            }, object : RetroErrorListener<Any> {
-//                override fun onErrorResponse(response: Any?, statusCode: Int, headers: MutableMap<String, String>?, apiUrl: String?) {
-//                    apiListener.hideLoader()
-//                }
-//
-//                override fun onErrorResponse(t: Throwable?) {
-//                    apiListener.hideLoader()
-//                    if (t != null && t is IOException) {
-//                        apiListener.showError(R.string.no_internet_connection)
-//                    } else {
-//                        apiListener.showError(R.string.str_title_server_error)
-//                    }
-//                }
-//            }, autocompleteSessionToken)
-//        }.apply {
-//            handlerSearchSuggestion.postDelayed(this, NEW_AUTO_SUGGESTION_FETCH_DELAY)
-//        }
-        if (TextUtils.isEmpty(autocompleteSessionToken)) { initAutoCompleteSessionToken() }
-        return service.loadPlacesAutoComplete(searchQuery, CommonLib.API_KEY, "$latitude,$longitude", autocompleteSessionToken).predictions
+    override suspend fun getSuggestionsForString(
+        searchQuery: String,
+        latitude: String,
+        longitude: String,
+        placesClient: PlacesClient?
+    ): List<GooglePlacesLocationObject> {
+
+        val token = AutocompleteSessionToken.newInstance()
+        // Create a RectangularBounds object.
+        val bounds = RectangularBounds.newInstance(
+            LatLng(-33.880490, 151.184363),
+            LatLng(-33.858754, 151.229596)
+        )
+        // Use the builder to create a FindAutocompletePredictionsRequest.
+        val request =
+            FindAutocompletePredictionsRequest.builder()
+                // Call either setLocationBias() OR setLocationRestriction().
+                //.setLocationRestriction(bounds)
+                .setCountries("IN")
+                .setSessionToken(token)
+                .setQuery(searchQuery)
+                .build()
+        placesClient?.run {
+            findAutocompletePredictions(request)
+                .addOnSuccessListener { response: FindAutocompletePredictionsResponse ->
+                    for (prediction in response.autocompletePredictions) {
+
+                    }
+                }.addOnFailureListener { exception: Exception? ->
+                    if (exception is ApiException) {
+                        Log.e(TAG, "Place not found: " + exception.statusCode)
+                    }
+                }
+        }
+        if (TextUtils.isEmpty(autocompleteSessionToken)) {
+            initAutoCompleteSessionToken()
+        }
+        return service.loadPlacesAutoComplete(
+            searchQuery,
+            CommonLib.API_KEY,
+            "$latitude,$longitude",
+            autocompleteSessionToken
+        ).predictions
     }
 
     private fun initAutoCompleteSessionToken() {
@@ -158,12 +176,14 @@ class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(device
         autocompleteSessionToken = ""
     }
 
-    override fun initializeMap(mapState: Bundle?,
-                               address: Address,
-                               mapsListener: MapsListener,
-                               startingLocality: String,
-                               isFromEditAddress: Boolean,
-                               context: Context) {
+    override fun initializeMap(
+        mapState: Bundle?,
+        address: Address,
+        mapsListener: MapsListener,
+        startingLocality: String,
+        isFromEditAddress: Boolean,
+        context: Context
+    ) {
         mapView.onCreate(mapState)
         this.mapsListener = mapsListener
         this.startingLocality = startingLocality
@@ -244,7 +264,10 @@ class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(device
         }
     }
 
-    private fun getCameraPositionFromMap(googleMap: GoogleMap, recursionCount: Int): CameraPosition? {
+    private fun getCameraPositionFromMap(
+        googleMap: GoogleMap,
+        recursionCount: Int
+    ): CameraPosition? {
 //        if (recursionCount >= RECURSION_MAX_COUNT) {
 //            mapsListener.showToast(R.string.unable_to_fetch_location)
 //            return null
@@ -262,7 +285,11 @@ class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(device
     private fun onNewPinLocation() {
         mapsListener.setTooltipVisibility(true)
         var currentLatLng: LatLng? = getCameraPositionFromMap(googleMap, 0)?.target
-        if (currentLatLng != null && !isAddressEquator(currentLatLng.latitude, currentLatLng.longitude)) {
+        if (currentLatLng != null && !isAddressEquator(
+                currentLatLng.latitude,
+                currentLatLng.longitude
+            )
+        ) {
             handlerReverseGeocoding.removeCallbacks(runnableReverseGeocoding)
             handlerReverseGeocoding.postDelayed(runnableReverseGeocoding, NEW_LOCATION_FETCH_DELAY)
         }
@@ -276,7 +303,12 @@ class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(device
     override fun goToGpsLocation(latitude: Double, longitude: Double) {
         mapsListener.gpsLocationAnimation()
         if (::googleMap.isInitialized) {
-            googleMap.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(latitude, longitude), DEFAULT_ZOOM_LEVEL.toFloat()))
+            googleMap.animateCamera(
+                CameraUpdateFactory.newLatLngZoom(
+                    LatLng(latitude, longitude),
+                    DEFAULT_ZOOM_LEVEL.toFloat()
+                )
+            )
         }
     }
 

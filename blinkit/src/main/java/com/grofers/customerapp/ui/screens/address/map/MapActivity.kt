@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import androidx.lifecycle.ViewModelProvider
+import com.google.android.libraries.places.api.Places
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.openFragment
@@ -40,8 +41,13 @@ class MapActivity : BaseLocationActivity<MapActivityBinding>() {
         get() = MapActivityBinding::inflate
 
     override fun setup() {
+        initializePlacesApi()
         setupViewModel()
         openMapFragment()
+    }
+
+    private fun initializePlacesApi() {
+        Places.initialize(this, getString(R.string.maps_api_key))
     }
 
     private fun setupViewModel() {

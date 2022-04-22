@@ -13,6 +13,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
+import com.google.android.libraries.places.api.Places
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.gms.tasks.Task
 import com.google.firebase.messaging.FirebaseMessaging
@@ -101,6 +102,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
             disableNightModeAppWide()
             startTracesForPerformanceMonitoring()
             initFirebaseRemoteConfig()
+            Places.initialize(applicationContext, getString(R.string.maps_api_key))
             DatabaseManager.init(applicationContext)
             initialize(applicationContext as Application)
             ResourceUtils.initialize(applicationContext)

@@ -2,7 +2,13 @@ package com.grofers.customerapp.ui.screens.address.locationPicker
 
 import android.location.Location
 import android.view.Gravity
-import androidx.lifecycle.*
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
+import androidx.lifecycle.Observer
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.R
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
@@ -25,7 +31,8 @@ import kotlinx.coroutines.withContext
 
 class LocationSearchVM(
         private val repo: LocationRepo,
-        private val params: HashMap<String, Any?>?
+        private val params: HashMap<String, Any?>?,
+        private val placesClient: PlacesClient
 ): BaseRvDataHolderImpl<AddressList>(repo, repo), ILocationSearchViewModel, BLocationItemView.LocationItemClickListener{
 
     val addressSelectionEventLd: LiveData<Address?>
@@ -177,7 +184,7 @@ class LocationSearchVM(
     override fun onSearchQueryChanged(query: String) {
         val lenQuery = query.length
         if (lenQuery > 2) {
-            repo.getSearchSuggestionResults(query)
+            repo.getSearchSuggestionResults(query, placesClient)
         } else if (lenQuery in 1..2) {
             repo.clearSuggestionResults()
         }
@@ -245,10 +252,11 @@ class LocationSearchVM(
 
     class Factory(
             private val repo: LocationRepo,
-            private val params: HashMap<String, Any?>?
+            private val params: HashMap<String, Any?>?,
+            private val placesClient: PlacesClient
     ): ViewModelProvider.Factory {
         override fun <T : ViewModel?> create(modelClass: Class<T>): T {
-            return LocationSearchVM(repo, params) as T
+            return LocationSearchVM(repo, params, placesClient) as T
         }
     }
 

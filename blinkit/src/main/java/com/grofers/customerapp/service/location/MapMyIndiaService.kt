@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.FrameLayout
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
@@ -132,7 +133,8 @@ class MapMyIndiaService(
     override suspend fun getSuggestionsForString(
         searchQuery: String,
         latitude: String,
-        longitude: String
+        longitude: String,
+        placesClient: PlacesClient?
     ): List<GooglePlacesLocationObject> {
 //        runnableSearchSuggestion?.let { handlerSearchSuggestion.removeCallbacks(it) }
 //

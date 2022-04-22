@@ -2,6 +2,7 @@ package com.grofers.customerapp.ui.screens.address.locationPicker
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.preferences.PreferencesManager
@@ -52,13 +53,14 @@ class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class
         return service.getLocationInfo(id, lat, lon)
     }
 
-    fun getSearchSuggestionResults(query: String) {
+    fun getSearchSuggestionResults(query: String, placesClient: PlacesClient) {
         _getSearchSuggestionsJob?.cancel()
         _getSearchSuggestionsJob = CoroutineScope(Dispatchers.IO).launch {
             val response = locationService.getSuggestionsForString(
                 query,
                 PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, ""),
-                PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "")
+                PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, ""),
+                placesClient
             )
             _searchResultsLd.postValue(response)
         }

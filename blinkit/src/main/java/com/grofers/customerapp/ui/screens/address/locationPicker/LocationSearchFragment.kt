@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.locationPicker
 
+import android.content.Context
 import android.location.Location
 import android.os.Bundle
 import android.text.Editable
@@ -9,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.libraries.places.api.Places
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.common.CommonLib
@@ -16,6 +18,7 @@ import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.databinding.LocationSearchFragmentBinding
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
+import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
@@ -29,11 +32,17 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
     private var heightFactor = 0.8f
     private val PERMISSION_OFF_TEXT = "location permission is off"
     private val LOCATION_OFF_TEXT = "device location is off"
+    private var locationSelectedListener: LocationSelectedListener? = null
 
     private val viewModel by lazy {
-        LocationSearchVM.Factory(LocationRepo(), null).create(LocationSearchVM::class.java)
+        LocationSearchVM.Factory(LocationRepo(), null, Places.createClient(requireActivity())).create(LocationSearchVM::class.java)
     }
     private var baseRvView: BaseRecyclerViewInitializerImpl<AddressList>? = null
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        locationSelectedListener = context as? LocationSelectedListener
+    }
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
         bottomSheetHeightPx = CommonLib.getScreenHeight(context)*heightFactor
@@ -99,21 +108,21 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
             LocationHelper.onLocationChanged(it)
             AddressUtils.sendAddressToQdSdk(it)
             dismiss()
-            (activity as? HomeActivity)?.openFeed()
+            locationSelectedListener?.startFetchingConfig(false, null)
         }
 
         viewModel.suggestionSelectionEventLd.observe(viewLifecycleOwner) {
             LocationHelper.onLocationChanged(it)
             AddressUtils.sendAddressToQdSdk(it)
             dismiss()
-            (activity as? HomeActivity)?.openFeed()
+            locationSelectedListener?.startFetchingConfig(false, null)
         }
 
         viewModel.deviceLocationInfoLd.observe(viewLifecycleOwner) {
             LocationHelper.onLocationChanged(it)
             AddressUtils.sendAddressToQdSdk(it)
             dismiss()
-            (activity as? HomeActivity)?.openFeed()
+            locationSelectedListener?.startFetchingConfig(false, null)
         }
 
         viewModel.progressViewLd.observe(viewLifecycleOwner) {
@@ -238,4 +247,8 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
 
     override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> LocationSearchFragmentBinding
         get() = LocationSearchFragmentBinding::inflate
+}
+
+interface LocationSelectedListener {
+    fun startFetchingConfig(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?)
 }

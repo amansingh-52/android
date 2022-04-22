@@ -13,6 +13,8 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.BaseViewModel
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.Dispatchers
 
 class HomeViewModel(private val repository: HomeRepository) : BaseViewModel() {
 
@@ -20,29 +22,31 @@ class HomeViewModel(private val repository: HomeRepository) : BaseViewModel() {
     val shimmerBgVisibility: LiveData<Boolean>
         get() = _shimmerBgVisibility
 
-    fun fetchPrimaryConfig(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
-        val currentLocation = LatLon(
-            PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"),
-            PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0.0")
-        )
-        if (!AddressAndLocationHelper.checkIfLocationAbsent()) {
-            ConfigCall.fetchPrimaryConfig(
-                currentLocation,
-                shouldFetchNearestAddress,
-                previousLatLon
-            )
-        }
-    }
-
-    fun fetchSecondaryConfig() {
-        if (!AddressAndLocationHelper.checkIfLocationAbsent()) {
-            viewModelScope.launch {
-                ConfigCall.fetchSecondaryConfig(
-                    PreferencesManager.get(
-                        CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS,
-                        "0"
-                    )
+    fun fetchConfigs(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
+        viewModelScope.launch(Dispatchers.IO + CoroutineExceptionHandler { _, throwable -> }) {
+            val currentLocation = LatLon(
+                PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"),
+                PreferencesManager.get(
+                    CommonLib.SharedPrefsKeys.LONGITUDE, "0.0"
                 )
+            )
+            if (!AddressAndLocationHelper.checkIfLocationAbsent()) {
+
+                viewModelScope.launch {
+                    ConfigCall.fetchPrimaryConfig(
+                        currentLocation,
+                        shouldFetchNearestAddress = shouldFetchNearestAddress,
+                        previousLatLon
+                    )
+                }
+                viewModelScope.launch {
+                    ConfigCall.fetchSecondaryConfig(
+                        PreferencesManager.get(
+                            CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS,
+                            "0"
+                        )
+                    )
+                }
             }
         }
     }

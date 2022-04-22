@@ -41,19 +41,35 @@
             </intent-filter>
 
             <intent-filter>
+                <data android:scheme="@string/filter_grofers" />
+                <data android:scheme="@string/filter_blinkit" />
+
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+            </intent-filter>
 
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="@string/filter_blinkit" />
-                <data android:scheme="@string/filter_grofers" />
+                <data
+                    android:host="@string/host_grofers_com"
+                    android:pathPrefix="/"
+                    android:scheme="https" />
+                <data
+                    android:host="@string/host_blinkit_com"
+                    android:pathPrefix="/"
+                    android:scheme="https" />
             </intent-filter>
         </activity>
         <activity
             android:name=".ui.screens.home.HomeActivity"
             android:exported="false"
+            android:launchMode="singleTask"
             tools:node="merge" />
         <activity
             android:name="com.grofers.customerapp.ui.screens.address.map.MapActivity"

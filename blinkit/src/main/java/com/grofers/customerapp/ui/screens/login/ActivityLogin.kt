@@ -24,7 +24,6 @@ import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.login.models.Verification
-import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.FragmentTransitionUtil.getForwardAnimatedFragmentTransaction
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
@@ -284,7 +283,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                 if (!isActivityDestroyed()) {
                     val url = bundle?.getString(CommonLib.BundleConstants.URL)
                     url?.let {
-                        ChromeCustomTab.openCustomTab(url, this)
+//                        ChromeCustomTab.openCustomTab(url, this)
                     }
                 }
             }/*

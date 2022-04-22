@@ -5,8 +5,8 @@ import androidx.fragment.app.Fragment
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
-import com.grofers.quickdelivery.common.deeplink.BlinkitDeeplinkHelper
-import com.grofers.quickdelivery.common.deeplink.BlinkitModelFetcher
+import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper
+import com.grofers.quickdelivery.common.deeplink.QDModelFetcher
 import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
 import com.grofers.quickdelivery.ui.screens.searchListing.views.SearchListingFragment
 import com.grofers.quickdelivery.ui.screens.widgetizedlayout.views.WidgetizedLayoutFragment
@@ -25,8 +25,8 @@ object TabsFragmentProvider {
             
             tabData.deeplink != null -> WidgetizedLayoutFragment.newInstance(Bundle().apply {
                 putSerializable(
-                    BlinkitDeeplinkHelper.MODEL,
-                    BlinkitModelFetcher.getModel(tabData.deeplink)
+                    QDDeeplinkHelper.MODEL,
+                    QDModelFetcher.getModel(tabData.deeplink)
                 )
             })
             
