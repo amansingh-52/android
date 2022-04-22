@@ -133,14 +133,14 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
             TextIconItemViewRenderer(object : TextIconItemViewRenderer.TextIconItemInteraction {
                 override fun onItemClicked(data: TextListingData) {
                     when (data.title?.text) {
-                        "address book" -> {
+                        "Address Book" -> {
                             if (LoginSignUpUtils.isUserLoggedIn()) {
                                 UserAddressesActivity.startActivity(activity)
                             } else {
                                 openLoginActivity()
                             }
                         }
-                        "order history" -> {
+                        "Order History" -> {
                             if (LoginSignUpUtils.isUserLoggedIn()) {
                                 startActivity(
                                     Intent(
@@ -152,7 +152,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                                 openLoginActivity()
                             }
                         }
-                        "share the app" -> {
+                        "Share The App" -> {
                             activity?.let { ShareUtils.shareApp(it) }
                         }
                         "Log Out" -> {
@@ -202,7 +202,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                                 )
                             }
                         }
-                        "about" -> {
+                        "About" -> {
                             startActivity(Intent(activity, AboutUsActivity::class.java))
                         }
                         "Rate us on the Play Store" ->
