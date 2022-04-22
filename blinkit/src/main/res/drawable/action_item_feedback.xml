@@ -1,14 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ripple xmlns:android="http://schemas.android.com/apk/res/android"
-    android:color="@color/toolbar_feedback">
+    android:color="@color/sushi_blue_300">
+
+    <item android:drawable="@color/qd_color_transparent" />
 
     <!-- pressed -->
     <item android:state_pressed="true">
         <shape android:shape="oval">
-            <solid android:color="@color/color_transparent" />
+            <solid android:color="@color/sushi_blue_100" />
         </shape>
     </item>
 
     <!-- default/unchecked -->
-    <item android:drawable="@color/qd_color_transparent" />
+
 </ripple>

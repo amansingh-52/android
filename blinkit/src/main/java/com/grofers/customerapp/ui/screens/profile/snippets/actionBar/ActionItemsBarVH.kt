@@ -1,12 +1,12 @@
 package com.grofers.customerapp.ui.screens.profile.snippets.actionBar
 
 import android.content.Context
-import android.graphics.Color
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
+import androidx.core.content.ContextCompat
 import com.grofers.customerapp.databinding.BktIconFontWithCountBadgeBinding
 import com.grofers.customerapp.databinding.LayoutProfileActionItemBinding
 import com.grofers.customerapp.databinding.LayoutProfileActionsBinding
@@ -17,12 +17,14 @@ import com.zomato.ui.atomiclib.data.text.ZTagData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.getColorFromData
 import com.zomato.ui.atomiclib.utils.getDimensionPixelOffset
+import com.zomato.ui.atomiclib.utils.getParsedColor
 import com.zomato.ui.atomiclib.utils.rv.helper.DataBindable
 import com.zomato.ui.atomiclib.utils.setMargin
 import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawableWithStroke
 import com.zomato.ui.atomiclib.utils.setRoundedRectangleBackgroundDrawable
 import com.zomato.ui.atomiclib.utils.setTextData
 import com.zomato.ui.lib.R
+import com.grofers.customerapp.R as BR
 
 class ActionItemsBarVH @JvmOverloads constructor(
     ctx: Context,
@@ -68,9 +70,14 @@ class ActionItemsBarVH @JvmOverloads constructor(
                 it.marginBottom
             )
         }
+        val bg =
+            getParsedColor(
+                currentData?.bgColor,
+                ContextCompat.getColor(context, R.color.sushi_grey_100)
+            )
         setRoundedRectangleBackgroundDrawable(
             binding.innerLinearLayout,
-            Color.parseColor(currentData?.bgColor),
+            bg,
             binding.innerLinearLayout.context.getDimensionPixelOffset(R.dimen.dimen_10).toFloat(),
         )
 
@@ -80,6 +87,12 @@ class ActionItemsBarVH @JvmOverloads constructor(
             val iconFontTextViewWithCountBadgeVH =
                 IconFontTextViewWithCountBadgeVH(context, actionItemBinding.actionIcon)
 
+            if (currentData?.bgColor.isNullOrBlank()) {
+                actionItemBinding.actionIcon.iconFont.background = null
+            } else {
+                actionItemBinding.actionIcon.iconFont.setBackgroundResource(BR.drawable.action_item_feedback)
+            }
+
             actionItemBinding.actionText.setTextData(
                 ZTextData.create(
                     textViewType = ZTextViewType.MEDIUM_200,
@@ -87,12 +100,11 @@ class ActionItemsBarVH @JvmOverloads constructor(
                     textData = actionBarItemData.title
                 )
             )
+
             iconFontTextViewWithCountBadgeVH.bind(actionBarItemData.icon)
             actionItemBinding.root.setOnClickListener {
                 interaction?.onActionItemClicked(actionBarItemData)
             }
-
-
             val layoutParams = LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT, 1f

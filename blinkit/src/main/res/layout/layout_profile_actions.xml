@@ -8,12 +8,10 @@
 
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/sushi_spacing_extra"
-        android:layout_marginBottom="@dimen/sushi_spacing_extra"
-        android:layout_marginStart="@dimen/qd_margin_16"
-        android:layout_marginEnd="@dimen/qd_margin_16"
-        android:paddingTop="@dimen/qd_margin_16"
-        android:paddingBottom="@dimen/qd_margin_16"
+        android:layout_marginTop="@dimen/sushi_spacing_macro"
+        android:layout_marginStart="@dimen/qd_margin_12"
+        android:layout_marginEnd="@dimen/qd_margin_12"
+        android:paddingVertical="@dimen/dimen_12"
         android:orientation="horizontal"
         android:id="@+id/inner_linear_layout">
 

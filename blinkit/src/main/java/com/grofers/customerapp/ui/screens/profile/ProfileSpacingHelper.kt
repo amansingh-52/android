@@ -15,7 +15,7 @@ class ProfileSpacingHelper(val adapter: UniversalAdapter) : SpacingHelper() {
     override fun shouldApplyOffset(position: Int): Boolean? {
         val currentItem = adapter.getItem(position)
         return when{
-            currentItem is ActionItemsBarData -> false
+            currentItem is ActionItemsBarData -> true
             currentItem is SnippetConfigSeparatorType -> true
             currentItem is TextListingData -> true
             currentItem is TextTagItemData -> true
@@ -32,6 +32,7 @@ class ProfileSpacingHelper(val adapter: UniversalAdapter) : SpacingHelper() {
             currentItem is TextTagItemData -> true
             currentItem is ZTextRvData -> true
             currentItem is ProfileFooterData -> true
+            currentItem is ActionItemsBarData -> true
             else -> super.shouldApplyTopPadding(position)
         }
     }
@@ -54,6 +55,7 @@ class ProfileSpacingHelper(val adapter: UniversalAdapter) : SpacingHelper() {
             currentItem is TextListingData -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_extra)
             currentItem is TextTagItemData -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_extra)
             currentItem is ZTextRvData -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_extra)
+            currentItem is ActionItemsBarData -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_femto)
             else -> super.getBetweenSpacing(position)
         }
     }
@@ -75,7 +77,8 @@ class ProfileSpacingHelper(val adapter: UniversalAdapter) : SpacingHelper() {
             currentItem is SnippetConfigSeparatorType -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_between)
             currentItem is TextListingData -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_between)
             currentItem is TextTagItemData -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_femto)
-            currentItem is ZTextRvData -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_extra)
+            currentItem is ZTextRvData -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_loose)
+            currentItem is ActionItemsBarData -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_base)
             currentItem is ProfileFooterData -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_extra)
             else -> super.getConditionalTopSpacing(position)
         }

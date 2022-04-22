@@ -11,6 +11,7 @@ import com.grofers.customerapp.ui.screens.profile.models.SideBarItem
 import com.grofers.customerapp.ui.screens.profile.models.SideMenuData
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionBarItemData
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarData
+import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.utils.notNull
 
@@ -34,9 +35,15 @@ class ProfileData(val sections: List<ProfileSections>?) {
         }
 
         fun getActionItems(data: List<ActionBarItemData>): ProfileSections {
-            return ProfileSections(
+            if (LoginSignUpUtils.isUserLoggedIn()) {
+                return ProfileSections(
+                    ACTION_ITEMS,
+                    ActionItemsBarData(data, bgColor = "#EDF4FF")
+                )
+            }
+            return return ProfileSections(
                 ACTION_ITEMS,
-                ActionItemsBarData(data, bgColor = "#EDF4FF")
+                ActionItemsBarData(data, bgColor = null)
             )
         }
 

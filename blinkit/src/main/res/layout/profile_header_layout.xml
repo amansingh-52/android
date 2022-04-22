@@ -13,7 +13,6 @@
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingTop="@dimen/dimen_12"
-        android:paddingStart="@dimen/size_8"
         android:paddingBottom="@dimen/sushi_spacing_nano"
         android:visibility="visible">
 
@@ -60,9 +59,9 @@
                 android:text="Continue"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
-                android:layout_marginVertical="@dimen/qd_margin_8"
-                android:layout_marginHorizontal="@dimen/qd_margin_12"
-                />
+                android:layout_marginTop="@dimen/qd_margin_12"
+                android:layout_marginStart="@dimen/qd_margin_12"
+                android:layout_marginEnd="@dimen/qd_margin_12" />
 
         </LinearLayout>
 
