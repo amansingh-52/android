@@ -327,11 +327,15 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         }
 
-        lifecycleScope.launch {
-            ConfigCall.getAppConfigRefreshFlow().collectLatest {
-                it?.let { config -> updateCurrentAddress(config) }
-                openFeed()
-                handleDeeplink()
+        ConfigCall.getAppPrimaryConfigData?.let {
+            redirectToHome(it)
+        } ?: kotlin.run {
+            lifecycleScope.launch {
+                ConfigCall.getAppConfigRefreshFlow().collectLatest {
+                    it?.let {
+                        redirectToHome(it)
+                    }
+                }
             }
         }
 
@@ -408,6 +412,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             override fun onAnimationRepeat(p0: Animator?) {
             }
         })
+    }
+
+    private fun redirectToHome(config: PrimaryConfigData) {
+        updateCurrentAddress(config)
+        openFeed()
+        handleDeeplink()
     }
 
     private fun onAnimationFinished() {
