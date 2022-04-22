@@ -11,7 +11,8 @@ import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 
 data class ActionItemsBarData(
     val actionItemsData: List<ActionBarItemData>? = null,
-    val layoutConfigData: LayoutConfigData? = null
+    val layoutConfigData: LayoutConfigData? = null,
+    val bgColor: String? = null,
 ) : SectionData, UniversalRvData
 
 data class ActionBarItemData(

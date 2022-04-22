@@ -5,7 +5,7 @@
     <!-- pressed -->
     <item android:state_pressed="true">
         <shape android:shape="oval">
-            <solid android:color="@color/white" />
+            <solid android:color="@color/color_transparent" />
         </shape>
     </item>
 

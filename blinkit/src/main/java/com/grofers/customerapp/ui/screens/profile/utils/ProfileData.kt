@@ -28,7 +28,7 @@ class ProfileData(val sections: List<ProfileSections>?) {
                 sections.addAll(getSections(this))
             }
             data.bottomSections?.apply {
-                sections.add(getBottomSection(this))
+                sections.addAll(getSections(this))
             }
             return ProfileData(sections)
         }
@@ -36,7 +36,7 @@ class ProfileData(val sections: List<ProfileSections>?) {
         fun getActionItems(data: List<ActionBarItemData>): ProfileSections {
             return ProfileSections(
                 ACTION_ITEMS,
-                ActionItemsBarData(data)
+                ActionItemsBarData(data, bgColor = "#EDF4FF")
             )
         }
 

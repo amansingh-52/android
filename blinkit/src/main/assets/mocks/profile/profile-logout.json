@@ -8,7 +8,7 @@
         "items": [
           {
             "title": {
-              "text": "order history"
+              "text": "Order History"
             },
             "icon": {
               "code": "e88a"
@@ -23,7 +23,7 @@
           },
           {
             "title": {
-              "text": "address book"
+              "text": "Address Book"
             },
             "icon": {
               "code": "e888"
@@ -34,7 +34,7 @@
           },
           {
             "title": {
-              "text": "share the app"
+              "text": "Share The App"
             },
             "icon": {
               "code": "e88c"
@@ -44,17 +44,6 @@
               "deeplink": {
                 "url": "zomato:\/\/zchat?service_type=delivery"
               }
-            }
-          },
-          {
-            "title": {
-              "text": "about"
-            },
-            "click_action": {
-              "type": "open_about"
-            },
-            "icon": {
-              "code": "e805"
             }
           }
         ]
@@ -153,11 +142,32 @@
     "bottom_sections": [
       {
         "title": {
-          "text": "Rate us on the Play Store"
+          "text": "OTHER INFORMATION"
         },
-        "click_action": {
-          "type": "app_rating"
-        }
+        "items": [
+          {
+            "title": {
+              "text": "About"
+            },
+            "click_action": {
+              "type": "open_about"
+            },
+            "icon": {
+              "code": "e805"
+            }
+          },
+          {
+            "title": {
+              "text": "Rate us on the Play Store"
+            },
+            "click_action": {
+              "type": "app_rating"
+            },
+            "icon": {
+              "code": "e805"
+            }
+          }
+        ]
       }
     ],
     "postback_params": ""

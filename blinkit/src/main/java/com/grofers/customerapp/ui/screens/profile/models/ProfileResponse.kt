@@ -41,7 +41,7 @@ data class SideMenuData(
 
     @SerializedName("bottom_sections")
     @Expose
-    val bottomSections: List<SideBarItem>?,
+    val bottomSections: List<Section>?,
 
     @SerializedName("header_data")
     @Expose

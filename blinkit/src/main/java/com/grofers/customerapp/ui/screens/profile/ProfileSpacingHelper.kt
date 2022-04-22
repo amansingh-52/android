@@ -51,9 +51,9 @@ class ProfileSpacingHelper(val adapter: UniversalAdapter) : SpacingHelper() {
         val currentItem = adapter.getItem(position)
         return when {
             currentItem is SnippetConfigSeparatorType -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_base)
-            currentItem is TextListingData -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_base)
-            currentItem is TextTagItemData -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_base)
-            currentItem is ZTextRvData -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_base)
+            currentItem is TextListingData -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_extra)
+            currentItem is TextTagItemData -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_extra)
+            currentItem is ZTextRvData -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_extra)
             else -> super.getBetweenSpacing(position)
         }
     }
@@ -64,6 +64,7 @@ class ProfileSpacingHelper(val adapter: UniversalAdapter) : SpacingHelper() {
             currentItem is SnippetConfigSeparatorType -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_femto)
             currentItem is TextListingData ->ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_femto)
             currentItem is TextTagItemData -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_femto)
+            currentItem is ZTextRvData -> ResourceUtils.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_macro)
             else -> super.getConditionalBottomSpacing(position)
         }
     }

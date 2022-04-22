@@ -11,7 +11,6 @@ import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.data.text.ZTextRvData
-import com.zomato.ui.atomiclib.snippets.SnippetConfigSeparatorType
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 import com.zomato.ui.lib.R
 import com.zomato.ui.lib.data.listing.TextListingData
@@ -24,10 +23,8 @@ class CurateProfileData {
         profileData ?: return result
         profileData.sections?.forEachIndexed { index, sections ->
             val data = sections.data
-            var separatorApply = false
             when (data) {
                 is ActionItemsBarData -> {
-                    separatorApply = true
                     result.add(data)
                 }
 
@@ -42,7 +39,6 @@ class CurateProfileData {
                             null
                         )
                     })
-                    separatorApply = true
                 }
 
                 is ProfileTagSection -> {
@@ -56,7 +52,6 @@ class CurateProfileData {
                             data.ratingSnippetItemData
                         )
                     )
-                    separatorApply = true
                 }
 
                 is ProfileBottomSection -> {
@@ -70,18 +65,6 @@ class CurateProfileData {
                         )
                     })
                 }
-            }
-            if (separatorApply) {
-                result.add(
-                    SnippetConfigSeparatorType(
-                        SnippetConfigSeparatorType.LINE,
-                        null,
-                        null,
-                        null,
-                        null,
-                        null
-                    )
-                )
             }
         }
         result.add(ProfileFooterData(

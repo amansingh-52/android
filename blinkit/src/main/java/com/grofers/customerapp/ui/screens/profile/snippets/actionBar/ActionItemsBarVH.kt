@@ -1,6 +1,7 @@
 package com.grofers.customerapp.ui.screens.profile.snippets.actionBar
 
 import android.content.Context
+import android.graphics.Color
 import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.view.View
@@ -19,7 +20,9 @@ import com.zomato.ui.atomiclib.utils.getDimensionPixelOffset
 import com.zomato.ui.atomiclib.utils.rv.helper.DataBindable
 import com.zomato.ui.atomiclib.utils.setMargin
 import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawableWithStroke
+import com.zomato.ui.atomiclib.utils.setRoundedRectangleBackgroundDrawable
 import com.zomato.ui.atomiclib.utils.setTextData
+import com.zomato.ui.lib.R
 
 class ActionItemsBarVH @JvmOverloads constructor(
     ctx: Context,
@@ -65,6 +68,11 @@ class ActionItemsBarVH @JvmOverloads constructor(
                 it.marginBottom
             )
         }
+        setRoundedRectangleBackgroundDrawable(
+            binding.innerLinearLayout,
+            Color.parseColor(currentData?.bgColor),
+            binding.innerLinearLayout.context.getDimensionPixelOffset(R.dimen.dimen_10).toFloat(),
+        )
 
         currentData?.actionItemsData?.forEach { actionBarItemData ->
             val actionItemBinding =
