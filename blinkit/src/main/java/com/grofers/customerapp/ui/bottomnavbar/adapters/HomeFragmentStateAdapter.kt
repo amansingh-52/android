@@ -32,7 +32,6 @@ class HomeFragmentStateAdapter(activity: FragmentActivity) : FragmentStateAdapte
     
     @SuppressLint("NotifyDataSetChanged")
     override fun setItems(items: List<BottomTabData>) {
-        fragmentsMap.clear()
         bottomTabsData.apply {
             clear()
             addAll(items)

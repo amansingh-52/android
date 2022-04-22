@@ -24,8 +24,9 @@
             android:id="@+id/icon"
             android:layout_width="@dimen/size_26"
             android:layout_height="@dimen/size_26"
-            android:textSize="@dimen/size_24"
+            android:textAlignment="center"
             android:textColor="@color/sushi_avacado_700"
+            android:textSize="@dimen/size_26"
             tools:text="@string/icon_home_line" />
 
         <com.zomato.ui.atomiclib.animation.ZLottieAnimationView

@@ -98,7 +98,7 @@ class TabView constructor(
             binding.name.visibility = View.VISIBLE
             binding.name.setTextData(
                 ZTextData.create(
-                    ZTextViewType.MEDIUM_200,
+                    ZTextViewType.BOLD_200,
                     TextData(
                         title,
                         color = data.activeColor ?: ColorData(
