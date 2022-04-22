@@ -37,6 +37,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
     private var heightFactor = 0.7f
     private var _mapVM: MapVM? = null
     private var _labelWithViewMap: MutableMap<AddressLabel, View> = mutableMapOf()
+    private var selectedLabel: AddressLabel? = null
     override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> AddEditAddressBottomSheetBinding
         get() = AddEditAddressBottomSheetBinding::inflate
 
@@ -102,7 +103,14 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                 updateLabelOnTouch(AddressLabel.HOME)
             }
             MapEntrySource.EDIT_ADDRESS_WITH_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH -> {
-                updateLabelOnTouch(AddressLabel.HOME)
+                val currentLabel: AddressLabel = when(_curAddress?.label) {
+                    AddressLabel.HOME.label -> AddressLabel.HOME
+                    AddressLabel.OFFICE.label -> AddressLabel.OFFICE
+                    AddressLabel.HOTEL.label -> AddressLabel.HOTEL
+                    AddressLabel.OTHERS.label -> AddressLabel.OTHERS
+                    else -> AddressLabel.HOME
+                }
+                updateLabelOnTouch(currentLabel)
                 binding.line1.editText.setText(_curAddress?.addressLineFirst)
                 binding.line2.editText.setText(_curAddress?.addressLineSecond)
                 binding.recipientName.editText.setText(_curAddress?.name)
@@ -208,6 +216,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                         addressLineFirst = binding.line1.editText.text.toString()
                         addressLineSecond = binding.line2.editText.text.toString()
                         name = binding.recipientName.editText.text.toString()
+                        label = selectedLabel?.label
                         when (_mapEntrySource) {
                             MapEntrySource.ADD_ADDRESS_WITH_REFRESH-> {
                                 LocationHelper.onLocationChanged(this)
