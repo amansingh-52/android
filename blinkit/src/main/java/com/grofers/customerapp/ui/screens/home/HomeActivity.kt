@@ -9,11 +9,16 @@ import android.graphics.Color
 import android.location.Location
 import android.location.LocationManager
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.core.app.ActivityCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.grofers.customerapp.R
@@ -27,10 +32,15 @@ import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.ActivityHomeBinding
+import com.grofers.customerapp.ui.aerobar.AeroBar
+import com.grofers.customerapp.ui.aerobar.AeroBarHelper
+import com.grofers.customerapp.ui.aerobar.AeroBarObservable
+import com.grofers.customerapp.ui.aerobar.AerobarLayoutListener
 import com.grofers.customerapp.ui.bottomnavbar.adapters.HomeFragmentStateAdapter
 import com.grofers.customerapp.ui.bottomnavbar.interactors.IBottomNavBarInteractor
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
+import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabClickedListener
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabReselectedListener
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSearchFragment
@@ -43,11 +53,18 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.common.QdStatusBarConfig
+import com.grofers.quickdelivery.common.deeplink.PageConstant.ACCOUNT
+import com.grofers.quickdelivery.common.deeplink.PageConstant.HOME
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
+import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.ui.lib.data.interfaces.TopLevelNavigator
+import com.zomato.ui.lib.data.tab.PageTypeEnum
+import com.zomato.ui.lib.utils.AerobarStateListener
+import com.zomato.ui.lib.utils.SubTabToTabsFragmentCommunicator
+import com.zomato.ui.lib.utils.getActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
@@ -55,7 +72,8 @@ import timber.log.Timber
 
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
-    OnTabReselectedListener, LocationSelectedListener {
+    OnTabReselectedListener, LocationSelectedListener, AeroBarObservable, SubTabToTabsFragmentCommunicator,
+    AerobarStateListener, AerobarLayoutListener  {
     private var _curAddress: Address? = null
     private var locationManager: LocationManager? = null
     private val previousLatLon = LocationHelper.getPreviousLatLng()
@@ -63,8 +81,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private var refetchLocationChangeConfigCount = 0
     private var defaultNavigationBarColor = 0
     private var entrySource: LoginEntrySource? = null
-
     private var homeTabPosition = 0
+    private var isAerobarAvailable = false
 
     private val homeViewModel by lazy {
         ViewModelProvider(
@@ -73,9 +91,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         ).get(HomeViewModel::class.java)
     }
 
-    private val viewPagerAdapter by lazy {
-        HomeFragmentStateAdapter(this)
-    }
+    private val viewPagerAdapter by lazy { HomeFragmentStateAdapter(this) }
+
 
     private val getResultForPhoneVerification =
         registerForActivityResult(StartActivityForResult()) { result ->
@@ -95,7 +112,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 else -> {}
             }
         }
-    
+
     override fun onBackPressed() {
         val currentSelectedTabData = binding.bottomNavBar.getSelectedTabData()
         currentSelectedTabData?.let {
@@ -114,6 +131,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         if (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)) {
             locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
         }
+        CrystalAerobarProvider.registerViewLifecycleOwner(this)
         if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
             detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
                 override fun gotLocation(location: Location?) {
@@ -163,10 +181,23 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     override val bindingInflater: (LayoutInflater) -> ActivityHomeBinding
         get() = ActivityHomeBinding::inflate
-    
+
+
+    override fun onResume() {
+        super.onResume()
+        CrystalAerobarProvider.registerViewLifecycleOwner(this)
+        homeViewModel.showAerobarIfPossible(binding.viewPager.currentItem)
+    }
+
+    private fun registerReceivers() {
+        AeroBar.addAeroBarObservable(this)
+    }
+
     override fun setup() {
         setUpViews()
         addAnimationListeners()
+        registerReceivers()
+
         var shouldFetchNearestAddress = false
         var prevLatLon: LatLon? = null
         if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
@@ -287,6 +318,29 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             })
         }
 
+        binding.bottomNavBar.addOnTabClickedListener(object : OnTabClickedListener {
+            override fun onTabClicked(tabData: BottomTabData?) {
+                when (tabData?.title) {
+                    ACCOUNT -> {
+                        homeViewModel.onAeroBarHidden()
+                        binding.aerobarContainer.visibility = View.GONE
+                        binding.cartStripContainer.visibility = View.GONE
+                    }
+                    HOME -> {
+                        if (isAerobarAvailable) {
+                            homeViewModel.onAeroBarShown()
+                        }
+                        binding.cartStripContainer.visibility = View.VISIBLE
+                        binding.aerobarContainer.visibility = View.VISIBLE
+                    }
+                    else -> {
+                        homeViewModel.onAeroBarHidden()
+                        binding.cartStripContainer.visibility = View.VISIBLE
+                        binding.aerobarContainer.visibility = View.GONE
+                    }
+                }
+            }
+        })
         binding.bottomNavBar.setUpWithViewPager(
             binding.viewPager,
             tabAnimationProvider = object : BottomTabData.AnimationProvider {
@@ -345,6 +399,16 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 fetchConfig(false, null)
             }
         }
+
+        homeViewModel.showAerobarEvent.observe(this, Observer {
+            it?.let {
+                if (it.first) {
+                    AeroBarHelper.showAeroBar(this, it.second)
+                } else {
+                    AeroBarHelper.hideAerobar(this)
+                }
+            }
+        })
     }
 
     private fun updateCurrentAddress(config: PrimaryConfigData) {
@@ -404,7 +468,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             override fun onAnimationEnd(p0: Animator?) {
                 onAnimationFinished()
             }
-            
+
             override fun onAnimationCancel(p0: Animator?) {
                 onAnimationFinished()
             }
@@ -446,6 +510,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
     }
 
+    override fun getContainerIdForAeroBar(): Int {
+        return R.id.aerobar_container
+    }
 
     private fun canFetchConfig(): Boolean {
         return !AddressAndLocationHelper.checkIfLocationAbsent()
@@ -462,6 +529,55 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     override fun startFetchingConfig(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
         fetchConfig(shouldFetchNearestAddress, previousLatLon)
+    }
+
+    override fun notifyObservable() {
+        if (getActivity()?.isDestroyed == false) {
+            homeViewModel.showAerobarIfPossible(binding.viewPager.currentItem, true)
+        }
+    }
+
+    override fun addViewInSubtabFrameContainer(view: View) {
+        val layoutParams =
+            FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        layoutParams.gravity = Gravity.BOTTOM
+        layoutParams.bottomMargin =
+            ResourceUtils.getDimensionAsInt(com.zomato.ui.lib.R.dimen.dimen_0)
+        view.rootView.layoutParams = layoutParams
+        binding.cartStripContainer.addView(view)
+    }
+
+    override fun getSelectedSubTabPageTypeEnum(): PageTypeEnum? {
+        return null
+    }
+
+    override fun getSubTabHeight(): Int {
+        return 0
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        AeroBar.removeAeroBarObservables(this)
+    }
+
+    override fun getAerobarVisibilityLD(): LiveData<Boolean> {
+        return homeViewModel.aerobarVisibilityLD
+    }
+
+    override fun onAeroBarAboutToBeShown() {
+    }
+
+    override fun onAeroBarShown() {
+        isAerobarAvailable = true
+        homeViewModel.onAeroBarShown()
+    }
+
+    override fun onAeroBarHidden() {
+        isAerobarAvailable = false
+        homeViewModel.onAeroBarHidden()
     }
 
 }

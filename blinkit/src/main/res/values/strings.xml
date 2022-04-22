@@ -108,6 +108,7 @@
     <string name="bullet">\u2022</string>
     <string name="your_order_will_be_delivered_here">your order will be delivered here</string>
     <string name="enter_the_verification_code_sent_to">Enter the verification code sent to</string>
+    <string name="aerobar_action_text_view">View</string>
     <string name="waiting_for_location">waiting for location</string>
 
     <string name="icon_home_line">E828</string>

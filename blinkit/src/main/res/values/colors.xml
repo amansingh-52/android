@@ -426,5 +426,6 @@
     <color name="color_pink_separator">#F64976</color>
 
     <color name="default_shimmer_color_force_dark">#525252</color>color>
+    <color name="color_white_trans_eighty">#ccffffff</color>
 
 </resources>

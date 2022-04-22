@@ -19,7 +19,6 @@ abstract class BaseFragment<VB : ViewBinding> : ViewBindingFragment<VB>() {
     protected var grofersToast: GrofersToast? = null
     private var uniqueId: String? = null
     private var screenEntrySource: String? = null
-
     protected val baseFragmentLoader: ChangeFragment?
         get() = mChangeFragment
 
@@ -82,6 +81,7 @@ abstract class BaseFragment<VB : ViewBinding> : ViewBindingFragment<VB>() {
         outState.putString(CommonLib.BundleConstants.SCREEN_UUID, uniqueId)
         outState.putString(CommonLib.BundleConstants.ENTRY_SOURCE, screenEntrySource)
     }
+
 
     private fun populateAttrsFromBundle(savedInstanceState: Bundle?) {
         savedInstanceState?.let { savedState ->

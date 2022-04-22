@@ -9,13 +9,14 @@ import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.os.Process
 import android.view.View
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
-import com.google.android.libraries.places.api.Places
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.gms.tasks.Task
+import com.google.android.libraries.places.api.Places
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
@@ -30,6 +31,9 @@ import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.network.NetworkPreferences
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.service.database.DatabaseManager
+import com.grofers.customerapp.ui.aerobar.AeroBar
+import com.grofers.customerapp.ui.aerobar.AeroBarApiData
+import com.grofers.customerapp.ui.aerobar.AeroBarData
 import com.grofers.customerapp.ui.nitroerroroverlay.NitroOverlay
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
@@ -48,18 +52,10 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.ApiRequestType
-import com.grofers.quickdelivery.base.init.AddressSelectionType
-import com.grofers.quickdelivery.base.init.ApiExceptionData
-import com.grofers.quickdelivery.base.init.ContactDetails
-import com.grofers.quickdelivery.base.init.HostAppType
-import com.grofers.quickdelivery.base.init.InitModel
-import com.grofers.quickdelivery.base.init.LoadingErrorStateData
-import com.grofers.quickdelivery.base.init.LocationDetails
-import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
-import com.grofers.quickdelivery.base.init.UserAddress
-import com.grofers.quickdelivery.base.init.UserDetails
+import com.grofers.quickdelivery.base.init.*
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
+import com.grofers.quickdelivery.common.preferences.PreferencesManager.CART_ID
 import com.grofers.quickdelivery.ui.screens.cart.utils.CartConstants
 import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
@@ -67,7 +63,17 @@ import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.HttpManager
 import com.zomato.commons.network.NetworkConfig
 import com.zomato.commons.network.utils.NetworkUtils
+import com.zomato.sushilib.annotations.ColorName
+import com.zomato.ui.atomiclib.annotations.VariationType
+import com.zomato.ui.atomiclib.annotations.ZTextViewType
+import com.zomato.ui.atomiclib.data.ColorData
+import com.zomato.ui.atomiclib.data.IconData
+import com.zomato.ui.atomiclib.data.button.ButtonData
+import com.zomato.ui.atomiclib.data.image.ImageData
+import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
+import com.zomato.ui.atomiclib.data.text.ZIconData
+import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.zimageloader.ZImageLoader
 import dagger.hilt.android.HiltAndroidApp
 import timber.log.Timber
@@ -75,15 +81,15 @@ import javax.inject.Inject
 
 @HiltAndroidApp
 class BlinkitApplication : Application(), Configuration.Provider {
-    
+
     private val TAG: String = BlinkitApplication::class.java.simpleName
-    
+
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
-    
+
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
-    
+
     private val quickDeliveryInitModel by lazy {
         InitModel(
             PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null),
@@ -95,31 +101,31 @@ class BlinkitApplication : Application(), Configuration.Provider {
             getClientRequestKey()
         )
     }
-    
+
     private val quickDeliveryCallback by lazy {
         object : QuickDeliverySDKCallback {
             override fun onFeedActivityResume(activity: FragmentActivity) {
                 TODO("Not yet implemented")
             }
-            
+
             override fun logApiException(apiExceptionData: ApiExceptionData) {
             }
-            
+
             override suspend fun getAccessToken(): String {
                 QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
 //                    Todo: Call Logout of blinkit
                 return PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null)
             }
-            
+
             override fun getView(
                 context: Context,
                 loadingErrorStateData: LoadingErrorStateData
             ): View {
                 return when (loadingErrorStateData.apiRequestType) {
-                    
+
                     ApiRequestType.DEFAULT -> {
                         when (loadingErrorStateData.state) {
-                            
+
                             LoadingErrorState.LOADING -> {
                                 NitroOverlay<NitroOverlayData>(context).apply {
                                     setItem(NitroOverlayData().apply {
@@ -130,7 +136,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                     })
                                 }
                             }
-                            
+
                             LoadingErrorState.ERROR -> {
                                 NitroOverlay<NitroOverlayData>(context).apply {
                                     setItem(NitroOverlayData().apply {
@@ -148,7 +154,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                     })
                                 }
                             }
-                            
+
                             LoadingErrorState.EMPTY -> {
                                 NitroOverlay<NitroOverlayData>(context).apply {
                                     setItem(NitroOverlayData().apply {
@@ -164,7 +170,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                     })
                                 }
                             }
-                            
+
                             LoadingErrorState.NONE -> {
                                 NitroOverlay<NitroOverlayData>(context).apply {
                                     setItem(NitroOverlayData().apply {
@@ -173,14 +179,14 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                     })
                                 }
                             }
-                            
+
                             else -> View(context)
                         }
                     }
-                    
+
                     ApiRequestType.PAGINATED -> {
                         when (loadingErrorStateData.state) {
-                            
+
                             LoadingErrorState.LOADING -> {
                                 NitroOverlay<NitroOverlayData>(context).apply {
                                     setItem(NitroOverlayData().apply {
@@ -190,7 +196,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                     })
                                 }
                             }
-                            
+
                             LoadingErrorState.ERROR -> {
                                 NitroOverlay<NitroOverlayData>(context).apply {
                                     setItem(NitroOverlayData().apply {
@@ -208,7 +214,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                     })
                                 }
                             }
-                            
+
                             LoadingErrorState.EMPTY -> {
                                 NitroOverlay<NitroOverlayData>(context).apply {
                                     setItem(NitroOverlayData().apply {
@@ -224,7 +230,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                     })
                                 }
                             }
-                            
+
                             LoadingErrorState.NONE -> {
                                 NitroOverlay<NitroOverlayData>(context).apply {
                                     setItem(NitroOverlayData().apply {
@@ -233,21 +239,21 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                     })
                                 }
                             }
-                            
+
                             else -> View(context)
                         }
                     }
                     else -> View(context)
                 }
             }
-            
+
             override fun setDataInView(view: View, loadingErrorStateData: LoadingErrorStateData) {
                 (view as? NitroOverlay<NitroOverlayData>)?.apply {
                     when (loadingErrorStateData.apiRequestType) {
-                        
+
                         ApiRequestType.DEFAULT -> {
                             when (loadingErrorStateData.state) {
-                                
+
                                 LoadingErrorState.LOADING -> {
                                     setItem(NitroOverlayData().apply {
                                         overlayType = OverlayType.SHIMMER_VIEW
@@ -257,7 +263,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                             getShimmerLayoutId(loadingErrorStateData)
                                     })
                                 }
-                                
+
                                 LoadingErrorState.ERROR -> {
                                     setItem(NitroOverlayData().apply {
                                         overlayType = OverlayType.NO_CONTENT_VIEW
@@ -270,7 +276,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         }
                                     })
                                 }
-                                
+
                                 LoadingErrorState.EMPTY -> {
                                     setItem(NitroOverlayData().apply {
                                         overlayType = OverlayType.NO_CONTENT_VIEW
@@ -281,22 +287,22 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         }
                                     })
                                 }
-                                
+
                                 LoadingErrorState.NONE -> {
                                     setItem(NitroOverlayData().apply {
                                         overlayType = OverlayType.NONE
                                         overlaySizeType = OverlaySizeType.FULL_SCREEN
                                     })
                                 }
-                                
+
                                 else -> {
                                 }
                             }
                         }
-                        
+
                         ApiRequestType.PAGINATED -> {
                             when (loadingErrorStateData.state) {
-                                
+
                                 LoadingErrorState.LOADING -> {
                                     setItem(NitroOverlayData().apply {
                                         overlayType = OverlayType.PROGRESS_VIEW
@@ -304,7 +310,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         progressBarSizeType = ProgressBarSizeType.MINI
                                     })
                                 }
-                                
+
                                 LoadingErrorState.ERROR -> {
                                     setItem(NitroOverlayData().apply {
                                         overlayType = OverlayType.NO_CONTENT_VIEW
@@ -317,7 +323,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         }
                                     })
                                 }
-                                
+
                                 LoadingErrorState.EMPTY -> {
                                     setItem(NitroOverlayData().apply {
                                         overlayType = OverlayType.NO_CONTENT_VIEW
@@ -328,33 +334,33 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         }
                                     })
                                 }
-                                
+
                                 LoadingErrorState.NONE -> {
                                     setItem(NitroOverlayData().apply {
                                         overlayType = OverlayType.NONE
                                         overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
                                     })
                                 }
-                                
+
                                 else -> {
                                 }
                             }
                         }
-                        
+
                         else -> {
                         }
                     }
                 }
             }
-            
+
             private fun getShimmerLayoutId(loadingErrorStateData: LoadingErrorStateData): Int {
                 return loadingErrorStateData.shimmerLayoutId ?: R.layout.default_loader
             }
-            
+
             override fun fetchCurrentAddress(): UserAddress {
                 TODO("Not yet implemented")
             }
-            
+
             override fun openAddressAdditionAndSelectionScreen(activity: Activity) {
                 SearchAddressActivity.startActivity(
                     activity,
@@ -362,7 +368,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                     requestCode = SearchAddressActivity.QUICK_DELIVERY_REQUEST_CODE
                 )
             }
-            
+
             override fun openAddressAdditionAndSelectionScreen(
                 activity: Activity,
                 addressSelectionType: AddressSelectionType
@@ -373,7 +379,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                     requestCode = SearchAddressActivity.QUICK_DELIVERY_REQUEST_CODE
                 )
             }
-            
+
             override fun openSupportChatScreen(
                 context: Context?,
                 type: String?,
@@ -386,16 +392,41 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 intent.addFlags(FLAG_ACTIVITY_NEW_TASK)
                 startActivity(intent)
             }
-            
+
             override fun addAerobar(
                 aerobartitle: String,
                 deeplink: String,
                 aerobarId: String,
                 shouldShowCrossIcon: Boolean
             ) {
-                TODO("Not yet implemented")
+
+
+                val cartId = deeplink.toUri().getQueryParameter(CART_ID)
+                val aeroBarData = AeroBarData(AeroBarApiData())
+                aeroBarData.title =
+                    ZTextData.create(ZTextViewType.MEDIUM_300, text = "Your grocery order")
+                aeroBarData.subtitle =
+                    ZTextData.create(ZTextViewType.REGULAR_200, text = aerobartitle)
+                aeroBarData.aerobarId = aerobarId
+                aeroBarData.image = ZImageData.create(
+                    ImageData(
+                        text = "https://cdn.grofers.com/assets/ui/frames.png"
+                    )
+                )
+                if (shouldShowCrossIcon) {
+                    aeroBarData.rightIcon = ZIconData.create(
+                        IconData(
+                            _code = ResourceUtils.getString(com.grofers.quickdelivery.R.string.qd_close_icon),
+                            size = com.zomato.ui.lib.R.dimen.size14,
+                            color = ColorData(ColorName.GREY, VariationType.VARIATION_800)
+                        )
+                    )
+                }
+                aeroBarData.button = ButtonData().apply { text = "view" }
+                aeroBarData.cartId = cartId
+                AeroBar.pushAeroBarDataToStack(mutableListOf(aeroBarData))
             }
-            
+
             override fun openLoginScreen(context: Context?) {
                 context?.startActivity(Intent(context, ActivityLogin::class.java).apply {
                     putExtra(CommonLib.BundleConstants.SOURCE, LoginEntrySource.OTHERS)
@@ -403,52 +434,52 @@ class BlinkitApplication : Application(), Configuration.Provider {
             }
         }
     }
-    
+
     init {
         instance = this
     }
-    
+
     override fun getWorkManagerConfiguration(): Configuration = Configuration.Builder()
         .setWorkerFactory(workerFactory)
         .build()
-    
+
     override fun onCreate() {
         if (isMainProcess()) {
             ActivityLifecycleCallback.register(this)
             super.onCreate()
-            
+
             startTracesForPerformanceMonitoring()
-            
+
             initFirebaseRemoteConfig()
-            
+
             PreferencesManager.init(this)
             DatabaseManager.init(applicationContext)
-            
+
             Places.initialize(applicationContext, getString(R.string.maps_api_key))
-            
+
             WorkManager.initialize(this, workManagerConfiguration)
-            
+
             disableNightModeAppWide()
-            
+
             initialize(applicationContext as Application)
             ResourceUtils.initialize(applicationContext)
-            
+
             initLocationAndAddress()
             initNetworkKit(this)
-            
+
             QuickDeliveryLib.init(applicationContext)
             QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
-            
+
             ZImageLoader.initialise(this)
-            
+
             initialiseThirdPartyLibs()
             initialiseZomatoChatSDK()
-            
+
             // Should be called at the end
             stopTraceForOnCreate()
         }
     }
-    
+
     private fun isMainProcess(): Boolean {
         val am = getSystemService(ACTIVITY_SERVICE) as ActivityManager
         val processInfoList = am.runningAppProcesses
@@ -461,7 +492,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
         }
         return false
     }
-    
+
     private fun initialiseThirdPartyLibs() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task: Task<String> ->
             if (!task.isSuccessful) {
@@ -470,10 +501,10 @@ class BlinkitApplication : Application(), Configuration.Provider {
             }
             NotificationUtil.updateFCMToken(applicationContext, task.result.toString())
         }
-        
+
         ClevertapManager.init(this, remoteConfigUtils)
     }
-    
+
     private fun initialiseZomatoChatSDK() {
         Jumbo.initialize(JumboAppCommunicatorImpl(applicationContext))
         if (!Jumbo.isSessionValid()) {
@@ -484,7 +515,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
         ChatSdk.initialize(this, ZomatoChatSdkImpl())
         HttpManager.useZomatoClient = false
     }
-    
+
     private fun initLocationAndAddress() {
         AddressAndLocationHelper.initLocationAndAddress(
             LocationDetails(
@@ -513,54 +544,54 @@ class BlinkitApplication : Application(), Configuration.Provider {
             )
         )
     }
-    
+
     private fun startTracesForPerformanceMonitoring() {
         startTrace(PerformanceTracesConstants.APPLICATION_ON_CREATE)
     }
-    
+
     private fun stopTraceForOnCreate() {
         stopTrace(PerformanceTracesConstants.APPLICATION_ON_CREATE)
     }
-    
+
     private fun initNetworkKit(appContext: Context) {
         BlinkitNetworkKit.initialize(appContext, NetworkConfig(NetworkPreferences()))
     }
-    
+
     /**
      * Force disable Night mode across the app. Even if users have selected the night mode theme in their devices
      */
     private fun disableNightModeAppWide() {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
     }
-    
+
     private fun initFirebaseRemoteConfig() {
         val firebaseRemoteConfig = FirebaseRemoteConfig.getInstance()
         val configSettings: FirebaseRemoteConfigSettings = FirebaseRemoteConfigSettings.Builder()
             .build()
         firebaseRemoteConfig.setConfigSettingsAsync(configSettings)
-        
+
         //setting default values for config
 //        firebaseRemoteConfig.setDefaultsAsync(R.xml.remote_config_defaults)
-        
+
         //activating last fetched config
         firebaseRemoteConfig.activate()
     }
-    
+
     private fun getClientRequestKey(): String {
         return StringBuilder().append(KEY_PART_1)
             .append(KEY_PART_2.reversed())
             .append(KEY_PART_3).append(KEY_PART_4.reversed())
             .toString()
     }
-    
+
     companion object {
         private const val KEY_PART_1 = "4e9f0f83-"
         private const val KEY_PART_2 = "b674-dee4"
         private const val KEY_PART_3 = "-9027-"
         private const val KEY_PART_4 = "33b046cbf6f0"
-        
+
         private var instance: BlinkitApplication? = null
-        
+
         fun applicationContext(): Context? {
             return instance?.applicationContext
         }

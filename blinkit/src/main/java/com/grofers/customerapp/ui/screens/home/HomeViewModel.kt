@@ -7,20 +7,29 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
+import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
+import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.BaseViewModel
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
+import com.zomato.commons.common.SingleLiveEvent
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 
-class HomeViewModel(private val repository: HomeRepository) : BaseViewModel() {
-
+class HomeViewModel(private val repository: HomeRepository) : BaseViewModel(),
+    OnTabSelectedListener {
+    val showAerobarEvent = SingleLiveEvent<Pair<Boolean, Boolean>>()
     private val _shimmerBgVisibility = MutableLiveData<Boolean>()
     val shimmerBgVisibility: LiveData<Boolean>
         get() = _shimmerBgVisibility
+
+    private val _aerobarVisibilityLD = MutableLiveData<Boolean>()
+    val aerobarVisibilityLD: LiveData<Boolean>
+        get() = _aerobarVisibilityLD
 
     fun fetchConfigs(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
         viewModelScope.launch(Dispatchers.IO + CoroutineExceptionHandler { _, throwable -> }) {
@@ -50,6 +59,13 @@ class HomeViewModel(private val repository: HomeRepository) : BaseViewModel() {
             }
         }
     }
+    fun onAeroBarShown() {
+        _aerobarVisibilityLD.value = true
+    }
+
+    fun onAeroBarHidden() {
+        _aerobarVisibilityLD.value = false
+    }
 
     fun getLocationInfo(id: String?, lat: String?, lon: String?) {
         _shimmerBgVisibility.value = true
@@ -66,6 +82,24 @@ class HomeViewModel(private val repository: HomeRepository) : BaseViewModel() {
             LocationHelper.onLocationChanged(address)
             AddressUtils.sendAddressToQdSdk(address)
             _shimmerBgVisibility.postValue(false)
+        }
+    }
+
+    override fun onTabSelected(tabData: BottomTabData?) {
+        tabData?.let {
+            showAerobarIfPossible(tabData.position)
+        }
+    }
+
+    fun showAerobarIfPossible(position: Int, notified: Boolean = false) {
+        val tab = "home-tab"
+        showAerobarEvent.postValue(Pair(canShowAerobarForTab(tab), notified))
+    }
+
+    private fun canShowAerobarForTab(tabId: String): Boolean {
+        return when (tabId) {
+            BottomTabIds.HOME_TAB.route -> true
+            else -> false
         }
     }
 }

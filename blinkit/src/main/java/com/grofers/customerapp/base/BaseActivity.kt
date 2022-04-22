@@ -1,5 +1,6 @@
 package com.grofers.customerapp.base
 
+import android.R
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -13,7 +14,6 @@ import android.text.TextUtils
 import android.view.View
 import android.view.inputmethod.InputMethodManager
 import android.widget.ImageView
-import android.widget.Toast
 import androidx.annotation.CallSuper
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
@@ -29,7 +29,6 @@ import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.base.ViewBindingActivity
-import com.zomato.ui.atomiclib.utils.activity
 
 /**
  * Created by Amandeep Anguralla on 3/12/15.
@@ -47,6 +46,7 @@ abstract class BaseActivity<VB: ViewBinding> : ViewBindingActivity<VB>(), Change
      *
      * @param isActivityStopped the is activity stopped
      */
+    var notShownYet: Boolean = true
 
     var isActivityStopped = false
         protected set
@@ -160,6 +160,10 @@ abstract class BaseActivity<VB: ViewBinding> : ViewBindingActivity<VB>(), Change
                 refreshPage()
             }
         }
+    }
+
+    open fun getContainerIdForAeroBar(): Int {
+        return R.id.content
     }
 
     /**

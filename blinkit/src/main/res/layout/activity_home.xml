@@ -4,6 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:id="@+id/cl_root_container"
     tools:context=".ui.screens.home.HomeActivity">
 
     <androidx.viewpager2.widget.ViewPager2
@@ -19,6 +20,32 @@
         android:layout_height="@dimen/sushi_spacing_mini"
         android:background="@drawable/bg_shadow"
         app:layout_constraintBottom_toTopOf="@+id/bottom_nav_bar" />
+
+    <FrameLayout
+        android:id="@+id/cart_strip_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="@id/bottom_nav_bar_indicator"
+        >
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+    </FrameLayout>
+
+    <FrameLayout
+        android:id="@+id/aerobar_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:layout_constraintBottom_toBottomOf="@id/bottom_nav_bar_indicator"
+        android:layout_marginBottom="-6dp">
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+    </FrameLayout>
 
     <com.grofers.customerapp.ui.bottomnavbar.indicators.BottomNavBarIndicator
         android:id="@+id/bottom_nav_bar_indicator"

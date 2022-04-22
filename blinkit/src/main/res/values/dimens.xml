@@ -79,6 +79,7 @@
     <dimen name="margin_54">54dp</dimen>
     <dimen name="margin_56">56dp</dimen>
     <dimen name="margin_60">60dp</dimen>
+    <dimen name="margin_64_dp">64dp</dimen>
     <dimen name="margin_82">82dp</dimen>
     <dimen name="margin_92">92dp</dimen>
 

@@ -28,7 +28,9 @@ object TabsFragmentProvider {
                     QDDeeplinkHelper.MODEL,
                     QDModelFetcher.getModel(tabData.deeplink)
                 )
-            })
+            }).apply {
+                shouldHandleCartStrip=false
+            }
             
             else -> FeedFragment.newInstance()
         }
