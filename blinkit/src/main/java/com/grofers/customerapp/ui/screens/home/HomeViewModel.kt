@@ -39,23 +39,20 @@ class HomeViewModel(private val repository: HomeRepository) : BaseViewModel(),
                     CommonLib.SharedPrefsKeys.LONGITUDE, "0.0"
                 )
             )
-            if (!AddressAndLocationHelper.checkIfLocationAbsent()) {
-
-                viewModelScope.launch {
-                    ConfigCall.fetchPrimaryConfig(
-                        currentLocation,
-                        shouldFetchNearestAddress = shouldFetchNearestAddress,
-                        previousLatLon
+            viewModelScope.launch {
+                ConfigCall.fetchPrimaryConfig(
+                    currentLocation,
+                    shouldFetchNearestAddress = shouldFetchNearestAddress,
+                    previousLatLon
+                )
+            }
+            viewModelScope.launch {
+                ConfigCall.fetchSecondaryConfig(
+                    PreferencesManager.get(
+                        CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS,
+                        "0"
                     )
-                }
-                viewModelScope.launch {
-                    ConfigCall.fetchSecondaryConfig(
-                        PreferencesManager.get(
-                            CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS,
-                            "0"
-                        )
-                    )
-                }
+                )
             }
         }
     }

@@ -60,10 +60,6 @@ object AddressUtils {
         return appAddressRefreshFlow
     }
 
-//    private val locationChangeMutableLiveData: MutableLiveData<Address> = MutableLiveData()
-//    val locationChangeLiveData: LiveData<Address>
-//        get() = locationChangeMutableLiveData
-
     const val MAX_SAVED_ADDRESS_TO_SHOW = 3
 
     fun getDisplayString(address: Address?): String {

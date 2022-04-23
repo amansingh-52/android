@@ -5,10 +5,9 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.helpers.ScreenMetricsHelper
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.common.preferences.PreferencesManager
-import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
+import com.grofers.customerapp.network.interceptor.DynamicHeaderInterceptor
 import com.grofers.quickdelivery.network.authenticator.NetworkAuthKeyInterceptor
 import com.grofers.quickdelivery.network.authenticator.NetworkAuthenticator
-import com.grofers.quickdelivery.network.interceptor.DynamicHeaderInterceptor
 import com.zomato.commons.network.NetworkPreferencesInterface
 import okhttp3.Interceptor
 

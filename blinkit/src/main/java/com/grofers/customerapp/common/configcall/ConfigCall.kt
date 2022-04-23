@@ -8,9 +8,11 @@ import com.grofers.customerapp.common.models.application.SecondaryConfigData
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
-import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 
 object ConfigCall {
 
@@ -23,9 +25,9 @@ object ConfigCall {
     val getAppPrimaryConfigData: PrimaryConfigData?
         get() = appPrimaryConfigData
 
-    private val appConfigRefreshFlow = MutableSharedFlow<PrimaryConfigData?>()
+    private val appConfigRefreshFlow = MutableStateFlow<PrimaryConfigData?>(null)
 
-    fun getAppConfigRefreshFlow(): SharedFlow<PrimaryConfigData?> {
+    fun getAppConfigRefreshFlow(): StateFlow<PrimaryConfigData?> {
         return appConfigRefreshFlow
     }
 

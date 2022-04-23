@@ -24,6 +24,7 @@ import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.login.models.Verification
+import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.FragmentTransitionUtil.getForwardAnimatedFragmentTransaction
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
@@ -123,6 +124,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         mTrueClient = TrueClient(this, this)
         handler = Handler()
         runnable = Runnable { makeApiCall() }
+        setResult(CODE_UPDATE_COLORS)
     }
 
     private fun setupViewModel() {
@@ -283,7 +285,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                 if (!isActivityDestroyed()) {
                     val url = bundle?.getString(CommonLib.BundleConstants.URL)
                     url?.let {
-//                        ChromeCustomTab.openCustomTab(url, this)
+                        ChromeCustomTab.openCustomTab(url, this)
                     }
                 }
             }/*
@@ -394,6 +396,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         const val ID_COMPLETE_REGISTRATION = 2
         const val ID_ABOUT_US_DETAIL = 101
         const val VERIFICATION_CODE = "CODE"
+        const val CODE_UPDATE_COLORS = 1001
     }
 
     override val bindingInflater: (LayoutInflater) -> ActivityLoginBinding

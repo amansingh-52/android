@@ -93,7 +93,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private val viewPagerAdapter by lazy { HomeFragmentStateAdapter(this) }
 
-
     private val getResultForPhoneVerification =
         registerForActivityResult(StartActivityForResult()) { result ->
             when (result.resultCode) {
@@ -128,10 +127,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         super.onCreate(savedInstanceState)
         defaultNavigationBarColor = window.navigationBarColor
         window.navigationBarColor = ResourceUtils.getColor(R.color.sushi_corn_700)
+
         if (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)) {
             locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
         }
         CrystalAerobarProvider.registerViewLifecycleOwner(this)
+
         if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
             detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
                 override fun gotLocation(location: Location?) {
@@ -335,12 +336,13 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     }
                     else -> {
                         homeViewModel.onAeroBarHidden()
-                        binding.cartStripContainer.visibility = View.VISIBLE
+                        binding.cartStripContainer.visibility = View.GONE
                         binding.aerobarContainer.visibility = View.GONE
                     }
                 }
             }
         })
+
         binding.bottomNavBar.setUpWithViewPager(
             binding.viewPager,
             tabAnimationProvider = object : BottomTabData.AnimationProvider {
@@ -381,14 +383,20 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         }
 
-        ConfigCall.getAppPrimaryConfigData?.let {
-            redirectToHome(it)
-        } ?: kotlin.run {
-            lifecycleScope.launch {
-                ConfigCall.getAppConfigRefreshFlow().collectLatest {
-                    it?.let {
-                        redirectToHome(it)
-                    }
+        homeViewModel.showAerobarEvent.observe(this, Observer {
+            it?.let {
+                if (it.first) {
+                    AeroBarHelper.showAeroBar(this, it.second)
+                } else {
+                    AeroBarHelper.hideAerobar(this)
+                }
+            }
+        })
+
+        lifecycleScope.launch {
+            ConfigCall.getAppConfigRefreshFlow().collectLatest {
+                it?.let {
+                    redirectToHome(it)
                 }
             }
         }
@@ -399,16 +407,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 fetchConfig(false, null)
             }
         }
-
-        homeViewModel.showAerobarEvent.observe(this, Observer {
-            it?.let {
-                if (it.first) {
-                    AeroBarHelper.showAeroBar(this, it.second)
-                } else {
-                    AeroBarHelper.hideAerobar(this)
-                }
-            }
-        })
     }
 
     private fun updateCurrentAddress(config: PrimaryConfigData) {
@@ -485,9 +483,40 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun onAnimationFinished() {
-        binding.lottieSplash.visibility = View.GONE
         startNextActivity()
         setUpObservers()
+    }
+
+    private fun startNextActivity() {
+        when {
+            !LoginSignUpUtils.isUserLoggedIn() && PreferencesManager.getBoolean(CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, true) -> {
+                startActivityLogin(LoginEntrySource.APP_LAUNCH)
+            }
+            AddressAndLocationHelper.checkIfLocationAbsent() -> {
+                onFeedShown()
+                openAddressBottomSheet()
+            }
+            else -> {
+                onFeedShown()
+            }
+        }
+    }
+
+    override fun getContainerIdForAeroBar(): Int {
+        return R.id.aerobar_container
+    }
+
+    private fun canFetchConfig(): Boolean {
+        return LocationHelper.isPreviousLatLonPresent()
+    }
+
+    private fun openAddressBottomSheet() {
+        binding.shimmerBackground.visibility = View.VISIBLE
+        LocationSearchFragment().show(supportFragmentManager, "location")
+    }
+
+    private fun onFeedShown() {
+        binding.lottieSplash.visibility = View.GONE
         configureStatusBar(
             QdStatusBarConfig(
                 QdStatusBarConfig.StatusBarColorType.LIGHT,
@@ -500,27 +529,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 0xFFFFFF and defaultNavigationBarColor
             )
         )
-    }
-
-    private fun startNextActivity() {
-        if (!LoginSignUpUtils.isUserLoggedIn()) {
-            startActivityLogin(LoginEntrySource.APP_LAUNCH)
-        } else if (AddressAndLocationHelper.checkIfLocationAbsent()) {
-            openAddressBottomSheet()
-        }
-    }
-
-    override fun getContainerIdForAeroBar(): Int {
-        return R.id.aerobar_container
-    }
-
-    private fun canFetchConfig(): Boolean {
-        return !AddressAndLocationHelper.checkIfLocationAbsent()
-    }
-
-    private fun openAddressBottomSheet() {
-        binding.shimmerBackground.visibility = View.VISIBLE
-        LocationSearchFragment().show(supportFragmentManager, "location")
     }
 
     companion object {
@@ -580,4 +588,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         homeViewModel.onAeroBarHidden()
     }
 
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        onFeedShown()
+    }
 }

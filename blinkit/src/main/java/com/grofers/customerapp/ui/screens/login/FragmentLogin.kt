@@ -93,6 +93,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                     onTrueCallerClicked()
                 }
                 R.id.skip_login -> {
+                    PreferencesManager.putBooleanNow(CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, false)
                     activity?.setResult(Activity.RESULT_OK)
                     activity?.finish()
                 }

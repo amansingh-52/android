@@ -25,12 +25,11 @@
         android:id="@+id/cart_strip_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="@id/bottom_nav_bar_indicator"
-        >
+        app:layout_constraintBottom_toBottomOf="@id/bottom_nav_bar_indicator">
 
         <View
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"/>
 
     </FrameLayout>
 
