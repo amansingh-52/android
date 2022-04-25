@@ -85,6 +85,7 @@
         tools:targetApi="S">
         <activity
             android:name=".ui.screens.NotificationActivity"
+            android:screenOrientation="portrait"
             android:exported="false" />
         <!-- Truecaller SDK partner key -->
         <meta-data
@@ -93,9 +94,11 @@
 
         <activity
             android:name=".ui.screens.profile.views.ProfileActivity"
+            android:screenOrientation="portrait"
             android:exported="false" />
         <activity
             android:name=".ui.screens.splash.SplashActivity"
+            android:screenOrientation="portrait"
             android:exported="true"
             android:theme="@style/SplashTheme">
             <intent-filter>
@@ -135,54 +138,65 @@
         </activity>
         <activity
             android:name=".ui.screens.home.HomeActivity"
+            android:screenOrientation="portrait"
             android:exported="false"
             android:launchMode="singleTask"
             tools:node="merge" />
         <activity
             android:name=".ui.screens.address.map.MapActivity"
+            android:screenOrientation="portrait"
             android:exported="false"
             android:theme="@style/QDTheme.NoActionBar"
             tools:node="merge" />
         <activity
             android:name=".ui.screens.login.ActivityLogin"
+            android:screenOrientation="portrait"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"
             tools:node="merge" /> <!-- suppress AndroidDomInspection -->
         <activity
             android:name="com.amazon.identity.auth.device.workflow.WorkflowActivity"
+            android:screenOrientation="portrait"
             android:exported="true"
             tools:node="merge" />
         <activity
             android:name=".ui.screens.address.userAddresses.views.UserAddressesActivity"
+            android:screenOrientation="portrait"
             android:exported="true"
             android:theme="@style/BTheme.NoActionBar.LightStatusBar"
             tools:node="merge" />
         <activity
             android:name=".ui.screens.address.searchAddress.view.SearchAddressActivity"
+            android:screenOrientation="portrait"
             android:exported="true"
             android:launchMode="singleTop"
             android:theme="@style/BTheme.Transparent.FullScreen"
             tools:node="merge" />
         <activity
             android:name=".ui.screens.support.views.CustomerSupportActivity"
+            android:screenOrientation="portrait"
             android:exported="false"
             android:windowSoftInputMode="adjustResize"
             tools:node="merge" /> <!-- suppress AndroidDomInspection -->
         <activity
             android:name=".ui.screens.aboutUs.AboutUsActivity"
+            android:screenOrientation="portrait"
             android:exported="false"
             tools:node="merge" />
         <activity
             android:name="amazonpay.silentpay.RedirectUriReceiverActivity"
+            android:screenOrientation="portrait"
             android:exported="true"
             tools:node="merge" />
         <activity
             android:name=".ui.screens.wallet.views.WalletActivity"
+            android:screenOrientation="portrait"
             android:exported="false"
             android:theme="@style/BTheme.NoActionBar.LightStatusBar" />
 
         <activity
             android:name="com.clevertap.android.sdk.InAppNotificationActivity"
+            android:screenOrientation="portrait"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
         <service
