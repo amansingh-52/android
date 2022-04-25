@@ -118,4 +118,5 @@
     <string name="icon_profile_user">E8D9</string>
 
     <string name="share_app_message">Download blinkit app at %s</string>
+    <string name="my_inbox">My notifications</string>
 </resources>

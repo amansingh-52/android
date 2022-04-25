@@ -18,6 +18,7 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
+import com.grofers.customerapp.ui.screens.NotificationActivity
 import com.grofers.customerapp.ui.screens.aboutUs.AboutUsActivity
 import com.grofers.customerapp.ui.screens.address.userAddresses.views.UserAddressesActivity
 import com.grofers.customerapp.ui.screens.home.HomeActivity
@@ -113,6 +114,13 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                         "open_support" -> {
                             if (LoginSignUpUtils.isUserLoggedIn()) {
                                 startActivity(Intent(activity, CustomerSupportActivity::class.java))
+                            } else {
+                                openLoginActivity()
+                            }
+                        }
+                        "open_notification" -> {
+                            if (LoginSignUpUtils.isUserLoggedIn()) {
+                                startActivity(Intent(activity, NotificationActivity::class.java))
                             } else {
                                 openLoginActivity()
                             }

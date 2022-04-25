@@ -3,181 +3,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     package="com.grofers.customerapp">
 
-
-    <application
-        android:name=".BlinkitApplication"
-        android:allowBackup="false"
-        android:fullBackupContent="false"
-        android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
-        android:networkSecurityConfig="@xml/network_security_config"
-        android:roundIcon="@mipmap/ic_launcher_round"
-        android:supportsRtl="true"
-        android:theme="@style/QDTheme.NoActionBar"
-        android:screenOrientation="portrait"
-        tools:targetApi="S"
-        tools:replace="android:supportsRtl,android:allowBackup"
-        android:dataExtractionRules="@xml/data_extraction_rules">
-
-        <!-- Truecaller SDK partner key -->
-        <meta-data
-            android:name="com.truecaller.android.sdk.PartnerKey"
-            android:value="@string/truecaller_key" />
-
-        <activity
-            android:name=".ui.screens.profile.views.ProfileActivity"
-            android:exported="false" />
-        <activity
-            android:name=".ui.screens.splash.SplashActivity"
-            android:theme="@style/SplashTheme"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="com.grofers.customerapp.IS_BLINKIT_INSTALLED" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-
-            <intent-filter>
-                <data android:scheme="@string/filter_grofers" />
-                <data android:scheme="@string/filter_blinkit" />
-
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-            </intent-filter>
-
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-
-                <data
-                    android:host="@string/host_grofers_com"
-                    android:pathPrefix="/"
-                    android:scheme="https" />
-                <data
-                    android:host="@string/host_blinkit_com"
-                    android:pathPrefix="/"
-                    android:scheme="https" />
-            </intent-filter>
-        </activity>
-        <activity
-            android:name=".ui.screens.home.HomeActivity"
-            android:exported="false"
-            android:launchMode="singleTask"
-            tools:node="merge" />
-        <activity
-            android:name="com.grofers.customerapp.ui.screens.address.map.MapActivity"
-            android:exported="false"
-            android:theme="@style/QDTheme.NoActionBar"
-            tools:node="merge" />
-        <activity
-            android:name=".ui.screens.login.ActivityLogin"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            tools:node="merge" />
-        <!--suppress AndroidDomInspection -->
-        <activity
-            android:name="com.amazon.identity.auth.device.workflow.WorkflowActivity"
-            android:exported="true"
-            tools:node="merge" />
-        <activity
-            android:name="com.grofers.customerapp.ui.screens.address.userAddresses.views.UserAddressesActivity"
-            android:exported="true"
-            android:theme="@style/BTheme.NoActionBar.LightStatusBar"
-            tools:node="merge" />
-        <activity
-            android:name="com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity"
-            android:exported="true"
-            android:theme="@style/BTheme.Transparent.FullScreen"
-            android:launchMode="singleTop"
-            tools:node="merge" />
-        <activity
-            android:name=".ui.screens.support.views.CustomerSupportActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize"
-            tools:node="merge"/>
-        <!--suppress AndroidDomInspection -->
-        <activity
-            android:name="com.grofers.customerapp.ui.screens.aboutUs.AboutUsActivity"
-            android:exported="false"
-            tools:node="merge" />
-        <activity
-            android:name="amazonpay.silentpay.RedirectUriReceiverActivity"
-            android:exported="true"
-            tools:node="merge" />
-        <activity
-            android:name=".ui.screens.wallet.views.WalletActivity"
-            android:exported="false"
-            android:theme="@style/BTheme.NoActionBar.LightStatusBar"/>
-        <service
-            android:name=".base.fcm.BlinkitFcmService"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="com.google.firebase.MESSAGING_EVENT" />
-            </intent-filter>
-        </service>
-
-        <meta-data
-            android:name="com.google.firebase.messaging.default_notification_icon"
-            android:resource="@drawable/ic_logo_blinkit_white" />
-
-        <meta-data
-            android:name="com.google.firebase.messaging.default_notification_color"
-            android:resource="@color/colorPrimary" />
-
-        <!--MAPS API KEY-->
-        <meta-data
-            android:name="com.google.android.geo.API_KEY"
-            android:value="@string/maps_api_key" />
-
-        <!--CleverTap-->
-        <meta-data
-            tools:replace="android:value"
-            android:name="CLEVERTAP_ACCOUNT_ID"
-            android:value="@string/clevertap_id"
-            />
-        <meta-data
-            tools:replace="android:value"
-            android:name="CLEVERTAP_TOKEN"
-            android:value="@string/clevertap_token" />
-        <meta-data
-            android:name="CLEVERTAP_USE_GOOGLE_AD_ID"
-            android:value="1"
-            tools:replace="android:value"/>
-        <meta-data
-            android:name="CLEVERTAP_XIAOMI_APP_KEY"
-            android:value="@string/xiaomi_app_key" />
-
-        <meta-data
-            android:name="CLEVERTAP_XIAOMI_APP_ID"
-            android:value="@string/xiaomi_app_id" />
-        <meta-data
-            android:name="CLEVERTAP_NOTIFICATION_ICON"
-            android:value="app_logo" />
-        <meta-data
-            android:name="CLEVERTAP_BACKGROUND_SYNC"
-            android:value="1"/>
-
-        <!--Otherwise, the default initializer will still run, wiping out your custom initialization and its HiltWorkerFactory-->
-        <provider
-            android:name="androidx.startup.InitializationProvider"
-            android:authorities="${applicationId}.androidx-startup"
-            android:exported="false"
-            tools:node="merge">
-            <meta-data
-                android:name="androidx.work.WorkManagerInitializer"
-                android:value="androidx.startup"
-                tools:node="remove" />
-        </provider>
-
-    </application>
-
     <permission
         android:name="${applicationId}.permission.C2D_MESSAGE"
         android:protectionLevel="signature" />
@@ -198,6 +23,7 @@
         <package android:name="com.android.mms" />
         <package android:name="com.Slack" />
     </queries>
+
     <uses-feature android:name="android.hardware.camera" /> <!-- Dangerous permissions -->
     <uses-feature
         android:name="android.hardware.telephony"
@@ -214,11 +40,9 @@
     <uses-feature
         android:name="android.hardware.camera.ar"
         android:required="false" />
-
     <uses-feature
         android:glEsVersion="0x00020000"
         android:required="false" />
-
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
@@ -243,7 +67,175 @@
     <uses-permission
         android:name="android.permission.READ_CALL_LOG"
         tools:node="remove" />
-
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+    <application
+        android:name=".BlinkitApplication"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:networkSecurityConfig="@xml/network_security_config"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:screenOrientation="portrait"
+        android:supportsRtl="true"
+        android:theme="@style/QDTheme.NoActionBar"
+        tools:replace="android:supportsRtl,android:allowBackup"
+        tools:targetApi="S">
+        <activity
+            android:name=".ui.screens.NotificationActivity"
+            android:exported="false" />
+        <!-- Truecaller SDK partner key -->
+        <meta-data
+            android:name="com.truecaller.android.sdk.PartnerKey"
+            android:value="@string/truecaller_key" />
+
+        <activity
+            android:name=".ui.screens.profile.views.ProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".ui.screens.splash.SplashActivity"
+            android:exported="true"
+            android:theme="@style/SplashTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.grofers.customerapp.IS_BLINKIT_INSTALLED" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <intent-filter>
+                <data android:scheme="@string/filter_grofers" />
+                <data android:scheme="@string/filter_blinkit" />
+
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="@string/host_grofers_com"
+                    android:pathPrefix="/"
+                    android:scheme="https" />
+                <data
+                    android:host="@string/host_blinkit_com"
+                    android:pathPrefix="/"
+                    android:scheme="https" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name=".ui.screens.home.HomeActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            tools:node="merge" />
+        <activity
+            android:name=".ui.screens.address.map.MapActivity"
+            android:exported="false"
+            android:theme="@style/QDTheme.NoActionBar"
+            tools:node="merge" />
+        <activity
+            android:name=".ui.screens.login.ActivityLogin"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            tools:node="merge" /> <!-- suppress AndroidDomInspection -->
+        <activity
+            android:name="com.amazon.identity.auth.device.workflow.WorkflowActivity"
+            android:exported="true"
+            tools:node="merge" />
+        <activity
+            android:name=".ui.screens.address.userAddresses.views.UserAddressesActivity"
+            android:exported="true"
+            android:theme="@style/BTheme.NoActionBar.LightStatusBar"
+            tools:node="merge" />
+        <activity
+            android:name=".ui.screens.address.searchAddress.view.SearchAddressActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/BTheme.Transparent.FullScreen"
+            tools:node="merge" />
+        <activity
+            android:name=".ui.screens.support.views.CustomerSupportActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize"
+            tools:node="merge" /> <!-- suppress AndroidDomInspection -->
+        <activity
+            android:name=".ui.screens.aboutUs.AboutUsActivity"
+            android:exported="false"
+            tools:node="merge" />
+        <activity
+            android:name="amazonpay.silentpay.RedirectUriReceiverActivity"
+            android:exported="true"
+            tools:node="merge" />
+        <activity
+            android:name=".ui.screens.wallet.views.WalletActivity"
+            android:exported="false"
+            android:theme="@style/BTheme.NoActionBar.LightStatusBar" />
+
+        <activity
+            android:name="com.clevertap.android.sdk.InAppNotificationActivity"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <service
+            android:name=".base.fcm.BlinkitFcmService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+        </service>
+
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@drawable/ic_logo_blinkit_white" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_color"
+            android:resource="@color/colorPrimary" /> <!-- MAPS API KEY -->
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="@string/maps_api_key" /> <!-- CleverTap -->
+        <meta-data
+            android:name="CLEVERTAP_ACCOUNT_ID"
+            android:value="@string/clevertap_id"
+            tools:replace="android:value" />
+        <meta-data
+            android:name="CLEVERTAP_TOKEN"
+            android:value="@string/clevertap_token"
+            tools:replace="android:value" />
+        <meta-data
+            android:name="CLEVERTAP_USE_GOOGLE_AD_ID"
+            android:value="1"
+            tools:replace="android:value" />
+        <meta-data
+            android:name="CLEVERTAP_XIAOMI_APP_KEY"
+            android:value="@string/xiaomi_app_key" />
+        <meta-data
+            android:name="CLEVERTAP_XIAOMI_APP_ID"
+            android:value="@string/xiaomi_app_id" />
+        <meta-data
+            android:name="CLEVERTAP_NOTIFICATION_ICON"
+            android:value="app_logo" />
+        <meta-data
+            android:name="CLEVERTAP_BACKGROUND_SYNC"
+            android:value="1" /> <!-- Otherwise, the default initializer will still run, wiping out your custom initialization and its HiltWorkerFactory -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+    </application>
 
 </manifest>
