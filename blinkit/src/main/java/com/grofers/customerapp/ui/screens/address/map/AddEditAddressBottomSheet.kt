@@ -76,6 +76,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
         updateViews()
         setupViewModel()
         setClickListeners()
+        observeAddEditAddressApiResponse()
     }
 
     override fun getPeekHeight(): Int {
@@ -123,7 +124,6 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
             }
         }
     }
-
 
     private fun setClickListeners() {
         binding.btnNicknameHome.setOnClickListener {
@@ -227,7 +227,6 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                             else -> {}
                         }
                     }
-                    onAddressSelectionCompleted()
                 }
                 false -> {}
             }
@@ -266,8 +265,14 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
         return isValidationSuccessful
     }
 
-    private fun onAddressSelectionCompleted() {
-        AddressUtils.updateAppLocation(address = _curAddress, source = _mapEntrySource)
+    private fun observeAddEditAddressApiResponse(){
+        _mapVM?.addEditAddressLd?.observe(viewLifecycleOwner) {
+            onAddressSelectionCompleted(it)
+        }
+    }
+
+    private fun onAddressSelectionCompleted(address: Address) {
+        AddressUtils.updateAppLocation(address, _mapEntrySource)
         (activity as? AppCompatActivity)?.setResult(MapActivity.ADDRESS_CHANGED, Intent().apply {
             putExtras(Bundle().apply {
                 putSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE, _mapEntrySource)

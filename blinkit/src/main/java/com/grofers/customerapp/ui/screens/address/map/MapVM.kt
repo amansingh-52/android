@@ -22,6 +22,10 @@ class MapVM(private val repo: LocationRepo): BaseViewModel() {
         get() = _mapLocationChange
     private val _mapLocationChange = MutableLiveData<Bundle?>()
 
+    val addEditAddressLd: MutableLiveData<Address>
+        get() = _addEditAddressLd
+    private val _addEditAddressLd = MutableLiveData<Address>()
+    
     fun getLocationInfo(latLng: LatLng) {
         _locationInfoJob?.cancel()
         _locationInfoJob = viewModelScope.launch (apiCoroutineContext) {
@@ -36,13 +40,13 @@ class MapVM(private val repo: LocationRepo): BaseViewModel() {
 
     fun saveUserAddress(address: Address) {
         viewModelScope.launch(apiCoroutineContext) {
-            repo.saveUserAddress(address)
+            _addEditAddressLd.postValue(repo.saveUserAddress(address))
         }
     }
 
     fun editUserAddress(address: Address) {
         viewModelScope.launch(apiCoroutineContext) {
-            repo.editUserAddress(address)
+            _addEditAddressLd.postValue(repo.editUserAddress(address))
         }
     }
 
