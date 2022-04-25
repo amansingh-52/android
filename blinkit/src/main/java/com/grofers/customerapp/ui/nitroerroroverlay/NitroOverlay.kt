@@ -196,6 +196,13 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
         shimmerView?.let {
             data?.let { data ->
                 if (data.isShimmerView()) {
+                    if (data.forceStopShimmer) {
+                        it.setAutoStart(false)
+                        it.stopShimmerAnimation()
+                    }
+                    else {
+                        it.setAutoStart(true)
+                    }
                     it.visibility = VISIBLE
                     if (data.shimmerColor != UNSET_VALUE) {
                         it.setShimmerColor(data.shimmerColor)
@@ -220,10 +227,8 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
                     if (data.shimmerChildViewColor != UNSET_VALUE) {
                         setShimmerChildViewBgColor(it, data.shimmerChildViewColor)
                     }
-                    it.startShimmerAnimation()
                 } else {
                     it.visibility = GONE
-                    it.stopShimmerAnimation()
                 }
             } ?: run {
                 it.visibility = GONE

@@ -42,6 +42,7 @@ data class NitroOverlayData(
     
     var shimmerColor: Int = UNSET_VALUE,
     var shimmerChildViewColor: Int = UNSET_VALUE,
+    var forceStopShimmer: Boolean = true
 ) {
     @NoContentViewType
     var ncvType: Int = ncvData.ncvType
