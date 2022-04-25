@@ -61,7 +61,8 @@ class BottomNavBar @JvmOverloads constructor(
     fun setUpWithViewPager(
         viewPager: ViewPager2,
         defaultSelectedTab: Int = 0,
-        tabAnimationProvider: BottomTabData.AnimationProvider? = null
+        tabAnimationProvider: BottomTabData.AnimationProvider? = null,
+        isPageSlidingEnabled: Boolean = false
     ) {
         this.viewPager = viewPager
         this.tabAnimationProvider = tabAnimationProvider
@@ -70,7 +71,9 @@ class BottomNavBar @JvmOverloads constructor(
         
         populateTabData(defaultSelectedTab)
         
-        viewPager.registerOnPageChangeCallback(OnPageChangeListener())
+        if (isPageSlidingEnabled) {
+            viewPager.registerOnPageChangeCallback(OnPageChangeListener())
+        }
         
         addOnTabSelectedListener(ViewPagerOnTabSelectedListener())
     }
@@ -137,12 +140,15 @@ class BottomNavBar @JvmOverloads constructor(
             }
         }
         
-        viewPager?.currentItem?.takeIf { it >= 0 && it < adapterItemCount }?.let {
-            // Sometimes after rendering tabs,we may need to open specific tab. So if it's not a non-zero value, select that tab.
-            val tabIndexForSelection =
-                if (newSelectedPosition < adapterItemCount && newSelectedPosition >= 0) newSelectedPosition else it
-            selectTab(tabIndexForSelection)
-        }
+        postDelayed({
+                        viewPager?.currentItem?.takeIf { it >= 0 && it < adapterItemCount }?.let {
+                            // Sometimes after rendering tabs,we may need to open specific tab. So if it's not a non-zero value, select that tab.
+                            val tabIndexForSelection =
+                                if (newSelectedPosition < adapterItemCount && newSelectedPosition >= 0) newSelectedPosition else it
+                            selectTab(tabIndexForSelection)
+                        }
+            
+                    }, TAB_VIEW_INFLATE_DURATION)
     }
     
     fun getTabViewAtPosition(position: Int): TabView? {

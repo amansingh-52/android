@@ -349,7 +349,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 override fun shouldShowTabAnimation(tabData: BottomTabData): Boolean {
                     return tabData.animation?.url?.isNotEmpty() ?: false
                 }
-            })
+            },
+            isPageSlidingEnabled = false
+        )
+        
         binding.bottomNavBar.addOnTabReselectedListener(this)
     }
 
