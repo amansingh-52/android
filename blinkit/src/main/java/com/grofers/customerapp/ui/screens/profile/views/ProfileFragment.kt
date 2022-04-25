@@ -169,7 +169,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                                                     text = "LOG OUT"
                                                 ),
                                                 body = BlinkitPopupData.PopupTextObject(
-                                                    text = "Are your sure do you want to logout?",
+                                                    text = "Are you sure you want to logout?",
                                                     textAlign = "left"
                                                 ),
                                                 buttons = BlinkitPopupData.PopupButtonListHolder(
@@ -177,15 +177,15 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
                                                     "horizontal",
                                                     mutableListOf<BlinkitPopupData.PopupButton>(
                                                         BlinkitPopupData.PopupButton(
+                                                            action = null,
+                                                            text = "Cancel"
+                                                        ),
+                                                        BlinkitPopupData.PopupButton(
                                                             action = BlinkitGenericActionData(
                                                                 "Logout",
                                                                 "Logout"
                                                             ),
                                                             "Logout"
-                                                        ),
-                                                        BlinkitPopupData.PopupButton(
-                                                            action = null,
-                                                            text = "Cancel"
                                                         ),
                                                         BlinkitPopupData.PopupButton(
                                                             action = null,
