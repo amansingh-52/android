@@ -10,12 +10,11 @@ import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorOverlayDataType
 import com.grofers.quickdelivery.common.helpers.LocationAndAddress
+import com.grofers.quickdelivery.ui.base.payments.BasePaymentViewModel
 import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
-import com.grofers.quickdelivery.ui.base.payments.PaymentViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import payments.zomato.commons.paymentkitutils.PaymentsResponseListener
 import javax.inject.Inject
 
 @HiltViewModel
@@ -23,7 +22,7 @@ class ProfileViewModel @Inject constructor(
     private val apiFetcher: ProfileRepository,
     paymentRepo: PaymentRepository,
 ) :
-    PaymentViewModel<ProfileResponse>(apiFetcher, apiFetcher, paymentRepo) {
+    BasePaymentViewModel<ProfileResponse>(apiFetcher, apiFetcher, paymentRepo) {
 
     private val _isUserLogoutSuccess: MutableLiveData<Boolean> = MutableLiveData()
     val isUserLogoutSuccess: LiveData<Boolean>

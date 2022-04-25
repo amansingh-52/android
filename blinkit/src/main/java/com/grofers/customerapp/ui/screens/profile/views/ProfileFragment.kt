@@ -45,10 +45,10 @@ import com.grofers.quickdelivery.base.interaction.NextActionListener
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.base.Provider
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.view.viewrenderer.SnippetSeparatorVR
+import com.grofers.quickdelivery.ui.base.payments.BasePaymentViewModel
 import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
 import com.grofers.quickdelivery.ui.base.payments.PaymentViewModel
-import com.grofers.quickdelivery.ui.base.payments.views.PaymentFragment
-import com.grofers.quickdelivery.ui.screens.cart.models.CartImageTextData
+import com.grofers.quickdelivery.ui.base.payments.views.BasePaymentFragment
 import com.grofers.quickdelivery.ui.screens.orderhistory.BlinkitOrderHistoryActivity
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
@@ -61,11 +61,9 @@ import com.zomato.ui.lib.data.listing.TextListingData
 import com.zomato.ui.lib.utils.rv.viewrenderer.TextIconItemViewRenderer
 import com.zomato.ui.lib.utils.rv.viewrenderer.TextTagItemViewRenderer
 import dagger.hilt.android.AndroidEntryPoint
-import payments.zomato.commons.model.DefaultPaymentInformation
-import payments.zomato.commons.paymentkitutils.PaymentInstrument
 
 @AndroidEntryPoint
-class ProfileFragment : PaymentFragment<FragmentProfileBinding, ProfileRepository>(),
+class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepository>(),
     InteractionClickHandler,
     Provider {
 
@@ -388,13 +386,5 @@ class ProfileFragment : PaymentFragment<FragmentProfileBinding, ProfileRepositor
         return null
     }
 
-    override fun onPaymentInstrumentChange(instrument: PaymentInstrument) {}
-    override fun getDefaultPaymentInformation(): DefaultPaymentInformation? = null
-    override fun onTxnStart() {}
-    override fun onTxnSuccess() {}
-    override fun onTxnFailure() {}
-    override fun handleTxnMessage(message: String?) {}
-    override fun getBaseVM(): PaymentViewModel<ProfileRepository> =
-        viewModel as PaymentViewModel<ProfileRepository>
-    override fun getBottomSheetDataList(): List<CartImageTextData> = listOf()
+    override fun getBaseVM(): BasePaymentViewModel<ProfileRepository> = viewModel as BasePaymentViewModel<ProfileRepository>
 }
