@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="app_name">Blinkit</string>
 
     <!-- Deep Linking -->
@@ -119,4 +119,39 @@
 
     <string name="share_app_message">Download blinkit app at %s</string>
     <string name="my_inbox">My notifications</string>
+    <string-array name="qd_shimmer_phrases_array">
+        <item>An apple never falls far from the tree.</item>
+        <item>People who love to shop are always the best people.</item>
+        <item>If we\'re not meant to have midnight snacks, then why is there a light on the fridge?</item>
+        <item>Do you work at the grocery store? Then why are you checking me out?</item>
+        <item>Stop looking for the parking spot, order online.</item>
+        <item>I was sad, then I ordered groceries online, I feel better now.</item>
+        <item>Saturday is for shopping.</item>
+        <item>I\'m not a shopaholic, I\'m helping the economy.</item>
+        <item>45% of Indian consumers spend up to ₹700 in groceries per week.</item>
+        <item>2% of shoppers spend more than ₹10,000 in groceries per week, do you know these people?</item>
+        <item>Potato is the bestseller.</item>
+        <item>Relationship status: Chocolate</item>
+        <item>Are you having a rough day? Order &amp; Eat / Eat maggie</item>
+        <item>All you need are stuffs for Breakfast, Lunch &amp; Dinner</item>
+        <item>Sunions are genetically engineered \‘tearless\' onions that don\'t make you cry when you cut them.</item>
+        <item>Fruits are plant ovaries created by plants purely for the purpose of using animals to transport their seeds.</item>
+        <item>Please cake care today.</item>
+        <item>Why wait for tomorrow for today\'s delivery?</item>
+        <item>Carpe briem. Cheese the day.</item>
+        <item>Lord Sandwich invented sandwiches (food placed between two slices of bread) so he could play cards while eating.</item>
+        <item>the original color of carrots was purple</item>
+        <item>Cucumber peel can be used to erase pen ink</item>
+        <item>it takes 14 to 18 months for one pineapple to grow</item>
+        <item>the most sesame seeds in the world are produced in India</item>
+        <item>Ms in M&amp;M\'s stand for Mars and Murrie</item>
+        <item>Cucumbers are 96% water</item>
+        <item>Potatoes were the first vegetables ever planted in space</item>
+        <item>The word Dorito means "little golden things" in Spanish</item>
+        <item>Humans consume 1 trillion hens\' eggs annually.</item>
+        <item>PUSA 1121 is the most common Basmati variety consumed in India.</item>
+        <item>Wheat, rice, corn, oats, rice and barley all belong to the grass family.</item>
+        <item>Tomatoes are the world\'s highest-value fruit/vegetable crop. A tomato is considered a vegetable but is actually a fruit.</item>
+        <item>The word \'potato\' comes from the Spanish word patata, which isn\'t actually a potato (it\'s a yam).</item>
+    </string-array>
 </resources>

@@ -27,8 +27,7 @@ object UIKitBridgeProviderImpl : UIKitBridgeProvider {
     }
 
     override fun getDefaultShimmerPhrasesArrayResource(): Int {
-        //TODO: Implement this
-        return 0
+        return R.array.qd_shimmer_phrases_array
     }
 
     override fun getGenericErrorString(): String {

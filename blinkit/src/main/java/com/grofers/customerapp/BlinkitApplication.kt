@@ -141,6 +141,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         overlaySizeType = OverlaySizeType.FULL_SCREEN
                                         progressBarSizeType = ProgressBarSizeType.DEFAULT
                                         shimmerLayoutID = getShimmerLayoutId(loadingErrorStateData)
+                                        shimmerPhrasesResourceId = R.array.qd_shimmer_phrases_array
                                     })
                                 }
                             }
@@ -362,7 +363,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
             }
 
             private fun getShimmerLayoutId(loadingErrorStateData: LoadingErrorStateData): Int {
-                return loadingErrorStateData.shimmerLayoutId ?: R.layout.default_loader
+                return loadingErrorStateData.shimmerLayoutId ?: R.layout.shimmer_home_order
             }
 
             override fun fetchCurrentAddress(): UserAddress {
