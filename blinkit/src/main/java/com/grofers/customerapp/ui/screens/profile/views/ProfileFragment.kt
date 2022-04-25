@@ -37,7 +37,6 @@ import com.grofers.customerapp.utils.ShareUtils
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.BaseRvViewInitializer
 import com.grofers.quickdelivery.base.SpacingHelper
-import com.grofers.quickdelivery.base.ViewBindingFragment
 import com.grofers.quickdelivery.base.action.blinkitaction.deserializer.BlinkitGenericActionData
 import com.grofers.quickdelivery.base.action.popup.BlinkitDialogFragment
 import com.grofers.quickdelivery.base.action.popup.BlinkitPopupData
@@ -47,6 +46,10 @@ import com.grofers.quickdelivery.base.interaction.NextActionListener
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.base.Provider
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.view.viewrenderer.SnippetSeparatorVR
+import com.grofers.quickdelivery.ui.base.payments.BasePaymentViewModel
+import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
+import com.grofers.quickdelivery.ui.base.payments.PaymentViewModel
+import com.grofers.quickdelivery.ui.base.payments.views.BasePaymentFragment
 import com.grofers.quickdelivery.ui.screens.orderhistory.BlinkitOrderHistoryActivity
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
@@ -61,7 +64,8 @@ import com.zomato.ui.lib.utils.rv.viewrenderer.TextTagItemViewRenderer
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), InteractionClickHandler,
+class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepository>(),
+    InteractionClickHandler,
     Provider {
 
     private val baseRvView: BaseRvViewInitializer by lazy {
@@ -79,7 +83,8 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
         val supplier: Supplier<ProfileViewModel> =
             Supplier<ProfileViewModel> {
                 ProfileViewModel(
-                    apiFetcher = ProfileRepository()
+                    apiFetcher = ProfileRepository(),
+                    paymentRepo = PaymentRepository()
                 )
             }
         ViewModelProvider(
@@ -101,12 +106,9 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
             ActionItemsBarVR(object : ActionItemsBarVH.ActionItemBarInteraction {
                 override fun onActionItemClicked(actionBarItemData: ActionBarItemData) {
                     when (actionBarItemData.clickAction?.actionType) {
-                        "open_payments_settings" -> {
+                        Constants.ProfileActionKeys.OPEN_MANAGE_PAYMENTS -> {
                             if (LoginSignUpUtils.isUserLoggedIn()) {
-//                                QuickDeliveryLib.getManagePaymentsIntent(requireActivity())
-//                                ?.let { intent ->
-//                                    startActivity(intent)
-//                                }
+                                openManagePayments()
                             } else {
                                 openLoginActivity()
                             }
@@ -247,6 +249,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
         get() = FragmentProfileBinding::inflate
 
     override fun setup() {
+        super.setup()
         baseRvView.init()
         initViews()
         viewModel.universalListUpdateEvent.observe(viewLifecycleOwner) {
@@ -390,4 +393,6 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(), Interacti
             return this as? T?
         return null
     }
+
+    override fun getBaseVM(): BasePaymentViewModel<ProfileRepository> = viewModel as BasePaymentViewModel<ProfileRepository>
 }
