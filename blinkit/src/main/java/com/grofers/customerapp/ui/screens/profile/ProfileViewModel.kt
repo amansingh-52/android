@@ -51,10 +51,4 @@ class ProfileViewModel @Inject constructor(
             _loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.NONE(getScreenType())
         }
     }
-
-    override fun getDefaultPaymentInstrumentListener():PaymentsResponseListener.DefaultPaymentMethod? = null
-    override fun getCartId(): String = ""
-    override fun getCartAmount(): Double = 0.0
-    override fun startPaymentsLoading() {}
-    override fun finishPaymentsLoading() {}
 }
