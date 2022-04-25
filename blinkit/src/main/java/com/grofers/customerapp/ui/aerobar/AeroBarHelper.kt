@@ -7,13 +7,14 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.FrameLayout
+import androidx.lifecycle.LifecycleOwner
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.quickdelivery.base.utils.Utils.checkIfActivityIsDestroyed
 import com.grofers.quickdelivery.common.preferences.PreferencesManager.CART_ID
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.view.CrystalActivityV2
-import com.zomato.commons.helpers.BasePreferencesManager
+import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 
 
@@ -28,7 +29,11 @@ object AeroBarHelper {
      * Need helper functions for deeplinks
      */
     @JvmOverloads
-    fun showAeroBar(activity: BaseActivity<*>, notified: Boolean = false) {
+    fun showAeroBar(
+        activity: BaseActivity<*>,
+        notified: Boolean = false,
+        lifecycleOwner: LifecycleOwner
+    ) {
         val rootView = getRootView(activity)
         var aerobarView: View? = findAeroBarFromRootview(activity, rootView)
         if (aerobarView != null) {
@@ -53,15 +58,19 @@ object AeroBarHelper {
                         actionItemData: ActionItemData?
                     ) {
                         //TODO: Remove hard coded action use apiDataAction
-                        var intent = Intent(BlinkitApplication.applicationContext(),CrystalActivityV2::class.java)
-                        intent.addFlags(FLAG_ACTIVITY_NEW_TASK)
-                        intent.putExtra(CART_ID,aeroBarData?.cartId)
-                        BlinkitApplication.applicationContext()?.startActivity(intent)
-                     //   actionItemData?.let { apiDataAction(aeroBarData, it) }
+                        val intent = Intent(
+                            activity,
+                            CrystalActivityV2::class.java
+                        )
+                        intent.putExtra(CART_ID, aeroBarData?.cartId)
+                        activity.startActivity(intent)
+                        //   actionItemData?.let { apiDataAction(aeroBarData, it) }
                     }
 
                     override fun onAeroBarRightIconClick(aeroBarData: AeroBarData?, rating: Int?) {
-                        BasePreferencesManager.remove("cart_id")
+                        aeroBarData?.aerobarId?.let {
+                            CrystalAerobarProvider.removeAerobar(aerobarId = it, lifecycleOwner)
+                        }
                         AeroBar.popAeroDataFromAeroBarStack(aeroBarData)
                     }
                 })
@@ -206,7 +215,10 @@ object AeroBarHelper {
         handleVisibilityAfterClick(aeroBarData, actionItemData)
     }
 
-    private fun handleVisibilityAfterClick(aeroBarData: AeroBarData?, actionItemData: ActionItemData?){
+    private fun handleVisibilityAfterClick(
+        aeroBarData: AeroBarData?,
+        actionItemData: ActionItemData?
+    ) {
         if (aeroBarData != null && aeroBarData.aeroBarType?.dismissable == true && actionItemData?.actionType == "type_dismiss_aerobar") {
             AeroBar.popAeroDataFromAeroBarStack(aeroBarData)
             putAeroBarIdInPrefs(
@@ -242,6 +254,7 @@ object AeroBarHelper {
             AEROBAR_API_DATA_DISMISSED_NON_PERSISTENT,
             null
         ) as HashSet<String?>?
+
 
     interface AeroBarApiDataCommunicator {
         fun pushApiDataToAerobar(aeroBarDataArrayList: ArrayList<AeroBarData>?)

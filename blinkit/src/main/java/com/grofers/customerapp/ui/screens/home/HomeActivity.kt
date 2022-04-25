@@ -389,7 +389,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         homeViewModel.showAerobarEvent.observe(this, Observer {
             it?.let {
                 if (it.first) {
-                    AeroBarHelper.showAeroBar(this, it.second)
+                    AeroBarHelper.showAeroBar(this, it.second,this)
                 } else {
                     AeroBarHelper.hideAerobar(this)
                 }
