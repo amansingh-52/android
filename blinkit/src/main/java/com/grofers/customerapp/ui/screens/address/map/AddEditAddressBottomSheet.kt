@@ -100,7 +100,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                     AddressLabel.OFFICE.label -> AddressLabel.OFFICE
                     AddressLabel.HOTEL.label -> AddressLabel.HOTEL
                     AddressLabel.OTHERS.label -> AddressLabel.OTHERS
-                    else -> AddressLabel.HOME
+                    else -> AddressLabel.OTHERS
                 }
                 updateLabelOnTouch(currentLabel)
                 binding.line1.editText.setText(_curAddress?.addressLineFirst)
@@ -113,15 +113,25 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
 
     private fun updateLabelOnTouch(label: AddressLabel) {
         selectedLabel = label
+
         AddressLabel.values().forEach {
-            when(it == label) {
+            when (it == label) {
                 true -> {
-                    _labelWithViewMap[it]?.background = ResourceUtils.getDrawable(R.drawable.all_rounded_grg8_8dp)
+                    _labelWithViewMap[it]?.background =
+                        ResourceUtils.getDrawable(R.drawable.all_rounded_grg8_8dp)
                 }
                 false -> {
-                    _labelWithViewMap[it]?.background = ResourceUtils.getDrawable(R.drawable.all_rounded_white_grey_border)
+                    _labelWithViewMap[it]?.background =
+                        ResourceUtils.getDrawable(R.drawable.all_rounded_white_grey_border)
                 }
             }
+        }
+        if (label == AddressLabel.OTHERS && !_curAddress?.label.isNullOrBlank()) {
+            binding.othersTextInput.editText.setText(_curAddress?.label)
+            binding.btnNicknameHome.visibleGoneIf(false)
+            binding.btnNicknameOffice.visibleGoneIf(false)
+            binding.btnNicknameHotel.visibleGoneIf(false)
+            binding.othersTextInput.visibleGoneIf(true)
         }
     }
 
@@ -140,17 +150,19 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                 when (addressLabel != AddressLabel.OTHERS) {
                     true -> {
                         view.visibleGoneIf(false)
-                        binding.othersTextInput.requestFocus()
-                        imm?.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0)
                         binding.othersTextInput.visibleGoneIf(true)
+                        binding.othersTextInput.clearFocus()
                     }
                     false -> {
                         updateLabelOnTouch(AddressLabel.OTHERS)
+                        binding.othersTextInput.requestFocus()
+                        imm?.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0)
                     }
                 }
             }
         }
         binding.crossIcon.setOnClickListener {
+            imm?.hideSoftInputFromWindow(binding.root.windowToken, 0)
             dismiss()
         }
         binding.othersTextInput.setCrossClickListener(
@@ -171,6 +183,8 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                 }
             }
         )
+
+
         binding.line1.apply {
             setTextWatcher(getEditTextWatcher(this))
             setCrossClickListener(
@@ -204,13 +218,24 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
         binding.saveAddress.setOnClickListener {
             when (areInputFieldsValidated()) {
                 true -> {
+                    imm?.hideSoftInputFromWindow(binding.root.windowToken, 0)
                     _curAddress?.apply {
                         addressLineFirst = binding.line1.editText.text.toString()
                         addressLineSecond = binding.line2.editText.text.toString()
                         name = binding.recipientName.editText.text.toString()
-                        label = selectedLabel?.label
+                        selectedLabel?.label?.let {
+                            label = if (it.equals(AddressLabel.OTHERS.label)) {
+                                if (binding.othersTextInput.getInputText().isNullOrBlank()) {
+                                    it
+                                } else {
+                                    binding.othersTextInput.getInputText().toString()
+                                }
+                            } else {
+                                it
+                            }
+                        }
                         when (_mapEntrySource) {
-                            MapEntrySource.ADD_ADDRESS_WITH_REFRESH-> {
+                            MapEntrySource.ADD_ADDRESS_WITH_REFRESH -> {
                                 LocationHelper.onLocationChanged(this)
                                 _mapVM?.saveUserAddress(this)
                             }
