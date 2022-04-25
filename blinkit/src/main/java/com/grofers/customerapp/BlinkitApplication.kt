@@ -60,6 +60,7 @@ import com.grofers.quickdelivery.ui.screens.cart.utils.CartConstants
 import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.commons.network.HttpManager
 import com.zomato.commons.network.NetworkConfig
 import com.zomato.commons.network.utils.NetworkUtils
@@ -109,6 +110,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
             }
 
             override fun logApiException(apiExceptionData: ApiExceptionData) {
+                ZCrashLogger.logAndPrintException(Exception("Exception in quick delivery sdk api: \n$apiExceptionData"))
             }
 
             override suspend fun getAccessToken(): String {
@@ -448,6 +450,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
             ActivityLifecycleCallback.register(this)
             super.onCreate()
 
+            ZCrashLogger.initCrashlytics(true)
             startTracesForPerformanceMonitoring()
 
             initFirebaseRemoteConfig()
