@@ -4,7 +4,8 @@
     <ProgressBar
         android:id="@+id/progress_bar"
         style="?android:attr/progressBarStyleSmall"
-        android:indeterminateTint="?android:colorAccent"
+        android:indeterminateTint="@color/sushi_green_700"
+        android:progressTint="@color/sushi_green_700"
         android:layout_width="@dimen/b_progressview_size_mini"
         android:layout_height="@dimen/b_progressview_size_mini"
         android:layout_gravity="center" />
