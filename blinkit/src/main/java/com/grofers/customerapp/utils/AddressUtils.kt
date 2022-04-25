@@ -12,7 +12,12 @@ import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.common.views.clickhandler.ActionCallback
 import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
-import com.grofers.customerapp.ui.screens.address.common.models.*
+import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIconData
+import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
+import com.grofers.customerapp.ui.screens.address.common.models.SectionHeaderData
+import com.grofers.customerapp.ui.screens.address.common.models.SeeMoreData
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
@@ -63,21 +68,27 @@ object AddressUtils {
     const val MAX_SAVED_ADDRESS_TO_SHOW = 3
 
     fun getDisplayString(address: Address?): String {
-        var displayString = ""
+        val displayString = arrayListOf<String>()
 
         address?.addressLineFirst?.let {
-            displayString = "$displayString$it"
+            displayString.add(it)
         }
 
         address?.addressLineSecond?.let {
-            displayString = "$displayString, $it"
+            displayString.add(it)
         }
 
-        address?.landmark?.let {
-            displayString = "$displayString, $it"
+        if (displayString.isEmpty()) {
+            address?.city?.let {
+                displayString.add(it)
+            }
+        } else {
+            address?.landmark?.let {
+                displayString.add(it)
+            }
         }
 
-        return displayString
+        return displayString.joinToString(separator = ", ")
     }
 
     fun getAddressLabelIcon(address: Address): String {
