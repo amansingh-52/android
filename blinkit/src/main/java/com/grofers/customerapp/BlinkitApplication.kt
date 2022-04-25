@@ -22,7 +22,9 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.grofers.customerapp.base.fcm.ClevertapManager
 import com.grofers.customerapp.base.fcm.NotificationUtil
+import com.grofers.customerapp.common.BlinkitDatabaseManager
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.helpers.DbMigrationHelper
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
@@ -77,6 +79,10 @@ import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.zimageloader.ZImageLoader
 import dagger.hilt.android.HiltAndroidApp
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -473,6 +479,8 @@ class BlinkitApplication : Application(), Configuration.Provider {
             QuickDeliveryLib.init(applicationContext)
             QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
 
+            initDatabaseDataPrePopulation()
+
             ZImageLoader.initialise(this)
 
             initialiseThirdPartyLibs()
@@ -585,6 +593,34 @@ class BlinkitApplication : Application(), Configuration.Provider {
             .append(KEY_PART_2.reversed())
             .append(KEY_PART_3).append(KEY_PART_4.reversed())
             .toString()
+    }
+
+    private fun initDatabaseDataPrePopulation() {
+        CoroutineScope(Dispatchers.IO).launch {
+            if (!PreferencesManager.getBoolean(
+                    CommonLib.SharedPrefsKeys.PRELOADED_CART_SYNCED,
+                    false
+                )
+            ) {
+                BlinkitDatabaseManager.getAllCartItems().collect { cartItems ->
+                    if (cartItems.isNotEmpty()) {
+                        QuickDeliveryLib.getQuickDeliveryCommunicator()
+                            .provideInitialCartData(
+                                DbMigrationHelper.transformCartData(cartItems),
+                                ::clearCartDB
+                            )
+                    }
+                }
+            }
+
+        }
+    }
+
+    private fun clearCartDB(isOperationSuccessful: Boolean) {
+        if (isOperationSuccessful) {
+            BlinkitDatabaseManager.deleteCartData()
+            PreferencesManager.putBoolean(CommonLib.SharedPrefsKeys.PRELOADED_CART_SYNCED, true)
+        }
     }
 
     companion object {

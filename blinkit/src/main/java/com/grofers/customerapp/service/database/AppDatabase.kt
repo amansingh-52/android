@@ -4,16 +4,32 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
+import com.grofers.customerapp.service.database.cart.CartDao
+import com.grofers.customerapp.service.database.cart.CartItem
 import com.grofers.customerapp.service.database.recentSearches.RecentLocationSearchesDao
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 
-@Database(entities = [Address::class], version = 2, exportSchema = false)
+@Database(entities = [Address::class, CartItem::class], version = DB_VERSION, exportSchema = false)
 abstract class AppDatabase : RoomDatabase() {
     abstract fun recentSearchesDao(): RecentLocationSearchesDao
+    abstract fun cartDao(): CartDao
 
     companion object {
         @Volatile
         private var INSTANCE: AppDatabase? = null
+        private val MIGRATION_38_39 = object : Migration(38, 39) {
+            override fun migrate(database: SupportSQLiteDatabase) {
+                with(database) {
+                    execSQL(CartConstants.SQL_CREATE_TEMP_CART_TABLE)
+                    execSQL(CartConstants.SQL_INSERT_INTO_TEMP_CART_TABLE)
+                    execSQL(CartConstants.SQL_DROP_CART_TABLE)
+                    execSQL(CartConstants.SQL_ALTER_TEMP_CART_TABLE)
+                    execSQL(CartConstants.SQL_CREATE_RECENT_LOCATION_TABLE)
+                }
+            }
+        }
 
         fun getDatabase(context: Context): AppDatabase {
             // If the INSTANCE is not null, then return it, if it is, then create the database
@@ -21,8 +37,8 @@ abstract class AppDatabase : RoomDatabase() {
                 val instance = Room.databaseBuilder(
                     context.applicationContext,
                     AppDatabase::class.java,
-                    "blinkit"
-                ).fallbackToDestructiveMigration().build()
+                    DB_NAME
+                ).addMigrations(MIGRATION_38_39).fallbackToDestructiveMigration().build()
 
                 INSTANCE = instance
 

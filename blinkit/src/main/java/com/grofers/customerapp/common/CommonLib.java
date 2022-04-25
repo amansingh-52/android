@@ -1441,6 +1441,7 @@ public class CommonLib {
         public static final String SEEN_NAV_ITEM_PREFIX = "seen_nav_item_";
         public static final String ANDROID = "android";
         public static final String GRIEVANCES = "grievances";
+        public static final String PRELOADED_CART_SYNCED = "preloaded_cart_synced";
 
         /**
          * Min Delivery overlay related prefs keys.

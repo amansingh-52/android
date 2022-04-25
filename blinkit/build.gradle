@@ -10,6 +10,21 @@ apply plugin: 'dagger.hilt.android.plugin'
 // Include signing configs
 apply from: './signingconfigs.gradle'
 
+
+/*
+RATIONALE: (2)(8)(MMM)(RR)(PP)
+2   -> REDUNDANT DIGITS
+8   -> EXTRA DIGITS (unused)
+MMM -> MAJOR/BETA APP VERSION
+RR  -> MINOR APP VERSION
+PP  -> PATCH VERSION
+*/
+// Documentation : https://grofers.atlassian.net/wiki/spaces/PF/pages/2729017347/App+Versioning
+// eg. (280130402) -> MAJOR/BETA APP VER: 013 | MINOR VERSION: 04 | PATCH VERSION: 02
+def appVersionCode = 280140000 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
+def appVersionName = "14.0.0" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
+
+
 android {
     buildFeatures {
         dataBinding true
@@ -21,8 +36,8 @@ android {
         applicationId "com.grofers.customerapp"
         minSdk 21
         targetSdk 31
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersionCode
+        versionName appVersionName
         manifestPlaceholders = [
                 cleverTapAccountId: "TEST-5ZZ-455-W45Z",
                 cleverTapToken    : "TEST-554-115",
