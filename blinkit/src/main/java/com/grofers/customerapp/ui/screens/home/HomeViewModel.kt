@@ -1,5 +1,7 @@
 package com.grofers.customerapp.ui.screens.home
 
+import android.util.Log
+import android.widget.Toast
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -13,7 +15,10 @@ import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.BaseViewModel
+import com.grofers.quickdelivery.base.ScreenType
+import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorOverlayDataType
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.zomato.commons.common.SingleLiveEvent
 import kotlinx.coroutines.launch
@@ -32,21 +37,21 @@ class HomeViewModel(private val repository: HomeRepository) : BaseViewModel(),
         get() = _aerobarVisibilityLD
 
     fun fetchConfigs(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
-        viewModelScope.launch(Dispatchers.IO + CoroutineExceptionHandler { _, throwable -> }) {
+        viewModelScope.launch(apiCoroutineContext) {
             val currentLocation = LatLon(
                 PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"),
                 PreferencesManager.get(
                     CommonLib.SharedPrefsKeys.LONGITUDE, "0.0"
                 )
             )
-            viewModelScope.launch {
+            viewModelScope.launch(apiCoroutineContext) {
                 ConfigCall.fetchPrimaryConfig(
                     currentLocation,
                     shouldFetchNearestAddress = shouldFetchNearestAddress,
                     previousLatLon
                 )
             }
-            viewModelScope.launch {
+            viewModelScope.launch(apiCoroutineContext) {
                 ConfigCall.fetchSecondaryConfig(
                     PreferencesManager.get(
                         CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS,
