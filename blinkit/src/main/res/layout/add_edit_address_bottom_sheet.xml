@@ -1,60 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:padding="@dimen/padding_12"
-    xmlns:app="http://schemas.android.com/apk/res-auto">
+    android:padding="@dimen/padding_12">
 
-    <com.zomato.ui.atomiclib.atom.ZTextView
-        android:id="@+id/header"
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/header_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Enter complete address"
-        android:textSize="@dimen/font_size_20"
-        android:textColor="#1C1C1C"
-        android:paddingBottom="@dimen/padding_12"
-        app:textFontWeight="semibold"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintLeft_toLeftOf="parent"/>
+        android:background="@color/white"
+        android:elevation="2dp"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent">
 
-    <com.zomato.ui.atomiclib.atom.ZIconFontTextView
-        android:id="@+id/cross_icon"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="@string/icon_font_cross"
-        android:textSize="@dimen/font_size_20"
-        android:textColor="#696969"
-        android:gravity="center_horizontal"
-        app:layout_constraintTop_toTopOf="@id/header"
-        app:layout_constraintRight_toRightOf="@id/header"/>
+        <com.zomato.ui.atomiclib.atom.ZTextView
+            android:id="@+id/header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingBottom="@dimen/padding_12"
+            android:text="Enter complete address"
+            android:textColor="#1C1C1C"
+            android:textSize="@dimen/font_size_20"
+            app:layout_constraintLeft_toLeftOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:textFontWeight="semibold" />
+
+        <com.zomato.ui.atomiclib.atom.ZIconFontTextView
+            android:id="@+id/cross_icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:text="@string/icon_font_cross"
+            android:textColor="#696969"
+            android:textSize="@dimen/font_size_20"
+            app:layout_constraintRight_toRightOf="@id/header"
+            app:layout_constraintTop_toTopOf="@id/header" />
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
     <ScrollView
         android:id="@+id/scroll"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
+        android:layout_height="wrap_content"
         android:scrollbars="none"
-        app:layout_constraintTop_toBottomOf="@id/header"
-        app:layout_constraintBottom_toTopOf="@id/save_address">
+        app:layout_constraintBottom_toTopOf="@id/save_address"
+        app:layout_constraintTop_toBottomOf="@id/header_layout">
 
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content">
+            android:layout_height="0dp">
 
             <include
                 android:id="@+id/locality"
                 layout="@layout/map_locality_view"
-                app:layout_constraintTop_toTopOf="parent"
-                app:layout_constraintLeft_toLeftOf="parent"/>
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
             <com.zomato.ui.atomiclib.atom.ZTextView
+                android:id="@+id/header_1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:id="@+id/header_1"
                 android:paddingTop="@dimen/padding_16"
                 android:text="Save address as *"
                 android:textSize="@dimen/font_size_tiny"
-                app:layout_constraintTop_toBottomOf="@id/locality"
-                app:layout_constraintLeft_toLeftOf="parent"/>
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/locality" />
 
             <LinearLayout
                 android:id="@+id/label_container"
@@ -68,9 +78,9 @@
                     android:id="@+id/btn_nickname_home"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/margin_12"
                     android:paddingHorizontal="@dimen/padding_12"
                     android:paddingVertical="@dimen/padding_6"
-                    android:layout_marginEnd="@dimen/margin_12"
                     android:text="Home"
                     android:textColor="@color/black"
                     android:textSize="@dimen/font_icon_size_12" />
@@ -79,9 +89,9 @@
                     android:id="@+id/btn_nickname_office"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/margin_12"
                     android:paddingHorizontal="@dimen/padding_12"
                     android:paddingVertical="@dimen/padding_6"
-                    android:layout_marginEnd="@dimen/margin_12"
                     android:text="Office"
                     android:textColor="@color/black"
                     android:textSize="@dimen/font_icon_size_12" />
@@ -90,9 +100,9 @@
                     android:id="@+id/btn_nickname_hotel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginEnd="@dimen/margin_12"
                     android:paddingHorizontal="@dimen/padding_12"
                     android:paddingVertical="@dimen/padding_6"
-                    android:layout_marginEnd="@dimen/margin_12"
                     android:text="Hotel"
                     android:textColor="@color/black"
                     android:textSize="@dimen/font_icon_size_12" />
@@ -108,21 +118,21 @@
                     android:textSize="@dimen/font_icon_size_12" />
 
                 <com.zomato.ui.atomiclib.molecules.ZTextInputField
+                    android:id="@+id/others_text_input"
+                    style="@style/Widget.Sushi.TextInputField"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    style="@style/Widget.Sushi.TextInputField"
-                    android:inputType="textNoSuggestions"
-                    app:editTextType="MEDIUM_500"
-                    app:drawableEnd="@string/icon_cross_filled"
-                    app:hintEnabled="false"
-                    android:hint="Save as"
-                    app:maxLines="1"
-                    app:errorEnabled="false"
-                    android:textColorHint="@color/sushi_grey_400"
-                    app:hintTextAppearance="@style/TextAppearance.Sushi.OrderTextField.Hint"
                     android:elevation="@dimen/sushi_spacing_pico"
-                    android:id="@+id/others_text_input"
-                    android:visibility="gone"/>
+                    android:hint="Save as"
+                    android:inputType="textNoSuggestions"
+                    android:textColorHint="@color/sushi_grey_400"
+                    android:visibility="gone"
+                    app:drawableEnd="@string/icon_cross_filled"
+                    app:editTextType="MEDIUM_500"
+                    app:errorEnabled="false"
+                    app:hintEnabled="false"
+                    app:hintTextAppearance="@style/TextAppearance.Sushi.OrderTextField.Hint"
+                    app:maxLines="1" />
             </LinearLayout>
 
             <com.zomato.ui.atomiclib.molecules.ZTextInputField
@@ -130,63 +140,63 @@
                 style="@style/OrderTextInputLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:elevation="@dimen/sushi_spacing_pico"
                 android:hint="Flat, House no, Floor, Tower"
                 android:inputType="textNoSuggestions"
+                android:textColorHint="@color/sushi_grey_400"
                 android:translationZ="10dp"
-                app:hintEnabled="true"
-                app:maxLines="1"
                 app:boxCornerRadiusBottomEnd="@dimen/sushi_spacing_macro"
                 app:boxCornerRadiusBottomStart="@dimen/sushi_spacing_macro"
-                app:boxCornerRadiusTopStart="@dimen/sushi_spacing_macro"
                 app:boxCornerRadiusTopEnd="@dimen/sushi_spacing_macro"
+                app:boxCornerRadiusTopStart="@dimen/sushi_spacing_macro"
                 app:boxStrokeColor="@color/sushi_black"
-                android:textColorHint="@color/sushi_grey_400"
-                android:elevation="@dimen/sushi_spacing_pico"
                 app:errorEnabled="true"
+                app:hintEnabled="true"
+                app:layout_constraintLeft_toLeftOf="parent"
                 app:layout_constraintTop_toBottomOf="@id/label_container"
-                app:layout_constraintLeft_toLeftOf="parent"/>
+                app:maxLines="1" />
 
             <com.zomato.ui.atomiclib.molecules.ZTextInputField
                 android:id="@+id/line2"
                 style="@style/OrderTextInputLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:elevation="@dimen/sushi_spacing_pico"
                 android:hint="Street, Society, Landmark"
                 android:inputType="textNoSuggestions"
+                android:textColorHint="@color/sushi_grey_400"
                 android:translationZ="10dp"
-                app:hintEnabled="true"
-                app:maxLines="1"
                 app:boxCornerRadiusBottomEnd="@dimen/sushi_spacing_macro"
                 app:boxCornerRadiusBottomStart="@dimen/sushi_spacing_macro"
-                app:boxCornerRadiusTopStart="@dimen/sushi_spacing_macro"
                 app:boxCornerRadiusTopEnd="@dimen/sushi_spacing_macro"
+                app:boxCornerRadiusTopStart="@dimen/sushi_spacing_macro"
                 app:boxStrokeColor="@color/sushi_black"
-                android:textColorHint="@color/sushi_grey_400"
-                android:elevation="@dimen/sushi_spacing_pico"
                 app:errorEnabled="true"
+                app:hintEnabled="true"
+                app:layout_constraintLeft_toLeftOf="@id/line1"
                 app:layout_constraintTop_toBottomOf="@id/line1"
-                app:layout_constraintLeft_toLeftOf="@id/line1"/>
+                app:maxLines="1" />
 
             <com.zomato.ui.atomiclib.molecules.ZTextInputField
                 android:id="@+id/recipient_name"
                 style="@style/OrderTextInputLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:elevation="@dimen/sushi_spacing_pico"
                 android:hint="Recepient's name"
                 android:inputType="textNoSuggestions"
+                android:textColorHint="@color/sushi_grey_400"
                 android:translationZ="10dp"
-                app:hintEnabled="true"
-                app:maxLines="1"
                 app:boxCornerRadiusBottomEnd="@dimen/sushi_spacing_macro"
                 app:boxCornerRadiusBottomStart="@dimen/sushi_spacing_macro"
-                app:boxCornerRadiusTopStart="@dimen/sushi_spacing_macro"
                 app:boxCornerRadiusTopEnd="@dimen/sushi_spacing_macro"
+                app:boxCornerRadiusTopStart="@dimen/sushi_spacing_macro"
                 app:boxStrokeColor="@color/sushi_black"
-                android:textColorHint="@color/sushi_grey_400"
-                android:elevation="@dimen/sushi_spacing_pico"
                 app:errorEnabled="true"
+                app:hintEnabled="true"
+                app:layout_constraintLeft_toLeftOf="@id/line2"
                 app:layout_constraintTop_toBottomOf="@id/line2"
-                app:layout_constraintLeft_toLeftOf="@id/line2"/>
+                app:maxLines="1" />
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>
 
@@ -194,9 +204,9 @@
         android:id="@+id/save_address"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        app:buttonColor="@color/GRG1"
         android:background="@null"
         android:text="Save address"
         android:textAllCaps="false"
-        app:layout_constraintBottom_toBottomOf="parent"/>
+        app:buttonColor="@color/GRG1"
+        app:layout_constraintBottom_toBottomOf="parent" />
 </androidx.constraintlayout.widget.ConstraintLayout>

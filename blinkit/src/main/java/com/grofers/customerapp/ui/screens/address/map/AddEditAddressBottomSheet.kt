@@ -9,11 +9,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
-import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
-import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseBottomSheetFragment
@@ -34,7 +32,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
     private var bottomSheetHeightPx = 0f
     private var _curAddress: Address? = null
     private var _mapEntrySource: MapEntrySource? = null
-    private var heightFactor = 0.7f
+    private var heightFactor = 0.9f
     private var _mapVM: MapVM? = null
     private var _labelWithViewMap: MutableMap<AddressLabel, View> = mutableMapOf()
     private var selectedLabel: AddressLabel? = null
@@ -73,18 +71,11 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
 
     override fun afterViewCreated() {
         super.afterViewCreated()
-        setupLayoutHeight()
         unpackArguments()
         initLabelWithViewMap()
         updateViews()
         setupViewModel()
         setClickListeners()
-    }
-
-    private fun setupLayoutHeight() {
-        val params = FrameLayout.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT)
-        params.height = bottomSheetHeightPx.toInt()
-        binding.root.layoutParams = params
     }
 
     override fun getPeekHeight(): Int {

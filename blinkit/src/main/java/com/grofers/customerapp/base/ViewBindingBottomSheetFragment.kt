@@ -12,6 +12,7 @@ import android.util.DisplayMetrics
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import androidx.annotation.NonNull
 import androidx.annotation.RequiresApi
 import androidx.viewbinding.ViewBinding
@@ -42,6 +43,7 @@ abstract class ViewBindingBottomSheetFragment<VB : ViewBinding> : BottomSheetDia
     ): View? {
         super.onCreateView(inflater, container, savedInstanceState)
         _binding = bindingInflater.invoke(inflater, container, false)
+        dialog?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
         return requireNotNull(_binding).root
     }
 
@@ -61,7 +63,6 @@ abstract class ViewBindingBottomSheetFragment<VB : ViewBinding> : BottomSheetDia
                 onBottomSheetBackPress()
             }
         }
-
         /**
          * There's an issue with some of the devices (eg: Poco) where the navigation bar behaviour is odd and icons are not visible.
          * This is a fix for the issue. It works on all devices.
