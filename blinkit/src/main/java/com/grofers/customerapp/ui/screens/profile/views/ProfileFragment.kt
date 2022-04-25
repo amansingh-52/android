@@ -376,7 +376,7 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
     }
 
     private fun openLoginActivity() {
-        (activity as HomeActivity).startActivityLogin(LoginEntrySource.OTHERS)
+        (activity as HomeActivity).startActivityLogin(LoginEntrySource.PROFILE)
     }
 
     override fun handleClickActionEvent(

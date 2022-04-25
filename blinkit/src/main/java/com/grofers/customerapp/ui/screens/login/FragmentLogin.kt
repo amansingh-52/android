@@ -55,6 +55,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         binding.imageViewLogin.layoutParams.height = screenWidth
         source?.let {
             when (it) {
+                LoginEntrySource.PROFILE.name -> binding.skipLogin.visibility = View.VISIBLE
                 LoginEntrySource.APP_LAUNCH.name -> {
                     binding.skipLogin.visibility = View.VISIBLE
                     (activity as? ActivityLogin)?.detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
@@ -94,7 +95,9 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                 }
                 R.id.skip_login -> {
                     PreferencesManager.putBooleanNow(CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, false)
-                    activity?.setResult(Activity.RESULT_OK)
+                    if(source!=LoginEntrySource.PROFILE.name){
+                      activity?.setResult(Activity.RESULT_OK)
+                    }
                     activity?.finish()
                 }
                 R.id.terms_of_service -> {
