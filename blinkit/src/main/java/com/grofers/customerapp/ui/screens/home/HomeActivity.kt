@@ -336,7 +336,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     }
                     else -> {
                         homeViewModel.onAeroBarHidden()
-                        binding.cartStripContainer.visibility = View.GONE
                         binding.aerobarContainer.visibility = View.GONE
                     }
                 }
