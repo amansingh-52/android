@@ -119,7 +119,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     override fun modifyBottomSheetBehaviour(mBehavior: BottomSheetBehavior<View>) {
         super.modifyBottomSheetBehaviour(mBehavior)
         isCancelable = true
-        mBehavior.isDraggable = false
+        mBehavior.isDraggable = true
     }
 
     override fun onBottomSheetCancel() {

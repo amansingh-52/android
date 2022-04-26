@@ -192,7 +192,7 @@
             android:name=".ui.screens.wallet.views.WalletActivity"
             android:screenOrientation="portrait"
             android:exported="false"
-            android:theme="@style/BTheme.NoActionBar.LightStatusBar" />
+            android:theme="@style/BTheme.NoActionBar.LightStatusBar"/>
 
         <activity
             android:name="com.clevertap.android.sdk.InAppNotificationActivity"
