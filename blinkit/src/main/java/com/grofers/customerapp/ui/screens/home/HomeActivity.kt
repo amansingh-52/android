@@ -98,12 +98,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             when (result.resultCode) {
                 Activity.RESULT_OK -> {
                     if (LocationHelper.isPreviousLatLonPresent()) {
-                        fetchConfig(false, null)
-                        homeViewModel.getLocationInfo(
-                            null,
-                            PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"),
-                            PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0.0")
-                        )
+                        fetchConfig(true, null)
                     } else {
                         openAddressBottomSheet()
                     }
