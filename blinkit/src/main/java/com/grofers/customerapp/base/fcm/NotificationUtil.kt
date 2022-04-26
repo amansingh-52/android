@@ -106,6 +106,7 @@ object NotificationUtil {
         intentToOpen.putExtra(CommonLib.BundleConstants.NOTIFICATION_TYPE_ID, notificationType)
         intentToOpen.putExtra(CommonLib.BundleConstants.NOTIFICATION_ACTION_MAIN, isMainAction)
         intentToOpen.putExtra(CommonLib.Firebase.TAG_SOURCE, CommonLib.Firebase.SOURCE_NOTIFICATION)
+        intentToOpen.putExtra(CommonLib.BundleConstants.DEEPLINK_URI, payloadBundle.getString(CommonLib.BundleConstants.DEEPLINK_URI))
 
         return context?.let {
             if (Uri.parse(notificationUri).host == PageConstant.HOME) {

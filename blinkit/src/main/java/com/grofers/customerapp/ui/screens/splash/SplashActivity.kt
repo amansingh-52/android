@@ -20,6 +20,10 @@ class SplashActivity : AppCompatActivity() {
             oldIntent.action, oldIntent.data,
             this, HomeActivity::class.java
         )
+        newIntent.putExtra(
+            CommonLib.BundleConstants.DEEPLINK_URI,
+            oldIntent.getStringExtra(CommonLib.BundleConstants.DEEPLINK_URI)
+        )
         newIntent.putExtra(CommonLib.BundleConstants.SOURCE, "Splash")
         startActivity(newIntent)
         finish()

@@ -8,7 +8,6 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.location.Location
 import android.location.LocationManager
-import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -106,7 +105,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                         openAddressBottomSheet()
                     }
                 }
-                else -> {}
+                else -> { }
             }
         }
 
@@ -119,42 +118,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 super.onBackPressed()
             }
         } ?: run { super.onBackPressed() }
-    }
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        defaultNavigationBarColor = window.navigationBarColor
-        window.navigationBarColor = ResourceUtils.getColor(R.color.sushi_corn_700)
-
-        if (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)) {
-            locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
-        }
-        CrystalAerobarProvider.registerViewLifecycleOwner(this)
-
-        if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
-            detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
-                override fun gotLocation(location: Location?) {
-                    super.gotLocation(location)
-                    if (location != null) {
-                        saveLatLonInPreferences(
-                            location.latitude.toString(),
-                            location.longitude.toString()
-                        )
-                        fetchConfig(
-                            true,
-                            LatLon(
-                                previousLatLon.latitude.toString(),
-                                previousLatLon.longitude.toString()
-                            )
-                        )
-                    } else {
-                        fetchConfig(false, null)
-                    }
-                }
-            }, DeviceLocation.LocationUpdateType.ONE_SHOT)
-        } else {
-            fetchConfig(false, null)
-        }
     }
 
     override fun customStatusBar(): QdStatusBarConfig {
@@ -198,6 +161,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         registerReceivers()
 
         var shouldFetchNearestAddress = false
+        CrystalAerobarProvider.registerViewLifecycleOwner(this)
         var prevLatLon: LatLon? = null
         if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
             detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
@@ -220,6 +184,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         } else {
             fetchConfig(shouldFetchNearestAddress, prevLatLon)
         }
+    }
+
+    override fun onNewIntent(newIntent: Intent?) {
+        this.intent = newIntent
+        super.onNewIntent(newIntent)
+        handleDeeplink()
     }
 
     private fun handleDeeplink() {
@@ -350,11 +320,13 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             },
             isPageSlidingEnabled = false
         )
-        
+
         binding.bottomNavBar.addOnTabReselectedListener(this)
     }
 
     private fun setUpViews() {
+        defaultNavigationBarColor = window.navigationBarColor
+        window.navigationBarColor = ResourceUtils.getColor(R.color.sushi_corn_700)
         setUpViewPager()
     }
 

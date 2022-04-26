@@ -99,6 +99,7 @@ object LoginSignUpUtils {
 
     fun logoutUser(deleteCart: Boolean) {
         PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_ID)
+        PreferencesManager.remove(CommonLib.SharedPrefsKeys.SHOW_ONBOARDING)
         PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_PHONE)
         PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_NAME)
         PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_EMAIL)

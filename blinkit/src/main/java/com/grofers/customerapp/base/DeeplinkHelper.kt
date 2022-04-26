@@ -5,6 +5,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
 import com.grofers.customerapp.common.deeplink.BlinkitModelFetcher
+import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.action.blinkitaction.BlinkitDeeplinkActionData
 import com.grofers.quickdelivery.common.deeplink.QDBaseModel
 import com.grofers.quickdelivery.common.deeplink.QDBottomSheetModal
@@ -19,12 +20,20 @@ const val MODEL = "model"
 class DeeplinkHelper {
 
     fun handleDeeplinkActionData(context: Context, deeplink: String) {
+        val isDeeplinkHandled = QuickDeliveryLib.getQuickDeliveryCommunicator().handleDeeplink(context, deeplink)
+        if (isDeeplinkHandled) {
+            return
+        }
         val model = BlinkitModelFetcher().getModel(deeplink) ?: return
         fireDeeplink(context, model)
     }
 
     fun handleDeeplinkActionData(context: Context, deeplinkActionData: BlinkitDeeplinkActionData) {
         deeplinkActionData.deeplink?.let {
+            val isDeeplinkHandled = QuickDeliveryLib.getQuickDeliveryCommunicator().handleDeeplink(context, it)
+            if (isDeeplinkHandled) {
+                return
+            }
             val model = BlinkitModelFetcher().getModel(it) ?: return
             fireDeeplink(context, model)
         }
