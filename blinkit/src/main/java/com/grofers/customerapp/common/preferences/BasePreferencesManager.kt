@@ -14,7 +14,7 @@ open class BasePreferencesManager {
 
     @SuppressLint("CommitPrefEdits")
     internal fun init(context: Context) {
-        prefs = context.getSharedPreferences("LoginPref", Context.MODE_PRIVATE)?.also {
+        prefs = context.getSharedPreferences(context.packageName, Context.MODE_PRIVATE)?.also {
             editor = it.edit()
         }
     }

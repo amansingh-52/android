@@ -66,8 +66,8 @@ android {
             signingConfig signingConfigs.release
             zipAlignEnabled true
             debuggable false
-            minifyEnabled true
-            shrinkResources true
+            minifyEnabled false
+            shrinkResources false
             ext.enableCrashlytics = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             resValue "string", "truecaller_key", TRUECALLER_RELEASE_KEY
