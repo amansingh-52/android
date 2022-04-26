@@ -54,9 +54,12 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.grofers.quickdelivery.common.deeplink.PageConstant.ACCOUNT
+import com.grofers.quickdelivery.common.deeplink.PageConstant.CATEGORIES
 import com.grofers.quickdelivery.common.deeplink.PageConstant.HOME
+import com.grofers.quickdelivery.common.deeplink.PageConstant.OFFERS
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
+import com.grofers.quickdelivery.ui.screens.widgetizedlayout.views.WidgetizedCartStripRemoveActivity
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
@@ -73,7 +76,7 @@ import timber.log.Timber
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
     OnTabReselectedListener, LocationSelectedListener, AeroBarObservable, SubTabToTabsFragmentCommunicator,
-    AerobarStateListener, AerobarLayoutListener  {
+    AerobarStateListener, AerobarLayoutListener, WidgetizedCartStripRemoveActivity  {
     private var _curAddress: Address? = null
     private var locationManager: LocationManager? = null
     private val previousLatLon = LocationHelper.getPreviousLatLng()
@@ -322,7 +325,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                         binding.aerobarContainer.visibility = View.GONE
                         binding.cartStripContainer.visibility = View.GONE
                     }
-                    HOME -> {
+                    HOME, CATEGORIES, OFFERS -> {
                         if (isAerobarAvailable) {
                             homeViewModel.onAeroBarShown()
                         }
