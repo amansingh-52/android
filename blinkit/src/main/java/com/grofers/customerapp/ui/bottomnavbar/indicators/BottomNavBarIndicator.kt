@@ -7,6 +7,7 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Rect
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.util.AttributeSet
 import android.view.View
 import androidx.annotation.Keep
@@ -72,7 +73,12 @@ class BottomNavBarIndicator @JvmOverloads constructor(
                         )
                     )
                 }
-                
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    indicatorDrawable.thickness =
+                        context.resources.getDimensionPixelOffset(R.dimen.margin_4)
+                }
+
                 val indicatorPaddingId =
                     getResourceId(R.styleable.BottomNavBarIndicator_indicatorPadding, NO_ID)
                 indicatorPadding = if (indicatorPaddingId == NO_ID) {

@@ -25,11 +25,13 @@
         android:id="@+id/cart_strip_container"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="2dp"
+        android:paddingBottom="2dp"
         app:layout_constraintBottom_toBottomOf="@id/bottom_nav_bar_indicator">
 
         <View
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content" />
 
     </FrameLayout>
 
@@ -49,7 +51,7 @@
     <com.grofers.customerapp.ui.bottomnavbar.indicators.BottomNavBarIndicator
         android:id="@+id/bottom_nav_bar_indicator"
         android:layout_width="match_parent"
-        android:layout_height="@dimen/sushi_spacing_nano"
+        android:layout_height="@dimen/sushi_spacing_micro"
         android:layout_marginTop="-0.5dp"
         app:layout_constraintTop_toTopOf="@id/bottom_nav_bar"
         app:targetBottomNavBar="@id/bottom_nav_bar" />

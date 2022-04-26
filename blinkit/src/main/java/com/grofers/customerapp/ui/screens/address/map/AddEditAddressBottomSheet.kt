@@ -26,7 +26,14 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.utils.AddressUtils
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.ui.atomiclib.annotations.FontName
+import com.zomato.ui.atomiclib.annotations.VariationType
+import com.zomato.ui.atomiclib.annotations.ZTextViewType
+import com.zomato.ui.atomiclib.data.text.TextData
+import com.zomato.ui.atomiclib.data.text.TextSizeData
+import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.molecules.ZTextInputField
+import com.zomato.ui.atomiclib.utils.setTextData
 
 class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomSheetBinding>() {
     private var bottomSheetHeightPx = 0f
@@ -71,12 +78,29 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
 
     override fun afterViewCreated() {
         super.afterViewCreated()
+        initHeader()
         unpackArguments()
         initLabelWithViewMap()
         updateViews()
         setupViewModel()
         setClickListeners()
         observeAddEditAddressApiResponse()
+    }
+
+    fun initHeader() {
+        binding.header.setTextData(
+            ZTextData.create(
+                textData = TextData(
+                    text = ResourceUtils.getString(R.string.enter_complete_address),
+                    font = TextSizeData(
+                        weight = FontName.SEMI_BOLD,
+                        size = VariationType.VARIATION_500
+                    )
+                ),
+                textColorRes = R.color.sushi_black,
+                textViewType = ZTextViewType.SEMIBOLD_500
+            )
+        )
     }
 
     override fun getPeekHeight(): Int {

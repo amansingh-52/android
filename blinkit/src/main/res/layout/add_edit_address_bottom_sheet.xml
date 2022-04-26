@@ -21,7 +21,7 @@
             android:paddingBottom="@dimen/padding_12"
             android:text="Enter complete address"
             android:textColor="#1C1C1C"
-            android:textSize="@dimen/font_size_20"
+            app:textViewType="SEMIBOLD_500"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:textFontWeight="semibold" />
