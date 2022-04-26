@@ -102,7 +102,10 @@ class BlinkitApplication : Application(), Configuration.Provider {
         InitModel(
             PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null),
             AddressAndLocationHelper.getCurrentLocation(),
-            UserDetails("1234", ContactDetails("", ""), ""),
+            UserDetails(
+                PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).toString(),
+                ContactDetails(PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_PHONE, ""), ""),
+                PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_NAME, "")),
             null,
             HostAppType.BLINKIT,
             UserAddress(addressId = 18080267, LocationDetails(28.454954, 77.074848), "home"),
