@@ -279,7 +279,7 @@ object AddressUtils {
                     size = VariationType.VARIATION_400
                 )
             ),
-            textColorRes = R.color.sushi_black,
+            textColorRes = R.color.sushi_avacado_700,
             textViewType = ZTextViewType.REGULAR_400
         ),
         icon = ZIconData.create(

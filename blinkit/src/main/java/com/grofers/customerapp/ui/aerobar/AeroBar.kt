@@ -75,7 +75,7 @@ object AeroBar {
                 var found = false
                 var foundPosition = -1
                 for (aerodata in aeroBarDataStack) {
-                    if (data.aerobarId == aerodata!!.aerobarId) {
+                    if (data.aerobarId == aerodata?.aerobarId) {
                         found = true
                         foundPosition = aeroBarDataStack.indexOf(aerodata)
                     }
