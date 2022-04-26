@@ -119,7 +119,7 @@
 
     <string name="share_app_message">Download blinkit app at %s</string>
     <string name="my_inbox">My notifications</string>
-    <string name="your_order">Your order</string>
+    <string name="your_order">Your order - #</string>
     <string name="enter_complete_address">Enter complete address</string>
     <string-array name="qd_shimmer_phrases_array">
         <item>An apple never falls far from the tree.</item>
