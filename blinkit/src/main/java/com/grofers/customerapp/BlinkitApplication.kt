@@ -77,6 +77,7 @@ import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
+import com.zomato.ui.atomiclib.init.AtomicUiKit
 import com.zomato.zimageloader.ZImageLoader
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
@@ -413,7 +414,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 val cartId = deeplink.toUri().getQueryParameter(CART_ID)
                 val aeroBarData = AeroBarData(AeroBarApiData())
                 aeroBarData.title =
-                    ZTextData.create(ZTextViewType.MEDIUM_300, text = "Your grocery order")
+                    ZTextData.create(ZTextViewType.MEDIUM_300, text = AtomicUiKit.getString(R.string.your_order))
                 aeroBarData.subtitle =
                     ZTextData.create(ZTextViewType.REGULAR_200, text = aerobartitle)
                 aeroBarData.aerobarId = aerobarId
