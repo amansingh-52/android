@@ -1,6 +1,7 @@
 package com.grofers.customerapp.network
 
 import android.os.Build
+import com.grofers.customerapp.BuildConfig
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 
@@ -43,9 +44,9 @@ object NetworkConstants {
         const val REQUEST_KEY = "req_key"
 
         // TODO: REMOVE AND FIND BETTER WAY
-        val APP_VERSION: Int = 80130600
+        val APP_VERSION: Int = BuildConfig.VERSION_CODE
         val APP_VERSION_STRING: String = APP_VERSION.toString()
-        const val VERSION_STRING = "13.6.0"
+        const val VERSION_STRING = BuildConfig.VERSION_NAME
 
 //        val APP_VERSION: Int = BuildConfig.SDK_VERSION_CODE
 //        val APP_VERSION_STRING: String = APP_VERSION.toString()
