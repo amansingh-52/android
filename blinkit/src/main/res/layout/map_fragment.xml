@@ -118,7 +118,7 @@
             android:text="@string/iconfont_my_location_precise"
             android:gravity="center"
             android:textAlignment="center"
-            android:textColor="@color/green_4cae1a"
+            android:textColor="@color/GRG1"
             android:textSize="@dimen/iconfont_size" />
 
         <com.zomato.ui.atomiclib.atom.ZTextView
@@ -127,7 +127,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="use current location"
-            android:textColor="@color/green_4cae1a"
+            android:textColor="@color/GRG1"
             app:textViewType="MEDIUM_300" />
     </LinearLayout>
 

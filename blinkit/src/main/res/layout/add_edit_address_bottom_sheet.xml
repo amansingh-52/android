@@ -49,13 +49,6 @@
         <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
             android:layout_height="0dp">
-
-            <include
-                android:id="@+id/locality"
-                layout="@layout/map_locality_view"
-                app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
             <com.zomato.ui.atomiclib.atom.ZTextView
                 android:id="@+id/header_1"
                 android:layout_width="wrap_content"
@@ -63,21 +56,22 @@
                 android:paddingTop="@dimen/padding_16"
                 android:text="Save address as *"
                 android:textSize="@dimen/font_size_tiny"
-                app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintTop_toBottomOf="@id/locality" />
+                app:layout_constraintBottom_toTopOf="@id/label_container"
+                app:layout_constraintLeft_toLeftOf="parent"/>
 
             <LinearLayout
                 android:id="@+id/label_container"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:paddingVertical="@dimen/padding_16"
+                android:baselineAligned="false"
                 app:layout_constraintTop_toBottomOf="@id/header_1">
 
                 <com.grofers.customerapp.common.views.TextViewMediumFont
                     android:id="@+id/btn_nickname_home"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/dimen_16"
                     android:layout_marginEnd="@dimen/margin_12"
                     android:paddingHorizontal="@dimen/padding_12"
                     android:paddingVertical="@dimen/padding_6"
@@ -89,6 +83,7 @@
                     android:id="@+id/btn_nickname_office"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/dimen_16"
                     android:layout_marginEnd="@dimen/margin_12"
                     android:paddingHorizontal="@dimen/padding_12"
                     android:paddingVertical="@dimen/padding_6"
@@ -100,6 +95,7 @@
                     android:id="@+id/btn_nickname_hotel"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/dimen_16"
                     android:layout_marginEnd="@dimen/margin_12"
                     android:paddingHorizontal="@dimen/padding_12"
                     android:paddingVertical="@dimen/padding_6"
@@ -111,6 +107,7 @@
                     android:id="@+id/btn_nickname_others"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/dimen_16"
                     android:paddingHorizontal="@dimen/padding_12"
                     android:paddingVertical="@dimen/padding_6"
                     android:text="Other"
@@ -122,6 +119,7 @@
                     style="@style/Widget.Sushi.TextInputField"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginVertical="@dimen/sushi_spacing_macro"
                     android:elevation="@dimen/sushi_spacing_pico"
                     android:hint="Save as"
                     android:inputType="textNoSuggestions"

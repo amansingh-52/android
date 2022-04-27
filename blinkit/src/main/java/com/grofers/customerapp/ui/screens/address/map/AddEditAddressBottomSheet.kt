@@ -39,7 +39,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
     private var bottomSheetHeightPx = 0f
     private var _curAddress: Address? = null
     private var _mapEntrySource: MapEntrySource? = null
-    private var heightFactor = 0.9f
+    private var heightFactor = 0.55f
     private var _mapVM: MapVM? = null
     private var _labelWithViewMap: MutableMap<AddressLabel, View> = mutableMapOf()
     private var selectedLabel: AddressLabel? = null
@@ -108,12 +108,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
     }
 
     private fun updateViews() {
-        _curAddress?.let {
-            binding.locality.title.text = it.city
-            binding.locality.subTitle.text = it.landmark
-        } ?: run {
-            binding.locality.root.visibleGoneIf(false)
-        }
+
         when (_mapEntrySource) {
             MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH -> {
                 updateLabelOnTouch(AddressLabel.HOME)
