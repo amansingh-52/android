@@ -17,7 +17,7 @@
     <!-- Phone login -->
     <string name="str_phone_verification_text">we will send an sms with a verification code to this number</string>
     <string name="get_otp">get verification code</string>
-    <string name="otp_sent">we\'ve sent a verification code to &lt;br /&gt; &lt;b> +91%s &lt;/b></string>
+    <string name="otp_sent">we\'ve sent a verification code to &lt;br /&gt; &lt;b> +91 %s &lt;/b></string>
     <string name="str_verification_code">verification code</string>
     <string name="enter_number">enter number</string>
     <string name="enter_code">enter code</string>
