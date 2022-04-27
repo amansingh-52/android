@@ -195,6 +195,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private fun handleDeeplink() {
         intent.dataString?.let {
             DeeplinkHelper().handleDeeplinkActionData(this, it)
+        } ?: intent.getStringExtra(CommonLib.BundleConstants.DEEPLINK_URI)?.let {
+            DeeplinkHelper().handleDeeplinkActionData(this, it)
         }
     }
 

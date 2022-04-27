@@ -15,6 +15,7 @@ import androidx.work.WorkManager
 import com.clevertap.android.sdk.CleverTapAPI
 import com.google.gson.Gson
 import com.grofers.customerapp.BlinkitApplication
+import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.builderOneTimeRequest
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
@@ -93,14 +94,12 @@ object NotificationUtil {
         isMainAction: Boolean
     ): PendingIntent? {
         val context = BlinkitApplication.applicationContext()
-        var intentToOpen: Intent? = dummyIntent()
+        var intentToOpen: Intent? = homeIntent()
 
         if (intentToOpen == null) {
-            intentToOpen = if (isMainAction) dummyIntent() else return null
+            intentToOpen = if (isMainAction) homeIntent() else return null
         }
 
-        intentToOpen.flags =
-            Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
         intentToOpen.putExtra(CommonLib.BundleConstants.FROM_NOTIFICATION, true)
         intentToOpen.putExtra(CommonLib.BundleConstants.NOTIFICATION_BUNDLE, payloadBundle)
         intentToOpen.putExtra(CommonLib.BundleConstants.NOTIFICATION_TYPE_ID, notificationType)
@@ -110,19 +109,25 @@ object NotificationUtil {
 
         return context?.let {
             if (Uri.parse(notificationUri).host == PageConstant.HOME) {
-                PendingIntent.getActivity(context, 0, intentToOpen, getNotificationFlags)
+                PendingIntent.getActivity(context, 0, intentToOpen, getCancelCurrentNotificationFlag)
             } else {
                 val stackBuilder = TaskStackBuilder.create(context)
                 stackBuilder.addNextIntentWithParentStack(intentToOpen)
-                stackBuilder.getPendingIntent(0, PendingIntent.FLAG_CANCEL_CURRENT)
+                stackBuilder.getPendingIntent(0, getCancelCurrentNotificationFlag)
             }
         }
     }
 
-    val getNotificationFlags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+    val getNotificationFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
     } else {
         PendingIntent.FLAG_UPDATE_CURRENT
+    }
+
+    private val getCancelCurrentNotificationFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_CANCEL_CURRENT
+    } else {
+        PendingIntent.FLAG_CANCEL_CURRENT
     }
 
     fun setNotificationManager(notificationManager: NotificationManager?) {
@@ -144,8 +149,11 @@ object NotificationUtil {
         }
     }
 
-    private fun dummyIntent(): Intent {
-        return Intent(BlinkitApplication.applicationContext(), HomeActivity::class.java)
+    private fun homeIntent(): Intent {
+        return Intent(BlinkitApplication.applicationContext(), HomeActivity::class.java).apply {
+            putExtra(BaseActivity.FROM_DEEPLINK, true)
+            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        }
     }
 
     private fun checkCaseAppUpdate(data: Bundle): Boolean {

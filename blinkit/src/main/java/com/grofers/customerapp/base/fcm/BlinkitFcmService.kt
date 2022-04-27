@@ -62,7 +62,7 @@ class BlinkitFcmService : BaseFcmService() {
                 context,
                 0,
                 cancelNotificationIntent,
-                NotificationUtil.getNotificationFlags
+                NotificationUtil.getNotificationFlag
             )
 
             showNotification(it, cancelIntent)
