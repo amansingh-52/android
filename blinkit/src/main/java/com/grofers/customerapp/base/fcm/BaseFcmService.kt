@@ -77,7 +77,11 @@ abstract class BaseFcmService : FirebaseMessagingService() {
 
                     if(actions != null) {
                         for (action in actions) {
-                            NotificationUtil.getPendingIntentForUri(action.uri, notificationBundle, notificationType, false)?.let {
+                            NotificationUtil.getPendingIntentForUri(
+                                notificationBundle,
+                                notificationType,
+                                false
+                            )?.let {
                                 mBuilder.addAction(R.mipmap.ic_launcher, action.text, it)
                             }
                         }

@@ -17,7 +17,6 @@ import androidx.activity.result.contract.ActivityResultContracts.StartActivityFo
 import androidx.core.app.ActivityCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.grofers.customerapp.R
@@ -79,12 +78,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private var _curAddress: Address? = null
     private var locationManager: LocationManager? = null
     private val previousLatLon = LocationHelper.getPreviousLatLng()
-    private val MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT = 1
-    private var refetchLocationChangeConfigCount = 0
     private var defaultNavigationBarColor = 0
     private var entrySource: LoginEntrySource? = null
     private var homeTabPosition = 0
     private var isAerobarAvailable = false
+    private var intentDeeplink: String? = null
 
     private val homeViewModel by lazy {
         ViewModelProvider(
@@ -184,20 +182,19 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         } else {
             fetchConfig(shouldFetchNearestAddress, prevLatLon)
         }
+
+        intentDeeplink = intent.getDeeplinkString()
     }
 
     override fun onNewIntent(newIntent: Intent?) {
         this.intent = newIntent
         super.onNewIntent(newIntent)
+        intentDeeplink = intent.getDeeplinkString()
         handleDeeplink()
     }
 
     private fun handleDeeplink() {
-        intent.dataString?.let {
-            DeeplinkHelper().handleDeeplinkActionData(this, it)
-        } ?: intent.getStringExtra(CommonLib.BundleConstants.DEEPLINK_URI)?.let {
-            DeeplinkHelper().handleDeeplinkActionData(this, it)
-        }
+        intentDeeplink?.let { DeeplinkHelper().handleDeeplinkActionData(this, it) }
     }
 
     override fun showBottomNavBar() {
@@ -358,15 +355,15 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         }
 
-        homeViewModel.showAerobarEvent.observe(this, Observer {
+        homeViewModel.showAerobarEvent.observe(this) {
             it?.let {
                 if (it.first) {
-                    AeroBarHelper.showAeroBar(this, it.second,this)
+                    AeroBarHelper.showAeroBar(this, it.second, this)
                 } else {
                     AeroBarHelper.hideAerobar(this)
                 }
             }
-        })
+        }
 
         lifecycleScope.launch {
             ConfigCall.getAppConfigRefreshFlow().collectLatest {
@@ -506,6 +503,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         )
     }
 
+    private fun Intent.getDeeplinkString(): String? =
+        dataString ?: getStringExtra(CommonLib.BundleConstants.DEEPLINK_URI)
+
     companion object {
         private const val ANIMATION_DURATION = 150L
     }
@@ -566,5 +566,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
         onFeedShown()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        intentDeeplink = null
     }
 }

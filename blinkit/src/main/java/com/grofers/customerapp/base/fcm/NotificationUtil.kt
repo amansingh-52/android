@@ -9,22 +9,19 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.TextUtils
-import androidx.core.app.TaskStackBuilder
 import androidx.work.ExistingWorkPolicy
 import androidx.work.WorkManager
 import com.clevertap.android.sdk.CleverTapAPI
 import com.google.gson.Gson
 import com.grofers.customerapp.BlinkitApplication
-import com.grofers.customerapp.base.BaseActivity
+import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.builderOneTimeRequest
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.models.notification.DiscountCoupon
 import com.grofers.customerapp.common.preferences.PreferencesManager
-import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.screens.support.utils.Constants
 import com.grofers.quickdelivery.QuickDeliveryLib
-import com.grofers.quickdelivery.common.deeplink.PageConstant
 import com.zomato.commons.helpers.toBundle
 import timber.log.Timber
 import java.util.*
@@ -88,18 +85,14 @@ object NotificationUtil {
     }
 
     fun getPendingIntentForUri(
-        notificationUri: String?,
         payloadBundle: Bundle,
         notificationType: Int,
         isMainAction: Boolean
     ): PendingIntent? {
         val context = BlinkitApplication.applicationContext()
-        var intentToOpen: Intent? = homeIntent()
+        val intentToOpen: Intent = launchIntent(payloadBundle.getString(CommonLib.BundleConstants.DEEPLINK_URI))
 
-        if (intentToOpen == null) {
-            intentToOpen = if (isMainAction) homeIntent() else return null
-        }
-
+        intentToOpen.flags = (Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         intentToOpen.putExtra(CommonLib.BundleConstants.FROM_NOTIFICATION, true)
         intentToOpen.putExtra(CommonLib.BundleConstants.NOTIFICATION_BUNDLE, payloadBundle)
         intentToOpen.putExtra(CommonLib.BundleConstants.NOTIFICATION_TYPE_ID, notificationType)
@@ -108,13 +101,7 @@ object NotificationUtil {
         intentToOpen.putExtra(CommonLib.BundleConstants.DEEPLINK_URI, payloadBundle.getString(CommonLib.BundleConstants.DEEPLINK_URI))
 
         return context?.let {
-            if (Uri.parse(notificationUri).host == PageConstant.HOME) {
-                PendingIntent.getActivity(context, 0, intentToOpen, getCancelCurrentNotificationFlag)
-            } else {
-                val stackBuilder = TaskStackBuilder.create(context)
-                stackBuilder.addNextIntentWithParentStack(intentToOpen)
-                stackBuilder.getPendingIntent(0, getCancelCurrentNotificationFlag)
-            }
+            PendingIntent.getActivity(context, 0, intentToOpen, getNotificationFlag)
         }
     }
 
@@ -149,10 +136,9 @@ object NotificationUtil {
         }
     }
 
-    private fun homeIntent(): Intent {
-        return Intent(BlinkitApplication.applicationContext(), HomeActivity::class.java).apply {
-            putExtra(BaseActivity.FROM_DEEPLINK, true)
-            flags = Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+    private fun launchIntent(deeplink: String?): Intent {
+        return Intent(Intent.ACTION_VIEW, Uri.parse(deeplink)).apply {
+            setPackage(BuildConfig.APPLICATION_ID)
         }
     }
 

@@ -2,10 +2,8 @@ package com.grofers.customerapp.base.fcm
 
 import android.app.PendingIntent
 import android.content.Intent
-import android.text.TextUtils
 import com.google.firebase.messaging.RemoteMessage
 import com.grofers.customerapp.BlinkitApplication
-import com.grofers.customerapp.common.CommonLib
 import com.zomato.commons.helpers.toBundle
 import timber.log.Timber
 
@@ -40,19 +38,12 @@ class BlinkitFcmService : BaseFcmService() {
     private fun showDefaultNotification(payload: HashMap<String, String>) {
         val context = BlinkitApplication.applicationContext()
 
-        val notificationUri = if (TextUtils.isEmpty(payload[URI])) {
-            CommonLib.getDefaultUriString()
-        } else {
-            payload[URI]
-        }
-
         val notificationType = payload[TYPE_ID]?.toIntOrNull() ?: 0
 
         val pendingIntent = NotificationUtil.getPendingIntentForUri(
-            isMainAction = true,
-            notificationUri = notificationUri,
+            payloadBundle = payload.toBundle(),
             notificationType = notificationType,
-            payloadBundle = payload.toBundle()
+            isMainAction = true
         )
 
         pendingIntent?.let {
