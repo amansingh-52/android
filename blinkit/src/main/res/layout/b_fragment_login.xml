@@ -13,7 +13,20 @@
         android:src="@drawable/login_onboarding"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent"/>
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <com.zomato.ui.atomiclib.atom.ZIconFontTextView
+        android:id="@+id/back_button"
+        android:background="@drawable/white_circle"
+        android:layout_width="@dimen/margin_48"
+        android:layout_height="@dimen/margin_48"
+        android:gravity="center"
+        android:visibility="gone"
+        android:padding="@dimen/qd_padding_8"
+        android:layout_marginTop="@dimen/qd_margin_32"
+        android:layout_marginStart="@dimen/qd_margin_16"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
 
     <com.zomato.ui.atomiclib.atom.ZTextView
         android:id="@+id/skip_login"

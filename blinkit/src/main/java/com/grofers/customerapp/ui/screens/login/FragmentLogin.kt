@@ -28,6 +28,9 @@ import com.grofers.customerapp.utils.LoginSignUpUtils.isSimCardPresent
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidIndiaMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidMobile
 import com.truecaller.android.sdk.TrueClient
+import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.ui.atomiclib.data.IconData
+import com.zomato.ui.atomiclib.utils.setIconData
 
 class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListener{
     private var mTrueClient: TrueClient? = null
@@ -55,10 +58,18 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         binding.imageViewLogin.layoutParams.height = screenWidth
         source?.let {
             when (it) {
-                LoginEntrySource.PROFILE.name -> binding.skipLogin.visibility = View.VISIBLE
+                LoginEntrySource.PROFILE.name -> {
+                    binding.backButton.visibility = View.VISIBLE
+                    binding.backButton.setIconData(
+                        IconData(ResourceUtils.getString(R.string.qd_icon_font_back))
+                    )
+                    binding.skipLogin.visibility = View.GONE
+                }
                 LoginEntrySource.APP_LAUNCH.name -> {
+                    binding.backButton.visibility = View.GONE
                     binding.skipLogin.visibility = View.VISIBLE
-                    (activity as? ActivityLogin)?.detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
+                    (activity as? ActivityLogin)?.detectLocation(object :
+                        DeviceLocation.DeviceLocationResultCallback {
                         override fun gotLocation(location: Location?) {
                             location?.let {
                                 PreferencesManager.putStringNow(
@@ -74,6 +85,10 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                     }, DeviceLocation.LocationUpdateType.ONE_SHOT)
                 }
                 else -> {
+                    binding.backButton.visibility = View.VISIBLE
+                    binding.backButton.setIconData(
+                        IconData(ResourceUtils.getString(R.string.qd_icon_font_back))
+                    )
                     binding.skipLogin.visibility = View.GONE
                 }
             }
@@ -108,17 +123,29 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                 }
                 R.id.privacy_policy -> {
                     val bundle = Bundle()
-                    bundle.putString(CommonLib.BundleConstants.URL, (activity as? ActivityLogin)?.remoteConfigUtils?.privacyPolicyUrl)
-                    (activity as? ActivityLogin)?.loadFragment(bundle,
-                        ID_ABOUT_US_DETAIL, null)
+                    bundle.putString(
+                        CommonLib.BundleConstants.URL,
+                        (activity as? ActivityLogin)?.remoteConfigUtils?.privacyPolicyUrl
+                    )
+                    (activity as? ActivityLogin)?.loadFragment(
+                        bundle,
+                        ID_ABOUT_US_DETAIL, null
+                    )
                 }
                 R.id.input_phone -> {
-                    if (activity != null && TextUtils.isEmpty(binding.inputPhone.text) && isSimCardPresent(mContext)) {
+                    if (activity != null && TextUtils.isEmpty(binding.inputPhone.text) && isSimCardPresent(
+                            mContext
+                        )
+                    ) {
                         fetchLoginHints(this)
                     } else {
                     }
                 }
-                else -> {}
+                R.id.back_button -> {
+                    activity?.finish()
+                }
+                else -> {
+                }
             }
         }
     }
@@ -128,6 +155,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         binding.continueButton.setOnClickListener(this)
         binding.truecallerButton.setOnClickListener(this)
         binding.skipLogin.setOnClickListener(this)
+        binding.backButton.setOnClickListener(this)
         binding.termsOfService.setOnClickListener(this)
         binding.privacyPolicy.setOnClickListener(this)
         binding.inputPhone.setOnClickListener(this)
