@@ -60,7 +60,7 @@ abstract class BaseFcmService : FirebaseMessagingService() {
                 context?.let { ctx ->
                     val mBuilder: NotificationCompat.Builder = NotificationCompat.Builder(ctx, notificationChannelId)
                         .setLargeIcon(BitmapFactory.decodeResource(ctx.resources, R.mipmap.ic_launcher))
-                        .setSmallIcon(R.mipmap.ic_launcher)
+                        .setSmallIcon(R.drawable.app_logo)
                         .setContentTitle(title)
                         .setTicker(message)
                         .setContentIntent(pendingIntent)
@@ -90,7 +90,7 @@ abstract class BaseFcmService : FirebaseMessagingService() {
                 context?.let { ctx ->
                     val mBuilder: Notification = NotificationCompat.Builder(ctx, notificationChannelId)
                         .setLargeIcon(BitmapFactory.decodeResource(ctx.resources, R.mipmap.ic_launcher))
-                        .setSmallIcon(R.mipmap.ic_launcher) //Asked to be removed by Nitesh
+                        .setSmallIcon(R.drawable.app_logo) //Asked to be removed by Nitesh
                         .setContentTitle(title)
                         .setTicker(message)
                         .setDeleteIntent(cancelIntent)
