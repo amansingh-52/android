@@ -33,7 +33,7 @@
           "text": "Share The App"
         },
         "icon": {
-          "code": "e88c"
+          "code": "e94c"
         },
         "click_action": {
           "type": "deeplink",
@@ -162,7 +162,7 @@
               "type": "logout"
             },
             "icon": {
-              "code": "e805"
+              "code": "e807"
             }
           }
         ]

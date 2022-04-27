@@ -37,7 +37,7 @@
               "text": "Share The App"
             },
             "icon": {
-              "code": "e88c"
+              "code": "e94c"
             },
             "click_action": {
               "type": "deeplink",
