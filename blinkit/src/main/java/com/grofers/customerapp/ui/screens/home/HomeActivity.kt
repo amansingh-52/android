@@ -83,8 +83,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private var entrySource: LoginEntrySource? = null
     private var homeTabPosition = 0
     private var isAerobarAvailable = false
-    private var intentDeeplink: String? = null
+    private var shouldShowCartStripAndAerobar = true
 
+    private var intentDeeplink: String? = null
     private val homeViewModel by lazy {
         ViewModelProvider(
             this,
@@ -279,6 +280,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         binding.bottomNavBar.selectTab(homeTabPosition)
     }
 
+    private fun setBottomNavCartStripAndAerobarVisibility(visibility: Int) {
+        binding.bottomNavBar.visibility = visibility
+        binding.bottomNavBarIndicator.visibility = visibility
+        binding.aerobarContainer.visibility = visibility
+    }
+
     private fun openFeed() {
         binding.shimmerBackground.visibility = View.GONE
 
@@ -288,7 +295,18 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     homeTabPosition = index
                 }
                 BottomTabData.getFromNetworkData(index, bottomBarConfigData)
-            })
+            }
+            )
+            if (it.size == 1) {
+                shouldShowCartStripAndAerobar = false
+                setBottomNavCartStripAndAerobarVisibility(View.GONE)
+                binding.cartStripContainer.visibility = View.GONE
+
+            } else {
+                shouldShowCartStripAndAerobar = true
+                binding.cartStripContainer.visibility = View.VISIBLE
+                setBottomNavCartStripAndAerobarVisibility(View.VISIBLE)
+            }
         }
 
         binding.bottomNavBar.addOnTabClickedListener(object : OnTabClickedListener {
@@ -300,11 +318,13 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                         binding.cartStripContainer.visibility = View.GONE
                     }
                     HOME, CATEGORIES, OFFERS -> {
-                        if (isAerobarAvailable) {
-                            homeViewModel.onAeroBarShown()
+                        if (shouldShowCartStripAndAerobar) {
+                            if (isAerobarAvailable) {
+                                homeViewModel.onAeroBarShown()
+                                binding.aerobarContainer.visibility = View.VISIBLE
+                            }
+                            binding.cartStripContainer.visibility = View.VISIBLE
                         }
-                        binding.cartStripContainer.visibility = View.VISIBLE
-                        binding.aerobarContainer.visibility = View.VISIBLE
                     }
                     else -> {
                         homeViewModel.onAeroBarHidden()
@@ -466,7 +486,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private fun startNextActivity() {
         when {
-            !LoginSignUpUtils.isUserLoggedIn() && PreferencesManager.getBoolean(CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, true) -> {
+            !LoginSignUpUtils.isUserLoggedIn() && PreferencesManager.getBoolean(
+                CommonLib.SharedPrefsKeys.SHOW_ONBOARDING,
+                true
+            ) -> {
                 startActivityLogin(LoginEntrySource.APP_LAUNCH)
             }
             AddressAndLocationHelper.checkIfLocationAbsent() -> {
