@@ -223,7 +223,10 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
                         updateLabelOnTouch(AddressLabel.OTHERS)
                         binding.othersTextInput.requestFocus()
                         if (!isKeyboardShown) {
-                            imm?.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0)
+                            imm?.showSoftInput(
+                                binding.othersTextInput.editText,
+                                InputMethodManager.SHOW_IMPLICIT
+                            )
                         }
                     }
                 }
@@ -242,7 +245,7 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
                     } else {
                         binding.othersTextInput.clearFocus()
                         imm?.hideSoftInputFromWindow(binding.othersTextInput.windowToken, 0)
-                        binding.othersTextInput.visibleGoneIf(false)
+                        toggleOthersTextInput(true)
                         updateLabelOnTouch(AddressLabel.HOME)
                     }
                 }
@@ -262,20 +265,20 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
         }
 
         binding.line1.setEditTextFocusListener { p0, p1 ->
-            if (p1) {
-                closeOthersTextInput()
+            if (p1 && binding.othersTextInput.editText.text.isNullOrBlank()) {
+                toggleOthersTextInput(true)
             }
         }
 
         binding.line2.setEditTextFocusListener { p0, p1 ->
-            if (p1) {
-                closeOthersTextInput()
+            if (p1 && binding.othersTextInput.editText.text.isNullOrBlank()) {
+                toggleOthersTextInput(true)
             }
         }
 
         binding.recipientName.setEditTextFocusListener { p0, p1 ->
-            if (p1) {
-                closeOthersTextInput()
+            if (p1 && binding.othersTextInput.editText.text.isNullOrBlank()) {
+                toggleOthersTextInput(true)
             }
         }
 
@@ -344,13 +347,11 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
         }
     }
 
-    fun closeOthersTextInput() {
-        if (binding.othersTextInput.editText.text.isNullOrBlank()) {
-            binding.btnNicknameHome.visibleGoneIf(true)
-            binding.btnNicknameOffice.visibleGoneIf(true)
-            binding.btnNicknameHotel.visibleGoneIf(true)
-            binding.othersTextInput.visibleGoneIf(false)
-        }
+    fun toggleOthersTextInput(value: Boolean) {
+        binding.btnNicknameHome.visibleGoneIf(value)
+        binding.btnNicknameOffice.visibleGoneIf(value)
+        binding.btnNicknameHotel.visibleGoneIf(value)
+        binding.othersTextInput.visibleGoneIf(!value)
     }
 
     private fun areInputFieldsValidated(): Boolean {
