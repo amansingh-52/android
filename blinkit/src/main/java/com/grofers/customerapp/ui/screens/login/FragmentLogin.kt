@@ -64,7 +64,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                 LoginEntrySource.PROFILE.name -> {
                     binding.backButton.visibility = View.VISIBLE
                     binding.backButton.setIconData(
-                        IconData(ResourceUtils.getString(R.string.qd_icon_font_back))
+                        IconData(ResourceUtils.getString(R.string.qd_icon_font_back_arrow))
                     )
                     binding.skipLogin.visibility = View.GONE
                 }

@@ -22,9 +22,8 @@
         android:layout_height="@dimen/margin_48"
         android:gravity="center"
         android:visibility="gone"
-        android:padding="@dimen/qd_padding_8"
-        android:layout_marginTop="@dimen/qd_margin_32"
-        android:layout_marginStart="@dimen/qd_margin_16"
+        android:layout_marginTop="@dimen/qd_margin_12"
+        android:layout_marginStart="@dimen/qd_margin_12"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
