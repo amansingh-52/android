@@ -16,12 +16,14 @@ import com.google.gson.Gson
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.CommonLib.BundleConstants.DEEPLINK_URI
 import com.grofers.customerapp.common.builderOneTimeRequest
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.models.notification.DiscountCoupon
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.ui.screens.support.utils.Constants
 import com.grofers.quickdelivery.QuickDeliveryLib
+import com.zomato.chatsdk.activities.ChatSDKDeepLinkRouter
 import com.zomato.commons.helpers.toBundle
 import timber.log.Timber
 import java.util.*
@@ -84,6 +86,16 @@ object NotificationUtil {
                 return true
             }
             else -> true
+        }
+    }
+
+    fun isZomatoChatNotification(notificationPayload: HashMap<String,String>): Boolean {
+        val deeplink = notificationPayload[DEEPLINK_URI]
+        return if (!deeplink.isNullOrBlank()) {
+            val deeplinkUri = Uri.parse(deeplink)
+            deeplinkUri != null && ChatSDKDeepLinkRouter.CHAT_DEEPLINK_HOST == deeplinkUri.host
+        } else {
+            return false
         }
     }
 

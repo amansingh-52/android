@@ -2,8 +2,14 @@ package com.grofers.customerapp.base.fcm
 
 import android.app.PendingIntent
 import android.content.Intent
+import androidx.core.content.ContextCompat
 import com.google.firebase.messaging.RemoteMessage
 import com.grofers.customerapp.BlinkitApplication
+import com.grofers.customerapp.R
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.CommonLib.BundleConstants.DEEPLINK
+import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
+import com.zomato.chatsdk.notification.ChatSdkNotificationUtil
 import com.zomato.commons.helpers.toBundle
 import timber.log.Timber
 
@@ -25,6 +31,9 @@ class BlinkitFcmService : BaseFcmService() {
             NotificationUtil.isCleverTapPayload(notificationBundle) -> {
                 ClevertapManager.handleNotification(notificationBundle)
             }
+            NotificationUtil.isZomatoChatNotification(notificationPayload) -> {
+                showZomatoChatNotification(notificationPayload)
+            }
             NotificationUtil.isNotValidPayload(notificationPayload) -> {
                 Timber.tag(LOG_TAG).d("fcm_test: isNotValidPayload")
             }
@@ -32,6 +41,24 @@ class BlinkitFcmService : BaseFcmService() {
                 showDefaultNotification(notificationPayload)
             }
             else -> { }
+        }
+    }
+
+    private fun showZomatoChatNotification(notificationPayload: HashMap<String, String>) {
+        val deeplink = notificationPayload[CommonLib.BundleConstants.DEEPLINK_URI]
+        deeplink?.let {
+            notificationPayload[DEEPLINK] = it
+            val intent = Intent(applicationContext, CustomerSupportActivity::class.java)
+            intent.putExtra(CommonLib.BundleConstants.DEEPLINK_URI, deeplink)
+            ChatSdkNotificationUtil.generateNotification(
+                notificationPayload,
+                intent,
+                R.drawable.ic_logo_blinkit_white,
+                R.mipmap.ic_launcher,
+                ContextCompat.getColor(
+                    applicationContext, R.color.GRO3
+                )
+            )
         }
     }
 
