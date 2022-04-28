@@ -21,6 +21,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/qd_margin_20"
         android:ellipsize="end"
+        android:gravity="center"
         android:maxLines="2"
         android:textAlignment="center"
         android:visibility="gone"
@@ -41,10 +42,12 @@
 
     <com.zomato.ui.atomiclib.atom.ZButton
         android:id="@+id/ncv_solid_button"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/qd_margin_24"
+        android:layout_marginVertical="@dimen/margin_32"
         android:visibility="gone"
+        app:cornerRadius="@dimen/margin_6"
         app:buttonColor="@color/sushi_green_700"
         app:buttonType="solid"
         tools:text="First Button Me" />

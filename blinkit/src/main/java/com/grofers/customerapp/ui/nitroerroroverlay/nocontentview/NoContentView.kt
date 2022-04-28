@@ -78,12 +78,12 @@ class NoContentView @JvmOverloads constructor(
             NoContentViewType.TYPE_NO_INTERNET -> {
                 ncvData.imageDrawableId = R.drawable.emp_no_internet
                 ncvData.titleTextId = R.string.emptycases_no_internet
-                ncvData.solidButtonTextId = R.string.try_again
+                ncvData.textButtonTextId = R.string.try_again
             }
             NoContentViewType.TYPE_SOMETHING_WRONG -> {
                 ncvData.imageDrawableId = R.drawable.emp_server_error
                 ncvData.titleTextId = R.string.something_went_wrong_try_again
-                ncvData.solidButtonTextId = R.string.try_again
+                ncvData.textButtonTextId = R.string.try_again
             }
             NoContentViewType.TYPE_EMPTY_CONTENT -> {
                 ncvData.imageDrawableId = R.drawable.emp_no_results
@@ -100,7 +100,7 @@ class NoContentView @JvmOverloads constructor(
             NoContentViewType.TYPE_EMPTY_ADDRESS -> {
                 ncvData.imageDrawableId = R.drawable.no_location
                 ncvData.titleTextId = R.string.nothing_here
-                ncvData.solidButtonTextId = R.string.add_address
+                ncvData.textButtonTextId = R.string.add_address
             }
             else -> {}
         }
