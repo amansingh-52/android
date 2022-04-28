@@ -92,6 +92,28 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         ).get(HomeViewModel::class.java)
     }
 
+    private val deviceLocationResultCallback by lazy {
+        var shouldFetchNearestAddress = false
+        var prevLatLon: LatLon? = null
+        object : DeviceLocation.DeviceLocationResultCallback {
+            override fun gotLocation(location: Location?) {
+                super.gotLocation(location)
+                if (location != null) {
+                    saveLatLonInPreferences(
+                        location.latitude.toString(),
+                        location.longitude.toString()
+                    )
+                    shouldFetchNearestAddress = true
+                    prevLatLon = LatLon(
+                        previousLatLon.latitude.toString(),
+                        previousLatLon.longitude.toString()
+                    )
+                }
+                fetchConfig(shouldFetchNearestAddress, prevLatLon)
+            }
+        }
+    }
+
     private val viewPagerAdapter by lazy { HomeFragmentStateAdapter(this) }
 
     private val getResultForPhoneVerification =
@@ -100,6 +122,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 Activity.RESULT_OK -> {
                     if (LocationHelper.isPreviousLatLonPresent()) {
                         fetchConfig(true, null)
+                    } else if (canFetchDeviceLatLon()) {
+                        binding.shimmerBackground.visibility = View.VISIBLE
+                        setDeviceLocationResultCallback(deviceLocationResultCallback)
                     } else {
                         openAddressBottomSheet()
                     }
@@ -159,28 +184,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         setUpViews()
         addAnimationListeners()
         registerReceivers()
-
-        var shouldFetchNearestAddress = false
         CrystalAerobarProvider.registerViewLifecycleOwner(this)
-        var prevLatLon: LatLon? = null
+        val shouldFetchNearestAddress = false
+        val prevLatLon: LatLon? = null
         if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
-            detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
-                override fun gotLocation(location: Location?) {
-                    super.gotLocation(location)
-                    if (location != null) {
-                        saveLatLonInPreferences(
-                            location.latitude.toString(),
-                            location.longitude.toString()
-                        )
-                        shouldFetchNearestAddress = true
-                        prevLatLon = LatLon(
-                            previousLatLon.latitude.toString(),
-                            previousLatLon.longitude.toString()
-                        )
-                    }
-                    fetchConfig(shouldFetchNearestAddress, prevLatLon)
-                }
-            }, DeviceLocation.LocationUpdateType.ONE_SHOT)
+            detectLocation(deviceLocationResultCallback, DeviceLocation.LocationUpdateType.ONE_SHOT)
         } else {
             fetchConfig(shouldFetchNearestAddress, prevLatLon)
         }
@@ -267,12 +275,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     fun refreshFeed() {
-        fetchConfig(false, null)
-        homeViewModel.getLocationInfo(
-            null,
-            PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"),
-            PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0.0")
-        )
+        fetchConfig(true, null)
         binding.bottomNavBar.selectTab(homeTabPosition)
     }
 
@@ -567,7 +570,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        onFeedShown()
+        if (resultCode == ActivityLogin.CODE_FINISH) {
+            finish()
+        } else {
+            onFeedShown()
+        }
     }
 
     override fun onStop() {

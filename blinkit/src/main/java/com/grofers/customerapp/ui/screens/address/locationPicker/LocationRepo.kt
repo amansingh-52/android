@@ -31,7 +31,7 @@ import retrofit2.Callback
 import retrofit2.Response
 
 class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class.java) {
-    private var deviceLocation = DeviceLocation()
+    private var deviceLocation = DeviceLocation
     private var remoteConfigUtils = RemoteConfigUtils()
     private var locationProvider = LocationProvider(remoteConfigUtils, deviceLocation)
     private val recentSearchesDao: RecentLocationSearchesDao by lazy { DatabaseManager.database.recentSearchesDao() }

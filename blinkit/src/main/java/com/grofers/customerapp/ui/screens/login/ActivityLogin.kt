@@ -244,7 +244,8 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                 loadFragment(verificationBundle, ID_NU_LOGIN, TAG_TAKE_PHONE_NUMBER)
             }
             source == LoginEntrySource.APP_LAUNCH.toString() -> {
-                finishAffinity()
+                setResult(CODE_FINISH)
+                finish()
             }
             else -> {
                 super.onBackPressed()
@@ -397,6 +398,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         const val ID_ABOUT_US_DETAIL = 101
         const val VERIFICATION_CODE = "CODE"
         const val CODE_UPDATE_COLORS = 1001
+        const val CODE_FINISH = 1002
     }
 
     override val bindingInflater: (LayoutInflater) -> ActivityLoginBinding

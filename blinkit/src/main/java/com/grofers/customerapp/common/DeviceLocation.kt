@@ -10,14 +10,21 @@ import android.util.Log
 import androidx.core.app.ActivityCompat
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.ResolvableApiException
-import com.google.android.gms.location.*
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationListener
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.LocationSettingsRequest
+import com.google.android.gms.location.LocationSettingsStatusCodes
+import com.google.android.gms.location.SettingsClient
 import java.lang.ref.WeakReference
-import javax.inject.Inject
 
 /**
  * Created by swaraj on 09/05/17.
  */
-class DeviceLocation: LocationListener {
+object DeviceLocation : LocationListener {
     private val LOCATION_SETTINGS = 111
 
     /**
@@ -64,7 +71,7 @@ class DeviceLocation: LocationListener {
      */
     var currentLocation: Location? = null
     private var context: WeakReference<Context?>? = null
-    private var locationResultCallback: DeviceLocationResultCallback? = null
+    var locationResultCallback: DeviceLocationResultCallback? = null
     private var locationUpdateType: LocationUpdateType = LocationUpdateType.ONE_SHOT
 
     enum class LocationUpdateType {
@@ -253,9 +260,8 @@ class DeviceLocation: LocationListener {
         fun failed() {}
     }
 
-    companion object {
-        const val UPDATE_INTERVAL_IN_MILLISECONDS: Long = 30000
-        const val FASTEST_UPDATE_INTERVAL_IN_MILLISECONDS: Long = 5000
-        const val MAX_LOCATION_SETTINGS_RESOLUTION_COUNT = 5
-    }
+    const val UPDATE_INTERVAL_IN_MILLISECONDS: Long = 30000
+    const val FASTEST_UPDATE_INTERVAL_IN_MILLISECONDS: Long = 5000
+    const val MAX_LOCATION_SETTINGS_RESOLUTION_COUNT = 5
+
 }

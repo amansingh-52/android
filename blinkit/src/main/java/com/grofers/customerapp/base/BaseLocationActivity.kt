@@ -11,7 +11,6 @@ import com.grofers.customerapp.utils.PermissionUtils
  */
 
 abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
-    private val deviceLocation: DeviceLocation = DeviceLocation()
 
     enum class LocationPermissionState {
         RESET,
@@ -115,6 +114,12 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
 
     private fun requestLocation() {
         deviceLocationResultCallback?.showLoader()
-        deviceLocation.fetchDeviceLocation(this, deviceLocationResultCallback, locationUpdateType)
+        DeviceLocation.fetchDeviceLocation(this, deviceLocationResultCallback, locationUpdateType)
+    }
+
+    fun setDeviceLocationResultCallback(deviceLocationResultCallback: DeviceLocation.DeviceLocationResultCallback) {
+        this.deviceLocationResultCallback = deviceLocationResultCallback
+        DeviceLocation.locationResultCallback = deviceLocationResultCallback
+
     }
 }
