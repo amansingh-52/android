@@ -148,7 +148,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     override fun customStatusBar(): QdStatusBarConfig {
         return QdStatusBarConfig(
             QdStatusBarConfig.StatusBarColorType.LIGHT,
-            ResourceUtils.getColor(R.color.GRO3)
+            ResourceUtils.getColor(R.color.splash_color)
         )
     }
 
@@ -330,7 +330,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private fun setUpViews() {
         defaultNavigationBarColor = window.navigationBarColor
-        window.navigationBarColor = ResourceUtils.getColor(R.color.sushi_corn_700)
+        window.navigationBarColor = ResourceUtils.getColor(R.color.splash_color)
         setUpViewPager()
     }
 

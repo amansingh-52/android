@@ -32,12 +32,12 @@ object NotificationUtil {
     private const val GCM_TITLE = "gcm_title"
     private const val GCM_ALERT = "gcm_alert"
 
-    fun isNotValid(notificationPayload: HashMap<String, String>): Boolean {
+    fun isNotValidPayload(notificationPayload: HashMap<String, String>): Boolean {
         val isExpired = (notificationPayload[BaseFcmService.EXPIRY_TIMESTAMP]?.substring(0, 10)
             ?.toLongOrNull() ?: 0L) < System.currentTimeMillis() / 1000
 
         return when {
-            notificationPayload.containsKey(BaseFcmService.TYPE_ID) -> true
+            notificationPayload.containsKey(BaseFcmService.TYPE_ID).not() -> true
             notificationPayload[BaseFcmService.TITLE].isNullOrEmpty() || notificationPayload[BaseFcmService.MESSAGE].isNullOrEmpty() -> true
             isExpired -> true
             else -> false

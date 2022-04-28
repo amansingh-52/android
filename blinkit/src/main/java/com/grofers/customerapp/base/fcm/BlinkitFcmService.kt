@@ -25,7 +25,7 @@ class BlinkitFcmService : BaseFcmService() {
             NotificationUtil.isCleverTapPayload(notificationBundle) -> {
                 ClevertapManager.handleNotification(notificationBundle)
             }
-            NotificationUtil.isNotValid(notificationPayload).not() -> {
+            NotificationUtil.isNotValidPayload(notificationPayload) -> {
                 Timber.tag(LOG_TAG).d("fcm_test: isNotValidPayload")
             }
             NotificationUtil.shouldShowNotification(notificationPayload) -> {

@@ -196,7 +196,7 @@
     </style>
     <style name="SplashTheme" parent="@style/Theme.AppCompat.Light.NoActionBar.Dark">
         <item name="android:windowBackground">@drawable/splash</item>
-        <item name="android:navigationBarColor">@color/GRO3</item>
+        <item name="android:navigationBarColor">@color/splash_color</item>
     </style>
 
     <!--- v21 -->
@@ -211,8 +211,8 @@
     </style>
 
     <style name="Theme.AppCompat.Light.NoActionBar.Dark" parent="@style/Theme.AppCompat.Light.NoActionBar">
-        <item name="android:colorPrimaryDark">@color/GRO3</item>
-        <item name="colorPrimaryDark">@color/GRO3</item>
+        <item name="android:colorPrimaryDark">@color/splash_color</item>
+        <item name="colorPrimaryDark">@color/splash_color</item>
         <!--<item name="android:windowTranslucentNavigation">true</item>-->
     </style>
 

@@ -427,5 +427,6 @@
 
     <color name="default_shimmer_color_force_dark">#525252</color>color>
     <color name="color_white_trans_eighty">#ccffffff</color>
+    <color name="splash_color">#F8CB46</color>
 
 </resources>
