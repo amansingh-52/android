@@ -47,6 +47,7 @@ import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
+import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
@@ -103,7 +104,15 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             true -> View.VISIBLE
             else -> View.GONE
         }
-        binding.searchBar.setIconColorRes(R.color.sushi_green_700)
+        binding.searchBar.setRoundedCornersWithElevation(
+            elevation = com.grofers.quickdelivery.R.dimen.qd_margin_3,
+            cornerRadius = com.grofers.quickdelivery.R.dimen.qd_margin_8,
+            strokeWidth = ResourceUtils.getDimensionPixelOffset(com.grofers.quickdelivery.R.dimen.dimen_point_five),
+            strokeColor = ResourceUtils.getColor(com.grofers.quickdelivery.R.color.sushi_grey_200),
+        )
+        binding.searchBar.setIconColorRes(com.grofers.quickdelivery.R.color.sushi_black)
+        binding.searchBar.setupLeftIcon(IconData(ResourceUtils.getString(com.grofers.quickdelivery.R.string.qd_icon_font_search)))
+        binding.searchBar.setLeftIconPadding(ResourceUtils.getDimensionPixelOffset(com.grofers.quickdelivery.R.dimen.sushi_spacing_femto))
         binding.searchBar.setImeOptions(EditorInfo.IME_ACTION_DONE)
     }
 
