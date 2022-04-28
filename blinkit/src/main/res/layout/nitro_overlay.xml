@@ -22,7 +22,7 @@
         android:id="@+id/view_stub_ncv"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_gravity="top"
+        android:layout_gravity="center"
         android:inflatedId="@+id/no_content_view"
         android:layout="@layout/layout_ncv_wrapper" />
 
