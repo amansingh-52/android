@@ -29,6 +29,7 @@
     <string name="one_tap_otp_sent" formatted="false">%s has sent an sms with an activation code to +91 %s</string>
     <string name="request_timed_out">request timed out. please try again later</string>
     <string name="cant_read_otp">could not detect OTP. please enter manually</string>
+    <string name="only_enter_ten_digits">you can only enter 10 digit</string>
 
     <!--GPS Prompt constants-->
     <string name="permission_off_title">location permission is off</string>

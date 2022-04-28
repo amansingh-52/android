@@ -4,7 +4,10 @@ import android.app.Activity
 import android.content.Intent
 import android.location.Location
 import android.os.Bundle
+import android.text.Editable
 import android.text.TextUtils
+import android.text.TextWatcher
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -174,6 +177,21 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                 return@OnEditorActionListener true
             }
             false
+        })
+        binding.inputPhone.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
+
+            override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
+            }
+
+            override fun afterTextChanged(editable: Editable?) {
+                val enteredPhoneNumber = editable.toString();
+                if (enteredPhoneNumber.length > CommonLib.PHONE_NUMBER_LENGTH) {
+                    context?.showGrofersToast(getString(R.string.only_enter_ten_digits))
+                    editable?.delete(CommonLib.PHONE_NUMBER_LENGTH,
+                        CommonLib.PHONE_NUMBER_LENGTH + 1);
+                }
+            }
         })
     }
 

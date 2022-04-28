@@ -342,6 +342,8 @@ public class CommonLib {
 
     public static final String EMPTY_STRING = "";
 
+    public static final int PHONE_NUMBER_LENGTH = 10;
+
     /**
      * Is valid email.
      *
