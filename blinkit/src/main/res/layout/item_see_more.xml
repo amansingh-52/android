@@ -14,7 +14,7 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:gravity="center"
+        android:gravity="center|top"
         android:paddingTop="@dimen/sushi_spacing_macro"
         android:paddingBottom="@dimen/sushi_spacing_macro"
         android:textColor="@color/sushi_black"
