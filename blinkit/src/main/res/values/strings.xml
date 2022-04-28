@@ -24,8 +24,8 @@
     <string name="resend_otp">resend verification code</string>
     <string name="resend_otp_in">resend verification code in</string>
     <string name="didnt_receive_code">didn\'t receive code</string>
-    <string name="resend_sms_in">Resend SMS in %s</string>
-    <string name="resend_sms">Resend SMS</string>
+    <string name="resend_sms_in">Resend OTP in %s</string>
+    <string name="resend_sms">Resend OTP</string>
     <string name="one_tap_otp_sent" formatted="false">%s has sent an sms with an activation code to +91 %s</string>
     <string name="request_timed_out">request timed out. please try again later</string>
     <string name="cant_read_otp">could not detect OTP. please enter manually</string>

@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.profile.utils
 
+import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.ui.screens.profile.models.ProfileBottomSection
 import com.grofers.customerapp.ui.screens.profile.models.ProfileListingSectionData
 import com.grofers.customerapp.ui.screens.profile.models.ProfileTagSection
@@ -68,7 +69,7 @@ class CurateProfileData {
             }
         }
         result.add(ProfileFooterData(
-            nameData = TextData("v15.9.0"),null,null
+            nameData = TextData("v${BuildConfig.VERSION_NAME}"),null,null
         ))
         return result
     }
