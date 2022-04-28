@@ -66,8 +66,8 @@ android {
             signingConfig signingConfigs.release
             zipAlignEnabled true
             debuggable false
-            minifyEnabled false
-            shrinkResources false
+            minifyEnabled true
+            shrinkResources true
             ext.enableCrashlytics = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             resValue "string", "truecaller_key", TRUECALLER_RELEASE_KEY
@@ -117,7 +117,7 @@ repositories {
 dependencies {
     implementation "androidx.lifecycle:lifecycle-livedata-ktx:2.4.1"
 
-    implementation 'com.zomato.sushilib:sushilib-android:1.0.8'
+    implementation "com.zomato.sushilib:sushilib-android:${rootConfiguration.sushiVersion}"
     implementation 'com.zomato:imageloader-release:1.2.4'
     implementation "com.zomato.atomicuikit:atomicuikit-release:${rootConfiguration.atomicUiKitVersion}"
     implementation 'com.zomato.jumbo:jumbo2:2.1.5'

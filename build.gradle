@@ -8,8 +8,10 @@ buildscript {
     ext.firebaseCrashlyticsGradle = '2.8.1'
     ext.hiltAndroidGradlePlugin = '2.38.1'
     ext.atomicUiKitVersion = '0.7.6'
+    ext.sushiVersion = '1.0.9'
     ext.paymentSDK = '1.6.2'
     ext.blurviewLibVersion = '1.6.6'
+    ext.projectPath = projectDir
     ext.supportedDebugBuildResConfigs = providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().isPresent() ?
             providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().get().split(",") :
             null
@@ -33,6 +35,7 @@ allprojects {
             dirs project(':quick-delivery-sdk').file('libs')
         }
         maven { url 'https://jitpack.io' }
+        maven { url "${rootProject.ext.projectPath}/blinkit/libs"}
         maven {
             url "https://zartifacts-406086765721.d.codeartifact.ap-southeast-1.amazonaws.com/maven/zomato-internal-android-libs"
             credentials {
@@ -41,6 +44,11 @@ allprojects {
             }
         }
         maven { url 'https://developer.huawei.com/repo/' }
+        configurations.all {
+            resolutionStrategy {
+                force 'org.xerial:sqlite-jdbc:3.34.0'
+            }
+        }
     }
 }
 
