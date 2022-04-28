@@ -17,6 +17,15 @@ class MapVM(private val repo: LocationRepo): BaseViewModel() {
         get() = _locationInfoLd
     private val _locationInfoLd = MutableLiveData<ApiLocationInfoResponse>()
     private var _locationInfoJob: Job? = null
+    val keyboardVisibilityLD = MutableLiveData<Boolean>()
+
+    fun onKeyboardVisibilityChange(visible: Boolean) {
+        keyboardVisibilityLD.postValue(visible)
+    }
+
+    fun getKeyboardVisiblityChange(): LiveData<Boolean> {
+        return keyboardVisibilityLD
+    }
 
     val mapLocationChange: LiveData<Bundle?>
         get() = _mapLocationChange
@@ -25,7 +34,7 @@ class MapVM(private val repo: LocationRepo): BaseViewModel() {
     val addEditAddressLd: MutableLiveData<Address>
         get() = _addEditAddressLd
     private val _addEditAddressLd = MutableLiveData<Address>()
-    
+
     fun getLocationInfo(latLng: LatLng) {
         _locationInfoJob?.cancel()
         _locationInfoJob = viewModelScope.launch (apiCoroutineContext) {

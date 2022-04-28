@@ -73,8 +73,9 @@ import timber.log.Timber
 
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
-    OnTabReselectedListener, LocationSelectedListener, AeroBarObservable, SubTabToTabsFragmentCommunicator,
-    AerobarStateListener, AerobarLayoutListener, WidgetizedCartStripRemoveActivity  {
+    OnTabReselectedListener, LocationSelectedListener, AeroBarObservable,
+    SubTabToTabsFragmentCommunicator,
+    AerobarStateListener, AerobarLayoutListener, WidgetizedCartStripRemoveActivity {
     private var _curAddress: Address? = null
     private var locationManager: LocationManager? = null
     private val previousLatLon = LocationHelper.getPreviousLatLng()
@@ -103,7 +104,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                         openAddressBottomSheet()
                     }
                 }
-                else -> { }
+                else -> {
+                }
             }
         }
 

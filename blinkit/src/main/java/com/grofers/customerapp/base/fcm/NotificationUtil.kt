@@ -52,7 +52,10 @@ object NotificationUtil {
         return CleverTapAPI.getNotificationInfo(notificationBundle).fromCleverTap
     }
 
-    fun shouldShowNotification(notificationPayload: HashMap<String, String>, shouldSave: Boolean = false): Boolean {
+    fun shouldShowNotification(
+        notificationPayload: HashMap<String, String>,
+        shouldSave: Boolean = false
+    ): Boolean {
         return when (notificationPayload[BaseFcmService.TYPE_ID]?.toIntOrNull()) {
             CommonLib.NotificationEntry.NOTIFICATION_APP_UPDATE -> {
                 return checkCaseAppUpdate(notificationPayload.toBundle())
@@ -64,10 +67,18 @@ object NotificationUtil {
                 return checkCasePendingCheckout()
             }
             CommonLib.NotificationEntry.NOTIFICATION_TYPE_OFFER -> {
-                return populateCaseOffer(notificationPayload.toBundle(), notificationPayload[BaseFcmService.NOTIFICATION_ID], shouldSave)
+                return populateCaseOffer(
+                    notificationPayload.toBundle(),
+                    notificationPayload[BaseFcmService.NOTIFICATION_ID],
+                    shouldSave
+                )
             }
             CommonLib.NotificationEntry.NOTIFICATION_TYPE_MESSAGE -> {
-                return populateCaseOffer(notificationPayload.toBundle(), notificationPayload[BaseFcmService.NOTIFICATION_ID], shouldSave)
+                return populateCaseOffer(
+                    notificationPayload.toBundle(),
+                    notificationPayload[BaseFcmService.NOTIFICATION_ID],
+                    shouldSave
+                )
             }
             CommonLib.NotificationEntry.NOTIFICATION_TYPE_DELIVERY -> {
                 return true
@@ -98,7 +109,10 @@ object NotificationUtil {
         intentToOpen.putExtra(CommonLib.BundleConstants.NOTIFICATION_TYPE_ID, notificationType)
         intentToOpen.putExtra(CommonLib.BundleConstants.NOTIFICATION_ACTION_MAIN, isMainAction)
         intentToOpen.putExtra(CommonLib.Firebase.TAG_SOURCE, CommonLib.Firebase.SOURCE_NOTIFICATION)
-        intentToOpen.putExtra(CommonLib.BundleConstants.DEEPLINK_URI, payloadBundle.getString(CommonLib.BundleConstants.DEEPLINK_URI))
+        intentToOpen.putExtra(
+            CommonLib.BundleConstants.DEEPLINK_URI,
+            payloadBundle.getString(CommonLib.BundleConstants.DEEPLINK_URI)
+        )
 
         return context?.let {
             PendingIntent.getActivity(context, 0, intentToOpen, getNotificationFlag)
@@ -111,11 +125,12 @@ object NotificationUtil {
         PendingIntent.FLAG_UPDATE_CURRENT
     }
 
-    private val getCancelCurrentNotificationFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-        PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_CANCEL_CURRENT
-    } else {
-        PendingIntent.FLAG_CANCEL_CURRENT
-    }
+    private val getCancelCurrentNotificationFlag =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_CANCEL_CURRENT
+        } else {
+            PendingIntent.FLAG_CANCEL_CURRENT
+        }
 
     fun setNotificationManager(notificationManager: NotificationManager?) {
         mNotificationManager = notificationManager

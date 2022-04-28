@@ -4,6 +4,7 @@ import android.R
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Rect
 import android.net.ParseException
 import android.net.Uri
 import android.os.Build
@@ -12,6 +13,7 @@ import android.os.Handler
 import android.provider.Settings
 import android.text.TextUtils
 import android.view.View
+import android.view.ViewTreeObserver.OnGlobalLayoutListener
 import android.view.inputmethod.InputMethodManager
 import android.widget.ImageView
 import androidx.annotation.CallSuper
@@ -29,6 +31,8 @@ import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.base.ViewBindingActivity
+import com.zomato.commons.helpers.KeyboardVisibilityListener
+import com.zomato.commons.logging.ZLogger
 
 /**
  * Created by Amandeep Anguralla on 3/12/15.
@@ -36,6 +40,8 @@ import com.grofers.quickdelivery.base.ViewBindingActivity
 abstract class BaseActivity<VB: ViewBinding> : ViewBindingActivity<VB>(), ChangeFragment, PermissionListener,
     GoogleApiClient.ConnectionCallbacks, GoogleApiClient.OnConnectionFailedListener {
     private var DEFAULT_REFRESH_TIME = 15 * 60
+
+    private var onGlobalLayoutListener: OnGlobalLayoutListener? = null
     /**
      * Function to check that if Activity has already called on stop or not
      *
@@ -164,6 +170,44 @@ abstract class BaseActivity<VB: ViewBinding> : ViewBindingActivity<VB>(), Change
 
     open fun getContainerIdForAeroBar(): Int {
         return R.id.content
+    }
+
+
+    open fun removeGlobalLayoutListener() {
+        if (onGlobalLayoutListener != null) {
+            val decorView = window.decorView
+            if (decorView != null) {
+                decorView.viewTreeObserver.removeOnGlobalLayoutListener(onGlobalLayoutListener)
+            }
+            onGlobalLayoutListener = null
+        }
+    }
+
+    open fun setKeyboardListener(keyboardListener: KeyboardVisibilityListener?) {
+        if (keyboardListener == null) {
+            removeGlobalLayoutListener()
+            return
+        }
+        val decorView = window.decorView ?: return
+        onGlobalLayoutListener = OnGlobalLayoutListener {
+            val r = Rect()
+            //r will be populated with the coordinates of your view that area still visible.
+            decorView.getWindowVisibleDisplayFrame(r)
+
+            //get screen height and calculate the difference with the useable area from the r
+            val height = decorView.context.resources.displayMetrics.heightPixels
+            val diff = height - r.height()
+
+            //if it could be a ke1yboard add the padding to the view
+            ZLogger.log("test_key", "diff = $diff")
+            if (diff > 0.15 * height) {
+                // if the use-able screen height differs from the total screen height we assume that it shows a keyboard
+                keyboardListener.onKeyboardShown()
+            } else {
+                keyboardListener.onKeyboardHidden()
+            }
+        }
+        decorView.viewTreeObserver.addOnGlobalLayoutListener(onGlobalLayoutListener)
     }
 
     /**

@@ -2,6 +2,7 @@ package com.grofers.customerapp.ui.screens.address.map
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Rect
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -10,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.InputMethodManager
 import androidx.appcompat.app.AppCompatActivity
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -25,6 +27,7 @@ import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.utils.AddressUtils
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
+import com.zomato.commons.helpers.KeyboardVisibilityListener
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
@@ -35,12 +38,13 @@ import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.molecules.ZTextInputField
 import com.zomato.ui.atomiclib.utils.setTextData
 
-class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomSheetBinding>() {
+class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSheetBinding>() {
     private var bottomSheetHeightPx = 0f
     private var _curAddress: Address? = null
     private var _mapEntrySource: MapEntrySource? = null
-    private var heightFactor = 0.55f
+    private var heightFactor = 0.8f
     private var _mapVM: MapVM? = null
+    private var isKeyboardShown: Boolean = false
     private var _labelWithViewMap: MutableMap<AddressLabel, View> = mutableMapOf()
     private var selectedLabel: AddressLabel? = null
     override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> AddEditAddressBottomSheetBinding
@@ -50,12 +54,23 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
         context?.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager?
     }
 
+    private val keyboardVisibilityListener = object : KeyboardVisibilityListener {
+        override fun onKeyboardShown() {
+            _mapVM?.onKeyboardVisibilityChange(true)
+        }
+
+        override fun onKeyboardHidden() {
+            _mapVM?.onKeyboardVisibilityChange(false)
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
         bottomSheetHeightPx = CommonLib.getScreenHeight(context) * heightFactor
+        (activity as? MapActivity)?.setKeyboardListener(keyboardVisibilityListener)
         return super.onCreateView(inflater, container, savedInstanceState)
     }
 
@@ -68,7 +83,8 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
 
     private fun unpackArguments() {
         _curAddress = arguments?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address
-        _mapEntrySource = arguments?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as? MapEntrySource
+        _mapEntrySource =
+            arguments?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as? MapEntrySource
     }
 
     override fun modifyBottomSheetBehaviour(mBehavior: BottomSheetBehavior<View>) {
@@ -84,10 +100,37 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
         updateViews()
         setupViewModel()
         setClickListeners()
+        observeKeyBoardVisibility()
         observeAddEditAddressApiResponse()
     }
 
-    fun initHeader() {
+
+    private fun updateLayoutHeight(value: Boolean) {
+        (binding.mainLayout.layoutParams as? ConstraintLayout.LayoutParams)?.let {
+            if (value) {
+                it.matchConstraintMaxHeight = getDialogHeight()
+            } else {
+                it.matchConstraintMaxHeight = ConstraintLayout.LayoutParams.WRAP_CONTENT
+            }
+            binding.mainLayout.layoutParams = it
+        }
+    }
+
+    private fun getDialogHeight(): Int {
+        val visibleBounds = Rect()
+        binding.mainLayout.getWindowVisibleDisplayFrame(visibleBounds)
+        val height = visibleBounds.bottom - visibleBounds.top
+        return (height * heightFactor).toInt()
+    }
+
+    private fun observeKeyBoardVisibility() {
+        _mapVM?.keyboardVisibilityLD?.observe(viewLifecycleOwner) {
+            isKeyboardShown = it
+            updateLayoutHeight(it)
+        }
+    }
+
+    private fun initHeader() {
         binding.header.setTextData(
             ZTextData.create(
                 textData = TextData(
@@ -108,13 +151,12 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
     }
 
     private fun updateViews() {
-
         when (_mapEntrySource) {
             MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH -> {
                 updateLabelOnTouch(AddressLabel.HOME)
             }
             MapEntrySource.EDIT_ADDRESS_WITH_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH -> {
-                val currentLabel: AddressLabel = when(_curAddress?.label) {
+                val currentLabel: AddressLabel = when (_curAddress?.label) {
                     AddressLabel.HOME.label -> AddressLabel.HOME
                     AddressLabel.OFFICE.label -> AddressLabel.OFFICE
                     AddressLabel.HOTEL.label -> AddressLabel.HOTEL
@@ -126,8 +168,13 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                 binding.line2.editText.setText(_curAddress?.addressLineSecond)
                 binding.recipientName.editText.setText(_curAddress?.name)
             }
-            else -> {}
+            else -> {
+            }
         }
+    }
+
+    override fun getTheme(): Int {
+        return R.style.QDCustomBottomSheetDialogTheme
     }
 
     private fun updateLabelOnTouch(label: AddressLabel) {
@@ -175,7 +222,9 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                     false -> {
                         updateLabelOnTouch(AddressLabel.OTHERS)
                         binding.othersTextInput.requestFocus()
-                        imm?.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0)
+                        if (!isKeyboardShown) {
+                            imm?.toggleSoftInput(InputMethodManager.SHOW_FORCED, 0)
+                        }
                     }
                 }
             }
@@ -185,7 +234,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
             dismiss()
         }
         binding.othersTextInput.setCrossClickListener(
-            object : ZTextInputField.CrossClickListener{
+            object : ZTextInputField.CrossClickListener {
                 override fun onCrossClicked(text: String) {
                     if (text.isNotEmpty()) {
                         binding.othersTextInput.requestFocus()
@@ -193,9 +242,6 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                     } else {
                         binding.othersTextInput.clearFocus()
                         imm?.hideSoftInputFromWindow(binding.othersTextInput.windowToken, 0)
-                        binding.btnNicknameHome.visibleGoneIf(true)
-                        binding.btnNicknameOffice.visibleGoneIf(true)
-                        binding.btnNicknameHotel.visibleGoneIf(true)
                         binding.othersTextInput.visibleGoneIf(false)
                         updateLabelOnTouch(AddressLabel.HOME)
                     }
@@ -214,6 +260,25 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                 }
             )
         }
+
+        binding.line1.setEditTextFocusListener { p0, p1 ->
+            if (p1) {
+                closeOthersTextInput()
+            }
+        }
+
+        binding.line2.setEditTextFocusListener { p0, p1 ->
+            if (p1) {
+                closeOthersTextInput()
+            }
+        }
+
+        binding.recipientName.setEditTextFocusListener { p0, p1 ->
+            if (p1) {
+                closeOthersTextInput()
+            }
+        }
+
         binding.line2.apply {
             setTextWatcher(getEditTextWatcher(this))
             setCrossClickListener(
@@ -268,12 +333,23 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
                             MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH -> {
                                 _mapVM?.editUserAddress(this)
                             }
-                            else -> {}
+                            else -> {
+                            }
                         }
                     }
                 }
-                false -> {}
+                false -> {
+                }
             }
+        }
+    }
+
+    fun closeOthersTextInput() {
+        if (binding.othersTextInput.editText.text.isNullOrBlank()) {
+            binding.btnNicknameHome.visibleGoneIf(true)
+            binding.btnNicknameOffice.visibleGoneIf(true)
+            binding.btnNicknameHotel.visibleGoneIf(true)
+            binding.othersTextInput.visibleGoneIf(false)
         }
     }
 
@@ -309,7 +385,7 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
         return isValidationSuccessful
     }
 
-    private fun observeAddEditAddressApiResponse(){
+    private fun observeAddEditAddressApiResponse() {
         _mapVM?.addEditAddressLd?.observe(viewLifecycleOwner) {
             onAddressSelectionCompleted(it)
         }
@@ -326,16 +402,17 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
     }
 
     private fun getEditTextWatcher(view: ZTextInputField): TextWatcher {
-        return object : TextWatcher{
+        return object : TextWatcher {
             override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
             override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
                 setCrossButtonVisibility(view, p0.toString())
             }
+
             override fun afterTextChanged(p0: Editable?) {}
         }
     }
 
-    private fun setCrossButtonVisibility(view: ZTextInputField, query : String){
+    private fun setCrossButtonVisibility(view: ZTextInputField, query: String) {
         // todo: fix me
 //        val iconData = ZIconData.create(
 //            icon = ResourceUtils.getString(R.string.iconfont_my_location_precise),
@@ -356,6 +433,9 @@ class AddEditAddressBottomSheet: BaseBottomSheetFragment<AddEditAddressBottomShe
 
     private fun setupViewModel() {
         val supplier = Supplier { MapVM(LocationRepo()) }
-        _mapVM = ViewModelProvider(this, ViewModelProviderFactory(MapVM::class.java, supplier)).get(MapVM::class.java)
+        _mapVM = ViewModelProvider(
+            this,
+            ViewModelProviderFactory(MapVM::class.java, supplier)
+        ).get(MapVM::class.java)
     }
 }

@@ -20,7 +20,8 @@ const val MODEL = "model"
 class DeeplinkHelper {
 
     fun handleDeeplinkActionData(context: Context, deeplink: String) {
-        val isDeeplinkHandled = QuickDeliveryLib.getQuickDeliveryCommunicator().handleDeeplink(context, deeplink)
+        val isDeeplinkHandled =
+            QuickDeliveryLib.getQuickDeliveryCommunicator().handleDeeplink(context, deeplink)
         if (isDeeplinkHandled) {
             return
         }
@@ -30,7 +31,8 @@ class DeeplinkHelper {
 
     fun handleDeeplinkActionData(context: Context, deeplinkActionData: BlinkitDeeplinkActionData) {
         deeplinkActionData.deeplink?.let {
-            val isDeeplinkHandled = QuickDeliveryLib.getQuickDeliveryCommunicator().handleDeeplink(context, it)
+            val isDeeplinkHandled =
+                QuickDeliveryLib.getQuickDeliveryCommunicator().handleDeeplink(context, it)
             if (isDeeplinkHandled) {
                 return
             }

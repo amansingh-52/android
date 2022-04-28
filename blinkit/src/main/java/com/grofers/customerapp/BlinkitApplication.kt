@@ -54,7 +54,16 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.ApiRequestType
-import com.grofers.quickdelivery.base.init.*
+import com.grofers.quickdelivery.base.init.AddressSelectionType
+import com.grofers.quickdelivery.base.init.ApiExceptionData
+import com.grofers.quickdelivery.base.init.ContactDetails
+import com.grofers.quickdelivery.base.init.HostAppType
+import com.grofers.quickdelivery.base.init.InitModel
+import com.grofers.quickdelivery.base.init.LoadingErrorStateData
+import com.grofers.quickdelivery.base.init.LocationDetails
+import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
+import com.grofers.quickdelivery.base.init.UserAddress
+import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.common.preferences.PreferencesManager.CART_ID
@@ -104,8 +113,12 @@ class BlinkitApplication : Application(), Configuration.Provider {
             AddressAndLocationHelper.getCurrentLocation(),
             UserDetails(
                 PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).toString(),
-                ContactDetails(PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_PHONE, ""), ""),
-                PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_NAME, "")),
+                ContactDetails(
+                    PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_PHONE, ""),
+                    ""
+                ),
+                PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_NAME, "")
+            ),
             null,
             HostAppType.BLINKIT,
             UserAddress(addressId = 18080267, LocationDetails(28.454954, 77.074848), "home"),

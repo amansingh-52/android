@@ -58,8 +58,16 @@ abstract class BaseFcmService : FirebaseMessagingService() {
         when (uploadedImageBitmap) {
             null -> {
                 context?.let { ctx ->
-                    val mBuilder: NotificationCompat.Builder = NotificationCompat.Builder(ctx, notificationChannelId)
-                        .setLargeIcon(BitmapFactory.decodeResource(ctx.resources, R.mipmap.ic_launcher))
+                    val mBuilder: NotificationCompat.Builder = NotificationCompat.Builder(
+                        ctx,
+                        notificationChannelId
+                    )
+                        .setLargeIcon(
+                            BitmapFactory.decodeResource(
+                                ctx.resources,
+                                R.mipmap.ic_launcher
+                            )
+                        )
                         .setSmallIcon(R.drawable.app_logo)
                         .setContentTitle(title)
                         .setTicker(message)
@@ -92,10 +100,16 @@ abstract class BaseFcmService : FirebaseMessagingService() {
             }
             else -> {
                 context?.let { ctx ->
-                    val mBuilder: Notification = NotificationCompat.Builder(ctx, notificationChannelId)
-                        .setLargeIcon(BitmapFactory.decodeResource(ctx.resources, R.mipmap.ic_launcher))
-                        .setSmallIcon(R.drawable.app_logo) //Asked to be removed by Nitesh
-                        .setContentTitle(title)
+                    val mBuilder: Notification =
+                        NotificationCompat.Builder(ctx, notificationChannelId)
+                            .setLargeIcon(
+                                BitmapFactory.decodeResource(
+                                    ctx.resources,
+                                    R.mipmap.ic_launcher
+                                )
+                            )
+                            .setSmallIcon(R.drawable.app_logo) //Asked to be removed by Nitesh
+                            .setContentTitle(title)
                         .setTicker(message)
                         .setDeleteIntent(cancelIntent)
                         .setContentIntent(pendingIntent)
