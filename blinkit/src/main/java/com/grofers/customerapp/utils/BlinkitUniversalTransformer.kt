@@ -80,7 +80,7 @@ object BlinkitUniversalTransformer {
                 buttonData.clickAction =
                     ActionItemData(actionData = BlinkitDeeplinkActionData(data.headerConfig?.buttonDeeplink))
             }
-            val paddingStart =
+            val marginStart =
                 data.headerConfig?.image?.let { R.dimen.qd_margin_0 } ?: run { com.zomato.ui.lib.R.dimen.sushi_spacing_mini }
 
             val paddingBottom = data.headerConfig?.subtitle?.let { R.dimen.qd_margin_8 }
@@ -105,7 +105,7 @@ object BlinkitUniversalTransformer {
                 ),
                 rightButton = buttonData,
                 layoutConfig = LayoutConfigData(
-                    paddingStart = paddingStart,
+                    marginStart = marginStart,
                     paddingEnd = com.zomato.ui.lib.R.dimen.dimen_0,
                     paddingBottom = paddingBottom,
                     paddingTop = R.dimen.qd_margin_8
