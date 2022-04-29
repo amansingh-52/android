@@ -489,7 +489,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             !LoginSignUpUtils.isUserLoggedIn() && PreferencesManager.getBoolean(
                 CommonLib.SharedPrefsKeys.SHOW_ONBOARDING,
                 true
-            ) -> {
+            ) && intentDeeplink.isNullOrEmpty() -> {
                 startActivityLogin(LoginEntrySource.APP_LAUNCH)
             }
             AddressAndLocationHelper.checkIfLocationAbsent() -> {
