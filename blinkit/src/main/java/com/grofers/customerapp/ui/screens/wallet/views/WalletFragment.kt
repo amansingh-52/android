@@ -80,10 +80,9 @@ class WalletFragment : BaseToolbarFragment<FragmentWalletBinding>() {
 
     private fun initViews() {
         baseRvView.init()
-        removeToolbarElevation()
     }
 
-    override fun getInitialScreenTitle(): String = ""
+    override fun getInitialScreenTitle(): String = ResourceUtils.getString(R.string.wallet_details_title)
 
     companion object {
         @JvmStatic

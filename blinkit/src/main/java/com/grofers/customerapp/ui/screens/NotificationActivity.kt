@@ -16,6 +16,10 @@ import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.models.NoContentViewData
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.common.ToolbarCallback
+import com.grofers.quickdelivery.common.setCallback
+import com.grofers.quickdelivery.common.setElevation
+import com.grofers.quickdelivery.common.setToolbarTitle
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -31,23 +35,17 @@ class NotificationActivity : BaseActivity<ActivityNotificationBinding>(), CTInbo
     override val bindingInflater: (LayoutInflater) -> ActivityNotificationBinding
         get() = ActivityNotificationBinding::inflate
 
+    private fun initializeActionBar() {
+        binding.includeToolbarSearch.apply {
+            setElevation(5f)
+            setToolbarTitle(getString(R.string.my_inbox))
+            setCallback(toolbarCallback)
+        }
+    }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == android.R.id.home) onBackPressed()
         return super.onOptionsItemSelected(item)
-    }
-
-    private fun initializeActionBar() {
-        // Set up your ActionBar
-        setSupportActionBar(binding.toolbar)
-        supportActionBar?.apply {
-            setDisplayHomeAsUpEnabled(true)
-            setDisplayShowTitleEnabled(false)
-            setDisplayShowHomeEnabled(true)
-            setHomeButtonEnabled(true)
-        }
-        supportActionBar?.setHomeAsUpIndicator(R.drawable.arrow_back)
-        binding.toolbarTitle.text = this.getString(R.string.my_inbox)
     }
 
     override fun inboxDidInitialize() {
@@ -93,5 +91,12 @@ class NotificationActivity : BaseActivity<ActivityNotificationBinding>(), CTInbo
             initializeInbox()
         }
     }
+    private val toolbarCallback = object : ToolbarCallback {
+        override fun onLeftIconClick() {
+            onBackPressed()
+        }
 
+        override fun onRightIconClick() {
+        }
+    }
 }

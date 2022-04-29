@@ -39,8 +39,8 @@ class UserAddressesFragment : BaseToolbarFragment<FragmentUserAddressesBinding>(
     LocationSearchAdapter.LocationInteraction {
     
     private var locationSearchAdapter: LocationSearchAdapter? = null
-    
-    override fun getInitialScreenTitle(): String = ""
+
+    override fun getInitialScreenTitle(): String = getString(R.string.my_addresses_title)
     
     override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentUserAddressesBinding
         get() = FragmentUserAddressesBinding::inflate
@@ -75,7 +75,7 @@ class UserAddressesFragment : BaseToolbarFragment<FragmentUserAddressesBinding>(
         viewModel.userAddressesLiveData.observe(viewLifecycleOwner) { addressList ->
             if (!addressList.addresses.isNullOrEmpty()) {
                 val addressItems = arrayListOf<RecyclerViewDataInterface>().apply {
-                    add(AddressUtils.myAddressItem)
+//                    add(AddressUtils.myAddressItem)
                     add(AddressUtils.addNewAddressItem)
                     addAll(addressList.addresses ?: listOf())
                 }
