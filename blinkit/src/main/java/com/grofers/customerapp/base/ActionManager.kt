@@ -7,6 +7,7 @@ import com.grofers.quickdelivery.base.action.blinkitaction.BlinkitDeeplinkAction
 import com.grofers.quickdelivery.base.action.popup.BlinkitDialogFragment
 import com.grofers.quickdelivery.base.action.popup.BlinkitPopupData
 import com.grofers.quickdelivery.base.action.popup.BottomShowcaseData
+import com.grofers.quickdelivery.base.action.popup.deserializer.BlinkitGenericDialogData
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.data.interaction.OpenDialerAction
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.util.placeCall
 import com.zomato.ui.atomiclib.data.action.ActionItemData
@@ -33,7 +34,7 @@ object ActionManager {
                     }
                 }
             }
-            is BlinkitPopupData -> {
+            is BlinkitGenericDialogData -> {
                 (context as? FragmentActivity)?.supportFragmentManager?.let {
                     it.fragments.find { it1 -> it1 is BlinkitDialogFragment }?.let { return }
 
