@@ -18,7 +18,6 @@ import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.models.NoConte
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.common.ToolbarCallback
 import com.grofers.quickdelivery.common.setCallback
-import com.grofers.quickdelivery.common.setElevation
 import com.grofers.quickdelivery.common.setToolbarTitle
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -37,7 +36,6 @@ class NotificationActivity : BaseActivity<ActivityNotificationBinding>(), CTInbo
 
     private fun initializeActionBar() {
         binding.includeToolbarSearch.apply {
-            setElevation(5f)
             setToolbarTitle(getString(R.string.my_inbox))
             setCallback(toolbarCallback)
         }
