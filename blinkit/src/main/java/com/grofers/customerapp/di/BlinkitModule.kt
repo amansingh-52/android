@@ -3,6 +3,7 @@ package com.grofers.customerapp.di
 import android.content.Context
 import com.grofers.customerapp.common.GrofersToast
 import com.grofers.customerapp.common.deviceInfo.DeviceInfoRepo
+import com.grofers.customerapp.utils.InAppUpdateUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
 import dagger.Module
@@ -40,6 +41,12 @@ object BlinkitModule {
     @Singleton
     fun providesGrofersToast(@ApplicationContext context: Context?): GrofersToast {
         return GrofersToast(context)
+    }
+
+    @Provides
+    @Singleton
+    fun providesInAppUpdateUtils(@ApplicationContext context: Context): InAppUpdateUtils {
+        return InAppUpdateUtils(context)
     }
 
 }

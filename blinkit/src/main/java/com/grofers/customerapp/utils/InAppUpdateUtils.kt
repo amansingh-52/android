@@ -2,6 +2,7 @@ package com.grofers.customerapp.utils
 
 import android.app.Activity.RESULT_CANCELED
 import android.app.Activity.RESULT_OK
+import android.content.Context
 import android.content.IntentSender
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
@@ -26,13 +27,10 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.lang.ref.WeakReference
 import javax.inject.Inject
 
-class InAppUpdateUtils @Inject constructor() {
+class InAppUpdateUtils @Inject constructor(var applicationContext: Context) {
     companion object {
         const val IN_APP_UPDATE_REQUEST_CODE = 352
     }
-
-    @ApplicationContext
-    lateinit var applicationContext: BlinkitApplication
 
     @Inject
     lateinit var grofersToast: GrofersToast
