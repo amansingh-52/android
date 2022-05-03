@@ -21,21 +21,17 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.GrofersToast
 import com.grofers.customerapp.core.logger.Log
-import dagger.hilt.android.AndroidEntryPoint
-//import com.grofers.customerapp.analyticsv2.AnalyticsManager
-//import com.grofers.customerapp.analyticsv2.events.core.TrackPayload
-//import com.grofers.customerapp.analyticsv2.events.models.EventConstants
+import dagger.hilt.android.qualifiers.ApplicationContext
 
 import java.lang.ref.WeakReference
 import javax.inject.Inject
 
-@AndroidEntryPoint
-class InAppUpdateUtils {
+class InAppUpdateUtils @Inject constructor() {
     companion object {
         const val IN_APP_UPDATE_REQUEST_CODE = 352
     }
 
-    @Inject
+    @ApplicationContext
     lateinit var applicationContext: BlinkitApplication
 
     @Inject
