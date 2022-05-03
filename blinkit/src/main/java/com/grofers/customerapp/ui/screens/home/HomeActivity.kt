@@ -48,6 +48,7 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.Location
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.utils.InAppUpdateUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.common.QdStatusBarConfig
@@ -70,12 +71,17 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
     OnTabReselectedListener, LocationSelectedListener, AeroBarObservable,
     SubTabToTabsFragmentCommunicator,
     AerobarStateListener, AerobarLayoutListener, WidgetizedCartStripRemoveActivity {
+
+    @Inject
+    lateinit var inAppUpdateUtils : InAppUpdateUtils
+
     private var _curAddress: Address? = null
     private var locationManager: LocationManager? = null
     private val previousLatLon = LocationHelper.getPreviousLatLng()
@@ -186,6 +192,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         addAnimationListeners()
         registerReceivers()
         CrystalAerobarProvider.registerViewLifecycleOwner(this)
+        inAppUpdateUtils.init(lifecycle, this)
         val shouldFetchNearestAddress = false
         val prevLatLon: LatLon? = null
         if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
@@ -477,6 +484,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         updateCurrentAddress(config)
         openFeed()
         handleDeeplink()
+        checkForUpdates(config)
     }
 
     private fun onAnimationFinished() {
@@ -499,6 +507,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             else -> {
                 onFeedShown()
             }
+        }
+    }
+
+    fun checkForUpdates(config: PrimaryConfigData) {
+        if (config.updateRequired) {
+            inAppUpdateUtils.checkForUpdates(config.forceUpdate)
         }
     }
 
@@ -593,10 +607,16 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (resultCode == ActivityLogin.CODE_FINISH) {
-            finish()
-        } else {
-            onFeedShown()
+        when (resultCode) {
+            ActivityLogin.CODE_FINISH -> {
+                finish()
+            }
+            InAppUpdateUtils.IN_APP_UPDATE_REQUEST_CODE -> {
+                inAppUpdateUtils.handleActivityResult(resultCode)
+            }
+            else -> {
+                onFeedShown()
+            }
         }
     }
 

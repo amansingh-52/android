@@ -143,4 +143,6 @@
         <item>Tomatoes are the world\'s highest-value crop.</item>
         <item>The word \'potato\' comes from the Spanish word patata</item>
     </string-array>
+
+    <string name="inapp_update_download">An update has just been downloaded.</string>
 </resources>

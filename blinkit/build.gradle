@@ -158,6 +158,7 @@ dependencies {
     implementation 'com.google.firebase:firebase-perf'
     implementation "com.google.android.gms:play-services-location:${ANDROID_PLAY_SERVICES_LOCATION_VERSION}"
     implementation "com.google.android.gms:play-services-maps:${ANDROID_PLAY_SERVICES_LOCATION_VERSION}"
+    implementation "com.google.android.play:core:${ANDROID_PLAY_CORE_VERSION}"
     implementation(name: "truesdk-0.5", ext: "aar")
     implementation "com.google.android.gms:play-services-auth:${ANDROID_PLAY_SERVICES_AUTH_VERSION}"
     //Butterknife

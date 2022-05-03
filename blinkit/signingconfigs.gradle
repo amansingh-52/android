@@ -15,7 +15,7 @@ android.signingConfigs {
         try {
             keyAlias 'GrofersConsumerApplication'
             keyPassword KEY_PASSWORD
-            storeFile file(project.rootDir.path + 'keystore/consumer_keystore.jks')
+            storeFile file(project.rootDir.path + '/keystore/consumer_keystore.jks')
             storePassword KEYSTORE_PASSWORD
         }
         catch (ex) {
