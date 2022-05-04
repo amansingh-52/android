@@ -54,16 +54,7 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.ApiRequestType
-import com.grofers.quickdelivery.base.init.AddressSelectionType
-import com.grofers.quickdelivery.base.init.ApiExceptionData
-import com.grofers.quickdelivery.base.init.ContactDetails
-import com.grofers.quickdelivery.base.init.HostAppType
-import com.grofers.quickdelivery.base.init.InitModel
-import com.grofers.quickdelivery.base.init.LoadingErrorStateData
-import com.grofers.quickdelivery.base.init.LocationDetails
-import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
-import com.grofers.quickdelivery.base.init.UserAddress
-import com.grofers.quickdelivery.base.init.UserDetails
+import com.grofers.quickdelivery.base.init.*
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.common.preferences.PreferencesManager.CART_ID
@@ -89,6 +80,7 @@ import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.init.AtomicUiKit
 import com.zomato.zimageloader.ZImageLoader
 import dagger.hilt.android.HiltAndroidApp
+import io.branch.referral.Branch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
@@ -524,6 +516,12 @@ class BlinkitApplication : Application(), Configuration.Provider {
     }
 
     private fun initialiseThirdPartyLibs() {
+        initFcm()
+        initClevertap()
+        initBranch()
+    }
+
+    private fun initFcm() {
         FirebaseMessaging.getInstance().token.addOnCompleteListener { task: Task<String> ->
             if (!task.isSuccessful) {
                 Timber.tag(TAG).d("getInstanceId failed")
@@ -531,8 +529,18 @@ class BlinkitApplication : Application(), Configuration.Provider {
             }
             NotificationUtil.updateFCMToken(applicationContext, task.result.toString())
         }
+    }
 
+    private fun initClevertap() {
         ClevertapManager.init(this, remoteConfigUtils)
+    }
+
+    private fun initBranch() {
+        Branch.expectDelayedSessionInitialization(true)
+        // Branch logging for debugging
+        Branch.enableLogging()
+        // Branch object initialization
+        Branch.getAutoInstance(this)
     }
 
     private fun initialiseZomatoChatSDK() {

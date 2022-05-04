@@ -21,11 +21,11 @@ import com.grofers.customerapp.common.builderOneTimeRequest
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.models.notification.DiscountCoupon
 import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.ui.screens.support.utils.Constants
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.zomato.chatsdk.activities.ChatSDKDeepLinkRouter
 import com.zomato.commons.helpers.toBundle
-import timber.log.Timber
 import java.util.*
 
 object NotificationUtil {
@@ -39,9 +39,18 @@ object NotificationUtil {
             ?.toLongOrNull() ?: 0L) < System.currentTimeMillis() / 1000
 
         return when {
-            notificationPayload.containsKey(BaseFcmService.TYPE_ID).not() -> true
-            notificationPayload[BaseFcmService.TITLE].isNullOrEmpty() || notificationPayload[BaseFcmService.MESSAGE].isNullOrEmpty() -> true
-            isExpired -> true
+            notificationPayload.containsKey(BaseFcmService.TYPE_ID).not() -> {
+                Log.d(FCM_TAG, "fcm: type id is empty/null", CommonLib.Priority.HIGH)
+                true
+            }
+            notificationPayload[BaseFcmService.TITLE].isNullOrEmpty() || notificationPayload[BaseFcmService.MESSAGE].isNullOrEmpty() -> {
+                Log.d(FCM_TAG, "fcm: title or message is nullOrEmpty", CommonLib.Priority.HIGH)
+                true
+            }
+            isExpired -> {
+                Log.d(FCM_TAG, "fcm: exceeds expiry timestamp", CommonLib.Priority.HIGH)
+                true
+            }
             else -> false
         }
     }
@@ -113,7 +122,7 @@ object NotificationUtil {
         isMainAction: Boolean
     ): PendingIntent? {
         val context = BlinkitApplication.applicationContext()
-        val intentToOpen: Intent = launchIntent(payloadBundle.getString(CommonLib.BundleConstants.DEEPLINK_URI))
+        val intentToOpen: Intent = launchIntent(payloadBundle.getString(DEEPLINK_URI))
 
         intentToOpen.flags = (Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
         intentToOpen.putExtra(CommonLib.BundleConstants.FROM_NOTIFICATION, true)
@@ -122,8 +131,8 @@ object NotificationUtil {
         intentToOpen.putExtra(CommonLib.BundleConstants.NOTIFICATION_ACTION_MAIN, isMainAction)
         intentToOpen.putExtra(CommonLib.Firebase.TAG_SOURCE, CommonLib.Firebase.SOURCE_NOTIFICATION)
         intentToOpen.putExtra(
-            CommonLib.BundleConstants.DEEPLINK_URI,
-            payloadBundle.getString(CommonLib.BundleConstants.DEEPLINK_URI)
+            DEEPLINK_URI,
+            payloadBundle.getString(DEEPLINK_URI)
         )
 
         return context?.let {
@@ -137,20 +146,13 @@ object NotificationUtil {
         PendingIntent.FLAG_UPDATE_CURRENT
     }
 
-    private val getCancelCurrentNotificationFlag =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_CANCEL_CURRENT
-        } else {
-            PendingIntent.FLAG_CANCEL_CURRENT
-        }
-
     fun setNotificationManager(notificationManager: NotificationManager?) {
         mNotificationManager = notificationManager
     }
 
     fun updateFCMToken(context: Context?, regToken: String?) {
         if (regToken?.isNotEmpty() == true) {
-            Timber.d("Registration ID received from Firebase : $regToken")
+            Log.d(FCM_TAG,"Registration ID received from Firebase : $regToken", CommonLib.Priority.HIGH)
 
             if (context != null && DeviceInfo.storeRegistrationId(regToken)) {
                 PreferencesManager.remove(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER)

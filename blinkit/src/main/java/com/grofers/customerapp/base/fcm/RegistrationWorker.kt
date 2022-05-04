@@ -6,14 +6,15 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.google.android.gms.ads.identifier.AdvertisingIdClient
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.deviceInfo.DeviceInfoRepo
 import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.core.logger.Log
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import timber.log.Timber
 
 @HiltWorker
 class RegistrationWorker @AssistedInject constructor(
@@ -31,7 +32,7 @@ class RegistrationWorker @AssistedInject constructor(
             val registrationId: String
             try {
                 registrationId = DeviceInfo.getRegistrationId()
-                Timber.tag(TAG).d("Registration Token : $registrationId")
+                Log.d(TAG, "Registration Token : $registrationId", CommonLib.Priority.HIGH)
                 try {
                     val adInfo = getAdvertisingIdInfo()
                     if (adInfo != null) {
@@ -39,7 +40,11 @@ class RegistrationWorker @AssistedInject constructor(
                         DeviceInfo.setIsLimitTrackingEnabled(adInfo.isLimitAdTrackingEnabled)
                     }
                 } catch (e: Exception) {
-                    Timber.tag(TAG).d(e)
+                    Log.e(
+                        TAG,
+                        DeeplinkException(e.message),
+                        CommonLib.Priority.HIGH
+                    )
                 }
 
                 if (!sentToken) {
@@ -53,16 +58,20 @@ class RegistrationWorker @AssistedInject constructor(
                 DeviceInfo.subscribeTopics()
                 PreferencesManager.putBoolean(CommonLib.SharedPrefsKeys.IS_SESSION_START, true)
             } catch (exception: Exception) {
-                Timber.tag(TAG).d(exception)
+                Log.e(
+                    TAG,
+                    DeeplinkException(exception.message),
+                    CommonLib.Priority.HIGH
+                )
                 PreferencesManager.putBoolean(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER, false)
             }
 
             sentToken =
                 PreferencesManager.getBoolean(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER, false)
             if (sentToken) {
-                Timber.tag(TAG).d("Sent gcm key to Server")
+                Log.d(TAG, "Sent gcm key to Server", CommonLib.Priority.HIGH)
             } else {
-                Timber.tag(TAG).d("Gcm key not sent to Server")
+                Log.d(TAG, "Gcm key not sent to Server", CommonLib.Priority.HIGH)
             }
             Result.success()
         } catch (throwable: Throwable) {
@@ -75,7 +84,11 @@ class RegistrationWorker @AssistedInject constructor(
         try {
             adInfo = AdvertisingIdClient.getAdvertisingIdInfo(applicationContext)
         } catch (e: Exception) {
-            Timber.tag(TAG).d(e)
+            Log.e(
+                TAG,
+                DeeplinkException(e.message),
+                CommonLib.Priority.HIGH
+            )
         } catch (outOfMemoryError: OutOfMemoryError) {
         }
 

@@ -190,4 +190,7 @@ dependencies {
     implementation "com.zomato.android:zcommons-release:0.1.0"
     implementation "paymentsAndroidSDK:paymentkit-release:${rootConfiguration.paymentSDK}"
 
+    //Branch io
+    implementation 'io.branch.sdk.android:library:5.1.0'
+
 }

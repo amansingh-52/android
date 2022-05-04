@@ -15,10 +15,14 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.R
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.models.notification.NotificationActions
+import com.grofers.customerapp.core.logger.Log
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.zimageloader.ZImageLoader
-import timber.log.Timber
+
+const val FCM_TAG = "FCM_SERVICE"
 
 abstract class BaseFcmService : FirebaseMessagingService() {
 
@@ -45,7 +49,7 @@ abstract class BaseFcmService : FirebaseMessagingService() {
         fun loadImageBitmap(url: String?) = try {
             ZImageLoader.loadBitmap(url)
         } catch (e: OutOfMemoryError) {
-            Timber.e(e)
+            Log.e(FCM_TAG, DeeplinkException(e.message), CommonLib.Priority.HIGH)
             null
         }
 
@@ -134,12 +138,12 @@ abstract class BaseFcmService : FirebaseMessagingService() {
 
     override fun onNewToken(newToken: String) {
         super.onNewToken(newToken)
-        Timber.d("fcm_test_base: new Token $newToken")
+        Log.d(FCM_TAG, "fcm_test_base: new Token $newToken", CommonLib.Priority.HIGH)
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        Timber.d("fcm_test: onDestroy")
+        Log.d(FCM_TAG, "fcm_test: onDestroy", CommonLib.Priority.HIGH)
     }
 
     companion object {

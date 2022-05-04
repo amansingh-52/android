@@ -1,0 +1,250 @@
+package com.grofers.customerapp.base.deeplink
+
+import android.net.Uri
+import android.text.TextUtils
+import com.grofers.customerapp.common.CommonLib
+import timber.log.Timber
+
+private const val WEB_GET_SEARCH_QUERY_PARAM = "q"
+private const val WEB_BAND_ID_QUERY_PARAM = "brand"
+private const val WEB_PRODUCT_ID_QUERY_PARAM = "prid"
+private const val WEB_LISTING_QUERY_PARAM = "cid"
+private const val WEB_COLLECTION_QUERY_PARAM = "clid"
+private var LOG_TAG = DeeplinkUtils::class.java.simpleName
+
+object DeeplinkUtils {
+
+    const val GROFERS_HOST = "grofers"
+    const val BLINKIT_HOST = "blinkit"
+    const val CLICKED_BRANCH_LINK = "+clicked_branch_link"
+
+    private const val WEB_ROUTE_COLLECTION = "cln"
+    private const val WEB_ROUTE_LISTING = "cn"
+    private const val WEB_ROUTE_PDP = "prn"
+
+    //https://grofers.atlassian.net/browse/CUST-986 this story is for converting web links to grofers/blinkit schema link
+    @JvmStatic
+    fun convertWebToAppLink(deepLink: String): Uri {
+        return Uri.parse(deepLink)?.let { webUri ->
+            val pathList = webUri.pathSegments
+
+            if (pathList.isNullOrEmpty()) getUriForHome()
+
+            when {
+                isSearchUri(webUri) -> {
+                    getUriForSearch(
+                        webUri.getQueryParameter(WEB_GET_SEARCH_QUERY_PARAM),
+                        webUri.getQueryParameter(CommonLib.BundleConstants.SEARCH_SUGGESTION_TYPE)
+                    )
+                }
+                isBrand(webUri) -> {
+                    val brandPosition = pathList.indexOf(WEB_BAND_ID_QUERY_PARAM)
+                    if (brandPosition >= 0) {
+                        getUriForSearch(
+                            pathList[brandPosition + 1],
+                            CommonLib.DEEPLINK_BRAND_SUGGESTION_TYPE
+                        )
+                    } else {
+                        getWebFullUri(webUri)
+                    }
+                }
+                isPDP(webUri) -> {
+                    val pridPosition = pathList.indexOf(WEB_PRODUCT_ID_QUERY_PARAM)
+                    getUriForPDP(pathList[pridPosition + 1])
+                }
+                isListing(webUri) -> {
+                    getUriForListing(pathList) ?: getWebFullUri(webUri)
+                }
+                isCollectionUri(webUri) -> {
+                    getUriForCollection(pathList) ?: getWebFullUri(webUri)
+                }
+                isPayment(webUri) -> {
+                    getUriForPayment(webUri.buildUpon())
+                }
+                isInAppWeb(webUri) -> {
+                    getUriForInAppWeb(webUri.buildUpon())
+                }
+                else -> {
+                    getWebFullUri(webUri)
+                }
+            }
+        } ?: getUriForHome()
+    }
+
+    private fun isCollectionUri(webUri: Uri): Boolean =
+        (webUri.pathSegments.contains(
+            WEB_ROUTE_COLLECTION
+        ) && webUri.pathSegments.contains(
+            WEB_COLLECTION_QUERY_PARAM
+        ))
+
+    private fun getUriForCollection(pathList: List<String>): Uri? {
+        val collectionIdIndex = pathList.indexOf(WEB_COLLECTION_QUERY_PARAM)
+        if (collectionIdIndex >= 0) {
+            val collectionId =
+                if (pathList.size > collectionIdIndex + 1) pathList[collectionIdIndex + 1] else ""
+            val catId =
+                if (pathList.size > collectionIdIndex + 2) pathList[collectionIdIndex + 2] else ""
+
+            return when {
+                collectionId.isNotEmpty() -> {
+                    val builder = getBasicURIBuilder()
+                    builder.authority(AppActions.COLLECTION_PRODUCTS.toString())
+                    builder.appendQueryParameter(CommonLib.COLLECTION_ID, collectionId)
+                    if (catId.isNotEmpty()) builder.appendQueryParameter(
+                        CommonLib.COLLECTION_CAT_ID,
+                        catId
+                    )
+                    builder.build()
+                }
+                else -> null
+            }
+
+        }
+
+        return null
+    }
+
+    private fun getWebFullUri(url: Uri): Uri {
+        val builder = Uri.Builder()
+        builder.scheme(GROFERS_HOST).authority(AppActions.WEB_FULL.toString())
+            .appendQueryParameter(CommonLib.BundleConstants.INTERNAL_WEB_URL, url.toString())
+        return builder.build()
+    }
+
+
+    private fun isInAppWeb(webUri: Uri): Boolean =
+        AppActions.IN_APP_WEBVIEW.toString() == webUri.pathSegments[0]
+
+    private fun getUriForInAppWeb(webUri: Uri.Builder): Uri {
+        webUri.scheme(GROFERS_HOST)
+        webUri.authority(AppActions.IN_APP_WEBVIEW.toString())
+        webUri.path("")
+        return webUri.build()
+    }
+
+    private fun isSearchUri(webUri: Uri): Boolean {
+        // https://grofers.com/s/?q=patanjali+face+wash&suggestion_type=0&t=1
+        return "s" == webUri.pathSegments[0] && !TextUtils.isEmpty(
+            webUri.getQueryParameter(
+                WEB_GET_SEARCH_QUERY_PARAM
+            )
+        )
+    }
+
+    private fun isBrand(webUri: Uri): Boolean {
+        // https://grofers.com/brand/patanjali
+        return webUri.pathSegments.size >= 2 && WEB_BAND_ID_QUERY_PARAM == webUri.pathSegments[0]
+    }
+
+    private fun isPDP(webUri: Uri): Boolean {
+        // https://grofers.com/prn/patanjali-salt/prid/53708
+        return WEB_ROUTE_PDP == webUri.pathSegments[0] && webUri.pathSegments.contains(
+            WEB_PRODUCT_ID_QUERY_PARAM
+        )
+    }
+
+    // https://grofers.com/cn/fruits-vegetables/fruits/cid/9/924 : (l0_cat/l1_cat)
+    private fun isListing(webUri: Uri): Boolean =
+        webUri.pathSegments.contains(WEB_ROUTE_LISTING) && webUri.pathSegments.contains(
+            WEB_LISTING_QUERY_PARAM
+        )
+
+    private fun isPayment(webUri: Uri): Boolean = AppActions.PAYMENT.toString() == webUri.pathSegments[0]
+
+    private fun getUriForSearch(
+        searchPhrase: String?,
+        suggestionType: String?
+    ): Uri {
+        val builder = getBasicURIBuilder()
+        builder.authority(AppActions.SEARCH_PRODUCTS.toString())
+        if (!TextUtils.isEmpty(searchPhrase)) builder.appendQueryParameter(
+            CommonLib.BundleConstants.SEARCH_PHRASE,
+            searchPhrase
+        )
+        if (!TextUtils.isEmpty(suggestionType)) builder.appendQueryParameter(
+            CommonLib.BundleConstants.SEARCH_SUGGESTION_TYPE,
+            suggestionType
+        )
+        return builder.build()
+    }
+
+    private fun getUriForPDP(productId: String): Uri {
+        val builder = getBasicURIBuilder()
+        builder.authority(AppActions.PDP.toString())
+        if (!TextUtils.isEmpty(productId)) builder.appendQueryParameter(
+            CommonLib.BundleConstants.PRODUCT_ID,
+            productId
+        )
+        builder.appendQueryParameter(CommonLib.BundleConstants.IS_WEBLINK, true.toString())
+        return builder.build()
+    }
+
+    private fun getUriForListing(pathList: List<String>): Uri? {
+        val listingIdIndex = pathList.indexOf(WEB_LISTING_QUERY_PARAM)
+        if (listingIdIndex >= 0) {
+            val primaryCategoryId =
+                if (pathList.size > listingIdIndex + 1) pathList[listingIdIndex + 1] else ""
+            val secondaryCategoryId =
+                if (pathList.size > listingIdIndex + 2) pathList[listingIdIndex + 2] else ""
+
+            return when {
+                primaryCategoryId.isNotEmpty() -> {
+                    val builder = getBasicURIBuilder()
+                    builder.authority(AppActions.LISTING.toString())
+                    builder.appendQueryParameter(
+                        CommonLib.LISITNG_PRIMARY_CAT_ID,
+                        primaryCategoryId
+                    )
+                    if (secondaryCategoryId.isNotEmpty()) builder.appendQueryParameter(
+                        CommonLib.LISITNG_SECONDARY_CAT_ID,
+                        secondaryCategoryId
+                    )
+                    builder.build()
+                }
+                else -> null
+            }
+
+        }
+
+        return null
+    }
+
+    private fun getUriForPayment(webUri: Uri.Builder): Uri {
+        webUri.scheme(GROFERS_HOST)
+        webUri.authority(AppActions.PAYMENT.toString())
+        webUri.path("")
+        return webUri.build()
+    }
+
+    private fun getUriForHome(): Uri {
+        val builder = getBasicURIBuilder()
+        builder.authority(AppActions.HOME.toString())
+        return builder.build()
+    }
+
+    private fun getBasicURIBuilder(): Uri.Builder {
+        val builder = Uri.Builder()
+        builder.scheme(GROFERS_HOST)
+        return builder
+    }
+
+    /**
+     * sanitizes a given url
+     *
+     * @param url
+     * @return
+     */
+    fun sanitizeUrl(url: String): String {
+        var sanitizedUrl = url
+        try {
+            if (url.contains("\$deeplink_path")) {
+                sanitizedUrl = url.replace("\$deeplink_path", "deeplink_path")
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            Timber.tag(LOG_TAG).d(e)
+        }
+        return sanitizedUrl
+    }
+}

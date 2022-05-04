@@ -35,6 +35,7 @@ import com.truecaller.android.sdk.TrueClient
 import com.truecaller.android.sdk.TrueError
 import com.truecaller.android.sdk.TrueProfile
 import dagger.hilt.android.AndroidEntryPoint
+import io.branch.referral.Branch
 import javax.inject.Inject
 
 /**
@@ -372,6 +373,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         verification?.let {
             if (CommonLib.isUserVerifiedByServer(it)) {
                 DeviceInfo.setUserAttributes(it.userAttributes)
+                Branch.getInstance().setIdentity(it.user?.id.toString())
                 saveUserDataInSharedPreferences(it)
                 QuickDeliveryLib.getQuickDeliveryCommunicator().refreshAccessToken(it.accessToken ?: "")
                 if (!TextUtils.isEmpty(it.message)) {

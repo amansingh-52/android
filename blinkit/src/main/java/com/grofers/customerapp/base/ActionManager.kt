@@ -13,6 +13,10 @@ import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.lib.data.action.DeeplinkActionData
 
 object ActionManager {
+    private const val BASE_APP_DOMAIN = "grofers://"
+
+    const val HOME_ACTION = BASE_APP_DOMAIN + "home"
+
     fun performAction(context: Context?, blinkitGenericActionData: ActionItemData) {
         when (val actionData = blinkitGenericActionData.actionData) {
             is BlinkitDeeplinkActionData -> {

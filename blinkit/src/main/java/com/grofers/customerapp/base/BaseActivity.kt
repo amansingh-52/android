@@ -74,6 +74,7 @@ abstract class BaseActivity<VB: ViewBinding> : ViewBindingActivity<VB>(), Change
     private var uniqueId: String? = null
     private val cartProductAnimationView: ImageView? = null
     private val cartIconToolbar: View? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         var savedState = savedInstanceState
         setupCallbacks()

@@ -1,0 +1,51 @@
+package com.grofers.customerapp.base.deeplink
+
+import android.net.Uri
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.preferences.PreferencesManager
+import org.json.JSONObject
+
+object DeeplinkSourceManager {
+    const val BRANCH_DEEPLINK_PATH = "\$deeplink_path"
+    const val DEEPLINK = "deeplink"
+
+    private const val SOURCE = "source"
+    private const val CAMPAIGN = "campaign"
+    private const val MEDIUM = "medium"
+    private const val BRANCH_SOURCE = "~channel"
+    private const val BRANCH_CAMPAIGN = "~campaign"
+    private const val BRANCH_FEATURE = "~feature"
+    private const val UTM_SOURCE = "utm_source"
+    private const val UTM_CAMPAIGN = "utm_campaign"
+    private const val UTM_MEDIUM = "utm_medium"
+
+    fun handleDeeplink(deeplinkUrl: String) {
+        val properties = HashMap<String, String>()
+        addDeeplinkSourceParams(Uri.parse(deeplinkUrl), properties)
+        properties[DEEPLINK] = deeplinkUrl
+        saveSourceParams(properties)
+        sendDeeplinkFiredEvent(properties)
+    }
+
+    fun addBranchDeeplinkSourceParams(referringParams: JSONObject, properties: HashMap<String, String>) {
+        properties[CAMPAIGN] = referringParams.optString(BRANCH_CAMPAIGN)
+        properties[MEDIUM] = referringParams.optString(BRANCH_FEATURE)
+        properties[SOURCE] = referringParams.optString(BRANCH_SOURCE)
+    }
+
+    fun addDeeplinkSourceParams(deeplinkUri: Uri, properties: HashMap<String, String>) {
+        deeplinkUri.getQueryParameter(UTM_CAMPAIGN)?.let { properties[CAMPAIGN] = it }
+        deeplinkUri.getQueryParameter(UTM_MEDIUM)?.let { properties[MEDIUM] = it }
+        deeplinkUri.getQueryParameter(UTM_SOURCE)?.let { properties[SOURCE] = it }
+    }
+
+    fun saveSourceParams(properties: HashMap<String, String>){
+        PreferencesManager.putString(CommonLib.SharedPrefsKeys.ACQUIRE_CAMPAIGN, properties[CAMPAIGN])
+        PreferencesManager.putString(CommonLib.SharedPrefsKeys.ACQUIRE_SOURCE, properties[SOURCE])
+        PreferencesManager.putString(CommonLib.SharedPrefsKeys.ACQUIRE_MEDIUM, properties[MEDIUM])
+    }
+
+    fun sendDeeplinkFiredEvent(properties: HashMap<String, String>) {
+        //AnalyticsManager.track(TrackPayload(DEEPLINK_FIRED, properties))
+    }
+}

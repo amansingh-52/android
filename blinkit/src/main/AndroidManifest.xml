@@ -136,6 +136,39 @@
                     android:pathPrefix="/"
                     android:scheme="https" />
             </intent-filter>
+
+            <!-- Branch App Links -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="grfs.in"
+                    android:scheme="https" />
+
+                <data
+                    android:host="grfs-alternate.in"
+                    android:scheme="https" />
+
+                <data
+                    android:host="blnkt.in"
+                    android:scheme="https" />
+
+                <data
+                    android:host="blnkt-alternate.in"
+                    android:scheme="https" />
+
+                <data
+                    android:host="blnkt.com"
+                    android:scheme="https" />
+
+                <data
+                    android:host="blnkt-alternate.com"
+                    android:scheme="https" />
+            </intent-filter>
+
         </activity>
         <activity
             android:name=".ui.screens.home.HomeActivity"
@@ -240,7 +273,24 @@
             android:value="app_logo" />
         <meta-data
             android:name="CLEVERTAP_BACKGROUND_SYNC"
-            android:value="1" /> <!-- Otherwise, the default initializer will still run, wiping out your custom initialization and its HiltWorkerFactory -->
+            android:value="1" />
+
+        <!-- Branch io key -->
+        <meta-data
+            android:name="io.branch.sdk.BranchKey"
+            android:value="key_live_gdr8TUFND3WJ6mMpZHEG2nnozzm9616s" />
+
+        <!-- For your test app, if you have one; Again, use your actual test Branch key -->
+        <meta-data
+            android:name="io.branch.sdk.BranchKey.test"
+            android:value="key_test_ceE1LLCOC34LXdQiYVTuemccqyn871ZO" />
+
+        <!-- Branch testing (TestMode "true" to simulate fresh installs on dev environment) -->
+        <meta-data
+            android:name="io.branch.sdk.TestMode"
+            android:value="false" />
+
+        <!-- Otherwise, the default initializer will still run, wiping out your custom initialization and its HiltWorkerFactory -->
         <provider
             android:name="androidx.startup.InitializationProvider"
             android:authorities="${applicationId}.androidx-startup"

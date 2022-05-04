@@ -8,6 +8,8 @@ import android.content.pm.PackageManager
 import android.graphics.Color
 import android.location.Location
 import android.location.LocationManager
+import android.net.Uri
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
@@ -20,15 +22,20 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.grofers.customerapp.R
+import com.grofers.customerapp.base.ActionManager
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DeeplinkHelper
+import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
+import com.grofers.customerapp.base.deeplink.DeeplinkUtils
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.visibleGoneIf
+import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.databinding.ActivityHomeBinding
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarHelper
@@ -68,8 +75,12 @@ import com.zomato.ui.lib.utils.AerobarStateListener
 import com.zomato.ui.lib.utils.SubTabToTabsFragmentCommunicator
 import com.zomato.ui.lib.utils.getActivity
 import dagger.hilt.android.AndroidEntryPoint
+import io.branch.referral.Branch
+import io.branch.referral.Branch.BranchReferralInitListener
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import org.json.JSONException
+import org.json.JSONObject
 import timber.log.Timber
 import javax.inject.Inject
 
@@ -80,8 +91,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     AerobarStateListener, AerobarLayoutListener, WidgetizedCartStripRemoveActivity {
 
     @Inject
-    lateinit var inAppUpdateUtils : InAppUpdateUtils
+    lateinit var inAppUpdateUtils: InAppUpdateUtils
 
+    private val tagHome: String = HomeActivity::class.java.simpleName
     private var _curAddress: Address? = null
     private var locationManager: LocationManager? = null
     private val previousLatLon = LocationHelper.getPreviousLatLng()
@@ -92,6 +104,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private var shouldShowCartStripAndAerobar = true
 
     private var intentDeeplink: String? = null
+    private var processedDeeplink: String? = null
+
     private val homeViewModel by lazy {
         ViewModelProvider(
             this,
@@ -127,13 +141,17 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         registerForActivityResult(StartActivityForResult()) { result ->
             when (result.resultCode) {
                 Activity.RESULT_OK -> {
-                    if (LocationHelper.isPreviousLatLonPresent()) {
-                        fetchConfig(true, null)
-                    } else if (canFetchDeviceLatLon()) {
-                        binding.shimmerBackground.visibility = View.VISIBLE
-                        setDeviceLocationResultCallback(deviceLocationResultCallback)
-                    } else {
-                        openAddressBottomSheet()
+                    when {
+                        LocationHelper.isPreviousLatLonPresent() -> {
+                            fetchConfig(true, null)
+                        }
+                        canFetchDeviceLatLon() -> {
+                            binding.shimmerBackground.visibility = View.VISIBLE
+                            setDeviceLocationResultCallback(deviceLocationResultCallback)
+                        }
+                        else -> {
+                            openAddressBottomSheet()
+                        }
                     }
                 }
                 else -> {
@@ -202,17 +220,31 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
 
         intentDeeplink = intent.getDeeplinkString()
+        saveDeeplinkFromUrl(intentDeeplink)
     }
 
     override fun onNewIntent(newIntent: Intent?) {
         this.intent = newIntent
         super.onNewIntent(newIntent)
         intentDeeplink = intent.getDeeplinkString()
-        handleDeeplink()
+        saveDeeplinkFromUrl(intentDeeplink)
+        handleNativeDeeplink()
+
+        // if activity is in foreground (or in backstack but partially visible) launching the same
+        // activity will skip onStart, handle this case with reInitSession
+        try {
+            if (intent != null &&
+                intent.hasExtra("branch_force_new_session") &&
+                intent.getBooleanExtra("branch_force_new_session", false)
+            ) {
+                Branch.sessionBuilder(this).withCallback(branchReferralInitListener).reInit()
+            }
+        } catch (e: Exception) {
+        }
     }
 
-    private fun handleDeeplink() {
-        intentDeeplink?.let { DeeplinkHelper().handleDeeplinkActionData(this, it) }
+    private fun handleNativeDeeplink() {
+        DeeplinkHelper().openNativeDeeplink(this, processedDeeplink)
     }
 
     override fun showBottomNavBar() {
@@ -418,25 +450,27 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         val locationInfo: LocationInfo? = config.locationInfo
 
         // Case when nearby address is autoselected
-        if (nearestAddresses?.isNotEmpty() == true) {
-            val nearestAddress: Address = nearestAddresses[0]
-            LocationHelper.onLocationChanged(nearestAddress)
-            AddressUtils.sendAddressToQdSdk(nearestAddress)
-        }
-        // Case when current location is autoselected
-        else if (locationInfo != null) {
-            val geocodeAddressResult = locationInfo.geocodeResult?.addressResults.getSafely(0)
-            val address = Address(
-                lat = LocationHelper.getPreviousLatLng().latitude,
-                lon = LocationHelper.getPreviousLatLng().longitude,
-                addressLineFirst = geocodeAddressResult?.formattedAddress ?: ""
-            )
-            LocationHelper.onLocationChanged(address)
-            AddressUtils.sendAddressToQdSdk(address)
-        }
-        // Case when manual location is selected
-        else {
-            AddressUtils.sendAddressToQdSdk(_curAddress)
+        when {
+            nearestAddresses?.isNotEmpty() == true -> {
+                val nearestAddress: Address = nearestAddresses[0]
+                LocationHelper.onLocationChanged(nearestAddress)
+                AddressUtils.sendAddressToQdSdk(nearestAddress)
+            }
+            // Case when current location is autoselected
+            locationInfo != null -> {
+                val geocodeAddressResult = locationInfo.geocodeResult?.addressResults.getSafely(0)
+                val address = Address(
+                    lat = LocationHelper.getPreviousLatLng().latitude,
+                    lon = LocationHelper.getPreviousLatLng().longitude,
+                    addressLineFirst = geocodeAddressResult?.formattedAddress ?: ""
+                )
+                LocationHelper.onLocationChanged(address)
+                AddressUtils.sendAddressToQdSdk(address)
+            }
+            // Case when manual location is selected
+            else -> {
+                AddressUtils.sendAddressToQdSdk(_curAddress)
+            }
         }
     }
 
@@ -483,7 +517,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private fun redirectToHome(config: PrimaryConfigData) {
         updateCurrentAddress(config)
         openFeed()
-        handleDeeplink()
+        handleNativeDeeplink()
         checkForUpdates(config)
     }
 
@@ -620,8 +654,124 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
     }
 
+    override fun onStart() {
+        super.onStart()
+        try {
+            Branch.sessionBuilder(this).withCallback(branchReferralInitListener)
+                .withData(intent?.data).init()
+        } catch (e: Exception) {
+        }
+    }
+
     override fun onStop() {
         super.onStop()
         intentDeeplink = null
+        processedDeeplink = null
+    }
+
+    // do stuff with deep link data (nav to page, display content, etc)
+    private val branchReferralInitListener = BranchReferralInitListener { linkProperties, error ->
+        Log.d(tagHome, "Branch Session Init: $linkProperties", CommonLib.Priority.HIGH)
+        error?.let {
+            Log.e("Branch Error", DeeplinkException(it.message), CommonLib.Priority.HIGH)
+        } ?: run {
+            intentDeeplink?.let {
+                try {
+                    if (linkProperties?.getBoolean(DeeplinkUtils.CLICKED_BRANCH_LINK) == true) {
+                        handleBranchDeeplinkParam(linkProperties)
+                    }
+                } catch (e: JSONException) {
+                    e.printStackTrace()
+                    Log.e("Branch Error", DeeplinkException(e.message), CommonLib.Priority.HIGH)
+                }
+            }
+        }
+    }
+
+    /**
+     * use this function to save deep link params received via branch.io
+     */
+    private fun handleBranchDeeplinkParam(referringParams: JSONObject?) {
+        if (referringParams == null) return
+
+        try {
+            val properties = HashMap<String, String>()
+            Log.d(tagHome, "Branch Link Received: $referringParams", CommonLib.Priority.HIGH)
+            DeeplinkSourceManager.addBranchDeeplinkSourceParams(referringParams, properties)
+            properties[DeeplinkSourceManager.DEEPLINK] = referringParams.getString(
+                DeeplinkSourceManager.BRANCH_DEEPLINK_PATH
+            )
+            DeeplinkSourceManager.saveSourceParams(properties)
+            DeeplinkSourceManager.sendDeeplinkFiredEvent(properties)
+
+            val branchDeeplink =
+                if (referringParams.has(DeeplinkSourceManager.BRANCH_DEEPLINK_PATH)) referringParams.getString(
+                    DeeplinkSourceManager.BRANCH_DEEPLINK_PATH
+                ) else ActionManager.HOME_ACTION
+
+            saveDeeplinkFromUrl(branchDeeplink)
+            processedDeeplink = branchDeeplink
+            Log.d(tagHome, "Uri Saved: $branchDeeplink")
+            referringParams.remove(DeeplinkSourceManager.BRANCH_DEEPLINK_PATH)
+        } catch (e: JSONException) {
+            Log.e("Branch Error", DeeplinkException(e.message), CommonLib.Priority.HIGH)
+        }
+
+        val keys: Iterator<*> = referringParams.keys()
+        while (keys.hasNext()) {
+            val key = keys.next() as String
+            try {
+                PreferencesManager.putStringNow(key, referringParams.get(key).toString())
+            } catch (e: JSONException) {
+                Log.e("Branch Error", DeeplinkException(e.message), CommonLib.Priority.HIGH)
+            }
+        }
+    }
+
+    private fun saveDeeplinkFromUrl(deeplink: String?) {
+        processedDeeplink = deeplink
+
+        if (deeplink?.isNotEmpty() == true) {
+            val updatedDeeplink =
+                if (deeplink.contains(getString(R.string.filter_blinkit_full_scheme))) {
+                    deeplink.replace(
+                        getString(R.string.filter_blinkit_full_scheme),
+                        getString(R.string.filter_grofers_full_scheme)
+                    )
+                } else {
+                    deeplink
+                }
+
+            var parsedDeepLinkFromWeb = ""
+            var uri = Uri.parse(DeeplinkUtils.sanitizeUrl(updatedDeeplink))
+            if (uri.scheme == getString(R.string.scheme_http) || uri.scheme == getString(R.string.scheme_https)) {
+                uri = DeeplinkUtils.convertWebToAppLink(updatedDeeplink)
+                processedDeeplink = uri.toString()
+                parsedDeepLinkFromWeb = uri.toString()
+            }
+
+            processedDeeplink =
+                if (TextUtils.isEmpty(parsedDeepLinkFromWeb)) updatedDeeplink else parsedDeepLinkFromWeb
+            val params = uri.queryParameterNames
+
+            if (!TextUtils.isEmpty(uri.host) && TextUtils.isEmpty(
+                    PreferencesManager.get(
+                        CommonLib.BundleConstants.DEEPLINK_TYPE,
+                        null
+                    )
+                )
+            ) {
+                PreferencesManager.putString(CommonLib.BundleConstants.DEEPLINK_TYPE, uri.host)
+            }
+
+            val iterator: Iterator<*> = params.iterator()
+            while (iterator.hasNext()) {
+                val param = iterator.next() as String
+                val value = uri.getQueryParameter(param)
+                PreferencesManager.putString(param, value)
+            }
+
+            processedDeeplink?.let { DeeplinkSourceManager.handleDeeplink(it) }
+        }
     }
 }
