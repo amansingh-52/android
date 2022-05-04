@@ -17,11 +17,11 @@ import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.base.BaseLocationActivity
+import com.grofers.customerapp.base.DEEPLINK_MODEL
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
 import com.grofers.customerapp.common.helpers.LocationHelper
-import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BottomSheetSearchAddressBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
@@ -36,7 +36,6 @@ import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
-import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.toAddressModel
@@ -62,7 +61,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     private var searchAdapter: LocationSearchAdapter? = null
 
     private val starterConfig by lazy {
-        arguments?.getSerializable(Constants.Common.SEARCH_ADDRESS_CONFIG) as? SearchActivityStarterConfig
+        (arguments?.getSerializable(DEEPLINK_MODEL) as? SearchAddressActivityModel)?.starterConfig
     }
 
     private val viewModel: SearchAddressViewModel by lazy {

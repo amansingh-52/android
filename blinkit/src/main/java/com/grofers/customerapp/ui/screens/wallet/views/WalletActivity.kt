@@ -5,6 +5,8 @@ import android.view.LayoutInflater
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.databinding.ActivityWalletBinding
+import com.grofers.customerapp.ui.screens.NotificationActivity
+import com.grofers.quickdelivery.common.deeplink.QDPageModel
 
 class WalletActivity : BaseActivity<ActivityWalletBinding>() {
 
@@ -14,6 +16,11 @@ class WalletActivity : BaseActivity<ActivityWalletBinding>() {
     companion object {
         const val ID_WALLET = 100
         private const val TAG_WALLET = "wallet"
+
+        fun getModel() = object : QDPageModel {
+            override val clazz: Class<*>
+                get() = WalletActivity::class.java
+        }
     }
 
     override fun setup() {

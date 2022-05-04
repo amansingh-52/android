@@ -10,6 +10,9 @@ import android.view.ViewGroup
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import com.grofers.customerapp.R
+import com.grofers.customerapp.base.DeeplinkHelper
+import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
+import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.databinding.FragmentProfileBinding
@@ -18,9 +21,6 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
-import com.grofers.customerapp.ui.screens.NotificationActivity
-import com.grofers.customerapp.ui.screens.aboutUs.AboutUsActivity
-import com.grofers.customerapp.ui.screens.address.userAddresses.views.UserAddressesActivity
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.profile.ProfileRepository
@@ -30,8 +30,6 @@ import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionBarIt
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVH
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVR
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterVR
-import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
-import com.grofers.customerapp.ui.screens.wallet.views.WalletActivity
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.ShareUtils
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
@@ -48,9 +46,7 @@ import com.grofers.quickdelivery.quickDeliveryCrystalPage.base.Provider
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.view.viewrenderer.SnippetSeparatorVR
 import com.grofers.quickdelivery.ui.base.payments.BasePaymentViewModel
 import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
-import com.grofers.quickdelivery.ui.base.payments.PaymentViewModel
 import com.grofers.quickdelivery.ui.base.payments.views.BasePaymentFragment
-import com.grofers.quickdelivery.ui.screens.orderhistory.BlinkitOrderHistoryActivity
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
@@ -114,26 +110,13 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                             }
                         }
                         "open_support" -> {
-                            if (LoginSignUpUtils.isUserLoggedIn()) {
-                                startActivity(Intent(activity, CustomerSupportActivity::class.java))
-                            } else {
-                                openLoginActivity()
-                            }
+                            context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.CUSTOMER_SUPPORT.toDeeplink()) }
                         }
                         "open_notification" -> {
-                            if (LoginSignUpUtils.isUserLoggedIn()) {
-                                startActivity(Intent(activity, NotificationActivity::class.java))
-                            } else {
-                                openLoginActivity()
-                            }
+                            context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.NOTIFICATIONS.toDeeplink()) }
                         }
-                        //TODO: Replace this once deeplink flow is implemented
                         "deeplink" -> {
-                            if (LoginSignUpUtils.isUserLoggedIn()) {
-                                startActivity(Intent(activity, WalletActivity::class.java))
-                            } else {
-                                openLoginActivity()
-                            }
+                            context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.WALLET.toDeeplink()) }
                         }
                     }
                 }
@@ -143,29 +126,16 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
             TextIconItemViewRenderer(object : TextIconItemViewRenderer.TextIconItemInteraction {
                 override fun onItemClicked(data: TextListingData) {
                     when (data.title?.text) {
-                        "Address Book" -> {
-                            if (LoginSignUpUtils.isUserLoggedIn()) {
-                                UserAddressesActivity.startActivity(activity)
-                            } else {
-                                openLoginActivity()
-                            }
+                        ITEM_ADDRESS_BOOK -> {
+                            context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.USER_ADDRESS.toDeeplink()) }
                         }
-                        "Order History" -> {
-                            if (LoginSignUpUtils.isUserLoggedIn()) {
-                                startActivity(
-                                    Intent(
-                                        activity,
-                                        BlinkitOrderHistoryActivity::class.java
-                                    )
-                                )
-                            } else {
-                                openLoginActivity()
-                            }
+                        ITEM_ORDER_HISTORY -> {
+                            context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.ORDER_HISTORY.toDeeplink()) }
                         }
-                        "Share The App" -> {
+                        ITEM_SHARE_APP -> {
                             activity?.let { ShareUtils.shareApp(it) }
                         }
-                        "Log Out" -> {
+                        ITEM_LOGOUT -> {
                             this@ProfileFragment.childFragmentManager.let {
                                 it.fragments.find { it1 -> it1 is BlinkitDialogFragment }
                                     ?.let { return }
@@ -212,10 +182,10 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                                 )
                             }
                         }
-                        "About" -> {
-                            startActivity(Intent(activity, AboutUsActivity::class.java))
+                        ITEM_ABOUT -> {
+                            context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.ABOUT_US.toDeeplink()) }
                         }
-                        "Rate us on the Play Store" ->
+                        ITEM_RATE_US ->
                             try {
                                 startActivity(
                                     Intent(
@@ -239,6 +209,13 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
     }
 
     companion object {
+        const val ITEM_RATE_US = "Rate us on the Play Store"
+        const val ITEM_ABOUT = "About"
+        const val ITEM_LOGOUT = "Log Out"
+        const val ITEM_SHARE_APP = "Share The App"
+        const val ITEM_ORDER_HISTORY = "Order History"
+        const val ITEM_ADDRESS_BOOK = "Address Book"
+
         fun newInstance(bundle: Bundle?) =
             ProfileFragment().apply {
                 arguments = bundle

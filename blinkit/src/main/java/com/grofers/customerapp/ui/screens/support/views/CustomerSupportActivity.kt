@@ -6,8 +6,10 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.ui.screens.NotificationActivity
 import com.grofers.customerapp.ui.screens.support.utils.Constants
 import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_CHAT_BOT_REQUEST_CODE
+import com.grofers.quickdelivery.common.deeplink.QDPageModel
 import com.zomato.chatsdk.init.ChatSdk.createChatSDKIntent
 import com.zomato.chatsdk.utils.helpers.ChatSDKReturnCodes
 import dagger.hilt.android.AndroidEntryPoint
@@ -67,6 +69,13 @@ class CustomerSupportActivity : AppCompatActivity() {
                     finish()
                 }
             }
+        }
+    }
+
+    companion object {
+        fun getModel() = object : QDPageModel {
+            override val clazz: Class<*>
+                get() = CustomerSupportActivity::class.java
         }
     }
 }

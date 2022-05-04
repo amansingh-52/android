@@ -11,6 +11,8 @@ import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
+import com.grofers.customerapp.base.DEEPLINK_MODEL
+import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.interfaces.StatusBarCallback
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
@@ -29,12 +31,14 @@ import com.grofers.customerapp.utils.FragmentTransitionUtil.getForwardAnimatedFr
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.common.QdStatusBarConfig
+import com.grofers.quickdelivery.common.deeplink.QDPageModel
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.truecaller.android.sdk.ITrueCallback
 import com.truecaller.android.sdk.TrueClient
 import com.truecaller.android.sdk.TrueError
 import com.truecaller.android.sdk.TrueProfile
 import dagger.hilt.android.AndroidEntryPoint
+import java.io.Serializable
 import io.branch.referral.Branch
 import javax.inject.Inject
 
@@ -81,8 +85,9 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
     private var isOpenedFromBackPress = false
     private lateinit var loginVM: LoginVM
 
-    private val source by lazy {
-        intent.extras?.get(CommonLib.BundleConstants.SOURCE).toString()
+    private val loginArgumentsModel by lazy {
+        (intent.extras?.getSerializable(DEEPLINK_MODEL) as? LoginModel)
+            ?: LoginModel(source = intent.extras?.get(CommonLib.BundleConstants.SOURCE) as? LoginEntrySource)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -102,7 +107,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                 redirectUrl = intent.getStringExtra(CommonLib.BundleConstants.REDIRECT_DEEPLINK)
                 bundle?.putString(CommonLib.BundleConstants.REFERRAL_CODE, referralCode)
                 bundle?.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
-                bundle?.putString(CommonLib.BundleConstants.SOURCE, source)
+                bundle?.putString(CommonLib.BundleConstants.SOURCE, loginArgumentsModel?.source?.toString())
                 bundle?.putBoolean(CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, oneTapOtpRequest)
                 var isReferralFlowEnabled = false
                 isReferralFlowEnabled = isReferralFlowEnabled || !TextUtils.isEmpty(referralCode)
@@ -244,7 +249,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                 isOpenedFromBackPress = true
                 loadFragment(verificationBundle, ID_NU_LOGIN, TAG_TAKE_PHONE_NUMBER)
             }
-            source == LoginEntrySource.APP_LAUNCH.toString() -> {
+            loginArgumentsModel?.source == LoginEntrySource.APP_LAUNCH -> {
                 setResult(CODE_FINISH)
                 finish()
             }
@@ -381,6 +386,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                 }
                 setResult(RESULT_OK)
                 finish()
+                DeeplinkHelper().handleDeeplinkPostLogin(this)
             }
         }
     }
@@ -401,6 +407,10 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         const val VERIFICATION_CODE = "CODE"
         const val CODE_UPDATE_COLORS = 1001
         const val CODE_FINISH = 1002
+
+        fun getModel(params: Map<String, Any>) : LoginModel {
+            return LoginModel(params[CommonLib.BundleConstants.SOURCE] as? LoginEntrySource)
+        }
     }
 
     override val bindingInflater: (LayoutInflater) -> ActivityLoginBinding
@@ -411,4 +421,9 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
     override fun update(statusBarConfig: QdStatusBarConfig?) {
         statusBarConfig?.let { configureStatusBar(it) }
     }
+}
+
+data class LoginModel(val source: LoginEntrySource?) : Serializable, QDPageModel {
+    override val clazz: Class<*>
+        get() = ActivityLogin::class.java
 }

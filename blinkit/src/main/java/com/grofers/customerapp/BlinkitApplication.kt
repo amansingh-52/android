@@ -20,10 +20,13 @@ import com.google.android.libraries.places.api.Places
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
+import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.ClevertapManager
 import com.grofers.customerapp.base.fcm.NotificationUtil
 import com.grofers.customerapp.common.BlinkitDatabaseManager
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
+import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.DbMigrationHelper
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
@@ -42,7 +45,6 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
-import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.support.utils.Constants
@@ -380,22 +382,14 @@ class BlinkitApplication : Application(), Configuration.Provider {
             }
 
             override fun openAddressAdditionAndSelectionScreen(activity: Activity) {
-                SearchAddressActivity.startActivity(
-                    activity,
-                    AddressUtils.getSearchActivityConfig(),
-                    requestCode = SearchAddressActivity.QUICK_DELIVERY_REQUEST_CODE
-                )
+                AddressUtils.openSearchAddressScreenFromDeeplink(activity)
             }
 
             override fun openAddressAdditionAndSelectionScreen(
                 activity: Activity,
                 addressSelectionType: AddressSelectionType
             ) {
-                SearchAddressActivity.startActivity(
-                    activity,
-                    AddressUtils.getSearchActivityConfig(addressSelectionType),
-                    requestCode = SearchAddressActivity.QUICK_DELIVERY_REQUEST_CODE
-                )
+                AddressUtils.openSearchAddressScreenFromDeeplink(activity, addressSelectionType)
             }
 
             override fun openSupportChatScreen(

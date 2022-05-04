@@ -33,7 +33,6 @@ import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.models.PinDrawableType
 import com.grofers.customerapp.ui.screens.address.map.models.Polygon
-import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.init.AddressSelectionType
@@ -285,12 +284,10 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 
     private fun goToSearchActivity() {
         activity?.let {
-            SearchAddressActivity.startActivity(
+            AddressUtils.openSearchAddressScreenFromDeeplink(
                 it,
-                AddressUtils.getSearchActivityConfig(
-                    AddressSelectionType.SOURCE_MAP,
-                    SearchAddressScreenSource.BASE_APP_MAP
-                )
+                AddressSelectionType.SOURCE_MAP,
+                SearchAddressScreenSource.BASE_APP_MAP
             )
         }
     }

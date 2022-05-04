@@ -15,10 +15,13 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.models.NoContentViewData
+import com.grofers.customerapp.ui.screens.aboutUs.AboutUsActivity
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.common.ToolbarCallback
+import com.grofers.quickdelivery.common.deeplink.QDPageModel
 import com.grofers.quickdelivery.common.setCallback
 import com.grofers.quickdelivery.common.setToolbarTitle
+import com.grofers.quickdelivery.ui.screens.orderhistory.BlinkitOrderHistoryActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -95,6 +98,13 @@ class NotificationActivity : BaseActivity<ActivityNotificationBinding>(), CTInbo
         }
 
         override fun onRightIconClick() {
+        }
+    }
+
+    companion object {
+        fun getModel() = object : QDPageModel {
+            override val clazz: Class<*>
+                get() = NotificationActivity::class.java
         }
     }
 }
