@@ -100,10 +100,11 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     }
 
     private fun setView() {
-        binding.searchBar.visibility = when (starterConfig?.sectionsConfig?.showAddressSuggestions) {
-            true -> View.VISIBLE
-            else -> View.GONE
-        }
+        binding.searchBar.visibility =
+            when (starterConfig?.sectionsConfig?.showAddressSuggestions) {
+                true -> View.VISIBLE
+                else -> View.GONE
+            }
         binding.searchBar.setRoundedCornersWithElevation(
             elevation = com.grofers.quickdelivery.R.dimen.qd_margin_3,
             cornerRadius = com.grofers.quickdelivery.R.dimen.qd_margin_8,
@@ -156,12 +157,14 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         }
 
         viewModel.locationInfoLiveData.observe(viewLifecycleOwner) {
-            AddressUtils.openMapActivity(activity, it.toAddressModel(), MapEntrySource.SEARCH_SUGGESTION,
-                getString(R.string.confirm_location_title))
+            AddressUtils.openMapActivity(
+                activity, it.toAddressModel(), MapEntrySource.SEARCH_SUGGESTION,
+                getString(R.string.confirm_location_title)
+            )
         }
 
         viewModel.loadingErrorOverlayDataType.observe(viewLifecycleOwner) {
-            when(it.state) {
+            when (it.state) {
                 LoadingErrorState.LOADING -> {
                     binding.rvSearchAddress.visibility = View.GONE
                     binding.nitroOverlay.apply {
@@ -184,7 +187,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                     }
                 }
                 LoadingErrorState.EMPTY -> {
-                    if(areItemsEmpty(hashMapOf())) {
+                    if (areItemsEmpty(hashMapOf())) {
                         binding.rvSearchAddress.visibility = View.GONE
                         binding.nitroOverlay.apply {
                             visibility = View.VISIBLE
@@ -226,7 +229,8 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             itemsToShow.isNotEmpty() -> {
                 binding.rvSearchAddress.visibility = View.VISIBLE
                 searchAdapter?.let { adapter ->
-                    val diffResult = DiffUtil.calculateDiff(RecyclerViewDiffCallback(adapter.items, itemsToShow))
+                    val diffResult =
+                        DiffUtil.calculateDiff(RecyclerViewDiffCallback(adapter.items, itemsToShow))
                     adapter.clearItems()
                     adapter.setItems(itemsToShow)
                     diffResult.dispatchUpdatesTo(adapter)
@@ -303,16 +307,23 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun onEditLocationClicked(data: Address) {
         super.onEditLocationClicked(data)
-        AddressUtils.openMapActivity(activity,data,AddressUtils.getEditAddressEntrySource(data.id), getString(R.string.edit_address_title))
+        AddressUtils.openMapActivity(
+            activity,
+            data,
+            AddressUtils.getEditAddressEntrySource(data.id),
+            getString(R.string.edit_address_title)
+        )
     }
 
     override fun onAddAddressClick() {
         super.onAddAddressClick()
         val location = LocationHelper.getPreviousLatLng()
-        AddressUtils.openMapActivity(context,Address(
-            lat = location.latitude,
-            lon = location.longitude
-        ),MapEntrySource.ADD_ADDRESS_WITH_REFRESH, getString(R.string.add_address))
+        AddressUtils.openMapActivity(
+            context, Address(
+                lat = location.latitude,
+                lon = location.longitude
+            ), MapEntrySource.ADD_ADDRESS_WITH_REFRESH, getString(R.string.add_address)
+        )
     }
 
     override fun onDetectCurrentLocationClick(flow: String) {
@@ -321,10 +332,15 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             object : DeviceLocation.DeviceLocationResultCallback {
                 override fun gotLocation(location: Location?) {
                     location?.let {
-                        AddressUtils.openMapActivity(activity, Address(
-                            lat = it.latitude,
-                            lon = it.longitude
-                        ),MapEntrySource.USE_CURRENT_LOCATION, getString(R.string.confirm_location_title))
+                        AddressUtils.openMapActivity(
+                            activity,
+                            Address(
+                                lat = it.latitude,
+                                lon = it.longitude
+                            ),
+                            MapEntrySource.USE_CURRENT_LOCATION,
+                            getString(R.string.confirm_location_title)
+                        )
                     } ?: run {
                         context?.showGrofersToast("device location fetch failed")
                     }
@@ -350,9 +366,21 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         super.onAddressClick(data)
         when (data.type) {
             ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
-                LocationHelper.onLocationChanged(data)
-                AddressUtils.updateAppLocation(address = data)
-                finishBottomSheetActivity()
+                when (starterConfig?.source) {
+                    SearchAddressScreenSource.BASE_APP_MAP -> {
+                        AddressUtils.openMapActivity(
+                            activity,
+                            data,
+                            MapEntrySource.RECENT_SEARCHES,
+                            getString(R.string.confirm_location_title)
+                        )
+                    }
+                    else -> {
+                        LocationHelper.onLocationChanged(data)
+                        AddressUtils.updateAppLocation(address = data)
+                        finishBottomSheetActivity()
+                    }
+                }
             }
         }
     }

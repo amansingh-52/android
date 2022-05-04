@@ -39,6 +39,8 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.init.AddressSelectionType
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.ui.atomiclib.utils.dpToPX
+import kotlinx.android.synthetic.main.map_fragment.*
 
 class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
     private var _mapEntrySource: MapEntrySource? = null
@@ -122,6 +124,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
         _googleMap.setOnCameraIdleListener { onNewPinLocation() }
         binding.promptLayout.doOnLayout {
             _googleMap.setPadding(0,0,0,binding.promptLayout.height)
+            binding.pinMessageLayout.setPadding(0,0,0,binding.promptLayout.height + ResourceUtils.getDimension(R.dimen.size_24).toInt().dpToPX())
         }
     }
 
