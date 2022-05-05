@@ -165,12 +165,12 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         ncvType =
                                             if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
                                             else NoContentViewType.TYPE_NO_INTERNET
-                                        ncvSolidButtonRefreshClickListener =
-                                            OnButtonClickListener {
-                                                loadingErrorStateData.refreshClickListener?.onClick(
-                                                    it
-                                                )
-                                            }
+                                        ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
+                                        ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
                                     })
                                 }
                             }
@@ -181,12 +181,12 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         overlayType = OverlayType.NO_CONTENT_VIEW
                                         overlaySizeType = OverlaySizeType.FULL_SCREEN
                                         ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
-                                        ncvSolidButtonRefreshClickListener =
-                                            OnButtonClickListener {
-                                                loadingErrorStateData.refreshClickListener?.onClick(
-                                                    it
-                                                )
-                                            }
+                                        ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
+                                        ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
                                     })
                                 }
                             }
@@ -225,12 +225,12 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         ncvType =
                                             if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
                                             else NoContentViewType.TYPE_NO_INTERNET
-                                        ncvSolidButtonRefreshClickListener =
-                                            OnButtonClickListener {
-                                                loadingErrorStateData.refreshClickListener?.onClick(
-                                                    it
-                                                )
-                                            }
+                                        ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
+                                        ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
                                     })
                                 }
                             }
@@ -241,12 +241,12 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         overlayType = OverlayType.NO_CONTENT_VIEW
                                         overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
                                         ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
-                                        ncvSolidButtonRefreshClickListener =
-                                            OnButtonClickListener {
-                                                loadingErrorStateData.refreshClickListener?.onClick(
-                                                    it
-                                                )
-                                            }
+                                        ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
+                                        ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
                                     })
                                 }
                             }
@@ -294,6 +294,9 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                             loadingErrorStateData.refreshClickListener?.onClick(it)
                                         }
+                                        ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
                                     })
                                 }
 
@@ -303,6 +306,9 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         overlaySizeType = OverlaySizeType.FULL_SCREEN
                                         ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
                                         ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
+                                        ncvTextButtonRefreshClickListener = OnButtonClickListener {
                                             loadingErrorStateData.refreshClickListener?.onClick(it)
                                         }
                                     })
@@ -341,6 +347,9 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                             loadingErrorStateData.refreshClickListener?.onClick(it)
                                         }
+                                        ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
                                     })
                                 }
 
@@ -350,6 +359,9 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
                                         ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
                                         ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
+                                        ncvTextButtonRefreshClickListener = OnButtonClickListener {
                                             loadingErrorStateData.refreshClickListener?.onClick(it)
                                         }
                                     })

@@ -197,6 +197,9 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                                 ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                     onAddAddressClick()
                                 }
+                                ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                    onAddAddressClick()
+                                }
                             })
                         }
                     }
@@ -212,6 +215,9 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                                 if (NetworkUtils.isNetworkAvailable(requireContext())) NoContentViewType.TYPE_SOMETHING_WRONG
                                 else NoContentViewType.TYPE_NO_INTERNET
                             ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                viewModel.fetchUserAddressesWithRecentSearches()
+                            }
+                            ncvTextButtonRefreshClickListener = OnButtonClickListener {
                                 viewModel.fetchUserAddressesWithRecentSearches()
                             }
                         })

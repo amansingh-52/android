@@ -269,6 +269,9 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                             ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                 viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
                             }
+                            ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
+                            }
                         })
                     }
                 }
@@ -282,6 +285,9 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                             overlaySizeType = OverlaySizeType.FULL_SCREEN
                             ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
                             ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
+                            }
+                            ncvTextButtonRefreshClickListener = OnButtonClickListener {
                                 viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
                             }
                         })

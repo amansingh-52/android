@@ -127,6 +127,9 @@ class UserAddressesFragment : BaseToolbarFragment<FragmentUserAddressesBinding>(
                             ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                 viewModel.fetchUserAddresses()
                             }
+                            ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                viewModel.fetchUserAddresses()
+                            }
                         })
                     }
                 }
@@ -140,6 +143,9 @@ class UserAddressesFragment : BaseToolbarFragment<FragmentUserAddressesBinding>(
                             overlaySizeType = OverlaySizeType.FULL_SCREEN
                             ncvType = NoContentViewType.TYPE_EMPTY_ADDRESS
                             ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                onAddAddressClick()
+                            }
+                            ncvTextButtonRefreshClickListener = OnButtonClickListener {
                                 onAddAddressClick()
                             }
                         })
