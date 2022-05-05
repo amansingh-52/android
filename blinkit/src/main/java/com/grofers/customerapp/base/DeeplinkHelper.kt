@@ -31,7 +31,7 @@ class DeeplinkHelper {
             return
         }
 
-        BlinkitModelFetcher.getCustomIntent(deeplink)?.let {
+        BlinkitModelFetcher.getCustomIntent(context, deeplink)?.let {
             fireDeeplink(context, customIntent = it)
         } ?: BlinkitModelFetcher.getModel(deeplink)?.let {
             fireDeeplink(context, model = it)

@@ -1,5 +1,6 @@
 package com.grofers.customerapp.common.deeplink
 
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.grofers.customerapp.common.CommonLib
@@ -16,6 +17,7 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.common.convertToNonNullableMap
 import com.grofers.quickdelivery.common.deeplink.QDBaseModel
 import com.grofers.quickdelivery.ui.screens.orderhistory.BlinkitOrderHistoryActivity
+import com.zomato.chatsdk.activities.ChatSDKDeepLinkRouter
 import com.zomato.commons.helpers.getSafely
 
 /**
@@ -39,7 +41,7 @@ object BlinkitModelFetcher {
             BlinkitPageConstant.ORDER_HISTORY -> BlinkitOrderHistoryActivity.getModel().loginIfRequired(true)
             BlinkitPageConstant.ABOUT_US -> AboutUsActivity.getModel()
             BlinkitPageConstant.NOTIFICATIONS -> NotificationActivity.getModel().loginIfRequired(true)
-            BlinkitPageConstant.CUSTOMER_SUPPORT -> CustomerSupportActivity.getModel()
+            BlinkitPageConstant.CUSTOMER_SUPPORT -> CustomerSupportActivity.getModel(queryParameters)
             BlinkitPageConstant.WALLET -> WalletActivity.getModel().loginIfRequired(true)
             BlinkitPageConstant.SEARCH_ADDRESS -> SearchAddressActivity.getModel(queryParameters)
             BlinkitPageConstant.NON_SERVICEABLE -> NonServiceableViewActivity.getModel()
@@ -47,10 +49,13 @@ object BlinkitModelFetcher {
         }
     }
 
-    fun getCustomIntent(uriString: String) : Intent? {
+    fun getCustomIntent(context: Context, uriString: String) : Intent? {
         val uri = Uri.parse(uriString)
 
         return when(if (uri.host!=BlinkitPageConstant.GROCERY) uri.host else uri.pathSegments.getSafely(0)) {
+            ChatSDKDeepLinkRouter.CHAT_DEEPLINK_HOST -> Intent(context, ChatSDKDeepLinkRouter::class.java).apply {
+                putExtra(ChatSDKDeepLinkRouter.URI, uriString)
+            }
             else -> null
         }
     }

@@ -5,8 +5,8 @@ import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.grofers.customerapp.R
+import com.grofers.customerapp.base.DEEPLINK_MODEL
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.ui.screens.NotificationActivity
 import com.grofers.customerapp.ui.screens.support.utils.Constants
 import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_CHAT_BOT_REQUEST_CODE
 import com.grofers.quickdelivery.common.deeplink.QDPageModel
@@ -18,8 +18,13 @@ import kotlinx.android.synthetic.main.activity_customer_support.*
 @AndroidEntryPoint
 class CustomerSupportActivity : AppCompatActivity() {
 
+    private val customerSupportArgumentModel by lazy {
+        intent?.getSerializableExtra(DEEPLINK_MODEL) as? CustomerSupportModel
+    }
+
     private val orderId: String by lazy {
-        intent.getStringExtra(CommonLib.BundleConstants.ORDER_ID) ?: CommonLib.EMPTY_STRING
+        intent.getStringExtra(CommonLib.BundleConstants.ORDER_ID) ?: (customerSupportArgumentModel?.orderId
+            ?: CommonLib.EMPTY_STRING)
     }
 
     private var tryAgainCounter = 0
@@ -73,9 +78,11 @@ class CustomerSupportActivity : AppCompatActivity() {
     }
 
     companion object {
-        fun getModel() = object : QDPageModel {
-            override val clazz: Class<*>
-                get() = CustomerSupportActivity::class.java
-        }
+        fun getModel(params: Map<String, Any>) = CustomerSupportModel(params[CommonLib.BundleConstants.ORDER_ID] as? String)
+    }
+
+    data class CustomerSupportModel(val orderId: String? = null) : QDPageModel {
+        override val clazz: Class<*>
+            get() = CustomerSupportActivity::class.java
     }
 }

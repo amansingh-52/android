@@ -12,7 +12,7 @@ object BlinkitPageConstant {
     const val USER_ADDRESS = "user-address"
     const val ABOUT_US = "about-us"
     const val NOTIFICATIONS = "notifications"
-    const val CUSTOMER_SUPPORT = "customer_support"
+    const val CUSTOMER_SUPPORT = "customer-support-chat"
     const val SEARCH_ADDRESS = "search_address"
     const val NON_SERVICEABLE = "non_serviceable"
     const val WEB_PAGE_FULL = "webpage-full"
