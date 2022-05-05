@@ -48,6 +48,11 @@ import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabClickedListener
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabReselectedListener
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
+import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
+import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSearchFragment
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSelectedListener
@@ -59,8 +64,8 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.InAppUpdateUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
+import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.common.QdStatusBarConfig
-import com.grofers.quickdelivery.common.deeplink.PageConstant
 import com.grofers.quickdelivery.common.deeplink.PageConstant.ACCOUNT
 import com.grofers.quickdelivery.common.deeplink.PageConstant.CATEGORIES
 import com.grofers.quickdelivery.common.deeplink.PageConstant.HOME
@@ -71,6 +76,8 @@ import com.grofers.quickdelivery.ui.screens.widgetizedlayout.views.WidgetizedCar
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
+import com.zomato.commons.network.utils.NetworkUtils
+import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.lib.data.interfaces.TopLevelNavigator
 import com.zomato.ui.lib.data.tab.PageTypeEnum
 import com.zomato.ui.lib.utils.AerobarStateListener
@@ -317,6 +324,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     fun refreshFeed() {
+        binding.nitroOverlay.visibility = View.GONE
         fetchConfig(true, null)
         binding.bottomNavBar.selectTab(homeTabPosition)
     }
@@ -446,6 +454,47 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             AddressUtils.getAppAddressRefreshFlow().collectLatest {
                 _curAddress = it.address
                 fetchConfig(false, null)
+            }
+        }
+
+        homeViewModel.loadingErrorOverlayDataType.observe(this) {
+            when (it.state) {
+                LoadingErrorState.LOADING -> {
+                    binding.nitroOverlay.apply {
+                        visibility = View.VISIBLE
+                        setItem(NitroOverlayData().apply {
+                            overlayType = OverlayType.PROGRESS_VIEW
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN
+                            progressBarSizeType = ProgressBarSizeType.DEFAULT
+                        })
+                    }
+                }
+                LoadingErrorState.NONE -> {
+                    binding.nitroOverlay.apply {
+                        visibility = View.GONE
+                        setItem(NitroOverlayData().apply {
+                            overlayType = OverlayType.NONE
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN
+                        })
+                    }
+                }
+                LoadingErrorState.EMPTY -> {
+                }
+                LoadingErrorState.ERROR -> {
+                    binding.nitroOverlay.apply {
+                        visibility = View.VISIBLE
+                        setItem(NitroOverlayData().apply {
+                            overlayType = OverlayType.NO_CONTENT_VIEW
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN
+                            ncvType =
+                                if (NetworkUtils.isNetworkAvailable(context)) NoContentViewType.TYPE_SOMETHING_WRONG
+                                else NoContentViewType.TYPE_NO_INTERNET
+                            ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                refreshFeed()
+                            }
+                        })
+                    }
+                }
             }
         }
     }

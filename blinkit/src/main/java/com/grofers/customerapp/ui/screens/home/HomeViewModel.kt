@@ -13,7 +13,10 @@ import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.BaseViewModel
+import com.grofers.quickdelivery.base.ScreenType
+import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorOverlayDataType
 import com.zomato.commons.common.SingleLiveEvent
 import kotlinx.coroutines.launch
 
@@ -96,4 +99,13 @@ class HomeViewModel(private val repository: HomeRepository) : BaseViewModel(),
             else -> false
         }
     }
+
+    override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
+        super.onErrorMain(apiRequestType, throwable)
+        _loadingErrorOverlayDataType.value =
+            LoadingErrorOverlayDataType.ERROR(getScreenType(), null)
+    }
+
+    private fun getScreenType() = ScreenType.HOME_ACTIVITY
+
 }
