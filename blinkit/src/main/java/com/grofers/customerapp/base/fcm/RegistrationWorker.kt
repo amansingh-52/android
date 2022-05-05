@@ -29,54 +29,56 @@ class RegistrationWorker @AssistedInject constructor(
         return try {
             var sentToken =
                 PreferencesManager.getBoolean(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER, false)
-            val registrationId: String
-            try {
-                registrationId = DeviceInfo.getRegistrationId()
-                Log.d(TAG, "Registration Token : $registrationId", CommonLib.Priority.HIGH)
-                try {
-                    val adInfo = getAdvertisingIdInfo()
-                    if (adInfo != null) {
-                        DeviceInfo.setAdvertisingId(adInfo.id)
-                        DeviceInfo.setIsLimitTrackingEnabled(adInfo.isLimitAdTrackingEnabled)
-                    }
-                } catch (e: Exception) {
-                    Log.e(
-                        TAG,
-                        DeeplinkException(e.message),
-                        CommonLib.Priority.HIGH
-                    )
-                }
-
-                if (!sentToken) {
-                    DeviceInfo.setIsDeviceInfoToBeUpdated(true)
-                    withContext(Dispatchers.IO) {
-                        val response = deviceInfoRepo.sendDeviceInfo(DeviceInfo.getParams())
-                        DeviceInfo.setUserAttributes(response.userAttributes)
-                        DeviceInfo.setNewSessionFlag(response)
-                    }
-                }
-                DeviceInfo.subscribeTopics()
-                PreferencesManager.putBoolean(CommonLib.SharedPrefsKeys.IS_SESSION_START, true)
-            } catch (exception: Exception) {
-                Log.e(
-                    TAG,
-                    DeeplinkException(exception.message),
-                    CommonLib.Priority.HIGH
-                )
-                PreferencesManager.putBoolean(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER, false)
+            val registrationId: String = DeviceInfo.getRegistrationId()
+            Log.d(TAG, "Registration Token : $registrationId", CommonLib.Priority.HIGH)
+            val adInfo = getAdvertisingIdInfo()
+            if (adInfo != null) {
+                DeviceInfo.setAdvertisingId(adInfo.id)
+                DeviceInfo.setIsLimitTrackingEnabled(adInfo.isLimitAdTrackingEnabled)
             }
+
+            if (!sentToken) {
+                withContext(Dispatchers.IO) {
+                    sendDeviceInfoToServer()
+                }
+            }
+            DeviceInfo.subscribeTopics()
+            PreferencesManager.putBoolean(CommonLib.SharedPrefsKeys.IS_SESSION_START, true)
 
             sentToken =
                 PreferencesManager.getBoolean(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER, false)
-            if (sentToken) {
-                Log.d(TAG, "Sent gcm key to Server", CommonLib.Priority.HIGH)
-            } else {
-                Log.d(TAG, "Gcm key not sent to Server", CommonLib.Priority.HIGH)
-            }
+            Log.d(
+                TAG,
+                if (sentToken) "Sent gcm key to Server" else "Gcm key not sent to Server",
+                CommonLib.Priority.HIGH
+            )
             Result.success()
         } catch (throwable: Throwable) {
+            PreferencesManager.putBoolean(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER, false)
             Result.failure()
         }
+    }
+
+    private suspend fun sendDeviceInfoToServer() {
+        val deviceParams = DeviceInfo.getParams()
+
+        if(!CommonLib.checkPlayServices(applicationContext)) {
+            return
+        }
+
+        if (!DeviceInfo.hasDeviceInfoParamsChanged(deviceParams)) {
+            return
+        }
+
+        val response = deviceInfoRepo.sendDeviceInfo(deviceParams)
+        if (response.success) {
+            PreferencesManager.putBoolean(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER, true)
+            DeviceInfo.setUserAttributes(response.userAttributes)
+            DeviceInfo.setNewSessionFlag(response)
+        } else {
+            PreferencesManager.putBoolean(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER, false)
+        }
+        DeviceInfo.setIsDeviceInfoToBeUpdated(true)
     }
 
     private fun getAdvertisingIdInfo(): AdvertisingIdClient.Info? {
@@ -89,7 +91,6 @@ class RegistrationWorker @AssistedInject constructor(
                 DeeplinkException(e.message),
                 CommonLib.Priority.HIGH
             )
-        } catch (outOfMemoryError: OutOfMemoryError) {
         }
 
         return adInfo

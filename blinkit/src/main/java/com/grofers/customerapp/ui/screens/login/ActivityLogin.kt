@@ -13,9 +13,11 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DEEPLINK_MODEL
 import com.grofers.customerapp.base.DeeplinkHelper
+import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.interfaces.StatusBarCallback
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
+import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.preferences.PreferencesManager.putLongNow
 import com.grofers.customerapp.common.preferences.PreferencesManager.putStringNow
 import com.grofers.customerapp.databinding.ActivityLoginBinding
@@ -377,7 +379,9 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         this.verification = verification
         verification?.let {
             if (CommonLib.isUserVerifiedByServer(it)) {
+                PreferencesManager.putString(DeviceInfo.REGISTRATION_ID, "")
                 DeviceInfo.setUserAttributes(it.userAttributes)
+                BaseFcmService.initFcm(this)
                 Branch.getInstance().setIdentity(it.user?.id.toString())
                 saveUserDataInSharedPreferences(it)
                 QuickDeliveryLib.getQuickDeliveryCommunicator().refreshAccessToken(it.accessToken ?: "")

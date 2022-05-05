@@ -1,5 +1,7 @@
 package com.grofers.customerapp.common;
 
+import android.app.Activity;
+import android.app.Dialog;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
@@ -10,6 +12,8 @@ import android.util.DisplayMetrics;
 
 import androidx.annotation.IntDef;
 
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailability;
 import com.grofers.customerapp.BuildConfig;
 import com.grofers.customerapp.common.models.application.PrimaryConfigData;
 import com.grofers.customerapp.common.preferences.PreferencesManager;
@@ -21,6 +25,8 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.net.HttpURLConnection;
 import java.util.HashMap;
+
+import timber.log.Timber;
 
 /**
  * Created by satyamkrishna on 06/12/14.
@@ -1907,46 +1913,44 @@ public class CommonLib {
 //        }
 //    }
 //
-//    /**
-//     * Check the device to make sure it has the Google Play Services APK. If
-//     * it doesn't, display a dialog that allows users to download the APK from
-//     * the Google Play Store or enable it in the device's system settings.
-//     */
-//    public static boolean checkPlayServices(final Context context) {
-//        try {
-//            final GoogleApiAvailability googleApiAvailability = GoogleApiAvailability.getInstance();
-//            final int resultCode = googleApiAvailability.isGooglePlayServicesAvailable(context);
-//            if (resultCode != ConnectionResult.SUCCESS) {
-//                if (googleApiAvailability.isUserResolvableError(resultCode)) {
-//                    Log.e(LOG_TAG, new Exception("Google Play Services out of date"), Priority.VERY_HIGH);
-//                    if (context != null && context instanceof Activity) {
-//                        ((Activity) context).runOnUiThread(new Runnable() {
-//                            @Override
-//                            public void run() {
-//                                try {
-//                                    googleApiAvailability.getErrorDialog((Activity) context, resultCode,
-//                                        PLAY_SERVICES_RESOLUTION_REQUEST).show();
-//                                } catch (Exception e) {
-//
-//                                }
-//
-//                            }
-//                        });
-//                    }
-//                } else {
-//                    Log.e(LOG_TAG, new Exception("Google Play Services can't be installed"), CommonLib.Priority.VERY_HIGH);
-//                    if (context != null && context instanceof Activity) {
-//                        ((Activity) context).finish();
-//                    }
-//                }
-//                return false;
-//            }
-//            return true;
-//        } catch (Exception e) {
-//            Log.e(LOG_TAG, e, Priority.VERY_HIGH);
-//            return false;
-//        }
-//    }
+    /**
+     * Check the device to make sure it has the Google Play Services APK. If
+     * it doesn't, display a dialog that allows users to download the APK from
+     * the Google Play Store or enable it in the device's system settings.
+     */
+    public static boolean checkPlayServices(final Context context) {
+        try {
+            final GoogleApiAvailability googleApiAvailability = GoogleApiAvailability.getInstance();
+            final int resultCode = googleApiAvailability.isGooglePlayServicesAvailable(context);
+            if (resultCode != ConnectionResult.SUCCESS) {
+                if (googleApiAvailability.isUserResolvableError(resultCode)) {
+                    Timber.tag(LOG_TAG).e(new Exception("Google Play Services out of date"));
+                    if (context instanceof Activity) {
+                        ((Activity) context).runOnUiThread(() -> {
+                            try {
+                                Dialog dialog = googleApiAvailability.getErrorDialog((Activity) context, resultCode,
+                                    PLAY_SERVICES_RESOLUTION_REQUEST);
+                                if(dialog != null) dialog.show();
+                            } catch (Exception e) {
+                                e.printStackTrace();
+                            }
+
+                        });
+                    }
+                } else {
+                    Timber.tag(LOG_TAG).e(new Exception("Google Play Services can't be installed"));
+                    if (context instanceof Activity) {
+                        ((Activity) context).finish();
+                    }
+                }
+                return false;
+            }
+            return true;
+        } catch (Exception e) {
+            Timber.tag(LOG_TAG).e(e);
+            return false;
+        }
+    }
 //
 //    public static void destroyPaymentParams() {
 //        DBWrapper.getInstance().save(PaymentsConfig.IS_GC_CHECKED, true).close();

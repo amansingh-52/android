@@ -15,18 +15,13 @@ import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
 import com.clevertap.android.sdk.ActivityLifecycleCallback
-import com.google.android.gms.tasks.Task
 import com.google.android.libraries.places.api.Places
-import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
-import com.grofers.customerapp.base.DeeplinkHelper
+import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
-import com.grofers.customerapp.base.fcm.NotificationUtil
 import com.grofers.customerapp.common.BlinkitDatabaseManager
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
-import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.DbMigrationHelper
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
@@ -87,7 +82,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
-import timber.log.Timber
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -429,7 +423,10 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 val cartId = deeplink.toUri().getQueryParameter(CART_ID)
                 val aeroBarData = AeroBarData(AeroBarApiData())
                 aeroBarData.title =
-                    ZTextData.create(ZTextViewType.MEDIUM_300, text = AtomicUiKit.getString(R.string.your_order)+orderId)
+                    ZTextData.create(
+                        ZTextViewType.MEDIUM_300,
+                        text = AtomicUiKit.getString(R.string.your_order) + orderId
+                    )
                 aeroBarData.subtitle =
                     ZTextData.create(ZTextViewType.REGULAR_200, text = aerobartitle)
                 aeroBarData.aerobarId = aerobarId
@@ -522,23 +519,9 @@ class BlinkitApplication : Application(), Configuration.Provider {
     }
 
     private fun initialiseThirdPartyLibs() {
-        initFcm()
-        initClevertap()
-        initBranch()
-    }
-
-    private fun initFcm() {
-        FirebaseMessaging.getInstance().token.addOnCompleteListener { task: Task<String> ->
-            if (!task.isSuccessful) {
-                Timber.tag(TAG).d("getInstanceId failed")
-                return@addOnCompleteListener
-            }
-            NotificationUtil.updateFCMToken(applicationContext, task.result.toString())
-        }
-    }
-
-    private fun initClevertap() {
+        BaseFcmService.initFcm(this)
         ClevertapManager.init(this, remoteConfigUtils)
+        initBranch()
     }
 
     private fun initBranch() {

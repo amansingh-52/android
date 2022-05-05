@@ -9,25 +9,26 @@ import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.UserAttributeConstants.IS_DEVICE_ID_NEW
 import com.grofers.customerapp.common.models.application.UserAttributes
+import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.service.api.Constants
 import com.grofers.quickdelivery.common.preferences.PreferencesManager
 import timber.log.Timber
 import java.net.InetAddress
 import java.net.NetworkInterface
 import java.util.*
+import kotlin.collections.HashMap
 
 object DeviceInfo {
+    const val DEFAULT = "-NA-"
 
-    private const val IS_REGISTRATION_SERVICE_ON = "is_registration_service_on"
-    private const val DEVICE_INFO = "device_info"
     private const val ANDROID_ID = "android_id"
     private const val PLAY_STORE_USER_EMAIL = "play_store_user_email"
     private const val ADV_ID = "adv_id"
     private const val IP_ADDRESS = "ip_address"
     private const val IS_LIMIT_ENABLED = "adv_track"
-    private const val REGISTRATION_ID = "registration_id"
-    const val DEFAULT = "-NA-"
-    private const val DEFAULT_LONG = 0L
+    const val REGISTRATION_ID = "registration_id"
+    const val APP_VERSION = "app_version"
+    private val currentDeviceInfoParams: HashMap<String, String>? = null
 
     private var isDeviceInfoToBeUpdated = false
     private val TOPICS = arrayOf("global")
@@ -44,9 +45,21 @@ object DeviceInfo {
         return PreferencesManager.get(REGISTRATION_ID, DEFAULT)
     }
 
+    fun getStoredAppVersion(): String {
+        return PreferencesManager.get(APP_VERSION, DEFAULT)
+    }
+
     fun storeRegistrationId(regId: String): Boolean {
         if (getRegistrationId() != regId) {
             PreferencesManager.putString(REGISTRATION_ID, regId)
+            return true
+        }
+        return false
+    }
+
+    fun storeAppVersion(appVersionString: String): Boolean {
+        if (getStoredAppVersion() != appVersionString) {
+            PreferencesManager.putString(APP_VERSION, appVersionString)
             return true
         }
         return false
@@ -163,8 +176,8 @@ object DeviceInfo {
         }
     }
 
-    fun getParams(): HashMap<String?, String?> {
-        val params = HashMap<String?, String?>()
+    fun getParams(): HashMap<String, String> {
+        val params = HashMap<String, String>()
 
         val registrationId = getRegistrationId()
         val androidId: String = getAndroidId()
@@ -184,5 +197,9 @@ object DeviceInfo {
         params[IS_LIMIT_ENABLED] = getIsLimitTrackingEnabled().not().toString()
 
         return params
+    }
+
+    fun hasDeviceInfoParamsChanged(newDeviceInfoParams: Map<String, String>): Boolean {
+        return currentDeviceInfoParams == null || currentDeviceInfoParams != newDeviceInfoParams
     }
 }

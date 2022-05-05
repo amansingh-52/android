@@ -149,4 +149,6 @@
     </string-array>
 
     <string name="inapp_update_download">An update has just been downloaded.</string>
+    <string name="not_available">Not available</string>
+    <string name="not_available_message">Sorry blinkit is not available at your current loction yet. we will be there soon - hang on tight!</string>
 </resources>

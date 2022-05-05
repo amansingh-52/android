@@ -22,7 +22,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.grofers.customerapp.R
-import com.grofers.customerapp.base.ActionManager
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
@@ -31,6 +30,8 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.configcall.ConfigCall
+import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
+import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.grofers.customerapp.common.preferences.PreferencesManager
@@ -59,6 +60,7 @@ import com.grofers.customerapp.utils.InAppUpdateUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.common.QdStatusBarConfig
+import com.grofers.quickdelivery.common.deeplink.PageConstant
 import com.grofers.quickdelivery.common.deeplink.PageConstant.ACCOUNT
 import com.grofers.quickdelivery.common.deeplink.PageConstant.CATEGORIES
 import com.grofers.quickdelivery.common.deeplink.PageConstant.HOME
@@ -432,7 +434,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         lifecycleScope.launch {
             ConfigCall.getAppConfigRefreshFlow().collectLatest {
                 it?.let {
-                    redirectToHome(it)
+                    when (it.isServiceArea) {
+                        false -> handleNonServiceableCase()
+                        else -> redirectToHome(it)
+                    }
                 }
             }
         }
@@ -443,6 +448,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 fetchConfig(false, null)
             }
         }
+    }
+
+    private fun handleNonServiceableCase() {
+        DeeplinkHelper().handleDeeplinkActionData(this, BlinkitPageConstant.NON_SERVICEABLE.toDeeplink())
     }
 
     private fun updateCurrentAddress(config: PrimaryConfigData) {
@@ -707,7 +716,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             val branchDeeplink =
                 if (referringParams.has(DeeplinkSourceManager.BRANCH_DEEPLINK_PATH)) referringParams.getString(
                     DeeplinkSourceManager.BRANCH_DEEPLINK_PATH
-                ) else ActionManager.HOME_ACTION
+                ) else HOME.toDeeplink()
 
             saveDeeplinkFromUrl(branchDeeplink)
             processedDeeplink = branchDeeplink

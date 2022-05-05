@@ -59,6 +59,19 @@ class DeeplinkHelper {
         if(ignoreDeeplink(context, model)) return
 
         when(model) {
+            is QDPageCustomModel -> {
+                val intent = Intent(context, model.clazz).apply {
+                    putExtras(Bundle().apply {
+                        putSerializable(DEEPLINK_MODEL, model)
+                    })
+                }
+
+                model.requestCode?.let {
+                    (context as? FragmentActivity)?.startActivityForResult(intent, it)
+                } ?: run {
+                    context.startActivity(intent)
+                }
+            }
             is QDPageModel -> {
                 val bundle = Bundle()
                 bundle.putSerializable(DEEPLINK_MODEL, model)
@@ -72,19 +85,6 @@ class DeeplinkHelper {
                         fragmentActivity.supportFragmentManager,
                         model.bottomSheetDialogFragment.tag
                     )
-                }
-            }
-            is QDPageCustomModel -> {
-                val intent = Intent(context, model.clazz).apply {
-                    putExtras(Bundle().apply {
-                        putSerializable(DEEPLINK_MODEL, model)
-                    })
-                }
-
-                model.requestCode?.let {
-                    (context as? FragmentActivity)?.startActivityForResult(intent, it)
-                } ?: run {
-                    context.startActivity(intent)
                 }
             }
         }

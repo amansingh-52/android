@@ -3,6 +3,7 @@ package com.grofers.customerapp.common.deeplink
 import android.content.Intent
 import android.net.Uri
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.ui.screens.nonServiceableView.NonServiceableViewActivity
 import com.grofers.customerapp.ui.screens.NotificationActivity
 import com.grofers.customerapp.ui.screens.aboutUs.AboutUsActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
@@ -41,6 +42,7 @@ object BlinkitModelFetcher {
             BlinkitPageConstant.CUSTOMER_SUPPORT -> CustomerSupportActivity.getModel()
             BlinkitPageConstant.WALLET -> WalletActivity.getModel().loginIfRequired(true)
             BlinkitPageConstant.SEARCH_ADDRESS -> SearchAddressActivity.getModel(queryParameters)
+            BlinkitPageConstant.NON_SERVICEABLE -> NonServiceableViewActivity.getModel()
             else -> null
         }
     }

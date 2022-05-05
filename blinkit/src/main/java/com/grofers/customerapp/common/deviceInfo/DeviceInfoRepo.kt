@@ -4,7 +4,7 @@ import com.grofers.quickdelivery.base.RetrofitRepo
 import javax.inject.Inject
 
 class DeviceInfoRepo @Inject constructor(): RetrofitRepo<NotificationApi>(NotificationApi::class.java) {
-    suspend fun sendDeviceInfo(fields: HashMap<String?, String?>?) : DeviceInfoResponse {
+    suspend fun sendDeviceInfo(fields: HashMap<String, String>) : DeviceInfoResponse {
         return service.sendDeviceInfo(fields)
     }
 }

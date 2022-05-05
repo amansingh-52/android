@@ -14,6 +14,9 @@ object BlinkitPageConstant {
     const val NOTIFICATIONS = "notifications"
     const val CUSTOMER_SUPPORT = "customer_support"
     const val SEARCH_ADDRESS = "search_address"
+    const val NON_SERVICEABLE = "non_serviceable"
+    const val WEB_PAGE_FULL = "webpage-full"
+    const val IN_APP_WEB = "inapp-web"
 
     const val DEEPLINK_PROVIDER = "grofers://"
 }

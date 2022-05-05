@@ -1,7 +1,5 @@
 package com.grofers.customerapp.ui.screens.home
 
-import android.util.Log
-import android.widget.Toast
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -15,15 +13,9 @@ import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.AddressUtils
-import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.BaseViewModel
-import com.grofers.quickdelivery.base.ScreenType
-import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorOverlayDataType
-import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.zomato.commons.common.SingleLiveEvent
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.CoroutineExceptionHandler
-import kotlinx.coroutines.Dispatchers
 
 class HomeViewModel(private val repository: HomeRepository) : BaseViewModel(),
     OnTabSelectedListener {

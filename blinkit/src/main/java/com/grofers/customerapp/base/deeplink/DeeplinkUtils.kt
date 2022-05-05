@@ -3,6 +3,10 @@ package com.grofers.customerapp.base.deeplink
 import android.net.Uri
 import android.text.TextUtils
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
+import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.quickdelivery.common.deeplink.PageConstant
+import com.grofers.quickdelivery.service.api.Constants
 import timber.log.Timber
 
 private const val WEB_GET_SEARCH_QUERY_PARAM = "q"
@@ -89,7 +93,7 @@ object DeeplinkUtils {
             return when {
                 collectionId.isNotEmpty() -> {
                     val builder = getBasicURIBuilder()
-                    builder.authority(AppActions.COLLECTION_PRODUCTS.toString())
+                    builder.authority(PageConstant.COLLECTION)
                     builder.appendQueryParameter(CommonLib.COLLECTION_ID, collectionId)
                     if (catId.isNotEmpty()) builder.appendQueryParameter(
                         CommonLib.COLLECTION_CAT_ID,
@@ -107,18 +111,18 @@ object DeeplinkUtils {
 
     private fun getWebFullUri(url: Uri): Uri {
         val builder = Uri.Builder()
-        builder.scheme(GROFERS_HOST).authority(AppActions.WEB_FULL.toString())
+        builder.scheme(GROFERS_HOST).authority(BlinkitPageConstant.WEB_PAGE_FULL)
             .appendQueryParameter(CommonLib.BundleConstants.INTERNAL_WEB_URL, url.toString())
         return builder.build()
     }
 
 
     private fun isInAppWeb(webUri: Uri): Boolean =
-        AppActions.IN_APP_WEBVIEW.toString() == webUri.pathSegments[0]
+        BlinkitPageConstant.IN_APP_WEB == webUri.pathSegments[0]
 
     private fun getUriForInAppWeb(webUri: Uri.Builder): Uri {
         webUri.scheme(GROFERS_HOST)
-        webUri.authority(AppActions.IN_APP_WEBVIEW.toString())
+        webUri.authority(BlinkitPageConstant.IN_APP_WEB)
         webUri.path("")
         return webUri.build()
     }
@@ -150,14 +154,14 @@ object DeeplinkUtils {
             WEB_LISTING_QUERY_PARAM
         )
 
-    private fun isPayment(webUri: Uri): Boolean = AppActions.PAYMENT.toString() == webUri.pathSegments[0]
+    private fun isPayment(webUri: Uri): Boolean = PageConstant.PAYMENT == webUri.pathSegments[0]
 
     private fun getUriForSearch(
         searchPhrase: String?,
         suggestionType: String?
     ): Uri {
         val builder = getBasicURIBuilder()
-        builder.authority(AppActions.SEARCH_PRODUCTS.toString())
+        builder.authority(PageConstant.SEARCH_LISTING)
         if (!TextUtils.isEmpty(searchPhrase)) builder.appendQueryParameter(
             CommonLib.BundleConstants.SEARCH_PHRASE,
             searchPhrase
@@ -171,12 +175,13 @@ object DeeplinkUtils {
 
     private fun getUriForPDP(productId: String): Uri {
         val builder = getBasicURIBuilder()
-        builder.authority(AppActions.PDP.toString())
+        builder.authority(PageConstant.PRODUCT_DETAIL)
         if (!TextUtils.isEmpty(productId)) builder.appendQueryParameter(
             CommonLib.BundleConstants.PRODUCT_ID,
             productId
         )
         builder.appendQueryParameter(CommonLib.BundleConstants.IS_WEBLINK, true.toString())
+        builder.appendQueryParameter(Constants.GrofersApi.PATH_PARAM_MERCHANT_ID, PreferencesManager.get(CommonLib.MERCHANT_ID, ""))
         return builder.build()
     }
 
@@ -191,7 +196,7 @@ object DeeplinkUtils {
             return when {
                 primaryCategoryId.isNotEmpty() -> {
                     val builder = getBasicURIBuilder()
-                    builder.authority(AppActions.LISTING.toString())
+                    builder.authority(PageConstant.PRODUCT_LISTING)
                     builder.appendQueryParameter(
                         CommonLib.LISITNG_PRIMARY_CAT_ID,
                         primaryCategoryId
@@ -212,14 +217,14 @@ object DeeplinkUtils {
 
     private fun getUriForPayment(webUri: Uri.Builder): Uri {
         webUri.scheme(GROFERS_HOST)
-        webUri.authority(AppActions.PAYMENT.toString())
+        webUri.authority(PageConstant.PAYMENT)
         webUri.path("")
         return webUri.build()
     }
 
     private fun getUriForHome(): Uri {
         val builder = getBasicURIBuilder()
-        builder.authority(AppActions.HOME.toString())
+        builder.authority(PageConstant.HOME)
         return builder.build()
     }
 

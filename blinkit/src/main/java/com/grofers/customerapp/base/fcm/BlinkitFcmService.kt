@@ -40,7 +40,8 @@ class BlinkitFcmService : BaseFcmService() {
                 Log.d(FCM_TAG, "fcm: shouldShowNotification", CommonLib.Priority.HIGH)
                 showDefaultNotification(notificationPayload)
             }
-            else -> { }
+            else -> {
+            }
         }
     }
 
@@ -89,6 +90,6 @@ class BlinkitFcmService : BaseFcmService() {
 
     override fun onNewToken(newToken: String) {
         super.onNewToken(newToken)
-        NotificationUtil.updateFCMToken(BlinkitApplication.applicationContext(), newToken)
+        updateFCMToken(context, newToken)
     }
 }

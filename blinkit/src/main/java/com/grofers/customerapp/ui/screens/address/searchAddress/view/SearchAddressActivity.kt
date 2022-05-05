@@ -6,6 +6,7 @@ import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.openBottomSheet
 import com.grofers.customerapp.databinding.ActivitySearchAddressBinding
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
@@ -24,6 +25,7 @@ const val SEARCH_ADDRESS_TAG = "search_address"
 enum class SearchAddressScreenSource {
     QUICK_GROCERY,
     BASE_APP_MAP,
+    BASE_APP_NON_SERVICEABLE,
 }
 
 class SearchAddressActivity : BaseLocationActivity<ActivitySearchAddressBinding>() {
