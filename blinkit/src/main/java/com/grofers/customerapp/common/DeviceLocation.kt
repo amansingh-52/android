@@ -203,11 +203,16 @@ object DeviceLocation : LocationListener {
                                 failed()
                             }
                         }
-                        LocationSettingsStatusCodes.SETTINGS_CHANGE_UNAVAILABLE -> Log.e(
-                            "LocationSettingsClient",
-                            IllegalStateException("LocationSettingsClient: Settings change unavailable").message,
-                            null
-                        )
+                        LocationSettingsStatusCodes.SETTINGS_CHANGE_UNAVAILABLE -> {
+                            locationResultCallback?.apply {
+                                failed()
+                            }
+                            Log.e(
+                                "LocationSettingsClient",
+                                IllegalStateException("LocationSettingsClient: Settings change unavailable").message,
+                                null
+                            )
+                        }
                     }
                 }
         }

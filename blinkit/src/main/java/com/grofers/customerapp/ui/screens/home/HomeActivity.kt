@@ -143,6 +143,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 }
                 fetchConfig(shouldFetchNearestAddress, prevLatLon)
             }
+
+            override fun failed() {
+                super.failed()
+                homeViewModel.setLocationError()
+            }
         }
     }
 

@@ -100,6 +100,11 @@ class HomeViewModel(private val repository: HomeRepository) : BaseViewModel(),
         }
     }
 
+    fun setLocationError() {
+        _loadingErrorOverlayDataType.value =
+            LoadingErrorOverlayDataType.ERROR(getScreenType(), null)
+    }
+
     override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
         super.onErrorMain(apiRequestType, throwable)
         _loadingErrorOverlayDataType.value =
