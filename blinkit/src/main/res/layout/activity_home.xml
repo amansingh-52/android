@@ -66,8 +66,11 @@
     <com.grofers.customerapp.ui.nitroerroroverlay.NitroOverlay
         android:id="@+id/nitro_overlay"
         android:visibility="gone"
+        android:elevation="@dimen/sushi_spacing_micro"
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="0dp"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent" />
 
     <LinearLayout
         android:id="@+id/shimmer_background"

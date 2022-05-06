@@ -492,7 +492,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                         visibility = View.VISIBLE
                         setItem(NitroOverlayData().apply {
                             overlayType = OverlayType.NO_CONTENT_VIEW
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
                             ncvType =
                                 if (NetworkUtils.isNetworkAvailable(context)) NoContentViewType.TYPE_SOMETHING_WRONG
                                 else NoContentViewType.TYPE_NO_INTERNET

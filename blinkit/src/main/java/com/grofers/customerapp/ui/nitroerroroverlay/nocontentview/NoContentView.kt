@@ -9,6 +9,7 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.BlinkitNoContentViewBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.models.NoContentViewData
+import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
 import com.zomato.ui.atomiclib.annotations.ButtonType
@@ -34,45 +35,45 @@ class NoContentView @JvmOverloads constructor(
 ) : LinearLayout(context, attrs, defStyleAttr), ItemViewModelInterface<NoContentViewData> {
     private val binding =
         BlinkitNoContentViewBinding.inflate(LayoutInflater.from(context), this, true)
-    
+
     private var ncvData = NoContentViewData()
-    
+
     init {
         getStuffFromXml(attrs)
         populateNoContentView()
     }
-    
+
     override fun setItem(item_T: NoContentViewData) {
         ncvData = item_T
         populateNoContentViewData()
     }
-    
+
     private fun getStuffFromXml(attrs: AttributeSet?) {
         val styleAttrs = context.theme.obtainStyledAttributes(
             attrs, R.styleable.NoContentView,
             0, 0
         )
-        
+
         ncvData.ncvType =
             styleAttrs.getInt(
                 R.styleable.NoContentView_ncv_type,
                 NoContentViewType.DEFAULT
             )
-        
+
         ncvData.titleTextId = styleAttrs.getResourceId(R.styleable.NoContentView_title, INVALID_INT)
-        
+
         ncvData.subtitleTextId =
             styleAttrs.getResourceId(R.styleable.NoContentView_subtitle, INVALID_INT)
-        
+
         ncvData.solidButtonTextId =
             styleAttrs.getResourceId(R.styleable.NoContentView_solid_button, INVALID_INT)
-        
+
         ncvData.textButtonTextId =
             styleAttrs.getResourceId(R.styleable.NoContentView_text_button, INVALID_INT)
-        
+
         styleAttrs.recycle();
     }
-    
+
     private fun populateNoContentViewData() {
         when (ncvData.ncvType) {
             NoContentViewType.TYPE_NO_INTERNET -> {
@@ -102,20 +103,29 @@ class NoContentView @JvmOverloads constructor(
                 ncvData.titleTextId = R.string.nothing_here
                 ncvData.textButtonTextId = R.string.add_address
             }
-            else -> {}
+            else -> {
+            }
         }
-        
+
         populateNoContentView()
     }
-    
+
     fun setSolidButtonClickListener(onButtonClickListener: OnButtonClickListener?) {
-        binding.ncvSolidButton.setOnClickListener { onButtonClickListener?.onClick(it) }
+        binding.ncvSolidButton.setOnClickListener {
+            if (NetworkUtils.isNetworkAvailable(context)) {
+                onButtonClickListener?.onClick(it)
+            }
+        }
     }
-    
+
     fun setTextButtonClickListener(onButtonClickListener: OnButtonClickListener?) {
-        binding.ncvTextButton.setOnClickListener { onButtonClickListener?.onClick(it) }
+        binding.ncvTextButton.setOnClickListener {
+            if (NetworkUtils.isNetworkAvailable(context)) {
+                onButtonClickListener?.onClick(it)
+            }
+        }
     }
-    
+
     private fun populateNoContentView() {
         ncvData.imageDrawableId?.let {
             binding.ncvImage.apply {
@@ -123,21 +133,21 @@ class NoContentView @JvmOverloads constructor(
                 setImageResource(it)
             }
         } ?: run { binding.ncvImage.visibility = GONE }
-        
+
         ncvData.titleText?.let {
             binding.ncvTitle.apply {
                 visibility = VISIBLE
                 setTextData(ZTextData.create(ZTextViewType.MEDIUM_700, TextData(it)))
             }
         } ?: run { binding.ncvTitle.visibility = GONE }
-        
+
         ncvData.subtitleText?.let {
             binding.ncvSubtitle.apply {
                 visibility = VISIBLE
                 setTextData(ZTextData.create(ZTextViewType.REGULAR_300, TextData(it)))
             }
         } ?: run { binding.ncvSubtitle.visibility = GONE }
-        
+
         ncvData.solidButtonText?.let {
             binding.ncvSolidButton.apply {
                 visibility = VISIBLE
@@ -149,7 +159,7 @@ class NoContentView @JvmOverloads constructor(
                 })
             }
         } ?: run { binding.ncvSolidButton.visibility = GONE }
-        
+
         ncvData.textButtonText?.let {
             binding.ncvTextButton.apply {
                 visibility = VISIBLE
