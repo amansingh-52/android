@@ -49,7 +49,9 @@ fun FragmentManager.openBottomSheet(
     bottomSheet.show(this, tag)
 }
 
-fun Context?.showGrofersToast(message: String, duration:Int = Toast.LENGTH_SHORT, gravity: Int? = null) {
+fun Context?.showGrofersToast(message: String?, duration:Int = Toast.LENGTH_SHORT, gravity: Int? = null) {
+    if(message.isNullOrEmpty()) return
+
     this?.let { ctx ->
         GrofersToast(ctx).apply {
             gravity?.let {

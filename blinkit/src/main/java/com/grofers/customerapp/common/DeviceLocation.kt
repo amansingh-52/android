@@ -10,15 +10,9 @@ import android.util.Log
 import androidx.core.app.ActivityCompat
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.ResolvableApiException
-import com.google.android.gms.location.FusedLocationProviderClient
-import com.google.android.gms.location.LocationCallback
-import com.google.android.gms.location.LocationListener
-import com.google.android.gms.location.LocationRequest
-import com.google.android.gms.location.LocationResult
-import com.google.android.gms.location.LocationServices
-import com.google.android.gms.location.LocationSettingsRequest
-import com.google.android.gms.location.LocationSettingsStatusCodes
-import com.google.android.gms.location.SettingsClient
+import com.google.android.gms.location.*
+import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
+import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import java.lang.ref.WeakReference
 
 /**
@@ -91,6 +85,7 @@ object DeviceLocation : LocationListener {
         this.context = WeakReference(context)
         this.locationResultCallback = locationResultCallback
         this.locationUpdateType = locationUpdateType
+        PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH)
         startLocationTracking()
     }
 
@@ -146,11 +141,13 @@ object DeviceLocation : LocationListener {
                         LocationUpdateType.REGULAR -> locationResultCallback?.apply {
                             hideLoader()
                             gotLocation(currentLocation)
+                            PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH)
                         }
                         LocationUpdateType.ONE_SHOT -> {
                             locationResultCallback?.apply {
                                 hideLoader()
                                 gotLocation(currentLocation)
+                                PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH)
                             }
                             stopDeviceLocationUpdates()
                         }
@@ -206,11 +203,16 @@ object DeviceLocation : LocationListener {
                                 failed()
                             }
                         }
-                        LocationSettingsStatusCodes.SETTINGS_CHANGE_UNAVAILABLE -> Log.e(
-                            "LocationSettingsClient",
-                            IllegalStateException("LocationSettingsClient: Settings change unavailable").message,
-                            null
-                        )
+                        LocationSettingsStatusCodes.SETTINGS_CHANGE_UNAVAILABLE -> {
+                            locationResultCallback?.apply {
+                                failed()
+                            }
+                            Log.e(
+                                "LocationSettingsClient",
+                                IllegalStateException("LocationSettingsClient: Settings change unavailable").message,
+                                null
+                            )
+                        }
                     }
                 }
         }
@@ -223,11 +225,13 @@ object DeviceLocation : LocationListener {
                 LocationUpdateType.REGULAR -> locationResultCallback?.apply {
                     hideLoader()
                     gotLocation(location)
+                    PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH)
                 }
                 LocationUpdateType.ONE_SHOT -> {
                     locationResultCallback?.apply {
                         hideLoader()
                         gotLocation(location)
+                        PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH)
                     }
                     stopDeviceLocationUpdates()
                 }

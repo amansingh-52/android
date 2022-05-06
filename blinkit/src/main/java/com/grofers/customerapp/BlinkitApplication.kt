@@ -574,6 +574,9 @@ class BlinkitApplication : Application(), Configuration.Provider {
 
     private fun startTracesForPerformanceMonitoring() {
         startTrace(PerformanceTracesConstants.APPLICATION_ON_CREATE)
+        startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE)
+        startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER)
+        startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_CONFIG_RESPONSE)
     }
 
     private fun stopTraceForOnCreate() {

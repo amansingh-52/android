@@ -3,6 +3,7 @@ package com.grofers.customerapp.base
 import android.content.Intent
 import androidx.viewbinding.ViewBinding
 import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.PermissionUtils
 
@@ -47,7 +48,7 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
                 locationPermissionState = LocationPermissionState.RESET
             }
             LocationPermissionState.DENIED -> {
-                showAToast("Please provide location permission for hassle free delivery")
+                showGrofersToast("Please provide location permission for hassle free delivery")
                 locationPermissionState = LocationPermissionState.RESET
             }
             else -> {}
@@ -62,7 +63,7 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
                 if (resultCode == RESULT_OK) {
                     requestLocation()
                 } else {
-                    showAToast("Please enable device location for the best delivery experience")
+                    showGrofersToast("Please enable device location for the best delivery experience")
                 }
             }
         }

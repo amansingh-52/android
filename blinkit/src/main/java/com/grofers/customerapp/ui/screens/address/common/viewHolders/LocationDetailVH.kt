@@ -1,5 +1,8 @@
 package com.grofers.customerapp.ui.screens.address.common.viewHolders
 
+import android.annotation.SuppressLint
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.PopupMenu
@@ -14,6 +17,7 @@ import com.grofers.customerapp.databinding.ItemLocationItemBinding
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.quickdelivery.quickDeliveryCrystalPage.util.getRadiusForImageType
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
@@ -75,7 +79,7 @@ class LocationDetailVH(
             itemBinding.distance.setTextData(
                 ZTextData.create(
                     textData = TextData(
-                        text = getDistance(),
+                        text = getDistance().first,
                         font = TextSizeData(
                             weight = FontName.MEDIUM,
                             size = VariationType.VARIATION_100
@@ -152,8 +156,8 @@ class LocationDetailVH(
         }
     }
 
-    private fun getDistance(): String {
-        if (currentData == null) return ""
+    private fun getDistance(): Pair<String, Double> {
+        if (currentData == null) return Pair("", -1.0)
 
         val currentLat =
             PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "").toDoubleOrNull()
@@ -161,20 +165,23 @@ class LocationDetailVH(
             PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "").toDoubleOrNull()
 
         if (currentLat != null && currentLon != null && currentData?.lat != null && currentData?.lon != null) {
-            val dist = AddressUtils.distanceBetweenInKm(
+            val dist: Double = AddressUtils.distanceBetweenInKm(
                 LatLng(currentLat, currentLon),
                 LatLng(currentData?.lat ?: 0.0, currentData?.lon ?: 0.0)
             )
 
-            return String.format(
-                ResourceUtils.getString(R.string.dist_km),
-                dist.toString()
+            return Pair(
+                first = String.format(
+                    ResourceUtils.getString(R.string.dist_km),
+                    dist.toString()
+                ), second = dist
             )
         }
 
-        return ""
+        return Pair("", -1.0)
     }
 
+    @SuppressLint("ResourceAsColor")
     private fun setClickListeners(addressDetail: Address) {
         itemBinding.edit.setOnClickListener { view ->
             val isAddressItem = addressDetail.id != 0
@@ -207,6 +214,7 @@ class LocationDetailVH(
                 }
                 false
             }
+            popupMenu.menu.findItem(R.id.action_delete).isVisible = getDistance().second > 0.0
             popupMenu.show()
         }
 

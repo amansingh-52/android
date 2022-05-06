@@ -56,10 +56,17 @@ class LocationSuggestionsVH(
                 )
             )
 
+            val title = suggestionData.description?.replaceAfter(",", "")?.replace(",", "")
+            val subtitle = suggestionData.description?.substringAfter(", ")
+
             itemBinding.locationTitle.setTextData(
                 ZTextData.create(
                     textData = TextData(
-                        text = suggestionData.city,
+                        text = if (title.isNullOrEmpty()) {
+                            suggestionData.description
+                        } else {
+                            title
+                        },
                         font = TextSizeData(
                             weight = FontName.MEDIUM,
                             size = VariationType.VARIATION_400
@@ -73,7 +80,7 @@ class LocationSuggestionsVH(
             itemBinding.locationSubtitle.setTextData(
                 ZTextData.create(
                     textData = TextData(
-                        text = suggestionData.description,
+                        text = subtitle,
                         font = TextSizeData(
                             weight = FontName.REGULAR,
                             size = VariationType.VARIATION_300
@@ -90,6 +97,7 @@ class LocationSuggestionsVH(
 
             itemBinding.bottomSeparator.visibility = View.VISIBLE
         }
+
     }
 
     private fun setClickListeners(googlePlace: GooglePlacesLocationObject) {
