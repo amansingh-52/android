@@ -331,7 +331,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     fun refreshFeed() {
-        binding.nitroOverlay.visibility = View.GONE
+        homeViewModel.setLoadingOverlay()
         fetchConfig(true, null)
         binding.bottomNavBar.selectTab(homeTabPosition)
     }
@@ -449,6 +449,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         lifecycleScope.launch {
             ConfigCall.getAppConfigRefreshFlow().collectLatest {
                 it?.let {
+                    homeViewModel.removeOverlay()
                     when (it.isServiceArea) {
                         false -> handleNonServiceableCase()
                         else -> redirectToHome(it)
@@ -470,9 +471,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     binding.nitroOverlay.apply {
                         visibility = View.VISIBLE
                         setItem(NitroOverlayData().apply {
-                            overlayType = OverlayType.PROGRESS_VIEW
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN
+                            overlayType = OverlayType.SHIMMER_VIEW
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
                             progressBarSizeType = ProgressBarSizeType.DEFAULT
+                            shimmerLayoutID = R.layout.shimmer_home_order
+                            shimmerPhrasesResourceId = R.array.qd_shimmer_phrases_array
                         })
                     }
                 }

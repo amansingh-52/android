@@ -151,7 +151,7 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                                                 ),
                                                 body = BlinkitPopupData.PopupTextObject(
                                                     text = "Are you sure you want to logout?",
-                                                    textAlign = "left"
+                                                    textAlign = "center"
                                                 ),
                                                 buttons = BlinkitPopupData.PopupButtonListHolder(
                                                     null,
