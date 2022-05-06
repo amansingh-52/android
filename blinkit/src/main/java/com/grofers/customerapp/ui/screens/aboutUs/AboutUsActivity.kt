@@ -9,6 +9,8 @@ import com.grofers.customerapp.databinding.ActivityAboutUsBinding
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.FragmentTransitionUtil.getBackwardAnimatedFragmentTransaction
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.common.deeplink.QDPageModel
+import com.grofers.quickdelivery.ui.screens.orderhistory.BlinkitOrderHistoryActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -24,6 +26,11 @@ class AboutUsActivity : BaseActivity<ActivityAboutUsBinding>() {
         const val ID_ABOUT_US_DETAIL = 101
         
         private const val TAG_ABOUT_US = "about_us"
+
+        fun getModel() = object : QDPageModel {
+            override val clazz: Class<*>
+                get() = AboutUsActivity::class.java
+        }
     }
     
     override val bindingInflater: (LayoutInflater) -> ActivityAboutUsBinding

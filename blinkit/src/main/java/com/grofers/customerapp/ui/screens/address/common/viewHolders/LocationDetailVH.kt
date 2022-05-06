@@ -192,8 +192,8 @@ class LocationDetailVH(
                             R.string.location_delete_ask
                         )
                     )
-                        .setPositiveButtonText(ResourceUtils.getString(R.string.yes))
-                        .setNegativeButtonText(ResourceUtils.getString(R.string.no))
+                        .setPositiveButtonProperties(ResourceUtils.getString(R.string.yes), ResourceUtils.getColor(R.color.sushi_green_700))
+                        .setNegativeButtonProperties(ResourceUtils.getString(R.string.no), ResourceUtils.getColor(R.color.sushi_green_700))
                         .setDialogClickListener(object : ZCustomDialog.DialogClickListener {
                             override fun onPositiveButtonClicked(zCustomDialog: ZCustomDialog) {
                                 zCustomDialog.dismiss()

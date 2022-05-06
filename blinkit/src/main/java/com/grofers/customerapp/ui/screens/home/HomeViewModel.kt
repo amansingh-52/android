@@ -1,7 +1,5 @@
 package com.grofers.customerapp.ui.screens.home
 
-import android.util.Log
-import android.widget.Toast
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
@@ -19,11 +17,8 @@ import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.BaseViewModel
 import com.grofers.quickdelivery.base.ScreenType
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorOverlayDataType
-import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.zomato.commons.common.SingleLiveEvent
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.CoroutineExceptionHandler
-import kotlinx.coroutines.Dispatchers
 
 class HomeViewModel(private val repository: HomeRepository) : BaseViewModel(),
     OnTabSelectedListener {
@@ -104,4 +99,13 @@ class HomeViewModel(private val repository: HomeRepository) : BaseViewModel(),
             else -> false
         }
     }
+
+    override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
+        super.onErrorMain(apiRequestType, throwable)
+        _loadingErrorOverlayDataType.value =
+            LoadingErrorOverlayDataType.ERROR(getScreenType(), null)
+    }
+
+    private fun getScreenType() = ScreenType.HOME_ACTIVITY
+
 }

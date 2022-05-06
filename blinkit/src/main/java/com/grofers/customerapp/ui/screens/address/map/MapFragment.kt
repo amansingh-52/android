@@ -33,12 +33,13 @@ import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.models.PinDrawableType
 import com.grofers.customerapp.ui.screens.address.map.models.Polygon
-import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.init.AddressSelectionType
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.ui.atomiclib.utils.dpToPX
+import kotlinx.android.synthetic.main.map_fragment.*
 
 class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
     private var _mapEntrySource: MapEntrySource? = null
@@ -122,6 +123,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
         _googleMap.setOnCameraIdleListener { onNewPinLocation() }
         binding.promptLayout.doOnLayout {
             _googleMap.setPadding(0,0,0,binding.promptLayout.height)
+            binding.pinMessageLayout.setPadding(0,0,0,binding.promptLayout.height + ResourceUtils.getDimension(R.dimen.size_24).toInt().dpToPX())
         }
     }
 
@@ -282,12 +284,10 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 
     private fun goToSearchActivity() {
         activity?.let {
-            SearchAddressActivity.startActivity(
+            AddressUtils.openSearchAddressScreenFromDeeplink(
                 it,
-                AddressUtils.getSearchActivityConfig(
-                    AddressSelectionType.SOURCE_MAP,
-                    SearchAddressScreenSource.BASE_APP_MAP
-                )
+                AddressSelectionType.SOURCE_MAP,
+                SearchAddressScreenSource.BASE_APP_MAP
             )
         }
     }

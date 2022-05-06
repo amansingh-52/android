@@ -6,18 +6,16 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentActivity
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.base.BaseActivity
+import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
+import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.common.views.clickhandler.ActionCallback
 import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
-import com.grofers.customerapp.ui.screens.address.common.models.Address
-import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
-import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIconData
-import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
-import com.grofers.customerapp.ui.screens.address.common.models.SectionHeaderData
-import com.grofers.customerapp.ui.screens.address.common.models.SeeMoreData
+import com.grofers.customerapp.ui.screens.address.common.models.*
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
@@ -216,6 +214,22 @@ object AddressUtils {
         }
     }
 
+    fun openSearchAddressScreenFromDeeplink(
+        context: Context,
+        addressSelectionType: AddressSelectionType? = null,
+        source: SearchAddressScreenSource = SearchAddressScreenSource.QUICK_GROCERY
+    ) {
+        DeeplinkHelper().handleDeeplinkActionData(
+            context, BlinkitPageConstant.SEARCH_ADDRESS.toDeeplink(
+                hashMapOf(
+                    CommonLib.BundleConstants.ADDRESS_SELECTION_TYPE to (addressSelectionType?.toString()
+                        ?: ""),
+                    CommonLib.BundleConstants.SOURCE to source.toString()
+                )
+            )
+        )
+    }
+
     val currentLocationItem: RecyclerViewDataInterface = LocationTextIconData(
         title = ZTextData.create(
             textData = TextData(
@@ -279,12 +293,12 @@ object AddressUtils {
                     size = VariationType.VARIATION_400
                 )
             ),
-            textColorRes = R.color.sushi_avacado_700,
+            textColorRes = R.color.sushi_green_700,
             textViewType = ZTextViewType.REGULAR_400
         ),
         icon = ZIconData.create(
             icon = ResourceUtils.getString(R.string.icon_font_plus),
-            colorRes = R.color.sushi_avacado_700,
+            colorRes = R.color.sushi_green_700,
             size = ResourceUtils.getDimension(R.dimen.dimen_14).toInt()
         ),
         itemType = ViewHolderType.ADD_ADDRESS

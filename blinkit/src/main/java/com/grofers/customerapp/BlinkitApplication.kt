@@ -15,13 +15,11 @@ import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
 import com.clevertap.android.sdk.ActivityLifecycleCallback
-import com.google.android.gms.tasks.Task
 import com.google.android.libraries.places.api.Places
-import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
+import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
-import com.grofers.customerapp.base.fcm.NotificationUtil
 import com.grofers.customerapp.common.BlinkitDatabaseManager
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.helpers.DbMigrationHelper
@@ -42,7 +40,6 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
-import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.support.utils.Constants
@@ -54,16 +51,7 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.ApiRequestType
-import com.grofers.quickdelivery.base.init.AddressSelectionType
-import com.grofers.quickdelivery.base.init.ApiExceptionData
-import com.grofers.quickdelivery.base.init.ContactDetails
-import com.grofers.quickdelivery.base.init.HostAppType
-import com.grofers.quickdelivery.base.init.InitModel
-import com.grofers.quickdelivery.base.init.LoadingErrorStateData
-import com.grofers.quickdelivery.base.init.LocationDetails
-import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
-import com.grofers.quickdelivery.base.init.UserAddress
-import com.grofers.quickdelivery.base.init.UserDetails
+import com.grofers.quickdelivery.base.init.*
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.common.preferences.PreferencesManager.CART_ID
@@ -89,11 +77,11 @@ import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.init.AtomicUiKit
 import com.zomato.zimageloader.ZImageLoader
 import dagger.hilt.android.HiltAndroidApp
+import io.branch.referral.Branch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
-import timber.log.Timber
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -171,12 +159,12 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         ncvType =
                                             if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
                                             else NoContentViewType.TYPE_NO_INTERNET
-                                        ncvSolidButtonRefreshClickListener =
-                                            OnButtonClickListener {
-                                                loadingErrorStateData.refreshClickListener?.onClick(
-                                                    it
-                                                )
-                                            }
+                                        ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
+                                        ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
                                     })
                                 }
                             }
@@ -187,12 +175,12 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         overlayType = OverlayType.NO_CONTENT_VIEW
                                         overlaySizeType = OverlaySizeType.FULL_SCREEN
                                         ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
-                                        ncvSolidButtonRefreshClickListener =
-                                            OnButtonClickListener {
-                                                loadingErrorStateData.refreshClickListener?.onClick(
-                                                    it
-                                                )
-                                            }
+                                        ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
+                                        ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
                                     })
                                 }
                             }
@@ -231,12 +219,12 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         ncvType =
                                             if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
                                             else NoContentViewType.TYPE_NO_INTERNET
-                                        ncvSolidButtonRefreshClickListener =
-                                            OnButtonClickListener {
-                                                loadingErrorStateData.refreshClickListener?.onClick(
-                                                    it
-                                                )
-                                            }
+                                        ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
+                                        ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
                                     })
                                 }
                             }
@@ -247,12 +235,12 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         overlayType = OverlayType.NO_CONTENT_VIEW
                                         overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
                                         ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
-                                        ncvSolidButtonRefreshClickListener =
-                                            OnButtonClickListener {
-                                                loadingErrorStateData.refreshClickListener?.onClick(
-                                                    it
-                                                )
-                                            }
+                                        ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
+                                        ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
                                     })
                                 }
                             }
@@ -300,6 +288,9 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                             loadingErrorStateData.refreshClickListener?.onClick(it)
                                         }
+                                        ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
                                     })
                                 }
 
@@ -309,6 +300,9 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         overlaySizeType = OverlaySizeType.FULL_SCREEN
                                         ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
                                         ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
+                                        ncvTextButtonRefreshClickListener = OnButtonClickListener {
                                             loadingErrorStateData.refreshClickListener?.onClick(it)
                                         }
                                     })
@@ -347,6 +341,9 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                             loadingErrorStateData.refreshClickListener?.onClick(it)
                                         }
+                                        ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
                                     })
                                 }
 
@@ -356,6 +353,9 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                         overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
                                         ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
                                         ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                            loadingErrorStateData.refreshClickListener?.onClick(it)
+                                        }
+                                        ncvTextButtonRefreshClickListener = OnButtonClickListener {
                                             loadingErrorStateData.refreshClickListener?.onClick(it)
                                         }
                                     })
@@ -388,22 +388,14 @@ class BlinkitApplication : Application(), Configuration.Provider {
             }
 
             override fun openAddressAdditionAndSelectionScreen(activity: Activity) {
-                SearchAddressActivity.startActivity(
-                    activity,
-                    AddressUtils.getSearchActivityConfig(),
-                    requestCode = SearchAddressActivity.QUICK_DELIVERY_REQUEST_CODE
-                )
+                AddressUtils.openSearchAddressScreenFromDeeplink(activity)
             }
 
             override fun openAddressAdditionAndSelectionScreen(
                 activity: Activity,
                 addressSelectionType: AddressSelectionType
             ) {
-                SearchAddressActivity.startActivity(
-                    activity,
-                    AddressUtils.getSearchActivityConfig(addressSelectionType),
-                    requestCode = SearchAddressActivity.QUICK_DELIVERY_REQUEST_CODE
-                )
+                AddressUtils.openSearchAddressScreenFromDeeplink(activity, addressSelectionType)
             }
 
             override fun openSupportChatScreen(
@@ -431,7 +423,10 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 val cartId = deeplink.toUri().getQueryParameter(CART_ID)
                 val aeroBarData = AeroBarData(AeroBarApiData())
                 aeroBarData.title =
-                    ZTextData.create(ZTextViewType.MEDIUM_300, text = AtomicUiKit.getString(R.string.your_order)+orderId)
+                    ZTextData.create(
+                        ZTextViewType.MEDIUM_300,
+                        text = AtomicUiKit.getString(R.string.your_order) + orderId
+                    )
                 aeroBarData.subtitle =
                     ZTextData.create(ZTextViewType.REGULAR_200, text = aerobartitle)
                 aeroBarData.aerobarId = aerobarId
@@ -524,15 +519,17 @@ class BlinkitApplication : Application(), Configuration.Provider {
     }
 
     private fun initialiseThirdPartyLibs() {
-        FirebaseMessaging.getInstance().token.addOnCompleteListener { task: Task<String> ->
-            if (!task.isSuccessful) {
-                Timber.tag(TAG).d("getInstanceId failed")
-                return@addOnCompleteListener
-            }
-            NotificationUtil.updateFCMToken(applicationContext, task.result.toString())
-        }
-
+        BaseFcmService.initFcm(this)
         ClevertapManager.init(this, remoteConfigUtils)
+        initBranch()
+    }
+
+    private fun initBranch() {
+        Branch.expectDelayedSessionInitialization(true)
+        // Branch logging for debugging
+        Branch.enableLogging()
+        // Branch object initialization
+        Branch.getAutoInstance(this)
     }
 
     private fun initialiseZomatoChatSDK() {

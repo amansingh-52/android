@@ -86,7 +86,7 @@ object ConfigCall {
                     appPrimaryConfigData = it
                     appConfigRefreshFlow.emit(it)
                 }
-
+                PreferencesManager.putString(CommonLib.MERCHANT_ID, it.merchantId.toString())
             } else {
                 // todo handle failure
             }

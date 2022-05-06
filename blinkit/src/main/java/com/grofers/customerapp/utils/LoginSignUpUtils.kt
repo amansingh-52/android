@@ -10,6 +10,7 @@ import com.google.android.gms.auth.api.credentials.Credentials
 import com.google.android.gms.auth.api.credentials.HintRequest
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.preferences.PreferencesManager
+import io.branch.referral.Branch
 
 object LoginSignUpUtils {
 
@@ -108,5 +109,7 @@ object LoginSignUpUtils {
         PreferencesManager.remove(CommonLib.SharedPrefsKeys.WALLET_ID)
         PreferencesManager.remove(CommonLib.SharedPrefsKeys.REORDER_ELIGIBLE)
         PreferencesManager.remove(CommonLib.SharedPrefsKeys.AUTH_KEY)
+
+        Branch.getInstance().logout()
     }
 }

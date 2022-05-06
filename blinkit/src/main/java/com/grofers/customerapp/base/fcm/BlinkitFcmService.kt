@@ -8,39 +8,40 @@ import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants.DEEPLINK
+import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.zomato.chatsdk.notification.ChatSdkNotificationUtil
 import com.zomato.commons.helpers.toBundle
-import timber.log.Timber
 
 class BlinkitFcmService : BaseFcmService() {
-
-    private val LOG_TAG: String = BlinkitFcmService::class.java.simpleName
-
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         super.onMessageReceived(remoteMessage)
-        Timber.d("fcm_test: onMessageReceived ${remoteMessage.data}")
+        Log.d(FCM_TAG, "fcm: onMessageReceived ${remoteMessage.data}", CommonLib.Priority.HIGH)
 
         notificationPayload = HashMap(remoteMessage.data)
         notificationBundle = notificationPayload.toBundle()
 
         when {
             NotificationUtil.isPayloadEmpty(notificationPayload) -> {
-                Timber.tag(LOG_TAG).d("fcm_test: payloadEmpty")
+                Log.d(FCM_TAG, "fcm: isPayloadEmpty", CommonLib.Priority.HIGH)
             }
             NotificationUtil.isCleverTapPayload(notificationBundle) -> {
+                Log.d(FCM_TAG, "fcm: isCleverTapPayload", CommonLib.Priority.HIGH)
                 ClevertapManager.handleNotification(notificationBundle)
             }
             NotificationUtil.isZomatoChatNotification(notificationPayload) -> {
+                Log.d(FCM_TAG, "fcm: isZomatoChatNotification", CommonLib.Priority.HIGH)
                 showZomatoChatNotification(notificationPayload)
             }
             NotificationUtil.isNotValidPayload(notificationPayload) -> {
-                Timber.tag(LOG_TAG).d("fcm_test: isNotValidPayload")
+                Log.d(FCM_TAG, "fcm: isNotValidPayload", CommonLib.Priority.HIGH)
             }
             NotificationUtil.shouldShowNotification(notificationPayload) -> {
+                Log.d(FCM_TAG, "fcm: shouldShowNotification", CommonLib.Priority.HIGH)
                 showDefaultNotification(notificationPayload)
             }
-            else -> { }
+            else -> {
+            }
         }
     }
 
@@ -89,6 +90,6 @@ class BlinkitFcmService : BaseFcmService() {
 
     override fun onNewToken(newToken: String) {
         super.onNewToken(newToken)
-        NotificationUtil.updateFCMToken(BlinkitApplication.applicationContext(), newToken)
+        updateFCMToken(context, newToken)
     }
 }

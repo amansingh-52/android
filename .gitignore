@@ -38,3 +38,5 @@ res/values/com_crashlytics_export_strings.xml
 *.DS_Store
 
 captures/
+
+mocks/

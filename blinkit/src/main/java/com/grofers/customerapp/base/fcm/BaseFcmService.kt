@@ -10,15 +10,28 @@ import android.os.Bundle
 import android.text.TextUtils
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.work.ExistingWorkPolicy
+import androidx.work.WorkManager
+import com.google.android.gms.tasks.Task
+import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.grofers.customerapp.BlinkitApplication
+import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.R
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeeplinkException
+import com.grofers.customerapp.common.builderOneTimeRequest
+import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.models.notification.NotificationActions
+import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.core.logger.Log
+import com.grofers.customerapp.ui.screens.support.utils.Constants
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.zimageloader.ZImageLoader
-import timber.log.Timber
+
+const val FCM_TAG = "FCM_SERVICE"
 
 abstract class BaseFcmService : FirebaseMessagingService() {
 
@@ -27,14 +40,17 @@ abstract class BaseFcmService : FirebaseMessagingService() {
     protected var notificationBundle: Bundle = Bundle()
 
     protected fun showNotification(pendingIntent: PendingIntent, cancelIntent: PendingIntent) {
-        val notificationManager = context?.getSystemService(NOTIFICATION_SERVICE) as? NotificationManager
+        val notificationManager =
+            context?.getSystemService(NOTIFICATION_SERVICE) as? NotificationManager
         NotificationUtil.setNotificationManager(notificationManager)
 
         val title = notificationPayload[TITLE]
         val message = notificationPayload[MESSAGE]
         val imageUrl = notificationPayload[IMAGE_URL]
-        val summeryTitle = if(notificationPayload[SUMMARY_TITLE].isNullOrEmpty()) title else notificationPayload[SUMMARY_TITLE]
-        val summeryText =  if(notificationPayload[SUMMARY_TEXT].isNullOrEmpty()) message else notificationPayload[SUMMARY_TEXT]
+        val summeryTitle =
+            if (notificationPayload[SUMMARY_TITLE].isNullOrEmpty()) title else notificationPayload[SUMMARY_TITLE]
+        val summeryText =
+            if (notificationPayload[SUMMARY_TEXT].isNullOrEmpty()) message else notificationPayload[SUMMARY_TEXT]
         val notificationType = notificationPayload[TYPE_ID]?.toIntOrNull() ?: 0
         val notificationChannelId = notificationPayload[CHANNEL_ID] ?: ""
         val listType = object : TypeToken<List<NotificationActions?>?>() {}.type
@@ -45,7 +61,7 @@ abstract class BaseFcmService : FirebaseMessagingService() {
         fun loadImageBitmap(url: String?) = try {
             ZImageLoader.loadBitmap(url)
         } catch (e: OutOfMemoryError) {
-            Timber.e(e)
+            Log.e(FCM_TAG, DeeplinkException(e.message), CommonLib.Priority.HIGH)
             null
         }
 
@@ -80,10 +96,10 @@ abstract class BaseFcmService : FirebaseMessagingService() {
                         .setDefaults(NotificationCompat.DEFAULT_VIBRATE)
                         .setLights(ResourceUtils.getColor(R.color.grofers_green), 1000, 1000)
                         .setOnlyAlertOnce(true)
-                        .setChannelId(if(TextUtils.isEmpty(notificationChannelId)) CHANNEL_ID_OTHERS else notificationChannelId)
+                        .setChannelId(if (TextUtils.isEmpty(notificationChannelId)) CHANNEL_ID_OTHERS else notificationChannelId)
                         .setColor(ContextCompat.getColor(ctx, R.color.GRO3))
 
-                    if(actions != null) {
+                    if (actions != null) {
                         for (action in actions) {
                             NotificationUtil.getPendingIntentForUri(
                                 notificationBundle,
@@ -110,22 +126,23 @@ abstract class BaseFcmService : FirebaseMessagingService() {
                             )
                             .setSmallIcon(R.drawable.app_logo) //Asked to be removed by Nitesh
                             .setContentTitle(title)
-                        .setTicker(message)
-                        .setDeleteIntent(cancelIntent)
-                        .setContentIntent(pendingIntent)
-                        .setStyle(
-                            NotificationCompat.BigPictureStyle().setBigContentTitle(summeryTitle)
-                                .setSummaryText(summeryText).bigPicture(uploadedImageBitmap)
-                        )
-                        .setContentText(message)
-                        .setAutoCancel(true)
-                        .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
-                        .setDefaults(NotificationCompat.DEFAULT_VIBRATE)
-                        .setLights(ResourceUtils.getColor(R.color.grofers_green), 1000, 1000)
-                        .setOnlyAlertOnce(true)
-                        .setChannelId(if (TextUtils.isEmpty(notificationChannelId)) CHANNEL_ID_OTHERS else notificationChannelId)
-                        .setColor(ContextCompat.getColor(ctx, R.color.GRO3))
-                        .build()
+                            .setTicker(message)
+                            .setDeleteIntent(cancelIntent)
+                            .setContentIntent(pendingIntent)
+                            .setStyle(
+                                NotificationCompat.BigPictureStyle()
+                                    .setBigContentTitle(summeryTitle)
+                                    .setSummaryText(summeryText).bigPicture(uploadedImageBitmap)
+                            )
+                            .setContentText(message)
+                            .setAutoCancel(true)
+                            .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
+                            .setDefaults(NotificationCompat.DEFAULT_VIBRATE)
+                            .setLights(ResourceUtils.getColor(R.color.grofers_green), 1000, 1000)
+                            .setOnlyAlertOnce(true)
+                            .setChannelId(if (TextUtils.isEmpty(notificationChannelId)) CHANNEL_ID_OTHERS else notificationChannelId)
+                            .setColor(ContextCompat.getColor(ctx, R.color.GRO3))
+                            .build()
                     notificationManager?.notify(notificationType, mBuilder)
                 }
             }
@@ -134,12 +151,12 @@ abstract class BaseFcmService : FirebaseMessagingService() {
 
     override fun onNewToken(newToken: String) {
         super.onNewToken(newToken)
-        Timber.d("fcm_test_base: new Token $newToken")
+        Log.d(FCM_TAG, "firebase on new Token $newToken", CommonLib.Priority.HIGH)
     }
 
     override fun onDestroy() {
         super.onDestroy()
-        Timber.d("fcm_test: onDestroy")
+        Log.d(FCM_TAG, "fcm_test: onDestroy", CommonLib.Priority.HIGH)
     }
 
     companion object {
@@ -156,11 +173,42 @@ abstract class BaseFcmService : FirebaseMessagingService() {
         const val SUMMARY_TITLE = "summary_title"
         const val SUMMARY_TEXT = "summary_text"
         const val APP_VERSION = "app_version"
-        const val REFERRAL_COUNT = "referral_count"
-        const val REFERRAL_AMOUNT = "referral_amount"
         const val ACTIONS = "actions"
-        const val DEFAULT_NOTIFICATION_CHANNEL_ID = "others"
         const val CHANNEL_ID = "channel_id"
-        const val NOTIFICATION_ID = "notification_id";
+        const val NOTIFICATION_ID = "notification_id"
+
+        fun initFcm(context: Context?) {
+            FirebaseMessaging.getInstance().token.addOnCompleteListener { task: Task<String> ->
+                if (!task.isSuccessful) {
+                    Log.d(FCM_TAG, "getInstanceId failed", CommonLib.Priority.HIGH)
+                    return@addOnCompleteListener
+                }
+
+                updateFCMToken(context, task.result.toString())
+            }
+        }
+
+        fun updateFCMToken(context: Context?, regToken: String?) {
+            if (regToken?.isNotEmpty() == true) {
+                Log.d(FCM_TAG, "Registration ID received : $regToken", CommonLib.Priority.HIGH)
+                val isNewRegIdStored = DeviceInfo.storeRegistrationId(regToken)
+                val isUpdatedAppVersionStored = DeviceInfo.storeAppVersion(BuildConfig.VERSION_NAME)
+
+                if (isNewRegIdStored || isUpdatedAppVersionStored) {
+                    Log.d(FCM_TAG, "updating fcm token", CommonLib.Priority.HIGH)
+                    context?.let {
+                        PreferencesManager.remove(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER)
+                        WorkManager.getInstance(it).beginUniqueWork(
+                            Constants.REGISTRATION_WORKER, ExistingWorkPolicy.REPLACE,
+                            builderOneTimeRequest(RegistrationWorker::class.java)
+                        ).enqueue()
+                    }
+                } else {
+                    Log.d(FCM_TAG, "token already updated", CommonLib.Priority.HIGH)
+                }
+
+                ClevertapManager.registerPushNotification(regToken)
+            }
+        }
     }
 }
