@@ -39,6 +39,7 @@ import com.grofers.quickdelivery.base.action.blinkitaction.deserializer.BlinkitG
 import com.grofers.quickdelivery.base.action.popup.BlinkitDialogFragment
 import com.grofers.quickdelivery.base.action.popup.BlinkitPopupData
 import com.grofers.quickdelivery.base.action.popup.BottomShowcaseData
+import com.grofers.quickdelivery.base.action.popup.deserializer.BlinkitGenericDialogData
 import com.grofers.quickdelivery.base.interaction.InteractionClickHandler
 import com.grofers.quickdelivery.base.interaction.NextActionListener
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
@@ -142,8 +143,8 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
 
                                 BlinkitDialogFragment.showFragment(
                                     BottomShowcaseData.getFromNetworkData(
-                                        BlinkitPopupData(
-                                            null, null, BlinkitPopupData.ExtraData(
+                                        BlinkitGenericDialogData(
+                                            null, null, BlinkitPopupData(
                                                 null,
                                                 heading = BlinkitPopupData.PopupTextObject(
                                                     text = "LOG OUT"
