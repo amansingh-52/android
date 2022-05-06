@@ -1,5 +1,8 @@
 package com.grofers.customerapp.ui.screens.address.common.viewHolders
 
+import android.annotation.SuppressLint
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.PopupMenu
@@ -14,6 +17,7 @@ import com.grofers.customerapp.databinding.ItemLocationItemBinding
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.quickdelivery.quickDeliveryCrystalPage.util.getRadiusForImageType
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
@@ -177,6 +181,7 @@ class LocationDetailVH(
         return Pair("", -1.0)
     }
 
+    @SuppressLint("ResourceAsColor")
     private fun setClickListeners(addressDetail: Address) {
         itemBinding.edit.setOnClickListener { view ->
             val isAddressItem = addressDetail.id != 0
