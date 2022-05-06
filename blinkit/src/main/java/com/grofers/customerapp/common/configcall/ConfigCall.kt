@@ -6,7 +6,9 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.grofers.customerapp.common.models.application.SecondaryConfigData
 import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.network.NetworkConstants
+import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
@@ -65,6 +67,7 @@ object ConfigCall {
             headers[NetworkConstants.Headers.LATITUDE] = currentLat
             headers[NetworkConstants.Headers.LONGITUDE] = currentLon
         }
+        PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.CONFIG_CALL_START_TO_FETCH)
         val primaryConfigData =
             configRepo.fetchPrimaryConfig(
                 headers.toMap(),
@@ -73,6 +76,8 @@ object ConfigCall {
                 previousLat,
                 previousLon
             )
+        PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_CONFIG_RESPONSE)
+        PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.CONFIG_CALL_START_TO_FETCH)
         primaryConfigData?.let {
             if (it.isSuccess) {
                 if (it.shouldRefetchConfig && refetchLocationChangeConfigCount < MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT) {
@@ -87,8 +92,6 @@ object ConfigCall {
                     appConfigRefreshFlow.emit(it)
                 }
                 PreferencesManager.putString(CommonLib.MERCHANT_ID, it.merchantId.toString())
-            } else {
-                // todo handle failure
             }
         }
     }

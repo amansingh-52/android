@@ -292,14 +292,6 @@ abstract class BaseActivity<VB: ViewBinding> : ViewBindingActivity<VB>(), Change
         }, 50)
     }
 
-    fun showAToast(toastMessage: String?) {
-//        grofersToast.showToastMessage(toastMessage);
-    }
-
-    fun showAToast(toastMessage: String?, gravity: Int, xoffset: Int, yoffset: Int) {
-//        grofersToast.showToastMessage(toastMessage, gravity, xoffset, yoffset);
-    }
-
     fun showDialog(dialogFragment: DialogFragment, tag: String?) {
         if (!isActivityDestroyed() && !isFinishing && isInstanceStateRestored && !dialogFragment.isAdded) dialogFragment.show(
             supportFragmentManager, tag

@@ -37,7 +37,9 @@ import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.core.logger.Log
+import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.databinding.ActivityHomeBinding
+import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarHelper
 import com.grofers.customerapp.ui.aerobar.AeroBarObservable
@@ -580,6 +582,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun onAnimationFinished() {
+        PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE)
         startNextActivity()
         setUpObservers()
     }

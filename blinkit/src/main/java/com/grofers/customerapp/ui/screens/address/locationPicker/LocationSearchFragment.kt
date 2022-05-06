@@ -16,6 +16,7 @@ import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.LocationSearchFragmentBinding
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
@@ -174,11 +175,11 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
                     if (location != null) {
                         viewModel.onDeviceLocationFetched(location)
                     } else {
-                        (activity as? HomeActivity)?.showAToast("Device location fetching failed, retry or search fro a location")
+                        (activity as? HomeActivity)?.showGrofersToast("Device location fetching failed, retry or search fro a location")
                     }
                 }
                 override fun failed() {
-                    (activity as? HomeActivity)?.showAToast("Device location fetching failed, retry or search fro a location")
+                    (activity as? HomeActivity)?.showGrofersToast("Device location fetching failed, retry or search fro a location")
                 }
                 override fun showLoader() {
                     setVisibility(binding.searchProgressView, true)

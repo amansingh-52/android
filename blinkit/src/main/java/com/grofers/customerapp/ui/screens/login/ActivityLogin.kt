@@ -20,6 +20,7 @@ import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.preferences.PreferencesManager.putLongNow
 import com.grofers.customerapp.common.preferences.PreferencesManager.putStringNow
+import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.ActivityLoginBinding
 import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.ui.screens.login.interfaces.ButtonClickListener
@@ -178,9 +179,9 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                 if (verification.isVerified) {
                     saveUserDataInSharedPreferences(verification)
                     if (!TextUtils.isEmpty(verification.message)) {
-                        showAToast(verification.message)
+                        showGrofersToast(verification.message)
                     }
-                    showAToast(getString(R.string.logged_in_text))
+                    showGrofersToast(getString(R.string.logged_in_text))
                     finishActivityWithSuccess(verification)
                 } else {
                     if (::runnable.isInitialized) {
@@ -233,7 +234,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         if (checkCallCountLimit(callCount)) {
             if (!oneTapOtpRequest) verifyUser()
         } else {
-            showAToast("could not verify the number")
+            showGrofersToast("could not verify the number")
         }
     }
 
@@ -350,11 +351,12 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                     CommonLib.ID_NO_INTERNET,
                     CommonLib.TAG_NO_INTERNET
                 )
-            } else if (trueError.errorType == TrueError.ERROR_TYPE_TRUESDK_TOO_OLD) showAToast(
-                getString(R.string.truecaller_not_updated)
-            ) else if (trueError.errorType != TrueError.ERROR_TYPE_USER_DENIED && trueError.errorType != TrueError.ERROR_TYPE_UNAUTHORIZED_USER) showAToast(
-                getString(R.string.truecaller_login_error_message)
-            )
+            } else if (trueError.errorType == TrueError.ERROR_TYPE_TRUESDK_TOO_OLD) {
+                showGrofersToast(getString(R.string.truecaller_not_updated))
+            }
+            else if (trueError.errorType != TrueError.ERROR_TYPE_USER_DENIED && trueError.errorType != TrueError.ERROR_TYPE_UNAUTHORIZED_USER) {
+                showGrofersToast(getString(R.string.truecaller_login_error_message))
+            }
         }, 0)
     }
 
@@ -386,7 +388,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                 saveUserDataInSharedPreferences(it)
                 QuickDeliveryLib.getQuickDeliveryCommunicator().refreshAccessToken(it.accessToken ?: "")
                 if (!TextUtils.isEmpty(it.message)) {
-                    showAToast(it.message)
+                    showGrofersToast(it.message)
                 }
                 setResult(RESULT_OK)
                 finish()
