@@ -6,6 +6,8 @@ import android.os.Bundle
 import android.view.View
 import android.widget.FrameLayout
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.tasks.OnSuccessListener
+import com.google.android.libraries.places.api.net.FindAutocompletePredictionsResponse
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.ui.screens.address.common.models.Address
@@ -134,90 +136,9 @@ class MapMyIndiaService(
         searchQuery: String,
         latitude: String,
         longitude: String,
-        placesClient: PlacesClient?
-    ): List<GooglePlacesLocationObject> {
-//        runnableSearchSuggestion?.let { handlerSearchSuggestion.removeCallbacks(it) }
-//
-//        val autoSuggestApi = "MapmyIndiaAutoSuggest"
-//        val textSearchApi = "MapmyIndiaTextSearch"
-//        val searchQueryLength = searchQuery.length
-//        val autoSearchLimit = 45
-//
-//        fun throwException(t: Throwable?, apiName: String) {
-////            logException(t, "$apiName failure")
-//        }
-//
-//        fun apiResponse(response: Response<AutoSuggestAtlasResponse>?) {
-//            response?.body()?.suggestedLocations?.let {
-//                val locationObjects = ArrayList<GooglePlacesLocationObject>(it.size)
-//                val types = java.util.ArrayList<String>()
-//                for (eLocation in it) {
-//                    types.add(eLocation.type)
-//                }
-//                for (eLocation in it) {
-//                    val location = GooglePlacesLocationObject(
-//                        types = types
-//                    )
-//                    location.locationType = eLocation.type
-//                    location.searchQuery = searchQuery
-//                    location.name = eLocation.placeName + ", " + eLocation.placeAddress
-//                    location.lat = eLocation.latitude
-//                    location.lon = eLocation.longitude
-//                    location.matchedStringIndex = location.name?.toLowerCase()?.indexOf(searchQuery.toLowerCase())
-//                    location.matchedStringLength = searchQuery.length
-//                    locationObjects.add(location)
-//                }
-//            }
-//        }
-//
-//        runnableSearchSuggestion = Runnable {
-//            /*The maximum length of valid input query in AutoSuggest API is 45*/
-//
-//            if (searchQueryLength <= autoSearchLimit) {
-//                MapmyIndiaAutoSuggest.builder()
-//                    .setLocation(latitude.toDouble(), longitude.toDouble())
-//                    .query(searchQuery)
-//                    .build()
-//                    .enqueueCall(object : Callback<AutoSuggestAtlasResponse> {
-//                        override fun onFailure(
-//                            call: Call<AutoSuggestAtlasResponse>?,
-//                            t: Throwable?
-//                        ) {
-//                            throwException(t, autoSuggestApi)
-//                        }
-//
-//                        override fun onResponse(
-//                            call: Call<AutoSuggestAtlasResponse>?,
-//                            response: Response<AutoSuggestAtlasResponse>?
-//                        ) {
-//                            apiResponse(response)
-//                        }
-//                    })
-//            } else {
-//                MapmyIndiaTextSearch.builder()
-//                    .setLocation(latitude.toDouble(), longitude.toDouble())
-//                    .query(searchQuery)
-//                    .build()
-//                    .enqueueCall(object : Callback<AutoSuggestAtlasResponse> {
-//                        override fun onFailure(
-//                            call: Call<AutoSuggestAtlasResponse>?,
-//                            t: Throwable?
-//                        ) {
-//                            throwException(t, textSearchApi)
-//                        }
-//
-//                        override fun onResponse(
-//                            call: Call<AutoSuggestAtlasResponse>?,
-//                            response: Response<AutoSuggestAtlasResponse>?
-//                        ) {
-//                            apiResponse(response)
-//                        }
-//                    })
-//            }
-//        }.apply {
-//            handlerSearchSuggestion.postDelayed(this, NEW_AUTO_SUGGESTION_FETCH_DELAY)
-//        }
-        return emptyList()
+        placesClient: PlacesClient?,
+        onSuccessListener: OnSuccessListener<FindAutocompletePredictionsResponse>
+    ) {
     }
 
     override fun goToGpsLocation(currentLocation: Location) {

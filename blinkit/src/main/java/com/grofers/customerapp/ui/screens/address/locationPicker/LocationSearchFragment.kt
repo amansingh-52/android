@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.libraries.places.api.Places
+import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
@@ -29,9 +30,15 @@ import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.BaseViewModel
 import com.grofers.quickdelivery.base.SpacingHelper
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
+import dagger.hilt.android.AndroidEntryPoint
 import java.io.IOException
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBinding>(){
+
+    @Inject
+    lateinit var placesClient: PlacesClient
 
     private var bottomSheetHeightPx = 0f
     private var heightFactor = 0.8f
@@ -40,8 +47,7 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
     private var locationSelectedListener: LocationSelectedListener? = null
 
     private val viewModel by lazy {
-        LocationSearchVM.Factory(LocationRepo(), null, Places.createClient(requireActivity()))
-            .create(LocationSearchVM::class.java)
+        LocationSearchVM.Factory(LocationRepo(), null, placesClient).create(LocationSearchVM::class.java)
     }
     private var baseRvView: BaseRecyclerViewInitializerImpl<AddressList>? = null
 

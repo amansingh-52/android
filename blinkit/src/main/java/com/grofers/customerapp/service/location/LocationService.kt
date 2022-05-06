@@ -7,6 +7,8 @@ import android.os.Handler
 import android.view.View
 import android.widget.FrameLayout
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.tasks.OnSuccessListener
+import com.google.android.libraries.places.api.net.FindAutocompletePredictionsResponse
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.ui.screens.address.common.models.Address
@@ -49,8 +51,9 @@ abstract class LocationService(val deviceLocation: DeviceLocation) {
         searchQuery: String,
         latitude: String,
         longitude: String,
-        placesClient: PlacesClient? = null
-    ): List<GooglePlacesLocationObject>
+        placesClient: PlacesClient? = null,
+        onSuccessListener: OnSuccessListener<FindAutocompletePredictionsResponse>
+    )
 
     abstract fun getLatLng(): LatLng?
 

@@ -62,8 +62,6 @@ object NetworkConstants {
         const val SERVER_WITHOUT_VERSION = DEFAULT_API_END_POINT
         const val SERVER = SERVER_WITHOUT_VERSION + API_VERSION
 
-        const val API_KEY = "AIzaSyDUaMuf0hDHVMiefv9wlYDNSyRROPRWjoo"
-
         const val LOGGING_ENABLED = true
         const val LOGGING_LEVEL = 3
 

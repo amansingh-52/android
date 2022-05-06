@@ -18,23 +18,12 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface LocalityApi {
-    @GET("https://maps.googleapis.com/maps/api/place/autocomplete/json?radius=100000&language=en&components=country:in")
-    suspend fun loadPlacesAutoComplete(
-        @Query(ApiConstants.Params.INPUT) input: String?,
-        @Query(ApiConstants.Params.KEY) key: String?,
-        @Query(ApiConstants.Params.LOCATION) location: String?,
-        @Query(ApiConstants.Params.SESSION_TOKEN) sessionToken: String?
-    ): GooglePlacesAutoCompleteResponse
-
     @GET("v1/location_info")
     suspend fun getLocationInfo(
         @Query(ApiConstants.Params.QUERY_PARAM_PLACE_ID) placeID: String?,
         @Query(ApiConstants.Params.QUERY_PARAM_LATITUDE) lat: String?,
         @Query(ApiConstants.Params.QUERY_PARAM_LONGITUDE) lon: String?
     ): ApiLocationInfoResponse
-
-    @GET("v2/services/apikey")
-    suspend fun newApiKey(): PlacesApiKeyResult
 
     @get:GET("v3/address")
     val userAddresses: Call<AddressList>?

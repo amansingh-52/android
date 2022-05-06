@@ -15,6 +15,7 @@ import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.libraries.places.api.model.AutocompleteSessionToken
 import com.google.android.libraries.places.api.model.RectangularBounds
 import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRequest
@@ -128,31 +129,33 @@ class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(device
         searchQuery: String,
         latitude: String,
         longitude: String,
-        placesClient: PlacesClient?
-    ): List<GooglePlacesLocationObject> {
+        placesClient: PlacesClient?,
+        onSuccessListener: OnSuccessListener<FindAutocompletePredictionsResponse>
+    ) {
 
         val token = AutocompleteSessionToken.newInstance()
         // Create a RectangularBounds object.
         val bounds = RectangularBounds.newInstance(
-            LatLng(-33.880490, 151.184363),
-            LatLng(-33.858754, 151.229596)
+            LatLng(6.4626999, 68.1097),
+            LatLng(35.513327, 97.39535869999999)
         )
         // Use the builder to create a FindAutocompletePredictionsRequest.
         val request =
             FindAutocompletePredictionsRequest.builder()
                 // Call either setLocationBias() OR setLocationRestriction().
-                //.setLocationRestriction(bounds)
+                .setLocationRestriction(bounds)
                 .setCountries("IN")
                 .setSessionToken(token)
                 .setQuery(searchQuery)
                 .build()
         placesClient?.run {
             findAutocompletePredictions(request)
-                .addOnSuccessListener { response: FindAutocompletePredictionsResponse ->
+                .addOnSuccessListener(onSuccessListener) /*{ response: FindAutocompletePredictionsResponse ->
                     for (prediction in response.autocompletePredictions) {
-
+                        val predictionList = mutableListOf<GooglePlacesLocationObject>()
+                        predictionList.add(GooglePlacesLocationObject(null, null, prediction.getFullText(null).toString()))
                     }
-                }.addOnFailureListener { exception: Exception? ->
+                }*/.addOnFailureListener { exception: Exception? ->
                     if (exception is ApiException) {
                         ZLogger.eLog(TAG, "Place not found: " + exception.statusCode)
                     }
@@ -161,22 +164,6 @@ class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(device
         if (TextUtils.isEmpty(autocompleteSessionToken)) {
             initAutoCompleteSessionToken()
         }
-        val placesAutoCompleteResponse = service.loadPlacesAutoComplete(
-            searchQuery,
-            CommonLib.API_KEY,
-            "$latitude,$longitude",
-            autocompleteSessionToken
-        )
-
-        if (placesAutoCompleteResponse.predictions.isNullOrEmpty() && placesAutoCompleteResponse.errorMessage?.isNotEmpty() == true) {
-            Log.e(
-                TAG,
-                "${placesAutoCompleteResponse.status} ${placesAutoCompleteResponse.errorMessage}",
-                CommonLib.Priority.HIGH
-            )
-        }
-
-        return placesAutoCompleteResponse.predictions
     }
 
     private fun initAutoCompleteSessionToken() {
