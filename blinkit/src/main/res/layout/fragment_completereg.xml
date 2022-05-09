@@ -60,7 +60,7 @@
         android:text="Resend SMS "
         android:layout_marginTop="@dimen/sushi_spacing_base"
         app:textViewType="SEMIBOLD_300"
-        android:textColor="@color/sushi_green_500" />
+        android:textColor="?attr/themeColor500" />
 
     <com.zomato.ui.atomiclib.atom.ZProgressBar
         android:id="@+id/progress"

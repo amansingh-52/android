@@ -570,10 +570,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
 
             override fun onAnimationEnd(p0: Animator?) {
+                binding.lottieSplash.removeAllAnimatorListeners()
                 onAnimationFinished()
             }
 
             override fun onAnimationCancel(p0: Animator?) {
+                binding.lottieSplash.removeAllAnimatorListeners()
                 onAnimationFinished()
             }
 
@@ -633,6 +635,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun onFeedShown() {
+        binding.lottieSplash.cancelAnimation()
         binding.lottieSplash.visibility = View.GONE
         configureStatusBar(
             QdStatusBarConfig(

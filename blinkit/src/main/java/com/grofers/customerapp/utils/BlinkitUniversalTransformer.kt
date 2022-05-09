@@ -1,5 +1,6 @@
 package com.grofers.customerapp.utils
 
+import android.view.ContextThemeWrapper
 import com.grofers.customerapp.transformers.BType213TypeWalletDetailTransformer
 import com.grofers.quickdelivery.BuildConfig
 import com.grofers.quickdelivery.R
@@ -11,6 +12,7 @@ import com.grofers.quickdelivery.ui.widgets.common.models.BaseWidgetData
 import com.grofers.quickdelivery.ui.widgets.common.models.WidgetModel
 import com.zomato.commons.logging.ZLogger
 import com.zomato.sushilib.annotations.ColorName
+import com.zomato.sushilib.utils.theme.ResourceThemeResolver
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.data.ColorData
@@ -20,6 +22,7 @@ import com.zomato.ui.atomiclib.data.config.LayoutConfigData
 import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
+import com.zomato.ui.atomiclib.init.AtomicUiKit
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 import com.zomato.ui.lib.organisms.snippets.imagetext.v2type10.V2ImageTextSnippetDataType10
 
@@ -76,7 +79,7 @@ object BlinkitUniversalTransformer {
             if (data.headerConfig?.showButton == true) {
                 buttonData.text = data.headerConfig?.buttonText
                 buttonData.font = TextSizeData(FontName.BOLD, VariationType.VARIATION_300)
-                buttonData.color = ColorData(ColorName.RED, VariationType.VARIATION_500)
+                buttonData.color = AtomicUiKit.uiKitBridgeProvider?.getAccentColorData()
                 buttonData.clickAction =
                     ActionItemData(actionData = BlinkitDeeplinkActionData(data.headerConfig?.buttonDeeplink))
             }

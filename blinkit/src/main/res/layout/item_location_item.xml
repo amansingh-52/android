@@ -146,7 +146,7 @@
         android:padding="@dimen/size_7"
         android:text="@string/icon_font_3_dot_horizontal"
         android:visibility="gone"
-        android:textColor="@color/sushi_red_500"
+        android:textColor="?attr/themeColor500"
         android:textSize="@dimen/sushi_textsize_200"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/delivers"/>
@@ -164,7 +164,7 @@
         android:focusable="true"
         android:padding="@dimen/size_7"
         android:text="@string/icon_font_share_thick"
-        android:textColor="@color/sushi_red_500"
+        android:textColor="?attr/themeColor500"
         android:textSize="@dimen/sushi_textsize_200"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/edit"/>

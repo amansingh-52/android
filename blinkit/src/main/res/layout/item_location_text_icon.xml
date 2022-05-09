@@ -15,7 +15,7 @@
         android:paddingEnd="0dp"
         android:text="@string/icon_font_current_location"
         android:visibility="visible"
-        android:textColor="@color/sushi_red_400"
+        android:textColor="?attr/themeColor400"
         app:layout_constraintBottom_toBottomOf="@+id/location_item"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@+id/location_item" />
@@ -28,7 +28,7 @@
         android:layout_marginEnd="@dimen/margin_8"
         android:paddingTop="@dimen/padding_18"
         android:paddingBottom="@dimen/padding_18"
-        android:textColor="@color/sushi_red_400"
+        android:textColor="?attr/themeColor400"
         app:layout_constraintEnd_toStartOf="@+id/location_forward"
         app:layout_constraintStart_toEndOf="@+id/location_icon"
         app:layout_constraintTop_toTopOf="parent"
@@ -42,7 +42,7 @@
         android:paddingStart="0dp"
         android:paddingEnd="@dimen/padding_12"
         android:text="@string/icon_font_current_location"
-        android:textColor="@color/sushi_red_400"
+        android:textColor="?attr/themeColor400"
         app:layout_constraintBottom_toBottomOf="@+id/location_item"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@+id/location_item" />

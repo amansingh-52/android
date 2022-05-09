@@ -81,7 +81,7 @@
         android:screenOrientation="portrait"
         android:supportsRtl="false"
         android:theme="@style/QDTheme.NoActionBar"
-        tools:replace="android:supportsRtl,android:allowBackup"
+        tools:replace="android:supportsRtl,android:allowBackup,android:theme"
         tools:targetApi="S">
         <provider
             android:name="androidx.core.content.FileProvider"

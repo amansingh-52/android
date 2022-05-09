@@ -11,6 +11,7 @@ import com.grofers.customerapp.databinding.BktIconFontWithCountBadgeBinding
 import com.grofers.customerapp.databinding.LayoutProfileActionItemBinding
 import com.grofers.customerapp.databinding.LayoutProfileActionsBinding
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.sushilib.utils.theme.ResourceThemeResolver
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.text.ZTagData
@@ -131,7 +132,7 @@ class IconFontTextViewWithCountBadgeVH(
             context.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_base)
                 .toFloat()
         actionIcon.notificationDot.setPartiallyRoundedRectangleBackgroundDrawableWithStroke(
-            ResourceUtils.getColor(com.zomato.ui.lib.R.color.sushi_red_500),
+            ResourceThemeResolver.getThemedColorFromAttr(context, R.attr.themeColor500),
             floatArrayOf(corner, corner, corner, corner, corner, corner, corner, corner),
             ResourceUtils.getColor(com.zomato.ui.lib.R.color.sushi_white),
             context.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_nano)

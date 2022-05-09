@@ -43,6 +43,7 @@ object NetworkConstants {
 
         const val REQUEST_KEY = "req_key"
 
+
         // TODO: REMOVE AND FIND BETTER WAY
         val APP_VERSION: Int = BuildConfig.VERSION_CODE
         val APP_VERSION_STRING: String = APP_VERSION.toString()
