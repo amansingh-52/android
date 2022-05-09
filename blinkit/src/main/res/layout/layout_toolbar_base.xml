@@ -12,6 +12,7 @@
         android:contentDescription="@null"
         android:padding="@dimen/qd_padding_12"
         android:src="@drawable/qd_ic_back_arrow"
+        android:background="?attr/selectableItemBackground"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
