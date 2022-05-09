@@ -18,10 +18,13 @@ import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
+import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
 import com.grofers.customerapp.common.BlinkitDatabaseManager
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
+import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.DbMigrationHelper
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
@@ -51,7 +54,16 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.ApiRequestType
-import com.grofers.quickdelivery.base.init.*
+import com.grofers.quickdelivery.base.init.AddressSelectionType
+import com.grofers.quickdelivery.base.init.ApiExceptionData
+import com.grofers.quickdelivery.base.init.ContactDetails
+import com.grofers.quickdelivery.base.init.HostAppType
+import com.grofers.quickdelivery.base.init.InitModel
+import com.grofers.quickdelivery.base.init.LoadingErrorStateData
+import com.grofers.quickdelivery.base.init.LocationDetails
+import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
+import com.grofers.quickdelivery.base.init.UserAddress
+import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.common.preferences.PreferencesManager.CART_ID
@@ -453,6 +465,15 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 context?.startActivity(Intent(context, ActivityLogin::class.java).apply {
                     putExtra(CommonLib.BundleConstants.SOURCE, LoginEntrySource.OTHERS)
                 })
+            }
+
+            override fun openAboutUsScreen(context: Context?) {
+                context?.let {
+                    DeeplinkHelper().handleDeeplinkActionData(
+                        it,
+                        BlinkitPageConstant.ABOUT_US.toDeeplink()
+                    )
+                }
             }
         }
     }
