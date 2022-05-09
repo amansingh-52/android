@@ -41,7 +41,7 @@ object BlinkitModelFetcher {
             BlinkitPageConstant.ORDER_HISTORY -> BlinkitOrderHistoryActivity.getModel().loginIfRequired(true)
             BlinkitPageConstant.ABOUT_US -> AboutUsActivity.getModel()
             BlinkitPageConstant.NOTIFICATIONS -> NotificationActivity.getModel().loginIfRequired(true)
-            BlinkitPageConstant.CUSTOMER_SUPPORT -> CustomerSupportActivity.getModel(queryParameters)
+            BlinkitPageConstant.CUSTOMER_SUPPORT -> CustomerSupportActivity.getModel(queryParameters).loginIfRequired(true)
             BlinkitPageConstant.WALLET -> WalletActivity.getModel().loginIfRequired(true)
             BlinkitPageConstant.SEARCH_ADDRESS -> SearchAddressActivity.getModel(queryParameters)
             BlinkitPageConstant.NON_SERVICEABLE -> NonServiceableViewActivity.getModel()

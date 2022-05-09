@@ -112,13 +112,12 @@
         "icon": {
           "code": "e834"
         }
-      },
-      {
+      },{
         "title": {
           "text": "Support"
         },
         "click_action": {
-          "type": "open_settings"
+          "type": "open_support"
         },
         "icon": {
           "code": "e88c"
