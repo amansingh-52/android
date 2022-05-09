@@ -38,8 +38,10 @@ class BottomNavBarIndicator @JvmOverloads constructor(
     private var tabViewList: MutableList<TabView>? = mutableListOf()
     
     private var rect = Rect()
+    private val indicatorThickness =
+        context.resources.getDimensionPixelOffset(R.dimen.margin_4)
     private val indicatorDrawable: GradientDrawable = GradientDrawable()
-    
+
     private var indicatorPadding = 0
     
     private var index = 0
@@ -76,7 +78,7 @@ class BottomNavBarIndicator @JvmOverloads constructor(
 
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     indicatorDrawable.thickness =
-                        context.resources.getDimensionPixelOffset(R.dimen.margin_4)
+                        indicatorThickness
                 }
 
                 val indicatorPaddingId =
@@ -152,10 +154,10 @@ class BottomNavBarIndicator @JvmOverloads constructor(
     
     private fun setDrawableCorners(position: Int) {
         val radius =
-            ResourceUtils.getDimensionPixelOffset(com.zomato.ui.atomiclib.R.dimen.sushi_spacing_nano)
+            ResourceUtils.getDimensionPixelOffset(R.dimen.margin_4)
                 .toFloat()
         
-        val tabListSize = tabViewList?.size
+        val tabListSize = tabViewList?.size?.minus(1)
         when (position) {
             0 -> setIndicatorDrawableCorner(bottomRightRadius = radius)
             tabListSize -> setIndicatorDrawableCorner(bottomLeftRadius = radius)
@@ -168,30 +170,30 @@ class BottomNavBarIndicator @JvmOverloads constructor(
     
     private fun addTabViews(bottomNavBar: BottomNavBar) {
         tabViewList?.clear()
-        
+
         bottomNavBar.children.forEach { child ->
             if (child is TabView) tabViewList?.add(child)
         }
     }
-    
+
     private fun updateRectByIndex(index: Int, animated: Boolean) {
         this.index = index
-        
+
         tabViewList?.getSafely(index)?.apply {
-            indicatorDrawable.setBounds(left, top, right, bottom)
-            
+            indicatorDrawable.setBounds(left, top, right, top+indicatorThickness)
+
             setDrawableCorners(index)
             
             val newRect = Rect(left + indicatorPadding, 0, right - indicatorPadding, height)
             if (animated) startUpdateRectAnimation(newRect) else updateRect(newRect)
         }
     }
-    
+
     private fun updateRect(rect: Rect) {
         this.rect = rect
         postInvalidate()
     }
-    
+
     private fun startUpdateRectAnimation(rect: Rect) {
         animator?.cancel()
         animator = AnimatorSet().also {
@@ -206,16 +208,16 @@ class BottomNavBarIndicator @JvmOverloads constructor(
             it.start()
         }
     }
-    
+
     @Keep
     fun setRectLeft(left: Int) = updateRect(rect.apply { this.left = left })
-    
+
     @Keep
     fun setRectRight(right: Int) = updateRect(rect.apply { this.right = right })
-    
+
     @Keep
     fun setRectTop(top: Int) = updateRect(rect.apply { this.top = top })
-    
+
     @Keep
     fun setRectBottom(bottom: Int) = updateRect(rect.apply { this.bottom = bottom })
 }
