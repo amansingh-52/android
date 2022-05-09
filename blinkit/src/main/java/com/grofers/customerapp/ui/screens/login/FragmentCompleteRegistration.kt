@@ -292,7 +292,7 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
             override fun onTick(millisLeft: Long) {
                 if (millisLeft / 1000 == 0L) {
                     binding.resendText.text = resources.getString(R.string.resend_sms)
-                    binding.resendText.setTextColor(resources.getColor(R.color.green))
+                    binding.resendText.setTextColor(resources.getColor(R.color.sushi_green_500))
                 } else {
                     binding.resendText.text =
                         resources.getString(R.string.resend_sms_in, millisLeft / 1000)
