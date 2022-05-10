@@ -130,7 +130,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
     private val quickDeliveryCallback by lazy {
         object : QuickDeliverySDKCallback {
             override fun onFeedActivityResume(activity: FragmentActivity) {
-                TODO("Not yet implemented")
+//                TODO("Not yet implemented")
             }
 
             override fun logApiException(apiExceptionData: ApiExceptionData) {
@@ -156,7 +156,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                 NitroOverlay<NitroOverlayData>(context).apply {
                                     setItem(NitroOverlayData().apply {
                                         overlayType = OverlayType.SHIMMER_VIEW
-                                        overlaySizeType = OverlaySizeType.FULL_SCREEN
+                                        overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
                                         progressBarSizeType = ProgressBarSizeType.DEFAULT
                                         shimmerLayoutID = getShimmerLayoutId(loadingErrorStateData)
                                         shimmerPhrasesResourceId = R.array.qd_shimmer_phrases_array
@@ -186,7 +186,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                 NitroOverlay<NitroOverlayData>(context).apply {
                                     setItem(NitroOverlayData().apply {
                                         overlayType = OverlayType.NO_CONTENT_VIEW
-                                        overlaySizeType = OverlaySizeType.FULL_SCREEN
+                                        overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
                                         ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
                                         ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                             loadingErrorStateData.refreshClickListener?.onClick(it)
@@ -202,7 +202,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                 NitroOverlay<NitroOverlayData>(context).apply {
                                     setItem(NitroOverlayData().apply {
                                         overlayType = OverlayType.NONE
-                                        overlaySizeType = OverlaySizeType.FULL_SCREEN
+                                        overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
                                     })
                                 }
                             }
@@ -284,7 +284,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                 LoadingErrorState.LOADING -> {
                                     setItem(NitroOverlayData().apply {
                                         overlayType = OverlayType.SHIMMER_VIEW
-                                        overlaySizeType = OverlaySizeType.FULL_SCREEN
+                                        overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
                                         progressBarSizeType = ProgressBarSizeType.DEFAULT
                                         shimmerLayoutID =
                                             getShimmerLayoutId(loadingErrorStateData)
@@ -310,7 +310,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                 LoadingErrorState.EMPTY -> {
                                     setItem(NitroOverlayData().apply {
                                         overlayType = OverlayType.NO_CONTENT_VIEW
-                                        overlaySizeType = OverlaySizeType.FULL_SCREEN
+                                        overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
                                         ncvType = getEmptyNcvType(loadingErrorStateData)
                                         ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                             loadingErrorStateData.refreshClickListener?.onClick(it)
@@ -324,7 +324,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                 LoadingErrorState.NONE -> {
                                     setItem(NitroOverlayData().apply {
                                         overlayType = OverlayType.NONE
-                                        overlaySizeType = OverlaySizeType.FULL_SCREEN
+                                        overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
                                     })
                                 }
 
@@ -405,8 +405,8 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 return loadingErrorStateData.shimmerLayoutId ?: R.layout.shimmer_home_order
             }
 
-            override fun fetchCurrentAddress(): UserAddress {
-                TODO("Not yet implemented")
+            override fun fetchCurrentAddress(): UserAddress? {
+                return null
             }
 
             override fun openAddressAdditionAndSelectionScreen(activity: Activity) {

@@ -5,6 +5,7 @@ import com.grofers.customerapp.ui.screens.login.models.NumberVerification
 import com.grofers.customerapp.ui.screens.login.models.Verification
 import com.grofers.customerapp.utils.ApiUtils
 import com.grofers.quickdelivery.base.*
+import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 
 class LoginRepo: BaseApiPageFetcher<Verification>, RetrofitRepo<LoginApi>(LoginApi::class.java) {
     suspend fun verifyUser(phone: String): Verification {
@@ -33,6 +34,6 @@ class LoginRepo: BaseApiPageFetcher<Verification>, RetrofitRepo<LoginApi>(LoginA
     }
 
     override suspend fun fetchPageDataFromApi(apiParams: ApiParams?): Verification? {
-        TODO("Not yet implemented")
+        return null
     }
 }

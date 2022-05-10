@@ -19,6 +19,7 @@ import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.ApiParams
 import com.grofers.quickdelivery.base.BaseRepository
 import com.grofers.quickdelivery.base.RvListHolder
+import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -109,7 +110,7 @@ class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class
     }
 
     override fun transformData(data: AddressList): RvListHolder {
-        TODO("Not yet implemented")
+        return CuratedDataHolder(mutableListOf())
     }
 
     suspend fun fetchUserAddressList(): AddressList {

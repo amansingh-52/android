@@ -90,19 +90,19 @@ object UIKitBridgeProviderImpl : UIKitBridgeProvider {
     }
 
     override fun log(Message: String) {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 
     override fun log(Tag: String, Message: String) {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 
     override fun logException(e: Throwable) {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 
     override fun logJEvent(ename: String, vars: List<String?>) {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 
     override fun putBoolenPrefrernceValue(key: String, value: Boolean) {
@@ -113,11 +113,11 @@ object UIKitBridgeProviderImpl : UIKitBridgeProvider {
         actionItemData: com.zomato.ui.atomiclib.data.action.ActionItemData?,
         context: Context
     ) {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 
     override fun subtleBounceAnimation(view: View) {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 
     override fun trackSneakPeekImpression(
@@ -126,10 +126,10 @@ object UIKitBridgeProviderImpl : UIKitBridgeProvider {
         videoIndex: String,
         screen: Int
     ) {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 
     override fun triggerDeeplink(context: Context, link: String) {
-        TODO("Not yet implemented")
+//        TODO("Not yet implemented")
     }
 }
