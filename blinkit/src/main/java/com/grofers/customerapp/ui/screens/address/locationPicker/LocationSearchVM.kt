@@ -109,7 +109,7 @@ class LocationSearchVM(
                             ),
                             ZTextItemData(
                                     ZTextData.create(
-                                            text = it.addressLineFirst + it.addressLineSecond,
+                                            text = it.userAddressLineFirst + it.userAddressLineSecond,
                                             textViewType = ZTextViewType.REGULAR_200,
                                             textColorRes = R.color.GRC2,
                                             maxLines = 2
@@ -217,8 +217,8 @@ class LocationSearchVM(
         val address = Address(
             lat = locationInfoResponse.coordinate.lat,
             lon = locationInfoResponse.coordinate.lon,
-            addressLineFirst = locationInfoResponse.displayAddress.addressLine,
-            addressLineSecond = locationInfoResponse.displayAddress.description
+            displayLineFirst = locationInfoResponse.displayAddress.addressLine,
+            displayLineSecond = locationInfoResponse.displayAddress.description
         )
         _deviceLocationInfoLd.value = address
     }
@@ -274,8 +274,8 @@ class LocationSearchVM(
                             val address = Address(
                                 lat = locationInfoResponse.coordinate.lat,
                                 lon = locationInfoResponse.coordinate.lon,
-                                addressLineFirst = locationInfoResponse.displayAddress.addressLine,
-                                addressLineSecond = locationInfoResponse.displayAddress.description
+//                                addressLineFirst = locationInfoResponse.displayAddress.addressLine,
+//                                addressLineSecond = locationInfoResponse.displayAddress.description
                             )
                             _suggestionSelectionEventLd.value = address
                         }

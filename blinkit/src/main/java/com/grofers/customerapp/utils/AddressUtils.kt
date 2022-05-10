@@ -68,11 +68,35 @@ object AddressUtils {
     fun getDisplayString(address: Address?): String {
         val displayString = arrayListOf<String>()
 
-        address?.addressLineFirst?.let {
+        address?.displayLineFirst?.let {
             displayString.add(it)
         }
 
-        address?.addressLineSecond?.let {
+        address?.displayLineSecond?.let {
+            displayString.add(it)
+        }
+
+        if (displayString.isEmpty()) {
+            address?.city?.let {
+                displayString.add(it)
+            }
+        } else {
+            address?.landmark?.let {
+                displayString.add(it)
+            }
+        }
+
+        return displayString.joinToString(separator = ", ")
+    }
+
+    fun getUserAddressDisplayString(address: Address?): String {
+        val displayString = arrayListOf<String>()
+
+        address?.userAddressLineFirst?.let {
+            displayString.add(it)
+        }
+
+        address?.userAddressLineSecond?.let {
             displayString.add(it)
         }
 
@@ -130,8 +154,6 @@ object AddressUtils {
                     addressId = it.id,
                     location = LocationDetails(it.lat, it.lon, getDisplayString(it)),
                     label = it.label,
-                    addressLineFirst = it.addressLineFirst,
-                    addressLineSecond = it.addressLineSecond
                 )
             )
         }
@@ -407,6 +429,6 @@ object AddressUtils {
 fun ApiLocationInfoResponse.toAddressModel() = Address(
     lat = coordinate.lat,
     lon = coordinate.lon,
-    addressLineFirst = displayAddress.addressLine,
-    addressLineSecond = displayAddress.description
+    displayLineFirst = displayAddress.addressLine,
+    displayLineSecond = displayAddress.description
 )

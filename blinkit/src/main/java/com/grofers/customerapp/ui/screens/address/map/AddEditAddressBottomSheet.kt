@@ -164,8 +164,8 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
                     else -> AddressLabel.OTHERS
                 }
                 updateLabelOnTouch(currentLabel)
-                binding.line1.editText.setText(_curAddress?.addressLineFirst)
-                binding.line2.editText.setText(_curAddress?.addressLineSecond)
+                binding.line1.editText.setText(_curAddress?.userAddressLineFirst)
+                binding.line2.editText.setText(_curAddress?.userAddressLineSecond)
                 binding.recipientName.editText.setText(_curAddress?.name)
             }
             else -> {
@@ -307,8 +307,8 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
                 true -> {
                     imm?.hideSoftInputFromWindow(binding.root.windowToken, 0)
                     _curAddress?.apply {
-                        addressLineFirst = binding.line1.editText.text.toString()
-                        addressLineSecond = binding.line2.editText.text.toString()
+                        userAddressLineFirst = binding.line1.editText.text.toString()
+                        userAddressLineSecond = binding.line2.editText.text.toString()
                         name = binding.recipientName.editText.text.toString()
                         selectedLabel?.label?.let {
                             label = if (it.equals(AddressLabel.OTHERS.label)) {

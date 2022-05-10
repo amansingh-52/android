@@ -316,15 +316,16 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
         _curAddress?.apply {
             lat = coordinate.lat
             lon = coordinate.lon
-            addressLineFirst = title
-            addressLineSecond = subTitle
+            displayLineFirst = title
+            displayLineSecond = subTitle
         } ?: run {
             _curAddress = Address(
                 lat = coordinate.lat,
                 lon = coordinate.lon,
-                addressLineFirst = title,
-                addressLineSecond = subTitle
-            )
+            ).apply {
+                displayLineFirst = title
+                displayLineSecond = subTitle
+            }
         }
     }
 

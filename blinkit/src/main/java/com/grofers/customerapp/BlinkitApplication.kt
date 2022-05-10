@@ -587,10 +587,6 @@ class BlinkitApplication : Application(), Configuration.Provider {
                     CommonLib.SharedPrefsKeys.ADDRESS_LABEL,
                     CartConstants.NO_ADDRESS_LABEL
                 ),
-                addressLineFirst = PreferencesManager.get(
-                    CommonLib.SharedPrefsKeys.ADDRESS_LINE_FIRST,
-                    null
-                )
             )
         )
     }
