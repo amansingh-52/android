@@ -109,7 +109,7 @@ class LocationSearchVM(
                             ),
                             ZTextItemData(
                                     ZTextData.create(
-                                            text = it.addressLineFirst + it.addressLineSecond,
+                                            text = AddressUtils.getDisplayString(it),
                                             textViewType = ZTextViewType.REGULAR_200,
                                             textColorRes = R.color.GRC2,
                                             maxLines = 2

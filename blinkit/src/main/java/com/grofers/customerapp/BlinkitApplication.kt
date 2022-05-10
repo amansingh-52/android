@@ -121,7 +121,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
             ),
             null,
             HostAppType.BLINKIT,
-            null,
+            AddressAndLocationHelper.getCurrentAddress(),
             getClientRequestKey()
         )
     }
