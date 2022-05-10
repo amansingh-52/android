@@ -10,7 +10,7 @@
         android:id="@+id/imgError"
         android:layout_width="240dp"
         android:layout_height="240dp"
-        android:src="@drawable/emp_server_error"/>
+        android:src="@drawable/server_error" />
 
     <TextView
         android:id="@+id/txtErrorMessage"

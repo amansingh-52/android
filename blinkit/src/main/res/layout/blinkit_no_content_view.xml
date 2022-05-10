@@ -4,7 +4,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="top|center"
+    android:gravity="center"
+    android:layout_gravity="center"
     android:orientation="vertical"
     android:paddingHorizontal="@dimen/qd_padding_20">
 
@@ -13,7 +14,7 @@
         android:layout_width="@dimen/size_244"
         android:layout_height="@dimen/size_244"
         android:visibility="gone"
-        tools:src="@drawable/emp_no_internet" />
+        tools:src="@drawable/no_internet" />
 
     <com.zomato.ui.atomiclib.atom.ZTextView
         android:id="@+id/ncv_title"
@@ -34,6 +35,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/qd_margin_12"
         android:ellipsize="end"
+        android:gravity="center"
         android:maxLines="2"
         android:textAlignment="center"
         android:visibility="gone"

@@ -72,7 +72,15 @@
 
     <string name="iconfont_my_location_precise" translatable="false">&#xe894;</string>
     <string name="nothing_here">Nothing here yet</string>
+    <string name="no_balance">No balnace</string>
+    <string name="empty_order">Oops, you haven’t placed an order yet</string>
+    <string name="no_saved_address">You have no saved address</string>
     <string name="add_address">Add Address</string>
+    <string name="select_loaction">Manually Select Your location</string>
+    <string name="no_internet">No internet connection</string>
+    <string name="something_went_wrong">Something went wrong</string>
+    <string name="place_order_history">Place an order from one of the many restaurants around you</string>
+    <string name="ask_address">Tell us where you want your orders delivered</string>
     <string name="emptycases_no_internet">Could not connect to the internet. Please check your network.</string>
     <string name="ordersdk_location_not_found_message">Check for spelling errors or search for a nearby location</string>
     <string name="delivery_address_tag">Delivery address</string>

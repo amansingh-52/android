@@ -27,5 +27,7 @@ annotation class NoContentViewType {
         const val TYPE_NO_LOCATION = 4
         const val TYPE_NON_SERVICEABLE = 5
         const val TYPE_EMPTY_ADDRESS = 6
+        const val TYPE_EMPTY_ORDER = 7
+        const val TYPE_EMPTY_WALLET = 8
     }
 }
