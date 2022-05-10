@@ -5,6 +5,7 @@ import com.grofers.customerapp.ui.screens.wallet.WalletConstants
 import com.grofers.customerapp.ui.screens.wallet.WalletResponse
 import com.grofers.customerapp.uikit.UIKitBridgeProviderImpl
 import com.grofers.customerapp.utils.getDate
+import com.grofers.quickdelivery.base.utils.Utils
 import com.grofers.quickdelivery.ui.BaseItemTransformer
 import com.grofers.quickdelivery.ui.snippets.walletTransaction.ImageTextSnippetTransactionData
 import com.grofers.quickdelivery.ui.widgets.common.models.WidgetModel
@@ -62,7 +63,7 @@ class BType213TypeWalletDetailTransformer : BaseItemTransformer<WalletResponse> 
                         },
                         color = when (it?.typeEnum) {
                             WalletConstants.PURCHASE -> ColorData(ColorName.RED,VariationType.VARIATION_500)
-                            else -> UIKitBridgeProviderImpl.getAccentColorData()
+                            else -> Utils.getAccentColorData()
                         },
                         font = TextSizeData(
                             weight = FontName.SEMI_BOLD,

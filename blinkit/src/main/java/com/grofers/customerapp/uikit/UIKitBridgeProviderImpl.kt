@@ -33,10 +33,6 @@ object UIKitBridgeProviderImpl : UIKitBridgeProvider {
         return R.array.qd_shimmer_phrases_array
     }
 
-    override fun getAccentColorData(): ColorData {
-        return ColorData(ColorName.GREEN,VariationType.VARIATION_700)
-    }
-
     override fun getGenericErrorString(): String {
         return ResourceUtils.getString(R.string.something_went_wrong_try_again)
     }

@@ -6,6 +6,7 @@ import com.grofers.quickdelivery.BuildConfig
 import com.grofers.quickdelivery.R
 import com.grofers.quickdelivery.base.action.blinkitaction.BlinkitDeeplinkActionData
 import com.grofers.quickdelivery.base.utils.ColorUtil
+import com.grofers.quickdelivery.base.utils.Utils
 import com.grofers.quickdelivery.ui.BaseItemTransformer
 import com.grofers.quickdelivery.ui.WidgetConstants
 import com.grofers.quickdelivery.ui.widgets.common.models.BaseWidgetData
@@ -79,7 +80,7 @@ object BlinkitUniversalTransformer {
             if (data.headerConfig?.showButton == true) {
                 buttonData.text = data.headerConfig?.buttonText
                 buttonData.font = TextSizeData(FontName.BOLD, VariationType.VARIATION_300)
-                buttonData.color = AtomicUiKit.uiKitBridgeProvider?.getAccentColorData()
+                buttonData.color = Utils.getAccentColorData()
                 buttonData.clickAction =
                     ActionItemData(actionData = BlinkitDeeplinkActionData(data.headerConfig?.buttonDeeplink))
             }
