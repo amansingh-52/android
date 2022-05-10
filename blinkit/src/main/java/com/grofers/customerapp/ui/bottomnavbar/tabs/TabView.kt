@@ -28,27 +28,27 @@ class TabView constructor(
     private val data: BottomTabData,
     private val shouldAnimate: Boolean = false,
 ) : ConstraintLayout(context) {
-    
+
     private val binding: BottomNavBarTabViewBinding =
         BottomNavBarTabViewBinding.inflate(LayoutInflater.from(context), this)
-    
+
     var tabClickedListener: OnClickListener? = null
-    
+
     init {
         isClickable = true
-        
+
         layoutParams = LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT).apply { weight = 1f }
-        
+
         setData()
-        
+
         setOnClickListener { tabClickedListener?.onClick(this) }
     }
-    
+
     override fun setSelected(selected: Boolean) {
         super.setSelected(selected)
         setData()
     }
-    
+
     private fun setData() {
         if (isSelected) {
             setSelectedData()
@@ -56,10 +56,10 @@ class TabView constructor(
             setUnSelectedData()
         }
     }
-    
+
     private fun setSelectedData() {
         binding.lottie.visibility = View.GONE
-        
+
         binding.icon.visibility = View.VISIBLE
         binding.icon.setIconData(
             ZIconData.create(
@@ -72,7 +72,7 @@ class TabView constructor(
                 )
             )
         )
-        
+
         if (shouldAnimate) {
             binding.lottie.visibility = View.VISIBLE
             binding.lottie.setAnimationFromUrl(data.animation?.url)
@@ -86,14 +86,18 @@ class TabView constructor(
                      */
                     binding.icon.visibility = View.GONE
                 }
-                
-                override fun onAnimationEnd(animation: Animator?) {}
-                override fun onAnimationCancel(animation: Animator?) {}
+
+                override fun onAnimationEnd(animation: Animator?) {
+                }
+
+                override fun onAnimationCancel(animation: Animator?) {
+                }
+
                 override fun onAnimationRepeat(animation: Animator?) {}
             })
-            binding.lottie.playAnimation()
+            post { binding.lottie.playAnimation() }
         }
-        
+
         data.title?.let { title ->
             binding.name.visibility = View.VISIBLE
             binding.name.setTextData(
@@ -112,10 +116,10 @@ class TabView constructor(
             binding.name.visibility = View.GONE
         }
     }
-    
+
     private fun setUnSelectedData() {
         binding.lottie.visibility = View.GONE
-        
+
         binding.icon.visibility = View.VISIBLE
         binding.icon.setIconData(
             ZIconData.create(
@@ -128,7 +132,7 @@ class TabView constructor(
                 )
             )
         )
-        
+
         data.title?.let { title ->
             binding.name.visibility = View.VISIBLE
             binding.name.setTextData(

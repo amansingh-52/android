@@ -716,11 +716,13 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     override fun onAeroBarShown() {
         isAerobarAvailable = true
+        binding.aerobarContainer.visibility = View.VISIBLE
         homeViewModel.onAeroBarShown()
     }
 
     override fun onAeroBarHidden() {
         isAerobarAvailable = false
+        binding.aerobarContainer.visibility = View.GONE
         homeViewModel.onAeroBarHidden()
     }
 
