@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.location.Location
 import android.location.LocationManager
 import android.net.Uri
+import android.os.Bundle
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -232,8 +233,17 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         } else {
             fetchConfig(shouldFetchNearestAddress, prevLatLon)
         }
+    }
 
-        intentDeeplink = intent.getDeeplinkString()
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        savedInstanceState?.let {
+            intentDeeplink = it.getString(CommonLib.BundleConstants.HOME_INTENT_DEEPLINK)
+        } ?: run {
+            intentDeeplink = intent.getDeeplinkString()
+        }
+
         saveDeeplinkFromUrl(intentDeeplink)
     }
 
@@ -330,6 +340,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     fun refreshFeed() {
         homeViewModel.setLoadingOverlay()
+        intentDeeplink = null
+        processedDeeplink = null
         fetchConfig(true, null)
         binding.bottomNavBar.selectTab(homeTabPosition)
     }
@@ -849,5 +861,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
             processedDeeplink?.let { DeeplinkSourceManager.handleDeeplink(it) }
         }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString(CommonLib.BundleConstants.HOME_INTENT_DEEPLINK, intentDeeplink)
+        super.onSaveInstanceState(outState)
     }
 }

@@ -2640,6 +2640,8 @@ public class CommonLib {
 
         public static final String DEEPLINK = "deeplink";
 
+        public static final String HOME_INTENT_DEEPLINK = "home_intent_deeplink";
+
         public static final String DEEPLINK_RESPONSE = "deeplink_response";
 
         public static final String DEEPLINK_RESPONSE_KEY = "deeplink_response_key";
