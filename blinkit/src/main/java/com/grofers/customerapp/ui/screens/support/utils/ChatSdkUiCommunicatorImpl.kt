@@ -10,13 +10,13 @@ object ChatSdkUiCommunicatorImpl: ChatSdkUiCommunicator {
     override fun getDrawableFromParentApp(type: String): Int {
         return when (type) {
             ChatSdkUiCommunicator.NO_INTERNET_STATE -> {
-                R.drawable.emp_no_internet
+                R.drawable.no_internet
             }
             ChatSdkUiCommunicator.SOMETHING_WENT_WRONG -> {
-                R.drawable.emp_server_error
+                R.drawable.server_error
             }
             else -> {
-                return R.drawable.emp_server_error
+                return R.drawable.server_error
             }
         }
     }

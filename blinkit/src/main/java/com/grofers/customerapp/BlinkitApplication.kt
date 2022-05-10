@@ -54,6 +54,7 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.ApiRequestType
+import com.grofers.quickdelivery.base.ScreenType
 import com.grofers.quickdelivery.base.init.AddressSelectionType
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
@@ -310,7 +311,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                     setItem(NitroOverlayData().apply {
                                         overlayType = OverlayType.NO_CONTENT_VIEW
                                         overlaySizeType = OverlaySizeType.FULL_SCREEN
-                                        ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
+                                        ncvType = getEmptyNcvType(loadingErrorStateData)
                                         ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                             loadingErrorStateData.refreshClickListener?.onClick(it)
                                         }
@@ -388,6 +389,15 @@ class BlinkitApplication : Application(), Configuration.Provider {
                         else -> {
                         }
                     }
+                }
+            }
+
+            @NoContentViewType
+            private fun getEmptyNcvType(loadingErrorStateData: LoadingErrorStateData): Int {
+                return when (loadingErrorStateData.screenType) {
+                    ScreenType.ORDER_HISTORY -> NoContentViewType.TYPE_EMPTY_ORDER
+                    ScreenType.WALLET -> NoContentViewType.TYPE_EMPTY_WALLET
+                    else -> NoContentViewType.TYPE_EMPTY_CONTENT
                 }
             }
 

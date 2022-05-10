@@ -77,17 +77,19 @@ class NoContentView @JvmOverloads constructor(
     private fun populateNoContentViewData() {
         when (ncvData.ncvType) {
             NoContentViewType.TYPE_NO_INTERNET -> {
-                ncvData.imageDrawableId = R.drawable.emp_no_internet
-                ncvData.titleTextId = R.string.emptycases_no_internet
+                ncvData.imageDrawableId = R.drawable.no_internet
+                ncvData.titleTextId = R.string.no_internet
+                ncvData.subtitleTextId = R.string.emptycases_no_internet
                 ncvData.textButtonTextId = R.string.try_again
             }
             NoContentViewType.TYPE_SOMETHING_WRONG -> {
-                ncvData.imageDrawableId = R.drawable.emp_server_error
-                ncvData.titleTextId = R.string.something_went_wrong_try_again
+                ncvData.imageDrawableId = R.drawable.server_error
+                ncvData.titleTextId = R.string.something_went_wrong
+                ncvData.subtitleTextId = R.string.emptycases_no_internet
                 ncvData.textButtonTextId = R.string.try_again
             }
             NoContentViewType.TYPE_EMPTY_CONTENT -> {
-                ncvData.imageDrawableId = R.drawable.emp_no_results
+                ncvData.imageDrawableId = R.drawable.empty_not_found
                 ncvData.titleTextId = R.string.nothing_here
             }
             NoContentViewType.TYPE_NO_LOCATION -> {
@@ -99,9 +101,20 @@ class NoContentView @JvmOverloads constructor(
                 ncvData.titleTextId = R.string.location_not_found
             }
             NoContentViewType.TYPE_EMPTY_ADDRESS -> {
-                ncvData.imageDrawableId = R.drawable.no_location
+                ncvData.imageDrawableId = R.drawable.no_location_found
                 ncvData.titleTextId = R.string.nothing_here
-                ncvData.textButtonTextId = R.string.add_address
+                ncvData.subtitleTextId = R.string.ask_address
+                ncvData.solidButtonTextId = R.string.select_loaction
+            }
+            NoContentViewType.TYPE_EMPTY_ORDER -> {
+                ncvData.imageDrawableId = R.drawable.no_orders
+                ncvData.titleTextId = R.string.empty_order
+                ncvData.subtitleTextId = R.string.place_order_history
+            }
+            NoContentViewType.TYPE_EMPTY_WALLET -> {
+                ncvData.imageDrawableId = R.drawable.no_balance
+                ncvData.titleTextId = R.string.no_balance
+                ncvData.subtitleTextId = R.string.emptycases_no_internet
             }
             else -> {
             }
