@@ -113,7 +113,12 @@ object BlinkitUniversalTransformer {
                     paddingBottom = paddingBottom,
                     paddingTop = R.dimen.qd_margin_8
                 ),
-                bgColor = data.headerConfig?.bgColor?.let { ColorUtil.hexToColorData(it) }
+                bgColor = data.headerConfig?.bgColor?.let { ColorUtil.hexToColorData(it) },
+                rightActionLayoutConfig = LayoutConfigData(
+                    paddingStart = R.dimen.sushi_spacing_mini,
+                    paddingTop = R.dimen.sushi_spacing_micro,
+                    paddingBottom = R.dimen.sushi_spacing_micro
+                )
             )
         }
         return null

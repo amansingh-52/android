@@ -165,7 +165,7 @@ dependencies {
     implementation 'com.jakewharton:butterknife:10.1.0'
     kapt 'com.jakewharton:butterknife-compiler:10.1.0'
 
-    implementation(name:'androiduikit-debug', ext:'aar')
+    implementation(name:'androiduikit-release', ext:'aar')
     implementation "com.google.dagger:hilt-android:2.38.1"
     kapt "com.google.dagger:hilt-compiler:2.38.1"
 
