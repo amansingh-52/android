@@ -176,7 +176,7 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                                                         )
                                                     )
                                                 ),
-                                                true,
+                                                false,
                                                 false,
                                             )
                                         )
