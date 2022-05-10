@@ -18,17 +18,25 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.OnMapReadyCallback
-import com.google.android.gms.maps.model.*
+import com.google.android.gms.maps.model.BitmapDescriptor
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MarkerOptions
+import com.google.android.gms.maps.model.PolygonOptions
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
-import com.grofers.customerapp.common.*
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.helpers.LocationHelper.isAddressEquator
 import com.grofers.customerapp.common.models.geocode.Coordinate
+import com.grofers.customerapp.common.showGrofersToast
+import com.grofers.customerapp.common.toLatLng
+import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.MapFragmentBinding
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
-import com.grofers.customerapp.ui.screens.address.common.models.CoordinatesModel
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.models.PinDrawableType
@@ -39,9 +47,8 @@ import com.grofers.quickdelivery.base.init.AddressSelectionType
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.dpToPX
-import kotlinx.android.synthetic.main.map_fragment.*
 
-class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
+class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     private var _mapEntrySource: MapEntrySource? = null
     private val RECURSION_MAX_COUNT = 3
     private val KEY_MAP_SAVED_STATE = "map_state"
@@ -52,7 +59,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
     protected val POLYGON_FILL_COLOUR = 0x1A1991FF
     protected val POLYGON_STROKE_COLOUR = 0xFF1991FF
     protected val POLYGON_STROKE_WIDTH = 2F
-    private var _mapVM : MapVM? = null
+    private var _mapVM: MapVM? = null
     private var _curAddress: Address? = null
     private var _isFirstMapOpen = false
     private var _markerHeight = 0
@@ -86,7 +93,8 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
         _mapView = MapView(context)
         val layoutParams = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.WRAP_CONTENT)
+            FrameLayout.LayoutParams.WRAP_CONTENT
+        )
         _mapView.layoutParams = layoutParams
         _mapView.onCreate(getGoogleMapBundle(bundle))
         _mapView.getMapAsync(getOnMapReadyCallback())
@@ -126,8 +134,14 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
         }
         _googleMap.setOnCameraIdleListener { onNewPinLocation() }
         binding.promptLayout.doOnLayout {
-            _googleMap.setPadding(0,0,0,binding.promptLayout.height)
-            binding.pinMessageLayout.setPadding(0,0,0,binding.promptLayout.height + ResourceUtils.getDimension(R.dimen.size_24).toInt().dpToPX())
+            _googleMap.setPadding(0, 0, 0, binding.promptLayout.height)
+            binding.pinMessageLayout.setPadding(
+                0,
+                0,
+                0,
+                binding.promptLayout.height + ResourceUtils.getDimension(R.dimen.size_24).toInt()
+                    .dpToPX()
+            )
         }
     }
 
@@ -167,7 +181,11 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
         setTooltipVisibility(true)
         animateMapPinDown()
         val currentLatLng: LatLng? = getCameraPositionFromMap(0)?.target
-        if (currentLatLng != null && !isAddressEquator(currentLatLng.latitude, currentLatLng.longitude)) {
+        if (currentLatLng != null && !isAddressEquator(
+                currentLatLng.latitude,
+                currentLatLng.longitude
+            )
+        ) {
             _mapVM?.getLocationInfo(currentLatLng)
         }
     }
@@ -179,16 +197,24 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
             return
         }
         try {
-            _googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(startingLocation, DEFAULT_ZOOM_LEVEL.toFloat()))
+            _googleMap.moveCamera(
+                CameraUpdateFactory.newLatLngZoom(
+                    startingLocation,
+                    DEFAULT_ZOOM_LEVEL.toFloat()
+                )
+            )
         } catch (e: Exception) {
-            Handler().postDelayed({ setMapStartingLocation(recursionCount + 1) }, RECURSION_RETRY_INTERVAL.toLong())
+            Handler().postDelayed(
+                { setMapStartingLocation(recursionCount + 1) },
+                RECURSION_RETRY_INTERVAL.toLong()
+            )
         }
     }
 
     private fun getStartingLocation(): LatLng {
-       return _curAddress?.let {
-           LatLng(it.lat, it.lon)
-       } ?: LocationHelper.defaultLocation
+        return _curAddress?.let {
+            LatLng(it.lat, it.lon)
+        } ?: LocationHelper.defaultLocation
     }
 
     override fun setup() {
@@ -208,24 +234,28 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
         when (_mapEntrySource) {
             MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
                 binding.enterAddress.text = "Enter Address Details"
-            } else -> {
+            }
+            else -> {
                 binding.enterAddress.text = "Confirm Location"
             }
         }
     }
 
     private fun animateMapPinUp() {
-        binding.pinMessageLayout.animate().translationY(-CommonLib.convertDpToPixel(PIN_TRANSLATION_Y_AMOUNT.toFloat(), context)).setDuration(500).setInterpolator(decelerateInterpolator).start()
+        binding.pinMessageLayout.animate()
+            .translationY(-CommonLib.convertDpToPixel(PIN_TRANSLATION_Y_AMOUNT.toFloat(), context))
+            .setDuration(500).setInterpolator(decelerateInterpolator).start()
     }
 
     private fun animateMapPinDown() {
-        binding.pinMessageLayout.animate().translationY(0f).setDuration(500).setInterpolator(decelerateInterpolator).start()
+        binding.pinMessageLayout.animate().translationY(0f).setDuration(500)
+            .setInterpolator(decelerateInterpolator).start()
     }
 
     private fun setClickListeners() {
         binding.enterAddress.setOnClickListener {
             when (_mapEntrySource) {
-                MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH-> {
+                MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
                     openAddEditAddressBottomSheet()
                 }
                 else -> {
@@ -252,7 +282,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
     }
 
     private fun onAddressSelectionCompleted() {
-        if(_mapEntrySource == MapEntrySource.SEARCH_SUGGESTION) {
+        if (_mapEntrySource == MapEntrySource.SEARCH_SUGGESTION) {
             _mapVM?.storeSuggestedAddress(_curAddress)
         }
         AddressUtils.updateAppLocation(address = _curAddress, source = _mapEntrySource)
@@ -268,18 +298,28 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
                     location?.let {
                         animateMapPinUp()
                         if (::_googleMap.isInitialized) {
-                            _googleMap.moveCamera(CameraUpdateFactory.newLatLngZoom(LatLng(location.latitude, location.longitude), DEFAULT_ZOOM_LEVEL.toFloat()))
+                            _googleMap.moveCamera(
+                                CameraUpdateFactory.newLatLngZoom(
+                                    LatLng(
+                                        location.latitude,
+                                        location.longitude
+                                    ), DEFAULT_ZOOM_LEVEL.toFloat()
+                                )
+                            )
                         }
                     }
                 }
+
                 override fun showLoader() {
                     binding.promptShimmer.visibleGoneIf(true)
                     binding.serviceableView.visibleGoneIf(false)
                     binding.nsaLayout.nonServiceableView.visibleGoneIf(false)
                 }
+
                 override fun hideLoader() {
                     binding.promptShimmer.visibleGoneIf(false)
                 }
+
                 override fun failed() {}
             },
             DeviceLocation.LocationUpdateType.ONE_SHOT
@@ -299,11 +339,11 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
     private fun openAddEditAddressBottomSheet() {
         val dialogFragment = AddEditAddressBottomSheet()
         dialogFragment.arguments = AddressUtils.getAddressBundle(_curAddress, _mapEntrySource)
-        dialogFragment.show(childFragmentManager,"map")
+        dialogFragment.show(childFragmentManager, "map")
     }
 
     private fun setObservers() {
-        _mapVM?.locationInfoLd?.observe(viewLifecycleOwner){ it ->
+        _mapVM?.locationInfoLd?.observe(viewLifecycleOwner) { it ->
             updatePOIAndMapView(it)
         }
 
@@ -312,19 +352,25 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
         }
     }
 
-    private fun updateCurrentAddress(coordinate: CoordinatesModel, title: String, subTitle: String) {
-        _curAddress?.apply {
-            lat = coordinate.lat
-            lon = coordinate.lon
-            addressLineFirst = title
-            addressLineSecond = subTitle
-        } ?: run {
+    private fun updateCurrentAddress(
+        apiLocationInfoResponse: ApiLocationInfoResponse,
+        title: String,
+        subTitle: String
+    ) {
+        if (_curAddress == null)
             _curAddress = Address(
-                lat = coordinate.lat,
-                lon = coordinate.lon,
-                addressLineFirst = title,
-                addressLineSecond = subTitle
+                lat = apiLocationInfoResponse.coordinate.lat,
+                lon = apiLocationInfoResponse.coordinate.lon
             )
+
+        _curAddress?.apply {
+            lat = apiLocationInfoResponse.coordinate.lat
+            lon = apiLocationInfoResponse.coordinate.lon
+            displayLineFirst = title
+            displayLineSecond = subTitle
+            location_info = apiLocationInfoResponse.locationInfo
+            city = apiLocationInfoResponse.city
+            locality = apiLocationInfoResponse.locality
         }
     }
 
@@ -340,7 +386,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
                         true -> {
                             updatePinMarkerVisibility(PinDrawableType.EXPANDED_MARKER, it.name)
                             setUpPolygonOverlay(it)
-                            updateLocalityData(data.coordinate, it.name, it.heuristics)
+                            updateLocalityData(data, it.name, it.heuristics)
                             _currentPolygon = it
                         }
                         false -> {
@@ -350,7 +396,11 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
                     }
                 }
                 if (_currentPolygon == null) {
-                    updateLocalityData(data.coordinate,data.displayAddress.addressLine, data.displayAddress.description)
+                    updateLocalityData(
+                        data,
+                        data.displayAddress.addressLine,
+                        data.displayAddress.description
+                    )
                 }
             }
             false -> binding.nsaLayout.nonServiceableView.visibleGoneIf(true)
@@ -380,13 +430,17 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
             PinDrawableType.EXPANDED_MARKER -> {
                 binding.imgMapMarker.visibility = View.INVISIBLE
                 binding.poiMarkerText.text = markerText ?: ""
-                binding.poiMarkerPin.visibility  = View.VISIBLE
+                binding.poiMarkerPin.visibility = View.VISIBLE
             }
         }
     }
 
-    private fun updateLocalityData(coordinate: CoordinatesModel,title: String, subTitle: String) {
-        updateCurrentAddress(coordinate,title, subTitle)
+    private fun updateLocalityData(
+        coordinate: ApiLocationInfoResponse,
+        title: String,
+        subTitle: String
+    ) {
+        updateCurrentAddress(coordinate, title, subTitle)
         binding.mapLocalityView.title.text = title
         binding.mapLocalityView.subTitle.text = subTitle
     }
@@ -461,10 +515,16 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
     }
 
     private fun setUpTooltipOverlay(coordinate: Coordinate, view: View) {
-        val point = _googleMap.projection.toScreenLocation(LatLng(coordinate.latitude, coordinate.longitude))
+        val point = _googleMap.projection.toScreenLocation(
+            LatLng(
+                coordinate.latitude,
+                coordinate.longitude
+            )
+        )
         view.measure(
             View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED))
+            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+        )
         view.x = point.x - CommonLib.convertDpToPixel(MARKER_PADDING, context)
         view.y = point.y - _markerHeight - view.measuredHeight.toFloat()
         tooltipLayerView.addView(view)

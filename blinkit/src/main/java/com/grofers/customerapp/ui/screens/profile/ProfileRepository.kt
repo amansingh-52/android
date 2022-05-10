@@ -2,6 +2,7 @@ package com.grofers.customerapp.ui.screens.profile
 
 import com.google.gson.Gson
 import com.grofers.customerapp.BlinkitApplication
+import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.ui.screens.login.models.LogoutResponse
 import com.grofers.customerapp.ui.screens.profile.models.ProfileResponse
 import com.grofers.customerapp.ui.screens.profile.utils.CurateProfileData
@@ -16,7 +17,7 @@ import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 class ProfileRepository @Inject constructor() :
-    BaseRepository<ProfileResponse, ProfileApi>(ProfileApi::class.java) {
+    BaseRepository<ProfileResponse, ProfileApi>(ProfileApi::class.java, NetworkConstants.BLINKIT_TAG) {
 
     suspend fun fetchMockProfile(emptyJsonString: String): ProfileResponse =
         withContext(Dispatchers.IO) {

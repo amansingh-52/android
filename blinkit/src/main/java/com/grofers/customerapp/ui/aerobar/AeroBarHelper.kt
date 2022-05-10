@@ -71,41 +71,41 @@ object AeroBarHelper {
                         AeroBar.popAeroDataFromAeroBarStack(aeroBarData)
                     }
                 })
-            aeroBarViewHolder.bind(
-                activity,
-                activity.notShownYet,
-                object : Animator.AnimatorListener {
-                    override fun onAnimationStart(animation: Animator) {
-                        fireAeroBarAboutToBeShownCallback(
-                            activity,
-                            DEFAULT_DELAY
-                        )
-                    }
-
-                    override fun onAnimationEnd(animation: Animator?) {
-                        val view = rootView.getChildAt(0)
-                        if (view != null) {
-                            val layoutParams = view.layoutParams as FrameLayout.LayoutParams
-                            layoutParams.setMargins(
-                                0,
-                                0,
-                                0,
-                                AeroBar.aeroBarHeight
+                aeroBarViewHolder.bind(
+                    activity,
+                    activity.notShownYet,
+                    object : Animator.AnimatorListener {
+                        override fun onAnimationStart(animation: Animator) {
+                            fireAeroBarAboutToBeShownCallback(
+                                activity,
+                                DEFAULT_DELAY
                             )
-                            view.layoutParams = layoutParams
                         }
-                        fireAeroBarCallback(
-                            activity,
-                            true,
-                            50
-                        )
-                    }
 
-                    override fun onAnimationCancel(animation: Animator) {}
-                    override fun onAnimationRepeat(animation: Animator) {}
-                },
-                notified
-            )
+                        override fun onAnimationEnd(animation: Animator?) {
+                            val view = rootView.getChildAt(0)
+                            if (view != null) {
+                                val layoutParams = view.layoutParams as FrameLayout.LayoutParams
+                                layoutParams.setMargins(
+                                    0,
+                                    0,
+                                    0,
+                                    AeroBar.aeroBarHeight
+                                )
+                                view.layoutParams = layoutParams
+                            }
+                            fireAeroBarCallback(
+                                activity,
+                                true,
+                                50
+                            )
+                        }
+
+                        override fun onAnimationCancel(animation: Animator) {}
+                        override fun onAnimationRepeat(animation: Animator) {}
+                    },
+                    notified
+                )
             if (activity.notShownYet) {
                 activity.notShownYet = false
             }

@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.support
 
+import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.ui.screens.support.models.ZomatoChatAuthResponse
 import com.grofers.customerapp.ui.screens.support.models.ZomatoChatPayloadResponse
 import com.grofers.customerapp.ui.screens.support.utils.ApiResponseWrapper
@@ -8,7 +9,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import retrofit2.Response
 
-object CustomerSupportRepo: RetrofitRepo<CustomerSupportApi>(CustomerSupportApi::class.java) {
+object CustomerSupportRepo: RetrofitRepo<CustomerSupportApi>(CustomerSupportApi::class.java, NetworkConstants.BLINKIT_TAG) {
 
     suspend fun getZomatoChatSdkAuthToken(chatSdkVersion: String): ApiResponseWrapper<ZomatoChatAuthResponse> {
         return getDataFromService {

@@ -1,9 +1,10 @@
 package com.grofers.customerapp.common.deviceInfo
 
+import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.quickdelivery.base.RetrofitRepo
 import javax.inject.Inject
 
-class DeviceInfoRepo @Inject constructor(): RetrofitRepo<NotificationApi>(NotificationApi::class.java) {
+class DeviceInfoRepo @Inject constructor(): RetrofitRepo<NotificationApi>(NotificationApi::class.java, NetworkConstants.BLINKIT_TAG) {
     suspend fun sendDeviceInfo(fields: HashMap<String, String>) : DeviceInfoResponse {
         return service.sendDeviceInfo(fields)
     }
