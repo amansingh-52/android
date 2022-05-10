@@ -70,9 +70,7 @@ import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.grofers.quickdelivery.common.deeplink.PageConstant.ACCOUNT
-import com.grofers.quickdelivery.common.deeplink.PageConstant.CATEGORIES
 import com.grofers.quickdelivery.common.deeplink.PageConstant.HOME
-import com.grofers.quickdelivery.common.deeplink.PageConstant.OFFERS
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.util.OrderUtils
 import com.grofers.quickdelivery.ui.screens.widgetizedlayout.views.WidgetizedCartStripRemoveActivity
@@ -94,6 +92,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONException
 import org.json.JSONObject
 import timber.log.Timber
+import java.util.*
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -377,13 +376,13 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
         binding.bottomNavBar.addOnTabClickedListener(object : OnTabClickedListener {
             override fun onTabClicked(tabData: BottomTabData?) {
-                when (tabData?.title) {
-                    ACCOUNT -> {
+                when (tabData?.title?.toLowerCase(Locale.getDefault())) {
+                    ACCOUNT.toLowerCase(Locale.getDefault()) -> {
                         homeViewModel.onAeroBarHidden()
                         binding.aerobarContainer.visibility = View.GONE
                         binding.cartStripContainer.visibility = View.GONE
                     }
-                    HOME, CATEGORIES, OFFERS -> {
+                    else -> {
                         if (shouldShowCartStripAndAerobar) {
                             if (isAerobarAvailable) {
                                 homeViewModel.onAeroBarShown()
@@ -391,11 +390,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                             }
                             binding.cartStripContainer.visibility = View.VISIBLE
                         }
-                    }
-                    else -> {
-                        homeViewModel.onAeroBarHidden()
-                        binding.cartStripContainer.visibility = View.GONE
-                        binding.aerobarContainer.visibility = View.GONE
                     }
                 }
             }
@@ -446,8 +440,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         }
 
-        OrderUtils.getNewOrderPlacedNotifyLD().observe(this){
-            if(it.isNotEmpty()){
+        OrderUtils.getNewOrderPlacedNotifyLD().observe(this) {
+            if (it.isNotEmpty()) {
                 refreshFeed()
             }
         }
@@ -526,7 +520,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun handleNonServiceableCase() {
-        DeeplinkHelper().handleDeeplinkActionData(this, BlinkitPageConstant.NON_SERVICEABLE.toDeeplink())
+        DeeplinkHelper().handleDeeplinkActionData(
+            this,
+            BlinkitPageConstant.NON_SERVICEABLE.toDeeplink()
+        )
     }
 
     private fun updateCurrentAddress(config: PrimaryConfigData) {
