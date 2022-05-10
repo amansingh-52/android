@@ -61,6 +61,7 @@ class BType213TypeWalletDetailTransformer : BaseItemTransformer<WalletResponse> 
                             else -> "+₹${it?.amount}"
                         },
                         color = when (it?.typeEnum) {
+                            WalletConstants.PURCHASE -> ColorData(ColorName.RED,VariationType.VARIATION_500)
                             else -> UIKitBridgeProviderImpl.getAccentColorData()
                         },
                         font = TextSizeData(
