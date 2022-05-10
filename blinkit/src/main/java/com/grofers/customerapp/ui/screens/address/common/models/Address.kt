@@ -22,14 +22,10 @@ data class Address(
     var country: String? = null,
     @Expose @SerializedName("line1")
     var addressLineFirst: String? = null,
-    @Expose @SerializedName("displayLine1")
-    var displayAddressLineFirst: String? = null,
     @Expose @SerializedName("pincode")
     var pincode: String? = null,
     @Expose @SerializedName("line2")
     var addressLineSecond: String? = null,
-    @Expose @SerializedName("displayLine2")
-    var displayAddressLineSecond: String? = null,
     @Expose @SerializedName("state")
     var state: String? = null,
     @Expose @SerializedName("longitude")
