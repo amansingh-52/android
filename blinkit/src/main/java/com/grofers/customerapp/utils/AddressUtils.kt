@@ -68,12 +68,24 @@ object AddressUtils {
     fun getDisplayString(address: Address?): String {
         val displayString = arrayListOf<String>()
 
-        address?.addressLineFirst?.let {
-            displayString.add(it)
-        }
+        if (address != null && address.id != -1) {
 
-        address?.addressLineSecond?.let {
-            displayString.add(it)
+            address.addressLineFirst?.let {
+                displayString.add(it)
+            }
+
+            address.addressLineSecond?.let {
+                displayString.add(it)
+            }
+
+        } else {
+            address?.displayLineFirst?.let {
+                displayString.add(it)
+            }
+
+            address?.displayLineSecond?.let {
+                displayString.add(it)
+            }
         }
 
         if (displayString.isEmpty()) {
@@ -90,7 +102,7 @@ object AddressUtils {
     }
 
     fun getAddressLabelIcon(address: Address): String {
-        return when (address.label) {
+        return when (address.label?.toLowerCase(Locale.getDefault())) {
             Address.LABEL_HOME.toLowerCase(Locale.getDefault()) -> ResourceUtils.getString(R.string.icon_font_home_line)
             Address.LABEL_OFFICE.toLowerCase(Locale.getDefault()) -> ResourceUtils.getString(R.string.icon_font_office_bag)
             else -> ResourceUtils.getString(R.string.icon_font_location)
@@ -130,8 +142,6 @@ object AddressUtils {
                     addressId = it.id,
                     location = LocationDetails(it.lat, it.lon, getDisplayString(it)),
                     label = it.label,
-                    addressLineFirst = it.addressLineFirst,
-                    addressLineSecond = it.addressLineSecond
                 )
             )
         }
@@ -407,6 +417,6 @@ object AddressUtils {
 fun ApiLocationInfoResponse.toAddressModel() = Address(
     lat = coordinate.lat,
     lon = coordinate.lon,
-    addressLineFirst = displayAddress.addressLine,
-    addressLineSecond = displayAddress.description
+    displayLineFirst = displayAddress.addressLine,
+    displayLineSecond = displayAddress.description
 )

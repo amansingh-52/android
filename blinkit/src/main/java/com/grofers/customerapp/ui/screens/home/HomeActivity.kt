@@ -543,7 +543,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 val address = Address(
                     lat = LocationHelper.getPreviousLatLng().latitude,
                     lon = LocationHelper.getPreviousLatLng().longitude,
-                    addressLineFirst = geocodeAddressResult?.formattedAddress ?: ""
+                    displayLineFirst = geocodeAddressResult?.formattedAddress ?: ""
                 )
                 LocationHelper.onLocationChanged(address)
                 AddressUtils.sendAddressToQdSdk(address)
