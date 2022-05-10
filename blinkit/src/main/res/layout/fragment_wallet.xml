@@ -33,15 +33,6 @@
         android:background="@color/sushi_grey_200"
         app:layout_constraintTop_toBottomOf="@id/tv_avail_balance" />
 
-    <com.zomato.ui.atomiclib.atom.ZTextView
-        android:id="@+id/tv_transaction_history"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/size28"
-        android:fontFamily="@font/okra_bold"
-        android:textColor="@color/qd_black_1C1C1C"
-        app:layout_constraintTop_toBottomOf="@id/separator" />
-
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rv_wallet"
         android:layout_width="match_parent"
@@ -51,7 +42,7 @@
         android:clipToPadding="false"
         android:visibility="visible"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tv_transaction_history" />
+        app:layout_constraintTop_toBottomOf="@id/separator" />
 
     <com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorOverlay
         android:id="@+id/loading_error_overlay"

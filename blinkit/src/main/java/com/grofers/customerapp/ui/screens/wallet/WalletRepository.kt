@@ -11,8 +11,17 @@ import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import com.grofers.quickdelivery.ui.widgets.common.models.BaseWidgetData
 import com.grofers.quickdelivery.ui.widgets.common.models.Pagination
 import com.grofers.quickdelivery.ui.widgets.common.models.WidgetModel
+import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.sushilib.annotations.ColorName
+import com.zomato.ui.atomiclib.annotations.FontName
+import com.zomato.ui.atomiclib.annotations.VariationType
+import com.zomato.ui.atomiclib.data.ColorData
+import com.zomato.ui.atomiclib.data.config.LayoutConfigData
+import com.zomato.ui.atomiclib.data.text.TextData
+import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.snippets.SnippetConfigSeparatorType
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
+import com.zomato.ui.lib.organisms.snippets.imagetext.v2type10.V2ImageTextSnippetDataType10
 
 class WalletRepository : BaseRepository<WalletResponse, WalletApi>(WalletApi::class.java) {
     private var walletId: Long = PreferencesManager.getLong(CommonLib.SharedPrefsKeys.WALLET_ID, 0)
@@ -38,9 +47,27 @@ class WalletRepository : BaseRepository<WalletResponse, WalletApi>(WalletApi::cl
             newTransformItemList.add(SnippetConfigSeparatorType(SnippetConfigSeparatorType.LINE))
         }
         val pagination = when (data.isLast) {
-            false -> "/v2/wallet/${walletId}/history?start=${data.end}&end=${data.end?.let{it+10}}"
+            false -> "/v2/wallet/${walletId}/history?start=${data.end}&end=${data.end?.let { it + 10 }}"
             else -> null
         }
+        if (data.start == 0) {
+            newTransformItemList.add(0, getTransactionHeader())
+        }
         return CuratedDataHolder(newTransformItemList, Pagination(pagination))
+    }
+
+    private fun getTransactionHeader(): V2ImageTextSnippetDataType10 {
+        return V2ImageTextSnippetDataType10(
+            titleData = TextData(
+                ResourceUtils.getString(com.grofers.customerapp.R.string.transaction_history),
+                color = ColorData(ColorName.BLACK, VariationType.VARIATION_900),
+                font = TextSizeData(
+                    weight = FontName.BOLD,
+                    size = VariationType.VARIATION_500
+                )
+            ), layoutConfig = LayoutConfigData(
+                paddingTop = com.grofers.quickdelivery.R.dimen.qd_margin_8
+            )
+        )
     }
 }

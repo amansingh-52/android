@@ -72,8 +72,6 @@ class WalletFragment : BaseToolbarFragment<FragmentWalletBinding>() {
                     it
                 )
                 binding.tvAvailBalance.text = ResourceUtils.getString(R.string.available_balance)
-                binding.tvTransactionHistory.text =
-                    ResourceUtils.getString(R.string.transaction_history)
             }
         }
     }
