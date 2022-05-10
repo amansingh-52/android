@@ -121,7 +121,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
             ),
             null,
             HostAppType.BLINKIT,
-            UserAddress(addressId = 18080267, LocationDetails(28.454954, 77.074848), "home"),
+            null,
             getClientRequestKey()
         )
     }

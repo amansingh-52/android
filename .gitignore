@@ -40,3 +40,7 @@ res/values/com_crashlytics_export_strings.xml
 captures/
 
 mocks/
+
+keystore/
+
+blinkit/*.txt
