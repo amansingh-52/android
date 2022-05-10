@@ -151,12 +151,18 @@ object AddressUtils {
     fun openMapActivity(
         context: Context?,
         address: Address?,
-        entrySource: MapEntrySource,
-        screenTitle: String
+        entrySource: MapEntrySource?,
+        screenTitle: String,
+        searchAddressScreenSource: SearchAddressScreenSource? = null
     ) {
+        val updatedEntrySource: MapEntrySource? = when(searchAddressScreenSource) {
+            SearchAddressScreenSource.BASE_APP_MAP -> null
+            else -> entrySource
+        }
+
         (context as? FragmentActivity)?.let {
             MapActivity.startActivity(it, Bundle().apply {
-                putSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE, entrySource)
+                updatedEntrySource?.let { source -> putSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE, source) }
                 putSerializable(CommonLib.BundleConstants.MAP_TITLE, screenTitle)
                 putSerializable(CommonLib.BundleConstants.ADDRESS, address)
             })

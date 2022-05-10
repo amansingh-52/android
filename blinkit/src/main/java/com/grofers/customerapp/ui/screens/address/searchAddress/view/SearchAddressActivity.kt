@@ -6,7 +6,6 @@ import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.openBottomSheet
 import com.grofers.customerapp.databinding.ActivitySearchAddressBinding
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
@@ -89,7 +88,6 @@ class SearchAddressActivity : BaseLocationActivity<ActivitySearchAddressBinding>
             }
 
             return SearchAddressActivityModel(
-                requestCode = REQUEST_CODE,
                 starterConfig = AddressUtils.getSearchActivityConfig(
                     selectionType,
                     source ?: SearchAddressScreenSource.QUICK_GROCERY

@@ -181,7 +181,7 @@ object DeeplinkUtils {
             productId
         )
         builder.appendQueryParameter(CommonLib.BundleConstants.IS_WEBLINK, true.toString())
-        builder.appendQueryParameter(Constants.GrofersApi.PATH_PARAM_MERCHANT_ID, PreferencesManager.get(CommonLib.MERCHANT_ID, ""))
+        builder.appendQueryParameter(Constants.GrofersApi.PDP_MERCHANT_ID, PreferencesManager.get(CommonLib.MERCHANT_ID, ""))
         return builder.build()
     }
 

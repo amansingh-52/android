@@ -74,8 +74,12 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
     }
 
     private fun unpackArguments(arg: Bundle?) {
-        _mapEntrySource = arg?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as? MapEntrySource
-        _curAddress = arg?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address
+        (arg?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as? MapEntrySource)?.let {
+            _mapEntrySource = it
+        }
+        (arg?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address)?.let {
+            _curAddress = it
+        }
     }
 
     private fun setupMapView(bundle: Bundle?) {

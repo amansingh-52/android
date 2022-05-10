@@ -158,7 +158,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         viewModel.locationInfoLiveData.observe(viewLifecycleOwner) {
             AddressUtils.openMapActivity(
                 activity, it.toAddressModel(), MapEntrySource.SEARCH_SUGGESTION,
-                getString(R.string.confirm_location_title)
+                getString(R.string.confirm_location_title), starterConfig?.source
             )
         }
 
@@ -327,7 +327,8 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             context, Address(
                 lat = location.latitude,
                 lon = location.longitude
-            ), MapEntrySource.ADD_ADDRESS_WITH_REFRESH, getString(R.string.add_address)
+            ), MapEntrySource.ADD_ADDRESS_WITH_REFRESH, getString(R.string.add_address),
+            searchAddressScreenSource = starterConfig?.source
         )
     }
 
@@ -344,7 +345,8 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                                 lon = it.longitude
                             ),
                             MapEntrySource.USE_CURRENT_LOCATION,
-                            getString(R.string.confirm_location_title)
+                            getString(R.string.confirm_location_title),
+                            searchAddressScreenSource = starterConfig?.source
                         )
                     } ?: run {
                         context?.showGrofersToast("device location fetch failed")
@@ -377,7 +379,8 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                             activity,
                             data,
                             MapEntrySource.RECENT_SEARCHES,
-                            getString(R.string.confirm_location_title)
+                            getString(R.string.confirm_location_title),
+                            searchAddressScreenSource = starterConfig?.source
                         )
                     }
                     else -> {

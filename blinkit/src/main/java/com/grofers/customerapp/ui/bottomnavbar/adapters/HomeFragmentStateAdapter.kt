@@ -24,7 +24,6 @@ class HomeFragmentStateAdapter(activity: FragmentActivity) : FragmentStateAdapte
     
     override fun createFragment(position: Int): Fragment {
         val fragment = TabsFragmentProvider.getFragment(bottomTabsData[position])
-        fragment
         fragmentsMap.put(position, fragment)
         return fragment
     }
