@@ -3,6 +3,7 @@
 
     <style name="SplashTheme" parent="@style/Theme.AppCompat.Light.NoActionBar.Dark">
         <item name="android:windowBackground">@drawable/splash</item>
+        <item name="android:windowSplashScreenBackground">@color/splash_color</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/ic_launcher_background</item>
         <item name="android:navigationBarColor">@color/GRO3</item>
     </style>

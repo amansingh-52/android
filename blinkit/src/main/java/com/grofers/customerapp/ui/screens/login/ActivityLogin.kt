@@ -238,10 +238,6 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         }
     }
 
-    fun setPhone(phone: String?) {
-        this.phone = phone
-    }
-
     fun checkCallCountLimit(callCount: Int): Boolean {
         return callCount < CALL_COUNT_LIMIT
     }
@@ -269,7 +265,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
             ID_NU_LOGIN -> {
                 if (!isActivityDestroyed()) {
                     val fragment = FragmentLogin()
-                    bundle?.putString(CommonLib.BundleConstants.PHONE, phone)
+                    phone?.let {  bundle?.putString(CommonLib.BundleConstants.PHONE, it) }
                     fragment.arguments = bundle
                     supportFragmentManager.beginTransaction()
                         .replace(R.id.login_container, fragment, tag).commit()

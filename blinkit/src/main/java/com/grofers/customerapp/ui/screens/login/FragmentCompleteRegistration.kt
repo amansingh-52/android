@@ -290,24 +290,28 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
         ) {
             @SuppressLint("StringFormatMatches")
             override fun onTick(millisLeft: Long) {
-                if (millisLeft / 1000 == 0L) {
-                    binding.resendText.text = resources.getString(R.string.resend_sms)
-                    binding.resendText.setTextColor(resources.getColor(R.color.sushi_green_500))
-                } else {
-                    binding.resendText.text =
-                        resources.getString(R.string.resend_sms_in, millisLeft / 1000)
-                }
-                if (millisLeft < CommonLib.MS_IN_SECOND) onFinish() else {
-                    binding.tvToastMessage.text =
-                        String.format("%d sec", millisLeft / CommonLib.MS_IN_SECOND)
+                if (isResumed) {
+                    if (millisLeft / 1000 == 0L) {
+                        binding.resendText.text = resources.getString(R.string.resend_sms)
+                        binding.resendText.setTextColor(resources.getColor(R.color.sushi_green_500))
+                    } else {
+                        binding.resendText.text =
+                            resources.getString(R.string.resend_sms_in, millisLeft / 1000)
+                    }
+                    if (millisLeft < CommonLib.MS_IN_SECOND) onFinish() else {
+                        binding.tvToastMessage.text =
+                            String.format("%d sec", millisLeft / CommonLib.MS_IN_SECOND)
+                    }
                 }
             }
 
             override fun onFinish() {
-                binding.tvToastMessage.text = resources.getString(R.string.didnt_receive_code)
-                binding.tvToastMessage.setTextColor(resources.getColor(R.color.grofers_green))
-                binding.tvToastMessage.text = resources.getString(R.string.resend_otp)
-                binding.resendText.isEnabled = true
+                if (isResumed) {
+                    binding.tvToastMessage.text = resources.getString(R.string.didnt_receive_code)
+                    binding.tvToastMessage.setTextColor(resources.getColor(R.color.grofers_green))
+                    binding.tvToastMessage.text = resources.getString(R.string.resend_otp)
+                    binding.resendText.isEnabled = true
+                }
 //                tvForward!!.visibility = View.VISIBLE
             }
         }.start()
