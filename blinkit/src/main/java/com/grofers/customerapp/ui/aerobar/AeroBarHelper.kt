@@ -68,9 +68,6 @@ object AeroBarHelper {
                     }
 
                     override fun onAeroBarRightIconClick(aeroBarData: AeroBarData?, rating: Int?) {
-                        aeroBarData?.aerobarId?.let {
-                            CrystalAerobarProvider.removeAerobar(aerobarId = it, lifecycleOwner)
-                        }
                         AeroBar.popAeroDataFromAeroBarStack(aeroBarData)
                     }
                 })

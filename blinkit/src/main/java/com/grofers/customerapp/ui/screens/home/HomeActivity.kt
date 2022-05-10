@@ -73,7 +73,7 @@ import com.grofers.quickdelivery.common.deeplink.PageConstant.CATEGORIES
 import com.grofers.quickdelivery.common.deeplink.PageConstant.HOME
 import com.grofers.quickdelivery.common.deeplink.PageConstant.OFFERS
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
-import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
+import com.grofers.quickdelivery.quickDeliveryCrystalPage.util.OrderUtils
 import com.grofers.quickdelivery.ui.screens.widgetizedlayout.views.WidgetizedCartStripRemoveActivity
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
@@ -213,7 +213,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     override fun onResume() {
         super.onResume()
-        CrystalAerobarProvider.registerViewLifecycleOwner(this)
         homeViewModel.showAerobarIfPossible(binding.viewPager.currentItem)
     }
 
@@ -225,7 +224,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         setUpViews()
         addAnimationListeners()
         registerReceivers()
-        CrystalAerobarProvider.registerViewLifecycleOwner(this)
         inAppUpdateUtils.init(lifecycle, this)
         val shouldFetchNearestAddress = false
         val prevLatLon: LatLon? = null
@@ -433,6 +431,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 else -> {
                     binding.shimmerBackground.visibility = View.GONE
                 }
+            }
+        }
+
+        OrderUtils.getNewOrderPlacedNotifyLD().observe(this){
+            if(it.isNotEmpty()){
+                refreshFeed()
             }
         }
 

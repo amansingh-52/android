@@ -10,18 +10,19 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import com.grofers.customerapp.R
+import com.grofers.quickdelivery.common.preferences.Constants.SharedPrefsKeys.REMOVED_AEROBAR_IDS
+import com.grofers.quickdelivery.common.preferences.PreferencesManager
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import eightbitlab.com.blurview.BlurView
 import eightbitlab.com.blurview.RenderScriptBlur
-import java.util.*
 
 
 object AeroBar {
 
     var hasInteractedOnce: Boolean = false
 
-    private var aeroBarDataStack: Stack<AeroBarData?> = Stack()
+    private var aeroBarDataList = mutableListOf<AeroBarData>()
     private var aeroBarObservables: ArrayList<AeroBarObservable>? = ArrayList()
     private var aeroBarCommunicator: AeroBarCommunicator? = null
     private var initiated = false
@@ -36,7 +37,7 @@ object AeroBar {
     }
 
     fun shouldShowAeroBar(): Boolean {
-        return aeroBarDataStack.size > 0
+        return aeroBarDataList.size > 0
     }
 
     fun getAeroBarView(activity: Activity): View {
@@ -64,26 +65,39 @@ object AeroBar {
     val aeroBarDataArrayList: ArrayList<AeroBarData?>
         get() {
             val datas = ArrayList<AeroBarData?>()
-            datas.addAll(aeroBarDataStack)
+            datas.addAll(aeroBarDataList)
             return datas
         }
 
-    fun pushAeroBarDataToStack(aeroBarDatas: List<AeroBarData>?) {
+    fun pushAeroBarDataToList(aeroBarDatas: List<AeroBarData>?) {
         if (isNullOrEmpty(aeroBarDatas) || aeroBarDatas == null) return
         for (data in aeroBarDatas) {
+            val removedAerobarIdList: HashSet<String?> = PreferencesManager.getStringSet(
+                REMOVED_AEROBAR_IDS,
+                hashSetOf<String>()
+            ) as HashSet<String?>
+            if (data.aerobarId in removedAerobarIdList) {
+                continue
+            }
             if (!TextUtils.isEmpty(data.aerobarId)) {
-                var found = false
-                var foundPosition = -1
-                for (aerodata in aeroBarDataStack) {
-                    if (data.aerobarId == aerodata?.aerobarId) {
-                        found = true
-                        foundPosition = aeroBarDataStack.indexOf(aerodata)
+                var aerobarData: AeroBarData? = null
+
+                for (aerodata in aeroBarDataList) {
+                    if (data.aerobarId == aerodata.aerobarId) {
+                        aerobarData = aerodata
                     }
                 }
-                if (found) {
-                    aeroBarDataStack.removeAt(foundPosition)
-                }
-                aeroBarDataStack.push(data)
+                aerobarData?.let {
+                    val position =  aeroBarDataList.indexOf(it)
+                    aeroBarDataList.remove(aerobarData)
+                    data.subtitle?.text?.let{ subtitle->
+                        if(subtitle.contains("Cancelled") || subtitle.contains("Deliver")){
+                            aeroBarDataList.add(data)
+                        }else{
+                            aeroBarDataList.add(position, data)
+                        }
+                    }
+                }?:aeroBarDataList.add(data)
             }
         }
         if (isStackNullOrEmpty) return
@@ -104,7 +118,7 @@ object AeroBar {
     }
 
     private val isStackNullOrEmpty: Boolean
-        get() = aeroBarDataStack.isEmpty()
+        get() = aeroBarDataList.isEmpty()
 
     fun addAeroBarObservable(aeroBarObservable: AeroBarObservable) {
         if (aeroBarObservables == null) {
@@ -129,16 +143,29 @@ object AeroBar {
     }
 
     fun popAeroDataFromAeroBarStack(aeroBarData: AeroBarData?) {
-        if (aeroBarDataStack.contains(aeroBarData)) {
-            aeroBarDataStack.remove(aeroBarData)
+
+        if (aeroBarDataList.contains(aeroBarData)) {
+            aeroBarDataList.remove(aeroBarData)
             notifyAeroBarObservable()
+            aeroBarData?.aerobarId?.let {
+                val removedAerobarIdList: HashSet<String?> = PreferencesManager.getStringSet(
+                    REMOVED_AEROBAR_IDS,
+                    hashSetOf<String>()
+                ) as HashSet<String?>
+                removedAerobarIdList.add(aeroBarData.aerobarId)
+                PreferencesManager.remove(REMOVED_AEROBAR_IDS)
+                PreferencesManager.putStringSetNow(
+                    REMOVED_AEROBAR_IDS,
+                    removedAerobarIdList
+                )
+            }
         }
     }
 
     private fun clearAeroBarStack(): Boolean {
         val removed = false
         try {
-            aeroBarDataStack.clear()
+            aeroBarDataList.clear()
         } catch (error: OutOfMemoryError) {
 
         } catch (error: ArrayIndexOutOfBoundsException) {
@@ -160,7 +187,7 @@ object AeroBar {
                         if (isNullOrEmpty(aeroBarDataArrayList)) {
                             notifyAeroBarObservable()
                         } else {
-                            pushAeroBarDataToStack(
+                            pushAeroBarDataToList(
                                 aeroBarDataArrayList
                             )
                         }
@@ -175,7 +202,6 @@ object AeroBar {
 
     fun removeAerobars() {
         this@AeroBar.clearAeroBarStack()
-        notifyAeroBarObservable()
     }
 
     private const val BLUR_RADIUS = 20f

@@ -22,7 +22,7 @@ class AeroBarData private constructor(
     val clickAction: ActionItemData? = null,
     val isRatingSnippetVisible: Boolean = false,
     val lottieUrl: String? = null,
-    var cartId: String? = null
+    var cartId: String? = null,
 ) : Serializable, BaseTrackingData() {
     constructor(aeroBarApiData: AeroBarApiData) : this(
         ZImageData.create(aeroBarApiData.image),

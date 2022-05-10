@@ -430,8 +430,6 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 shouldShowCrossIcon: Boolean,
                 orderId: String?
             ) {
-
-
                 val cartId = deeplink.toUri().getQueryParameter(CART_ID)
                 val aeroBarData = AeroBarData(AeroBarApiData())
                 aeroBarData.title =
@@ -444,7 +442,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 aeroBarData.aerobarId = aerobarId
                 aeroBarData.image = ZImageData.create(
                     ImageData(
-                        text = "https://cdn.grofers.com/assets/ui/frames.png"
+                        text = "http://cdn.grofers.com/assets/ui/live_order/order_summary_blinkit.png"
                     )
                 )
                 if (shouldShowCrossIcon) {
@@ -458,7 +456,11 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 }
                 aeroBarData.button = ButtonData().apply { text = "view" }
                 aeroBarData.cartId = cartId
-                AeroBar.pushAeroBarDataToStack(mutableListOf(aeroBarData))
+                AeroBar.pushAeroBarDataToList(mutableListOf(aeroBarData))
+            }
+
+            override fun removeAllAerobar() {
+                AeroBar.removeAerobars()
             }
 
             override fun openLoginScreen(context: Context?) {
