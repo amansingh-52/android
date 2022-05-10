@@ -167,7 +167,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                 NitroOverlay<NitroOverlayData>(context).apply {
                                     setItem(NitroOverlayData().apply {
                                         overlayType = OverlayType.NO_CONTENT_VIEW
-                                        overlaySizeType = OverlaySizeType.FULL_SCREEN
+                                        overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
                                         ncvType =
                                             if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
                                             else NoContentViewType.TYPE_NO_INTERNET
@@ -293,7 +293,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                                 LoadingErrorState.ERROR -> {
                                     setItem(NitroOverlayData().apply {
                                         overlayType = OverlayType.NO_CONTENT_VIEW
-                                        overlaySizeType = OverlaySizeType.FULL_SCREEN
+                                        overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
                                         ncvType =
                                             if (NetworkUtils.isNetworkAvailable(applicationContext)) NoContentViewType.TYPE_SOMETHING_WRONG
                                             else NoContentViewType.TYPE_NO_INTERNET
