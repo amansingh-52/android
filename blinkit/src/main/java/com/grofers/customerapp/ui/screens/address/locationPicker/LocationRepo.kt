@@ -6,6 +6,7 @@ import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.service.database.recentSearches.RecentLocationSearchesDao
 import com.grofers.customerapp.service.location.LocationProvider
@@ -31,7 +32,7 @@ import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
 
-class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class.java) {
+class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class.java, NetworkConstants.BLINKIT_TAG) {
     private var deviceLocation = DeviceLocation
     private var remoteConfigUtils = RemoteConfigUtils()
     private var locationProvider = LocationProvider(remoteConfigUtils, deviceLocation)

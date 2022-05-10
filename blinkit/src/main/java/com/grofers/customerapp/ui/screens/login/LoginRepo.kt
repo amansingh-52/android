@@ -1,13 +1,14 @@
 package com.grofers.customerapp.ui.screens.login
 
 import com.grofers.customerapp.common.api.ApiConstants
+import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.ui.screens.login.models.NumberVerification
 import com.grofers.customerapp.ui.screens.login.models.Verification
 import com.grofers.customerapp.utils.ApiUtils
 import com.grofers.quickdelivery.base.*
 import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 
-class LoginRepo: BaseApiPageFetcher<Verification>, RetrofitRepo<LoginApi>(LoginApi::class.java) {
+class LoginRepo: BaseApiPageFetcher<Verification>, RetrofitRepo<LoginApi>(LoginApi::class.java, NetworkConstants.BLINKIT_TAG) {
     suspend fun verifyUser(phone: String): Verification {
         return service.verifyUser(phone)
     }
