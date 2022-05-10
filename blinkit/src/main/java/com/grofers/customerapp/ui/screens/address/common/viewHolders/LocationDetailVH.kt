@@ -108,7 +108,7 @@ class LocationDetailVH(
                 itemBinding.locationSubtitle.setTextData(
                     ZTextData.create(
                         textData = TextData(
-                            text = AddressUtils.getUserAddressDisplayString(addressDetail),
+                            text = AddressUtils.getDisplayString(addressDetail),
                             font = TextSizeData(
                                 weight = FontName.REGULAR,
                                 size = VariationType.VARIATION_400
@@ -122,7 +122,7 @@ class LocationDetailVH(
                 itemBinding.locationSubtitle.setTextData(
                     ZTextData.create(
                         textData = TextData(
-                            text = AddressUtils.getUserAddressDisplayString(addressDetail),
+                            text = AddressUtils.getDisplayString(addressDetail),
                             font = TextSizeData(
                                 weight = FontName.REGULAR,
                                 size = VariationType.VARIATION_300

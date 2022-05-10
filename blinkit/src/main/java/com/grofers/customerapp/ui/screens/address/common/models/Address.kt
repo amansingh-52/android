@@ -1,8 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.common.models
 
-import androidx.room.ColumnInfo
 import androidx.room.Entity
-import androidx.room.Ignore
 import androidx.room.PrimaryKey
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
@@ -22,8 +20,16 @@ data class Address(
     var name: String? = null,
     @Expose @SerializedName("country")
     var country: String? = null,
+    @Expose @SerializedName("line1")
+    var addressLineFirst: String? = null,
+    @Expose @SerializedName("displayLine1")
+    var displayAddressLineFirst: String? = null,
     @Expose @SerializedName("pincode")
     var pincode: String? = null,
+    @Expose @SerializedName("line2")
+    var addressLineSecond: String? = null,
+    @Expose @SerializedName("displayLine2")
+    var displayAddressLineSecond: String? = null,
     @Expose @SerializedName("state")
     var state: String? = null,
     @Expose @SerializedName("longitude")
@@ -39,12 +45,6 @@ data class Address(
     @Expose @SerializedName("address_type")
     var addressType: Int? = 0,
 
-    @Expose @SerializedName("displayLine1") @ColumnInfo(name = "addressLineFirst")
-    var displayLineFirst: String? = null,
-
-    @Expose @SerializedName("displayLine2") @ColumnInfo(name = "addressLineSecond")
-    var displayLineSecond: String? = null,
-
     var addressTag: String? = null,
     var showBottomSeparator: Boolean? = true,
 ) : Serializable, RecyclerViewDataInterface {
@@ -56,19 +56,4 @@ data class Address(
         const val LABEL_HOTEL = "Hotel"
         const val LABEL_OTHER = "Other"
     }
-
-    @Ignore
-    @Expose
-    @SerializedName("location_info")
-    var location_info: Map<String, Any>? = null //key used while adding address
-
-    @Ignore
-    var apiLocationInfoResponse: ApiLocationInfoResponse? = ApiLocationInfoResponse()
-
-
-    @Ignore @Expose @SerializedName("line2")
-    var userAddressLineSecond: String? = null
-
-    @Ignore @Expose @SerializedName("line1")
-    var userAddressLineFirst: String? = null
 }

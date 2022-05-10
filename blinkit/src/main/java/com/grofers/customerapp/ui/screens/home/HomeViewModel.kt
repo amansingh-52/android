@@ -64,6 +64,24 @@ class HomeViewModel(private val repository: HomeRepository) : BaseViewModel(),
         _aerobarVisibilityLD.value = false
     }
 
+    fun getLocationInfo(id: String?, lat: String?, lon: String?) {
+        _shimmerBgVisibility.value = true
+
+        viewModelScope.launch(apiCoroutineContext) {
+            val response = repository.getLocationInfo(id, lat, lon)
+
+            val address = Address(
+                lat = response.coordinate.lat,
+                lon = response.coordinate.lon,
+                addressLineFirst = response.displayAddress.addressLine,
+                addressLineSecond = response.displayAddress.description
+            )
+            LocationHelper.onLocationChanged(address)
+            AddressUtils.sendAddressToQdSdk(address)
+            _shimmerBgVisibility.postValue(false)
+        }
+    }
+
     override fun onTabSelected(tabData: BottomTabData?) {
         tabData?.let {
             showAerobarIfPossible(tabData.position)
