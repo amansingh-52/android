@@ -63,6 +63,7 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LocationInfo
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
+import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.InAppUpdateUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
@@ -716,7 +717,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     override fun onAeroBarShown() {
         isAerobarAvailable = true
-        binding.aerobarContainer.visibility = View.VISIBLE
+        binding.aerobarContainer.visibleGoneIf(viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment)
         homeViewModel.onAeroBarShown()
     }
 

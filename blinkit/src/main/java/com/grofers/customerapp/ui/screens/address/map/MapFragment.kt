@@ -18,22 +18,13 @@ import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.OnMapReadyCallback
-import com.google.android.gms.maps.model.BitmapDescriptor
-import com.google.android.gms.maps.model.BitmapDescriptorFactory
-import com.google.android.gms.maps.model.CameraPosition
-import com.google.android.gms.maps.model.LatLng
-import com.google.android.gms.maps.model.MarkerOptions
-import com.google.android.gms.maps.model.PolygonOptions
+import com.google.android.gms.maps.model.*
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
-import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.*
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.helpers.LocationHelper.isAddressEquator
 import com.grofers.customerapp.common.models.geocode.Coordinate
-import com.grofers.customerapp.common.showGrofersToast
-import com.grofers.customerapp.common.toLatLng
-import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.MapFragmentBinding
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
@@ -90,6 +81,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     }
 
     private fun setupMapView(bundle: Bundle?) {
+        _isFirstMapOpen = true
         _mapView = MapView(context)
         val layoutParams = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
@@ -164,23 +156,19 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     }
 
     private fun onNewPinLocation() {
-//      todo: (optimisation) launch this to remove api call on map open
-//       when (_isFirstMapOpen) {
-//           true -> {
-//               animateMapPinDown()
-//               val currentLatLng: LatLng? = getCameraPositionFromMap(0)?.target
-//               if (currentLatLng != null && !isAddressEquator(currentLatLng.latitude, currentLatLng.longitude)) {
-//                   _mapVM?.getLocationInfo(currentLatLng)
-//               }
-//           }
-//           false -> {
-//               updateMapView("Vipul Tech Square", PreferencesManager.get(CommonLib.SharedPrefsKeys.ADDRESS_LINE_FIRST, ""))
-//               _isFirstMapOpen = true
-//           }
-//       }
         setTooltipVisibility(true)
         animateMapPinDown()
-        val currentLatLng: LatLng? = getCameraPositionFromMap(0)?.target
+
+        val currentLatLng: LatLng?
+
+        if (_isFirstMapOpen) {
+            _isFirstMapOpen = false
+            currentLatLng = LatLng(_curAddress?.lat ?: 0.0, _curAddress?.lon ?: 0.0)
+            moveMapCamera(currentLatLng)
+        } else {
+            currentLatLng = getCameraPositionFromMap(0)?.target
+        }
+
         if (currentLatLng != null && !isAddressEquator(
                 currentLatLng.latitude,
                 currentLatLng.longitude
@@ -537,6 +525,16 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
                 .position(LatLng(centroid.latitude, centroid.longitude))
                 .icon(poiMarker)
         )
+    }
+
+    private fun moveMapCamera(latLng: LatLng?, zoomLevel: Float = DEFAULT_ZOOM_LEVEL.toFloat()) {
+        latLng?.let {
+            _googleMap.moveCamera(
+                CameraUpdateFactory.newLatLngZoom(
+                    it, zoomLevel
+                )
+            )
+        }
     }
 
     override fun getInitialScreenTitle(): String = ""

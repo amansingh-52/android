@@ -11,6 +11,7 @@ import com.google.android.gms.auth.api.credentials.HintRequest
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import io.branch.referral.Branch
+import com.grofers.customerapp.ui.aerobar.AeroBar
 
 object LoginSignUpUtils {
 
@@ -109,6 +110,7 @@ object LoginSignUpUtils {
         PreferencesManager.remove(CommonLib.SharedPrefsKeys.WALLET_ID)
         PreferencesManager.remove(CommonLib.SharedPrefsKeys.REORDER_ELIGIBLE)
         PreferencesManager.remove(CommonLib.SharedPrefsKeys.AUTH_KEY)
+        AeroBar.removeAerobarAndNotify()
 
         Branch.getInstance().logout()
     }

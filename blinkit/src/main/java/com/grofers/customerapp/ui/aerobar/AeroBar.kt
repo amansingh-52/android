@@ -204,6 +204,11 @@ object AeroBar {
         this@AeroBar.clearAeroBarStack()
     }
 
+    fun removeAerobarAndNotify(){
+        this@AeroBar.clearAeroBarStack()
+        notifyAeroBarObservable()
+    }
+
     private const val BLUR_RADIUS = 20f
     fun isNullOrEmpty(list: List<*>?): Boolean {
         return list == null || list.isEmpty()
