@@ -4,7 +4,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.grofers.customerapp.common.configcall.ConfigCall
-import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.screens.profile.models.ProfileResponse
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
@@ -47,7 +46,6 @@ class ProfileViewModel @Inject constructor(
                 }
                 QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
             }
-            AeroBar.removeAerobars()
             _isUserLogoutSuccess.postValue(isLogoutSuccessful)
             _loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.NONE(getScreenType())
         }
