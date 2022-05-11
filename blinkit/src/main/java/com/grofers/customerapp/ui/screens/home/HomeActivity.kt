@@ -74,6 +74,7 @@ import com.grofers.quickdelivery.common.deeplink.PageConstant.ACCOUNT
 import com.grofers.quickdelivery.common.deeplink.PageConstant.HOME
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.util.OrderUtils
+import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
 import com.grofers.quickdelivery.ui.screens.widgetizedlayout.views.WidgetizedCartStripRemoveActivity
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
@@ -215,6 +216,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     override fun onResume() {
         super.onResume()
         homeViewModel.showAerobarIfPossible(binding.viewPager.currentItem)
+        if(viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment){
+            CrystalAerobarProvider.refreshCrystal(this)
+        }
     }
 
     private fun registerReceivers() {
