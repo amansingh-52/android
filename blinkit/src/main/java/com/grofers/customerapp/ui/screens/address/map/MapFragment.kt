@@ -371,6 +371,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
             location_info = apiLocationInfoResponse.locationInfo
             city = apiLocationInfoResponse.city
             locality = apiLocationInfoResponse.locality
+            landmark = null //this is done so that landmark key doesn't reach backend and read only from locality key
         }
     }
 

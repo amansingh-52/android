@@ -15,7 +15,12 @@ import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.common.views.clickhandler.ActionCallback
 import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
-import com.grofers.customerapp.ui.screens.address.common.models.*
+import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIconData
+import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
+import com.grofers.customerapp.ui.screens.address.common.models.SectionHeaderData
+import com.grofers.customerapp.ui.screens.address.common.models.SeeMoreData
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
@@ -88,14 +93,12 @@ object AddressUtils {
             }
         }
 
-        if (displayString.isEmpty()) {
-            address?.city?.let {
-                displayString.add(it)
-            }
-        } else {
-            address?.landmark?.let {
-                displayString.add(it)
-            }
+        address?.landmark?.let {
+            displayString.add(it)
+        }
+
+        address?.city?.let {
+            displayString.add(it)
         }
 
         return displayString.joinToString(separator = ", ")
