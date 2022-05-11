@@ -128,8 +128,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="use current location"
-            android:textColor="@color/GRG1"
+            android:text="@string/use_current_location"
             app:textViewType="MEDIUM_300" />
     </LinearLayout>
 

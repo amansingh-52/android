@@ -7,7 +7,7 @@ buildscript {
     ext.googleServicePlugin = '4.3.10'
     ext.firebaseCrashlyticsGradle = '2.8.1'
     ext.hiltAndroidGradlePlugin = '2.38.1'
-    ext.atomicUiKitVersion = '5.9.11'
+    ext.atomicUiKitVersion = '5.9.5'
     ext.sushiVersion = '3.0.11'
     ext.paymentSDK = '4.7.4'
     ext.blurviewLibVersion = '1.6.6'
@@ -40,7 +40,7 @@ allprojects {
             url "https://zartifacts-406086765721.d.codeartifact.ap-southeast-1.amazonaws.com/maven/zomato-internal-android-libs"
             credentials {
                 username = "aws"
-                password = System.getenv("CODEARTIFACT_AUTH_TOKEN")
+                password = "eyJ2ZXIiOjEsImlzdSI6MTY1MjE5NzE4MSwiZW5jIjoiQTEyOEdDTSIsInRhZyI6InJYd2VIN0NJdGJvS3luYVB2UHdrNHciLCJleHAiOjE2NTIyNDAzODEsImFsZyI6IkExMjhHQ01LVyIsIml2IjoickdIRWJQNzVLNjd3SHZJTyJ9.7ObCPml9aHYLNDuTtO_MMQ.CwUyg--qE7FA6QwT.90XSFKfcX4dk9tej9PqOZNKwsDv8Jgt3VediCFT3nySNFaBf0O06esM2LRawfhu6cf5RitRgRCmD2eleJuA0vzsVaYXIssQUh2Kit2gAaUPYTti2WKpKEZu8ym6NSm-I3XYJAd48dyyttl4mXMHs7WHaK9LhQk1tBt2NmuwzFr_iJsRF4Gf1ZsKjQsGV2t4XuNB-2Hb3-HwM8v2JyyMZuetT--mdWDYQ7JIn-ZVznXNua_1vp8eDTwfjSn2zb-u2uLWwZh6Wdb6SIBhREZLM0G45aPtJejiiaDcOsFyU5MHwxczzenVoqEP_O3nFtR4n7HsGOT6jQlnFQMeZ8g479WFg2RRGdS67OuOppBz2iTOJwar2WUxr6HLfGKkjcJR362KxrOTWz7t3g-P5FGylwOY2HR92OLW8q2ytiBZvXwFQdGC6ypAy0bWy0MvdwXgbRAB5LRSXAttdWnoSHeXNHRMqVCR2xm5k0Ce-pwCL5dW7OlssFS7FihqqpUbomThIP0uDG3K_7zuMxT17ocNo2RjkSSwuc1vzQEaLsLddII9pW5aTSaVoad44uHHOa-8FgRbiVuowxZutonvw4faTUx1mWEpcmMZy6WUfR-OaYOxftlG8Zsq2lqBG1TUiKQb_9q9HC3f-7FuicrAwIXs4jH26U4AGl8o3xfR8x9u4ddi9InfUvi1KsfTgqp1cl92g5ZnlntNPuUyqi35YbtEHlC1TS7K7ySmVHH9ImxmE2DFYm77RFsHZt7HeQ4TwadEzSp0jo_MHyt85eLsShgdLOWxF8tFRJ40OQmQeOv2vCpfZadQF1veiJBSKdBMFteptvr_BU_H1pWH0cIwGtVz8BUhrrhN8vKyHSHnp8mjfq1kQnRDJooNht1rxpHLSzpk3vssMHaRtJ3gbYFyLmrOiY9xn3TpJlSsyMYFkHfxSoCxcoAsmKg.PRefsXzhaUeVU93uBNHLfA"
             }
         }
         maven { url 'https://developer.huawei.com/repo/' }

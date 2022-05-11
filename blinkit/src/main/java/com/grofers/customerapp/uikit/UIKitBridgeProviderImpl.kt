@@ -17,6 +17,10 @@ import com.zomato.ui.atomiclib.init.providers.UiDataTrackerProvider
 import com.zomato.ui.atomiclib.utils.rv.viewrenderer.base.PerformanceAnalysisTrackerConfig
 
 object UIKitBridgeProviderImpl : UIKitBridgeProvider {
+    override fun getAccentColorData(): ColorData {
+        return ColorData(ColorName.GREEN,VariationType.VARIATION_700)
+    }
+
     override fun getAction(type: String): Type? {
         return null
     }
