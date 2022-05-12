@@ -7,6 +7,7 @@ import android.os.Looper
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
+import android.widget.Toast
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import com.grofers.customerapp.R
@@ -40,6 +41,7 @@ import com.truecaller.android.sdk.ITrueCallback
 import com.truecaller.android.sdk.TrueClient
 import com.truecaller.android.sdk.TrueError
 import com.truecaller.android.sdk.TrueProfile
+import com.zomato.commons.helpers.ResourceUtils
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.Serializable
 import io.branch.referral.Branch
@@ -389,6 +391,8 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                 setResult(RESULT_OK)
                 finish()
                 DeeplinkHelper().handleDeeplinkPostLogin(this)
+            }else{
+                showGrofersToast(ResourceUtils.getString(R.string.verification_failed,Toast.LENGTH_SHORT))
             }
         }
     }
