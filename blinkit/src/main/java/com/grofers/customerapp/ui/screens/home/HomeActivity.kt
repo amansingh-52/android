@@ -89,13 +89,13 @@ import com.zomato.ui.lib.utils.getActivity
 import dagger.hilt.android.AndroidEntryPoint
 import io.branch.referral.Branch
 import io.branch.referral.Branch.BranchReferralInitListener
+import java.util.*
+import javax.inject.Inject
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.json.JSONException
 import org.json.JSONObject
 import timber.log.Timber
-import java.util.*
-import javax.inject.Inject
 
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
@@ -118,6 +118,26 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private var intentDeeplink: String? = null
     private var processedDeeplink: String? = null
+    private val listener = object : OnTabClickedListener {
+        override fun onTabClicked(tabData: BottomTabData?) {
+            when (tabData?.title?.toLowerCase(Locale.getDefault())) {
+                ACCOUNT.toLowerCase(Locale.getDefault()) -> {
+                    homeViewModel.onAeroBarHidden()
+                    binding.aerobarContainer.visibility = View.GONE
+                    binding.cartStripContainer.visibility = View.GONE
+                }
+                else -> {
+                    if (shouldShowCartStripAndAerobar) {
+                        if (isAerobarAvailable) {
+                            homeViewModel.onAeroBarShown()
+                            binding.aerobarContainer.visibility = View.VISIBLE
+                        }
+                        binding.cartStripContainer.visibility = View.VISIBLE
+                    }
+                }
+            }
+        }
+    }
 
     private val homeViewModel by lazy {
         ViewModelProvider(
@@ -216,7 +236,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     override fun onResume() {
         super.onResume()
         homeViewModel.showAerobarIfPossible(binding.viewPager.currentItem)
-        if(viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment){
+        if (viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment) {
             CrystalAerobarProvider.refreshCrystal(this)
         }
     }
@@ -359,58 +379,41 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private fun openFeed() {
         binding.shimmerBackground.visibility = View.GONE
 
-        ConfigCall.getAppPrimaryConfigData?.bottomBarConfig?.let {
-            viewPagerAdapter.setItems(it.mapIndexedNotNull { index, bottomBarConfigData ->
-                if (bottomBarConfigData.route == BottomTabIds.HOME_TAB.route) {
-                    homeTabPosition = index
+        lifecycleScope.launchWhenResumed {
+            ConfigCall.getAppPrimaryConfigData?.bottomBarConfig?.let {
+                viewPagerAdapter.setItems(it.mapIndexedNotNull { index, bottomBarConfigData ->
+                    if (bottomBarConfigData.route == BottomTabIds.HOME_TAB.route) {
+                        homeTabPosition = index
+                    }
+                    BottomTabData.getFromNetworkData(index, bottomBarConfigData)
                 }
-                BottomTabData.getFromNetworkData(index, bottomBarConfigData)
+                )
+                if (it.size == 1) {
+                    shouldShowCartStripAndAerobar = false
+                    setBottomNavCartStripAndAerobarVisibility(View.GONE)
+                    binding.cartStripContainer.visibility = View.GONE
+
+                } else {
+                    shouldShowCartStripAndAerobar = true
+                    binding.cartStripContainer.visibility = View.VISIBLE
+                    setBottomNavCartStripAndAerobarVisibility(View.VISIBLE)
+                }
             }
+
+            binding.bottomNavBar.addOnTabClickedListener(listener)
+
+            binding.bottomNavBar.setUpWithViewPager(
+                binding.viewPager,
+                tabAnimationProvider = object : BottomTabData.AnimationProvider {
+                    override fun shouldShowTabAnimation(tabData: BottomTabData): Boolean {
+                        return tabData.animation?.url?.isNotEmpty() ?: false
+                    }
+                },
+                isPageSlidingEnabled = false
             )
-            if (it.size == 1) {
-                shouldShowCartStripAndAerobar = false
-                setBottomNavCartStripAndAerobarVisibility(View.GONE)
-                binding.cartStripContainer.visibility = View.GONE
 
-            } else {
-                shouldShowCartStripAndAerobar = true
-                binding.cartStripContainer.visibility = View.VISIBLE
-                setBottomNavCartStripAndAerobarVisibility(View.VISIBLE)
-            }
+            binding.bottomNavBar.addOnTabReselectedListener(this@HomeActivity)
         }
-
-        binding.bottomNavBar.addOnTabClickedListener(object : OnTabClickedListener {
-            override fun onTabClicked(tabData: BottomTabData?) {
-                when (tabData?.title?.toLowerCase(Locale.getDefault())) {
-                    ACCOUNT.toLowerCase(Locale.getDefault()) -> {
-                        homeViewModel.onAeroBarHidden()
-                        binding.aerobarContainer.visibility = View.GONE
-                        binding.cartStripContainer.visibility = View.GONE
-                    }
-                    else -> {
-                        if (shouldShowCartStripAndAerobar) {
-                            if (isAerobarAvailable) {
-                                homeViewModel.onAeroBarShown()
-                                binding.aerobarContainer.visibility = View.VISIBLE
-                            }
-                            binding.cartStripContainer.visibility = View.VISIBLE
-                        }
-                    }
-                }
-            }
-        })
-
-        binding.bottomNavBar.setUpWithViewPager(
-            binding.viewPager,
-            tabAnimationProvider = object : BottomTabData.AnimationProvider {
-                override fun shouldShowTabAnimation(tabData: BottomTabData): Boolean {
-                    return tabData.animation?.url?.isNotEmpty() ?: false
-                }
-            },
-            isPageSlidingEnabled = false
-        )
-
-        binding.bottomNavBar.addOnTabReselectedListener(this)
     }
 
     private fun setUpViews() {
