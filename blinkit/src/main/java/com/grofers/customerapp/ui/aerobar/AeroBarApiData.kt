@@ -54,6 +54,10 @@ class AeroBarApiData : Serializable, BaseTrackingData() {
     @Expose
     @SerializedName("cart_id")
     val cartId: String? = null
+
+    @Expose
+    @SerializedName("order_id")
+    val orderId: String? = null
 }
 
 enum class AeroBarType(val type: String, val dismissable: Boolean, val persistent: Boolean) {
