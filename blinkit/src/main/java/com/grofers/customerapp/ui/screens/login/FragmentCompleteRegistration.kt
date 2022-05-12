@@ -72,6 +72,18 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
         setupView()
         setupViewModel()
         setClickListeners()
+        setObserver()
+    }
+
+    fun setObserver(){
+        loginVM?.verifyOtpLd?.observe(this) { responseBody: Verification ->
+            verifyPhoneCallback?.setReferralCode(referralCode)
+            verifyPhoneCallback?.onSuccessResponse(responseBody)
+            if (!CommonLib.isUserVerifiedByServer(responseBody)) {
+                binding.tvToastMessage.visibility = View.VISIBLE
+                binding.tvToastMessage.text = responseBody.message
+            }
+        }
     }
 
     fun setConfigureStatusBarCallback(statusBarCallback: StatusBarCallback) {
@@ -238,14 +250,6 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
     private fun verifyNormalOtp() {
         if (loginVM == null) return
         requestCode?.let { mPhoneNumber?.let { phoneNumber -> loginVM?.verifyOtp(it, phoneNumber) } }
-        loginVM?.verifyOtpLd?.observe(this) { responseBody: Verification ->
-            verifyPhoneCallback?.setReferralCode(referralCode)
-            verifyPhoneCallback?.onSuccessResponse(responseBody)
-            if (!CommonLib.isUserVerifiedByServer(responseBody)) {
-                binding.tvToastMessage.visibility = View.VISIBLE
-                binding.tvToastMessage.text = responseBody.message
-            }
-        }
     }
 
     private fun verifyOtp(otp: String?) {
