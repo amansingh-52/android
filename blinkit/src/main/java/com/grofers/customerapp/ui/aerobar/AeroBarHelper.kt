@@ -10,6 +10,7 @@ import android.widget.FrameLayout
 import androidx.lifecycle.LifecycleOwner
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.base.BaseActivity
+import com.grofers.customerapp.common.CommonLib.BundleConstants.ORDER_ID
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.quickdelivery.base.utils.Utils.checkIfActivityIsDestroyed
 import com.grofers.quickdelivery.common.preferences.PreferencesManager.CART_ID
@@ -63,6 +64,7 @@ object AeroBarHelper {
                             CrystalActivityV2::class.java
                         )
                         intent.putExtra(CART_ID, aeroBarData?.cartId)
+                        intent.putExtra(ORDER_ID, aeroBarData?.orderId)
                         activity.startActivity(intent)
                         //   actionItemData?.let { apiDataAction(aeroBarData, it) }
                     }

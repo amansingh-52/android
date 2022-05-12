@@ -174,14 +174,15 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 deeplink: String,
                 aerobarId: String,
                 shouldShowCrossIcon: Boolean,
-                orderId: String?
+                orderId: String?,
+                extOrderId:String?,
             ) {
                 val cartId = deeplink.toUri().getQueryParameter(CART_ID)
                 val aeroBarData = AeroBarData(AeroBarApiData())
                 aeroBarData.title =
                     ZTextData.create(
                         ZTextViewType.MEDIUM_300,
-                        text = AtomicUiKit.getString(R.string.your_order) + orderId
+                        text = AtomicUiKit.getString(R.string.your_order) + extOrderId
                     )
                 aeroBarData.subtitle =
                     ZTextData.create(ZTextViewType.REGULAR_200, text = aerobartitle)
@@ -202,6 +203,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 }
                 aeroBarData.button = ButtonData().apply { text = "view" }
                 aeroBarData.cartId = cartId
+                aeroBarData.orderId = orderId
                 AeroBar.pushAeroBarDataToList(mutableListOf(aeroBarData))
             }
 

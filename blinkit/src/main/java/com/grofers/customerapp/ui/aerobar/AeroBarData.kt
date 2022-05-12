@@ -23,6 +23,7 @@ class AeroBarData private constructor(
     val isRatingSnippetVisible: Boolean = false,
     val lottieUrl: String? = null,
     var cartId: String? = null,
+    var orderId: String? = null
 ) : Serializable, BaseTrackingData() {
     constructor(aeroBarApiData: AeroBarApiData) : this(
         ZImageData.create(aeroBarApiData.image),
@@ -35,7 +36,8 @@ class AeroBarData private constructor(
         aeroBarApiData.clickAction,
         aeroBarApiData.isRatingSnippetVisible == true,
         aeroBarApiData.lottieUrl,
-        aeroBarApiData.cartId
+        aeroBarApiData.cartId,
+        aeroBarApiData.orderId
     ) {
         extractAndSaveBaseTrackingData(aeroBarApiData)
     }
