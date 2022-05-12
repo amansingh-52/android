@@ -7,9 +7,6 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.BaseGsonParser
-import com.zomato.sushilib.annotations.ColorName
-import com.zomato.ui.atomiclib.annotations.VariationType
-import com.zomato.ui.atomiclib.data.ColorData
 import java.lang.reflect.Type
 import com.zomato.ui.lib.init.providers.UIKitBridgeProvider
 import com.zomato.ui.atomiclib.data.interfaces.DimensionInterface
@@ -17,9 +14,6 @@ import com.zomato.ui.atomiclib.init.providers.UiDataTrackerProvider
 import com.zomato.ui.atomiclib.utils.rv.viewrenderer.base.PerformanceAnalysisTrackerConfig
 
 object UIKitBridgeProviderImpl : UIKitBridgeProvider {
-    override fun getAccentColorData(): ColorData {
-        return ColorData(ColorName.GREEN,VariationType.VARIATION_700)
-    }
 
     override fun getAction(type: String): Type? {
         return null
