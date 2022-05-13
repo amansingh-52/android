@@ -354,7 +354,7 @@ abstract class BaseActivity<VB: ViewBinding> : ViewBindingActivity<VB>(), Change
                 if (verifyPermissions(grantResults)) {
                     permissionGranted(requestCode)
                 } else {
-                    if (PermissionUtils.hasAskedBefore(requestCode) && !PermissionUtils.shouldShowRPR(
+                    if (PermissionUtils.shouldShowRPR(
                             permissions,
                             this@BaseActivity
                         )
@@ -375,7 +375,7 @@ abstract class BaseActivity<VB: ViewBinding> : ViewBindingActivity<VB>(), Change
                     permissionGranted(requestCode)
                 } else {
                     for (code in permsCodes) {
-                        if (PermissionUtils.hasAskedBefore(code) && !PermissionUtils.shouldShowRPR(
+                        if (PermissionUtils.shouldShowRPR(
                                 permissions,
                                 this@BaseActivity
                             )
