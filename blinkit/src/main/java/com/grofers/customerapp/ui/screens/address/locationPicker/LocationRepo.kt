@@ -20,6 +20,7 @@ import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.ApiParams
 import com.grofers.quickdelivery.base.BaseRepository
 import com.grofers.quickdelivery.base.RvListHolder
+import com.grofers.quickdelivery.base.exception.ExceptionHandlerHelper
 import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CoroutineScope
@@ -57,7 +58,7 @@ class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class
 
     fun getSearchSuggestionResults(query: String, placesClient: PlacesClient) {
         _getSearchSuggestionsJob?.cancel()
-        _getSearchSuggestionsJob = CoroutineScope(Dispatchers.IO).launch {
+        _getSearchSuggestionsJob = CoroutineScope(Dispatchers.IO).launch(ExceptionHandlerHelper.defaultExceptionHandler) {
             val response = locationService.getSuggestionsForString(
                 query,
                 PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, ""),
