@@ -27,16 +27,13 @@ import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
-import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.DeeplinkException
-import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.*
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.grofers.customerapp.common.preferences.PreferencesManager
-import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.databinding.ActivityHomeBinding
@@ -115,6 +112,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private var homeTabPosition = 0
     private var isAerobarAvailable = false
     private var shouldShowCartStripAndAerobar = true
+    private var isFeedShown = false
 
     private var intentDeeplink: String? = null
     private var processedDeeplink: String? = null
@@ -269,26 +267,27 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
 
         saveDeeplinkFromUrl(intentDeeplink)
+
+        try {
+            Branch.sessionBuilder(this).withCallback(branchReferralInitListener)
+                .withData(intent?.data).init()
+        } catch (e: Exception) {
+        }
     }
 
     override fun onNewIntent(newIntent: Intent?) {
         this.intent = newIntent
         super.onNewIntent(newIntent)
         intentDeeplink = intent.getDeeplinkString()
-        saveDeeplinkFromUrl(intentDeeplink)
-        handleNativeDeeplink()
+        if(intent.getDeeplinkString().isBranchAppLink(this).not()) {
+            saveDeeplinkFromUrl(intentDeeplink)
+            handleNativeDeeplink()
+        }
 
         // if activity is in foreground (or in backstack but partially visible) launching the same
         // activity will skip onStart, handle this case with reInitSession
-        try {
-            if (intent != null &&
-                intent.hasExtra("branch_force_new_session") &&
-                intent.getBooleanExtra("branch_force_new_session", false)
-            ) {
-                Branch.sessionBuilder(this).withCallback(branchReferralInitListener).reInit()
-            }
-        } catch (e: Exception) {
-        }
+        intent?.putExtra(DeeplinkSourceManager.BRANCH_FORCE_NEW_SESSION, true)
+        Branch.sessionBuilder(this).withCallback(branchReferralInitListener).reInit()
     }
 
     private fun handleNativeDeeplink() {
@@ -656,6 +655,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun onFeedShown() {
+        isFeedShown = true
         binding.lottieSplash.cancelAnimation()
         binding.lottieSplash.visibility = View.GONE
         configureStatusBar(
@@ -749,15 +749,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
     }
 
-    override fun onStart() {
-        super.onStart()
-        try {
-            Branch.sessionBuilder(this).withCallback(branchReferralInitListener)
-                .withData(intent?.data).init()
-        } catch (e: Exception) {
-        }
-    }
-
     override fun onStop() {
         super.onStop()
         intentDeeplink = null
@@ -770,15 +761,14 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         error?.let {
             Log.e("Branch Error", DeeplinkException(it.message), CommonLib.Priority.HIGH)
         } ?: run {
-            intentDeeplink?.let {
-                try {
-                    if (linkProperties?.getBoolean(DeeplinkUtils.CLICKED_BRANCH_LINK) == true) {
-                        handleBranchDeeplinkParam(linkProperties)
-                    }
-                } catch (e: JSONException) {
-                    e.printStackTrace()
-                    Log.e("Branch Error", DeeplinkException(e.message), CommonLib.Priority.HIGH)
+            try {
+                if (linkProperties?.getBoolean(DeeplinkUtils.CLICKED_BRANCH_LINK) == true) {
+                    handleBranchDeeplinkParam(linkProperties)
+                    if(isFeedShown) { handleNativeDeeplink() }
                 }
+            } catch (e: JSONException) {
+                e.printStackTrace()
+                Log.e("Branch Error", DeeplinkException(e.message), CommonLib.Priority.HIGH)
             }
         }
     }
@@ -805,7 +795,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 ) else HOME.toDeeplink()
 
             saveDeeplinkFromUrl(branchDeeplink)
-            processedDeeplink = branchDeeplink
             Log.d(tagHome, "Uri Saved: $branchDeeplink")
             referringParams.remove(DeeplinkSourceManager.BRANCH_DEEPLINK_PATH)
         } catch (e: JSONException) {

@@ -1,6 +1,7 @@
 package com.grofers.customerapp.common
 
 import android.content.Context
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.Toast
@@ -11,9 +12,9 @@ import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.grofers.customerapp.R
 import com.grofers.customerapp.common.models.geocode.Coordinate
 import com.grofers.quickdelivery.base.BaseFragment
-import com.zomato.commons.helpers.toBundle
 
 enum class FragmentStackMethod {
     ADD,
@@ -49,22 +50,26 @@ fun FragmentManager.openBottomSheet(
     bottomSheet.show(this, tag)
 }
 
-fun Context?.showGrofersToast(message: String?, duration:Int = Toast.LENGTH_SHORT, gravity: Int? = null) {
-    if(message.isNullOrEmpty()) return
+fun Context?.showGrofersToast(
+    message: String?,
+    duration: Int = Toast.LENGTH_SHORT,
+    gravity: Int? = null
+) {
+    if (message.isNullOrEmpty()) return
 
     this?.let { ctx ->
         GrofersToast(ctx).apply {
             gravity?.let {
-                showToastMessage(message,duration,gravity)
+                showToastMessage(message, duration, gravity)
             } ?: run {
-                showToastMessage(message,duration)
+                showToastMessage(message, duration)
             }
         }
     }
 }
 
 fun View.visibleGoneIf(condition: Boolean) {
-    when(condition) {
+    when (condition) {
         true -> this.visibility = View.VISIBLE
         else -> this.visibility = View.GONE
     }
@@ -80,8 +85,8 @@ fun Coordinate.toLatLng(): LatLng {
     return LatLng(this.latitude, this.longitude)
 }
 
-fun Bundle.toHashMap() : HashMap<String, Any?> {
-    val map = hashMapOf<String,Any?>()
+fun Bundle.toHashMap(): HashMap<String, Any?> {
+    val map = hashMapOf<String, Any?>()
     for (key in keySet()) {
         val obj = get(key)
         if (obj is Bundle) {
@@ -103,4 +108,13 @@ private fun requiresInternet(): Constraints {
     return Constraints.Builder()
         .setRequiredNetworkType(NetworkType.CONNECTED)
         .build()
+}
+
+fun String?.isBranchAppLink(context: Context?): Boolean {
+    if(this == null) return false
+
+    val uri = Uri.parse(this)
+    val host = uri.host
+    val branchHostArray = context?.resources?.getStringArray(R.array.host_branch_app_links)
+    return branchHostArray?.contains(host) ?: false
 }

@@ -8,6 +8,7 @@ import org.json.JSONObject
 object DeeplinkSourceManager {
     const val BRANCH_DEEPLINK_PATH = "\$deeplink_path"
     const val DEEPLINK = "deeplink"
+    const val BRANCH_FORCE_NEW_SESSION = "branch_force_new_session"
 
     private const val SOURCE = "source"
     private const val CAMPAIGN = "campaign"
