@@ -8,6 +8,8 @@ import androidx.fragment.app.Fragment
 import com.google.android.gms.auth.api.credentials.CredentialPickerConfig
 import com.google.android.gms.auth.api.credentials.Credentials
 import com.google.android.gms.auth.api.credentials.HintRequest
+import com.grofers.blinkitanalytics.ImpressionAnalytics
+import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import io.branch.referral.Branch
@@ -44,8 +46,13 @@ object LoginSignUpUtils {
                     null
                 )
             }
+            trackPhoneSelectorImpression()
         } catch (e: Exception) {
         }
+    }
+
+    private fun trackPhoneSelectorImpression() {
+        ImpressionAnalytics.viewShown(hashMapOf(Pair("event_name", EventConstants.Key.Login.PHONE_INPUT_SELECTOR_IMPRESSION)))
     }
 
     @JvmStatic

@@ -7,7 +7,6 @@ import android.os.Bundle
 import android.text.Editable
 import android.text.TextUtils
 import android.text.TextWatcher
-import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -15,6 +14,12 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import com.google.android.gms.auth.api.credentials.Credential
+import com.grofers.blinkitanalytics.ImpressionAnalytics
+import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.events.models.EventConstants
+import com.grofers.blinkitanalytics.screen.ScreenEventName
+import com.grofers.blinkitanalytics.screen.ScreenType
+import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseFragment
 import com.grofers.customerapp.common.CommonLib
@@ -30,6 +35,8 @@ import com.grofers.customerapp.utils.LoginSignUpUtils.getIndianMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isSimCardPresent
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidIndiaMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidMobile
+import com.grofers.quickdelivery.base.BaseViewModel
+import com.grofers.quickdelivery.base.tracking.Constants
 import com.truecaller.android.sdk.TrueClient
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.IconData
@@ -113,6 +120,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                 }
                 R.id.skip_login -> {
                     PreferencesManager.putBooleanNow(CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, false)
+                    trackSkipLoginClicked()
                     if(source!=LoginEntrySource.PROFILE.name){
                       activity?.setResult(Activity.RESULT_OK)
                     }
@@ -195,6 +203,16 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         })
     }
 
+    private fun trackSkipLoginClicked() {
+        InteractionAnalytics.trackClick(
+            hashMapOf(Pair(Constants.EVENT_NAME, EventConstants.Name.SKIP_LOGIN_CLICKED))
+        )
+    }
+
+    fun trackTruecallerClicked() {
+        InteractionAnalytics.trackClick(hashMapOf(Pair("event_name", EventConstants.Key.Login.TRUECALLER_LOGIN_TAPPED)))
+    }
+
     private fun setupTrueCaller() {
         if (isTrueCallerPresent()){
             binding.truecallerSection.visibility = View.VISIBLE
@@ -213,8 +231,18 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     }
 
     private fun onGetOtpAction(actionType: String?) {
+        trackOtpTapped(actionType)
         startVerificationProcess()
     }
+
+    private fun trackOtpTapped(actionType: String?) {
+        val analyticsData = hashMapOf<String, Any?>()
+        analyticsData[EventConstants.Key.PHONE_NUMBER] =  binding.inputPhone.text.toString().trim { it <= ' ' }
+        analyticsData[EventConstants.Key.Login.ACTION_TYPE] = actionType
+        analyticsData["event_name"] = EventConstants.Key.Login.SEND_OTP_TAPPED
+        InteractionAnalytics.trackAction(analyticsData)
+    }
+
 
     private fun startVerificationProcess() {
         val bundle = Bundle()
@@ -231,6 +259,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     }
 
     private fun onTrueCallerClicked() {
+        trackTruecallerClicked()
         activity?.let { mTrueClient?.getTruecallerUserProfile(it) }
     }
 
@@ -278,5 +307,25 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
 
     override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> BFragmentLoginBinding
         get() = BFragmentLoginBinding::inflate
+
+    override fun getBaseViewModel(): BaseViewModel? {
+        return null
+    }
+
+    override fun getScreenVisitMode(): ScreenVisitTrackMode {
+        return ScreenVisitTrackMode.AUTO
+    }
+
+    override fun getScreenEventName(): String? {
+        return ScreenEventName.LoginScreen.event
+    }
+
+    override fun getScreenType(): ScreenType {
+        return ScreenType.LoginScreen
+    }
+
+    override fun getCustomScreenProperties(): HashMap<String, Any?>? {
+        return null
+    }
 }
 

@@ -19,6 +19,11 @@ import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.OnMapReadyCallback
 import com.google.android.gms.maps.model.*
+import com.grofers.blinkitanalytics.ImpressionAnalytics
+import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.screen.ScreenEventName
+import com.grofers.blinkitanalytics.screen.ScreenType
+import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.common.*
@@ -34,10 +39,13 @@ import com.grofers.customerapp.ui.screens.address.map.models.PinDrawableType
 import com.grofers.customerapp.ui.screens.address.map.models.Polygon
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.quickdelivery.base.BaseViewModel
 import com.grofers.quickdelivery.base.init.AddressSelectionType
+import com.grofers.quickdelivery.base.tracking.Constants
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.dpToPX
+import com.grofers.customerapp.ui.screens.address.map.Constants as MapConstants
 
 class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     private var _mapEntrySource: MapEntrySource? = null
@@ -64,9 +72,9 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         get() = MapFragmentBinding::inflate
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        unpackArguments(arguments)
         super.onCreate(savedInstanceState)
         setupViewModel()
-        unpackArguments(arguments)
         setupMapView(savedInstanceState)
         decelerateInterpolator = DecelerateInterpolator(1.5f)
     }
@@ -176,8 +184,19 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
                 currentLatLng.longitude
             )
         ) {
+            trackPinShift(currentLatLng)
             _mapVM?.getLocationInfo(currentLatLng)
         }
+    }
+
+    private fun trackPinShift(currentLatLng: LatLng) {
+        val properties = HashMap<String, Any?>()
+        properties["event_name"] = EventConstants.Name.MAP_PAGE_PIN_SHIFTED
+        properties[EventConstants.Key.POST_CHANGE_LATITUDE] =
+            (currentLatLng.latitude ?: EventConstants.Value.DUMMY_INT).toString()
+        properties[EventConstants.Key.POST_CHANGE_LONGITUDE] =
+            (currentLatLng.longitude ?: EventConstants.Value.DUMMY_INT).toString()
+        InteractionAnalytics.trackAction(properties)
     }
 
     private fun setMapStartingLocation(recursionCount: Int) {
@@ -208,7 +227,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     }
 
     override fun setup() {
-        binding.rippleMarker.setAnimationFromUrl(Constants.RIPPLE_URL)
+        binding.rippleMarker.setAnimationFromUrl(MapConstants.RIPPLE_URL)
         binding.rippleMarker.visibility = View.VISIBLE
         setToolbarTitle()
         binding.mapView.addView(_mapView)
@@ -244,13 +263,27 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
             .setInterpolator(decelerateInterpolator).start()
     }
 
+    fun sendEvent(eventName: String) {
+        InteractionAnalytics.trackClick(
+            hashMapOf(
+                Pair("event_name", eventName),
+                Pair(
+                    EventConstants.Key.EVENT_SOURCE_IDENTIFIER,
+                    EventConstants.Value.CHANGE_LOCATION
+                )
+            )
+        )
+    }
+
     private fun setClickListeners() {
         binding.enterAddress.setOnClickListener {
             when (_mapEntrySource) {
                 MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
+                    sendEvent(EventConstants.Name.ADD_ADDRESS_CLICKED)
                     openAddEditAddressBottomSheet()
                 }
                 else -> {
+                    sendEvent(EventConstants.Name.CONFIRM_LOCATION_CLICKED)
                     LocationHelper.onLocationChanged(_curAddress)
                     onAddressSelectionCompleted()
                 }
@@ -397,7 +430,10 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
                     )
                 }
             }
-            false -> binding.nsaLayout.nonServiceableView.visibleGoneIf(true)
+            false -> {
+                binding.nsaLayout.nonServiceableView.visibleGoneIf(true)
+                ImpressionAnalytics.viewShown(hashMapOf(Pair(Constants.EVENT_NAME, "Non Serviceable Area Shown")))
+            }
         }
     }
 
@@ -543,4 +579,29 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     }
 
     override fun getInitialScreenTitle(): String = ""
+
+    override fun getBaseViewModel(): BaseViewModel? {
+        return null
+    }
+
+    override fun getScreenVisitMode(): ScreenVisitTrackMode {
+        return ScreenVisitTrackMode.AUTO
+    }
+
+    override fun getScreenEventName(): String {
+        return when (_mapEntrySource) {
+            MapEntrySource.SEARCH_SUGGESTION, MapEntrySource.USE_CURRENT_LOCATION -> ScreenEventName.ConfirmLocation.event
+            MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, MapEntrySource.ADD_ADDRESS_WITH_REFRESH -> ScreenEventName.AddAddress.event
+            MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> ScreenEventName.EditAddress.event
+            else -> ScreenEventName.ConfirmLocation.event
+        }
+    }
+
+    override fun getCustomScreenProperties(): HashMap<String, Any?>? {
+        return null
+    }
+
+    override fun getScreenType(): ScreenType {
+        return ScreenType.MapPage
+    }
 }

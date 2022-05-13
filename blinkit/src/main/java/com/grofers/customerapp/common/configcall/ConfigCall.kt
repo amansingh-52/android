@@ -33,7 +33,7 @@ object ConfigCall {
         return appConfigRefreshFlow
     }
 
-    private val secondaryMutableConfigFetched = MutableLiveData<Boolean>()
+    val secondaryMutableConfigFetched = MutableLiveData<Boolean>()
 
     private val secondaryMutableConfigData = MutableLiveData<SecondaryConfigData?>()
 

@@ -18,6 +18,11 @@ import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
+import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
+import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
+import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
+import com.grofers.customerapp.analyticsclient.branch.BranchClient
+import com.grofers.customerapp.analyticsclient.segment.SegmentClient
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
@@ -51,8 +56,10 @@ import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.ScreenType
 import com.grofers.quickdelivery.base.init.*
+import com.grofers.quickdelivery.base.tracking.transformers.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
+import com.grofers.quickdelivery.common.helpers.HostAppConstantHelper
 import com.grofers.quickdelivery.common.preferences.PreferencesManager.CART_ID
 import com.grofers.quickdelivery.ui.screens.cart.utils.CartConstants
 import com.library.zomato.jumbo2.Jumbo
@@ -87,6 +94,7 @@ import javax.inject.Inject
 class BlinkitApplication : Application(), Configuration.Provider {
 
     private val TAG: String = BlinkitApplication::class.java.simpleName
+    private val DEFAULT_CONFIG_REFRESH_INTERVAL = 24*60*60.toLong()
 
     @Inject
     lateinit var workerFactory: HiltWorkerFactory
@@ -111,6 +119,23 @@ class BlinkitApplication : Application(), Configuration.Provider {
             AddressAndLocationHelper.getCurrentAddress(),
             getClientRequestKey(),
             AppVersion(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME)
+        )
+    }
+
+    private fun getAnalyticsConfigExpiryTime(): Long {
+        val expiryTime: Long
+        if (::remoteConfigUtils.isInitialized) {
+            expiryTime = remoteConfigUtils.analyticsConfigCacheExpiryMillis
+        } else {
+            expiryTime = DEFAULT_CONFIG_REFRESH_INTERVAL
+        }
+        return expiryTime
+    }
+
+    private val analyticsInitModel by lazy {
+        AnalyticsInitModel(
+            getAnalyticsConfigExpiryTime(),
+            HostAppConstantHelper.getAppVersion()?.name ?: AnalyticsDefaultValue.STRING.value
         )
     }
 
@@ -263,6 +288,9 @@ class BlinkitApplication : Application(), Configuration.Provider {
 
             QuickDeliveryLib.init(applicationContext)
             QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
+            BlinkitAnalyticsLib.init(applicationContext)
+            BlinkitAnalyticsLib.addHostClients(listOf(SegmentClient(applicationContext, remoteConfigUtils), BranchClient(applicationContext)))
+            BlinkitAnalyticsLib.analyticsModelProvider(analyticsInitModel)
 
             initDatabaseDataPrePopulation()
 

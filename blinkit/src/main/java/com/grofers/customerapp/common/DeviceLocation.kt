@@ -11,6 +11,8 @@ import androidx.core.app.ActivityCompat
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.ResolvableApiException
 import com.google.android.gms.location.*
+import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.events.core.TrackActionPayload
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import java.lang.ref.WeakReference
@@ -137,6 +139,7 @@ object DeviceLocation : LocationListener {
                 super.onLocationResult(locationResult)
                 if (locationResult.lastLocation != null) {
                     currentLocation = locationResult.lastLocation
+                    trackDeviceLocationFetched()
                     when (locationUpdateType) {
                         LocationUpdateType.REGULAR -> locationResultCallback?.apply {
                             hideLoader()
@@ -255,6 +258,17 @@ object DeviceLocation : LocationListener {
                 )
             }
         }
+    }
+
+    private fun trackDeviceLocationFetched() {
+        val properties = hashMapOf<String, Any?>()
+        properties[EventConstants.Key.POST_CHANGE_LATITUDE] =  currentLocation?.latitude.toString()
+        properties[EventConstants.Key.POST_CHANGE_LONGITUDE] = currentLocation?.longitude.toString()
+        properties[EventConstants.Key.LOCATION_FETCH_ACCURACY] = currentLocation?.accuracy.toString()
+        properties[EventConstants.Key.LOCATION_FETCH_ALTITUDE] = currentLocation?.altitude.toString()
+        properties[EventConstants.Key.LOCATION_UPDATE_TYPE] = locationUpdateType.name
+        properties["event_name"] = "Device Location Fetched"
+        InteractionAnalytics.trackAction(properties)
     }
 
     interface DeviceLocationResultCallback {

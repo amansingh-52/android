@@ -3,3 +3,7 @@ include ':blinkit'
 //include ':quick-delivery-sdk:quick-delivery-sdk'
 include ':quick-delivery-sdk'
 project(':quick-delivery-sdk').projectDir = new File(settingsDir,'quick-delivery-sdk/quick-delivery-sdk')
+include ':blinkit-analytics'
+project(':blinkit-analytics').projectDir = new File(settingsDir,'quick-delivery-sdk/blinkit-analytics')
+include ':analyticsnotifier:library'
+project(':analyticsnotifier:library').projectDir = new File(settingsDir,'quick-delivery-sdk/analyticsnotifier/library')

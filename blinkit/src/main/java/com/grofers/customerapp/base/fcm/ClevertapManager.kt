@@ -7,6 +7,8 @@ import android.os.Bundle
 import com.clevertap.android.sdk.CleverTapAPI
 import com.clevertap.android.sdk.pushnotification.CTPushNotificationListener
 import com.clevertap.android.sdk.pushnotification.amp.CTPushAmpListener
+import com.grofers.blinkitanalytics.ImpressionAnalytics
+import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.EventConstants
@@ -48,11 +50,13 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
     }
 
     private fun notificationClicked(properties: HashMap<String, Any?>) {
-        //ClickAnalytics.trackClick(TrackPayload(EventConstants.Name.CLEVERTAP_NOTIFICATION_CLICKED, properties), null)
+        properties["event_name"] = EventConstants.Name.CLEVERTAP_NOTIFICATION_CLICKED
+        InteractionAnalytics.trackClick(properties)
     }
 
     private fun notificationViewed(properties: HashMap<String, Any?>) {
-        //ImpressionAnalytics.viewShown(EventConstants.Name.CLEVERTAP_NOTIFICATION_VIEWED ,properties)
+        properties["event_name"] = EventConstants.Name.CLEVERTAP_NOTIFICATION_VIEWED
+        ImpressionAnalytics.viewShown(properties)
     }
 
     private fun initNotificationChannels(appContext: Context, remoteConfigUtils: RemoteConfigUtils) {

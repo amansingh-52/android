@@ -2,7 +2,11 @@ package com.grofers.customerapp.ui.aerobar
 
 import android.view.View
 import android.widget.FrameLayout
+import com.grofers.blinkitanalytics.ImpressionAnalytics
+import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.R
+import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.base.tracking.transformers.AnalyticsDefaultValue
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.animation.ZLottieAnimationView
 import com.zomato.ui.atomiclib.atom.ZButton
@@ -48,11 +52,11 @@ class AeroBarItemViewHolder internal constructor(
 
     init {
         root.setOnClickListener {
-
-                aeroBarClickListener?.onAeroBarClick(currentData,null)
-
+            aeroBarClickListener?.onAeroBarClick(currentData,null)
+            trackAerobarClicked("Track")
         }
         rightButton.setOnClickListener {
+            trackAerobarClicked("Track")
             currentData?.button?.clickAction?.let {
                 aeroBarClickListener?.onAeroBarClick(currentData!!,it)
             } ?: kotlin.run {
@@ -60,11 +64,21 @@ class AeroBarItemViewHolder internal constructor(
             }
         }
         rightIcon.setOnClickListener {
+            trackAerobarClicked("Cross")
 //            currentData?.rightIcon?.clickAction?.let {
 //                aeroBarClickListener?.onAeroBarClick(currentData!!,it)
 //            }
             aeroBarClickListener?.onAeroBarRightIconClick(currentData,null)
         }
+    }
+
+    private fun trackAerobarClicked(clickSource: String? = null) {
+        InteractionAnalytics.trackClick(hashMapOf(
+            Pair(Constants.EVENT_NAME, "Live Order Status Widget V2 Clicked"),
+            Pair("event_source_identifier", clickSource ?: AnalyticsDefaultValue.STRING.value),
+            Pair("order_id", currentData?.orderId ?: AnalyticsDefaultValue.STRING.value),
+            Pair("cart_id", currentData?.cartId?: AnalyticsDefaultValue.STRING.value),
+        ))
     }
 
     fun bind(data: AeroBarData) {
@@ -74,7 +88,6 @@ class AeroBarItemViewHolder internal constructor(
         subtitle.setTextData(data.subtitle)
         rightIcon.setIconData(data.rightIcon)
         rightButton.setButtonDataWithVisibility(data.button)
-
         if (data.isRatingSnippetVisible) {
             ratingBar.visibility = View.VISIBLE
             ratingBar.setOnRatingChangeListener(
@@ -96,6 +109,5 @@ class AeroBarItemViewHolder internal constructor(
         } ?: kotlin.run {
             animatedImage.visibility = View.GONE
         }
-
     }
 }

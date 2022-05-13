@@ -2,7 +2,9 @@ package com.grofers.customerapp.common.helpers
 
 import android.location.LocationManager
 import com.google.android.gms.maps.model.LatLng
+import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.utils.AddressUtils
@@ -10,6 +12,9 @@ import com.grofers.customerapp.utils.AddressUtils
 object LocationHelper {
     val defaultLocation = LatLng(0.0,0.0)
     fun onLocationChanged(address: Address?) {
+        val properties = hashMapOf<String, Any?>()
+        properties["event_name"] = EventConstants.Name.LOCATION_CHANGED
+        InteractionAnalytics.trackAction(properties)
         if (address != null && address.id != -1) {
             PreferencesManager.putIntNow(
                 CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID,

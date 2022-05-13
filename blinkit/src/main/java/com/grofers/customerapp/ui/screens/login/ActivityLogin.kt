@@ -10,6 +10,11 @@ import android.view.View
 import android.widget.Toast
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
+import com.grofers.blinkitanalytics.AnalyticsManager
+import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
+import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.events.models.EventConstants
+import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DEEPLINK_MODEL
@@ -158,6 +163,17 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
             .add(R.id.login_container, fragmentLogin, "Take Phone Number").commit()
     }
 
+    fun trackLoginSuccessful(loginMode: String) {
+        val analyticMap = hashMapOf<String, Any?>()
+        analyticMap["login_method"] = loginMode
+        analyticMap["user_phone"] = PreferencesManager.get(
+            CommonLib.SharedPrefsKeys.USER_PHONE,
+            EventConstants.Value.DEFAULT_STRING
+        )
+        analyticMap["event_name"] = EventConstants.Key.Login.LOGIN_SUCCESSFUL
+        InteractionAnalytics.trackAction(analyticMap)
+    }
+
     public override fun onResume() {
         super.onResume()
         fragmentContainerID = R.id.login_container
@@ -188,6 +204,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                     }
                     showGrofersToast(getString(R.string.logged_in_text))
                     finishActivityWithSuccess(verification)
+                    trackLoginSuccessful(EventConstants.Key.Login.OTP)
                 } else {
                     if (::runnable.isInitialized) {
                         handler?.postDelayed(runnable, DEFAULT_SLEEP_TIME)
@@ -375,6 +392,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
             onSuccessResponse(
                 verification
             )
+            trackLoginSuccessful(EventConstants.Key.Login.TRUECALLER)
         }
     }
 
@@ -387,6 +405,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                 BaseFcmService.initFcm(this)
                 Branch.getInstance().setIdentity(it.user?.id.toString())
                 saveUserDataInSharedPreferences(it)
+                BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(UserModel(it.user?.id.toString(), it.user?.phone, "" ))
                 QuickDeliveryLib.getQuickDeliveryCommunicator().refreshAccessToken(it.accessToken ?: "")
                 it.user?.let { user ->
                     UserDetailsHelper.initUserDetails(

@@ -10,9 +10,9 @@ object DeeplinkSourceManager {
     const val DEEPLINK = "deeplink"
     const val BRANCH_FORCE_NEW_SESSION = "branch_force_new_session"
 
-    private const val SOURCE = "source"
-    private const val CAMPAIGN = "campaign"
-    private const val MEDIUM = "medium"
+    const val SOURCE = "source"
+    const val CAMPAIGN = "campaign"
+    const val MEDIUM = "medium"
     private const val BRANCH_SOURCE = "~channel"
     private const val BRANCH_CAMPAIGN = "~campaign"
     private const val BRANCH_FEATURE = "~feature"
