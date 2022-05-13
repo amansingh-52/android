@@ -131,6 +131,12 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
 
             override fun afterTextChanged(editable: Editable) {}
         })
+        binding.otpEditText.setOnEditorActionListener { _, _, _ ->
+            if (binding.otpEditText.text.toString().length == 4) {
+                verifyOtp(binding.otpEditText.text.toString())
+            }
+            true
+        }
     }
 
     private fun updateOtpTextLength() {
