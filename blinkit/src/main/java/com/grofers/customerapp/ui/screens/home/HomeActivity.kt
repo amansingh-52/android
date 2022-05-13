@@ -269,13 +269,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         addAnimationListeners()
         registerReceivers()
         inAppUpdateUtils.init(lifecycle, this)
-        val shouldFetchNearestAddress = false
-        val prevLatLon: LatLon? = null
-        if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
-            detectLocation(deviceLocationResultCallback, DeviceLocation.LocationUpdateType.ONE_SHOT)
-        } else {
-            fetchConfig(shouldFetchNearestAddress, prevLatLon)
-        }
+
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -627,6 +621,13 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private fun addAnimationListeners() {
         binding.lottieSplash.addAnimatorListener(object : Animator.AnimatorListener {
             override fun onAnimationStart(p0: Animator?) {
+                val shouldFetchNearestAddress = false
+                val prevLatLon: LatLon? = null
+                if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
+                    detectLocation(deviceLocationResultCallback, DeviceLocation.LocationUpdateType.ONE_SHOT)
+                } else {
+                    fetchConfig(shouldFetchNearestAddress, prevLatLon)
+                }
             }
 
             override fun onAnimationEnd(p0: Animator?) {
