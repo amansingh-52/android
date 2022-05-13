@@ -117,6 +117,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         _googleMap.uiSettings.isMyLocationButtonEnabled = false
         _googleMap.mapType = GoogleMap.MAP_TYPE_NORMAL
         _googleMap.setOnCameraMoveStartedListener {
+            binding.rippleMarker.visibleGoneIf(false)
             setTooltipVisibility(false)
             hideDeliveryTooltip()
             updatePinMarkerVisibility(PinDrawableType.PIN, null)
@@ -156,6 +157,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     }
 
     private fun onNewPinLocation() {
+        binding.rippleMarker.visibility = View.VISIBLE
         setTooltipVisibility(true)
         animateMapPinDown()
 
@@ -206,6 +208,8 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     }
 
     override fun setup() {
+        binding.rippleMarker.setAnimationFromUrl(Constants.RIPPLE_URL)
+        binding.rippleMarker.visibility = View.VISIBLE
         setToolbarTitle()
         binding.mapView.addView(_mapView)
         tooltipLayerView = binding.poiTitleContainer
@@ -252,6 +256,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
                 }
             }
         }
+
         binding.useMyLocation.setOnClickListener {
             goToCurrentLocation()
         }

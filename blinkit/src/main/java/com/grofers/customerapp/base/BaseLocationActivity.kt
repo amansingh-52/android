@@ -75,8 +75,7 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
         if (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)) {
             requestLocation()
         } else {
-            if (PermissionUtils.hasAskedBefore(PermissionUtils.REQUEST_LOCATION) &&
-                    !PermissionUtils.shouldShowRPR(PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION], this)) {
+            if (PermissionUtils.shouldShowRPR(PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION], this)) {
                 showLaunchSystemSettingDialog()
             } else {
                 PermissionUtils.requestPermissions(intArrayOf(PermissionUtils.REQUEST_LOCATION), this, PermissionUtils.REQUEST_LOCATION)

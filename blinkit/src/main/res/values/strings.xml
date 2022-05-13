@@ -72,7 +72,7 @@
 
     <string name="iconfont_my_location_precise" translatable="false">&#xe894;</string>
     <string name="nothing_here">Nothing here yet</string>
-    <string name="no_balance">No balnace</string>
+    <string name="no_balance">No balance</string>
     <string name="empty_order">Oops, you haven’t placed an order yet</string>
     <string name="no_saved_address">You have no saved address</string>
     <string name="add_address">Add Address</string>
