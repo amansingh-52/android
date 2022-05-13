@@ -160,4 +160,25 @@
     <string name="inapp_update_download">An update has just been downloaded.</string>
     <string name="not_available">Not available</string>
     <string name="not_available_message">Sorry blinkit is not available at your current loction yet. we will be there soon - hang on tight!</string>
+
+    <string name="host_branch_grfs">grfs.in</string>
+    <string name="host_branch_grfs_alter">grfs-alternate.in</string>
+    <string name="host_branch_blint">blnkt.in</string>
+    <string name="host_branch_blinkt_alter_in">blnkt-alternate.in</string>
+    <string name="host_branch_blint_com">blnkt.com</string>
+    <string name="host_branch_blinkt_alter_com">blnkt-alternate.com</string>
+    <string name="host_branch_link_blinkit_com">link.blinkit.com</string>
+    <string name="host_branch_blnkt_alter_com">blnkt-alternate.com</string>
+
+    <string-array name="host_branch_app_links">
+        <item>@string/host_branch_grfs</item>
+        <item>@string/host_branch_grfs_alter</item>
+        <item>@string/host_branch_blint</item>
+        <item>@string/host_branch_blinkt_alter_in</item>
+        <item>@string/host_branch_blint_com</item>
+        <item>@string/host_branch_blinkt_alter_com</item>
+        <item>@string/host_branch_link_blinkit_com</item>
+        <item>@string/host_branch_blnkt_alter_com</item>
+    </string-array>
+
 </resources>

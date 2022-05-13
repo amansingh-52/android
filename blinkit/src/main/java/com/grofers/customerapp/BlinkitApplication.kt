@@ -296,7 +296,6 @@ class BlinkitApplication : Application(), Configuration.Provider {
     }
 
     private fun initBranch() {
-        Branch.expectDelayedSessionInitialization(true)
         // Branch logging for debugging
         Branch.enableLogging()
         // Branch object initialization

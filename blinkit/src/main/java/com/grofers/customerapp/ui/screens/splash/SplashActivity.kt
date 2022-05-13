@@ -6,12 +6,18 @@ import androidx.appcompat.app.AppCompatActivity
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.home.HomeActivity
+import io.branch.referral.Branch
 
 class SplashActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_splash)
         onSplashCompleted()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        Branch.expectDelayedSessionInitialization(true)
     }
 
     private fun onSplashCompleted() {

@@ -154,27 +154,35 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data
-                    android:host="grfs.in"
+                    android:host="@string/host_branch_grfs"
                     android:scheme="https" />
 
                 <data
-                    android:host="grfs-alternate.in"
+                    android:host="@string/host_branch_grfs_alter"
                     android:scheme="https" />
 
                 <data
-                    android:host="blnkt.in"
+                    android:host="@string/host_branch_blint"
                     android:scheme="https" />
 
                 <data
-                    android:host="blnkt-alternate.in"
+                    android:host="@string/host_branch_blinkt_alter_in"
                     android:scheme="https" />
 
                 <data
-                    android:host="blnkt.com"
+                    android:host="@string/host_branch_blint_com"
                     android:scheme="https" />
 
                 <data
-                    android:host="blnkt-alternate.com"
+                    android:host="@string/host_branch_blinkt_alter_com"
+                    android:scheme="https" />
+
+                <data
+                    android:host="@string/host_branch_link_blinkit_com"
+                    android:scheme="https" />
+
+                <data
+                    android:host="@string/host_branch_blnkt_alter_com"
                     android:scheme="https" />
             </intent-filter>
 
