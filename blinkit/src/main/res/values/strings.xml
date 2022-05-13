@@ -19,33 +19,33 @@
     <string name="scheme_https">https</string>
 
     <!-- Phone login -->
-    <string name="str_phone_verification_text">we will send an sms with a verification code to this number</string>
-    <string name="get_otp">get verification code</string>
-    <string name="otp_sent">we\'ve sent a verification code to &lt;br /&gt; &lt;b> +91 %s &lt;/b></string>
-    <string name="str_verification_code">verification code</string>
-    <string name="enter_number">enter number</string>
-    <string name="enter_code">enter code</string>
-    <string name="resend_otp">resend verification code</string>
-    <string name="resend_otp_in">resend verification code in</string>
-    <string name="didnt_receive_code">didn\'t receive code</string>
+    <string name="str_phone_verification_text">We will send an sms with a verification code to this number</string>
+    <string name="get_otp">Get verification code</string>
+    <string name="otp_sent">We\'ve sent a verification code to &lt;br /&gt; &lt;b> +91 %s &lt;/b></string>
+    <string name="str_verification_code">Verification code</string>
+    <string name="enter_number">Enter number</string>
+    <string name="enter_code">Enter code</string>
+    <string name="resend_otp">Resend verification code</string>
+    <string name="resend_otp_in">Resend verification code in</string>
+    <string name="didnt_receive_code">Didn\'t receive code</string>
     <string name="resend_sms_in">Resend OTP in %s</string>
     <string name="resend_sms">Resend OTP</string>
     <string name="one_tap_otp_sent" formatted="false">%s has sent an sms with an activation code to +91 %s</string>
-    <string name="request_timed_out">request timed out. please try again later</string>
-    <string name="cant_read_otp">could not detect OTP. please enter manually</string>
-    <string name="only_enter_ten_digits">you can only enter 10 digits</string>
+    <string name="request_timed_out">Request timed out. Please try again later</string>
+    <string name="cant_read_otp">Could not detect OTP. Please enter manually</string>
+    <string name="only_enter_ten_digits">You can only enter 10 digits</string>
 
     <!--GPS Prompt constants-->
-    <string name="permission_off_title">location permission is off</string>
+    <string name="permission_off_title">Location permission is off</string>
     <string name="permission_off_cta_text">enable</string>
-    <string name="location_off_title">device location is off</string>
-    <string name="location_off_description">please enable device location for faster and hassle-free delivery</string>
-    <string name="location_off_cta_text">turn on</string>
-    <string name="continue_with_text">continue with %1$s</string>
-    <string name="continue_text">continue</string>
-    <string name="terms_and_privacy">by continuing, you agree to our terms of service &amp; privacy policy</string>
-    <string name="terms">terms of service</string>
-    <string name="privacy_policy">privacy policy</string>
+    <string name="location_off_title">Device location is off</string>
+    <string name="location_off_description">Please enable device location for faster and hassle-free delivery</string>
+    <string name="location_off_cta_text">Turn on</string>
+    <string name="continue_with_text">Continue with %1$s</string>
+    <string name="continue_text">Continue</string>
+    <string name="terms_and_privacy">By continuing, you agree to our terms of service &amp; privacy policy</string>
+    <string name="terms">Terms of service</string>
+    <string name="privacy_policy">Privacy policy</string>
 
     <!-- Choose Location Screen-->
     <string name="where_do_you_want_your_delivery">where do you want your delivery?</string>
@@ -109,22 +109,22 @@
     <string name="title_wallet">Wallet</string>
     <string name="wallet_balance">Balance ₹%s</string>
     <string name="wallet_details_title">Wallet details</string>
-    <string name="available_balance">available balance</string>
+    <string name="available_balance">Available balance</string>
     <string name="transaction_history">Transaction History</string>
 
     <string name="about_us_url">https://grofers.com/aboutus</string>
     <string name="about_us_v">v%1$s</string>
 
     <string name="contacts_perm_never_ask_msg">You have denied the contacts permission. Please enable it from the \'Settings\' section of your phone.</string>
-    <string name="location_perm_post_never_ask_msg">you have denied the location permission. please enable it from the \'Settings\' section of your phone.</string>
+    <string name="location_perm_post_never_ask_msg">You have denied the location permission. Please enable it from the \'Settings\' section of your phone.</string>
 
     <string name="go_to_settings">go to settings</string>
     <string name="cancel">cancel</string>
     <string name="bullet">\u2022</string>
-    <string name="your_order_will_be_delivered_here">your order will be delivered here</string>
+    <string name="your_order_will_be_delivered_here">Your order will be delivered here</string>
     <string name="enter_the_verification_code_sent_to">Enter the verification code sent to</string>
     <string name="aerobar_action_text_view">View</string>
-    <string name="waiting_for_location">waiting for location</string>
+    <string name="waiting_for_location">Waiting for location</string>
 
     <string name="icon_home_line">E828</string>
     <string name="icon_category_line">EA07</string>
@@ -134,7 +134,7 @@
 
     <string name="qd_icon_font_back_arrow">E923</string>
 
-    <string name="share_app_message">Download blinkit app at %s</string>
+    <string name="share_app_message">Download Blinkit app at %s</string>
     <string name="my_inbox">My notifications</string>
     <string name="your_order">Your order - #</string>
     <string name="verification_failed">Verification failed</string>
@@ -159,7 +159,7 @@
 
     <string name="inapp_update_download">An update has just been downloaded.</string>
     <string name="not_available">Not available</string>
-    <string name="not_available_message">Sorry blinkit is not available at your current loction yet. we will be there soon - hang on tight!</string>
+    <string name="not_available_message">Sorry, Blinkit is not available at your current location yet. We will be there soon - hang on tight!</string>
 
     <string name="host_branch_grfs">grfs.in</string>
     <string name="host_branch_grfs_alter">grfs-alternate.in</string>
