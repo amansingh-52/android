@@ -64,6 +64,19 @@
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
+        <com.zomato.ui.atomiclib.animation.ZLottieAnimationView
+            android:id="@+id/ripple_marker"
+            android:visibility="gone"
+            android:layout_width="@dimen/size_82"
+            android:layout_height="@dimen/size_82"
+            app:layout_constraintBottom_toBottomOf="@id/img_map_marker"
+            app:layout_constraintLeft_toLeftOf="@id/img_map_marker"
+            app:layout_constraintRight_toRightOf="@id/img_map_marker"
+            app:layout_constraintTop_toBottomOf="@id/img_map_marker"
+            app:lottie_autoPlay="true"
+            app:lottie_loop="true"
+            app:lottie_repeatMode="restart" />
+
         <LinearLayout
             android:id="@+id/poi_marker_pin"
             android:layout_width="wrap_content"

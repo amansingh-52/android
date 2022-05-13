@@ -114,7 +114,6 @@ class NoContentView @JvmOverloads constructor(
             NoContentViewType.TYPE_EMPTY_WALLET -> {
                 ncvData.imageDrawableId = R.drawable.no_balance
                 ncvData.titleTextId = R.string.no_balance
-                ncvData.subtitleTextId = R.string.emptycases_no_internet
             }
             else -> {
             }
