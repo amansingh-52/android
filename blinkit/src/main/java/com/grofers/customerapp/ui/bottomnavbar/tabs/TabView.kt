@@ -12,11 +12,11 @@ import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.ColorData
-import com.zomato.ui.atomiclib.data.IconData
+import com.zomato.ui.atomiclib.data.image.ImageData
+import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.TextData
-import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
-import com.zomato.ui.atomiclib.utils.setIconData
+import com.zomato.ui.atomiclib.utils.setImageData
 import com.zomato.ui.atomiclib.utils.setTextData
 
 /**
@@ -61,14 +61,10 @@ class TabView constructor(
         binding.lottie.visibility = View.GONE
 
         binding.icon.visibility = View.VISIBLE
-        binding.icon.setIconData(
-            ZIconData.create(
-                IconData(
-                    data.activeIcon ?: data.inactiveIcon,
-                    color = data.activeColor ?: ColorData(
-                        ColorName.BLACK,
-                        VariationType.VARIATION_700
-                    )
+        binding.icon.setImageData(
+            ZImageData.create(
+                imageData = ImageData(
+                    url = data.activeIcon ?: ""
                 )
             )
         )
@@ -121,14 +117,10 @@ class TabView constructor(
         binding.lottie.visibility = View.GONE
 
         binding.icon.visibility = View.VISIBLE
-        binding.icon.setIconData(
-            ZIconData.create(
-                IconData(
-                    data.inactiveIcon ?: data.activeIcon,
-                    color = data.inactiveColor ?: ColorData(
-                        ColorName.GREY,
-                        VariationType.VARIATION_500
-                    )
+        binding.icon.setImageData(
+            ZImageData.create(
+                imageData = ImageData(
+                    url = data.activeIcon ?: ""
                 )
             )
         )
