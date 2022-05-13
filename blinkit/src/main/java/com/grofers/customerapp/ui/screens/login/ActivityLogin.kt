@@ -34,8 +34,11 @@ import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.FragmentTransitionUtil.getForwardAnimatedFragmentTransaction
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
+import com.grofers.quickdelivery.base.init.ContactDetails
+import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.grofers.quickdelivery.common.deeplink.QDPageModel
+import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.truecaller.android.sdk.ITrueCallback
 import com.truecaller.android.sdk.TrueClient
@@ -385,6 +388,18 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                 Branch.getInstance().setIdentity(it.user?.id.toString())
                 saveUserDataInSharedPreferences(it)
                 QuickDeliveryLib.getQuickDeliveryCommunicator().refreshAccessToken(it.accessToken ?: "")
+                it.user?.let { user ->
+                    UserDetailsHelper.initUserDetails(
+                        UserDetails(
+                            user.id.toString(),
+                            ContactDetails(
+                                user.phone?:"",
+                                ""
+                            ),
+                            user.name?:""
+                        )
+                    )
+                }
                 if (!TextUtils.isEmpty(it.message)) {
                     showGrofersToast(it.message)
                 }
