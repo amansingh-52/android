@@ -88,7 +88,7 @@ object UIKitBridgeProviderImpl : UIKitBridgeProvider {
     }
 
     override fun log(Tag: String, Message: String) {
-//        TODO("Not yet implemented")
+        ZLogger.log(Tag,Message)
     }
 
     override fun logException(e: Throwable) {
