@@ -50,7 +50,7 @@ class ProfileViewModel @Inject constructor(
                 QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
                 BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
                     UserModel(
-                        AnalyticsDefaultValue.STRING.value,
+                        null,
                         AnalyticsDefaultValue.STRING.value,
                         AnalyticsDefaultValue.STRING.value
                     )
