@@ -101,7 +101,7 @@ internal class NetworkPreferences : NetworkPreferencesInterface {
             put(NetworkConstants.Headers.VERSION_NAME, NetworkConstants.HeaderValues.VERSION_STRING)
 
             // TODO: REMOVE AND FIND BETTER WAY
-            put(NetworkConstants.Headers.RN_BUNDLE_VERSION, "1010000000")
+            put(NetworkConstants.Headers.RN_BUNDLE_VERSION, "1009000000")
 //            put(
 //                NetworkConstants.Headers.RN_BUNDLE_VERSION,
 //                PreferencesManager.getInt(Constants.SharedPrefsKeys.RN_BUNDLE_VERSION_CODE, -1)
