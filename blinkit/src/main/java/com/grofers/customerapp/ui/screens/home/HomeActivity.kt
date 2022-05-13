@@ -646,9 +646,15 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun updateUserAnalyticsAttributes() {
+        var userId: String? = null
+        PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).let {
+            if (it != 0L) {
+                userId = it.toString()
+            }
+        }
         BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
             UserModel(
-                PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, EventConstants.Value.DEFAULT_INT.toLong()).toString(),
+                userId,
                 PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_PHONE, AnalyticsDefaultValue.STRING.value),
                 PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_EMAIL, AnalyticsDefaultValue.STRING.value)
             )

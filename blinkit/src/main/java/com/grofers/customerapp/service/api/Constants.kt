@@ -14,7 +14,7 @@ object Constants {
         const val API_STAGE = "api-consumer-stage.grofer.io"
         private const val API_PRE_2 = "preprodapi2.grofers.com"
         private const val API_LIVE = "api.grofers.com"
-        private const val API_LIVE_HTTP2 = "api2.grofers.com"
+        const val API_LIVE_HTTP2 = "api2.grofers.com"
 
         const val API_PROXY = "13.232.154.66"
         const val PROXY_PORT = 8500

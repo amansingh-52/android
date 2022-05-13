@@ -35,7 +35,6 @@ allprojects {
             dirs project(':quick-delivery-sdk').file('libs')
         }
         maven { url 'https://jitpack.io' }
-        maven { url "${rootProject.ext.projectPath}/blinkit/libs"}
         maven {
             url "https://zartifacts-406086765721.d.codeartifact.ap-southeast-1.amazonaws.com/maven/zomato-internal-android-libs"
             credentials {

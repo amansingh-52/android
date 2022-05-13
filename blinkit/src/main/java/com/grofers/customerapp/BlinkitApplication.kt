@@ -18,9 +18,11 @@ import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
+import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
+import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.customerapp.analyticsclient.branch.BranchClient
 import com.grofers.customerapp.analyticsclient.segment.SegmentClient
 import com.grofers.customerapp.base.DeeplinkHelper
@@ -146,7 +148,12 @@ class BlinkitApplication : Application(), Configuration.Provider {
             }
 
             override fun logApiException(apiExceptionData: ApiExceptionData) {
-                ZCrashLogger.logAndPrintException(Exception("Exception in quick delivery sdk api: \n$apiExceptionData"))
+                val map = hashMapOf<String, Any?>()
+                map.putAll(apiExceptionData.params)
+                map[com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME] = "Http Error"
+                map["message"] = apiExceptionData.throwable?.stackTraceToString() ?: AnalyticsDefaultValue.STRING.value
+
+                InteractionAnalytics.trackAction(map)
             }
 
             override suspend fun getAccessToken(): String {
