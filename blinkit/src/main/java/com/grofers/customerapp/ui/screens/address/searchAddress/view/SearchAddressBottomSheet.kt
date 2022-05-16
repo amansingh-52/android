@@ -353,7 +353,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                                 lon = it.longitude
                             ),
                             MapEntrySource.USE_CURRENT_LOCATION,
-                            getString(R.string.confirm_location_title),
+                            ResourceUtils.getString(R.string.confirm_location_title),
                             searchAddressScreenSource = starterConfig?.source
                         )
                     } ?: run {
