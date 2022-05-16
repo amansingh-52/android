@@ -194,6 +194,8 @@ abstract class BaseFcmService : FirebaseMessagingService() {
                 val isNewRegIdStored = DeviceInfo.storeRegistrationId(regToken)
                 val isUpdatedAppVersionStored = DeviceInfo.storeAppVersion(BuildConfig.VERSION_NAME)
 
+                ClevertapManager.registerPushNotification(regToken)
+
                 if (isNewRegIdStored || isUpdatedAppVersionStored) {
                     Log.d(FCM_TAG, "updating fcm token", CommonLib.Priority.HIGH)
                     context?.let {
@@ -207,7 +209,6 @@ abstract class BaseFcmService : FirebaseMessagingService() {
                     Log.d(FCM_TAG, "token already updated", CommonLib.Priority.HIGH)
                 }
 
-                ClevertapManager.registerPushNotification(regToken)
             }
         }
     }
