@@ -11,13 +11,15 @@ import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.BuildConfig
+import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.models.notification.NotificationChannels
 import com.grofers.customerapp.common.toHashMap
+import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.base.tracking.Constants
 import timber.log.Timber
 
-private const val NULL_MESSAGE = "CleverTap Instance is Null!"
 private const val DEFAULT_GROUP_ID = "default"
 private const val DEFAULT_GROUP_NAME = "Grofers"
 private const val TAG = "CleverTap Module"
@@ -50,19 +52,29 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
     }
 
     private fun notificationClicked(properties: HashMap<String, Any?>) {
-        properties["event_name"] = EventConstants.Name.CLEVERTAP_NOTIFICATION_CLICKED
+        properties[Constants.EVENT_NAME] = EventConstants.Name.CLEVERTAP_NOTIFICATION_CLICKED
         InteractionAnalytics.trackClick(properties)
     }
 
     private fun notificationViewed(properties: HashMap<String, Any?>) {
-        properties["event_name"] = EventConstants.Name.CLEVERTAP_NOTIFICATION_VIEWED
+        properties[Constants.EVENT_NAME] = EventConstants.Name.CLEVERTAP_NOTIFICATION_VIEWED
         ImpressionAnalytics.viewShown(properties)
     }
 
-    private fun initNotificationChannels(appContext: Context, remoteConfigUtils: RemoteConfigUtils) {
+    private fun initNotificationChannels(
+        appContext: Context,
+        remoteConfigUtils: RemoteConfigUtils
+    ) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            CleverTapAPI.createNotificationChannelGroup(appContext, DEFAULT_GROUP_ID, DEFAULT_GROUP_NAME)
-            updateClevertapNotificationChannels(appContext, remoteConfigUtils.notificationChannelData)
+            CleverTapAPI.createNotificationChannelGroup(
+                appContext,
+                DEFAULT_GROUP_ID,
+                DEFAULT_GROUP_NAME
+            )
+            updateClevertapNotificationChannels(
+                appContext,
+                remoteConfigUtils.notificationChannelData
+            )
         }
     }
 
@@ -75,7 +87,10 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
         cleverTapAPI?.pushFcmRegistrationId(registrationId, true)
     }
 
-    private fun updateClevertapNotificationChannels(appContext: Context, channels: NotificationChannels) {
+    private fun updateClevertapNotificationChannels(
+        appContext: Context,
+        channels: NotificationChannels
+    ) {
         channels.delete?.let {
             for (channelID in it) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -86,7 +101,14 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
 
         channels.create?.let {
             for (channelInfo in it) {
-                CleverTapAPI.createNotificationChannel(appContext, channelInfo.id, channelInfo.name, channelInfo.description, channelInfo.importance, true)
+                CleverTapAPI.createNotificationChannel(
+                    appContext,
+                    channelInfo.id,
+                    channelInfo.name,
+                    channelInfo.description,
+                    channelInfo.importance,
+                    true
+                )
             }
         }
     }
@@ -100,26 +122,28 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
 
     fun handleNotification(payloadBundle: Bundle?) {
         try {
-            payloadBundle?.let {
-                val info = CleverTapAPI.getNotificationInfo(it)
-                if (info.fromCleverTap) {
-                    CleverTapAPI.createNotification(BlinkitApplication.applicationContext(), it)
-                    try {
-                        notificationViewed(getEventProperties(it.toHashMap()))
-                    } catch (t: Throwable) {
-                        Timber.tag(TAG).d(t, t.message)
-                    }
+            if(payloadBundle == null) {
+                return
+            }
+
+            when {
+                NotificationUtil.ignoreCTPayload(payloadBundle) -> {
+                    Log.e(TAG, "Ignore payload: $payloadBundle", CommonLib.Priority.HIGH)
+                }
+                else -> {
+                    CleverTapAPI.createNotification(BlinkitApplication.applicationContext(), payloadBundle)
+                    notificationViewed(getEventProperties(payloadBundle.toHashMap()))
                 }
             }
         } catch (e: Exception) {
-            e.printStackTrace()
+            Log.e(TAG, "handleNotification: $payloadBundle", CommonLib.Priority.MEDIUM)
         }
     }
 
     override fun onPushAmpPayloadReceived(extras: Bundle?) {
         extras?.let {
             handleNotification(it)
-            Timber.tag(TAG).d("onPushAmpPayloadReceived: $extras")
+            Log.e(TAG, "onPushAmpPayloadReceived: $extras", CommonLib.Priority.HIGH)
         }
     }
 }

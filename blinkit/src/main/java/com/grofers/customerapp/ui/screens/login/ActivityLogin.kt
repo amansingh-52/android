@@ -400,9 +400,8 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         this.verification = verification
         verification?.let {
             if (CommonLib.isUserVerifiedByServer(it)) {
-                PreferencesManager.putString(DeviceInfo.REGISTRATION_ID, "")
                 DeviceInfo.setUserAttributes(it.userAttributes)
-                BaseFcmService.initFcm(this)
+                BaseFcmService.initFcm(this, true)
                 Branch.getInstance().setIdentity(it.user?.id.toString())
                 saveUserDataInSharedPreferences(it)
                 BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(UserModel(it.user?.id.toString(), it.user?.phone, "" ))

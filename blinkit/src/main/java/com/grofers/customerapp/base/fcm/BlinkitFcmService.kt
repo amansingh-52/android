@@ -16,28 +16,28 @@ import com.zomato.commons.helpers.toBundle
 class BlinkitFcmService : BaseFcmService() {
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         super.onMessageReceived(remoteMessage)
-        Log.d(FCM_TAG, "fcm: onMessageReceived ${remoteMessage.data}", CommonLib.Priority.HIGH)
+        Log.e(FCM_TAG, "fcm: onMessageReceived ${remoteMessage.data}", CommonLib.Priority.HIGH)
 
         notificationPayload = HashMap(remoteMessage.data)
         notificationBundle = notificationPayload.toBundle()
 
         when {
             NotificationUtil.isPayloadEmpty(notificationPayload) -> {
-                Log.d(FCM_TAG, "fcm: isPayloadEmpty", CommonLib.Priority.HIGH)
+                Log.e(FCM_TAG, "fcm: isPayloadEmpty", CommonLib.Priority.HIGH)
             }
             NotificationUtil.isCleverTapPayload(notificationBundle) -> {
-                Log.d(FCM_TAG, "fcm: isCleverTapPayload", CommonLib.Priority.HIGH)
+                Log.e(FCM_TAG, "fcm: isCleverTapPayload $notificationBundle", CommonLib.Priority.HIGH)
                 ClevertapManager.handleNotification(notificationBundle)
             }
             NotificationUtil.isZomatoChatNotification(notificationPayload) -> {
-                Log.d(FCM_TAG, "fcm: isZomatoChatNotification", CommonLib.Priority.HIGH)
+                Log.e(FCM_TAG, "fcm: isZomatoChatNotification $notificationBundle", CommonLib.Priority.HIGH)
                 showZomatoChatNotification(notificationPayload)
             }
             NotificationUtil.isNotValidPayload(notificationPayload) -> {
-                Log.d(FCM_TAG, "fcm: isNotValidPayload", CommonLib.Priority.HIGH)
+                Log.e(FCM_TAG, "fcm: isNotValidPayload $notificationBundle", CommonLib.Priority.HIGH)
             }
             NotificationUtil.shouldShowNotification(notificationPayload) -> {
-                Log.d(FCM_TAG, "fcm: shouldShowNotification", CommonLib.Priority.HIGH)
+                Log.e(FCM_TAG, "fcm: shouldShowNotification $notificationBundle", CommonLib.Priority.HIGH)
                 showDefaultNotification(notificationPayload)
             }
             else -> {

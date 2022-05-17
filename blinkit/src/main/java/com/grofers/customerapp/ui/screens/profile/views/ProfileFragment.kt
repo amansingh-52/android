@@ -17,6 +17,7 @@ import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.DeeplinkHelper
+import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.preferences.Constants
@@ -271,6 +272,7 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                 true -> {
                     (activity as? HomeActivity)?.refreshFeed()
                     initFetchData()
+                    context?.let { ctx -> BaseFcmService.initFcm(ctx, true) }
                 }
             }
         }

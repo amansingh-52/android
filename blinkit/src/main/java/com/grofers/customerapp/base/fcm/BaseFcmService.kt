@@ -176,12 +176,19 @@ abstract class BaseFcmService : FirebaseMessagingService() {
         const val ACTIONS = "actions"
         const val CHANNEL_ID = "channel_id"
         const val NOTIFICATION_ID = "notification_id"
+        const val CT_NOTIFICATION_TITLE = "nt"
+        const val CT_NOTIFICATION_BODY = "nm"
 
-        fun initFcm(context: Context?) {
+        // fetches fresh firebase token and sends update to backend server if required
+        fun initFcm(context: Context?, onUserStatusChange: Boolean = false) {
             FirebaseMessaging.getInstance().token.addOnCompleteListener { task: Task<String> ->
                 if (!task.isSuccessful) {
                     Log.d(FCM_TAG, "getInstanceId failed", CommonLib.Priority.HIGH)
                     return@addOnCompleteListener
+                }
+
+                if(onUserStatusChange) {
+                    PreferencesManager.putString(DeviceInfo.REGISTRATION_ID, "")
                 }
 
                 updateFCMToken(context, task.result.toString())

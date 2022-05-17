@@ -57,6 +57,10 @@ object NotificationUtil {
         return CleverTapAPI.getNotificationInfo(notificationBundle).fromCleverTap
     }
 
+    fun ignoreCTPayload(notificationBundle: Bundle): Boolean =
+        notificationBundle.getString(BaseFcmService.CT_NOTIFICATION_TITLE, "").isEmpty() ||
+                notificationBundle.getString(BaseFcmService.CT_NOTIFICATION_BODY, "").isEmpty()
+
     fun shouldShowNotification(
         notificationPayload: HashMap<String, String>,
         shouldSave: Boolean = false
