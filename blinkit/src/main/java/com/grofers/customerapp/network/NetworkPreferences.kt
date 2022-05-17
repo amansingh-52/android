@@ -177,7 +177,7 @@ internal class NetworkPreferences : NetworkPreferencesInterface {
         interceptorList.add(QuickDeliveryLoggerInterceptors())
 
         if (BuildConfig.DEBUG) {
-            interceptorList.add(NetworkLoggingInterceptor.initialise(BlinkitApplication.applicationContext()))
+//            interceptorList.add(NetworkLoggingInterceptor.initialise(BlinkitApplication.applicationContext()))
         }
 
         return interceptorList
