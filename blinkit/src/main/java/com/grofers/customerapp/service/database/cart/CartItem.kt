@@ -8,7 +8,8 @@ import com.grofers.customerapp.service.database.TableName
 
 @Entity(tableName = TableName.CART)
 data class CartItem(
-    @PrimaryKey @ColumnInfo(name = CartKeys.PRODUCT_ID) val productId: Int,
+    @PrimaryKey @ColumnInfo(name = CartKeys.ID) val Id: Int,
+    @ColumnInfo(name = CartKeys.PRODUCT_ID) val productId: String,
     @ColumnInfo(name = CartKeys.MERCHANT_ID) val merchantId: Int?,
     @ColumnInfo(name = CartKeys.PRODUCT_NAME) val productName: String?,
     @ColumnInfo(name = CartKeys.QUANTITY) var quantity: Int?,

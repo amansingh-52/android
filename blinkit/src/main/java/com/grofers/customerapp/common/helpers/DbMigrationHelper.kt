@@ -8,7 +8,7 @@ object DbMigrationHelper {
             transformedData.add(
                 com.grofers.quickdelivery.service.database.cart.CartItem(
                     addTimestamp = cartItem.addTimestamp,
-                    productId = cartItem.productId,
+                    productId = cartItem.productId.toInt(),
                     merchantId = cartItem.merchantId,
                     imageUrl = cartItem.imageUrl,
                     inventory = cartItem.inventory,
