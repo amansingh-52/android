@@ -7,6 +7,7 @@ import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.quickdelivery.common.deeplink.PageConstant
 import com.grofers.quickdelivery.service.api.Constants
+import com.zomato.ui.atomiclib.utils.getSafely
 import timber.log.Timber
 
 private const val WEB_GET_SEARCH_QUERY_PARAM = "q"
@@ -118,7 +119,7 @@ object DeeplinkUtils {
 
 
     private fun isInAppWeb(webUri: Uri): Boolean =
-        BlinkitPageConstant.IN_APP_WEB == webUri.pathSegments[0]
+        BlinkitPageConstant.IN_APP_WEB == (webUri.pathSegments.getSafely(0) ?: "")
 
     private fun getUriForInAppWeb(webUri: Uri.Builder): Uri {
         webUri.scheme(GROFERS_HOST)
@@ -129,7 +130,7 @@ object DeeplinkUtils {
 
     private fun isSearchUri(webUri: Uri): Boolean {
         // https://grofers.com/s/?q=patanjali+face+wash&suggestion_type=0&t=1
-        return "s" == webUri.pathSegments[0] && !TextUtils.isEmpty(
+        return  "s" == (webUri.pathSegments?.getSafely(0) ?: "") && !TextUtils.isEmpty(
             webUri.getQueryParameter(
                 WEB_GET_SEARCH_QUERY_PARAM
             )
@@ -138,12 +139,12 @@ object DeeplinkUtils {
 
     private fun isBrand(webUri: Uri): Boolean {
         // https://grofers.com/brand/patanjali
-        return webUri.pathSegments.size >= 2 && WEB_BAND_ID_QUERY_PARAM == webUri.pathSegments[0]
+        return webUri.pathSegments?.size ?: 0 >= 2 && WEB_BAND_ID_QUERY_PARAM == webUri.pathSegments[0]
     }
 
     private fun isPDP(webUri: Uri): Boolean {
         // https://grofers.com/prn/patanjali-salt/prid/53708
-        return WEB_ROUTE_PDP == webUri.pathSegments[0] && webUri.pathSegments.contains(
+        return WEB_ROUTE_PDP == (webUri.pathSegments.getSafely(0) ?: "") && webUri.pathSegments.contains(
             WEB_PRODUCT_ID_QUERY_PARAM
         )
     }
@@ -154,7 +155,7 @@ object DeeplinkUtils {
             WEB_LISTING_QUERY_PARAM
         )
 
-    private fun isPayment(webUri: Uri): Boolean = PageConstant.PAYMENT == webUri.pathSegments[0]
+    private fun isPayment(webUri: Uri): Boolean = PageConstant.PAYMENT == (webUri.pathSegments.getSafely(0) ?: "")
 
     private fun getUriForSearch(
         searchPhrase: String?,
