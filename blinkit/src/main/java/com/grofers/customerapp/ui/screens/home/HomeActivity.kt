@@ -25,7 +25,6 @@ import androidx.lifecycle.lifecycleScope
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
-import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.identification.model.AcquisitionModel
 import com.grofers.blinkitanalytics.identification.model.SessionLaunchModel
 import com.grofers.blinkitanalytics.identification.model.UserModel
@@ -34,13 +33,17 @@ import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
-import com.grofers.customerapp.common.*
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeeplinkException
+import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.common.isBranchAppLink
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.databinding.ActivityHomeBinding
@@ -86,6 +89,7 @@ import com.grofers.quickdelivery.ui.screens.widgetizedlayout.views.WidgetizedCar
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
+import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.lib.data.interfaces.TopLevelNavigator
@@ -96,13 +100,13 @@ import com.zomato.ui.lib.utils.getActivity
 import dagger.hilt.android.AndroidEntryPoint
 import io.branch.referral.Branch
 import io.branch.referral.Branch.BranchReferralInitListener
-import java.util.*
-import javax.inject.Inject
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.json.JSONException
 import org.json.JSONObject
 import timber.log.Timber
+import java.util.*
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
@@ -656,10 +660,17 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
             UserModel(
                 userId,
-                PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_PHONE, AnalyticsDefaultValue.STRING.value),
-                PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_EMAIL, AnalyticsDefaultValue.STRING.value)
+                PreferencesManager.get(
+                    CommonLib.SharedPrefsKeys.USER_PHONE,
+                    AnalyticsDefaultValue.STRING.value
+                ),
+                PreferencesManager.get(
+                    CommonLib.SharedPrefsKeys.USER_EMAIL,
+                    AnalyticsDefaultValue.STRING.value
+                )
             )
         )
+        ZCrashLogger.setUserIdentifier(userId)
         BlinkitAnalyticsLibCommunicatorImpl.onCartAttributesChanged(com.grofers.quickdelivery.common.preferences.PreferencesManager.cartId)
     }
 

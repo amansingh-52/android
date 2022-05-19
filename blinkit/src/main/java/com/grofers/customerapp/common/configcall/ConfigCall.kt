@@ -10,6 +10,7 @@ import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringM
 import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
+import com.zomato.commons.logging.ZCrashLogger
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -106,6 +107,9 @@ object ConfigCall {
         secondaryConfigData?.let {
             secondaryMutableConfigFetched.postValue(true)
             secondaryMutableConfigData.postValue(secondaryConfigData)
+            it.userLogProperties?.forEach { map ->
+                ZCrashLogger.setString(map.key, map.value)
+            }
         } ?: run {
             secondaryMutableConfigFetched.postValue(false)
         }

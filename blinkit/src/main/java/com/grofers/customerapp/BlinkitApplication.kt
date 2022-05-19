@@ -52,8 +52,19 @@ import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.grofers.customerapp.uikit.initialize
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.NetworkLoggingUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
-import com.grofers.quickdelivery.base.init.*
+import com.grofers.quickdelivery.base.init.AddressSelectionType
+import com.grofers.quickdelivery.base.init.ApiExceptionData
+import com.grofers.quickdelivery.base.init.AppVersion
+import com.grofers.quickdelivery.base.init.ContactDetails
+import com.grofers.quickdelivery.base.init.HostAppType
+import com.grofers.quickdelivery.base.init.InitModel
+import com.grofers.quickdelivery.base.init.LoadingErrorStateData
+import com.grofers.quickdelivery.base.init.LocationDetails
+import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
+import com.grofers.quickdelivery.base.init.UserAddress
+import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.transformers.AnalyticsDefaultValue
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.common.helpers.HostAppConstantHelper
@@ -154,8 +165,14 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 map[com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME] = "Http Error"
                 map["message"] = apiExceptionData.throwable?.stackTraceToString()
                     ?: AnalyticsDefaultValue.STRING.value
-
                 InteractionAnalytics.trackAction(map)
+                val logMessage = String.format(
+                    "%s | %s | %s",
+                    "NETWORK ERROR",
+                    apiExceptionData.params[NetworkLoggingUtils.STATUS_CODE],
+                    apiExceptionData.params["endpoint"]
+                )
+                ZCrashLogger.logMessage(logMessage)
             }
 
             override suspend fun getAccessToken(): String {
@@ -286,6 +303,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
             super.onCreate()
 
             ZCrashLogger.initCrashlytics(true)
+
             startTracesForPerformanceMonitoring()
 
             initFirebaseRemoteConfig()
@@ -319,6 +337,8 @@ class BlinkitApplication : Application(), Configuration.Provider {
             BlinkitAnalyticsLib.analyticsModelProvider(analyticsInitModel)
 
             initDatabaseDataPrePopulation()
+
+            setCrashlyticsKeys()
 
             ZImageLoader.initialise(this)
 
@@ -464,6 +484,24 @@ class BlinkitApplication : Application(), Configuration.Provider {
             BlinkitDatabaseManager.deleteCartData()
             PreferencesManager.putBoolean(CommonLib.SharedPrefsKeys.PRELOADED_CART_SYNCED, true)
         }
+    }
+
+    private fun setCrashlyticsKeys() {
+        var userId: String? = null
+        PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).let {
+            if (it != 0L) {
+                userId = it.toString()
+            }
+        }
+        val deviceId = PreferencesManager.get(
+            com.grofers.customerapp.common.preferences.Constants.DeviceInfoConstants.ANDROID_ID,
+            NetworkConstants.HeaderValues.DEFAULT_VALUE
+        )
+        ZCrashLogger.setString(CommonLib.SharedPrefsKeys.USER_ID, userId)
+        ZCrashLogger.setString(
+            com.grofers.customerapp.common.preferences.Constants.DeviceInfoConstants.ANDROID_ID,
+            deviceId
+        );
     }
 
     companion object {
