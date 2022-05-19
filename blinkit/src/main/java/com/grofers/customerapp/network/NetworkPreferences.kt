@@ -8,6 +8,7 @@ import com.grofers.customerapp.common.helpers.ScreenMetricsHelper
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.network.interceptor.DynamicHeaderInterceptor
+import com.grofers.networkinterceptor.NetworkLoggingInterceptor
 import com.grofers.quickdelivery.QuickDeliveryLoggerInterceptors
 import com.grofers.quickdelivery.network.authenticator.NetworkAuthKeyInterceptor
 import com.grofers.quickdelivery.network.authenticator.NetworkAuthenticator
