@@ -1,8 +1,11 @@
 package com.grofers.customerapp.analyticsclient.segment
 
 import android.content.Context
+import androidx.lifecycle.Observer
+import com.grofers.blinkitanalytics.AnalyticsManager
 import com.grofers.blinkitanalytics.base.AnalyticsClient
 import com.grofers.blinkitanalytics.base.Destination
+import com.grofers.blinkitanalytics.base.EventType
 import com.grofers.blinkitanalytics.identification.CommonAnalyticsAttributes
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.analyticsclient.segment.middleware.CleverTapCustomIntegration
@@ -16,12 +19,18 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class SegmentClient(val context: Context, val remoteConfigUtils: RemoteConfigUtils) :
     AnalyticsClient {
 
-    private var _isAnalyticsPropertiesFetchedFromSecondaryData = false;
+    private var _isAnalyticsPropertiesFetchedFromSecondaryData = false
     private var _forceUpdateIdentityCallFlag = false
+    private var secondaryConfigObserver: Observer<Boolean> = Observer<Boolean> {
+        when {
+            it -> _isAnalyticsPropertiesFetchedFromSecondaryData = true
+        }
+    }
 
     override fun key(): Destination {
         return Destination.SEGMENT
@@ -40,21 +49,17 @@ class SegmentClient(val context: Context, val remoteConfigUtils: RemoteConfigUti
         val analytics = analyticsBuilder.build()
         // Set the initialized instance as a globally accessible instance. _isAnalyticsPropertiesFetchedFromSecondaryData = true
         Analytics.setSingletonInstance(analytics)
-        // todo: reduce identify calls
-        _isAnalyticsPropertiesFetchedFromSecondaryData = true
+        ConfigCall.secondaryMutableConfigFetched.observeForever(secondaryConfigObserver)
     }
 
     override fun identify(pTraits: CommonAnalyticsAttributes) {
         val traits = generateCommonTraits(commonAttributes = pTraits)
-        Analytics.with(context)
-            .identify(pTraits.getUserAttributes().getUser().userId, traits, null)
-        // todo add time based analytics
-//        if (isConditionMetForIdentifyCall()) {
-//            Analytics.with(context)
-//                .identify(pTraits.getUserAttributes().getUser().userId, traits, null)
-//                PreferencesManager.putLongNow(SEGMENT_LAST_IDENTITY_CALL_TIMESTAMP_PREF_KEY, System.currentTimeMillis())
-//            _isAnalyticsPropertiesFetchedFromSecondaryData = false
-//        }
+        if (isConditionMetForIdentifyCall()) {
+            Analytics.with(context)
+                .identify(pTraits.getUserAttributes().getUser().userId, traits, null)
+                PreferencesManager.putLongNow(SEGMENT_LAST_IDENTITY_CALL_TIMESTAMP_PREF_KEY, System.currentTimeMillis())
+            _isAnalyticsPropertiesFetchedFromSecondaryData = false
+        }
     }
 
     override fun screen(
@@ -94,7 +99,7 @@ class SegmentClient(val context: Context, val remoteConfigUtils: RemoteConfigUti
     }
 
     override fun flush() {
-        TODO("not implemented") //To change body of created functions use File | Settings | File Templates.
+        ConfigCall.secondaryMutableConfigFetched.removeObserver(secondaryConfigObserver)
     }
 
     private fun getDefaultOptions(commonAttributes: CommonAnalyticsAttributes): Options? {
@@ -138,7 +143,7 @@ class SegmentClient(val context: Context, val remoteConfigUtils: RemoteConfigUti
         (((System.currentTimeMillis()
                 - PreferencesManager.getLong(SEGMENT_LAST_IDENTITY_CALL_TIMESTAMP_PREF_KEY, 0L))
                 >= MIN_TIME_BETWEEN_SEGMENT_IDENTIFY_CALLS_IN_MILLIS)
-                || _forceUpdateIdentityCallFlag)
+                || _forceUpdateIdentityCallFlag) && _isAnalyticsPropertiesFetchedFromSecondaryData
 
     companion object {
         /**
@@ -162,6 +167,6 @@ class SegmentClient(val context: Context, val remoteConfigUtils: RemoteConfigUti
         // other
         private const val SEGMENT_LAST_IDENTITY_CALL_TIMESTAMP_PREF_KEY =
             "segment_last_identity_call_timestamp"
-        private const val MIN_TIME_BETWEEN_SEGMENT_IDENTIFY_CALLS_IN_MILLIS = (1000 * 60 * 60 * 24).toLong()
+        private const val MIN_TIME_BETWEEN_SEGMENT_IDENTIFY_CALLS_IN_MILLIS = (1000).toLong()
     }
 }

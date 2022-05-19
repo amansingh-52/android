@@ -48,6 +48,7 @@ class ProfileViewModel @Inject constructor(
                     LoginSignUpUtils.logoutUser(false)
                 }
                 QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
+                BlinkitAnalyticsLibCommunicatorImpl.onAppLogout()
                 BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
                     UserModel(
                         null,

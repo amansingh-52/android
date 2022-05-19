@@ -772,6 +772,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     override fun onDestroy() {
         super.onDestroy()
+        BlinkitAnalyticsLibCommunicatorImpl.onDestroy()
         AeroBar.removeAeroBarObservables(this)
     }
 
