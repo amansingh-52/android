@@ -42,6 +42,7 @@ import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.sushilib.utils.theme.ResourceThemeResolver
 import java.util.regex.Pattern
 
 class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBinding>() {
@@ -327,10 +328,16 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
         ) {
             @SuppressLint("StringFormatMatches")
             override fun onTick(millisLeft: Long) {
+
                 if (isResumed) {
                     if (millisLeft / 1000 == 0L) {
                         binding.resendText.text = resources.getString(R.string.resend_sms)
-                        binding.resendText.setTextColor(resources.getColor(R.color.sushi_green_500))
+                        context?.let{
+                        binding.resendText.setTextColor(
+                            ResourceThemeResolver.getThemedColorFromAttr(
+                                it, R.attr.themeColor500)
+                        )
+                    }
                     } else {
                         binding.resendText.text =
                             resources.getString(R.string.resend_sms_in, millisLeft / 1000)
