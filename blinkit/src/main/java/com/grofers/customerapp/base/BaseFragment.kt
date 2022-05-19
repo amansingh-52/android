@@ -18,7 +18,7 @@ abstract class BaseFragment<VB : ViewBinding> : ViewBindingFragment<VB>() {
     private var mChangeFragment: ChangeFragment? = null
     protected var grofersToast: GrofersToast? = null
     private var uniqueId: String? = null
-    private var screenEntrySource: String? = null
+//    private var screenEntrySource: String? = null
     protected val baseFragmentLoader: ChangeFragment?
         get() = mChangeFragment
 
@@ -36,13 +36,6 @@ abstract class BaseFragment<VB : ViewBinding> : ViewBindingFragment<VB>() {
         populateAttrsFromBundle(savedInstanceState)
         super.onCreate(savedInstanceState)
     }
-
-    override fun onResume() {
-        super.onResume()
-        updatePageAttributes()
-    }
-
-    protected fun updatePageAttributes() {}
 
     protected fun hideKeyboard(view: View) {
         (mContext?.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.let {
@@ -79,7 +72,7 @@ abstract class BaseFragment<VB : ViewBinding> : ViewBindingFragment<VB>() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         outState.putString(CommonLib.BundleConstants.SCREEN_UUID, uniqueId)
-        outState.putString(CommonLib.BundleConstants.ENTRY_SOURCE, screenEntrySource)
+//        outState.putString(CommonLib.BundleConstants.ENTRY_SOURCE, screenEntrySource)
     }
 
 
@@ -94,12 +87,12 @@ abstract class BaseFragment<VB : ViewBinding> : ViewBindingFragment<VB>() {
                 val deeplink = savedState.getString(CommonLib.BundleConstants.DEEPLINK)
                 if (deeplink != null) {
                     val parsedDeeplink = Uri.parse(deeplink)
-                    screenEntrySource =
-                        parsedDeeplink.getQueryParameter(CommonLib.BundleConstants.ENTRY_SOURCE)
+//                    screenEntrySource =
+//                        parsedDeeplink.getQueryParameter(CommonLib.BundleConstants.ENTRY_SOURCE)
                 }
             } else if (savedState.containsKey(CommonLib.BundleConstants.ENTRY_SOURCE)) {
-                screenEntrySource =
-                    savedState.getString(CommonLib.BundleConstants.ENTRY_SOURCE)
+//                screenEntrySource =
+//                    savedState.getString(CommonLib.BundleConstants.ENTRY_SOURCE)
             }
         }
     }

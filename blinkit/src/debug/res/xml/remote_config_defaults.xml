@@ -289,7 +289,7 @@
     </entry>
     <entry>
         <key>analytics_config_cache_expiry_millis</key>
-        <value>30000</value>
+        <value>300000</value>
     </entry>
     <entry>
         <key>premium_slot_member_message</key>

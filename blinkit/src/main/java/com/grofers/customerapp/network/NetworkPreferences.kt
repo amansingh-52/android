@@ -1,11 +1,15 @@
 package com.grofers.customerapp.network;
 
 import android.util.Pair
+import com.grofers.customerapp.BlinkitApplication
+import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.helpers.ScreenMetricsHelper
 import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.network.interceptor.DynamicHeaderInterceptor
+import com.grofers.networkinterceptor.NetworkLoggingInterceptor
+import com.grofers.quickdelivery.QuickDeliveryLoggerInterceptors
 import com.grofers.quickdelivery.network.authenticator.NetworkAuthKeyInterceptor
 import com.grofers.quickdelivery.network.authenticator.NetworkAuthenticator
 import com.zomato.commons.network.NetworkPreferencesInterface
@@ -101,7 +105,7 @@ internal class NetworkPreferences : NetworkPreferencesInterface {
             put(NetworkConstants.Headers.VERSION_NAME, NetworkConstants.HeaderValues.VERSION_STRING)
 
             // TODO: REMOVE AND FIND BETTER WAY
-            put(NetworkConstants.Headers.RN_BUNDLE_VERSION, "1010000000")
+            put(NetworkConstants.Headers.RN_BUNDLE_VERSION, "1009002001")
 //            put(
 //                NetworkConstants.Headers.RN_BUNDLE_VERSION,
 //                PreferencesManager.getInt(Constants.SharedPrefsKeys.RN_BUNDLE_VERSION_CODE, -1)
@@ -170,6 +174,11 @@ internal class NetworkPreferences : NetworkPreferencesInterface {
         interceptorList.add(NetworkAuthenticator())
 
         interceptorList.add(NetworkAuthKeyInterceptor())
+        interceptorList.add(QuickDeliveryLoggerInterceptors())
+
+        if (BuildConfig.DEBUG) {
+//            interceptorList.add(NetworkLoggingInterceptor.initialise(BlinkitApplication.applicationContext()))
+        }
 
         return interceptorList
     }

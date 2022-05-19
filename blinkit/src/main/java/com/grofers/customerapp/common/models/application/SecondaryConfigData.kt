@@ -38,7 +38,10 @@ data class SecondaryConfigData(
     var sbcCartVariationId: String? = null,
 
     @Expose @SerializedName("user_log_properties")
-    var userLogProperties: Map<String, String>? = null
+    var userLogProperties: Map<String, String>? = null,
+
+    @Expose @SerializedName("analytics_properties")
+    var backendAnalyticsAttributes: HashMap<String, Any?>? = null
 ) : RawJsonClass() {
 
 }

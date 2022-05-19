@@ -10,8 +10,14 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
+import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.events.models.EventConstants
+import com.grofers.blinkitanalytics.screen.ScreenEventName
+import com.grofers.blinkitanalytics.screen.ScreenType
+import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.DeeplinkHelper
+import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.preferences.Constants
@@ -35,6 +41,7 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.ShareUtils
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.BaseRvViewInitializer
+import com.grofers.quickdelivery.base.BaseViewModel
 import com.grofers.quickdelivery.base.SpacingHelper
 import com.grofers.quickdelivery.base.action.blinkitaction.deserializer.BlinkitGenericActionData
 import com.grofers.quickdelivery.base.action.popup.BlinkitDialogFragment
@@ -43,6 +50,7 @@ import com.grofers.quickdelivery.base.action.popup.BottomShowcaseData
 import com.grofers.quickdelivery.base.action.popup.deserializer.BlinkitGenericDialogData
 import com.grofers.quickdelivery.base.interaction.InteractionClickHandler
 import com.grofers.quickdelivery.base.interaction.NextActionListener
+import com.grofers.quickdelivery.base.tracking.transformers.AnalyticsEvent
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.base.Provider
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.view.viewrenderer.SnippetSeparatorVR
@@ -60,6 +68,7 @@ import com.zomato.ui.lib.data.listing.TextListingData
 import com.zomato.ui.lib.utils.rv.viewrenderer.TextIconItemViewRenderer
 import com.zomato.ui.lib.utils.rv.viewrenderer.TextTagItemViewRenderer
 import dagger.hilt.android.AndroidEntryPoint
+import com.grofers.quickdelivery.base.tracking.Constants as TrackConstants
 
 @AndroidEntryPoint
 class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepository>(),
@@ -99,12 +108,17 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
     }
 
     private fun getVerticalRenderers(): MutableList<Any> {
+        val customAttributes = hashMapOf<String, Any?>()
+        customAttributes[TrackConstants.EVENT_NAME] =
+            AnalyticsEvent.HeaderListWidgetOptionClick.event
         return arrayListOf(
             SnippetSeparatorVR(),
             ActionItemsBarVR(object : ActionItemsBarVH.ActionItemBarInteraction {
                 override fun onActionItemClicked(actionBarItemData: ActionBarItemData) {
                     when (actionBarItemData.clickAction?.actionType) {
                         Constants.ProfileActionKeys.OPEN_MANAGE_PAYMENTS -> {
+                            customAttributes[EventConstants.Key.CLICK_SOURCE] = "manage payments"
+                            InteractionAnalytics.trackClick(customAttributes)
                             if (LoginSignUpUtils.isUserLoggedIn()) {
                                 openManagePayments()
                             } else {
@@ -112,12 +126,19 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                             }
                         }
                         "open_support" -> {
+                            customAttributes[EventConstants.Key.CLICK_SOURCE] =
+                                "customer support"
+                            InteractionAnalytics.trackClick(customAttributes)
                             context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.CUSTOMER_SUPPORT.toDeeplink()) }
                         }
                         "open_notification" -> {
+                            customAttributes[EventConstants.Key.CLICK_SOURCE] = "notifications"
+                            InteractionAnalytics.trackClick(customAttributes)
                             context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.NOTIFICATIONS.toDeeplink()) }
                         }
                         "deeplink" -> {
+                            customAttributes[EventConstants.Key.CLICK_SOURCE] = "wallet"
+                            InteractionAnalytics.trackClick(customAttributes)
                             context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.WALLET.toDeeplink()) }
                         }
                     }
@@ -129,15 +150,21 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                 override fun onItemClicked(data: TextListingData) {
                     when (data.title?.text) {
                         ITEM_ADDRESS_BOOK -> {
+                            customAttributes[EventConstants.Key.CLICK_SOURCE] = "address book"
+                            InteractionAnalytics.trackClick(customAttributes)
                             context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.USER_ADDRESS.toDeeplink()) }
                         }
                         ITEM_ORDER_HISTORY -> {
+                            customAttributes[EventConstants.Key.CLICK_SOURCE] = "order history"
+                            InteractionAnalytics.trackClick(customAttributes)
                             context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.ORDER_HISTORY.toDeeplink()) }
                         }
                         ITEM_SHARE_APP -> {
                             activity?.let { ShareUtils.shareApp(it) }
                         }
                         ITEM_LOGOUT -> {
+                            customAttributes[EventConstants.Key.CLICK_SOURCE] = "share the app"
+                            InteractionAnalytics.trackClick(customAttributes)
                             this@ProfileFragment.childFragmentManager.let {
                                 it.fragments.find { it1 -> it1 is BlinkitDialogFragment }
                                     ?.let { return }
@@ -186,10 +213,14 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                             }
                         }
                         ITEM_ABOUT -> {
+                            customAttributes[EventConstants.Key.CLICK_SOURCE] = "about us"
+                            InteractionAnalytics.trackClick(customAttributes)
                             context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.ABOUT_US.toDeeplink()) }
                         }
                         ITEM_RATE_US ->
                             try {
+                                customAttributes[EventConstants.Key.CLICK_SOURCE] = "rate us"
+                                InteractionAnalytics.trackClick(customAttributes)
                                 startActivity(
                                     Intent(
                                         Intent.ACTION_VIEW,
@@ -237,10 +268,11 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
         }
 
         viewModel.isUserLogoutSuccess.observe(viewLifecycleOwner) {
-            when(it) {
+            when (it) {
                 true -> {
                     (activity as? HomeActivity)?.refreshFeed()
                     initFetchData()
+                    context?.let { ctx -> BaseFcmService.initFcm(ctx, true) }
                 }
             }
         }
@@ -380,5 +412,26 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
         return null
     }
 
-    override fun getBaseVM(): BasePaymentViewModel<ProfileRepository> = viewModel as BasePaymentViewModel<ProfileRepository>
+    override fun getBaseVM(): BasePaymentViewModel<ProfileRepository> =
+        viewModel as BasePaymentViewModel<ProfileRepository>
+
+    override fun getBaseViewModel(): BaseViewModel? {
+        return null
+    }
+
+    override fun getScreenVisitMode(): ScreenVisitTrackMode {
+        return ScreenVisitTrackMode.AUTO
+    }
+
+    override fun getScreenEventName(): String? {
+        return ScreenEventName.ProfileScreen.event
+    }
+
+    override fun getCustomScreenProperties(): HashMap<String, Any?>? {
+        return null
+    }
+
+    override fun getScreenType(): ScreenType {
+        return ScreenType.ProfileScreen
+    }
 }

@@ -2,6 +2,10 @@ package com.grofers.customerapp.base
 
 import android.content.Intent
 import androidx.viewbinding.ViewBinding
+import com.grofers.blinkitanalytics.PermissionAnalytics
+import com.grofers.blinkitanalytics.PermissionStatus
+import com.grofers.blinkitanalytics.PermissionType
+import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.utils.AddressUtils
@@ -75,11 +79,15 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
         if (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)) {
             requestLocation()
         } else {
+            val properties = HashMap<String, String?>()
             if (PermissionUtils.shouldShowRPR(PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION], this)) {
+                properties[EventConstants.Key.POPUP_TYPE] = LocationPermissionPopupType.CUSTOM.name
                 showLaunchSystemSettingDialog()
             } else {
+                properties[EventConstants.Key.POPUP_TYPE] = LocationPermissionPopupType.SYSTEM.name
                 PermissionUtils.requestPermissions(intArrayOf(PermissionUtils.REQUEST_LOCATION), this, PermissionUtils.REQUEST_LOCATION)
             }
+            PermissionAnalytics.appPermissionShown(PermissionType.LOCATION, properties)
         }
     }
 
@@ -87,6 +95,7 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
         super.permissionGranted(requestCode)
         when (requestCode) {
             PermissionUtils.REQUEST_LOCATION -> {
+                PermissionAnalytics.appPermissionClicked(PermissionType.LOCATION, PermissionStatus.GRANTED)
                 locationPermissionState = LocationPermissionState.GRANTED
             }
         }
@@ -95,6 +104,7 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
     override fun permissionDenied(requestCode: Int) {
         when (requestCode) {
             PermissionUtils.REQUEST_LOCATION -> {
+                PermissionAnalytics.appPermissionClicked(PermissionType.LOCATION, PermissionStatus.REFUSED)
                 locationPermissionState = LocationPermissionState.DENIED
             }
         }
@@ -103,6 +113,7 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
     override fun permissionDeniedNeverAskAgain(requestCode: Int) {
         when (requestCode) {
             PermissionUtils.REQUEST_LOCATION -> {
+                PermissionAnalytics.appPermissionClicked(PermissionType.LOCATION, PermissionStatus.REFUSED)
                 locationPermissionState = LocationPermissionState.DENIED
             }
         }

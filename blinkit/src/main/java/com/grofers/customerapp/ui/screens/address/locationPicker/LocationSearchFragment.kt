@@ -12,6 +12,9 @@ import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.libraries.places.api.Places
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.grofers.blinkitanalytics.screen.ScreenEventName
+import com.grofers.blinkitanalytics.screen.ScreenType
+import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
@@ -23,6 +26,7 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
+import com.grofers.quickdelivery.base.BaseViewModel
 import com.grofers.quickdelivery.base.SpacingHelper
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import java.io.IOException
@@ -36,7 +40,8 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
     private var locationSelectedListener: LocationSelectedListener? = null
 
     private val viewModel by lazy {
-        LocationSearchVM.Factory(LocationRepo(), null, Places.createClient(requireActivity())).create(LocationSearchVM::class.java)
+        LocationSearchVM.Factory(LocationRepo(), null, Places.createClient(requireActivity()))
+            .create(LocationSearchVM::class.java)
     }
     private var baseRvView: BaseRecyclerViewInitializerImpl<AddressList>? = null
 
@@ -45,8 +50,24 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
         locationSelectedListener = context as? LocationSelectedListener
     }
 
-    override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
-        bottomSheetHeightPx = CommonLib.getScreenHeight(context)*heightFactor
+    override fun getScreenVisitMode(): ScreenVisitTrackMode {
+        return ScreenVisitTrackMode.AUTO
+    }
+
+    override fun getScreenEventName(): String? {
+        return ScreenEventName.OnboardingLocationSearch.event
+    }
+
+    override fun getScreenType(): ScreenType {
+        return ScreenType.OnboardingLocationSearch
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View? {
+        bottomSheetHeightPx = CommonLib.getScreenHeight(context) * heightFactor
         return super.onCreateView(inflater, container, savedInstanceState)
     }
 
@@ -248,6 +269,14 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
 
     override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> LocationSearchFragmentBinding
         get() = LocationSearchFragmentBinding::inflate
+
+    override fun getBaseViewModel(): BaseViewModel? {
+        return null
+    }
+
+    override fun getCustomScreenProperties(): HashMap<String, Any?>? {
+        return null
+    }
 }
 
 interface LocationSelectedListener {

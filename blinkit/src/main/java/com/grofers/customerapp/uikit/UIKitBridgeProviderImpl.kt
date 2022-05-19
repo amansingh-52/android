@@ -4,8 +4,13 @@ import android.content.Context
 import android.view.View
 import com.google.gson.Gson
 import com.grofers.customerapp.R
+import com.grofers.customerapp.base.DeeplinkHelper
+import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.quickdelivery.base.action.ActionManager
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.commons.logging.ZCrashLogger
+import com.zomato.commons.logging.ZLogger
 import com.zomato.commons.network.BaseGsonParser
 import java.lang.reflect.Type
 import com.zomato.ui.lib.init.providers.UIKitBridgeProvider
@@ -84,19 +89,18 @@ object UIKitBridgeProviderImpl : UIKitBridgeProvider {
     }
 
     override fun log(Message: String) {
-//        TODO("Not yet implemented")
+        ZLogger.log(Message)
     }
 
     override fun log(Tag: String, Message: String) {
-//        TODO("Not yet implemented")
+        ZCrashLogger.logMessageToCrashlytics(CommonLib.Priority.MEDIUM,Tag,Message)
     }
 
     override fun logException(e: Throwable) {
-//        TODO("Not yet implemented")
+        ZCrashLogger.logAndPrintException(e)
     }
 
     override fun logJEvent(ename: String, vars: List<String?>) {
-//        TODO("Not yet implemented")
     }
 
     override fun putBoolenPrefrernceValue(key: String, value: Boolean) {
@@ -107,11 +111,10 @@ object UIKitBridgeProviderImpl : UIKitBridgeProvider {
         actionItemData: com.zomato.ui.atomiclib.data.action.ActionItemData?,
         context: Context
     ) {
-//        TODO("Not yet implemented")
+        actionItemData?.let { ActionManager.performAction(context, it) }
     }
 
     override fun subtleBounceAnimation(view: View) {
-//        TODO("Not yet implemented")
     }
 
     override fun trackSneakPeekImpression(
@@ -120,10 +123,9 @@ object UIKitBridgeProviderImpl : UIKitBridgeProvider {
         videoIndex: String,
         screen: Int
     ) {
-//        TODO("Not yet implemented")
     }
 
     override fun triggerDeeplink(context: Context, link: String) {
-//        TODO("Not yet implemented")
+        DeeplinkHelper().handleDeeplinkActionData(context,link)
     }
 }

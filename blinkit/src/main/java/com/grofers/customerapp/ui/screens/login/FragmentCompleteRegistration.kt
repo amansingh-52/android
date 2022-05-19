@@ -22,6 +22,11 @@ import androidx.lifecycle.ViewModelProvider
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Status
+import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.events.models.EventConstants
+import com.grofers.blinkitanalytics.screen.ScreenEventName
+import com.grofers.blinkitanalytics.screen.ScreenType
+import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.interfaces.StatusBarCallback
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
@@ -29,6 +34,8 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.databinding.FragmentCompleteregBinding
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.Verification
+import com.grofers.quickdelivery.base.BaseViewModel
+import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
@@ -67,8 +74,8 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
     private var statusBarCallbackCallback: StatusBarCallback? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
         unpackBundle(savedInstanceState)
+        super.onViewCreated(view, savedInstanceState)
         setupView()
         setupViewModel()
         setClickListeners()
@@ -115,6 +122,10 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
         }
     }
 
+    fun trackResendOtpClicked() {
+        InteractionAnalytics.trackClick(hashMapOf(Pair(EventConstants.Key.PHONE_NUMBER, mPhoneNumber ?: EventConstants.Value.DEFAULT_STRING)))
+    }
+
     private fun setupView() {
         parentActivity?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
         setHasOptionsMenu(true)
@@ -131,6 +142,12 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
 
             override fun afterTextChanged(editable: Editable) {}
         })
+        binding.otpEditText.setOnEditorActionListener { _, _, _ ->
+            if (binding.otpEditText.text.toString().length == 4) {
+                verifyOtp(binding.otpEditText.text.toString())
+            }
+            true
+        }
     }
 
     private fun updateOtpTextLength() {
@@ -141,6 +158,7 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
 
     private fun setClickListeners() {
         binding.resendText.setOnClickListener {
+            trackResendOtpClicked()
             initOtpRequest()
         }
     }
@@ -377,4 +395,24 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
     }
 
     override fun getInitialScreenTitle(): String = getString(R.string.otp_verification_title)
+
+    override fun getBaseViewModel(): BaseViewModel? {
+        return null
+    }
+
+    override fun getScreenVisitMode(): ScreenVisitTrackMode {
+        return ScreenVisitTrackMode.AUTO
+    }
+
+    override fun getScreenEventName(): String? {
+        return ScreenEventName.LoginRegistrationScreen.event
+    }
+
+    override fun getCustomScreenProperties(): HashMap<String, Any?>? {
+        return hashMapOf(Pair(Constants.PHONE_NUMBER, mPhoneNumber))
+    }
+
+    override fun getScreenType(): ScreenType {
+        return ScreenType.LoginRegistrationScreen
+    }
 }

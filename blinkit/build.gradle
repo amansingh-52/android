@@ -20,9 +20,9 @@ RR  -> MINOR APP VERSION
 PP  -> PATCH VERSION
 */
 // Documentation : https://grofers.atlassian.net/wiki/spaces/PF/pages/2729017347/App+Versioning
-// eg. (280140009) -> MAJOR/BETA APP VER: 014 | MINOR VERSION: 00 | PATCH VERSION: 09
-def appVersionCode = 280140009 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
-def appVersionName = "14.0.9" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
+// eg. (280140011) -> MAJOR/BETA APP VER: 014 | MINOR VERSION: 00 | PATCH VERSION: 11
+def appVersionCode = 280140011 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
+def appVersionName = "14.0.11" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
 
 
 android {
@@ -33,6 +33,7 @@ android {
     compileSdk 31
 
     defaultConfig {
+        resConfigs "en"
         applicationId "com.grofers.customerapp"
         minSdk 21
         targetSdk 31
@@ -55,6 +56,7 @@ android {
             shrinkResources false
             proguardFile 'proguard-project.txt'
             applicationIdSuffix = ".staging"
+            buildConfigField "String", "SEGMENT_KEY", SEGMENT_DEBUG_KEY
             resValue "string", "truecaller_key", TRUECALLER_DEBUG_KEY
             resValue "string", "maps_api_key", MAPS_API_DEBUG_KEY
             resValue "string", "clevertap_id", CLEVERTAP_DEBUG_ID
@@ -70,6 +72,7 @@ android {
             shrinkResources true
             ext.enableCrashlytics = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            buildConfigField "String", "SEGMENT_KEY", SEGMENT_RELEASE_KEY
             resValue "string", "truecaller_key", TRUECALLER_RELEASE_KEY
             resValue "string", "maps_api_key", MAPS_API_RELEASE_KEY
             resValue "string", "clevertap_id", CLEVERTAP_RELEASE_ID
@@ -105,6 +108,7 @@ def rootConfiguration = rootProject.ext
 repositories {
     maven { url 'https://maven.mapmyindia.com/repository/mapmyindia/' }
     flatDir { dirs 'libs' }
+    mavenCentral()
     maven {
         url "https://zartifacts-406086765721.d.codeartifact.ap-southeast-1.amazonaws.com/maven/zomato-internal-android-libs"
         credentials {
@@ -131,9 +135,11 @@ dependencies {
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.5.31"
     implementation "androidx.work:work-runtime-ktx:${rootConfiguration.work_manager_version}"
     implementation project(':quick-delivery-sdk')
+    implementation project(':blinkit-analytics')
     implementation 'com.google.firebase:firebase-config-ktx:21.0.1'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'com.google.android.libraries.places:places:2.6.0'
+    debugImplementation (name:'networklogger-release', ext:'aar')
 
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.3'
@@ -179,6 +185,8 @@ dependencies {
     implementation 'com.clevertap.android:clevertap-android-sdk:4.4.0'
     implementation 'com.clevertap.android:clevertap-xiaomi-sdk:1.3.0'
     implementation 'com.clevertap.android:push-templates:1.0.1'
+    implementation 'com.clevertap.android:clevertap-segment-android:1.2.2'
+    implementation 'com.segment.analytics.android:analytics:4.9.4'
 
     implementation "com.zomato.chat:chatsdk-gms-release:0.6.4"
 

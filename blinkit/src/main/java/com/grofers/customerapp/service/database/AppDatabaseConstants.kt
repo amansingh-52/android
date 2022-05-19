@@ -8,6 +8,7 @@ object TableName {
 }
 
 object CartKeys {
+    const val ID = "_id"
     const val PRODUCT_ID = "product_id"
     const val MERCHANT_ID = "merchant_id"
     const val PRODUCT_NAME = "product_name"
@@ -25,7 +26,8 @@ object CartKeys {
 object CartConstants {
     private const val TEMP_CART = "cart_table"
     const val SQL_CREATE_TEMP_CART_TABLE = "CREATE TABLE $TEMP_CART " +
-            "(${CartKeys.PRODUCT_ID} INTEGER NOT NULL PRIMARY KEY, " +
+            "(${CartKeys.ID} INTEGER PRIMARY KEY NOT NULL, " +
+            "${CartKeys.PRODUCT_ID} TEXT NOT NULL, " +
             "${CartKeys.MERCHANT_ID} INTEGER, " +
             "${CartKeys.PRODUCT_NAME} TEXT, " +
             "${CartKeys.QUANTITY} INTEGER, " +
@@ -38,6 +40,7 @@ object CartConstants {
             "${CartKeys.ADD_TIMESTAMP} TEXT, " +
             "${CartKeys.UPDATION_TIMESTAMP} TEXT);"
     const val SQL_INSERT_INTO_TEMP_CART_TABLE = "INSERT INTO $TEMP_CART SELECT " +
+            "${CartKeys.ID}, " +
             "${CartKeys.PRODUCT_ID}, " +
             "${CartKeys.MERCHANT_ID}, " +
             "${CartKeys.PRODUCT_NAME}, " +

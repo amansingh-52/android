@@ -3,6 +3,9 @@ package com.grofers.customerapp.ui.screens.aboutUs
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import com.grofers.blinkitanalytics.screen.ScreenEventName
+import com.grofers.blinkitanalytics.screen.ScreenType
+import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.common.CommonLib
@@ -10,6 +13,7 @@ import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.databinding.FragmentAboutUsBinding
 import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.utils.HtmlTextStore.getHtmlText
+import com.grofers.quickdelivery.base.BaseViewModel
 import com.zomato.commons.helpers.ResourceUtils
 
 class AboutUsFragment : BaseToolbarFragment<FragmentAboutUsBinding>() {
@@ -56,12 +60,32 @@ class AboutUsFragment : BaseToolbarFragment<FragmentAboutUsBinding>() {
             )
         }
     }
-    
+
     companion object {
         @JvmStatic
         fun newInstance(bundle: Bundle?) =
             AboutUsFragment().apply {
                 arguments = bundle ?: Bundle()
             }
+    }
+
+    override fun getBaseViewModel(): BaseViewModel? {
+        return null
+    }
+
+    override fun getScreenVisitMode(): ScreenVisitTrackMode {
+        return ScreenVisitTrackMode.AUTO
+    }
+
+    override fun getScreenType(): ScreenType {
+        return ScreenType.AboutUs
+    }
+
+    override fun getScreenEventName(): String? {
+        return ScreenEventName.AboutUs.event
+    }
+
+    override fun getCustomScreenProperties(): HashMap<String, Any?>? {
+        return null
     }
 }

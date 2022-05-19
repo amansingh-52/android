@@ -18,6 +18,11 @@ import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
+import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
+import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
+import com.grofers.customerapp.analyticsclient.branch.BranchClient
+import com.grofers.customerapp.analyticsclient.segment.SegmentClient
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
@@ -48,11 +53,10 @@ import com.grofers.customerapp.uikit.initialize
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
-import com.grofers.quickdelivery.base.ApiRequestType
-import com.grofers.quickdelivery.base.ScreenType
 import com.grofers.quickdelivery.base.init.*
-import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
+import com.grofers.quickdelivery.base.tracking.transformers.AnalyticsDefaultValue
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
+import com.grofers.quickdelivery.common.helpers.HostAppConstantHelper
 import com.grofers.quickdelivery.common.preferences.PreferencesManager.CART_ID
 import com.grofers.quickdelivery.ui.screens.cart.utils.CartConstants
 import com.library.zomato.jumbo2.Jumbo
@@ -61,7 +65,6 @@ import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.commons.network.HttpManager
 import com.zomato.commons.network.NetworkConfig
-import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
@@ -70,15 +73,19 @@ import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.image.ZImageData
-import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.init.AtomicUiKit
 import com.zomato.zimageloader.ZImageLoader
+import dagger.hilt.EntryPoint
+import dagger.hilt.EntryPoints
+import dagger.hilt.InstallIn
 import dagger.hilt.android.HiltAndroidApp
+import dagger.hilt.components.SingletonComponent
 import io.branch.referral.Branch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -87,9 +94,13 @@ import javax.inject.Inject
 class BlinkitApplication : Application(), Configuration.Provider {
 
     private val TAG: String = BlinkitApplication::class.java.simpleName
+    private val DEFAULT_CONFIG_REFRESH_INTERVAL = 24 * 60 * 60.toLong()
 
-    @Inject
-    lateinit var workerFactory: HiltWorkerFactory
+    @EntryPoint
+    @InstallIn(SingletonComponent::class)
+    interface HiltWorkerFactoryEntryPoint {
+        fun workerFactory(): HiltWorkerFactory
+    }
 
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
@@ -114,6 +125,23 @@ class BlinkitApplication : Application(), Configuration.Provider {
         )
     }
 
+    private fun getAnalyticsConfigExpiryTime(): Long {
+        val expiryTime: Long
+        if (::remoteConfigUtils.isInitialized) {
+            expiryTime = remoteConfigUtils.analyticsConfigCacheExpiryMillis
+        } else {
+            expiryTime = DEFAULT_CONFIG_REFRESH_INTERVAL
+        }
+        return expiryTime
+    }
+
+    private val analyticsInitModel by lazy {
+        AnalyticsInitModel(
+            getAnalyticsConfigExpiryTime(),
+            HostAppConstantHelper.getAppVersion()?.name ?: AnalyticsDefaultValue.STRING.value
+        )
+    }
+
     private val quickDeliveryCallback by lazy {
         object : QuickDeliverySDKCallback {
             override fun onFeedActivityResume(activity: FragmentActivity) {
@@ -121,7 +149,13 @@ class BlinkitApplication : Application(), Configuration.Provider {
             }
 
             override fun logApiException(apiExceptionData: ApiExceptionData) {
-                ZCrashLogger.logAndPrintException(Exception("Exception in quick delivery sdk api: \n$apiExceptionData"))
+                val map = hashMapOf<String, Any?>()
+                map.putAll(apiExceptionData.params)
+                map[com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME] = "Http Error"
+                map["message"] = apiExceptionData.throwable?.stackTraceToString()
+                    ?: AnalyticsDefaultValue.STRING.value
+
+                InteractionAnalytics.trackAction(map)
             }
 
             override suspend fun getAccessToken(): String {
@@ -134,11 +168,19 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 context: Context,
                 loadingErrorStateData: LoadingErrorStateData
             ): View {
-                return NitroOverlayHelper.getLoadingErrorView(context, applicationContext, loadingErrorStateData)
+                return NitroOverlayHelper.getLoadingErrorView(
+                    context,
+                    applicationContext,
+                    loadingErrorStateData
+                )
             }
 
             override fun setDataInView(view: View, loadingErrorStateData: LoadingErrorStateData) {
-                NitroOverlayHelper.setDataInExistingView(view, applicationContext, loadingErrorStateData)
+                NitroOverlayHelper.setDataInExistingView(
+                    view,
+                    applicationContext,
+                    loadingErrorStateData
+                )
             }
 
             override fun fetchCurrentAddress(): UserAddress? {
@@ -175,7 +217,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 aerobarId: String,
                 shouldShowCrossIcon: Boolean,
                 orderId: String?,
-                extOrderId:String?,
+                extOrderId: String?,
             ) {
                 val cartId = deeplink.toUri().getQueryParameter(CART_ID)
                 val aeroBarData = AeroBarData(AeroBarApiData())
@@ -233,7 +275,9 @@ class BlinkitApplication : Application(), Configuration.Provider {
     }
 
     override fun getWorkManagerConfiguration(): Configuration = Configuration.Builder()
-        .setWorkerFactory(workerFactory)
+        .setExecutor(Dispatchers.Default.asExecutor())
+        .setWorkerFactory(EntryPoints.get(this, HiltWorkerFactoryEntryPoint::class.java).workerFactory())
+        .setTaskExecutor(Dispatchers.Default.asExecutor())
         .build()
 
     override fun onCreate() {
@@ -263,6 +307,16 @@ class BlinkitApplication : Application(), Configuration.Provider {
 
             QuickDeliveryLib.init(applicationContext)
             QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
+            BlinkitAnalyticsLib.init(applicationContext)
+            BlinkitAnalyticsLib.addHostClients(
+                listOf(
+                    SegmentClient(
+                        applicationContext,
+                        remoteConfigUtils
+                    ), BranchClient(applicationContext)
+                )
+            )
+            BlinkitAnalyticsLib.analyticsModelProvider(analyticsInitModel)
 
             initDatabaseDataPrePopulation()
 

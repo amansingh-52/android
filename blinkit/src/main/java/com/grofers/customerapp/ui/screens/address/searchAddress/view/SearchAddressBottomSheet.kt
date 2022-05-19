@@ -14,6 +14,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.screen.ScreenEventName
+import com.grofers.blinkitanalytics.screen.ScreenType
+import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.base.BaseLocationActivity
@@ -21,6 +25,7 @@ import com.grofers.customerapp.base.DEEPLINK_MODEL
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
+import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BottomSheetSearchAddressBinding
@@ -39,6 +44,7 @@ import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiff
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.toAddressModel
+import com.grofers.quickdelivery.base.BaseViewModel
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
@@ -63,6 +69,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     private val starterConfig by lazy {
         (arguments?.getSerializable(DEEPLINK_MODEL) as? SearchAddressActivityModel)?.starterConfig
     }
+
 
     private val viewModel: SearchAddressViewModel by lazy {
         val supplier: Supplier<SearchAddressViewModel> = Supplier<SearchAddressViewModel> {
@@ -334,6 +341,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun onDetectCurrentLocationClick(flow: String) {
         super.onDetectCurrentLocationClick(flow)
+        sendEvent(ViewHolderType.CURRENT_LOCATION)
         (activity as? BaseLocationActivity<*>)?.detectLocation(
             object : DeviceLocation.DeviceLocationResultCallback {
                 override fun gotLocation(location: Location?) {
@@ -345,7 +353,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                                 lon = it.longitude
                             ),
                             MapEntrySource.USE_CURRENT_LOCATION,
-                            getString(R.string.confirm_location_title),
+                            ResourceUtils.getString(R.string.confirm_location_title),
                             searchAddressScreenSource = starterConfig?.source
                         )
                     } ?: run {
@@ -371,6 +379,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun onAddressClick(data: Address) {
         super.onAddressClick(data)
+        sendEvent(data.type)
         when (data.type) {
             ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
                 when (starterConfig?.source) {
@@ -393,6 +402,37 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         }
     }
 
+    private fun sendEvent(type: Int) {
+        var clickSource = EventConstants.Value.SAVED_ADDRESS
+        var eventName = when (starterConfig?.sectionsConfig?.showAddressSuggestions) {
+            true -> EventConstants.Name.PICK_LOCALITY_CLICKED
+            else -> EventConstants.Name.DELIVERY_ADDRESS_CHANGED
+        }
+
+        when (type) {
+            ViewHolderType.SAVED_LOCATION_ITEM -> {
+                clickSource = EventConstants.Value.SAVED_ADDRESS
+            }
+            ViewHolderType.RECENT_LOCATION_ITEM -> {
+                clickSource = EventConstants.Value.RECENT_SEARCH
+            }
+            ViewHolderType.CURRENT_LOCATION -> {
+                clickSource = EventConstants.Value.DETECT_MY_LOCATION
+            }
+            ViewHolderType.SUGGESTION_ITEM -> {
+                clickSource = EventConstants.Value.SEARCH_RESULT
+            }
+        }
+        InteractionAnalytics.trackClick(
+            hashMapOf(
+                Pair(
+                    "event_name",
+                    eventName
+                ), Pair(EventConstants.Key.EVENT_SOURCE_IDENTIFIER, clickSource)
+            )
+        )
+    }
+
     override fun onSuggestedItemClicked(googlePLaceModal: GooglePlacesLocationObject) {
         super.onSuggestedItemClicked(googlePLaceModal)
         viewModel.fetchLocationInfo(googlePLaceModal, ViewHolderType.SUGGESTION_ITEM)
@@ -401,5 +441,25 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     override fun onStop() {
         super.onStop()
         viewModel.showLoader(false)
+    }
+
+    override fun getBaseViewModel(): BaseViewModel? {
+        return null
+    }
+
+    override fun getScreenVisitMode(): ScreenVisitTrackMode {
+        return ScreenVisitTrackMode.AUTO
+    }
+
+    override fun getScreenEventName(): String {
+        return ScreenEventName.PickLocality.event
+    }
+
+    override fun getCustomScreenProperties(): HashMap<String, Any?>? {
+        return null
+    }
+
+    override fun getScreenType(): ScreenType {
+        return ScreenType.SearchAddressBottomSheet
     }
 }

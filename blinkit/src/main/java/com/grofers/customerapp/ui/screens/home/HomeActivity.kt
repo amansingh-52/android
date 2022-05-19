@@ -22,6 +22,13 @@ import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import com.grofers.blinkitanalytics.ImpressionAnalytics
+import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
+import com.grofers.blinkitanalytics.events.models.EventConstants
+import com.grofers.blinkitanalytics.identification.model.AcquisitionModel
+import com.grofers.blinkitanalytics.identification.model.SessionLaunchModel
+import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DeeplinkHelper
@@ -65,6 +72,9 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.InAppUpdateUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
+import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.base.tracking.transformers.AnalyticsDefaultValue
+import com.grofers.quickdelivery.base.tracking.transformers.AnalyticsEvent
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.grofers.quickdelivery.common.deeplink.PageConstant.ACCOUNT
@@ -118,6 +128,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private var processedDeeplink: String? = null
     private val listener = object : OnTabClickedListener {
         override fun onTabClicked(tabData: BottomTabData?) {
+            when {
+                !tabData?.title.equals(HOME, true) -> {
+                    trackBottomBarClicked(tabData?.title)
+                }
+            }
             when (tabData?.title?.toLowerCase(Locale.getDefault())) {
                 ACCOUNT.toLowerCase(Locale.getDefault()) -> {
                     homeViewModel.onAeroBarHidden()
@@ -243,18 +258,18 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         AeroBar.addAeroBarObservable(this)
     }
 
+    private fun trackAppLaunch() {
+        InteractionAnalytics.trackAction(
+            hashMapOf(Pair(Constants.EVENT_NAME, AnalyticsEvent.AppLaunch.event))
+        )
+    }
+
     override fun setup() {
         setUpViews()
         addAnimationListeners()
         registerReceivers()
         inAppUpdateUtils.init(lifecycle, this)
-        val shouldFetchNearestAddress = false
-        val prevLatLon: LatLon? = null
-        if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
-            detectLocation(deviceLocationResultCallback, DeviceLocation.LocationUpdateType.ONE_SHOT)
-        } else {
-            fetchConfig(shouldFetchNearestAddress, prevLatLon)
-        }
+
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -359,6 +374,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         if (fragment is TopLevelNavigator) {
             fragment.goToTopLevel()
         }
+
     }
 
     fun refreshFeed() {
@@ -387,6 +403,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     BottomTabData.getFromNetworkData(index, bottomBarConfigData)
                 }
                 )
+                ImpressionAnalytics.viewShown(hashMapOf(Pair(Constants.EVENT_NAME, AnalyticsEvent.BottomBarShown.event)))
                 if (it.size == 1) {
                     shouldShowCartStripAndAerobar = false
                     setBottomNavCartStripAndAerobarVisibility(View.GONE)
@@ -412,6 +429,17 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             )
 
             binding.bottomNavBar.addOnTabReselectedListener(this@HomeActivity)
+        }
+    }
+
+    private fun trackBottomBarClicked(tabName: String?) {
+        tabName?.let {
+            InteractionAnalytics.trackClick(
+                hashMapOf(
+                    Pair(Constants.EVENT_NAME, AnalyticsEvent.BottomBarClicked.event),
+                    Pair(Constants.ClickSource, tabName)
+                )
+            )
         }
     }
 
@@ -524,6 +552,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 }
             }
         }
+        
+        ConfigCall.secondaryConfigData.observe(this) { secondaryConfigData ->
+            secondaryConfigData?.backendAnalyticsAttributes?.let { backendAnalyticsAttributes ->
+                BlinkitAnalyticsLibCommunicatorImpl.onBackendAttributesChanged(backendAnalyticsAttributes)
+            }
+        }
     }
 
     private fun handleNonServiceableCase() {
@@ -587,11 +621,19 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private fun addAnimationListeners() {
         binding.lottieSplash.addAnimatorListener(object : Animator.AnimatorListener {
             override fun onAnimationStart(p0: Animator?) {
+                val shouldFetchNearestAddress = false
+                val prevLatLon: LatLon? = null
+                if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
+                    detectLocation(deviceLocationResultCallback, DeviceLocation.LocationUpdateType.ONE_SHOT)
+                } else {
+                    fetchConfig(shouldFetchNearestAddress, prevLatLon)
+                }
             }
 
             override fun onAnimationEnd(p0: Animator?) {
                 binding.lottieSplash.removeAllAnimatorListeners()
                 onAnimationFinished()
+                updateUserAnalyticsAttributes()
             }
 
             override fun onAnimationCancel(p0: Animator?) {
@@ -604,6 +646,23 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         })
     }
 
+    private fun updateUserAnalyticsAttributes() {
+        var userId: String? = null
+        PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).let {
+            if (it != 0L) {
+                userId = it.toString()
+            }
+        }
+        BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
+            UserModel(
+                userId,
+                PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_PHONE, AnalyticsDefaultValue.STRING.value),
+                PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_EMAIL, AnalyticsDefaultValue.STRING.value)
+            )
+        )
+        BlinkitAnalyticsLibCommunicatorImpl.onCartAttributesChanged(com.grofers.quickdelivery.common.preferences.PreferencesManager.cartId)
+    }
+
     private fun redirectToHome(config: PrimaryConfigData) {
         updateCurrentAddress(config)
         openFeed()
@@ -613,6 +672,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private fun onAnimationFinished() {
         PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE)
+        trackAppLaunch()
         startNextActivity()
         setUpObservers()
     }
@@ -783,6 +843,13 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             val properties = HashMap<String, String>()
             Log.d(tagHome, "Branch Link Received: $referringParams", CommonLib.Priority.HIGH)
             DeeplinkSourceManager.addBranchDeeplinkSourceParams(referringParams, properties)
+            BlinkitAnalyticsLibCommunicatorImpl.onAcquisitionAttributesChanged(
+                AcquisitionModel(
+                    properties[DeeplinkSourceManager.SOURCE],
+                    properties[DeeplinkSourceManager.CAMPAIGN],
+                    properties[DeeplinkSourceManager.MEDIUM]
+                )
+            )
             properties[DeeplinkSourceManager.DEEPLINK] = referringParams.getString(
                 DeeplinkSourceManager.BRANCH_DEEPLINK_PATH
             )
@@ -825,7 +892,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 } else {
                     deeplink
                 }
-
+            BlinkitAnalyticsLibCommunicatorImpl.onSessionAttributesChanged(SessionLaunchModel(deeplink))
             var parsedDeepLinkFromWeb = ""
             var uri = Uri.parse(DeeplinkUtils.sanitizeUrl(updatedDeeplink))
             if (uri.scheme == getString(R.string.scheme_http) || uri.scheme == getString(R.string.scheme_https)) {

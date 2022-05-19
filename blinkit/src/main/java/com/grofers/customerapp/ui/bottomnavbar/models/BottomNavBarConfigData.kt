@@ -14,7 +14,8 @@ data class BottomNavBarConfigData(
     @Expose @SerializedName("route") val route: String?,
     @Expose @SerializedName("data") val data: BlinkitDeeplinkActionData?,
     @Expose @SerializedName("action") val action: ActionData?,
-    @Expose @SerializedName("text") val text: String?
+    @Expose @SerializedName("text") val text: String?,
+    @Expose @SerializedName("image_url") val imageUrl: String?,
 ) : Serializable {
     data class ActionData(
         @Expose @SerializedName("type") val type: String?,

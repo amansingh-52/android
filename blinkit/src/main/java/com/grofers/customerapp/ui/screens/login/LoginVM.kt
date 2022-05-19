@@ -24,7 +24,6 @@ class LoginVM (private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
     private val _verifyOtpLd = MutableLiveData<Verification>()
     private val _verifyUserLd = MutableLiveData<Verification>()
     private val _verifyTruecallerLd = MutableLiveData<Verification>()
-    private val apiCoroutineContext = Dispatchers.IO + defaultExceptionHandler
 
 
     fun requestOtp(phone: String) {

@@ -15,9 +15,14 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.screen.ScreenEventName
+import com.grofers.blinkitanalytics.screen.ScreenType
+import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.AddEditAddressBottomSheetBinding
@@ -26,6 +31,7 @@ import com.grofers.customerapp.ui.screens.address.common.models.AddressLabel
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.quickdelivery.base.BaseViewModel
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.KeyboardVisibilityListener
 import com.zomato.commons.helpers.ResourceUtils
@@ -72,6 +78,14 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
         bottomSheetHeightPx = CommonLib.getScreenHeight(context) * heightFactor
         (activity as? MapActivity)?.setKeyboardListener(keyboardVisibilityListener)
         return super.onCreateView(inflater, container, savedInstanceState)
+    }
+
+    override fun getScreenVisitMode(): ScreenVisitTrackMode {
+        return ScreenVisitTrackMode.AUTO
+    }
+
+    override fun getScreenEventName(): String? {
+        return ScreenEventName.AddEditAddress.event
     }
 
     private fun initLabelWithViewMap() {
@@ -305,6 +319,7 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
         binding.saveAddress.setOnClickListener {
             when (areInputFieldsValidated()) {
                 true -> {
+                    enterAddressDetailClicked()
                     imm?.hideSoftInputFromWindow(binding.root.windowToken, 0)
                     _curAddress?.apply {
                         addressLineFirst = binding.line1.editText.text.toString()
@@ -345,6 +360,16 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
                 }
             }
         }
+    }
+
+    private fun enterAddressDetailClicked() {
+        val properties = hashMapOf<String, Any?>()
+        //TODO Add POI Attributes
+//        properties[EventConstants.Key.POI_ID] = if (poiData?.poiId != null && poiData.poiId != -1) poiData.poiId else EventConstants.Value.DUMMY_INT
+//        properties[EventConstants.Key.POI_NAME] = if (poiData?.poiName != null && poiData.poiName != "") poiData.poiName else EventConstants.Value.DUMMY_STRING
+        properties["event_name"] =
+            EventConstants.Name.ENTER_ADDRESS_DETAILS + EventConstants.Name.CLICKED_SUFFIX
+        InteractionAnalytics.trackClick(properties)
     }
 
     fun toggleOthersTextInput(value: Boolean) {
@@ -438,5 +463,17 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
             this,
             ViewModelProviderFactory(MapVM::class.java, supplier)
         ).get(MapVM::class.java)
+    }
+
+    override fun getBaseViewModel(): BaseViewModel? {
+        return null
+    }
+
+    override fun getCustomScreenProperties(): HashMap<String, Any?>? {
+        return null
+    }
+
+    override fun getScreenType(): ScreenType {
+        return ScreenType.AddEditAddress
     }
 }

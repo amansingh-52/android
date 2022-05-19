@@ -142,6 +142,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:text="@string/use_current_location"
+            android:textColor="?attr/themeColor500"
             app:textViewType="MEDIUM_300" />
     </LinearLayout>
 
