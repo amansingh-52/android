@@ -1,6 +1,7 @@
 package com.grofers.customerapp.service.database
 
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
@@ -33,19 +34,29 @@ abstract class AppDatabase : RoomDatabase() {
         }
 
         fun getDatabase(context: Context): AppDatabase {
-            // If the INSTANCE is not null, then return it, if it is, then create the database
             return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
-                    context.applicationContext,
-                    AppDatabase::class.java,
-                    DB_NAME
-                ).addMigrations(MIGRATION_38_41).fallbackToDestructiveMigration()
-                    .build()
-
-                INSTANCE = instance
-
-                instance
+                INSTANCE = init(context)
+                try {
+                    INSTANCE!!.openHelper.writableDatabase
+                } catch (e: Exception) {
+                    INSTANCE!!.openHelper.close()
+                    val dbPath = context.getDatabasePath(DB_NAME)
+                    if (SQLiteDatabase.deleteDatabase(dbPath)) {
+                        INSTANCE = init(context)
+                        INSTANCE!!.openHelper.writableDatabase
+                    }
+                }
+                return INSTANCE!!
             }
+        }
+
+        private fun init(context: Context): AppDatabase {
+            return Room.databaseBuilder(
+                context.applicationContext,
+                AppDatabase::class.java,
+                DB_NAME
+            ).addMigrations(MIGRATION_38_41).fallbackToDestructiveMigration()
+                .build()
         }
     }
 }
