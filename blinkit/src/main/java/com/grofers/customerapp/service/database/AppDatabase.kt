@@ -20,9 +20,13 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
-        private val MIGRATION_38_40 = object : Migration(38, 40) {
+        private val MIGRATION_38_41 = object : Migration(38, 41) {
             override fun migrate(database: SupportSQLiteDatabase) {
                 with(database) {
+                    execSQL(MigrationConstants.SQL_CREATE_TEMP_CART_TABLE)
+                    execSQL(MigrationConstants.SQL_INSERT_INTO_TEMP_CART_TABLE)
+                    execSQL(MigrationConstants.SQL_DROP_CART_TABLE)
+                    execSQL(MigrationConstants.SQL_ALTER_TEMP_CART_TABLE)
                     execSQL(MigrationConstants.SQL_CREATE_RECENT_LOCATION_TABLE)
                 }
             }
@@ -35,7 +39,7 @@ abstract class AppDatabase : RoomDatabase() {
                     context.applicationContext,
                     AppDatabase::class.java,
                     DB_NAME
-                ).addMigrations(MIGRATION_38_40).fallbackToDestructiveMigration()
+                ).addMigrations(MIGRATION_38_41).fallbackToDestructiveMigration()
                     .build()
 
                 INSTANCE = instance
