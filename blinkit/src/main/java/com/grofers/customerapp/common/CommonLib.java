@@ -1246,28 +1246,29 @@ public class CommonLib {
 //        public static final String USER_IMAGE = "image";
 //    }
 //
-//    public static class DeviceInfoConstants {
-//
-//        public static final String IS_REGISTRATION_SERVICE_ON = "is_registration_service_on";
-//
-//        public static final String DEVICE_INFO = "device_info";
-//
-//        public static final String ANDROID_ID = "android_id";
-//
-//        public static final String PLAY_STORE_USER_EMAIL = "play_store_user_email";
-//
-//        public static final String ADV_ID = "adv_id";
-//
-//        public static final String IP_ADDRESS = "ip_address";
-//
-//        public static final String IS_LIMIT_ENABLED = "adv_track";
-//
-//        public static final String REGISTRATION_ID = "registration_id";
-//
-//        public static final String DEFAULT = "-NA-";
-//        public static final long DEFAULT_LONG = 0L;
-//    }
-//
+    public static class DeviceInfoConstants {
+
+        public static final String IS_REGISTRATION_SERVICE_ON = "is_registration_service_on";
+
+        public static final String DEVICE_INFO = "device_info";
+
+        public static final String ANDROID_ID = "android_id";
+
+        public static final String PLAY_STORE_USER_EMAIL = "play_store_user_email";
+
+        public static final String ADV_ID = "adv_id";
+
+        public static final String IP_ADDRESS = "ip_address";
+
+        public static final String IS_LIMIT_ENABLED = "adv_track";
+
+        public static final String REGISTRATION_ID = "registration_id";
+
+        public static final String DEFAULT = "-NA-";
+        public static final long DEFAULT_LONG = 0L;
+    }
+
+    //
     public static class UserAttributeConstants {
         public static final String CART_COUNT = "cart_count";
 
@@ -1279,7 +1280,8 @@ public class CommonLib {
 
         public static final String IS_FIRST_ORDER_PLACED = "is_first_order_placed";
     }
-//
+
+    //
 //    public static final String DELIMITER = "|";
 //
 //
@@ -1298,7 +1300,8 @@ public class CommonLib {
         public static final String SOURCE_NOTIFICATION = "Source Notification";
 
     }
-//
+
+    //
 //    public static class EventBus {
 //        public static final int TOOLBAR_SHOW_SUBTITLE = 0;
 //        public static final int TOOLBAR_HIDE_SUBTITLE = 1;
@@ -1815,7 +1818,8 @@ public class CommonLib {
         public static final int ID_SCRATCH_CARD = 212;
         public static final int ID_CLAIM_REWARD_DIALOG = 213;
     }
-//
+
+    //
 //    public static class DialogFrequency {
 //        public static final int FREQ_UNLIMITED = 0;
 //        public static final int FREQ_ONCE_SESSION = 1;
@@ -1913,6 +1917,7 @@ public class CommonLib {
 //        }
 //    }
 //
+
     /**
      * Check the device to make sure it has the Google Play Services APK. If
      * it doesn't, display a dialog that allows users to download the APK from
@@ -1929,8 +1934,8 @@ public class CommonLib {
                         ((Activity) context).runOnUiThread(() -> {
                             try {
                                 Dialog dialog = googleApiAvailability.getErrorDialog((Activity) context, resultCode,
-                                    PLAY_SERVICES_RESOLUTION_REQUEST);
-                                if(dialog != null) dialog.show();
+                                        PLAY_SERVICES_RESOLUTION_REQUEST);
+                                if (dialog != null) dialog.show();
                             } catch (Exception e) {
                                 e.printStackTrace();
                             }
@@ -1951,7 +1956,8 @@ public class CommonLib {
             return false;
         }
     }
-//
+
+    //
 //    public static void destroyPaymentParams() {
 //        DBWrapper.getInstance().save(PaymentsConfig.IS_GC_CHECKED, true).close();
 //        PaymentsConfig.destroyOnFinish();

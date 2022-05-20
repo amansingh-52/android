@@ -23,7 +23,9 @@ import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Status
 import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
+import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
@@ -31,6 +33,7 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.interfaces.StatusBarCallback
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.databinding.FragmentCompleteregBinding
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.Verification
@@ -39,6 +42,7 @@ import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.sushilib.utils.theme.ResourceThemeResolver
 import java.util.regex.Pattern
 
 class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBinding>() {
@@ -86,11 +90,23 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
         loginVM?.verifyOtpLd?.observe(this) { responseBody: Verification ->
             verifyPhoneCallback?.setReferralCode(referralCode)
             verifyPhoneCallback?.onSuccessResponse(responseBody)
+            trackLoginSuccessful(EventConstants.Key.Login.OTP)
             if (!CommonLib.isUserVerifiedByServer(responseBody)) {
                 binding.tvToastMessage.visibility = View.VISIBLE
                 binding.tvToastMessage.text = responseBody.message
             }
         }
+    }
+
+    fun trackLoginSuccessful(loginMode: String) {
+        val analyticMap = hashMapOf<String, Any?>()
+        analyticMap["login_method"] = loginMode
+        analyticMap["user_phone"] = PreferencesManager.get(
+            CommonLib.SharedPrefsKeys.USER_PHONE,
+            EventConstants.Value.DEFAULT_STRING
+        )
+        analyticMap["event_name"] = EventConstants.Key.Login.LOGIN_SUCCESSFUL
+        InteractionAnalytics.trackAction(analyticMap)
     }
 
     fun setConfigureStatusBarCallback(statusBarCallback: StatusBarCallback) {
@@ -312,10 +328,16 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
         ) {
             @SuppressLint("StringFormatMatches")
             override fun onTick(millisLeft: Long) {
+
                 if (isResumed) {
                     if (millisLeft / 1000 == 0L) {
                         binding.resendText.text = resources.getString(R.string.resend_sms)
-                        binding.resendText.setTextColor(resources.getColor(R.color.sushi_green_500))
+                        context?.let{
+                        binding.resendText.setTextColor(
+                            ResourceThemeResolver.getThemedColorFromAttr(
+                                it, R.attr.themeColor500)
+                        )
+                    }
                     } else {
                         binding.resendText.text =
                             resources.getString(R.string.resend_sms_in, millisLeft / 1000)

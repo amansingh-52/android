@@ -204,6 +204,8 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                     }
                     showGrofersToast(getString(R.string.logged_in_text))
                     finishActivityWithSuccess(verification)
+                    BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()
+                    BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(UserModel(verification.user?.id.toString(), verification.user?.phone, "" ))
                     trackLoginSuccessful(EventConstants.Key.Login.OTP)
                 } else {
                     if (::runnable.isInitialized) {
@@ -404,6 +406,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                 BaseFcmService.initFcm(this, true)
                 Branch.getInstance().setIdentity(it.user?.id.toString())
                 saveUserDataInSharedPreferences(it)
+                BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()
                 BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(UserModel(it.user?.id.toString(), it.user?.phone, "" ))
                 QuickDeliveryLib.getQuickDeliveryCommunicator().refreshAccessToken(it.accessToken ?: "")
                 it.user?.let { user ->

@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.identification.model.UserModel
+import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.ui.screens.profile.models.ProfileResponse
 import com.grofers.customerapp.utils.LoginSignUpUtils
@@ -15,6 +16,7 @@ import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorOver
 import com.grofers.quickdelivery.common.helpers.LocationAndAddress
 import com.grofers.quickdelivery.ui.base.payments.BasePaymentViewModel
 import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
+import com.zomato.commons.logging.ZCrashLogger
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -48,6 +50,7 @@ class ProfileViewModel @Inject constructor(
                     LoginSignUpUtils.logoutUser(false)
                 }
                 QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
+                BlinkitAnalyticsLibCommunicatorImpl.onAppLogout()
                 BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
                     UserModel(
                         null,
@@ -55,6 +58,8 @@ class ProfileViewModel @Inject constructor(
                         AnalyticsDefaultValue.STRING.value
                     )
                 )
+                ZCrashLogger.setUserIdentifier("null")
+                ZCrashLogger.setString(CommonLib.SharedPrefsKeys.USER_ID, "null")
             }
             _isUserLogoutSuccess.postValue(isLogoutSuccessful)
             _loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.NONE(getScreenType())

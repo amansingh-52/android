@@ -1,8 +1,10 @@
 package com.grofers.customerapp.analyticsclient.branch
 
 import android.content.Context
+import com.grofers.blinkitanalytics.AnalyticsManager
 import com.grofers.blinkitanalytics.base.AnalyticsClient
 import com.grofers.blinkitanalytics.base.Destination
+import com.grofers.blinkitanalytics.base.EventType
 import com.grofers.blinkitanalytics.identification.CommonAnalyticsAttributes
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.analyticsclient.branch.mapper.BranchEventNameMapper
