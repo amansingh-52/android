@@ -47,6 +47,7 @@ class SearchAddressActivity : BaseLocationActivity<ActivitySearchAddressBinding>
         get() = ActivitySearchAddressBinding::inflate
 
     override fun setup() {
+        setOrientationPortrait()
         supportFragmentManager.openBottomSheet(
             SearchAddressBottomSheet.newInstance(intent.extras),
             SEARCH_ADDRESS_TAG

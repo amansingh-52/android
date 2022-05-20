@@ -218,7 +218,6 @@
             tools:node="merge" />
         <activity
             android:name=".ui.screens.address.searchAddress.view.SearchAddressActivity"
-            android:screenOrientation="portrait"
             android:exported="true"
             android:launchMode="singleTop"
             android:theme="@style/BTheme.Transparent.FullScreen"

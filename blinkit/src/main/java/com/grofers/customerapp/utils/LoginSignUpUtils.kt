@@ -14,6 +14,7 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import io.branch.referral.Branch
 import com.grofers.customerapp.ui.aerobar.AeroBar
+import com.grofers.quickdelivery.ui.utils.ProductUtils
 
 object LoginSignUpUtils {
 
@@ -120,5 +121,6 @@ object LoginSignUpUtils {
         AeroBar.removeAerobarAndNotify()
 
         Branch.getInstance().logout()
+        ProductUtils.clearNotifyMeData()
     }
 }
