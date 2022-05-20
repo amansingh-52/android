@@ -35,18 +35,20 @@ abstract class AppDatabase : RoomDatabase() {
 
         fun getDatabase(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
-                INSTANCE = init(context)
+                var localInstance = init(context)
+                INSTANCE = localInstance
                 try {
-                    INSTANCE!!.openHelper.writableDatabase
+                    localInstance.openHelper.writableDatabase
                 } catch (e: Exception) {
-                    INSTANCE!!.openHelper.close()
+                    localInstance.openHelper.close()
                     val dbPath = context.getDatabasePath(DB_NAME)
                     if (SQLiteDatabase.deleteDatabase(dbPath)) {
-                        INSTANCE = init(context)
-                        INSTANCE!!.openHelper.writableDatabase
+                        localInstance = init(context)
+                        INSTANCE = localInstance
+                        localInstance.openHelper.writableDatabase
                     }
                 }
-                return INSTANCE!!
+                return localInstance
             }
         }
 
