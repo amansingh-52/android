@@ -307,9 +307,11 @@ class BlinkitApplication : Application(), Configuration.Provider {
 
             startTracesForPerformanceMonitoring()
 
+            PreferencesManager.init(this)
+            initNetworkKit(this)
+
             initFirebaseRemoteConfig()
 
-            PreferencesManager.init(this)
             DatabaseManager.init(applicationContext)
 
             Places.initialize(applicationContext, getString(R.string.maps_api_key))
@@ -322,7 +324,6 @@ class BlinkitApplication : Application(), Configuration.Provider {
             ResourceUtils.initialize(applicationContext)
 
             initLocationAndAddress()
-            initNetworkKit(this)
 
             QuickDeliveryLib.init(applicationContext)
             QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
