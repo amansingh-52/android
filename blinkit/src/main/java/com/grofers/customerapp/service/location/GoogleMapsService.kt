@@ -22,6 +22,7 @@ import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRe
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocalityApi
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
@@ -160,12 +161,22 @@ class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(device
         if (TextUtils.isEmpty(autocompleteSessionToken)) {
             initAutoCompleteSessionToken()
         }
-        return service.loadPlacesAutoComplete(
+        val placesAutoCompleteResponse = service.loadPlacesAutoComplete(
             searchQuery,
             CommonLib.API_KEY,
             "$latitude,$longitude",
             autocompleteSessionToken
-        ).predictions
+        )
+
+        if (placesAutoCompleteResponse.predictions.isNullOrEmpty() && placesAutoCompleteResponse.errorMessage?.isNotEmpty() == true) {
+            Log.e(
+                TAG,
+                "${placesAutoCompleteResponse.status} ${placesAutoCompleteResponse.errorMessage}",
+                CommonLib.Priority.HIGH
+            )
+        }
+
+        return placesAutoCompleteResponse.predictions
     }
 
     private fun initAutoCompleteSessionToken() {

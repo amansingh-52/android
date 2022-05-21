@@ -47,7 +47,7 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
         try {
             notificationClicked(getEventProperties(payload))
         } catch (t: Throwable) {
-            Timber.tag(TAG).d(t, t.message)
+            Log.e(TAG, t.message, CommonLib.Priority.MEDIUM)
         }
     }
 
@@ -123,6 +123,7 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
     fun handleNotification(payloadBundle: Bundle?) {
         try {
             if(payloadBundle == null) {
+                Log.e(TAG, "Payload bundle is null", CommonLib.Priority.MEDIUM)
                 return
             }
 

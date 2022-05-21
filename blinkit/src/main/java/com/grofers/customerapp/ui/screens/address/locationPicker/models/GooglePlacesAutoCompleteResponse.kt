@@ -8,5 +8,7 @@ data class GooglePlacesAutoCompleteResponse(
     @Expose @SerializedName("predictions")
     val predictions: List<GooglePlacesLocationObject>,
     @Expose @SerializedName("status")
-    val status: String
+    val status: String,
+    @Expose @SerializedName("error_message")
+    val errorMessage: String? = null
 ): Serializable

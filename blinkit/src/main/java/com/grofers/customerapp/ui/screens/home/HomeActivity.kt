@@ -291,6 +291,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             Branch.sessionBuilder(this).withCallback(branchReferralInitListener)
                 .withData(intent?.data).init()
         } catch (e: Exception) {
+            Log.e(tagHome, "Branch sessionBuilder init onCreate ${e.message}", CommonLib.Priority.HIGH)
         }
     }
 
@@ -305,8 +306,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
         // if activity is in foreground (or in backstack but partially visible) launching the same
         // activity will skip onStart, handle this case with reInitSession
-        intent?.putExtra(DeeplinkSourceManager.BRANCH_FORCE_NEW_SESSION, true)
-        Branch.sessionBuilder(this).withCallback(branchReferralInitListener).reInit()
+        try {
+            intent?.putExtra(DeeplinkSourceManager.BRANCH_FORCE_NEW_SESSION, true)
+            Branch.sessionBuilder(this).withCallback(branchReferralInitListener).reInit()
+        } catch (e:Exception) {
+            Log.e(tagHome, "Branch sessionBuilder reInit onNewIntent ${e.message}", CommonLib.Priority.HIGH)
+        }
     }
 
     private fun handleNativeDeeplink() {

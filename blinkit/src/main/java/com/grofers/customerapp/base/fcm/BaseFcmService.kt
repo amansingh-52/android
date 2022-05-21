@@ -183,7 +183,7 @@ abstract class BaseFcmService : FirebaseMessagingService() {
         fun initFcm(context: Context?, onUserStatusChange: Boolean = false) {
             FirebaseMessaging.getInstance().token.addOnCompleteListener { task: Task<String> ->
                 if (!task.isSuccessful) {
-                    Log.d(FCM_TAG, "getInstanceId failed", CommonLib.Priority.HIGH)
+                    Log.e(FCM_TAG, "getInstanceId failed", CommonLib.Priority.HIGH)
                     return@addOnCompleteListener
                 }
 
@@ -196,26 +196,31 @@ abstract class BaseFcmService : FirebaseMessagingService() {
         }
 
         fun updateFCMToken(context: Context?, regToken: String?) {
-            if (regToken?.isNotEmpty() == true) {
-                Log.d(FCM_TAG, "Registration ID received : $regToken", CommonLib.Priority.HIGH)
-                val isNewRegIdStored = DeviceInfo.storeRegistrationId(regToken)
-                val isUpdatedAppVersionStored = DeviceInfo.storeAppVersion(BuildConfig.VERSION_NAME)
+            try {
+                if (regToken?.isNotEmpty() == true) {
+                    Log.e(FCM_TAG, "Registration ID received : $regToken", CommonLib.Priority.HIGH)
+                    val isNewRegIdStored = DeviceInfo.storeRegistrationId(regToken)
+                    val isUpdatedAppVersionStored = DeviceInfo.storeAppVersion(BuildConfig.VERSION_NAME)
 
-                ClevertapManager.registerPushNotification(regToken)
+                    ClevertapManager.registerPushNotification(regToken)
 
-                if (isNewRegIdStored || isUpdatedAppVersionStored) {
-                    Log.d(FCM_TAG, "updating fcm token", CommonLib.Priority.HIGH)
-                    context?.let {
-                        PreferencesManager.remove(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER)
-                        WorkManager.getInstance(it).beginUniqueWork(
-                            Constants.REGISTRATION_WORKER, ExistingWorkPolicy.REPLACE,
-                            builderOneTimeRequest(RegistrationWorker::class.java)
-                        ).enqueue()
+                    if (isNewRegIdStored || isUpdatedAppVersionStored) {
+                        Log.e(FCM_TAG, "updating fcm token", CommonLib.Priority.HIGH)
+                        context?.let {
+                            PreferencesManager.remove(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER)
+                            WorkManager.getInstance(it).beginUniqueWork(
+                                Constants.REGISTRATION_WORKER, ExistingWorkPolicy.REPLACE,
+                                builderOneTimeRequest(RegistrationWorker::class.java)
+                            ).enqueue()
+                        }
+                    } else {
+                        Log.e(FCM_TAG, "token already updated", CommonLib.Priority.HIGH)
                     }
-                } else {
-                    Log.d(FCM_TAG, "token already updated", CommonLib.Priority.HIGH)
-                }
 
+                }
+            }
+            catch (e:Exception) {
+                Log.e(FCM_TAG, e.message, CommonLib.Priority.HIGH)
             }
         }
     }
