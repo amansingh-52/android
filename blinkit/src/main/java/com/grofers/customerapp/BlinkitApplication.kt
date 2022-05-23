@@ -30,6 +30,7 @@ import com.grofers.customerapp.common.BlinkitDatabaseManager
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
+import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.helpers.DbMigrationHelper
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.core.logger.Log
@@ -148,9 +149,16 @@ class BlinkitApplication : Application(), Configuration.Provider {
     }
 
     private val analyticsInitModel by lazy {
+        var advId: String? = null
+         DeviceInfo.getAdvertisingId().let{
+             when {
+                 it != DeviceInfo.DEFAULT -> advId = it
+             }
+         }
         AnalyticsInitModel(
             getAnalyticsConfigExpiryTime(),
-            HostAppConstantHelper.getAppVersion()?.name ?: AnalyticsDefaultValue.STRING.value
+            HostAppConstantHelper.getAppVersion()?.name ?: AnalyticsDefaultValue.STRING.value,
+            advId
         )
     }
 
