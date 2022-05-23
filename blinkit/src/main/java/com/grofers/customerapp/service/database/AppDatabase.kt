@@ -14,7 +14,7 @@ import com.grofers.customerapp.service.database.recentSearches.RecentLocationSea
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.quickdelivery.NetworkLoggingUtils
 import com.grofers.quickdelivery.base.init.ApiExceptionData
-import com.grofers.quickdelivery.base.tracking.transformers.AnalyticsDefaultValue
+import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.zomato.commons.logging.ZCrashLogger
 
 @Database(entities = [Address::class, CartItem::class], version = DB_VERSION, exportSchema = false)

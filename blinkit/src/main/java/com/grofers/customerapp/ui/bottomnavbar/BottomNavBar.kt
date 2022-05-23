@@ -12,6 +12,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import androidx.viewpager2.adapter.FragmentStateAdapter
 import androidx.viewpager2.widget.ViewPager2
+import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.common.addIfNotExists
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
@@ -20,6 +21,8 @@ import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabReselectedListener
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabUnSelectedListener
 import com.grofers.customerapp.ui.bottomnavbar.tabs.TabView
+import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.ui.screens.searchListing.views.SearchListingActivity
 import com.zomato.ui.atomiclib.utils.activity
 
@@ -135,6 +138,7 @@ class BottomNavBar @JvmOverloads constructor(
                         } else {
                             selectTab(tabData.position)
                         }
+                        trackBottomBarClicked(tabData.tabId)
                     }
                 })
             }
@@ -149,6 +153,17 @@ class BottomNavBar @JvmOverloads constructor(
                         }
             
                     }, TAB_VIEW_INFLATE_DURATION)
+    }
+
+    private fun trackBottomBarClicked(tabName: String?) {
+        tabName?.let {
+            InteractionAnalytics.trackClick(
+                hashMapOf(
+                    Pair(Constants.EVENT_NAME, AnalyticsEvent.BottomBarClicked.event),
+                    Pair(Constants.ClickSource, tabName)
+                )
+            )
+        }
     }
     
     fun getTabViewAtPosition(position: Int): TabView? {

@@ -76,8 +76,8 @@ import com.grofers.customerapp.utils.InAppUpdateUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.grofers.quickdelivery.base.tracking.transformers.AnalyticsDefaultValue
-import com.grofers.quickdelivery.base.tracking.transformers.AnalyticsEvent
+import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
+import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.grofers.quickdelivery.common.deeplink.PageConstant.ACCOUNT
@@ -132,11 +132,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private var processedDeeplink: String? = null
     private val listener = object : OnTabClickedListener {
         override fun onTabClicked(tabData: BottomTabData?) {
-            when {
-                !tabData?.title.equals(HOME, true) -> {
-                    trackBottomBarClicked(tabData?.title)
-                }
-            }
             when (tabData?.title?.toLowerCase(Locale.getDefault())) {
                 ACCOUNT.toLowerCase(Locale.getDefault()) -> {
                     homeViewModel.onAeroBarHidden()
@@ -438,17 +433,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             )
 
             binding.bottomNavBar.addOnTabReselectedListener(this@HomeActivity)
-        }
-    }
-
-    private fun trackBottomBarClicked(tabName: String?) {
-        tabName?.let {
-            InteractionAnalytics.trackClick(
-                hashMapOf(
-                    Pair(Constants.EVENT_NAME, AnalyticsEvent.BottomBarClicked.event),
-                    Pair(Constants.ClickSource, tabName)
-                )
-            )
         }
     }
 

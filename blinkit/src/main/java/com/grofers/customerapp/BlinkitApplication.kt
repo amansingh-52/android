@@ -67,7 +67,7 @@ import com.grofers.quickdelivery.base.init.LocationDetails
 import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
 import com.grofers.quickdelivery.base.init.UserAddress
 import com.grofers.quickdelivery.base.init.UserDetails
-import com.grofers.quickdelivery.base.tracking.transformers.AnalyticsDefaultValue
+import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.common.helpers.HostAppConstantHelper
 import com.grofers.quickdelivery.common.preferences.PreferencesManager.CART_ID

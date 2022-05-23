@@ -50,7 +50,7 @@ import com.grofers.quickdelivery.base.action.popup.BottomShowcaseData
 import com.grofers.quickdelivery.base.action.popup.deserializer.BlinkitGenericDialogData
 import com.grofers.quickdelivery.base.interaction.InteractionClickHandler
 import com.grofers.quickdelivery.base.interaction.NextActionListener
-import com.grofers.quickdelivery.base.tracking.transformers.AnalyticsEvent
+import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.base.Provider
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.view.viewrenderer.SnippetSeparatorVR
