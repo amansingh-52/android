@@ -15,6 +15,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.annotation.NonNull
 import androidx.annotation.RequiresApi
+import androidx.lifecycle.Lifecycle
 import androidx.viewbinding.ViewBinding
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.grofers.quickdelivery.base.BaseBottomSheetFragment
@@ -114,5 +115,9 @@ abstract class ViewBindingBottomSheetFragment<VB : ViewBinding> : BaseBottomShee
 
     protected open fun getSpacingHelper(adapter: UniversalAdapter): SpacingHelper {
         return SpacingHelper()
+    }
+
+    protected fun isInResumedState(): Boolean {
+        return lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
     }
 }

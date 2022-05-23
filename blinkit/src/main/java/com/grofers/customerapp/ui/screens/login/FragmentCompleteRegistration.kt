@@ -18,6 +18,7 @@ import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.util.Supplier
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.common.api.CommonStatusCodes
@@ -87,7 +88,7 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
     }
 
     fun setObserver(){
-        loginVM?.verifyOtpLd?.observe(this) { responseBody: Verification ->
+        loginVM?.verifyOtpLd?.observe(viewLifecycleOwner) { responseBody: Verification ->
             verifyPhoneCallback?.setReferralCode(referralCode)
             verifyPhoneCallback?.onSuccessResponse(responseBody)
             trackLoginSuccessful(EventConstants.Key.Login.OTP)
@@ -249,7 +250,10 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
             requireContext()
         )
         val task = client.startSmsRetriever()
-        task.addOnSuccessListener { initiateOtpRequest() }
+        task.addOnSuccessListener {
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+                initiateOtpRequest()
+            }}
         task.addOnFailureListener { }
     }
 

@@ -193,20 +193,28 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
         binding.buttonView.setOnClickListener {
             (activity as? HomeActivity)?.detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
                 override fun gotLocation(location: Location?) {
-                    if (location != null) {
-                        viewModel.onDeviceLocationFetched(location)
-                    } else {
-                        (activity as? HomeActivity)?.showGrofersToast("Device location fetching failed, retry or search fro a location")
+                    if (isInResumedState()) {
+                        if (location != null) {
+                            viewModel.onDeviceLocationFetched(location)
+                        } else {
+                            (activity as? HomeActivity)?.showGrofersToast("Device location fetching failed, retry or search fro a location")
+                        }
                     }
                 }
                 override fun failed() {
-                    (activity as? HomeActivity)?.showGrofersToast("Device location fetching failed, retry or search fro a location")
+                    if (isInResumedState()) {
+                        (activity as? HomeActivity)?.showGrofersToast("Device location fetching failed, retry or search fro a location")
+                    }
                 }
                 override fun showLoader() {
-                    setVisibility(binding.searchProgressView, true)
+                    if (isInResumedState()) {
+                        setVisibility(binding.searchProgressView, true)
+                    }
                 }
                 override fun hideLoader() {
-                    setVisibility(binding.searchProgressView, false)
+                    if (isInResumedState()) {
+                        setVisibility(binding.searchProgressView, false)
+                    }
                 }
             }, DeviceLocation.LocationUpdateType.ONE_SHOT)
         }

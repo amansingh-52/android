@@ -640,14 +640,18 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
 
             override fun onAnimationEnd(p0: Animator?) {
-                binding.lottieSplash.removeAllAnimatorListeners()
-                onAnimationFinished()
-                updateUserAnalyticsAttributes()
+                if (isInResumedState()) {
+                    binding.lottieSplash.removeAllAnimatorListeners()
+                    onAnimationFinished()
+                    updateUserAnalyticsAttributes()
+                }
             }
 
             override fun onAnimationCancel(p0: Animator?) {
-                binding.lottieSplash.removeAllAnimatorListeners()
-                onAnimationFinished()
+                if (isInResumedState()) {
+                    binding.lottieSplash.removeAllAnimatorListeners()
+                    onAnimationFinished()
+                }
             }
 
             override fun onAnimationRepeat(p0: Animator?) {
