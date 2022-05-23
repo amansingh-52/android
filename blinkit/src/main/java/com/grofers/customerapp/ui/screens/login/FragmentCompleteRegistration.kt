@@ -264,17 +264,15 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
     private fun requestNormalOtp() {
         if (loginVM == null) return
         mPhoneNumber?.let { loginVM?.requestOtp(it) }
-        loginVM?.requestOtpLd?.observe(viewLifecycleOwner) { (_, _, message1, isSuccess, isSmsSent, isNewOtpFormat) ->
+        loginVM?.requestOtpLd?.observe(viewLifecycleOwner) { (_, _, message1, isSuccess, isSmsSent, _) ->
             if (isSuccess) {
                 showAToast(message1)
                 smsSent = true
-                maxOtpLength =
-                    if (isNewOtpFormat) OTP_LENGTH_6 else if (oneTapOtpRequest) ONE_TAP_OTP_LENGTH else OTP_LENGTH_4
                 updateOtpTextLength()
             }
             if (!isSuccess || !isSmsSent) {
                 binding.progress.visibility = View.GONE
-//                binding.progress.text = "unable to request verification code, please retry."
+                showAToast(getString(R.string.unable_to_request_otp))
             } else {
                 binding.progress.visibility = View.GONE
             }
@@ -308,14 +306,6 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
         return verificationCode.trim { it <= ' ' }.length == VERIFICATION_CODE_LENGTH
     }
 
-    fun checkSenderNumberValid(senderNum: String?): Boolean {
-        return if (senderNum == null) false else senderNum.contains("GROFRS") || senderNum.contains(
-            "LOCODL"
-        ) || senderNum.contains(
-            "GROFER"
-        ) || senderNum.contains("MOBIKW") || senderNum.contains("IPAYTM") || senderNum.contains("Paytm")
-    }
-
     private fun initOtpRequest() {
         restartTimerForOTP()
         requestOtp()
@@ -325,7 +315,6 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
         binding.resendText.text = resources.getString(R.string.resend_otp_in)
         binding.resendText.setTextColor(resources.getColor(R.color.grey))
         binding.resendText.isEnabled = false
-//        tvForward!!.visibility = View.GONE
         timer = object : CountDownTimer(
             RESEND_OTP_TIME_SECONDS * CommonLib.MS_IN_SECOND,
             CommonLib.MS_IN_SECOND
@@ -360,7 +349,6 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
                     binding.tvToastMessage.text = resources.getString(R.string.resend_otp)
                     binding.resendText.isEnabled = true
                 }
-//                tvForward!!.visibility = View.VISIBLE
             }
         }.start()
     }
@@ -390,18 +378,14 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
                             isOTPAutoDetect = true
                         } else {
                             binding.progress.visibility = View.GONE
-                            if (context != null) {
-//                                otpError.setText(StringUtils.getString(getContext(), R.string.cant_read_otp));
-                            }
+                            showAToast(getString(R.string.cant_read_otp))
                         }
                     }
                 }
                 CommonStatusCodes.TIMEOUT -> {
                     // Waiting for SMS timed out (5 minutes)
                     binding.progress.visibility = View.GONE
-                    if (context != null) {
-//                        otpError.setText(StringUtils.getString(getContext(), R.string.request_timed_out));
-                    }
+                    showAToast(getString(R.string.request_timed_out))
                 }
             }
         }
