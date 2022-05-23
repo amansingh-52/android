@@ -2,6 +2,7 @@ package com.grofers.customerapp.network
 
 import android.content.Context
 import com.grofers.customerapp.network.NetworkConstants.BLINKIT_TAG
+import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.commons.network.NetworkConfig
 import com.zomato.commons.network.NetworkKitInitializer
 
@@ -11,6 +12,11 @@ object BlinkitNetworkKit {
             appContext,
             networkConfig,
             BLINKIT_TAG
+        )
+        ZCrashLogger.dropUIBreadCrumb(
+            this.javaClass.name,
+            ZCrashLogger.UI_TYPE.APPLICATION,
+            ZCrashLogger.UI_EVENT_TYPE.CREATED
         )
     }
 }

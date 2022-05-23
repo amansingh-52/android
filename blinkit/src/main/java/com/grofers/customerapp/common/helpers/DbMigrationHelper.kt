@@ -7,9 +7,9 @@ object DbMigrationHelper {
         cartItems.forEach { cartItem ->
             transformedData.add(
                 com.grofers.quickdelivery.service.database.cart.CartItem(
-                    addTimestamp = cartItem.addTimestamp.toString(),
-                    productId = cartItem.productId?.toInt() ?: 0,
-                    merchantId = cartItem.merchantId.toInt(),
+                    addTimestamp = cartItem.addTimestamp,
+                    productId = cartItem.productId.toInt(),
+                    merchantId = cartItem.merchantId,
                     imageUrl = cartItem.imageUrl,
                     inventory = cartItem.inventory,
                     mrp = cartItem.mrp?.toDouble(),
@@ -18,7 +18,7 @@ object DbMigrationHelper {
                     quantity = cartItem.quantity,
                     unavailableQuantity = cartItem.unavailableQuantity?:0,
                     unit = cartItem.unit,
-                    updationTimestamp = cartItem.updationTimestamp.toString()
+                    updationTimestamp = cartItem.updationTimestamp
                 )
             )
         }

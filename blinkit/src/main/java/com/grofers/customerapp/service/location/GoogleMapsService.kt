@@ -6,7 +6,6 @@ import android.graphics.Bitmap
 import android.location.Location
 import android.os.Bundle
 import android.text.TextUtils
-import android.util.Log
 import android.view.View
 import android.widget.FrameLayout
 import com.google.android.gms.common.api.ApiException
@@ -23,6 +22,7 @@ import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRe
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocalityApi
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
@@ -30,6 +30,7 @@ import com.grofers.customerapp.ui.screens.address.map.MapActivity.Companion.TAG
 import com.grofers.customerapp.ui.screens.address.map.MapsListener
 import com.grofers.customerapp.ui.screens.address.map.models.Polygon
 import com.grofers.quickdelivery.network.NetworkConstants
+import com.zomato.commons.logging.ZLogger
 import com.zomato.commons.network.retrofit.RetrofitHelper
 import java.util.*
 
@@ -153,19 +154,29 @@ class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(device
                     }
                 }.addOnFailureListener { exception: Exception? ->
                     if (exception is ApiException) {
-                        Log.e(TAG, "Place not found: " + exception.statusCode)
+                        ZLogger.eLog(TAG, "Place not found: " + exception.statusCode)
                     }
                 }
         }
         if (TextUtils.isEmpty(autocompleteSessionToken)) {
             initAutoCompleteSessionToken()
         }
-        return service.loadPlacesAutoComplete(
+        val placesAutoCompleteResponse = service.loadPlacesAutoComplete(
             searchQuery,
             CommonLib.API_KEY,
             "$latitude,$longitude",
             autocompleteSessionToken
-        ).predictions
+        )
+
+        if (placesAutoCompleteResponse.predictions.isNullOrEmpty() && placesAutoCompleteResponse.errorMessage?.isNotEmpty() == true) {
+            Log.e(
+                TAG,
+                "${placesAutoCompleteResponse.status} ${placesAutoCompleteResponse.errorMessage}",
+                CommonLib.Priority.HIGH
+            )
+        }
+
+        return placesAutoCompleteResponse.predictions
     }
 
     private fun initAutoCompleteSessionToken() {

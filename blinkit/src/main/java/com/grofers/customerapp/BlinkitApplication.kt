@@ -30,8 +30,10 @@ import com.grofers.customerapp.common.BlinkitDatabaseManager
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
+import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.helpers.DbMigrationHelper
 import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
 import com.grofers.customerapp.network.BlinkitNetworkKit
@@ -147,9 +149,16 @@ class BlinkitApplication : Application(), Configuration.Provider {
     }
 
     private val analyticsInitModel by lazy {
+        var advId: String? = null
+         DeviceInfo.getAdvertisingId().let{
+             when {
+                 it != DeviceInfo.DEFAULT -> advId = it
+             }
+         }
         AnalyticsInitModel(
             getAnalyticsConfigExpiryTime(),
-            HostAppConstantHelper.getAppVersion()?.name ?: AnalyticsDefaultValue.STRING.value
+            HostAppConstantHelper.getAppVersion()?.name ?: AnalyticsDefaultValue.STRING.value,
+            advId
         )
     }
 
@@ -306,9 +315,11 @@ class BlinkitApplication : Application(), Configuration.Provider {
 
             startTracesForPerformanceMonitoring()
 
+            PreferencesManager.init(this)
+            initNetworkKit(this)
+
             initFirebaseRemoteConfig()
 
-            PreferencesManager.init(this)
             DatabaseManager.init(applicationContext)
 
             Places.initialize(applicationContext, getString(R.string.maps_api_key))
@@ -321,7 +332,6 @@ class BlinkitApplication : Application(), Configuration.Provider {
             ResourceUtils.initialize(applicationContext)
 
             initLocationAndAddress()
-            initNetworkKit(this)
 
             QuickDeliveryLib.init(applicationContext)
             QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
@@ -351,14 +361,19 @@ class BlinkitApplication : Application(), Configuration.Provider {
     }
 
     private fun isMainProcess(): Boolean {
-        val am = getSystemService(ACTIVITY_SERVICE) as ActivityManager
-        val processInfoList = am.runningAppProcesses
-        val mainProcessName = packageName
-        val myPid = Process.myPid()
-        for (info in processInfoList) {
-            if (info.pid == myPid && mainProcessName == info.processName) {
-                return true
+        try {
+            (getSystemService(ACTIVITY_SERVICE) as? ActivityManager)?.let {
+                val processInfoList = it.runningAppProcesses
+                val mainProcessName = packageName
+                val processId = Process.myPid()
+                for (info in processInfoList) {
+                    if (info.pid == processId && mainProcessName == info.processName) {
+                        return true
+                    }
+                }
             }
+        } catch (e:Exception) {
+            Log.e(TAG, "isMainProcess: ${e.message}", CommonLib.Priority.HIGH)
         }
         return false
     }

@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Looper
-import android.util.Log
+import com.grofers.customerapp.core.logger.Log
 import androidx.core.app.ActivityCompat
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.ResolvableApiException
@@ -15,6 +15,7 @@ import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.core.TrackActionPayload
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
+import com.zomato.commons.logging.ZLogger
 import java.lang.ref.WeakReference
 
 /**
@@ -168,10 +169,9 @@ object DeviceLocation : LocationListener {
         context?.get()?.let {
             mSettingsClient?.checkLocationSettings(mLocationSettingsRequest)
                 ?.addOnSuccessListener(it as Activity) {
-                    Log.d(
+                    ZLogger.log(
                         "OnSuccess",
-                        "Reached on Success on Request location",
-                        null
+                        "Reached on Success on Request location"
                     )
                     requestForLocationIfEnabled()
                 }
@@ -187,7 +187,7 @@ object DeviceLocation : LocationListener {
                                 Log.e(
                                     "LocationSettingsClient",
                                     IllegalStateException("LocationSettingsClient: Max Retries Reached").message,
-                                    null
+                                    CommonLib.Priority.MEDIUM
                                 )
                                 locationSettingsResolutionRetryCount = 0
                                 locationResultCallback?.apply {
@@ -201,7 +201,7 @@ object DeviceLocation : LocationListener {
                                 LOCATION_SETTINGS
                             )
                         } catch (ex: Exception) {
-                            Log.e("LocationSettingsClient", ex.message, null)
+                            Log.e("LocationSettingsClient", ex.message, CommonLib.Priority.MEDIUM)
                             locationResultCallback?.apply {
                                 failed()
                             }
@@ -213,7 +213,7 @@ object DeviceLocation : LocationListener {
                             Log.e(
                                 "LocationSettingsClient",
                                 IllegalStateException("LocationSettingsClient: Settings change unavailable").message,
-                                null
+                                CommonLib.Priority.MEDIUM
                             )
                         }
                     }

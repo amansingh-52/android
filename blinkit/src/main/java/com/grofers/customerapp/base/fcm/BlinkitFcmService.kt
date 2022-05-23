@@ -46,20 +46,24 @@ class BlinkitFcmService : BaseFcmService() {
     }
 
     private fun showZomatoChatNotification(notificationPayload: HashMap<String, String>) {
-        val deeplink = notificationPayload[CommonLib.BundleConstants.DEEPLINK_URI]
-        deeplink?.let {
-            notificationPayload[DEEPLINK] = it
-            val intent = Intent(applicationContext, CustomerSupportActivity::class.java)
-            intent.putExtra(CommonLib.BundleConstants.DEEPLINK_URI, deeplink)
-            ChatSdkNotificationUtil.generateNotification(
-                notificationPayload,
-                intent,
-                R.drawable.ic_logo_blinkit_white,
-                R.mipmap.ic_launcher,
-                ContextCompat.getColor(
-                    applicationContext, R.color.GRO3
+        try {
+            val deeplink = notificationPayload[CommonLib.BundleConstants.DEEPLINK_URI]
+            deeplink?.let {
+                notificationPayload[DEEPLINK] = it
+                val intent = Intent(applicationContext, CustomerSupportActivity::class.java)
+                intent.putExtra(CommonLib.BundleConstants.DEEPLINK_URI, deeplink)
+                ChatSdkNotificationUtil.generateNotification(
+                    notificationPayload,
+                    intent,
+                    R.drawable.ic_logo_blinkit_white,
+                    R.mipmap.ic_launcher,
+                    ContextCompat.getColor(
+                        applicationContext, R.color.GRO3
+                    )
                 )
-            )
+            }
+        } catch (e:Exception) {
+            Log.e(FCM_TAG, "ZomatoChatNotification ${e.message}", CommonLib.Priority.HIGH)
         }
     }
 
