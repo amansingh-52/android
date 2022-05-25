@@ -39,8 +39,15 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
+    override fun onUserAccessTokenRefresh() {
+        viewModelScope.launch(apiCoroutineContext) {
+            createPaymentsClient(callback = null)
+        }
+        super.onUserAccessTokenRefresh()
+    }
+
     override fun onAddressChange(locationAndAddress: LocationAndAddress) {}
-    
+
     fun fetchLogoutResponse() {
         viewModelScope.launch {
             val isLogoutSuccessful = apiFetcher.fetchLogoutData().success ?: false
@@ -60,6 +67,7 @@ class ProfileViewModel @Inject constructor(
                 )
                 ZCrashLogger.setUserIdentifier("null")
                 ZCrashLogger.setString(CommonLib.SharedPrefsKeys.USER_ID, "null")
+                deletePaymentsClient()
             }
             _isUserLogoutSuccess.postValue(isLogoutSuccessful)
             _loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.NONE(getScreenType())
