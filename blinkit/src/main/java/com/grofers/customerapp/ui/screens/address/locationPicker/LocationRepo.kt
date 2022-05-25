@@ -72,7 +72,7 @@ class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class
                     predictionList.add(
                         GooglePlacesLocationObject(
                             null,
-                            null,
+                            prediction.placeId,
                             prediction.getFullText(null).toString()
                         )
                     )

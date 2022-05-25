@@ -142,7 +142,7 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo,
                 val predictionList = mutableListOf<GooglePlacesLocationObject>()
 
                 for (prediction in response.autocompletePredictions) {
-                    predictionList.add(GooglePlacesLocationObject(null, null, prediction.getFullText(null).toString()))
+                    predictionList.add(GooglePlacesLocationObject(null, prediction.placeId, prediction.getFullText(null).toString()))
                 }
                 if(predictionList.isValidList()) {
                     _curatedAddressMapLiveData.postValue(_curatedAddressMapLiveData.value?.apply {
