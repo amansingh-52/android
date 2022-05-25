@@ -126,7 +126,7 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo,
     fun fetchLocationInfo(googlePlaces: GooglePlacesLocationObject, viewHolderType: Int) {
         viewModelScope.launch(apiCoroutineContext) {
             showLoader(true)
-            val itemLocationInfo = apiRepo.getLocationInfo(googlePlaces.placeId, googlePlaces.lat, googlePlaces.lon)
+            val itemLocationInfo = apiRepo.getLocationInfo(googlePlaces.placeId, null, null)
             _locationInfoLiveData.postValue(itemLocationInfo)
         }
     }

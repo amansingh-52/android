@@ -10,14 +10,18 @@ import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
+import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.ApiRequestType
 import com.grofers.quickdelivery.base.BaseViewModel
 import com.grofers.quickdelivery.base.ScreenType
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorOverlayDataType
 import com.zomato.commons.common.SingleLiveEvent
+import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class HomeViewModel(private val repository: HomeRepository) : BaseViewModel(),
+@HiltViewModel
+class HomeViewModel @Inject constructor() : BaseViewModel(),
     OnTabSelectedListener {
     val showAerobarEvent = SingleLiveEvent<Pair<Boolean, Boolean>>()
     private val _shimmerBgVisibility = MutableLiveData<Boolean>()
@@ -27,6 +31,9 @@ class HomeViewModel(private val repository: HomeRepository) : BaseViewModel(),
     private val _aerobarVisibilityLD = MutableLiveData<Boolean>()
     val aerobarVisibilityLD: LiveData<Boolean>
         get() = _aerobarVisibilityLD
+
+    @Inject
+    lateinit var remoteConfigUtils: RemoteConfigUtils
 
     fun fetchConfigs(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
         viewModelScope.launch(apiCoroutineContext) {
@@ -41,7 +48,8 @@ class HomeViewModel(private val repository: HomeRepository) : BaseViewModel(),
                 ConfigCall.fetchPrimaryConfig(
                     currentLocation,
                     shouldFetchNearestAddress = shouldFetchNearestAddress,
-                    previousLatLon
+                    previousLatLon,
+                    remoteConfigUtils
                 )
             }
             viewModelScope.launch(apiCoroutineContext) {

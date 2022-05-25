@@ -49,7 +49,7 @@ class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(device
     lateinit var googleMap: GoogleMap
     lateinit var startingLocality: String
     lateinit var context: Context
-    lateinit var autocompleteSessionToken: String
+    private var autocompleteSessionToken: AutocompleteSessionToken? = null
     lateinit var poiMarker: Bitmap
     private val service = RetrofitHelper.createNormalClientService(
         NetworkConstants.QUICK_DELIVERY_TAG,
@@ -133,7 +133,9 @@ class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(device
         onSuccessListener: OnSuccessListener<FindAutocompletePredictionsResponse>
     ) {
 
-        val token = AutocompleteSessionToken.newInstance()
+        if (autocompleteSessionToken == null) {
+            initAutoCompleteSessionToken()
+        }
         // Create a RectangularBounds object.
         val bounds = RectangularBounds.newInstance(
             LatLng(6.4626999, 68.1097),
@@ -145,33 +147,25 @@ class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(device
                 // Call either setLocationBias() OR setLocationRestriction().
                 .setLocationRestriction(bounds)
                 .setCountries("IN")
-                .setSessionToken(token)
+                .setSessionToken(autocompleteSessionToken)
                 .setQuery(searchQuery)
                 .build()
         placesClient?.run {
             findAutocompletePredictions(request)
-                .addOnSuccessListener(onSuccessListener) /*{ response: FindAutocompletePredictionsResponse ->
-                    for (prediction in response.autocompletePredictions) {
-                        val predictionList = mutableListOf<GooglePlacesLocationObject>()
-                        predictionList.add(GooglePlacesLocationObject(null, null, prediction.getFullText(null).toString()))
-                    }
-                }*/.addOnFailureListener { exception: Exception? ->
+                .addOnSuccessListener(onSuccessListener).addOnFailureListener { exception: Exception? ->
                     if (exception is ApiException) {
-                        ZLogger.eLog(TAG, "Place not found: " + exception.statusCode)
+                        Log.e(TAG, "Place not found: " + exception.statusCode, CommonLib.Priority.HIGH)
                     }
                 }
-        }
-        if (TextUtils.isEmpty(autocompleteSessionToken)) {
-            initAutoCompleteSessionToken()
         }
     }
 
     private fun initAutoCompleteSessionToken() {
-        autocompleteSessionToken = UUID.randomUUID().toString()
+        autocompleteSessionToken = AutocompleteSessionToken.newInstance()
     }
 
     override fun resetAutoCompleteSessionToken() {
-        autocompleteSessionToken = ""
+        autocompleteSessionToken = null
     }
 
     override fun initializeMap(

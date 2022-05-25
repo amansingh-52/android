@@ -2359,9 +2359,9 @@ public class CommonLib {
 //        }
 //    }
 //
-    public static boolean updateConfig(PrimaryConfigData config, boolean checkForServiceArea) {
+    public static void updateConfig(PrimaryConfigData config) {
 
-        if (config.isSuccess() && (!checkForServiceArea || config.isServiceArea())) {
+        if (config.isSuccess() && (config.isServiceArea())) {
             PreferencesManager.INSTANCE
                     .putString(CommonLib.SharedPrefsKeys.VERIFICATION_NUMBER, config.getVerificationNUmber())
                     .putString(CommonLib.SharedPrefsKeys.HELPLINE, config.getHelpline())
@@ -2385,9 +2385,8 @@ public class CommonLib {
             if (config.getAboutThisReleaseSessionTime() != -1) {
                 PreferencesManager.INSTANCE.putLong(SharedPrefsKeys.ABOUT_THIS_RELEASE_SESSION_TIME, config.getAboutThisReleaseSessionTime());
             }
-            return true;
         }
-        return false;
+
     }
 
     //

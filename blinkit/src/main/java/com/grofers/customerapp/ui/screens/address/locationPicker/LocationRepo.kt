@@ -55,6 +55,9 @@ class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class
 
     suspend fun getLocationInfo(id: String?, lat: String?, lon: String?): ApiLocationInfoResponse {
         _loaderViewLd.postValue(true)
+        if (id?.isNotEmpty() == true) {
+            locationService.resetAutoCompleteSessionToken()
+        }
         return service.getLocationInfo(id, lat, lon)
     }
 

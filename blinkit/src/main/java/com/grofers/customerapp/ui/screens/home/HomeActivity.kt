@@ -17,6 +17,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
+import androidx.activity.viewModels
 import androidx.core.app.ActivityCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.LiveData
@@ -151,12 +152,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
     }
 
-    private val homeViewModel by lazy {
-        ViewModelProvider(
-            this,
-            ViewModelProviderFactory(HomeViewModel::class.java) { HomeViewModel(HomeRepository()) }
-        ).get(HomeViewModel::class.java)
-    }
+    private val homeViewModel by viewModels<HomeViewModel>()
 
     private val deviceLocationResultCallback by lazy {
         var shouldFetchNearestAddress = false

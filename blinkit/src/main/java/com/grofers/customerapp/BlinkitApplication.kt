@@ -311,6 +311,8 @@ class BlinkitApplication : Application(), Configuration.Provider {
             ActivityLifecycleCallback.register(this)
             super.onCreate()
 
+            remoteConfigUtils.init()
+
             ZCrashLogger.initCrashlytics(true)
 
             startTracesForPerformanceMonitoring()
