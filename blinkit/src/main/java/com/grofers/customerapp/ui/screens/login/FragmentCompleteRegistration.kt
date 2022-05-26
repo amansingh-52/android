@@ -356,7 +356,7 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
     inner class SmsListener : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
             val bundle = intent.extras
-            if (bundle != null) {
+            if (bundle != null && isInResumedState()) {
                 if (SmsRetriever.SMS_RETRIEVED_ACTION == intent.action) readSmsThroughRetriever(
                     bundle
                 )
