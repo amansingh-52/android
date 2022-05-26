@@ -132,7 +132,14 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
                     Log.e(TAG, "Ignore payload: $payloadBundle", CommonLib.Priority.HIGH)
                 }
                 else -> {
-                    CleverTapAPI.createNotification(BlinkitApplication.applicationContext(), payloadBundle)
+                    payloadBundle.putString(
+                        BaseFcmService.CT_NOTIFICATION_DEEPLINK,
+                        NotificationUtil.getUpdatedDeeplink(payloadBundle.toHashMap())
+                    )
+                    CleverTapAPI.createNotification(
+                        BlinkitApplication.applicationContext(),
+                        payloadBundle
+                    )
                     notificationViewed(getEventProperties(payloadBundle.toHashMap()))
                 }
             }

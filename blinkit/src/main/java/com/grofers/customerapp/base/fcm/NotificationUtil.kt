@@ -61,6 +61,15 @@ object NotificationUtil {
         notificationBundle.getString(BaseFcmService.CT_NOTIFICATION_TITLE, "").isEmpty() ||
                 notificationBundle.getString(BaseFcmService.CT_NOTIFICATION_BODY, "").isEmpty()
 
+    fun getUpdatedDeeplink(payloadMap: HashMap<String, Any?>) : String {
+        val deeplink = payloadMap[BaseFcmService.CT_NOTIFICATION_DEEPLINK].toString()
+        val campaignId = payloadMap[BaseFcmService.CT_NOTIFICATION_CAMPAIGN_ID].toString()
+        val uriBuilder = Uri.parse(deeplink).buildUpon()
+        uriBuilder.appendQueryParameter(BaseFcmService.CAMPAIGN_ID, campaignId)
+
+        return uriBuilder.build().toString()
+    }
+
     fun shouldShowNotification(
         notificationPayload: HashMap<String, String>,
         shouldSave: Boolean = false

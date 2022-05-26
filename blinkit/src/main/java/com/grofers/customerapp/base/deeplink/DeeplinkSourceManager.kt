@@ -4,6 +4,8 @@ import android.net.Uri
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import org.json.JSONObject
+import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.events.models.EventConstants
 
 object DeeplinkSourceManager {
     const val BRANCH_DEEPLINK_PATH = "\$deeplink_path"
@@ -47,6 +49,7 @@ object DeeplinkSourceManager {
     }
 
     fun sendDeeplinkFiredEvent(properties: HashMap<String, String>) {
-        //AnalyticsManager.track(TrackPayload(DEEPLINK_FIRED, properties))
+        properties["event_name"] = EventConstants.Name.DEEPLINK_FIRED
+        InteractionAnalytics.trackAction(properties as HashMap<String, Any?>)
     }
 }
