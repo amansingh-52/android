@@ -3,6 +3,7 @@ package com.grofers.customerapp.ui.screens.address.searchAddress
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
@@ -23,7 +24,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
-class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel() {
+class SearchAddressViewModel(private val apiRepo: LocationRepo,
+                             private val placesClient: PlacesClient
+) : BaseViewModel() {
 
     private val _curatedAddressMapLiveData: MutableLiveData<HashMap<Int, ArrayList<RecyclerViewDataInterface>>> =
         MutableLiveData()
@@ -123,7 +126,7 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
     fun fetchLocationInfo(googlePlaces: GooglePlacesLocationObject, viewHolderType: Int) {
         viewModelScope.launch(apiCoroutineContext) {
             showLoader(true)
-            val itemLocationInfo = apiRepo.getLocationInfo(googlePlaces.placeId, googlePlaces.lat, googlePlaces.lon)
+            val itemLocationInfo = apiRepo.getLocationInfo(googlePlaces.placeId, null, null)
             _locationInfoLiveData.postValue(itemLocationInfo)
         }
     }
@@ -131,16 +134,23 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo) : BaseViewModel(
     private fun fetchSuggestionsFromAPI(query: String) {
         searchSuggestionJob?.cancel()
         searchSuggestionJob = viewModelScope.launch(apiCoroutineContext) {
-            val googleLocationSuggestions = apiRepo.getSearchSuggestions(query,
+            apiRepo.getSearchSuggestions(query,
                 PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, ""),
-                PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "")
-            )
+                PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, ""),
+                placesClient
+            ) { response ->
+                val predictionList = mutableListOf<GooglePlacesLocationObject>()
 
-            if(googleLocationSuggestions.isValidList()) {
-                _curatedAddressMapLiveData.postValue(_curatedAddressMapLiveData.value?.apply {
-                    put(ViewHolderType.SUGGESTION_ITEM, ArrayList(googleLocationSuggestions))
-                })
+                for (prediction in response.autocompletePredictions) {
+                    predictionList.add(GooglePlacesLocationObject(null, prediction.placeId, prediction.getFullText(null).toString()))
+                }
+                if(predictionList.isValidList()) {
+                    _curatedAddressMapLiveData.postValue(_curatedAddressMapLiveData.value?.apply {
+                        put(ViewHolderType.SUGGESTION_ITEM, ArrayList(predictionList))
+                    })
+                }
             }
+
         }
     }
 

@@ -1,6 +1,8 @@
 package com.grofers.customerapp.di
 
 import android.content.Context
+import com.google.android.libraries.places.api.Places
+import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.GrofersToast
 import com.grofers.customerapp.common.deviceInfo.DeviceInfoRepo
 import com.grofers.customerapp.utils.InAppUpdateUtils
@@ -47,6 +49,12 @@ object BlinkitModule {
     @Singleton
     fun providesInAppUpdateUtils(@ApplicationContext context: Context): InAppUpdateUtils {
         return InAppUpdateUtils(context)
+    }
+
+    @Provides
+    @Singleton
+    fun providesPlacesClient(@ApplicationContext context: Context): PlacesClient {
+        return Places.createClient(context)
     }
 
 }

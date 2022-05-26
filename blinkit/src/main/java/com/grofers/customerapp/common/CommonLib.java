@@ -157,10 +157,6 @@ public class CommonLib {
      * The constant PAYMENTMODE_INTENT_EXTRA.
      */
     public static final String PAYMENT_MODE = "payment_mode";
-    /**
-     * The constant API_KEY.
-     */
-    public static String API_KEY = BuildConfig.API_KEY;
 
     public static final String NA = "NA";
 
@@ -2363,9 +2359,9 @@ public class CommonLib {
 //        }
 //    }
 //
-    public static boolean updateConfig(PrimaryConfigData config, boolean checkForServiceArea) {
+    public static void updateConfig(PrimaryConfigData config) {
 
-        if (config.isSuccess() && (!checkForServiceArea || config.isServiceArea())) {
+        if (config.isSuccess() && (config.isServiceArea())) {
             PreferencesManager.INSTANCE
                     .putString(CommonLib.SharedPrefsKeys.VERIFICATION_NUMBER, config.getVerificationNUmber())
                     .putString(CommonLib.SharedPrefsKeys.HELPLINE, config.getHelpline())
@@ -2389,10 +2385,8 @@ public class CommonLib {
             if (config.getAboutThisReleaseSessionTime() != -1) {
                 PreferencesManager.INSTANCE.putLong(SharedPrefsKeys.ABOUT_THIS_RELEASE_SESSION_TIME, config.getAboutThisReleaseSessionTime());
             }
-            CommonLib.API_KEY = config.getGoogleAPIKey();
-            return true;
         }
-        return false;
+
     }
 
     //

@@ -8,7 +8,7 @@ import androidx.viewpager.widget.PagerAdapter
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.customerapp.R
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.grofers.quickdelivery.base.tracking.transformers.AnalyticsDefaultValue
+import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 
 /**
  * Created by ekansh on 17/03/17.

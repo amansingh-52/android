@@ -43,7 +43,6 @@ android {
                 cleverTapAccountId: "TEST-5ZZ-455-W45Z",
                 cleverTapToken    : "TEST-554-115",
         ]
-        buildConfigField("String", "API_KEY", API_KEY)
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 

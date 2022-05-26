@@ -56,18 +56,8 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.NetworkLoggingUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
-import com.grofers.quickdelivery.base.init.AddressSelectionType
-import com.grofers.quickdelivery.base.init.ApiExceptionData
-import com.grofers.quickdelivery.base.init.AppVersion
-import com.grofers.quickdelivery.base.init.ContactDetails
-import com.grofers.quickdelivery.base.init.HostAppType
-import com.grofers.quickdelivery.base.init.InitModel
-import com.grofers.quickdelivery.base.init.LoadingErrorStateData
-import com.grofers.quickdelivery.base.init.LocationDetails
-import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
-import com.grofers.quickdelivery.base.init.UserAddress
-import com.grofers.quickdelivery.base.init.UserDetails
-import com.grofers.quickdelivery.base.tracking.transformers.AnalyticsDefaultValue
+import com.grofers.quickdelivery.base.init.*
+import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.common.helpers.HostAppConstantHelper
 import com.grofers.quickdelivery.common.preferences.PreferencesManager.CART_ID
@@ -293,6 +283,12 @@ class BlinkitApplication : Application(), Configuration.Provider {
                     )
                 }
             }
+
+            override fun onPageRenderingCompleted(renderedPage: RenderedPage) {
+                if (renderedPage === RenderedPage.FEED) {
+                    stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER)
+                }
+            }
         }
     }
 
@@ -310,6 +306,8 @@ class BlinkitApplication : Application(), Configuration.Provider {
         if (isMainProcess()) {
             ActivityLifecycleCallback.register(this)
             super.onCreate()
+
+            remoteConfigUtils.init()
 
             ZCrashLogger.initCrashlytics(true)
 

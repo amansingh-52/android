@@ -9,6 +9,7 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigValue;
 import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
+import com.grofers.customerapp.BuildConfig;
 import com.grofers.customerapp.R;
 import com.grofers.customerapp.common.CommonLib;
 import com.grofers.customerapp.common.models.application.PrimaryConfigData;
@@ -17,6 +18,8 @@ import com.grofers.customerapp.common.models.cart.DialogBoxData;
 import com.grofers.customerapp.common.models.notification.NotificationChannels;
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager;
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants;
+import com.zomato.commons.logging.ZCrashLogger;
+import com.zomato.commons.logging.ZLogger;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,11 +42,6 @@ public class RemoteConfigUtils {
     private boolean isFirebaseConfigFetched;
     private List<String> httpErrorTrackingKeys;
     private List<Integer> httpErrorCodesToTrack;
-    private final MutableLiveData<Boolean> isConfigSavedLiveData = new MutableLiveData<>();
-
-    public RemoteConfigUtils() {
-        initFirebaseRemoteConfig();
-    }
 
     public PrimaryConfigData getServerConfig() {
         return serverConfig;
@@ -65,6 +63,31 @@ public class RemoteConfigUtils {
 
         //activating last fetched config
         firebaseRemoteConfig.activate();
+
+        fetchFirebaseRemoteConfig();
+    }
+
+    public void init() {
+        initFirebaseRemoteConfig();
+    }
+
+    private void fetchFirebaseRemoteConfig() {
+        //Fetch config from Firebase
+        //setting cache_expiration to 0 in DEBUG mode and getting it from config in production.
+        // @see <a href="https://firebase.google.com/docs/remote-config/android#caching">Official Doc</a>
+        isFirebaseConfigFetched = false;
+        long firebaseCacheExpiration = BuildConfig.DEBUG ? 0L : firebaseRemoteConfig.getLong(Parameters.CACHE_EXPIRATION);
+        firebaseRemoteConfig
+                .fetch(firebaseCacheExpiration)
+                .addOnSuccessListener(onSuccess -> {
+                    isFirebaseConfigFetched = true;
+                    firebaseRemoteConfig.activate();
+                })
+                .addOnFailureListener(e -> {
+                    isFirebaseConfigFetched = true;
+                    firebaseRemoteConfig.activate();
+                    ZCrashLogger.logAndPrintException(e);
+                });
     }
 
     /*public void refreshAnalyticsConfiguration() {
@@ -75,20 +98,15 @@ public class RemoteConfigUtils {
         PerformanceMonitoringManager.INSTANCE.stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_CONFIG_RESPONSE);
     }
 
-    public MutableLiveData<Boolean> savePrimaryConfig(PrimaryConfigData configuration, final boolean checkForServiceArea) {
+    public void savePrimaryConfig(PrimaryConfigData configuration) {
         serverConfig = configuration;
         isServerConfigFetched = true;
-        sendConfigSuccess(checkForServiceArea);
+        sendConfigSuccess();
 
-        return isConfigSavedLiveData;
     }
 
-    private void sendConfigSuccess(boolean checkForServiceArea) {
-        if (isLatestConfigFetched()) {
-            boolean isServerConfigSaved = CommonLib.updateConfig(serverConfig, checkForServiceArea);
-
-            isConfigSavedLiveData.postValue(isServerConfigSaved);
-        }
+    private void sendConfigSuccess() {
+        CommonLib.updateConfig(serverConfig);
     }
 
     public void onPrimaryConfigFailed() {
@@ -99,10 +117,6 @@ public class RemoteConfigUtils {
     public void invalidate() {
         isServerConfigFetched = false;
         isFirebaseConfigFetched = false;
-    }
-
-    public boolean isLatestConfigFetched() {
-        return (isServerConfigFetched && isFirebaseConfigFetched);
     }
 
     public Long getMerchantId() {
@@ -506,6 +520,7 @@ public class RemoteConfigUtils {
     }
 
     public class Parameters {
+        public static final String CACHE_EXPIRATION = "cache_expiration_seconds";
         public static final String APP_INDEXING_EXPIRATION_SEC = "app_index_expiration_sec";
         public static final String USE_MAPS_FOR_USER_ADDRESS = "use_maps";
         public static final String OD_CANCELLTION_CHARGES_WARNING = "od_cancel_charge_cell_text";

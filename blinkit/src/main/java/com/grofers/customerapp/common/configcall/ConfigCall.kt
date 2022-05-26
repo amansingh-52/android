@@ -10,6 +10,7 @@ import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringM
 import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
+import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.zomato.commons.logging.ZCrashLogger
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
@@ -49,10 +50,12 @@ object ConfigCall {
         }
     }
 
+    //TODO: Shubham, pass remoteConfigUtils using Inject
     suspend fun fetchPrimaryConfig(
         currentLatLon: LatLon?,
         shouldFetchNearestAddress: Boolean,
-        previousLatLon: LatLon?
+        previousLatLon: LatLon?,
+        remoteConfigUtils: RemoteConfigUtils
     ) {
         val headers: MutableMap<String, String> = mutableMapOf()
         val currentLat = currentLatLon?.lat
@@ -86,11 +89,12 @@ object ConfigCall {
                         previousLatLon?.lat.toString(),
                         previousLatLon?.lon.toString()
                     )
-                    fetchPrimaryConfig(previousLatLon, false, null)
+                    fetchPrimaryConfig(previousLatLon, false, null, remoteConfigUtils)
                     refetchLocationChangeConfigCount++
                 } else {
                     appPrimaryConfigData = it
                     appConfigRefreshFlow.emit(it)
+                    remoteConfigUtils.savePrimaryConfig(it)
                 }
                 PreferencesManager.putString(CommonLib.MERCHANT_ID, it.merchantId.toString())
             }

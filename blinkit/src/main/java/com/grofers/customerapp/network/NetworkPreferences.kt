@@ -58,7 +58,7 @@ internal class NetworkPreferences : NetworkPreferencesInterface {
 //        setGuestAccessTokenInPrefs(accessToken);
     }
 
-    override fun getApiKey(): String = NetworkConstants.HeaderValues.API_KEY
+    override fun getApiKey(): String = ""
 
     override fun getClientId(): String = NetworkConstants.HeaderValues.CLIENT_ID
 

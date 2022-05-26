@@ -2,6 +2,8 @@ package com.grofers.customerapp.ui.screens.address.locationPicker
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.google.android.gms.tasks.OnSuccessListener
+import com.google.android.libraries.places.api.net.FindAutocompletePredictionsResponse
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
@@ -53,19 +55,34 @@ class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class
 
     suspend fun getLocationInfo(id: String?, lat: String?, lon: String?): ApiLocationInfoResponse {
         _loaderViewLd.postValue(true)
+        if (id?.isNotEmpty() == true) {
+            locationService.resetAutoCompleteSessionToken()
+        }
         return service.getLocationInfo(id, lat, lon)
     }
 
     fun getSearchSuggestionResults(query: String, placesClient: PlacesClient) {
         _getSearchSuggestionsJob?.cancel()
         _getSearchSuggestionsJob = CoroutineScope(Dispatchers.IO).launch(ExceptionHandlerHelper.defaultExceptionHandler) {
-            val response = locationService.getSuggestionsForString(
+            locationService.getSuggestionsForString(
                 query,
                 PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, ""),
                 PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, ""),
                 placesClient
-            )
-            _searchResultsLd.postValue(response)
+            ) { response ->
+                val predictionList = mutableListOf<GooglePlacesLocationObject>()
+                for (prediction in response.autocompletePredictions) {
+                    predictionList.add(
+                        GooglePlacesLocationObject(
+                            null,
+                            prediction.placeId,
+                            prediction.getFullText(null).toString()
+                        )
+                    )
+                }
+                _searchResultsLd.postValue(predictionList)
+            }
+
         }
     }
 
@@ -123,8 +140,10 @@ class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class
         return service.deleteUserAddress(addressId)
     }
 
-    suspend fun getSearchSuggestions(query: String, latitude: String, longitude: String) : List<GooglePlacesLocationObject> {
-        return locationService.getSuggestionsForString(query, latitude, longitude)
+    suspend fun getSearchSuggestions(query: String, latitude: String, longitude: String, placesClient: PlacesClient
+                                     , onSuccessListener: OnSuccessListener<FindAutocompletePredictionsResponse>)
+    {
+        return locationService.getSuggestionsForString(query, latitude, longitude, placesClient, onSuccessListener)
     }
 
     suspend fun saveUserAddress(address: Address): Address {

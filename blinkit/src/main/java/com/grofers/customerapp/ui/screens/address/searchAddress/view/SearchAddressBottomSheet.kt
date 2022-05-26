@@ -13,6 +13,7 @@ import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.screen.ScreenEventName
@@ -60,9 +61,16 @@ import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.molecules.VSearchBar
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import com.zomato.ui.atomiclib.utils.setTextData
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
+@AndroidEntryPoint
 class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddressBinding>(),
     LocationSearchAdapter.LocationInteraction {
+
+    @Inject
+    lateinit var placesClient: PlacesClient
+
     private val heightFactor = 0.95
     private var searchAdapter: LocationSearchAdapter? = null
 
@@ -74,7 +82,8 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     private val viewModel: SearchAddressViewModel by lazy {
         val supplier: Supplier<SearchAddressViewModel> = Supplier<SearchAddressViewModel> {
             SearchAddressViewModel(
-                LocationRepo()
+                LocationRepo(),
+                placesClient
             )
         }
         ViewModelProvider(

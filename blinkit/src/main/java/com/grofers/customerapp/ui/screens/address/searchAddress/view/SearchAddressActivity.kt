@@ -4,6 +4,7 @@ import android.content.Intent
 import android.view.LayoutInflater
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
+import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.openBottomSheet
@@ -17,7 +18,9 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.init.AddressSelectionType
 import com.grofers.quickdelivery.common.deeplink.QDPageCustomModel
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
+import dagger.hilt.android.AndroidEntryPoint
 import java.io.Serializable
+import javax.inject.Inject
 
 const val SEARCH_ADDRESS_TAG = "search_address"
 
@@ -27,12 +30,17 @@ enum class SearchAddressScreenSource {
     BASE_APP_NON_SERVICEABLE,
 }
 
+@AndroidEntryPoint
 class SearchAddressActivity : BaseLocationActivity<ActivitySearchAddressBinding>() {
+
+    @Inject
+    lateinit var placesClient: PlacesClient
 
     private val viewModel: SearchAddressViewModel by lazy {
         val supplier: Supplier<SearchAddressViewModel> = Supplier<SearchAddressViewModel> {
             SearchAddressViewModel(
-                LocationRepo()
+                LocationRepo(),
+                placesClient
             )
         }
         ViewModelProvider(
