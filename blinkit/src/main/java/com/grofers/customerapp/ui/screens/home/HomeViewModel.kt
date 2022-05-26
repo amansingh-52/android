@@ -37,7 +37,6 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
 
     fun fetchConfigs(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
         viewModelScope.launch(apiCoroutineContext) {
-            setLoadingOverlay()
             val currentLocation = LatLon(
                 PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"),
                 PreferencesManager.get(

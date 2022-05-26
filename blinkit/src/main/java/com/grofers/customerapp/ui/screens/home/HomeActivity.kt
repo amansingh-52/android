@@ -21,7 +21,6 @@ import androidx.activity.viewModels
 import androidx.core.app.ActivityCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -76,9 +75,9 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.InAppUpdateUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
-import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
+import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.grofers.quickdelivery.common.deeplink.PageConstant.ACCOUNT
@@ -87,7 +86,6 @@ import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.util.OrderUtils
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
 import com.grofers.quickdelivery.ui.screens.widgetizedlayout.views.WidgetizedCartStripRemoveActivity
-import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.logging.ZCrashLogger
@@ -495,7 +493,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         lifecycleScope.launch {
             AddressUtils.getAppAddressRefreshFlow().collectLatest {
                 _curAddress = it.address
-                fetchConfig(false, null)
+                fetchConfig(false, null, false)
             }
         }
 
@@ -590,8 +588,15 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LONGITUDE, lon)
     }
 
-    private fun fetchConfig(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
+    private fun fetchConfig(
+        shouldFetchNearestAddress: Boolean,
+        previousLatLon: LatLon?,
+        showLoader: Boolean = true
+    ) {
         if (canFetchConfig()) {
+            if (showLoader) {
+                homeViewModel.setLoadingOverlay()
+            }
             homeViewModel.fetchConfigs(shouldFetchNearestAddress, previousLatLon)
         }
     }
