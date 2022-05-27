@@ -15,6 +15,7 @@ import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants.DEEPLINK_URI
+import com.grofers.customerapp.common.deeplink.BlinkitPageConstant.DEEPLINK_PROVIDER
 import com.grofers.customerapp.common.models.notification.DiscountCoupon
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.quickdelivery.QuickDeliveryLib
@@ -62,9 +63,12 @@ object NotificationUtil {
                 notificationBundle.getString(BaseFcmService.CT_NOTIFICATION_BODY, "").isEmpty()
 
     fun getUpdatedDeeplink(payloadMap: HashMap<String, Any?>) : String {
-        val deeplink = payloadMap[BaseFcmService.CT_NOTIFICATION_DEEPLINK].toString()
+        var deeplink = payloadMap[BaseFcmService.CT_NOTIFICATION_DEEPLINK]
+        if (deeplink == null) {
+            deeplink = "$DEEPLINK_PROVIDER$deeplink"
+        }
         val campaignId = payloadMap[BaseFcmService.CT_NOTIFICATION_CAMPAIGN_ID].toString()
-        val uriBuilder = Uri.parse(deeplink).buildUpon()
+        val uriBuilder = Uri.parse(deeplink.toString()).buildUpon()
         uriBuilder.appendQueryParameter(BaseFcmService.CAMPAIGN_ID, campaignId)
 
         return uriBuilder.build().toString()
