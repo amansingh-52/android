@@ -20,6 +20,7 @@ import androidx.appcompat.widget.Toolbar
 import androidx.core.util.Supplier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Status
@@ -222,11 +223,14 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
         super.onPause()
     }
 
-    override fun onDestroy() {
-        super.onDestroy()
+    override fun onStop() {
+        super.onStop()
         if (receiver != null) {
             parentActivity?.unregisterReceiver(receiver)
         }
+    }
+    override fun onDestroy() {
+        super.onDestroy()
         if (timer != null) timer?.cancel()
     }
 
@@ -357,17 +361,19 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
         override fun onReceive(context: Context, intent: Intent) {
             val bundle = intent.extras
             if (bundle != null) {
-                if (SmsRetriever.SMS_RETRIEVED_ACTION == intent.action) readSmsThroughRetriever(
-                    bundle
-                )
+                lifecycleScope.launchWhenResumed {
+                    if (SmsRetriever.SMS_RETRIEVED_ACTION == intent.action) readSmsThroughRetriever(
+                        bundle
+                    )
+                }
             }
         }
 
         private fun readSmsThroughRetriever(bundle: Bundle) {
-            val status = bundle[SmsRetriever.EXTRA_STATUS] as Status?
+            val status = bundle[SmsRetriever.EXTRA_STATUS] as? Status
             when (status?.statusCode) {
                 CommonStatusCodes.SUCCESS -> {
-                    val message = bundle[SmsRetriever.EXTRA_SMS_MESSAGE] as String?
+                    val message = bundle[SmsRetriever.EXTRA_SMS_MESSAGE] as? String ?: return
                     if (!TextUtils.isEmpty(message)) {
                         val matcher =
                             Pattern.compile(if (oneTapOtpRequest) ONE_TAP_LOGIN_REGEX else GROFERS_LOGIN_REGEX)
