@@ -131,19 +131,21 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private var processedDeeplink: String? = null
     private val listener = object : OnTabClickedListener {
         override fun onTabClicked(tabData: BottomTabData?) {
-            when (tabData?.title?.toLowerCase(Locale.getDefault())) {
-                ACCOUNT.toLowerCase(Locale.getDefault()) -> {
-                    homeViewModel.onAeroBarHidden()
-                    binding.aerobarContainer.visibility = View.GONE
-                    binding.cartStripContainer.visibility = View.GONE
-                }
-                else -> {
-                    if (shouldShowCartStripAndAerobar) {
-                        if (isAerobarAvailable) {
-                            homeViewModel.onAeroBarShown()
-                            binding.aerobarContainer.visibility = View.VISIBLE
+            lifecycleScope.launchWhenResumed {
+                when (tabData?.title?.toLowerCase(Locale.getDefault())) {
+                    ACCOUNT.toLowerCase(Locale.getDefault()) -> {
+                        homeViewModel.onAeroBarHidden()
+                        binding.aerobarContainer.visibility = View.GONE
+                        binding.cartStripContainer.visibility = View.GONE
+                    }
+                    else -> {
+                        if (shouldShowCartStripAndAerobar) {
+                            if (isAerobarAvailable) {
+                                homeViewModel.onAeroBarShown()
+                                binding.aerobarContainer.visibility = View.VISIBLE
+                            }
+                            binding.cartStripContainer.visibility = View.VISIBLE
                         }
-                        binding.cartStripContainer.visibility = View.VISIBLE
                     }
                 }
             }
