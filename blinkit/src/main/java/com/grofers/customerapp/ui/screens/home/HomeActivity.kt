@@ -625,7 +625,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
 
             override fun onAnimationEnd(p0: Animator?) {
-                if (isInResumedState()) {
+                lifecycleScope.launchWhenResumed {
                     binding.lottieSplash.removeAllAnimatorListeners()
                     onAnimationFinished()
                     updateUserAnalyticsAttributes()
@@ -633,7 +633,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
 
             override fun onAnimationCancel(p0: Animator?) {
-                if (isInResumedState()) {
+                lifecycleScope.launchWhenResumed {
                     binding.lottieSplash.removeAllAnimatorListeners()
                     onAnimationFinished()
                 }
