@@ -272,6 +272,7 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                 true -> {
                     (activity as? HomeActivity)?.refreshFeed()
                     initFetchData()
+                    clearClient()
                     context?.let { ctx -> BaseFcmService.initFcm(ctx, true) }
                 }
             }
