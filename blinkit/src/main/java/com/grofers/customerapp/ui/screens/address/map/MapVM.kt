@@ -38,7 +38,12 @@ class MapVM(private val repo: LocationRepo): BaseViewModel() {
     fun getLocationInfo(latLng: LatLng) {
         _locationInfoJob?.cancel()
         _locationInfoJob = viewModelScope.launch (apiCoroutineContext) {
-            val locationInfo = repo.getLocationInfo(null, latLng.latitude.toString(), latLng.longitude.toString())
+            val locationInfo = repo.getLocationInfo(
+                null,
+                latLng.latitude.toString(),
+                latLng.longitude.toString(),
+                true
+            )
             _locationInfoLd.postValue(locationInfo)
         }
     }

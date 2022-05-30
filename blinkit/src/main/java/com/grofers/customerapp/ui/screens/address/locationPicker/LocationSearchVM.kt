@@ -195,7 +195,12 @@ class LocationSearchVM(
 
     override fun onDeviceLocationFetched(location: Location) {
         viewModelScope.launch(Dispatchers.IO + defaultExceptionHandler) {
-            val locationInfoResponse: ApiLocationInfoResponse =  repo.getLocationInfo(null, location.latitude.toString(), location.longitude.toString())
+            val locationInfoResponse: ApiLocationInfoResponse = repo.getLocationInfo(
+                null,
+                location.latitude.toString(),
+                location.longitude.toString(),
+                null
+            )
             withContext(Dispatchers.Main) {
                 doSuccess(locationInfoResponse)
             }
@@ -269,7 +274,8 @@ class LocationSearchVM(
                 ACTION_SUGGESTION_CLICK -> {
                     val loc1 = (clickAction.actionData as? GooglePlacesLocationObject)
                     viewModelScope.launch(Dispatchers.IO + defaultExceptionHandler) {
-                        val locationInfoResponse: ApiLocationInfoResponse =  repo.getLocationInfo(loc1?.placeId, null, null)
+                        val locationInfoResponse: ApiLocationInfoResponse =
+                            repo.getLocationInfo(loc1?.placeId, null, null, null)
                         withContext(Dispatchers.Main) {
                             val address = Address(
                                 lat = locationInfoResponse.coordinate.lat,

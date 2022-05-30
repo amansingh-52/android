@@ -53,12 +53,17 @@ class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class
 
     var locationService: LocationService = locationProvider.getInstance()
 
-    suspend fun getLocationInfo(id: String?, lat: String?, lon: String?): ApiLocationInfoResponse {
+    suspend fun getLocationInfo(
+        id: String?,
+        lat: String?,
+        lon: String?,
+        poi: Boolean?
+    ): ApiLocationInfoResponse {
         _loaderViewLd.postValue(true)
         if (id?.isNotEmpty() == true) {
             locationService.resetAutoCompleteSessionToken()
         }
-        return service.getLocationInfo(id, lat, lon)
+        return service.getLocationInfo(id, lat, lon, poi)
     }
 
     fun getSearchSuggestionResults(query: String, placesClient: PlacesClient) {
