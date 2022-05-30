@@ -32,6 +32,7 @@ import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.helpers.DbMigrationHelper
+import com.grofers.customerapp.common.logoutCall.AppLogout
 import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
@@ -56,7 +57,18 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.NetworkLoggingUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
-import com.grofers.quickdelivery.base.init.*
+import com.grofers.quickdelivery.base.init.AddressSelectionType
+import com.grofers.quickdelivery.base.init.ApiExceptionData
+import com.grofers.quickdelivery.base.init.AppVersion
+import com.grofers.quickdelivery.base.init.ContactDetails
+import com.grofers.quickdelivery.base.init.HostAppType
+import com.grofers.quickdelivery.base.init.InitModel
+import com.grofers.quickdelivery.base.init.LoadingErrorStateData
+import com.grofers.quickdelivery.base.init.LocationDetails
+import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
+import com.grofers.quickdelivery.base.init.RenderedPage
+import com.grofers.quickdelivery.base.init.UserAddress
+import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.common.helpers.HostAppConstantHelper
@@ -91,6 +103,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -174,10 +187,12 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 ZCrashLogger.logMessage(logMessage)
             }
 
-            override suspend fun getAccessToken(): String {
-                QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
-//                    Todo: Call Logout of blinkit
-                return PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null)
+            override suspend fun getAccessToken(): String? {
+                AppLogout.logoutUser(false)
+                withContext(Dispatchers.Main) {
+                    openLoginScreen(applicationContext(), true)
+                }
+                return null
             }
 
             override fun getView(
@@ -269,9 +284,14 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 AeroBar.removeAerobars()
             }
 
-            override fun openLoginScreen(context: Context?) {
+            override fun openLoginScreen(context: Context?, accessTokenRefresh: Boolean) {
+                var source = LoginEntrySource.OTHERS
+                if (accessTokenRefresh) {
+                    source = LoginEntrySource.ACCESS_TOKEN
+                }
                 context?.startActivity(Intent(context, ActivityLogin::class.java).apply {
-                    putExtra(CommonLib.BundleConstants.SOURCE, LoginEntrySource.OTHERS)
+                    flags = FLAG_ACTIVITY_NEW_TASK
+                    putExtra(CommonLib.BundleConstants.SOURCE, source)
                 })
             }
 
@@ -529,4 +549,5 @@ class BlinkitApplication : Application(), Configuration.Provider {
             return instance?.applicationContext
         }
     }
+
 }

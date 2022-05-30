@@ -10,9 +10,8 @@ import android.view.View
 import android.widget.Toast
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
-import com.grofers.blinkitanalytics.AnalyticsManager
-import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.R
@@ -42,6 +41,8 @@ import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.grofers.quickdelivery.common.deeplink.QDPageModel
+import com.grofers.quickdelivery.common.helpers.APP_REFRESH_TRIGGER
+import com.grofers.quickdelivery.common.helpers.AppRefreshHelper
 import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.truecaller.android.sdk.ITrueCallback
@@ -50,8 +51,8 @@ import com.truecaller.android.sdk.TrueError
 import com.truecaller.android.sdk.TrueProfile
 import com.zomato.commons.helpers.ResourceUtils
 import dagger.hilt.android.AndroidEntryPoint
-import java.io.Serializable
 import io.branch.referral.Branch
+import java.io.Serializable
 import javax.inject.Inject
 
 /**
@@ -386,15 +387,28 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
                 BaseFcmService.initFcm(this, true)
                 Branch.getInstance().setIdentity(it.user?.id.toString())
                 saveUserDataInSharedPreferences(it)
+                if (loginArgumentsModel?.source == LoginEntrySource.ACCESS_TOKEN) {
+                    AppRefreshHelper.triggerAppRefresh(
+                        APP_REFRESH_TRIGGER.ACCESS_TOKEN_REFRESH,
+                        null
+                    )
+                }
                 BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()
-                BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(UserModel(it.user?.id.toString(), it.user?.phone, "" ))
-                QuickDeliveryLib.getQuickDeliveryCommunicator().refreshAccessToken(it.accessToken ?: "")
+                BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
+                    UserModel(
+                        it.user?.id.toString(),
+                        it.user?.phone,
+                        ""
+                    )
+                )
+                QuickDeliveryLib.getQuickDeliveryCommunicator()
+                    .refreshAccessToken(it.accessToken ?: "")
                 it.user?.let { user ->
                     UserDetailsHelper.initUserDetails(
                         UserDetails(
                             user.id.toString(),
                             ContactDetails(
-                                user.phone?:"",
+                                user.phone ?: "",
                                 ""
                             ),
                             user.name?:""
