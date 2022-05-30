@@ -340,29 +340,41 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         (activity as? MapActivity)?.detectLocation(
             object : DeviceLocation.DeviceLocationResultCallback {
                 override fun gotLocation(location: Location?) {
-                    location?.let {
-                        animateMapPinUp()
-                        if (::_googleMap.isInitialized) {
-                            _googleMap.moveCamera(
-                                CameraUpdateFactory.newLatLngZoom(
-                                    LatLng(
-                                        location.latitude,
-                                        location.longitude
-                                    ), DEFAULT_ZOOM_LEVEL.toFloat()
-                                )
-                            )
+                    when {
+                        isInResumedState() -> {
+                            location?.let {
+                                animateMapPinUp()
+                                if (::_googleMap.isInitialized) {
+                                    _googleMap.moveCamera(
+                                        CameraUpdateFactory.newLatLngZoom(
+                                            LatLng(
+                                                location.latitude,
+                                                location.longitude
+                                            ), DEFAULT_ZOOM_LEVEL.toFloat()
+                                        )
+                                    )
+                                }
+                            }
                         }
                     }
                 }
 
                 override fun showLoader() {
-                    binding.promptShimmer.visibleGoneIf(true)
-                    binding.serviceableView.visibleGoneIf(false)
-                    binding.nsaLayout.nonServiceableView.visibleGoneIf(false)
+                    when {
+                        isInResumedState() -> {
+                            binding.promptShimmer.visibleGoneIf(true)
+                            binding.serviceableView.visibleGoneIf(false)
+                            binding.nsaLayout.nonServiceableView.visibleGoneIf(false)
+                        }
+                    }
                 }
 
                 override fun hideLoader() {
-                    binding.promptShimmer.visibleGoneIf(false)
+                    when {
+                        isInResumedState() -> {
+                            binding.promptShimmer.visibleGoneIf(false)
+                        }
+                    }
                 }
 
                 override fun failed() {}

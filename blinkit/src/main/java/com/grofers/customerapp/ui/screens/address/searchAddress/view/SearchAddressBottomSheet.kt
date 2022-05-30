@@ -354,31 +354,43 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         (activity as? BaseLocationActivity<*>)?.detectLocation(
             object : DeviceLocation.DeviceLocationResultCallback {
                 override fun gotLocation(location: Location?) {
-                    location?.let {
-                        AddressUtils.openMapActivity(
-                            activity,
-                            Address(
-                                lat = it.latitude,
-                                lon = it.longitude
-                            ),
-                            MapEntrySource.USE_CURRENT_LOCATION,
-                            ResourceUtils.getString(R.string.confirm_location_title),
-                            searchAddressScreenSource = starterConfig?.source
-                        )
-                    } ?: run {
-                        context?.showGrofersToast("device location fetch failed")
+                    when {
+                        isInResumedState() -> {
+                            location?.let {
+                                AddressUtils.openMapActivity(
+                                    activity,
+                                    Address(
+                                        lat = it.latitude,
+                                        lon = it.longitude
+                                    ),
+                                    MapEntrySource.USE_CURRENT_LOCATION,
+                                    ResourceUtils.getString(R.string.confirm_location_title),
+                                    searchAddressScreenSource = starterConfig?.source
+                                )
+                            } ?: run {
+                                context?.showGrofersToast("device location fetch failed")
+                            }
+                        }
                     }
                 }
 
                 override fun showLoader() {
-                    viewModel.showLoader(true)
+                    when {
+                        isInResumedState() -> {
+                            viewModel.showLoader(true)
+                        }
+                    }
                 }
 
                 override fun hideLoader() {}
 
                 override fun failed() {
-                    viewModel.showLoader(false)
-                    context?.showGrofersToast("device location fetch failed")
+                    when {
+                        isInResumedState() -> {
+                            viewModel.showLoader(false)
+                            context?.showGrofersToast("device location fetch failed")
+                        }
+                    }
                 }
 
             },

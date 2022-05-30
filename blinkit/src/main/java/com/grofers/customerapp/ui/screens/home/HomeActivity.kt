@@ -176,7 +176,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
             override fun failed() {
                 super.failed()
-                homeViewModel.setLocationError()
+                when {
+                    isInResumedState() -> {
+                        homeViewModel.setLocationError()
+                    }
+                }
             }
         }
     }
