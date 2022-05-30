@@ -41,7 +41,7 @@ class ProfileViewModel @Inject constructor(
 
     override fun onUserAccessTokenRefresh() {
         viewModelScope.launch(apiCoroutineContext) {
-            createPaymentsClient(callback = null)
+            createPaymentsClient()
         }
         super.onUserAccessTokenRefresh()
     }
@@ -67,7 +67,6 @@ class ProfileViewModel @Inject constructor(
                 )
                 ZCrashLogger.setUserIdentifier("null")
                 ZCrashLogger.setString(CommonLib.SharedPrefsKeys.USER_ID, "null")
-                deletePaymentsClient()
             }
             _isUserLogoutSuccess.postValue(isLogoutSuccessful)
             _loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.NONE(getScreenType())
