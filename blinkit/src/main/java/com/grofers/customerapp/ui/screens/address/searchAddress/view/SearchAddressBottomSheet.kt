@@ -412,7 +412,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     }
 
     private fun sendEvent(type: Int) {
-        var clickSource = EventConstants.Value.SAVED_ADDRESS
+        var clickSource = EventConstants.Value.DUMMY_STRING
         var eventName = when (starterConfig?.sectionsConfig?.showAddressSuggestions) {
             true -> EventConstants.Name.PICK_LOCALITY_CLICKED
             else -> EventConstants.Name.DELIVERY_ADDRESS_CHANGED
@@ -444,6 +444,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun onSuggestedItemClicked(googlePLaceModal: GooglePlacesLocationObject) {
         super.onSuggestedItemClicked(googlePLaceModal)
+        sendEvent(ViewHolderType.SUGGESTION_ITEM)
         viewModel.fetchLocationInfo(googlePLaceModal, ViewHolderType.SUGGESTION_ITEM)
     }
 

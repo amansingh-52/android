@@ -12,9 +12,7 @@ import com.grofers.customerapp.utils.AddressUtils
 object LocationHelper {
     val defaultLocation = LatLng(0.0,0.0)
     fun onLocationChanged(address: Address?) {
-        val properties = hashMapOf<String, Any?>()
-        properties["event_name"] = EventConstants.Name.LOCATION_CHANGED
-        InteractionAnalytics.trackAction(properties)
+        trackLocationChanged(address)
         if (address != null && address.id != -1) {
             PreferencesManager.putIntNow(
                 CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID,
@@ -31,6 +29,20 @@ object LocationHelper {
         PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LATITUDE, address?.lat.toString())
         PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LONGITUDE, address?.lon.toString())
         PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS, AddressUtils.getDisplayString(address))
+    }
+
+
+
+    private fun trackLocationChanged(address: Address?) {
+        val properties = hashMapOf<String, Any?>()
+        properties["event_name"] = EventConstants.Name.LOCATION_CHANGED
+        properties["previous_address_id"] = PreferencesManager.getInt(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID, -1)
+        properties["new_address_id"] = address?.id ?: EventConstants.Value.DUMMY_INT
+        properties["old_latitude"] = PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, EventConstants.Value.DUMMY_STRING)
+        properties["old_longitude"] = PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, EventConstants.Value.DUMMY_STRING)
+        properties["new_latitude"] = address?.lat ?: EventConstants.Value.DUMMY_INT
+        properties["new_longitude"] = address?.lon ?: EventConstants.Value.DUMMY_INT
+        InteractionAnalytics.trackAction(properties)
     }
 
     fun isPreviousLatLonPresent(): Boolean {
@@ -84,4 +96,14 @@ object LocationHelper {
         }
         return false
     }
- }
+
+    fun trackLocationSelected(address: Address?) {
+        val properties = hashMapOf<String, Any?>()
+        properties["event_name"] = EventConstants.Name.LOCATION_SELECTED
+        properties["previous_address_id"] = PreferencesManager.getInt(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID, -1)
+        properties["new_address_id"] = address?.id ?: EventConstants.Value.DUMMY_INT
+        properties["new_latitude"] = address?.lat ?: EventConstants.Value.DUMMY_INT
+        properties["new_longitude"] = address?.lon ?: EventConstants.Value.DUMMY_INT
+        InteractionAnalytics.trackAction(properties)
+    }
+}

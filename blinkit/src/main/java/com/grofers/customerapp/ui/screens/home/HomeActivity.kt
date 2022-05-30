@@ -564,6 +564,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         when {
             nearestAddresses?.isNotEmpty() == true -> {
                 val nearestAddress: Address = nearestAddresses[0]
+                LocationHelper.trackLocationSelected(nearestAddress)
                 LocationHelper.onLocationChanged(nearestAddress)
                 AddressUtils.sendAddressToQdSdk(nearestAddress)
             }
@@ -575,6 +576,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     lon = LocationHelper.getPreviousLatLng().longitude,
                     displayLineFirst = geocodeAddressResult?.formattedAddress ?: ""
                 )
+                LocationHelper.trackLocationSelected(address)
                 LocationHelper.onLocationChanged(address)
                 AddressUtils.sendAddressToQdSdk(address)
             }

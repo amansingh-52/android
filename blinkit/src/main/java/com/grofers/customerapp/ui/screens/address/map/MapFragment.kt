@@ -48,6 +48,12 @@ import com.zomato.ui.atomiclib.utils.dpToPX
 import com.grofers.customerapp.ui.screens.address.map.Constants as MapConstants
 
 class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
+    enum class MapClickSource {
+        USE_MY_LOCATION,
+        CHANGE_LOCATION,
+        CONFIRM_LOCATION,
+        ENTER_ADDRESS_DETAILS
+    }
     private var _mapEntrySource: MapEntrySource? = null
     private val RECURSION_MAX_COUNT = 3
     private val KEY_MAP_SAVED_STATE = "map_state"
@@ -263,13 +269,14 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
             .setInterpolator(decelerateInterpolator).start()
     }
 
-    fun sendEvent(eventName: String) {
+    private fun trackMapClick(clickSource: MapClickSource) {
+        val eventName = getScreenType().screenName + EventConstants.Name.CLICKED_SUFFIX
         InteractionAnalytics.trackClick(
             hashMapOf(
                 Pair("event_name", eventName),
                 Pair(
                     EventConstants.Key.EVENT_SOURCE_IDENTIFIER,
-                    EventConstants.Value.CHANGE_LOCATION
+                    clickSource
                 )
             )
         )
@@ -279,11 +286,11 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         binding.enterAddress.setOnClickListener {
             when (_mapEntrySource) {
                 MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
-                    sendEvent(EventConstants.Name.ADD_ADDRESS_CLICKED)
+                    trackMapClick(MapClickSource.ENTER_ADDRESS_DETAILS)
                     openAddEditAddressBottomSheet()
                 }
                 else -> {
-                    sendEvent(EventConstants.Name.CONFIRM_LOCATION_CLICKED)
+                    trackMapClick(MapClickSource.CONFIRM_LOCATION)
                     LocationHelper.onLocationChanged(_curAddress)
                     onAddressSelectionCompleted()
                 }
@@ -291,10 +298,12 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         }
 
         binding.useMyLocation.setOnClickListener {
+            trackMapClick(MapClickSource.USE_MY_LOCATION)
             goToCurrentLocation()
         }
 
         binding.mapLocalityView.changeCta.setOnClickListener {
+            trackMapClick(MapClickSource.CHANGE_LOCATION)
             goToSearchActivity()
         }
 
@@ -602,6 +611,11 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     }
 
     override fun getScreenType(): ScreenType {
-        return ScreenType.MapPage
+        return when (_mapEntrySource) {
+            MapEntrySource.SEARCH_SUGGESTION, MapEntrySource.USE_CURRENT_LOCATION -> ScreenType.ConfirmLocation
+            MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, MapEntrySource.ADD_ADDRESS_WITH_REFRESH -> ScreenType.AddAddress
+            MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> ScreenType.EditAddress
+            else -> ScreenType.ConfirmLocation
+        }
     }
 }
