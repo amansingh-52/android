@@ -227,6 +227,7 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
         super.onStop()
         if (receiver != null) {
             parentActivity?.unregisterReceiver(receiver)
+            receiver = null
         }
     }
     override fun onDestroy() {

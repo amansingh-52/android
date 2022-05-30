@@ -30,7 +30,6 @@ import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.ActivityLoginBinding
 import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.ui.screens.login.interfaces.ButtonClickListener
-import com.grofers.customerapp.ui.screens.login.interfaces.NoResourceButtonClickCallback
 import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
@@ -59,7 +58,7 @@ import javax.inject.Inject
  * Created by Abhi1 on 09/01/15.
  */
 @AndroidEntryPoint
-class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceButtonClickCallback,
+class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
     ButtonClickListener, ITrueCallback, TrueClientCallback, VerifyPhoneCallback, StatusBarCallback {
     private val LOG_TAG = ActivityLogin::class.java.simpleName
     private val ID_TAKE_PHONE_NUMBER = 1
@@ -335,21 +334,6 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         outState.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
     }
 
-    override fun noResourceButtonClicked(bundle: Bundle?) {
-        when (bundle?.getInt(CommonLib.NoResourceConstants.TAG)) {
-            CommonLib.ID_SERVER_ERROR, CommonLib.ID_NO_INTERNET -> {
-                bundle.putString(ACTIVITY_TO_OPEN, intent.getStringExtra(ADDRESS_ACTIVITY))
-                bundle.putString(VERIFICATION_CODE, null)
-                if (bundle.getString(CommonLib.BundleConstants.PHONE) == null) {
-                    loadFragment(bundle, ID_TAKE_PHONE_NUMBER, TAG_TAKE_PHONE_NUMBER)
-                    if (bundle.getInt(CommonLib.BundleConstants.API_CALL_ID) == TRUECALLER_VERIFY_REQUEST) mTrueClient?.getTruecallerUserProfile(
-                        this
-                    )
-                } else loadFragment(bundle, ID_COMPLETE_REGISTRATION, TAG_COMPLETE_REGISTRATION)
-            }
-        }
-    }
-
     override fun onButtonClicked(view: View?) {}
 
     override fun onSuccesProfileShared(trueProfile: TrueProfile) {
@@ -366,11 +350,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                     CommonLib.BundleConstants.API_CALL_ID,
                     TRUECALLER_VERIFY_REQUEST
                 )
-                loadFragment(
-                    bundle,
-                    CommonLib.ID_NO_INTERNET,
-                    CommonLib.TAG_NO_INTERNET
-                )
+                showGrofersToast(getString(R.string.emptycases_no_internet))
             } else if (trueError.errorType == TrueError.ERROR_TYPE_TRUESDK_TOO_OLD) {
                 showGrofersToast(getString(R.string.truecaller_not_updated))
             }
@@ -440,8 +420,6 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
     override fun getTrueClient(): TrueClient? {
         return mTrueClient
     }
-
-    override fun noResourceBackPressed() {}
 
     companion object {
         const val ID_COMPLETE_REGISTRATION = 2

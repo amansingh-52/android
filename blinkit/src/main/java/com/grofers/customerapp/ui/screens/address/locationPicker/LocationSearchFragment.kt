@@ -10,12 +10,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
+import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
@@ -42,8 +42,6 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
 
     private var bottomSheetHeightPx = 0f
     private var heightFactor = 0.8f
-    private val PERMISSION_OFF_TEXT = "location permission is off"
-    private val LOCATION_OFF_TEXT = "device location is off"
     private var locationSelectedListener: LocationSelectedListener? = null
 
     private val viewModel by lazy {
@@ -181,16 +179,8 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
         viewModel.apiFailureLd.observe(viewLifecycleOwner) {
             dismiss()
             when (it) {
-                is IOException -> (activity as? HomeActivity)?.loadFragment(
-                    null,
-                    CommonLib.ID_NO_INTERNET,
-                    CommonLib.TAG_NO_INTERNET
-                )
-                else -> (activity as? HomeActivity)?.loadFragment(
-                    null,
-                    CommonLib.ID_SERVER_ERROR,
-                    CommonLib.TAG_SERVER_ERROR
-                )
+                is IOException -> context?.showGrofersToast(getString(R.string.emptycases_no_internet))
+                else -> context?.showGrofersToast(getString(R.string.something_went_wrong_try_again))
             }
         }
     }
