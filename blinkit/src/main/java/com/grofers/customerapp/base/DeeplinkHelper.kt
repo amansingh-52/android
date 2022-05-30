@@ -24,7 +24,7 @@ const val DEEPLINK_MODEL = "model"
 
 class DeeplinkHelper {
 
-    fun handleDeeplinkActionData(context: Context, deeplink: String) {
+    fun handleDeeplinkActionData(context: Context, deeplink: String, extraParams: Map<String, Any>? = null) {
         val isDeeplinkHandled =
             QuickDeliveryLib.getQuickDeliveryCommunicator().handleDeeplink(context, deeplink)
         if (isDeeplinkHandled) {
@@ -33,7 +33,7 @@ class DeeplinkHelper {
 
         BlinkitModelFetcher.getCustomIntent(context, deeplink)?.let {
             fireDeeplink(context, customIntent = it)
-        } ?: BlinkitModelFetcher.getModel(deeplink)?.let {
+        } ?: BlinkitModelFetcher.getModel(deeplink, extraParams)?.let {
             fireDeeplink(context, model = it)
         }
     }

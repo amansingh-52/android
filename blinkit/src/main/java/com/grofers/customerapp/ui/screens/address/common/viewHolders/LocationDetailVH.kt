@@ -214,7 +214,7 @@ class LocationDetailVH(
                 }
                 false
             }
-            popupMenu.menu.findItem(R.id.action_delete).isVisible = getDistance().second > 0.0
+            popupMenu.menu.findItem(R.id.action_delete).isVisible = addressDetail.id != PreferencesManager.getInt(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID, -1)
             popupMenu.show()
         }
 

@@ -65,6 +65,8 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     protected val POLYGON_STROKE_COLOUR = 0xFF1991FF
     protected val POLYGON_STROKE_WIDTH = 2F
     private var _mapVM: MapVM? = null
+    // _curAddress variable refers to current state of address when map is opened
+    // this variable is very sensitive and should not be mutated irresponsibly
     private var _curAddress: Address? = null
     private var _isFirstMapOpen = false
     private var _markerHeight = 0
@@ -89,8 +91,16 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         (arg?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as? MapEntrySource)?.let {
             _mapEntrySource = it
         }
-        (arg?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address)?.let {
-            _curAddress = it
+
+        // mutate _curAddress object with new location when we already have
+        // user's address present i.e. edit address flow
+        (arg?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address)?.let { newAddress ->
+            _curAddress = _curAddress?.apply {
+                lat = newAddress.lat
+                lon = newAddress.lon
+                displayLineFirst = newAddress.displayLineFirst
+                displayLineSecond = newAddress.displayLineSecond
+            } ?: newAddress
         }
     }
 
@@ -392,21 +402,22 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         title: String,
         subTitle: String
     ) {
-        if (_curAddress == null)
-            _curAddress = Address(
-                lat = apiLocationInfoResponse.coordinate.lat,
-                lon = apiLocationInfoResponse.coordinate.lon
-            )
-
-        _curAddress?.apply {
+        _curAddress = _curAddress?.apply {
             lat = apiLocationInfoResponse.coordinate.lat
             lon = apiLocationInfoResponse.coordinate.lon
+        } ?: Address(
+            lat = apiLocationInfoResponse.coordinate.lat,
+            lon = apiLocationInfoResponse.coordinate.lon
+        )
+
+        _curAddress?.apply {
             displayLineFirst = title
             displayLineSecond = subTitle
             location_info = apiLocationInfoResponse.locationInfo
             city = apiLocationInfoResponse.city
             locality = apiLocationInfoResponse.locality
-            landmark = null //this is done so that landmark key doesn't reach backend and read only from locality key
+            landmark =
+                null //this is done so that landmark key doesn't reach backend and read only from locality key
         }
     }
 
@@ -441,7 +452,14 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
             }
             false -> {
                 binding.nsaLayout.nonServiceableView.visibleGoneIf(true)
-                ImpressionAnalytics.viewShown(hashMapOf(Pair(Constants.EVENT_NAME, "Non Serviceable Area Shown")))
+                ImpressionAnalytics.viewShown(
+                    hashMapOf(
+                        Pair(
+                            Constants.EVENT_NAME,
+                            "Non Serviceable Area Shown"
+                        )
+                    )
+                )
             }
         }
     }
@@ -475,11 +493,11 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     }
 
     private fun updateLocalityData(
-        coordinate: ApiLocationInfoResponse,
+        apiLocationInfoResponse: ApiLocationInfoResponse,
         title: String,
         subTitle: String
     ) {
-        updateCurrentAddress(coordinate, title, subTitle)
+        updateCurrentAddress(apiLocationInfoResponse, title, subTitle)
         binding.mapLocalityView.title.text = title
         binding.mapLocalityView.subTitle.text = subTitle
     }
