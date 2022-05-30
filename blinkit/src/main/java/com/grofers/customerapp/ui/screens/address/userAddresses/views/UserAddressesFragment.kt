@@ -174,7 +174,7 @@ class UserAddressesFragment : BaseToolbarFragment<FragmentUserAddressesBinding>(
         super.onAddAddressClick()
         val location = LocationHelper.getPreviousLatLng()
         AddressUtils.openMapActivity(
-            context, Address(
+            activity, Address(
                 lat = location.latitude,
                 lon = location.longitude
             ), MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, getString(R.string.add_address)
