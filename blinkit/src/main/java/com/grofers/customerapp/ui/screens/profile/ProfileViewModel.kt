@@ -21,6 +21,9 @@ class ProfileViewModel @Inject constructor(
 ) :
     BasePaymentViewModel<ProfileResponse>(apiFetcher, apiFetcher, paymentRepo) {
 
+    private val _userLogoutEvent: MutableLiveData<Boolean> = MutableLiveData()
+    val userLogoutEvent: LiveData<Boolean>
+        get() = _userLogoutEvent
     private val _isUserLogoutSuccess: MutableLiveData<Boolean> = MutableLiveData()
     val isUserLogoutSuccess: LiveData<Boolean>
         get() = _isUserLogoutSuccess
@@ -33,9 +36,13 @@ class ProfileViewModel @Inject constructor(
 
     override fun onUserAccessTokenRefresh() {
         viewModelScope.launch(apiCoroutineContext) {
-            createPaymentsClient(callback = null)
+            createPaymentsClient()
         }
         super.onUserAccessTokenRefresh()
+    }
+
+    override fun onUserLogout() {
+        _userLogoutEvent.value = true
     }
 
     override fun onAddressChange(locationAndAddress: LocationAndAddress) {}

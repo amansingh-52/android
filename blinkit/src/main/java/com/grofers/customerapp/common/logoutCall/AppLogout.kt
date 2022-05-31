@@ -7,6 +7,8 @@ import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
+import com.grofers.quickdelivery.common.helpers.APP_REFRESH_TRIGGER
+import com.grofers.quickdelivery.common.helpers.AppRefreshHelper
 import com.zomato.commons.logging.ZCrashLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -21,6 +23,7 @@ object AppLogout {
             isLogoutSuccessful = logoutRepo.fetchLogoutData().success ?: false
         }
         if (isLogoutSuccessful && LoginSignUpUtils.isUserLoggedIn()) {
+            AppRefreshHelper.triggerAppRefresh(APP_REFRESH_TRIGGER.LOGOUT, null)
             ConfigCall.invalidate()
             withContext(Dispatchers.Main) {
                 LoginSignUpUtils.logoutUser(false)

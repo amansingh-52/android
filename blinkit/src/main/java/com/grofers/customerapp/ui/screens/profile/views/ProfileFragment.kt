@@ -272,8 +272,15 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                 true -> {
                     (activity as? HomeActivity)?.refreshFeed()
                     initFetchData()
-                    clearClient()
                     context?.let { ctx -> BaseFcmService.initFcm(ctx, true) }
+                }
+            }
+        }
+
+        viewModel.userLogoutEvent.observe(viewLifecycleOwner) {
+            when (it) {
+                true -> {
+                    clearClient()
                 }
             }
         }
