@@ -340,7 +340,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         super.onAddAddressClick()
         val location = LocationHelper.getPreviousLatLng()
         AddressUtils.openMapActivity(
-            context, Address(
+            activity, Address(
                 lat = location.latitude,
                 lon = location.longitude
             ), MapEntrySource.ADD_ADDRESS_WITH_REFRESH, getString(R.string.add_address),

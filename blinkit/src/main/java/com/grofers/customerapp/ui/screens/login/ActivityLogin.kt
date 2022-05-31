@@ -10,9 +10,8 @@ import android.view.View
 import android.widget.Toast
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
-import com.grofers.blinkitanalytics.AnalyticsManager
-import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.R
@@ -30,7 +29,6 @@ import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.ActivityLoginBinding
 import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.ui.screens.login.interfaces.ButtonClickListener
-import com.grofers.customerapp.ui.screens.login.interfaces.NoResourceButtonClickCallback
 import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
@@ -43,6 +41,8 @@ import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.grofers.quickdelivery.common.deeplink.QDPageModel
+import com.grofers.quickdelivery.common.helpers.APP_REFRESH_TRIGGER
+import com.grofers.quickdelivery.common.helpers.AppRefreshHelper
 import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.truecaller.android.sdk.ITrueCallback
@@ -51,15 +51,15 @@ import com.truecaller.android.sdk.TrueError
 import com.truecaller.android.sdk.TrueProfile
 import com.zomato.commons.helpers.ResourceUtils
 import dagger.hilt.android.AndroidEntryPoint
-import java.io.Serializable
 import io.branch.referral.Branch
+import java.io.Serializable
 import javax.inject.Inject
 
 /**
  * Created by Abhi1 on 09/01/15.
  */
 @AndroidEntryPoint
-class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceButtonClickCallback,
+class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
     ButtonClickListener, ITrueCallback, TrueClientCallback, VerifyPhoneCallback, StatusBarCallback {
     private val LOG_TAG = ActivityLogin::class.java.simpleName
     private val ID_TAKE_PHONE_NUMBER = 1
@@ -335,21 +335,6 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
         outState.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
     }
 
-    override fun noResourceButtonClicked(bundle: Bundle?) {
-        when (bundle?.getInt(CommonLib.NoResourceConstants.TAG)) {
-            CommonLib.ID_SERVER_ERROR, CommonLib.ID_NO_INTERNET -> {
-                bundle.putString(ACTIVITY_TO_OPEN, intent.getStringExtra(ADDRESS_ACTIVITY))
-                bundle.putString(VERIFICATION_CODE, null)
-                if (bundle.getString(CommonLib.BundleConstants.PHONE) == null) {
-                    loadFragment(bundle, ID_TAKE_PHONE_NUMBER, TAG_TAKE_PHONE_NUMBER)
-                    if (bundle.getInt(CommonLib.BundleConstants.API_CALL_ID) == TRUECALLER_VERIFY_REQUEST) mTrueClient?.getTruecallerUserProfile(
-                        this
-                    )
-                } else loadFragment(bundle, ID_COMPLETE_REGISTRATION, TAG_COMPLETE_REGISTRATION)
-            }
-        }
-    }
-
     override fun onButtonClicked(view: View?) {}
 
     override fun onSuccesProfileShared(trueProfile: TrueProfile) {
@@ -366,11 +351,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                     CommonLib.BundleConstants.API_CALL_ID,
                     TRUECALLER_VERIFY_REQUEST
                 )
-                loadFragment(
-                    bundle,
-                    CommonLib.ID_NO_INTERNET,
-                    CommonLib.TAG_NO_INTERNET
-                )
+                showGrofersToast(getString(R.string.emptycases_no_internet))
             } else if (trueError.errorType == TrueError.ERROR_TYPE_TRUESDK_TOO_OLD) {
                 showGrofersToast(getString(R.string.truecaller_not_updated))
             }
@@ -406,15 +387,28 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
                 BaseFcmService.initFcm(this, true)
                 Branch.getInstance().setIdentity(it.user?.id.toString())
                 saveUserDataInSharedPreferences(it)
+                if (loginArgumentsModel?.source == LoginEntrySource.ACCESS_TOKEN) {
+                    AppRefreshHelper.triggerAppRefresh(
+                        APP_REFRESH_TRIGGER.ACCESS_TOKEN_REFRESH,
+                        null
+                    )
+                }
                 BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()
-                BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(UserModel(it.user?.id.toString(), it.user?.phone, "" ))
-                QuickDeliveryLib.getQuickDeliveryCommunicator().refreshAccessToken(it.accessToken ?: "")
+                BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
+                    UserModel(
+                        it.user?.id.toString(),
+                        it.user?.phone,
+                        ""
+                    )
+                )
+                QuickDeliveryLib.getQuickDeliveryCommunicator()
+                    .refreshAccessToken(it.accessToken ?: "")
                 it.user?.let { user ->
                     UserDetailsHelper.initUserDetails(
                         UserDetails(
                             user.id.toString(),
                             ContactDetails(
-                                user.phone?:"",
+                                user.phone ?: "",
                                 ""
                             ),
                             user.name?:""
@@ -440,8 +434,6 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(), NoResourceBu
     override fun getTrueClient(): TrueClient? {
         return mTrueClient
     }
-
-    override fun noResourceBackPressed() {}
 
     companion object {
         const val ID_COMPLETE_REGISTRATION = 2

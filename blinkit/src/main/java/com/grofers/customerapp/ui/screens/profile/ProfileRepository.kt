@@ -3,7 +3,6 @@ package com.grofers.customerapp.ui.screens.profile
 import com.google.gson.Gson
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.network.NetworkConstants
-import com.grofers.customerapp.ui.screens.login.models.LogoutResponse
 import com.grofers.customerapp.ui.screens.profile.models.ProfileResponse
 import com.grofers.customerapp.ui.screens.profile.utils.CurateProfileData
 import com.grofers.customerapp.ui.screens.profile.utils.ProfileData
@@ -23,10 +22,6 @@ class ProfileRepository @Inject constructor() :
         withContext(Dispatchers.IO) {
             Gson().fromJson(emptyJsonString, ProfileResponse::class.java)
         }
-
-    suspend fun fetchLogoutData(): LogoutResponse {
-        return service.logout(mapOf())
-    }
 
     override suspend fun fetchPageDataFromApi(apiParams: ApiParams?): ProfileResponse {
         return fetchMockProfile(getEmptyProfileJsonFromAssets())
