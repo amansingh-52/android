@@ -131,11 +131,6 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                             InteractionAnalytics.trackClick(customAttributes)
                             context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.CUSTOMER_SUPPORT.toDeeplink()) }
                         }
-                        "open_notification" -> {
-                            customAttributes[EventConstants.Key.CLICK_SOURCE] = "notifications"
-                            InteractionAnalytics.trackClick(customAttributes)
-                            context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.NOTIFICATIONS.toDeeplink()) }
-                        }
                         "deeplink" -> {
                             customAttributes[EventConstants.Key.CLICK_SOURCE] = "wallet"
                             InteractionAnalytics.trackClick(customAttributes)

@@ -91,17 +91,16 @@ jobs:
         else
           ./gradlew assembleNormalRelease bundleNormalRelease
         fi
-    - name: Get changelog
-      id: treeware_changelog
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_ACTIONS_TOKEN }}
-      uses: Zomato/treeware@master
-      with:
-        prod_branch: ${{ env.BRANCH }}
-        beta_branch: ${{ env.BRANCH }}
-        is_beta: ${{ env.IS_BETA }}
-        drafter_path: .github/release-template.yml
-        title_observer_section: "Shipping title"
+# - name: Get changelog
+#   id: treeware_changelog
+#   env:
+#     GITHUB_TOKEN: ${{ secrets.GITHUB_ACTIONS_TOKEN }}
+#   uses: Zomato/treeware@master
+#   with:
+#     prod_branch: ${{ env.BRANCH }}
+#     beta_branch: ${{ env.BRANCH }}
+#     is_beta: ${{ env.IS_BETA }}
+#     drafter_path: .github/release-template.yml
     - name: Upload aab to S3
       if: success()
       run: aws s3 cp ${{ env.AAB_FILE }} s3://${{ env.AWS_S3_BUCKET }}${{ env.AWS_AAB_PATH }} --acl bucket-owner-full-control

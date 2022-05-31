@@ -104,16 +104,6 @@
       },
       {
         "title": {
-          "text": "Notifications"
-        },
-        "click_action": {
-          "type": "open_notification"
-        },
-        "icon": {
-          "code": "e834"
-        }
-      },{
-        "title": {
           "text": "Support"
         },
         "click_action": {

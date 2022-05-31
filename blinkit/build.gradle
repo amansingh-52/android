@@ -20,9 +20,9 @@ RR  -> MINOR APP VERSION
 PP  -> PATCH VERSION
 */
 // Documentation : https://grofers.atlassian.net/wiki/spaces/PF/pages/2729017347/App+Versioning
-// eg. (280140200) -> MAJOR/BETA APP VER: 014 | MINOR VERSION: 02 | PATCH VERSION: 00
-def appVersionCode = 280140200 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
-def appVersionName = "14.2.0" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
+// eg. (280140201) -> MAJOR/BETA APP VER: 014 | MINOR VERSION: 02 | PATCH VERSION: 01
+def appVersionCode = 280140201 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
+def appVersionName = "14.2.1" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
 
 
 android {
@@ -186,6 +186,7 @@ dependencies {
     implementation 'com.clevertap.android:push-templates:1.0.1'
     implementation 'com.clevertap.android:clevertap-segment-android:1.2.2'
     implementation 'com.segment.analytics.android:analytics:4.9.4'
+    implementation 'com.android.installreferrer:installreferrer:2.2'
 
     implementation "com.zomato.chat:chatsdk-gms-release:0.6.4"
 
