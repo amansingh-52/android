@@ -56,7 +56,7 @@ class UserAddressesActivity : ViewBindingActivity<ActivityUserAddressesBinding>(
 
 data class UserAddressModel(
     override var requestCode: Int? = null
-) : Serializable, QDPageCustomModel {
+) : Serializable, QDPageCustomModel() {
     override val clazz: Class<*>
         get() = UserAddressesActivity::class.java
 }

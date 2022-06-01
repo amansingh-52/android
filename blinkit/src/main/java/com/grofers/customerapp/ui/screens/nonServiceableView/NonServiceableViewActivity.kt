@@ -43,7 +43,7 @@ class NonServiceableViewActivity : ViewBindingActivity<ActivityNonServiceViewBin
 
 data class NonServiceableModel(
     override var requestCode: Int? = null,
-) : Serializable, QDPageCustomModel {
+) : Serializable, QDPageCustomModel() {
     override val clazz: Class<*>
         get() = NonServiceableViewActivity::class.java
 }
