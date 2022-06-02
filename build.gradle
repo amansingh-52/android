@@ -7,6 +7,7 @@ buildscript {
     ext.googleServicePlugin = '4.3.10'
     ext.firebaseCrashlyticsGradle = '2.8.1'
     ext.hiltAndroidGradlePlugin = '2.38.1'
+    ext.firebasePerfGradlePlugin = '1.4.1'
     ext.atomicUiKitVersion = '5.9.12'
     ext.sushiVersion = '3.0.11'
     ext.paymentSDK = '4.7.15'
@@ -25,6 +26,7 @@ buildscript {
         classpath "com.google.gms:google-services:$googleServicePlugin"
         classpath "com.google.firebase:firebase-crashlytics-gradle:$firebaseCrashlyticsGradle"
         classpath "com.google.dagger:hilt-android-gradle-plugin:$hiltAndroidGradlePlugin"
+        classpath "com.google.firebase:perf-plugin:$firebasePerfGradlePlugin"
     }
 }
 allprojects {
