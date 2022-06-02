@@ -16,11 +16,13 @@ import androidx.work.Configuration
 import androidx.work.WorkManager
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
+import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
+import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.customerapp.analyticsclient.branch.BranchClient
 import com.grofers.customerapp.analyticsclient.segment.SegmentClient
 import com.grofers.customerapp.base.DeeplinkHelper
@@ -354,6 +356,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
             QuickDeliveryLib.init(applicationContext)
             QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
             BlinkitAnalyticsLib.init(applicationContext)
+            fetchFirebaseInstanceId()
             BlinkitAnalyticsLib.addHostClients(
                 listOf(
                     SegmentClient(
@@ -418,6 +421,28 @@ class BlinkitApplication : Application(), Configuration.Provider {
         ResourceUtils.initialize(this)
         ChatSdk.initialize(this, ZomatoChatSdkImpl())
         HttpManager.useZomatoClient = false
+    }
+
+    fun fetchFirebaseInstanceId() {
+        FirebaseAnalytics.getInstance(applicationContext).appInstanceId.addOnCompleteListener { task ->
+            if (task.isSuccessful) {
+                val userPsuedoId = task.result
+                var firebaseAppInstanceId: String =
+                    PreferencesManager.get(Constants.FIREBASE_APP_INSTANCE_ID, "")
+                if (firebaseAppInstanceId != userPsuedoId) {
+                    firebaseAppInstanceId = userPsuedoId
+                    PreferencesManager.putString(Constants.FIREBASE_APP_INSTANCE_ID, userPsuedoId)
+                }
+                BlinkitAnalyticsLibCommunicatorImpl.onFrontendAttributesChanged(
+                    hashMapOf(
+                        Pair(
+                            Constants.FIREBASE_APP_INSTANCE_ID,
+                            firebaseAppInstanceId
+                        )
+                    )
+                )
+            }
+        }
     }
 
     private fun initLocationAndAddress() {
