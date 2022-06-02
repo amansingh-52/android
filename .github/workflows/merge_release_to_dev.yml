@@ -1,0 +1,21 @@
+name: GithubAction | Merge release to dev
+
+on:
+  push:
+    branches:
+      - release
+
+jobs:
+  sync-branch:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@master
+
+      - name: Merge release to dev
+        uses: devmasx/merge-branch@v1.3.1
+        with:
+          type: now
+          from_branch: release
+          target_branch: dev
+          github_token: ${{ secrets.MERGE_TOKEN }}

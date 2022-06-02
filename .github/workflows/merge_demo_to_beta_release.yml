@@ -1,0 +1,21 @@
+name: GithubAction | Merge demo to beta
+
+on:
+  push:
+    branches:
+      - demo
+
+jobs:
+  sync-branch:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@master
+
+      - name: Merge demo to beta
+        uses: devmasx/merge-branch@v1.3.1
+        with:
+          type: now
+          from_branch: demo
+          target_branch: beta
+          github_token: ${{ secrets.MERGE_TOKEN }}
