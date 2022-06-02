@@ -797,15 +797,19 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     override fun onAeroBarShown() {
-        isAerobarAvailable = true
-        binding.aerobarContainer.visibleGoneIf(viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment)
-        homeViewModel.onAeroBarShown()
+        if (isInResumedState()) {
+            isAerobarAvailable = true
+            binding.aerobarContainer.visibleGoneIf(viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment)
+            homeViewModel.onAeroBarShown()
+        }
     }
 
     override fun onAeroBarHidden() {
-        isAerobarAvailable = false
-        binding.aerobarContainer.visibility = View.GONE
-        homeViewModel.onAeroBarHidden()
+        if (isInResumedState()) {
+            isAerobarAvailable = false
+            binding.aerobarContainer.visibility = View.GONE
+            homeViewModel.onAeroBarHidden()
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
