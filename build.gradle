@@ -66,7 +66,7 @@ ext {
 }
 
 ext {
-    firebaseBomVersion = '29.0.0'
+    firebaseBomVersion = '29.0.3'
     work_manager_version = '2.7.1'
     gsonVersion = '2.8.9'
     fragmentVersion = '1.3.4'
