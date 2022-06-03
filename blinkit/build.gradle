@@ -21,9 +21,9 @@ RR  -> MINOR APP VERSION
 PP  -> PATCH VERSION
 */
 // Documentation : https://grofers.atlassian.net/wiki/spaces/PF/pages/2729017347/App+Versioning
-// eg. (280140204) -> MAJOR/BETA APP VER: 014 | MINOR VERSION: 02 | PATCH VERSION: 04
-def appVersionCode = 280140204 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
-def appVersionName = "14.2.4" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
+// eg. (280140205) -> MAJOR/BETA APP VER: 014 | MINOR VERSION: 02 | PATCH VERSION: 05
+def appVersionCode = 280140205 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
+def appVersionName = "14.2.5" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
 
 
 android {
@@ -139,7 +139,7 @@ dependencies {
     implementation 'com.google.firebase:firebase-config-ktx:21.0.1'
     implementation 'androidx.legacy:legacy-support-v4:1.0.0'
     implementation 'com.google.android.libraries.places:places:2.6.0'
-    debugImplementation (name:'networklogger-release', ext:'aar')
+    debugImplementation(name: 'networklogger-release', ext: 'aar')
 
     testImplementation 'junit:junit:4.13.2'
     androidTestImplementation 'androidx.test.ext:junit:1.1.3'
@@ -174,7 +174,7 @@ dependencies {
     implementation 'com.jakewharton:butterknife:10.1.0'
     kapt 'com.jakewharton:butterknife-compiler:10.1.0'
 
-    implementation(name:'androiduikit-release', ext:'aar')
+    implementation(name: 'androiduikit-release', ext: 'aar')
     implementation "com.google.dagger:hilt-android:2.38.1"
     kapt "com.google.dagger:hilt-compiler:2.38.1"
 

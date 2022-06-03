@@ -155,7 +155,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
 
     private val analyticsInitModel by lazy {
         var advId: String? = null
-         DeviceInfo.getAdvertisingId().let{
+         DeviceInfo.getAdvertisingId()?.let {
              when {
                  it != DeviceInfo.DEFAULT -> advId = it
              }
@@ -427,11 +427,18 @@ class BlinkitApplication : Application(), Configuration.Provider {
         FirebaseAnalytics.getInstance(applicationContext).appInstanceId.addOnCompleteListener { task ->
             if (task.isSuccessful) {
                 val userPsuedoId = task.result
-                var firebaseAppInstanceId: String =
+                var firebaseAppInstanceId: String? =
                     PreferencesManager.get(Constants.FIREBASE_APP_INSTANCE_ID, "")
-                if (firebaseAppInstanceId != userPsuedoId) {
-                    firebaseAppInstanceId = userPsuedoId
-                    PreferencesManager.putString(Constants.FIREBASE_APP_INSTANCE_ID, userPsuedoId)
+                userPsuedoId?.let {
+                    if (firebaseAppInstanceId != userPsuedoId) {
+                        firebaseAppInstanceId = userPsuedoId
+                        PreferencesManager.putString(
+                            Constants.FIREBASE_APP_INSTANCE_ID,
+                            userPsuedoId
+                        )
+                    }
+                } ?: run {
+                    ZCrashLogger.logAndPrintException(Throwable("userPsuedoId is null"))
                 }
                 BlinkitAnalyticsLibCommunicatorImpl.onFrontendAttributesChanged(
                     hashMapOf(
