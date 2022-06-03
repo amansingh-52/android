@@ -45,8 +45,8 @@ object NetworkConstants {
 
 
         // TODO: REMOVE AND FIND BETTER WAY
-        val APP_VERSION: Int = BuildConfig.VERSION_CODE
-        val APP_VERSION_STRING: String = APP_VERSION.toString()
+        const val APP_VERSION: Int = BuildConfig.VERSION_CODE
+        val APP_VERSION_STRING: String = APP_VERSION.toString().substring(1)
         const val VERSION_STRING = BuildConfig.VERSION_NAME
 
 //        val APP_VERSION: Int = BuildConfig.SDK_VERSION_CODE
