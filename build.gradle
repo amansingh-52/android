@@ -19,6 +19,7 @@ buildscript {
     repositories {
         mavenCentral()
         google()
+        jcenter()
     }
     dependencies {
         classpath "com.android.tools.build:gradle:$android_plugin_version"
@@ -33,6 +34,7 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        jcenter()
         flatDir {
             dirs project(':quick-delivery-sdk').file('libs')
         }
