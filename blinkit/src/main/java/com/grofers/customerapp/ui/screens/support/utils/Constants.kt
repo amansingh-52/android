@@ -20,4 +20,5 @@ object Constants {
     const val REGISTRATION_WORKER = "RegistrationWorker"
     const val IP_ADDRESS = "ip_address"
     const val FIREBASE_APP_INSTANCE_ID = "firebase_app_instance_id"
+    const val FAILED_API_RESPONSE_CODE = -1
 }

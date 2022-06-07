@@ -213,6 +213,20 @@
         <item name="colorPrimaryDark">@color/splash_color</item>
         <!--<item name="android:windowTranslucentNavigation">true</item>-->
     </style>
+    <style name="Base.Theme.Sushi.ThemeColor" parent="Base.Theme.Sushi">
+        <item name="themeColor050">@color/sushi_green_050</item>
+        <item name="themeColor100">@color/sushi_green_100</item>
+        <item name="themeColor200">@color/sushi_green_200</item>
+        <item name="themeColor300">@color/sushi_green_300</item>
+        <item name="themeColor400">@color/sushi_green_400</item>
+        <item name="themeColor500">@color/sushi_green_700</item>
+        <item name="themeColor600">@color/sushi_green_500</item>
+        <item name="themeColor700">@color/sushi_green_600</item>
+        <item name="themeColor800">@color/sushi_green_800</item>
+        <item name="themeColor900">@color/sushi_green_900</item>
+        <item name="accentColor">@color/sushi_green_700</item>
+        <item name="themeColorName">green</item>
+    </style>
 
 
     <style name="Theme.AppCompat.Light.NoActionBar.Translucent" parent="@style/Theme.AppCompat.Light.NoActionBar">
@@ -306,6 +320,11 @@
         <item name="android:fontFamily">?fontFamilyMedium</item>
         <item name="android:textColor">@color/GRR2</item>
         <item name="android:textSize">@dimen/sushi_textsize_100</item>
+    </style>
+
+    <style name="ChatSdkTheme">
+        <item name="colorAccent">@color/sushi_avacado_700</item>
+        <item name="android:colorControlActivated">@color/sushi_avacado_700</item>
     </style>
 
 </resources>

@@ -192,7 +192,8 @@ dependencies {
     implementation 'com.segment.analytics.android:analytics:4.9.4'
     implementation 'com.android.installreferrer:installreferrer:2.2'
 
-    implementation "com.zomato.chat:chatsdk-gms-release:0.6.4"
+    implementation "com.zomato.chat:chatsdk-gms-release:0.8.3"
+    implementation "com.zomato.mqtt:mqtt-sdk-android-gms-release:0.2.9"
 
     implementation 'androidx.hilt:hilt-work:1.0.0'
     kapt 'androidx.hilt:hilt-compiler:1.0.0'
