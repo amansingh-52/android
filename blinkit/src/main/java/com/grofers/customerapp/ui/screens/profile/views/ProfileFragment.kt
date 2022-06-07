@@ -1,8 +1,5 @@
 package com.grofers.customerapp.ui.screens.profile.views
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -42,7 +39,6 @@ import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItems
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVR
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterVR
 import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.grofers.customerapp.utils.ShareUtils
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.BaseRvViewInitializer
 import com.grofers.quickdelivery.base.action.popup.BlinkitDialogFragment
@@ -52,6 +48,8 @@ import com.grofers.quickdelivery.base.action.popup.deserializer.BlinkitGenericDi
 import com.grofers.quickdelivery.base.interaction.InteractionClickHandler
 import com.grofers.quickdelivery.base.interaction.NextActionListener
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
+import com.blinkit.blinkitCommonsKit.common.utils.ShareUtils.PlayStore.shareApp
+import com.blinkit.blinkitCommonsKit.common.utils.ShareUtils.PlayStore.openPlayStoreForBlinkit
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.base.Provider
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.view.viewrenderer.SnippetSeparatorVR
 import com.grofers.quickdelivery.ui.base.payments.BasePaymentViewModel
@@ -155,7 +153,7 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                             context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.ORDER_HISTORY.toDeeplink()) }
                         }
                         ITEM_SHARE_APP -> {
-                            activity?.let { ShareUtils.shareApp(it) }
+                            context?.let { shareApp(it) }
                         }
                         ITEM_LOGOUT -> {
                             customAttributes[EventConstants.Key.CLICK_SOURCE] = "share the app"
@@ -212,24 +210,11 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                             InteractionAnalytics.trackClick(customAttributes)
                             context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.ABOUT_US.toDeeplink()) }
                         }
-                        ITEM_RATE_US ->
-                            try {
-                                customAttributes[EventConstants.Key.CLICK_SOURCE] = "rate us"
-                                InteractionAnalytics.trackClick(customAttributes)
-                                startActivity(
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        Uri.parse("market://details?id=${context?.packageName}")
-                                    )
-                                )
-                            } catch (e: ActivityNotFoundException) {
-                                startActivity(
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        Uri.parse("https://play.google.com/store/apps/details?id=${context?.packageName}")
-                                    )
-                                )
-                            }
+                        ITEM_RATE_US -> {
+                            customAttributes[EventConstants.Key.CLICK_SOURCE] = "rate us"
+                            InteractionAnalytics.trackClick(customAttributes)
+                            context?.let { openPlayStoreForBlinkit(it) }
+                        }
                     }
                 }
             }),

@@ -35,7 +35,7 @@ import com.grofers.customerapp.base.interfaces.StatusBarCallback
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.common.CommonLib
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.common.QdStatusBarConfig
+import com.blinkit.blinkitCommonsKit.common.models.QdStatusBarConfig
 import com.grofers.customerapp.databinding.FragmentCompleteregBinding
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.Verification

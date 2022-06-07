@@ -14,7 +14,7 @@ import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.grofers.customerapp.ui.screens.wallet.views.WalletActivity
 import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.blinkit.blinkitCommonsKit.common.convertToNonNullableMap
+import com.blinkit.blinkitCommonsKit.common.utils.convertToNonNullableMap
 import com.grofers.quickdelivery.common.deeplink.QDBaseModel
 import com.grofers.quickdelivery.ui.screens.orderhistory.BlinkitOrderHistoryActivity
 import com.zomato.chatsdk.activities.ChatSDKDeepLinkRouter

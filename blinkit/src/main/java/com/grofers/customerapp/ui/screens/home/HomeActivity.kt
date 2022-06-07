@@ -44,7 +44,7 @@ import com.grofers.customerapp.common.isBranchAppLink
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorState
-import com.blinkit.blinkitCommonsKit.common.QdStatusBarConfig
+import com.blinkit.blinkitCommonsKit.common.models.QdStatusBarConfig
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager

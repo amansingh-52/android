@@ -25,7 +25,7 @@ import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager.putLongNow
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager.putStringNow
-import com.blinkit.blinkitCommonsKit.common.QdStatusBarConfig
+import com.blinkit.blinkitCommonsKit.common.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.common.helpers.APP_REFRESH_TRIGGER
 import com.blinkit.blinkitCommonsKit.common.helpers.AppRefreshHelper
 import com.grofers.customerapp.common.showGrofersToast

@@ -1,6 +1,6 @@
 package com.grofers.customerapp.common.models.notification
 
-import com.blinkit.blinkitCommonsKit.ui.widgets.common.models.WidgetMeta
+import com.blinkit.blinkitCommonsKit.base.ui.widgets.common.models.WidgetMeta
 import com.google.gson.annotations.SerializedName
 
 /**

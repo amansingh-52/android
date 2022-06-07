@@ -10,37 +10,10 @@ import androidx.work.Constraints
 import androidx.work.ListenableWorker
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
-import com.blinkit.blinkitCommonsKit.base.ui.BaseFragment
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.models.geocode.Coordinate
-
-enum class FragmentStackMethod {
-    ADD,
-    REPLACE
-}
-
-fun FragmentManager.openFragment(
-    fragment: BaseFragment,
-    containerId: Int,
-    fragmentStackMethod: FragmentStackMethod = FragmentStackMethod.ADD,
-    addToBackStack: Boolean = false,
-    tag: String? = null,
-) {
-    beginTransaction().apply {
-        when (fragmentStackMethod.name) {
-            FragmentStackMethod.REPLACE.name -> replace(containerId, fragment, tag)
-            FragmentStackMethod.ADD.name -> add(containerId, fragment, tag)
-        }
-
-        if (addToBackStack) {
-            addToBackStack(tag)
-        }
-
-        commit()
-    }
-}
 
 fun FragmentManager.openBottomSheet(
     bottomSheet: BottomSheetDialogFragment,
