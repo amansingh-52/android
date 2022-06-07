@@ -5,7 +5,10 @@ import com.google.android.gms.maps.model.LatLng
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.common.helpers.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.common.models.LocationDetails
+import com.blinkit.blinkitCommonsKit.common.models.UserAddress
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.utils.AddressUtils
 
@@ -14,6 +17,15 @@ object LocationHelper {
     fun onLocationChanged(address: Address?) {
         trackLocationChanged(address)
         if (address != null && address.id != -1) {
+            AddressAndLocationHelper.updateUserAddress(
+                UserAddress(
+                    addressId = address.id,
+                    label = address.label,
+                    addressLineSecond = address.displayLineSecond,
+                    addressLineFirst = address.displayLineFirst,
+                    location = LocationDetails(address.lat, address.lon, address.label)
+                )
+            )
             PreferencesManager.putIntNow(
                 CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID,
                 address.id
@@ -23,6 +35,15 @@ object LocationHelper {
                 address.label
             )
         } else {
+            address?.let {
+                AddressAndLocationHelper.updateUserLocation(
+                    LocationDetails(
+                        it.lat,
+                        it.lon,
+                        it.label
+                    )
+                )
+            }
             PreferencesManager.deleteStringNow(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID)
             PreferencesManager.deleteStringNow(CommonLib.SharedPrefsKeys.ADDRESS_LABEL)
         }
@@ -100,7 +121,8 @@ object LocationHelper {
     fun trackLocationSelected(address: Address?) {
         val properties = hashMapOf<String, Any?>()
         properties["event_name"] = EventConstants.Name.LOCATION_SELECTED
-        properties["previous_address_id"] = PreferencesManager.getInt(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID, -1)
+        properties["previous_address_id"] =
+            PreferencesManager.getInt(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID, -1)
         properties["new_address_id"] = address?.id ?: EventConstants.Value.DUMMY_INT
         properties["new_latitude"] = address?.lat ?: EventConstants.Value.DUMMY_INT
         properties["new_longitude"] = address?.lon ?: EventConstants.Value.DUMMY_INT

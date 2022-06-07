@@ -14,6 +14,9 @@ import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorStateData
+import com.blinkit.blinkitCommonsKit.common.constants.HostAppType
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -35,13 +38,11 @@ import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.helpers.DbMigrationHelper
 import com.grofers.customerapp.common.logoutCall.AppLogout
-import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
 import com.grofers.customerapp.network.BlinkitNetworkKit
 import com.grofers.customerapp.network.NetworkConstants
-import com.grofers.customerapp.network.NetworkPreferences
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.ui.aerobar.AeroBar
@@ -61,23 +62,29 @@ import com.grofers.quickdelivery.NetworkLoggingUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.AddressSelectionType
 import com.grofers.quickdelivery.base.init.ApiExceptionData
-import com.grofers.quickdelivery.base.init.AppVersion
 import com.grofers.quickdelivery.base.init.ContactDetails
-import com.grofers.quickdelivery.base.init.HostAppType
 import com.grofers.quickdelivery.base.init.InitModel
-import com.grofers.quickdelivery.base.init.LoadingErrorStateData
-import com.grofers.quickdelivery.base.init.LocationDetails
 import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
 import com.grofers.quickdelivery.base.init.RenderedPage
-import com.grofers.quickdelivery.base.init.UserAddress
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
-import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
-import com.grofers.quickdelivery.common.helpers.HostAppConstantHelper
-import com.grofers.quickdelivery.common.preferences.PreferencesManager.CART_ID
+import com.blinkit.blinkitCommonsKit.common.helpers.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.common.helpers.HostAppConstants
+import com.blinkit.blinkitCommonsKit.common.helpers.HostAppConstantsHelper
+import com.blinkit.blinkitCommonsKit.common.models.AppVersion
+import com.blinkit.blinkitCommonsKit.common.models.LocationDetails
+import com.blinkit.blinkitCommonsKit.common.models.UserAddress
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitCallback
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
+import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
+import com.grofers.quickdelivery.QuickDeliveryLoggerInterceptors
+import com.grofers.quickdelivery.base.action.ActionManager
+import com.grofers.quickdelivery.base.action.blinkitaction.deserializer.BlinkitActionDeserializerDataClassProvider
+import com.grofers.quickdelivery.common.preferences.PreferencesManagerHelper.CART_ID
 import com.grofers.quickdelivery.ui.screens.cart.utils.CartConstants
 import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
+import com.zomato.commons.helpers.BasePreferencesManager
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.commons.network.HttpManager
@@ -87,6 +94,7 @@ import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.IconData
+import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.image.ZImageData
@@ -106,6 +114,7 @@ import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import okhttp3.Interceptor
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -136,10 +145,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_NAME, "")
             ),
             null,
-            HostAppType.BLINKIT,
             AddressAndLocationHelper.getCurrentAddress(),
-            getClientRequestKey(),
-            AppVersion(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME)
         )
     }
 
@@ -162,7 +168,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
          }
         AnalyticsInitModel(
             getAnalyticsConfigExpiryTime(),
-            HostAppConstantHelper.getAppVersion()?.name ?: AnalyticsDefaultValue.STRING.value,
+            HostAppConstantsHelper.getAppVersion()?.name ?: AnalyticsDefaultValue.STRING.value,
             advId
         )
     }
@@ -336,6 +342,8 @@ class BlinkitApplication : Application(), Configuration.Provider {
             startTracesForPerformanceMonitoring()
 
             PreferencesManager.init(this)
+            BasePreferencesManager.Initialize(this)
+            initBlinkitCommonsKit()
             initNetworkKit(this)
 
             initFirebaseRemoteConfig()
@@ -379,6 +387,35 @@ class BlinkitApplication : Application(), Configuration.Provider {
             // Should be called at the end
             stopTraceForOnCreate()
         }
+    }
+
+    private fun initBlinkitCommonsKit() {
+        HostAppConstantsHelper.setHostAppConstants(HostAppConstants(
+            HostAppType.BLINKIT,
+            getClientRequestKey(),
+            AppVersion(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME),
+            BuildConfig.VERSION_CODE.toString().substring(1)
+        ))
+        BlinkitCommonsKitInit.addActionDataClasses(BlinkitActionDeserializerDataClassProvider.getActionDataClasses())
+
+        BlinkitCommonsKitInit.provideApplicationContext(this.applicationContext)
+
+        val interceptors = mutableListOf<Interceptor>()
+        interceptors.add(QuickDeliveryLoggerInterceptors())
+        BlinkitCommonsKitInit.provideNetworkInterceptors(interceptors)
+
+        BlinkitCommonsKitInit.provideBlinkitCommonsKitCallback(object : BlinkitCommonsKitCallback {
+            override fun performAction(
+                context: Context?,
+                blinkitGenericActionData: ActionItemData
+            ) {
+                ActionManager.performAction(context, blinkitGenericActionData)
+            }
+
+            override suspend fun getAccessToken(): String? {
+                return QuickDeliveryLib.quickDeliverySDKCallback?.getAccessToken()
+            }
+        })
     }
 
     private fun isMainProcess(): Boolean {
@@ -559,12 +596,12 @@ class BlinkitApplication : Application(), Configuration.Provider {
             }
         }
         val deviceId = PreferencesManager.get(
-            com.grofers.customerapp.common.preferences.Constants.DeviceInfoConstants.ANDROID_ID,
+            com.blinkit.blinkitCommonsKit.base.preferences.Constants.DeviceInfoConstants.ANDROID_ID,
             NetworkConstants.HeaderValues.DEFAULT_VALUE
         )
         ZCrashLogger.setString(CommonLib.SharedPrefsKeys.USER_ID, userId)
         ZCrashLogger.setString(
-            com.grofers.customerapp.common.preferences.Constants.DeviceInfoConstants.ANDROID_ID,
+            com.blinkit.blinkitCommonsKit.base.preferences.Constants.DeviceInfoConstants.ANDROID_ID,
             deviceId
         );
     }

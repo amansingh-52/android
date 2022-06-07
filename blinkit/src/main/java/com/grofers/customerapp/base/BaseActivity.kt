@@ -27,7 +27,7 @@ import com.google.android.gms.location.LocationServices
 import com.grofers.customerapp.base.interfaces.ChangeFragment
 import com.grofers.customerapp.base.interfaces.PermissionListener
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.base.ViewBindingActivity

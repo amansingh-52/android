@@ -10,7 +10,7 @@ import androidx.viewbinding.ViewBinding
 import com.grofers.customerapp.base.interfaces.ChangeFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.GrofersToast
-import com.grofers.quickdelivery.base.ViewBindingFragment
+import com.blinkit.blinkitCommonsKit.base.ui.ViewBindingFragment
 
 abstract class BaseFragment<VB : ViewBinding> : ViewBindingFragment<VB>() {
 

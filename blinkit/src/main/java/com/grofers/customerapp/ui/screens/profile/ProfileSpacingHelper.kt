@@ -1,9 +1,9 @@
 package com.grofers.customerapp.ui.screens.profile
 
 
+import com.blinkit.blinkitCommonsKit.base.ui.layout.SpacingHelper
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarData
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterData
-import com.grofers.quickdelivery.base.SpacingHelper
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.text.ZTextRvData
 import com.zomato.ui.atomiclib.snippets.SnippetConfigSeparatorType
