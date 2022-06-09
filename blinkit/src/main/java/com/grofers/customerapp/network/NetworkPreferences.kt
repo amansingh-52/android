@@ -13,6 +13,7 @@ import com.grofers.quickdelivery.network.authenticator.NetworkAuthKeyInterceptor
 import com.grofers.quickdelivery.network.authenticator.NetworkAuthenticator
 import com.zomato.commons.network.NetworkPreferencesInterface
 import okhttp3.Interceptor
+import retrofit2.CallAdapter
 
 internal class NetworkPreferences : NetworkPreferencesInterface {
 
@@ -72,6 +73,10 @@ internal class NetworkPreferences : NetworkPreferencesInterface {
     override fun isBetaVariant(): Boolean = NetworkConstants.HeaderValues.IS_BETA_VARIANT
 
     override fun isBetaEnabled(): Boolean = NetworkConstants.HeaderValues.IS_BETA_ENABLED
+    override fun getAdapters(): MutableList<CallAdapter.Factory>? {
+        return null
+    }
+
     override fun setBetaEnabled(enabled: Boolean) {}
 
     override fun getBetaAppVersion(): Int = NetworkConstants.HeaderValues.BETA_APP_VERSION
