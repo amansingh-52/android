@@ -24,6 +24,8 @@ import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.customerapp.analyticsclient.branch.BranchClient
+import com.grofers.customerapp.analyticsclient.jumbo.JumboClient
+import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
 import com.grofers.customerapp.analyticsclient.segment.SegmentClient
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.BaseFcmService
@@ -362,7 +364,10 @@ class BlinkitApplication : Application(), Configuration.Provider {
                     SegmentClient(
                         applicationContext,
                         remoteConfigUtils
-                    ), BranchClient(applicationContext)
+                    ),
+                    BranchClient(applicationContext),
+                    JumboClient(),
+                    FirebaseClient(applicationContext)
                 )
             )
             BlinkitAnalyticsLib.analyticsModelProvider(analyticsInitModel)

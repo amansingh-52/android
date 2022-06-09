@@ -21,9 +21,9 @@ RR  -> MINOR APP VERSION
 PP  -> PATCH VERSION
 */
 // Documentation : https://grofers.atlassian.net/wiki/spaces/PF/pages/2729017347/App+Versioning
-// eg. (280140205) -> MAJOR/BETA APP VER: 014 | MINOR VERSION: 02 | PATCH VERSION: 05
-def appVersionCode = 280140205 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
-def appVersionName = "14.2.5" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
+// eg. (280140209) -> MAJOR/BETA APP VER: 014 | MINOR VERSION: 02 | PATCH VERSION: 09
+def appVersionCode = 280140209 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
+def appVersionName = "14.2.9" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
 
 
 android {
@@ -164,7 +164,10 @@ dependencies {
     implementation 'com.google.firebase:firebase-perf-ktx'
     implementation "com.google.android.gms:play-services-location:${ANDROID_PLAY_SERVICES_LOCATION_VERSION}"
     implementation "com.google.android.gms:play-services-maps:${ANDROID_PLAY_SERVICES_LOCATION_VERSION}"
-    implementation "com.google.android.play:core:${ANDROID_PLAY_CORE_VERSION}"
+
+    implementation "com.google.android.play:app-update:${ANDROID_PLAY_APP_UPDATE_VERSION}"
+    implementation "com.google.android.play:app-update-ktx:${ANDROID_PLAY_APP_UPDATE_VERSION}"
+
     implementation(name: "truesdk-0.5", ext: "aar")
     implementation "com.google.android.gms:play-services-auth:${ANDROID_PLAY_SERVICES_AUTH_VERSION}"
     //Butterknife
@@ -189,7 +192,8 @@ dependencies {
     implementation 'com.segment.analytics.android:analytics:4.9.4'
     implementation 'com.android.installreferrer:installreferrer:2.2'
 
-    implementation "com.zomato.chat:chatsdk-gms-release:0.6.4"
+    implementation "com.zomato.chat:chatsdk-gms-release:0.8.3"
+    implementation "com.zomato.mqtt:mqtt-sdk-android-gms-release:0.2.9"
 
     implementation 'androidx.hilt:hilt-work:1.0.0'
     kapt 'androidx.hilt:hilt-compiler:1.0.0'

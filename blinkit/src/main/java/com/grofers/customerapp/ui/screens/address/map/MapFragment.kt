@@ -41,6 +41,7 @@ import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddre
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.BaseViewModel
 import com.grofers.quickdelivery.base.init.AddressSelectionType
+import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
@@ -464,16 +465,28 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
             }
             false -> {
                 binding.nsaLayout.nonServiceableView.visibleGoneIf(true)
-                ImpressionAnalytics.viewShown(
-                    hashMapOf(
-                        Pair(
-                            Constants.EVENT_NAME,
-                            "Non Serviceable Area Shown"
-                        )
-                    )
-                )
+                trackNSAShown(data)
             }
         }
+    }
+
+    private fun trackNSAShown(data: ApiLocationInfoResponse) {
+        ImpressionAnalytics.viewShown(
+            hashMapOf(
+                Pair(
+                    Constants.EVENT_NAME,
+                    AnalyticsEvent.NonServiceableAreaShown.event
+                ),
+                Pair(
+                    Constants.LATITUDE,
+                    data.coordinate.lat
+                ),
+                Pair(
+                    Constants.LONGITUDE,
+                    data.coordinate.lon
+                )
+            )
+        )
     }
 
     private fun hideDeliveryTooltip() {

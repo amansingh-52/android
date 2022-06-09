@@ -62,7 +62,7 @@ object NetworkConstants {
         const val SERVER_WITHOUT_VERSION = DEFAULT_API_END_POINT
         const val SERVER = SERVER_WITHOUT_VERSION + API_VERSION
 
-        const val LOGGING_ENABLED = true
+        val LOGGING_ENABLED = BuildConfig.DEBUG
         const val LOGGING_LEVEL = 3
 
         const val COOKIE_NAME = "forceserver"

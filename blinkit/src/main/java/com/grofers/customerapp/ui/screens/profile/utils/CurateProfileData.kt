@@ -1,6 +1,8 @@
 package com.grofers.customerapp.ui.screens.profile.utils
 
 import com.grofers.customerapp.BuildConfig
+import com.grofers.customerapp.ui.screens.address.locationPicker.ZTextItemData
+import com.grofers.customerapp.ui.screens.address.locationPicker.ZTextViewItemRendererData
 import com.grofers.customerapp.ui.screens.profile.models.ProfileBottomSection
 import com.grofers.customerapp.ui.screens.profile.models.ProfileListingSectionData
 import com.grofers.customerapp.ui.screens.profile.models.ProfileTagSection
@@ -11,7 +13,6 @@ import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.ZTextData
-import com.zomato.ui.atomiclib.data.text.ZTextRvData
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 import com.zomato.ui.lib.R
 import com.zomato.ui.lib.data.listing.TextListingData
@@ -68,17 +69,23 @@ class CurateProfileData {
                 }
             }
         }
-        result.add(ProfileFooterData(
-            nameData = TextData("v${BuildConfig.VERSION_NAME}"),null,null
-        ))
+        result.add(
+            ProfileFooterData(
+                nameData = TextData("v${BuildConfig.VERSION_NAME}"), null, null
+            )
+        )
         return result
     }
 
-    private fun getSectionHeading(data: TextData?): ZTextRvData {
-        return ZTextRvData(
-            ZTextData.create(ZTextViewType.MEDIUM_300, data, textColorRes = R.color.sushi_grey_600),
-            spacingConfiguration = null,
-            shouldAddLetterSpacing = true
+    private fun getSectionHeading(data: TextData?): ZTextViewItemRendererData {
+        return ZTextViewItemRendererData(
+            ZTextItemData(
+                textData = ZTextData.create(
+                    ZTextViewType.MEDIUM_300,
+                    data,
+                    textColorRes = R.color.sushi_grey_600
+                ),
+            )
         )
     }
 }
