@@ -12,6 +12,7 @@ buildscript {
     ext.sushiVersion = '3.0.13'
     ext.paymentSDK = '4.7.16'
     ext.blurviewLibVersion = '1.6.6'
+    ext.androidCoreKtxVersion = '1.7.0'
     ext.projectPath = projectDir
     ext.supportedDebugBuildResConfigs = providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().isPresent() ?
             providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().get().split(",") :
@@ -37,6 +38,7 @@ allprojects {
         jcenter()
         flatDir {
             dirs project(':quick-delivery-sdk').file('libs')
+            dirs project(':blinkit-commons-kit').file('libs')
         }
         maven { url 'https://jitpack.io' }
         maven {

@@ -3,6 +3,7 @@ package com.grofers.customerapp.ui.screens.aboutUs
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import com.blinkit.blinkitCommonsKit.base.BaseViewModel
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
@@ -13,7 +14,6 @@ import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.databinding.FragmentAboutUsBinding
 import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.utils.HtmlTextStore.getHtmlText
-import com.grofers.quickdelivery.base.BaseViewModel
 import com.zomato.commons.helpers.ResourceUtils
 
 class AboutUsFragment : BaseToolbarFragment<FragmentAboutUsBinding>() {

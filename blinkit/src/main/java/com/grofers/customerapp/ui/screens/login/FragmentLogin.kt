@@ -13,8 +13,8 @@ import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
+import com.blinkit.blinkitCommonsKit.base.BaseViewModel
 import com.google.android.gms.auth.api.credentials.Credential
-import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.screen.ScreenEventName
@@ -24,9 +24,11 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BFragmentLoginBinding
+import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.utils.LoginSignUpUtils.RC_HINT
@@ -35,7 +37,6 @@ import com.grofers.customerapp.utils.LoginSignUpUtils.getIndianMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isSimCardPresent
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidIndiaMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidMobile
-import com.grofers.quickdelivery.base.BaseViewModel
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.truecaller.android.sdk.TrueClient
 import com.zomato.commons.helpers.ResourceUtils
@@ -82,14 +83,10 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                         DeviceLocation.DeviceLocationResultCallback {
                         override fun gotLocation(location: Location?) {
                             location?.let {
-                                PreferencesManager.putStringNow(
-                                    CommonLib.SharedPrefsKeys.LATITUDE,
-                                    location.latitude.toString()
-                                )
-                                PreferencesManager.putStringNow(
-                                    CommonLib.SharedPrefsKeys.LONGITUDE,
-                                    location.longitude.toString()
-                                )
+                                LocationHelper.onLocationChanged(Address(
+                                    lat = location.latitude,
+                                    lon = location.longitude
+                                ))
                             }
                         }
                     }, DeviceLocation.LocationUpdateType.ONE_SHOT)

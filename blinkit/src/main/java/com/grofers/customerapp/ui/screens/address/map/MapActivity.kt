@@ -6,10 +6,10 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import androidx.lifecycle.ViewModelProvider
+import com.blinkit.blinkitCommonsKit.common.utils.openFragment
 import com.google.android.libraries.places.api.Places
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
-import com.grofers.customerapp.common.openFragment
 import com.grofers.customerapp.databinding.MapActivityBinding
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.mindorks.framework.mvvm.ViewModelProviderFactory

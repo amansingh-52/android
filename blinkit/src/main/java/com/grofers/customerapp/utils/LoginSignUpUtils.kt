@@ -11,7 +11,7 @@ import com.google.android.gms.auth.api.credentials.HintRequest
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import io.branch.referral.Branch
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.quickdelivery.ui.utils.ProductUtils
