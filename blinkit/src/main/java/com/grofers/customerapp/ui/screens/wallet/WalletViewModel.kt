@@ -2,8 +2,8 @@ package com.grofers.customerapp.ui.screens.wallet
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.grofers.quickdelivery.base.BaseRvDataHolderImpl
-import com.grofers.quickdelivery.base.ScreenType
+import com.blinkit.blinkitCommonsKit.base.BaseRvDataHolderImpl
+import com.blinkit.blinkitCommonsKit.base.ScreenType
 import com.grofers.quickdelivery.base.rv.BaseBlinkitSnippetInteractionProvider
 
 class WalletViewModel(

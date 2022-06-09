@@ -10,6 +10,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
+import com.blinkit.blinkitCommonsKit.base.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.ui.layout.SpacingHelper
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.blinkitanalytics.screen.ScreenEventName
@@ -27,8 +29,6 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
-import com.grofers.quickdelivery.base.BaseViewModel
-import com.grofers.quickdelivery.base.SpacingHelper
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.IOException

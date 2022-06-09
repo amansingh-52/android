@@ -4,13 +4,13 @@ import android.accounts.Account
 import android.accounts.AccountManager
 import android.provider.Settings
 import android.text.TextUtils
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.google.firebase.messaging.FirebaseMessaging
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.UserAttributeConstants.IS_DEVICE_ID_NEW
 import com.grofers.customerapp.common.models.application.UserAttributes
 import com.grofers.customerapp.service.api.Constants
-import com.grofers.quickdelivery.common.preferences.PreferencesManager
 import timber.log.Timber
 import java.net.InetAddress
 import java.net.NetworkInterface

@@ -7,3 +7,8 @@ include ':blinkit-analytics'
 project(':blinkit-analytics').projectDir = new File(settingsDir,'quick-delivery-sdk/blinkit-analytics')
 include ':analyticsnotifier:library'
 project(':analyticsnotifier:library').projectDir = new File(settingsDir,'quick-delivery-sdk/analyticsnotifier/library')
+include ':common-widgetized-ui-kit'
+project(':common-widgetized-ui-kit').projectDir = new File(settingsDir,'quick-delivery-sdk/common-widgetized-ui-kit')
+include ':blinkit-commons-kit'
+project(':blinkit-commons-kit').projectDir = new File(settingsDir,'quick-delivery-sdk/blinkit-commons-kit')
+

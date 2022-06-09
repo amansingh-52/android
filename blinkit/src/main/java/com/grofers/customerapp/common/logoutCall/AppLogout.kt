@@ -1,5 +1,7 @@
 package com.grofers.customerapp.common.logoutCall
 
+import com.blinkit.blinkitCommonsKit.common.helpers.APP_REFRESH_TRIGGER
+import com.blinkit.blinkitCommonsKit.common.helpers.AppRefreshHelper
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.common.CommonLib
@@ -7,8 +9,6 @@ import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
-import com.grofers.quickdelivery.common.helpers.APP_REFRESH_TRIGGER
-import com.grofers.quickdelivery.common.helpers.AppRefreshHelper
 import com.zomato.commons.logging.ZCrashLogger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

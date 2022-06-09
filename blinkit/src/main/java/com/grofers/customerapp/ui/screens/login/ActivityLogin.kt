@@ -22,9 +22,12 @@ import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.interfaces.StatusBarCallback
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
-import com.grofers.customerapp.common.preferences.PreferencesManager
-import com.grofers.customerapp.common.preferences.PreferencesManager.putLongNow
-import com.grofers.customerapp.common.preferences.PreferencesManager.putStringNow
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager.putLongNow
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager.putStringNow
+import com.blinkit.blinkitCommonsKit.common.models.QdStatusBarConfig
+import com.blinkit.blinkitCommonsKit.common.helpers.APP_REFRESH_TRIGGER
+import com.blinkit.blinkitCommonsKit.common.helpers.AppRefreshHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.ActivityLoginBinding
 import com.grofers.customerapp.network.NetworkConstants
@@ -39,10 +42,7 @@ import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.UserDetails
-import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.grofers.quickdelivery.common.deeplink.QDPageModel
-import com.grofers.quickdelivery.common.helpers.APP_REFRESH_TRIGGER
-import com.grofers.quickdelivery.common.helpers.AppRefreshHelper
 import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.truecaller.android.sdk.ITrueCallback

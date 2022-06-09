@@ -5,6 +5,7 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
+import com.blinkit.blinkitCommonsKit.base.BaseViewModel
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
@@ -15,7 +16,6 @@ import com.grofers.customerapp.ui.screens.wallet.WalletRepository
 import com.grofers.customerapp.ui.screens.wallet.WalletViewModel
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.BaseRvViewInitializer
-import com.grofers.quickdelivery.base.BaseViewModel
 import com.grofers.quickdelivery.base.interaction.BlinkitInteractionSources
 import com.grofers.quickdelivery.base.interaction.BlinkitSnippetInteractionProvider
 import com.grofers.quickdelivery.base.rv.RendererListHelper

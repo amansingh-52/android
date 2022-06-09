@@ -1,19 +1,17 @@
 package com.grofers.customerapp.utils
 
-import android.view.ContextThemeWrapper
 import com.grofers.customerapp.transformers.BType213TypeWalletDetailTransformer
 import com.grofers.quickdelivery.BuildConfig
 import com.grofers.quickdelivery.R
 import com.grofers.quickdelivery.base.action.blinkitaction.BlinkitDeeplinkActionData
-import com.grofers.quickdelivery.base.utils.ColorUtil
-import com.grofers.quickdelivery.base.utils.Utils
+import com.blinkit.blinkitCommonsKit.common.utils.ColorUtil
+import com.blinkit.blinkitCommonsKit.common.utils.Utils
 import com.grofers.quickdelivery.ui.BaseItemTransformer
 import com.grofers.quickdelivery.ui.WidgetConstants
 import com.grofers.quickdelivery.ui.widgets.common.models.BaseWidgetData
 import com.grofers.quickdelivery.ui.widgets.common.models.WidgetModel
 import com.zomato.commons.logging.ZLogger
 import com.zomato.sushilib.annotations.ColorName
-import com.zomato.sushilib.utils.theme.ResourceThemeResolver
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.data.ColorData
@@ -23,7 +21,6 @@ import com.zomato.ui.atomiclib.data.config.LayoutConfigData
 import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
-import com.zomato.ui.atomiclib.init.AtomicUiKit
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 import com.zomato.ui.lib.organisms.snippets.imagetext.v2type10.V2ImageTextSnippetDataType10
 

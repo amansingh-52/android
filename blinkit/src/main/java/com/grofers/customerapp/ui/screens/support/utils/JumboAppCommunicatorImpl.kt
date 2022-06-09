@@ -2,11 +2,11 @@ package  com.grofers.customerapp.ui.screens.support.utils
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.blinkit.blinkitCommonsKit.base.preferences.Constants.DeviceInfoConstants.ADV_ID
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants.CITY_ID
-import com.grofers.customerapp.common.preferences.Constants.DeviceInfoConstants.ADV_ID
-import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.utils.NetworkUtils
 import com.library.zomato.jumbo2.JumboAppCommunicator
 import com.zomato.commons.helpers.BasePreferencesManager

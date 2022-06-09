@@ -1,8 +1,5 @@
 package com.grofers.customerapp.ui.screens.profile.views
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -10,6 +7,8 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
+import com.blinkit.blinkitCommonsKit.base.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.deserializer.BlinkitGenericActionData
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.screen.ScreenEventName
@@ -20,8 +19,10 @@ import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
-import com.grofers.customerapp.common.preferences.Constants
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.Constants
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.ui.layout.SpacingHelper
+import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorState
 import com.grofers.customerapp.databinding.FragmentProfileBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
@@ -38,12 +39,8 @@ import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItems
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVR
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterVR
 import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.grofers.customerapp.utils.ShareUtils
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.grofers.quickdelivery.base.BaseRvViewInitializer
-import com.grofers.quickdelivery.base.BaseViewModel
-import com.grofers.quickdelivery.base.SpacingHelper
-import com.grofers.quickdelivery.base.action.blinkitaction.deserializer.BlinkitGenericActionData
 import com.grofers.quickdelivery.base.action.popup.BlinkitDialogFragment
 import com.grofers.quickdelivery.base.action.popup.BlinkitPopupData
 import com.grofers.quickdelivery.base.action.popup.BottomShowcaseData
@@ -51,7 +48,8 @@ import com.grofers.quickdelivery.base.action.popup.deserializer.BlinkitGenericDi
 import com.grofers.quickdelivery.base.interaction.InteractionClickHandler
 import com.grofers.quickdelivery.base.interaction.NextActionListener
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
-import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
+import com.blinkit.blinkitCommonsKit.common.utils.ShareUtils.PlayStore.shareApp
+import com.blinkit.blinkitCommonsKit.common.utils.ShareUtils.PlayStore.openPlayStoreForBlinkit
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.base.Provider
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.view.viewrenderer.SnippetSeparatorVR
 import com.grofers.quickdelivery.ui.base.payments.BasePaymentViewModel
@@ -157,7 +155,7 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                             context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.ORDER_HISTORY.toDeeplink()) }
                         }
                         ITEM_SHARE_APP -> {
-                            activity?.let { ShareUtils.shareApp(it) }
+                            context?.let { shareApp(it) }
                         }
                         ITEM_LOGOUT -> {
                             customAttributes[EventConstants.Key.CLICK_SOURCE] = "share the app"
@@ -214,24 +212,11 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                             InteractionAnalytics.trackClick(customAttributes)
                             context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.ABOUT_US.toDeeplink()) }
                         }
-                        ITEM_RATE_US ->
-                            try {
-                                customAttributes[EventConstants.Key.CLICK_SOURCE] = "rate us"
-                                InteractionAnalytics.trackClick(customAttributes)
-                                startActivity(
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        Uri.parse("market://details?id=${context?.packageName}")
-                                    )
-                                )
-                            } catch (e: ActivityNotFoundException) {
-                                startActivity(
-                                    Intent(
-                                        Intent.ACTION_VIEW,
-                                        Uri.parse("https://play.google.com/store/apps/details?id=${context?.packageName}")
-                                    )
-                                )
-                            }
+                        ITEM_RATE_US -> {
+                            customAttributes[EventConstants.Key.CLICK_SOURCE] = "rate us"
+                            InteractionAnalytics.trackClick(customAttributes)
+                            context?.let { openPlayStoreForBlinkit(it) }
+                        }
                     }
                 }
             }),

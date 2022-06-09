@@ -2,17 +2,17 @@ package com.grofers.customerapp.ui.nitroerroroverlay
 
 import android.content.Context
 import android.view.View
+import com.blinkit.blinkitCommonsKit.base.ScreenType
+import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorOverlaySizeType
+import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorState
+import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorStateData
+import com.example.blinkitCommonsKit.base.views.loadingErrorOverlay.ApiRequestType
 import com.grofers.customerapp.R
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
-import com.grofers.quickdelivery.base.ApiRequestType
-import com.grofers.quickdelivery.base.ScreenType
-import com.grofers.quickdelivery.base.init.LoadingErrorOverlaySizeType
-import com.grofers.quickdelivery.base.init.LoadingErrorStateData
-import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 

@@ -25,7 +25,7 @@ import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.builderOneTimeRequest
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.models.notification.NotificationActions
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.ui.screens.support.utils.Constants
 import com.zomato.commons.helpers.ResourceUtils

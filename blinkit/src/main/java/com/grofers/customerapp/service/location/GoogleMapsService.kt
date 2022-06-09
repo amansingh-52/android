@@ -5,7 +5,6 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.location.Location
 import android.os.Bundle
-import android.text.TextUtils
 import android.view.View
 import android.widget.FrameLayout
 import com.google.android.gms.common.api.ApiException
@@ -26,14 +25,11 @@ import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocalityApi
-import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.address.map.MapActivity.Companion.TAG
 import com.grofers.customerapp.ui.screens.address.map.MapsListener
 import com.grofers.customerapp.ui.screens.address.map.models.Polygon
-import com.grofers.quickdelivery.network.NetworkConstants
-import com.zomato.commons.logging.ZLogger
+import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.zomato.commons.network.retrofit.RetrofitHelper
-import java.util.*
 
 
 class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(deviceLocation) {

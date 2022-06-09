@@ -16,7 +16,7 @@ import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GoogleApiAvailability;
 import com.grofers.customerapp.BuildConfig;
 import com.grofers.customerapp.common.models.application.PrimaryConfigData;
-import com.grofers.customerapp.common.preferences.PreferencesManager;
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager;
 import com.grofers.customerapp.service.api.Constants;
 import com.grofers.customerapp.ui.screens.login.models.Verification;
 import com.grofers.quickdelivery.common.deeplink.PageConstant;
