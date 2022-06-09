@@ -69,7 +69,6 @@ import com.zomato.ui.lib.utils.rv.viewrenderer.TextIconItemViewRenderer
 import com.zomato.ui.lib.utils.rv.viewrenderer.TextTagItemViewRenderer
 import dagger.hilt.android.AndroidEntryPoint
 import com.grofers.quickdelivery.base.tracking.Constants as TrackConstants
-import com.grofers.customerapp.ui.screens.address.locationPicker.ZTextViewItemVR
 
 @AndroidEntryPoint
 class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepository>(),
@@ -141,7 +140,6 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                 }
             }),
             ZTextVR(),
-            ZTextViewItemVR(),
             ProfileFooterVR(),
             TextIconItemViewRenderer(object : TextIconItemViewRenderer.TextIconItemInteraction {
                 override fun onItemClicked(data: TextListingData) {

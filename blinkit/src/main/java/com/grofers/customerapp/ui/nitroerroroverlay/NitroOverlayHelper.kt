@@ -338,9 +338,8 @@ object NitroOverlayHelper {
         defaultValue: Int
     ): Int {
         loadingErrorOverlaySizeType?.let {
-            return when (it) {
-                LoadingErrorOverlaySizeType.FULL_SCREEN -> OverlaySizeType.FULL_SCREEN
-                LoadingErrorOverlaySizeType.FULL_SCREEN_NO_BOUNDS -> OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+            when (it) {
+                LoadingErrorOverlaySizeType.FULL_SCREEN -> return OverlaySizeType.FULL_SCREEN
             }
         }
         return defaultValue

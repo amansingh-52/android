@@ -2,10 +2,14 @@ package com.grofers.customerapp.ui.screens.support.utils
 
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.grofers.customerapp.BuildConfig
+import com.grofers.customerapp.common.preferences.Constants.Common.DEFAULT_VALUE
+import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.ui.screens.support.CustomerSupportRepo
-import com.zomato.chatsdk.chatcorekit.init.ChatSdkFetchPayloadTokenData
-import com.zomato.chatsdk.chatcorekit.init.ChatSdkFetchTokenData
-import com.zomato.chatsdk.chatcorekit.init.ChatSdkUserAuthData
+import com.grofers.customerapp.ui.screens.support.models.ZomatoChatAuthResponse
+import com.grofers.customerapp.ui.screens.support.utils.Constants.DEFAULT_CLIENT_ID
+import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_CHAT_CLIENT_ID
+import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_CHAT_USER_ID
+import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_CHAT_USER_NAME
 import com.zomato.chatsdk.chatcorekit.utils.convertToStringHashMap
 import com.zomato.chatsdk.init.ChatSdkInitInterface
 import com.zomato.chatsdk.init.ChatSdkNetworkCommunicator
@@ -15,42 +19,27 @@ import java.io.Serializable
 class ZomatoChatSdkImpl : ChatSdkInitInterface, ChatSdkUiCommunicator by ChatSdkUiCommunicatorImpl,
     ChatSdkNetworkCommunicator by ChatSdkNetworkCommunicatorImpl {
 
-    override suspend fun fetchAccessToken(): ChatSdkFetchTokenData {
+    override suspend fun fetchAccessToken(): String? {
         return when (val apiResponseWrapper =
             CustomerSupportRepo.getZomatoChatSdkAuthToken(com.zomato.chatsdk.BuildConfig.VERSION_NAME)) {
-            is ApiResponseWrapper.ErrorResponse -> ChatSdkFetchTokenData(
-                apiResponseWrapper.response.code(),
-                null
-            )
-            is ApiResponseWrapper.Failed -> ChatSdkFetchTokenData(Constants.FAILED_API_RESPONSE_CODE, null)
+            is ApiResponseWrapper.ErrorResponse -> null
+            is ApiResponseWrapper.Failed -> null
             is ApiResponseWrapper.Success -> {
-                val accessToken = apiResponseWrapper.response.body()?.accessToken
-                ChatSdkFetchTokenData(
-                    apiResponseWrapper.response.code(),
-                    ChatSdkUserAuthData(
-                        accessToken?.token,
-                        accessToken?.payload?.clientId,
-                        accessToken?.payload?.userId,
-                        accessToken?.payload?.displayName
-                    )
-                )
+                apiResponseWrapper.response.body()?.let {
+                    saveZomatoChatUserDetailsInSharedPref(it.accessToken.payload)
+                    it.accessToken.token
+                }
             }
         }
     }
 
-    override suspend fun fetchPayloadToken(payloadArgs: Serializable?): ChatSdkFetchPayloadTokenData {
+    override suspend fun fetchPayloadToken(payloadArgs: Serializable?): String? {
         val payloadVars = convertToStringHashMap(payloadArgs as? HashMap<*, *>)
         return when (val apiResponseWrapper =
             CustomerSupportRepo.getZomatoChatSdkPayloadToken(payloadVars)) {
-            is ApiResponseWrapper.ErrorResponse -> ChatSdkFetchPayloadTokenData(
-                apiResponseWrapper.response.code(),
-                null
-            )
-            is ApiResponseWrapper.Failed -> ChatSdkFetchPayloadTokenData(Constants.FAILED_API_RESPONSE_CODE, null)
-            is ApiResponseWrapper.Success -> ChatSdkFetchPayloadTokenData(
-                apiResponseWrapper.response.code(),
-                apiResponseWrapper.response.body()?.token
-            )
+            is ApiResponseWrapper.ErrorResponse -> null
+            is ApiResponseWrapper.Failed -> null
+            is ApiResponseWrapper.Success -> apiResponseWrapper.response.body()?.token
         }
     }
 
@@ -58,28 +47,34 @@ class ZomatoChatSdkImpl : ChatSdkInitInterface, ChatSdkUiCommunicator by ChatSdk
         return BuildConfig.VERSION_NAME
     }
 
+    override fun getClientId(): Int {
+        return PreferencesManager.getInt(ZOMATO_CHAT_CLIENT_ID, DEFAULT_CLIENT_ID)
+    }
+
+    override fun getUserId(): String {
+        return PreferencesManager.get(ZOMATO_CHAT_USER_ID, DEFAULT_VALUE)
+    }
+
+    override fun getUserName(): String {
+        return PreferencesManager.get(ZOMATO_CHAT_USER_NAME, DEFAULT_VALUE)
+    }
+
     override fun logException(e: Throwable) {
         FirebaseCrashlytics.getInstance().recordException(e)
     }
 
-    override suspend fun refreshSdkToken(): ChatSdkFetchTokenData {
+    override suspend fun refreshSdkToken(): Pair<Int, String?> {
         return when (val apiResponseWrapper =
             CustomerSupportRepo.getZomatoChatSdkAuthToken(com.zomato.chatsdk.BuildConfig.VERSION_NAME)) {
-            is ApiResponseWrapper.ErrorResponse -> ChatSdkFetchTokenData(
-                apiResponseWrapper.response.code(),
-                null
-            )
-            is ApiResponseWrapper.Failed -> ChatSdkFetchTokenData(Constants.FAILED_API_RESPONSE_CODE, null)
+            is ApiResponseWrapper.ErrorResponse -> Pair(apiResponseWrapper.response.code(), null)
+            is ApiResponseWrapper.Failed -> Pair(0, null)
             is ApiResponseWrapper.Success -> {
-                val accessToken = apiResponseWrapper.response.body()?.accessToken
-                ChatSdkFetchTokenData(
+                apiResponseWrapper.response.body()?.let {
+                    saveZomatoChatUserDetailsInSharedPref(it.accessToken.payload)
+                }
+                Pair(
                     apiResponseWrapper.response.code(),
-                    ChatSdkUserAuthData(
-                        accessToken?.token,
-                        accessToken?.payload?.clientId,
-                        accessToken?.payload?.userId,
-                        accessToken?.payload?.displayName
-                    )
+                    apiResponseWrapper.response.body()?.accessToken?.token
                 )
             }
         }
@@ -95,5 +90,11 @@ class ZomatoChatSdkImpl : ChatSdkInitInterface, ChatSdkUiCommunicator by ChatSdk
 
     override fun dropUIBreadCrumb(uiName: String?, uiType: String, uiEventType: String) {
 
+    }
+
+    private fun saveZomatoChatUserDetailsInSharedPref(payload: ZomatoChatAuthResponse.AccessToken.Payload) {
+        PreferencesManager.putString(ZOMATO_CHAT_USER_ID, payload.userId)
+            .putString(ZOMATO_CHAT_USER_NAME, payload.displayName)
+            .putInt(ZOMATO_CHAT_CLIENT_ID, payload.clientId)
     }
 }

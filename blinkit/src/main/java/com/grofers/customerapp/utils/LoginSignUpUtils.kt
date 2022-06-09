@@ -15,7 +15,6 @@ import com.grofers.customerapp.common.preferences.PreferencesManager
 import io.branch.referral.Branch
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.quickdelivery.ui.utils.ProductUtils
-import com.zomato.chatsdk.init.ChatSdk
 
 object LoginSignUpUtils {
 
@@ -123,6 +122,5 @@ object LoginSignUpUtils {
 
         Branch.getInstance().logout()
         ProductUtils.clearNotifyMeData()
-        ChatSdk.resetChatSdk()
     }
 }

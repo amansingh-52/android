@@ -3,14 +3,16 @@ package  com.grofers.customerapp.ui.screens.support.utils
 import android.content.Context
 import android.content.SharedPreferences
 import com.grofers.customerapp.BuildConfig
-import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants.CITY_ID
+import com.grofers.customerapp.common.CommonLib.EMPTY_STRING
 import com.grofers.customerapp.common.preferences.Constants.DeviceInfoConstants.ADV_ID
 import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_CHAT_USER_ID
 import com.grofers.customerapp.utils.NetworkUtils
 import com.library.zomato.jumbo2.JumboAppCommunicator
 import com.zomato.commons.helpers.BasePreferencesManager
-import java.util.*
+import java.util.HashMap
+import java.util.UUID
 
 class JumboAppCommunicatorImpl(private val context: Context): JumboAppCommunicator {
     override fun getApplicationContext(): Context {
@@ -30,7 +32,7 @@ class JumboAppCommunicatorImpl(private val context: Context): JumboAppCommunicat
     }
 
     override fun getUserId(): String {
-        return PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, -1).toString()
+        return PreferencesManager.get(ZOMATO_CHAT_USER_ID, EMPTY_STRING)
     }
 
     override fun getVersionString(): String {
@@ -42,9 +44,7 @@ class JumboAppCommunicatorImpl(private val context: Context): JumboAppCommunicat
     }
 
     override fun getExtraHeaders(): HashMap<String?, String?> {
-        return hashMapOf(
-            Pair(Constants.IP_ADDRESS, NetworkUtils.getIpAddress())
-        )
+        return HashMap()
     }
 
     override fun getOldSharedPreferences(): SharedPreferences? {

@@ -35,7 +35,9 @@ class ProfileViewModel @Inject constructor(
     }
 
     override fun onUserAccessTokenRefresh() {
-        createPaymentsClient()
+        viewModelScope.launch(apiCoroutineContext) {
+            createPaymentsClient()
+        }
         super.onUserAccessTokenRefresh()
     }
 

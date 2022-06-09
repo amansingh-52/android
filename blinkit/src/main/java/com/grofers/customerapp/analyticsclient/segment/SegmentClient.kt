@@ -2,8 +2,10 @@ package com.grofers.customerapp.analyticsclient.segment
 
 import android.content.Context
 import androidx.lifecycle.Observer
+import com.grofers.blinkitanalytics.AnalyticsManager
 import com.grofers.blinkitanalytics.base.AnalyticsClient
 import com.grofers.blinkitanalytics.base.Destination
+import com.grofers.blinkitanalytics.base.EventType
 import com.grofers.blinkitanalytics.identification.CommonAnalyticsAttributes
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.analyticsclient.segment.middleware.CleverTapCustomIntegration
@@ -13,6 +15,11 @@ import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.segment.analytics.Analytics
 import com.segment.analytics.Options
 import com.segment.analytics.Traits
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class SegmentClient(val context: Context, val remoteConfigUtils: RemoteConfigUtils) :
     AnalyticsClient {
@@ -126,6 +133,8 @@ class SegmentClient(val context: Context, val remoteConfigUtils: RemoteConfigUti
         commonAttributes.getUserAttributes().getUser().userId?.let { newTraits[SegmentTraits.USER_ID_KEY] = it }
         commonAttributes.getUserAttributes().getUser().userId?.let { newTraits[USER_ID_KEY_DEPRECATED] = it }
         commonAttributes.getUserAttributes().getUser().phoneNumber?.let { newTraits.putPhone(it) }
+        // todo: removing email property from user properties REW-420, figure out a better way
+        newTraits.putEmail(null)
 
         return newTraits
     }

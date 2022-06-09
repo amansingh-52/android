@@ -8,9 +8,9 @@ buildscript {
     ext.firebaseCrashlyticsGradle = '2.8.1'
     ext.hiltAndroidGradlePlugin = '2.38.1'
     ext.firebasePerfGradlePlugin = '1.4.1'
-    ext.atomicUiKitVersion = '5.9.14'
-    ext.sushiVersion = '3.0.13'
-    ext.paymentSDK = '4.7.16'
+    ext.atomicUiKitVersion = '5.9.12'
+    ext.sushiVersion = '3.0.11'
+    ext.paymentSDK = '4.7.15'
     ext.blurviewLibVersion = '1.6.6'
     ext.projectPath = projectDir
     ext.supportedDebugBuildResConfigs = providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().isPresent() ?

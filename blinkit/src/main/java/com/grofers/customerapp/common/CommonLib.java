@@ -2376,8 +2376,7 @@ public class CommonLib {
                     .putString(CommonLib.SharedPrefsKeys.CDN_BASE_URL, config.getCdnBaseUrl())
                     .putString(CommonLib.SharedPrefsKeys.CDN_BUCKET, config.getCdnBucket())
                     .putString(CommonLib.SharedPrefsKeys.HELPLINE, config.getHelpline())
-                    .putString(CommonLib.SharedPrefsKeys.APP_CITY, config.getAppCity())
-                    .putLong(SharedPrefsKeys.CITY_ID, config.getCityId());
+                    .putString(CommonLib.SharedPrefsKeys.APP_CITY, config.getAppCity());
 
             if (config.getPopupSessionTime() != null && config.getPopupSessionTime() != -1) {
                 PreferencesManager.INSTANCE.putLong(CommonLib.SharedPrefsKeys.POPUP_SESSION_TIME, config.getPopupSessionTime());
