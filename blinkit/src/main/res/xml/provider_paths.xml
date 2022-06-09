@@ -15,4 +15,5 @@
     <external-cache-path
         name="ext_cache"
         path="." />
+    <cache-path name="chatsdk_cache" path="chat_cached_files/" />
 </paths>
