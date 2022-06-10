@@ -1,12 +1,10 @@
 package com.grofers.customerapp.ui.screens.address.locationPicker
 
 import com.grofers.customerapp.common.api.ApiConstants
-import com.grofers.customerapp.common.models.geocode.PlacesApiKeyResult
 import com.grofers.customerapp.service.api.Constants
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
-import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesAutoCompleteResponse
 import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.Body
@@ -22,7 +20,8 @@ interface LocalityApi {
     suspend fun getLocationInfo(
         @Query(ApiConstants.Params.QUERY_PARAM_PLACE_ID) placeID: String?,
         @Query(ApiConstants.Params.QUERY_PARAM_LATITUDE) lat: String?,
-        @Query(ApiConstants.Params.QUERY_PARAM_LONGITUDE) lon: String?
+        @Query(ApiConstants.Params.QUERY_PARAM_LONGITUDE) lon: String?,
+        @Query(ApiConstants.Params.QUERY_PARAM_POI) poi: Boolean?,
     ): ApiLocationInfoResponse
 
     @get:GET("v3/address")

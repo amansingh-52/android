@@ -4,7 +4,7 @@ import android.net.Uri
 import android.text.TextUtils
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.quickdelivery.common.deeplink.PageConstant
 import com.grofers.quickdelivery.service.api.Constants
 import com.zomato.ui.atomiclib.utils.getSafely

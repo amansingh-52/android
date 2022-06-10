@@ -5,7 +5,6 @@ import androidx.fragment.app.Fragment
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
-import com.grofers.quickdelivery.common.constants.VIEW_PAGER_FRAGMENT
 import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper
 import com.grofers.quickdelivery.common.deeplink.QDModelFetcher
 import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
@@ -18,6 +17,7 @@ import com.grofers.quickdelivery.ui.screens.widgetizedlayout.views.WidgetizedLay
 object TabsFragmentProvider {
     fun getFragment(tabData: BottomTabData): Fragment {
         val bundle = Bundle()
+        val VIEW_PAGER_FRAGMENT = "view_pager_fragment"
         bundle.putBoolean(VIEW_PAGER_FRAGMENT, true)
         return when {
             tabData.tabId == BottomTabIds.HOME_TAB.route -> {

@@ -3,11 +3,10 @@ package com.grofers.customerapp.ui.screens.login
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.blinkit.blinkitCommonsKit.base.BaseApiVMImpl
+import com.example.blinkitCommonsKit.base.views.loadingErrorOverlay.ApiRequestType
 import com.grofers.customerapp.ui.screens.login.models.NumberVerification
 import com.grofers.customerapp.ui.screens.login.models.Verification
-import com.grofers.quickdelivery.base.ApiRequestType
-import com.grofers.quickdelivery.base.BaseApiVMImpl
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class LoginVM (private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {

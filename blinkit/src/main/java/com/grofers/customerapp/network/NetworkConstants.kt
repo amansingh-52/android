@@ -45,8 +45,8 @@ object NetworkConstants {
 
 
         // TODO: REMOVE AND FIND BETTER WAY
-        val APP_VERSION: Int = BuildConfig.VERSION_CODE
-        val APP_VERSION_STRING: String = APP_VERSION.toString()
+        const val APP_VERSION: Int = BuildConfig.VERSION_CODE
+        val APP_VERSION_STRING: String = APP_VERSION.toString().substring(1)
         const val VERSION_STRING = BuildConfig.VERSION_NAME
 
 //        val APP_VERSION: Int = BuildConfig.SDK_VERSION_CODE
@@ -62,7 +62,7 @@ object NetworkConstants {
         const val SERVER_WITHOUT_VERSION = DEFAULT_API_END_POINT
         const val SERVER = SERVER_WITHOUT_VERSION + API_VERSION
 
-        const val LOGGING_ENABLED = true
+        val LOGGING_ENABLED = BuildConfig.DEBUG
         const val LOGGING_LEVEL = 3
 
         const val COOKIE_NAME = "forceserver"

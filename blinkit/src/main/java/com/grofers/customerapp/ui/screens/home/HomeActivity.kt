@@ -42,7 +42,9 @@ import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.isBranchAppLink
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorState
+import com.blinkit.blinkitCommonsKit.common.models.QdStatusBarConfig
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
@@ -78,11 +80,9 @@ import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
-import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.grofers.quickdelivery.common.deeplink.PageConstant.ACCOUNT
 import com.grofers.quickdelivery.common.deeplink.PageConstant.HOME
-import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.util.OrderUtils
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
 import com.grofers.quickdelivery.ui.screens.widgetizedlayout.views.WidgetizedCartStripRemoveActivity
@@ -161,9 +161,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             override fun gotLocation(location: Location?) {
                 super.gotLocation(location)
                 if (location != null) {
-                    saveLatLonInPreferences(
-                        location.latitude.toString(),
-                        location.longitude.toString()
+                    LocationHelper.onLocationChanged(
+                        Address(
+                        lat = location.latitude,
+                        lon = location.longitude
+                    )
                     )
                     shouldFetchNearestAddress = true
                     prevLatLon = LatLon(
@@ -176,7 +178,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
             override fun failed() {
                 super.failed()
-                homeViewModel.setLocationError()
+                when {
+                    isInResumedState() -> {
+                        homeViewModel.setLocationError()
+                    }
+                }
             }
         }
     }
@@ -564,6 +570,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         when {
             nearestAddresses?.isNotEmpty() == true -> {
                 val nearestAddress: Address = nearestAddresses[0]
+                LocationHelper.trackLocationSelected(nearestAddress)
                 LocationHelper.onLocationChanged(nearestAddress)
                 AddressUtils.sendAddressToQdSdk(nearestAddress)
             }
@@ -575,6 +582,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     lon = LocationHelper.getPreviousLatLng().longitude,
                     displayLineFirst = geocodeAddressResult?.formattedAddress ?: ""
                 )
+                LocationHelper.trackLocationSelected(address)
                 LocationHelper.onLocationChanged(address)
                 AddressUtils.sendAddressToQdSdk(address)
             }
@@ -583,11 +591,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 AddressUtils.sendAddressToQdSdk(_curAddress)
             }
         }
-    }
-
-    private fun saveLatLonInPreferences(lat: String, lon: String) {
-        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LATITUDE, lat)
-        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LONGITUDE, lon)
     }
 
     private fun fetchConfig(
@@ -667,7 +670,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             )
         )
         ZCrashLogger.setUserIdentifier(userId)
-        BlinkitAnalyticsLibCommunicatorImpl.onCartAttributesChanged(com.grofers.quickdelivery.common.preferences.PreferencesManager.cartId)
+        BlinkitAnalyticsLibCommunicatorImpl.onCartAttributesChanged(com.grofers.quickdelivery.common.preferences.PreferencesManagerHelper.cartId)
     }
 
     private fun redirectToHome(config: PrimaryConfigData) {
@@ -791,15 +794,19 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     override fun onAeroBarShown() {
-        isAerobarAvailable = true
-        binding.aerobarContainer.visibleGoneIf(viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment)
-        homeViewModel.onAeroBarShown()
+        if (isInResumedState()) {
+            isAerobarAvailable = true
+            binding.aerobarContainer.visibleGoneIf(viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment)
+            homeViewModel.onAeroBarShown()
+        }
     }
 
     override fun onAeroBarHidden() {
-        isAerobarAvailable = false
-        binding.aerobarContainer.visibility = View.GONE
-        homeViewModel.onAeroBarHidden()
+        if (isInResumedState()) {
+            isAerobarAvailable = false
+            binding.aerobarContainer.visibility = View.GONE
+            homeViewModel.onAeroBarHidden()
+        }
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

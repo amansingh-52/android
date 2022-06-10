@@ -132,6 +132,8 @@ class EventConstants {
 
         const val LOCATION_CHANGED = "Location Changed"
 
+        const val LOCATION_SELECTED = "Location Selected"
+
         const val SUPPORT_REQUEST_CLICKED = "Support Request${CLICKED_SUFFIX}"
         const val SUPPORT_OPTION_CLICKED = "Support Option${CLICKED_SUFFIX}"
 

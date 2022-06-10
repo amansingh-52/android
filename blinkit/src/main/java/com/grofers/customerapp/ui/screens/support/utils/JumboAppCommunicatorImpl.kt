@@ -5,8 +5,8 @@ import android.content.SharedPreferences
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.CommonLib.BundleConstants.CITY_ID
 import com.grofers.customerapp.common.CommonLib.EMPTY_STRING
-import com.grofers.customerapp.common.preferences.Constants.DeviceInfoConstants.ADV_ID
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.Constants.DeviceInfoConstants.ADV_ID
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_CHAT_USER_ID
 import com.grofers.customerapp.utils.NetworkUtils
 import com.library.zomato.jumbo2.JumboAppCommunicator

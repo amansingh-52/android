@@ -1,36 +1,31 @@
 package com.grofers.customerapp.utils
 
 import android.content.Context
+import android.location.Location
 import android.os.Bundle
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentActivity
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.common.models.LocationDetails
+import com.blinkit.blinkitCommonsKit.common.models.UserAddress
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
-import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.common.views.clickhandler.ActionCallback
 import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
-import com.grofers.customerapp.ui.screens.address.common.models.Address
-import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
-import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIconData
-import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
-import com.grofers.customerapp.ui.screens.address.common.models.SectionHeaderData
-import com.grofers.customerapp.ui.screens.address.common.models.SeeMoreData
+import com.grofers.customerapp.ui.screens.address.common.models.*
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.AddressSelectionType
-import com.grofers.quickdelivery.base.init.LocationDetails
-import com.grofers.quickdelivery.base.init.UserAddress
 import com.zomato.commons.helpers.ResourceUtils
-import com.zomato.commons.helpers.isValid
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
@@ -46,9 +41,6 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import java.util.*
-import kotlin.math.acos
-import kotlin.math.cos
-import kotlin.math.sin
 import com.grofers.customerapp.R as BR
 
 /**
@@ -113,29 +105,15 @@ object AddressUtils {
     }
 
     fun distanceBetweenInKm(latLong1: LatLng, latLong2: LatLng): Double {
-        val theta = latLong1.longitude - latLong2.longitude
-        var dist = (sin(deg2rad(latLong1.latitude))
-                * sin(deg2rad(latLong2.latitude))
-                + (cos(deg2rad(latLong1.latitude))
-                * cos(deg2rad(latLong2.latitude))
-                * cos(deg2rad(theta))))
-        dist = acos(dist)
-        dist = rad2deg(dist)
-        dist *= 60 * 1.1515 * 1.60934
-        dist = String.format("%.2f", dist).toDouble()
-        return if(dist.isValid() && dist.isNaN().not()) {
-            dist
-        } else {
-            0.0
-        }
-    }
+        val distInMetersArray = FloatArray(1)
+        Location.distanceBetween(latLong1.latitude,
+            latLong1.longitude,
+            latLong2.latitude,
+            latLong2.longitude,
+            distInMetersArray)
 
-    private fun deg2rad(deg: Double): Double {
-        return deg * Math.PI / 180.0
-    }
-
-    private fun rad2deg(rad: Double): Double {
-        return rad * 180.0 / Math.PI
+        val distInKM = distInMetersArray[0].times(0.001)
+        return String.format("%.2f", distInKM).toDoubleOrNull() ?: 0.0
     }
 
     fun sendAddressToQdSdk(address: Address?) {

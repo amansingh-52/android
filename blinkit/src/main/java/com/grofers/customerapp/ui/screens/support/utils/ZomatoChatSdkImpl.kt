@@ -2,8 +2,8 @@ package com.grofers.customerapp.ui.screens.support.utils
 
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.grofers.customerapp.BuildConfig
-import com.grofers.customerapp.common.preferences.Constants.Common.DEFAULT_VALUE
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.Constants.Common.DEFAULT_VALUE
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.customerapp.ui.screens.support.CustomerSupportRepo
 import com.grofers.customerapp.ui.screens.support.models.ZomatoChatAuthResponse
 import com.grofers.customerapp.ui.screens.support.utils.Constants.DEFAULT_CLIENT_ID

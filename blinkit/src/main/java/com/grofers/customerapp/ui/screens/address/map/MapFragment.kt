@@ -14,6 +14,9 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.doOnLayout
 import androidx.lifecycle.ViewModelProvider
+import com.blinkit.blinkitCommonsKit.base.BaseViewModel
+import com.blinkit.blinkitCommonsKit.common.helpers.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.common.models.LocationDetails
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.MapView
@@ -39,8 +42,8 @@ import com.grofers.customerapp.ui.screens.address.map.models.PinDrawableType
 import com.grofers.customerapp.ui.screens.address.map.models.Polygon
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
-import com.grofers.quickdelivery.base.BaseViewModel
 import com.grofers.quickdelivery.base.init.AddressSelectionType
+import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
@@ -48,6 +51,12 @@ import com.zomato.ui.atomiclib.utils.dpToPX
 import com.grofers.customerapp.ui.screens.address.map.Constants as MapConstants
 
 class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
+    enum class MapClickSource {
+        USE_MY_LOCATION,
+        CHANGE_LOCATION,
+        CONFIRM_LOCATION,
+        ENTER_ADDRESS_DETAILS
+    }
     private var _mapEntrySource: MapEntrySource? = null
     private val RECURSION_MAX_COUNT = 3
     private val KEY_MAP_SAVED_STATE = "map_state"
@@ -59,6 +68,8 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     protected val POLYGON_STROKE_COLOUR = 0xFF1991FF
     protected val POLYGON_STROKE_WIDTH = 2F
     private var _mapVM: MapVM? = null
+    // _curAddress variable refers to current state of address when map is opened
+    // this variable is very sensitive and should not be mutated irresponsibly
     private var _curAddress: Address? = null
     private var _isFirstMapOpen = false
     private var _markerHeight = 0
@@ -83,8 +94,16 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         (arg?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as? MapEntrySource)?.let {
             _mapEntrySource = it
         }
-        (arg?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address)?.let {
-            _curAddress = it
+
+        // mutate _curAddress object with new location when we already have
+        // user's address present i.e. edit address flow
+        (arg?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address)?.let { newAddress ->
+            _curAddress = _curAddress?.apply {
+                lat = newAddress.lat
+                lon = newAddress.lon
+                displayLineFirst = newAddress.displayLineFirst
+                displayLineSecond = newAddress.displayLineSecond
+            } ?: newAddress
         }
     }
 
@@ -263,13 +282,14 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
             .setInterpolator(decelerateInterpolator).start()
     }
 
-    fun sendEvent(eventName: String) {
+    private fun trackMapClick(clickSource: MapClickSource) {
+        val eventName = getScreenType().screenName + EventConstants.Name.CLICKED_SUFFIX
         InteractionAnalytics.trackClick(
             hashMapOf(
                 Pair("event_name", eventName),
                 Pair(
                     EventConstants.Key.EVENT_SOURCE_IDENTIFIER,
-                    EventConstants.Value.CHANGE_LOCATION
+                    clickSource
                 )
             )
         )
@@ -279,11 +299,11 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         binding.enterAddress.setOnClickListener {
             when (_mapEntrySource) {
                 MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
-                    sendEvent(EventConstants.Name.ADD_ADDRESS_CLICKED)
+                    trackMapClick(MapClickSource.ENTER_ADDRESS_DETAILS)
                     openAddEditAddressBottomSheet()
                 }
                 else -> {
-                    sendEvent(EventConstants.Name.CONFIRM_LOCATION_CLICKED)
+                    trackMapClick(MapClickSource.CONFIRM_LOCATION)
                     LocationHelper.onLocationChanged(_curAddress)
                     onAddressSelectionCompleted()
                 }
@@ -291,10 +311,12 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         }
 
         binding.useMyLocation.setOnClickListener {
+            trackMapClick(MapClickSource.USE_MY_LOCATION)
             goToCurrentLocation()
         }
 
         binding.mapLocalityView.changeCta.setOnClickListener {
+            trackMapClick(MapClickSource.CHANGE_LOCATION)
             goToSearchActivity()
         }
 
@@ -321,29 +343,41 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         (activity as? MapActivity)?.detectLocation(
             object : DeviceLocation.DeviceLocationResultCallback {
                 override fun gotLocation(location: Location?) {
-                    location?.let {
-                        animateMapPinUp()
-                        if (::_googleMap.isInitialized) {
-                            _googleMap.moveCamera(
-                                CameraUpdateFactory.newLatLngZoom(
-                                    LatLng(
-                                        location.latitude,
-                                        location.longitude
-                                    ), DEFAULT_ZOOM_LEVEL.toFloat()
-                                )
-                            )
+                    when {
+                        isInResumedState() -> {
+                            location?.let {
+                                animateMapPinUp()
+                                if (::_googleMap.isInitialized) {
+                                    _googleMap.moveCamera(
+                                        CameraUpdateFactory.newLatLngZoom(
+                                            LatLng(
+                                                location.latitude,
+                                                location.longitude
+                                            ), DEFAULT_ZOOM_LEVEL.toFloat()
+                                        )
+                                    )
+                                }
+                            }
                         }
                     }
                 }
 
                 override fun showLoader() {
-                    binding.promptShimmer.visibleGoneIf(true)
-                    binding.serviceableView.visibleGoneIf(false)
-                    binding.nsaLayout.nonServiceableView.visibleGoneIf(false)
+                    when {
+                        isInResumedState() -> {
+                            binding.promptShimmer.visibleGoneIf(true)
+                            binding.serviceableView.visibleGoneIf(false)
+                            binding.nsaLayout.nonServiceableView.visibleGoneIf(false)
+                        }
+                    }
                 }
 
                 override fun hideLoader() {
-                    binding.promptShimmer.visibleGoneIf(false)
+                    when {
+                        isInResumedState() -> {
+                            binding.promptShimmer.visibleGoneIf(false)
+                        }
+                    }
                 }
 
                 override fun failed() {}
@@ -383,21 +417,22 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         title: String,
         subTitle: String
     ) {
-        if (_curAddress == null)
-            _curAddress = Address(
-                lat = apiLocationInfoResponse.coordinate.lat,
-                lon = apiLocationInfoResponse.coordinate.lon
-            )
-
-        _curAddress?.apply {
+        _curAddress = _curAddress?.apply {
             lat = apiLocationInfoResponse.coordinate.lat
             lon = apiLocationInfoResponse.coordinate.lon
+        } ?: Address(
+            lat = apiLocationInfoResponse.coordinate.lat,
+            lon = apiLocationInfoResponse.coordinate.lon
+        )
+
+        _curAddress?.apply {
             displayLineFirst = title
             displayLineSecond = subTitle
             location_info = apiLocationInfoResponse.locationInfo
             city = apiLocationInfoResponse.city
             locality = apiLocationInfoResponse.locality
-            landmark = null //this is done so that landmark key doesn't reach backend and read only from locality key
+            landmark =
+                null //this is done so that landmark key doesn't reach backend and read only from locality key
         }
     }
 
@@ -432,9 +467,28 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
             }
             false -> {
                 binding.nsaLayout.nonServiceableView.visibleGoneIf(true)
-                ImpressionAnalytics.viewShown(hashMapOf(Pair(Constants.EVENT_NAME, "Non Serviceable Area Shown")))
+                trackNSAShown(data)
             }
         }
+    }
+
+    private fun trackNSAShown(data: ApiLocationInfoResponse) {
+        ImpressionAnalytics.viewShown(
+            hashMapOf(
+                Pair(
+                    Constants.EVENT_NAME,
+                    AnalyticsEvent.NonServiceableAreaShown.event
+                ),
+                Pair(
+                    Constants.LATITUDE,
+                    data.coordinate.lat
+                ),
+                Pair(
+                    Constants.LONGITUDE,
+                    data.coordinate.lon
+                )
+            )
+        )
     }
 
     private fun hideDeliveryTooltip() {
@@ -466,11 +520,11 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     }
 
     private fun updateLocalityData(
-        coordinate: ApiLocationInfoResponse,
+        apiLocationInfoResponse: ApiLocationInfoResponse,
         title: String,
         subTitle: String
     ) {
-        updateCurrentAddress(coordinate, title, subTitle)
+        updateCurrentAddress(apiLocationInfoResponse, title, subTitle)
         binding.mapLocalityView.title.text = title
         binding.mapLocalityView.subTitle.text = subTitle
     }
@@ -602,6 +656,11 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     }
 
     override fun getScreenType(): ScreenType {
-        return ScreenType.MapPage
+        return when (_mapEntrySource) {
+            MapEntrySource.SEARCH_SUGGESTION, MapEntrySource.USE_CURRENT_LOCATION -> ScreenType.ConfirmLocation
+            MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, MapEntrySource.ADD_ADDRESS_WITH_REFRESH -> ScreenType.AddAddress
+            MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> ScreenType.EditAddress
+            else -> ScreenType.ConfirmLocation
+        }
     }
 }

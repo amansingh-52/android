@@ -265,16 +265,6 @@
       }
     }, {
       "title": {
-        "text": "Notifications"
-      },
-      "click_action": {
-        "type": "deeplink"
-      },
-      "icon": {
-        "code": "e834"
-      }
-    }, {
-      "title": {
         "text": "Settings"
       },
       "click_action": {

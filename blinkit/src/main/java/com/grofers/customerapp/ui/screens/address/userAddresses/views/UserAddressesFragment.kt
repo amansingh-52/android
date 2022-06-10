@@ -7,6 +7,8 @@ import android.view.ViewGroup
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
+import com.blinkit.blinkitCommonsKit.base.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorState
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
@@ -28,8 +30,6 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
 import com.grofers.customerapp.utils.AddressUtils
-import com.grofers.quickdelivery.base.BaseViewModel
-import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
@@ -174,7 +174,7 @@ class UserAddressesFragment : BaseToolbarFragment<FragmentUserAddressesBinding>(
         super.onAddAddressClick()
         val location = LocationHelper.getPreviousLatLng()
         AddressUtils.openMapActivity(
-            context, Address(
+            activity, Address(
                 lat = location.latitude,
                 lon = location.longitude
             ), MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, getString(R.string.add_address)

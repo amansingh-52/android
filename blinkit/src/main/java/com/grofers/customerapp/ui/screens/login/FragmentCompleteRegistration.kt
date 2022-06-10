@@ -21,13 +21,12 @@ import androidx.core.util.Supplier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import com.blinkit.blinkitCommonsKit.base.BaseViewModel
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Status
 import com.grofers.blinkitanalytics.InteractionAnalytics
-import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
-import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
@@ -35,13 +34,12 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.interfaces.StatusBarCallback
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.common.models.QdStatusBarConfig
 import com.grofers.customerapp.databinding.FragmentCompleteregBinding
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.Verification
-import com.grofers.quickdelivery.base.BaseViewModel
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.utils.theme.ResourceThemeResolver
@@ -227,6 +225,7 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
         super.onStop()
         if (receiver != null) {
             parentActivity?.unregisterReceiver(receiver)
+            receiver = null
         }
     }
     override fun onDestroy() {

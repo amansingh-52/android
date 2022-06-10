@@ -2,24 +2,17 @@ package com.grofers.customerapp.analyticsclient.segment
 
 import android.content.Context
 import androidx.lifecycle.Observer
-import com.grofers.blinkitanalytics.AnalyticsManager
 import com.grofers.blinkitanalytics.base.AnalyticsClient
 import com.grofers.blinkitanalytics.base.Destination
-import com.grofers.blinkitanalytics.base.EventType
 import com.grofers.blinkitanalytics.identification.CommonAnalyticsAttributes
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.analyticsclient.segment.middleware.CleverTapCustomIntegration
 import com.grofers.customerapp.common.configcall.ConfigCall
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.segment.analytics.Analytics
 import com.segment.analytics.Options
 import com.segment.analytics.Traits
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 class SegmentClient(val context: Context, val remoteConfigUtils: RemoteConfigUtils) :
     AnalyticsClient {

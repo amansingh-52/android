@@ -1,8 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.common.viewHolders
 
 import android.annotation.SuppressLint
-import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
 import android.view.Gravity
 import android.view.View
 import android.widget.PopupMenu
@@ -11,13 +9,12 @@ import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.roundedRectBgDrawableWithStrokeAndFeedback
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.utils.AddressUtils
-import com.grofers.quickdelivery.quickDeliveryCrystalPage.util.getRadiusForImageType
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
@@ -214,7 +211,7 @@ class LocationDetailVH(
                 }
                 false
             }
-            popupMenu.menu.findItem(R.id.action_delete).isVisible = getDistance().second > 0.0
+            popupMenu.menu.findItem(R.id.action_delete).isVisible = addressDetail.id != PreferencesManager.getInt(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID, -1)
             popupMenu.show()
         }
 

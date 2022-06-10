@@ -13,6 +13,8 @@ import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import com.blinkit.blinkitCommonsKit.base.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorState
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -45,8 +47,6 @@ import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiff
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.toAddressModel
-import com.grofers.quickdelivery.base.BaseViewModel
-import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
@@ -340,7 +340,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         super.onAddAddressClick()
         val location = LocationHelper.getPreviousLatLng()
         AddressUtils.openMapActivity(
-            context, Address(
+            activity, Address(
                 lat = location.latitude,
                 lon = location.longitude
             ), MapEntrySource.ADD_ADDRESS_WITH_REFRESH, getString(R.string.add_address),
@@ -354,31 +354,43 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         (activity as? BaseLocationActivity<*>)?.detectLocation(
             object : DeviceLocation.DeviceLocationResultCallback {
                 override fun gotLocation(location: Location?) {
-                    location?.let {
-                        AddressUtils.openMapActivity(
-                            activity,
-                            Address(
-                                lat = it.latitude,
-                                lon = it.longitude
-                            ),
-                            MapEntrySource.USE_CURRENT_LOCATION,
-                            ResourceUtils.getString(R.string.confirm_location_title),
-                            searchAddressScreenSource = starterConfig?.source
-                        )
-                    } ?: run {
-                        context?.showGrofersToast("device location fetch failed")
+                    when {
+                        isInResumedState() -> {
+                            location?.let {
+                                AddressUtils.openMapActivity(
+                                    activity,
+                                    Address(
+                                        lat = it.latitude,
+                                        lon = it.longitude
+                                    ),
+                                    MapEntrySource.USE_CURRENT_LOCATION,
+                                    ResourceUtils.getString(R.string.confirm_location_title),
+                                    searchAddressScreenSource = starterConfig?.source
+                                )
+                            } ?: run {
+                                context?.showGrofersToast("device location fetch failed")
+                            }
+                        }
                     }
                 }
 
                 override fun showLoader() {
-                    viewModel.showLoader(true)
+                    when {
+                        isInResumedState() -> {
+                            viewModel.showLoader(true)
+                        }
+                    }
                 }
 
                 override fun hideLoader() {}
 
                 override fun failed() {
-                    viewModel.showLoader(false)
-                    context?.showGrofersToast("device location fetch failed")
+                    when {
+                        isInResumedState() -> {
+                            viewModel.showLoader(false)
+                            context?.showGrofersToast("device location fetch failed")
+                        }
+                    }
                 }
 
             },
@@ -412,7 +424,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
     }
 
     private fun sendEvent(type: Int) {
-        var clickSource = EventConstants.Value.SAVED_ADDRESS
+        var clickSource = EventConstants.Value.DUMMY_STRING
         var eventName = when (starterConfig?.sectionsConfig?.showAddressSuggestions) {
             true -> EventConstants.Name.PICK_LOCALITY_CLICKED
             else -> EventConstants.Name.DELIVERY_ADDRESS_CHANGED
@@ -444,6 +456,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     override fun onSuggestedItemClicked(googlePLaceModal: GooglePlacesLocationObject) {
         super.onSuggestedItemClicked(googlePLaceModal)
+        sendEvent(ViewHolderType.SUGGESTION_ITEM)
         viewModel.fetchLocationInfo(googlePLaceModal, ViewHolderType.SUGGESTION_ITEM)
     }
 

@@ -1,3 +1,4 @@
+// Not in current use - notification tab is removed from account section
 package com.grofers.customerapp.ui.screens
 
 import android.view.LayoutInflater

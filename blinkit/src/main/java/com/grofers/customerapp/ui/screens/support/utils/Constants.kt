@@ -18,4 +18,5 @@ object Constants {
     const val APP_INDEXING_WORKER = "AppIndexingWorker"
     const val ACCOUNT_UPDATE_WORKER = "AccountUpdateWorker"
     const val REGISTRATION_WORKER = "RegistrationWorker"
+    const val FIREBASE_APP_INSTANCE_ID = "firebase_app_instance_id"
 }

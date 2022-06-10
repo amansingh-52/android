@@ -7,10 +7,12 @@ buildscript {
     ext.googleServicePlugin = '4.3.10'
     ext.firebaseCrashlyticsGradle = '2.8.1'
     ext.hiltAndroidGradlePlugin = '2.38.1'
+    ext.firebasePerfGradlePlugin = '1.4.1'
     ext.atomicUiKitVersion = '5.9.12'
     ext.sushiVersion = '3.0.11'
     ext.paymentSDK = '4.7.15'
     ext.blurviewLibVersion = '1.6.6'
+    ext.androidCoreKtxVersion = '1.7.0'
     ext.projectPath = projectDir
     ext.supportedDebugBuildResConfigs = providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().isPresent() ?
             providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().get().split(",") :
@@ -18,6 +20,7 @@ buildscript {
     repositories {
         mavenCentral()
         google()
+        jcenter()
     }
     dependencies {
         classpath "com.android.tools.build:gradle:$android_plugin_version"
@@ -25,12 +28,14 @@ buildscript {
         classpath "com.google.gms:google-services:$googleServicePlugin"
         classpath "com.google.firebase:firebase-crashlytics-gradle:$firebaseCrashlyticsGradle"
         classpath "com.google.dagger:hilt-android-gradle-plugin:$hiltAndroidGradlePlugin"
+        classpath "com.google.firebase:perf-plugin:$firebasePerfGradlePlugin"
     }
 }
 allprojects {
     repositories {
         google()
         mavenCentral()
+        jcenter()
         flatDir {
             dirs project(':quick-delivery-sdk').file('libs')
         }
@@ -64,7 +69,7 @@ ext {
 }
 
 ext {
-    firebaseBomVersion = '29.0.0'
+    firebaseBomVersion = '29.0.3'
     work_manager_version = '2.7.1'
     gsonVersion = '2.8.9'
     fragmentVersion = '1.3.4'

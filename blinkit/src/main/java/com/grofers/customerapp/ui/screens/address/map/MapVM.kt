@@ -4,11 +4,11 @@ import android.os.Bundle
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.blinkit.blinkitCommonsKit.base.BaseViewModel
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
-import com.grofers.quickdelivery.base.BaseViewModel
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -38,7 +38,12 @@ class MapVM(private val repo: LocationRepo): BaseViewModel() {
     fun getLocationInfo(latLng: LatLng) {
         _locationInfoJob?.cancel()
         _locationInfoJob = viewModelScope.launch (apiCoroutineContext) {
-            val locationInfo = repo.getLocationInfo(null, latLng.latitude.toString(), latLng.longitude.toString())
+            val locationInfo = repo.getLocationInfo(
+                null,
+                latLng.latitude.toString(),
+                latLng.longitude.toString(),
+                true
+            )
             _locationInfoLd.postValue(locationInfo)
         }
     }

@@ -1,7 +1,7 @@
 package com.grofers.customerapp.common.models.notification
 
+import com.blinkit.blinkitCommonsKit.base.ui.widgets.common.models.WidgetMeta
 import com.google.gson.annotations.SerializedName
-import com.grofers.quickdelivery.ui.widgets.common.models.WidgetMeta
 
 /**
  * Model class to identify on which view the click was performed,

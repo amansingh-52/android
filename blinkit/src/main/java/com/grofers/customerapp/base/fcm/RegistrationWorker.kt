@@ -9,7 +9,7 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.deviceInfo.DeviceInfoRepo
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.customerapp.core.logger.Log
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject

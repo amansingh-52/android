@@ -4,7 +4,7 @@ import android.content.Intent
 import android.view.LayoutInflater
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
-import com.grofers.customerapp.common.openFragment
+import com.blinkit.blinkitCommonsKit.common.utils.openFragment
 import com.grofers.customerapp.databinding.ActivityUserAddressesBinding
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.MapActivity

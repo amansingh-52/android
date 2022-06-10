@@ -4,19 +4,17 @@ import android.accounts.Account
 import android.accounts.AccountManager
 import android.provider.Settings
 import android.text.TextUtils
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.google.firebase.messaging.FirebaseMessaging
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.UserAttributeConstants.IS_DEVICE_ID_NEW
 import com.grofers.customerapp.common.models.application.UserAttributes
-import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.service.api.Constants
-import com.grofers.quickdelivery.common.preferences.PreferencesManager
 import timber.log.Timber
 import java.net.InetAddress
 import java.net.NetworkInterface
 import java.util.*
-import kotlin.collections.HashMap
 
 object DeviceInfo {
     const val DEFAULT = "-NA-"
@@ -65,11 +63,11 @@ object DeviceInfo {
         return false
     }
 
-    fun getAdvertisingId(): String {
+    fun getAdvertisingId(): String? {
         return PreferencesManager.get(ADV_ID, DEFAULT)
     }
 
-    fun setAdvertisingId(advId: String) {
+    fun setAdvertisingId(advId: String?) {
         PreferencesManager.putString(ADV_ID, advId)
     }
 
@@ -190,7 +188,8 @@ object DeviceInfo {
         if (!TextUtils.isEmpty(registrationId)) params[REGISTRATION_ID] = registrationId
         if (!TextUtils.isEmpty(androidId)) params[ANDROID_ID] = androidId
         if (!TextUtils.isEmpty(playStoreEmailId)) params[PLAY_STORE_USER_EMAIL] = playStoreEmailId
-        if (!TextUtils.isEmpty(advertisingId)) params[ADV_ID] = advertisingId
+        if (!advertisingId.isNullOrEmpty()) params[ADV_ID] =
+            advertisingId
         if (!TextUtils.isEmpty(lat)) params[Constants.GrofersApi.QUERY_PARAM_LATITUDE] = lat
         if (!TextUtils.isEmpty(lon)) params[Constants.GrofersApi.QUERY_PARAM_LONGITUDE] = lon
         if (!TextUtils.isEmpty(deviceIpAddress)) params[IP_ADDRESS] = deviceIpAddress

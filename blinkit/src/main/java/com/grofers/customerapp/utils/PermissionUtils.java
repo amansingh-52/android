@@ -10,7 +10,7 @@ import androidx.core.content.PermissionChecker;
 import com.google.gson.reflect.TypeToken;
 import com.grofers.customerapp.base.BaseActivity;
 import com.grofers.customerapp.common.CommonLib;
-import com.grofers.customerapp.common.preferences.PreferencesManager;
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;

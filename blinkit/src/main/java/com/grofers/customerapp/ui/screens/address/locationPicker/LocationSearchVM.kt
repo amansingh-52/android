@@ -8,6 +8,10 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.blinkit.blinkitCommonsKit.base.BaseRvDataHolderImpl
+import com.blinkit.blinkitCommonsKit.base.exception.ExceptionHandlerHelper.defaultExceptionHandler
+import com.blinkit.blinkitCommonsKit.base.rv.updater.SetItemDataUpdater
+import com.example.blinkitCommonsKit.base.views.loadingErrorOverlay.ApiRequestType
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.R
 import com.grofers.customerapp.ui.screens.address.common.models.Address
@@ -15,9 +19,6 @@ import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.utils.AddressUtils
-import com.grofers.quickdelivery.base.ApiRequestType
-import com.grofers.quickdelivery.base.BaseRvDataHolderImpl
-import com.grofers.quickdelivery.base.rv.updater.SetItemDataUpdater
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.action.ActionItemData
@@ -195,7 +196,12 @@ class LocationSearchVM(
 
     override fun onDeviceLocationFetched(location: Location) {
         viewModelScope.launch(Dispatchers.IO + defaultExceptionHandler) {
-            val locationInfoResponse: ApiLocationInfoResponse =  repo.getLocationInfo(null, location.latitude.toString(), location.longitude.toString())
+            val locationInfoResponse: ApiLocationInfoResponse = repo.getLocationInfo(
+                null,
+                location.latitude.toString(),
+                location.longitude.toString(),
+                null
+            )
             withContext(Dispatchers.Main) {
                 doSuccess(locationInfoResponse)
             }
@@ -269,7 +275,8 @@ class LocationSearchVM(
                 ACTION_SUGGESTION_CLICK -> {
                     val loc1 = (clickAction.actionData as? GooglePlacesLocationObject)
                     viewModelScope.launch(Dispatchers.IO + defaultExceptionHandler) {
-                        val locationInfoResponse: ApiLocationInfoResponse =  repo.getLocationInfo(loc1?.placeId, null, null)
+                        val locationInfoResponse: ApiLocationInfoResponse =
+                            repo.getLocationInfo(loc1?.placeId, null, null, null)
                         withContext(Dispatchers.Main) {
                             val address = Address(
                                 lat = locationInfoResponse.coordinate.lat,

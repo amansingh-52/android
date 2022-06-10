@@ -2,23 +2,17 @@ package com.grofers.customerapp.ui.aerobar
 
 import android.animation.Animator
 import android.content.Intent
-import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.FrameLayout
 import androidx.lifecycle.LifecycleOwner
-import com.grofers.blinkitanalytics.ImpressionAnalytics
-import com.grofers.blinkitanalytics.InteractionAnalytics
-import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.common.CommonLib.BundleConstants.ORDER_ID
-import com.grofers.customerapp.common.preferences.PreferencesManager
-import com.grofers.quickdelivery.base.tracking.Constants
-import com.grofers.quickdelivery.base.utils.Utils.checkIfActivityIsDestroyed
-import com.grofers.quickdelivery.common.preferences.PreferencesManager.CART_ID
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.common.utils.Utils.checkIfActivityIsDestroyed
+import com.grofers.quickdelivery.common.preferences.PreferencesManagerHelper.CART_ID
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.view.CrystalActivityV2
-import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 
 
