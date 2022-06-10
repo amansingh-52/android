@@ -126,8 +126,6 @@ class SegmentClient(val context: Context, val remoteConfigUtils: RemoteConfigUti
         commonAttributes.getUserAttributes().getUser().userId?.let { newTraits[SegmentTraits.USER_ID_KEY] = it }
         commonAttributes.getUserAttributes().getUser().userId?.let { newTraits[USER_ID_KEY_DEPRECATED] = it }
         commonAttributes.getUserAttributes().getUser().phoneNumber?.let { newTraits.putPhone(it) }
-        // todo: removing email property from user properties REW-420, figure out a better way
-        newTraits.putEmail(null)
 
         return newTraits
     }
