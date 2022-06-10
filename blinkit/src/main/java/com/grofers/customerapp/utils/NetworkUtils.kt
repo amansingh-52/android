@@ -4,6 +4,11 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
+import android.text.format.Formatter
+import com.zomato.commons.logging.ZLogger
+import java.net.InetAddress
+import java.net.NetworkInterface
+import java.util.*
 
 object NetworkUtils {
     private const val NETWORK_TYPE_WIFI = "Wifi"
@@ -27,5 +32,24 @@ object NetworkUtils {
                 else -> NETWORK_TYPE_NOT_FOUND
             }
         }
+    }
+
+    fun getIpAddress(): String? {
+        try {
+            val en: Enumeration<NetworkInterface?>? = NetworkInterface.getNetworkInterfaces()
+            while (en?.hasMoreElements() == true) {
+                val intf = en.nextElement()
+                val enumIpAddr: Enumeration<InetAddress?>? = intf?.inetAddresses
+                while (enumIpAddr?.hasMoreElements() == true) {
+                    val inetAddress = enumIpAddr.nextElement()
+                    if (inetAddress?.isLoopbackAddress == false) {
+                        return Formatter.formatIpAddress(inetAddress.hashCode())
+                    }
+                }
+            }
+        } catch (ex: Exception) {
+            ZLogger.log(ex)
+        }
+        return null
     }
 }
