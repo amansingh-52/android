@@ -27,7 +27,6 @@ import com.grofers.customerapp.databinding.LocationSearchFragmentBinding
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.ui.screens.home.HomeActivity
-import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import dagger.hilt.android.AndroidEntryPoint
@@ -132,21 +131,18 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
     private fun setObservers() {
         viewModel.addressSelectionEventLd.observe(viewLifecycleOwner) {
             LocationHelper.onLocationChanged(it)
-            AddressUtils.sendAddressToQdSdk(it)
             dismiss()
             locationSelectedListener?.startFetchingConfig(false, null)
         }
 
         viewModel.suggestionSelectionEventLd.observe(viewLifecycleOwner) {
             LocationHelper.onLocationChanged(it)
-            AddressUtils.sendAddressToQdSdk(it)
             dismiss()
             locationSelectedListener?.startFetchingConfig(false, null)
         }
 
         viewModel.deviceLocationInfoLd.observe(viewLifecycleOwner) {
             LocationHelper.onLocationChanged(it)
-            AddressUtils.sendAddressToQdSdk(it)
             dismiss()
             locationSelectedListener?.startFetchingConfig(false, null)
         }

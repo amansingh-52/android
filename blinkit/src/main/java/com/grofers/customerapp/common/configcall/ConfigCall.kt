@@ -2,12 +2,13 @@ package com.grofers.customerapp.common.configcall
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.grofers.customerapp.common.models.application.SecondaryConfigData
-import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
@@ -87,7 +88,7 @@ object ConfigCall {
         primaryConfigData?.let {
             if (it.isSuccess) {
                 if (it.shouldRefetchConfig && refetchLocationChangeConfigCount < MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT) {
-                    saveLatLonInPreferences(
+                    LocationHelper.saveLatLon(
                         previousLatLon?.lat.toString(),
                         previousLatLon?.lon.toString()
                     )
@@ -108,11 +109,6 @@ object ConfigCall {
         val analyticsMap: HashMap<String, Any?> = HashMap()
         analyticsMap[EventConstants.Key.ENABLED_FEATURES_APP_LEVEL] = configData.enabledFeatures
         BlinkitAnalyticsLibCommunicatorImpl.onBackendAttributesChanged(analyticsMap)
-    }
-
-    private fun saveLatLonInPreferences(lat: String, lon: String) {
-        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LATITUDE, lat)
-        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LONGITUDE, lon)
     }
 
     suspend fun fetchSecondaryConfig(params: String) {

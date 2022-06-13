@@ -14,6 +14,7 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
 import com.blinkit.blinkitCommonsKit.base.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.google.android.gms.auth.api.credentials.Credential
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -24,7 +25,6 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
-import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BFragmentLoginBinding
@@ -83,10 +83,12 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                         DeviceLocation.DeviceLocationResultCallback {
                         override fun gotLocation(location: Location?) {
                             location?.let {
-                                LocationHelper.onLocationChanged(Address(
-                                    lat = location.latitude,
-                                    lon = location.longitude
-                                ))
+                                LocationHelper.saveAddress(
+                                    Address(
+                                        lat = location.latitude,
+                                        lon = location.longitude
+                                    )
+                                )
                             }
                         }
                     }, DeviceLocation.LocationUpdateType.ONE_SHOT)
