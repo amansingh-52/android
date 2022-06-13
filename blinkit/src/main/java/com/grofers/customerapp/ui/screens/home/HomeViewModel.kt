@@ -5,11 +5,12 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.blinkit.blinkitCommonsKit.base.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.ScreenType
-import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.configcall.ConfigCall
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorOverlayDataType
 import com.example.blinkitCommonsKit.base.views.loadingErrorOverlay.ApiRequestType
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.configcall.ConfigCall
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
@@ -38,10 +39,8 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
     fun fetchConfigs(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
         viewModelScope.launch(apiCoroutineContext) {
             val currentLocation = LatLon(
-                PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"),
-                PreferencesManager.get(
-                    CommonLib.SharedPrefsKeys.LONGITUDE, "0.0"
-                )
+                LocationHelper.getCurrentLat(),
+                LocationHelper.getCurrentLong()
             )
             viewModelScope.launch(apiCoroutineContext) {
                 ConfigCall.fetchPrimaryConfig(

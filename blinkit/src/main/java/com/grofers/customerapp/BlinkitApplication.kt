@@ -17,6 +17,15 @@ import androidx.work.WorkManager
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorStateData
 import com.blinkit.blinkitCommonsKit.common.constants.HostAppType
+import com.blinkit.blinkitCommonsKit.common.helpers.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.common.helpers.HostAppConstants
+import com.blinkit.blinkitCommonsKit.common.helpers.HostAppConstantsHelper
+import com.blinkit.blinkitCommonsKit.common.models.AppVersion
+import com.blinkit.blinkitCommonsKit.common.models.LocationDetails
+import com.blinkit.blinkitCommonsKit.common.models.UserAddress
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitCallback
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
+import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -27,8 +36,8 @@ import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.customerapp.analyticsclient.branch.BranchClient
-import com.grofers.customerapp.analyticsclient.jumbo.JumboClient
 import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
+import com.grofers.customerapp.analyticsclient.jumbo.JumboClient
 import com.grofers.customerapp.analyticsclient.segment.SegmentClient
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.BaseFcmService
@@ -39,6 +48,7 @@ import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.helpers.DbMigrationHelper
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.logoutCall.AppLogout
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
@@ -62,6 +72,9 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.NetworkLoggingUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
+import com.grofers.quickdelivery.QuickDeliveryLoggerInterceptors
+import com.grofers.quickdelivery.base.action.ActionManager
+import com.grofers.quickdelivery.base.action.blinkitaction.deserializer.BlinkitActionDeserializerDataClassProvider
 import com.grofers.quickdelivery.base.init.AddressSelectionType
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
@@ -70,20 +83,7 @@ import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
 import com.grofers.quickdelivery.base.init.RenderedPage
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
-import com.blinkit.blinkitCommonsKit.common.helpers.AddressAndLocationHelper
-import com.blinkit.blinkitCommonsKit.common.helpers.HostAppConstants
-import com.blinkit.blinkitCommonsKit.common.helpers.HostAppConstantsHelper
-import com.blinkit.blinkitCommonsKit.common.models.AppVersion
-import com.blinkit.blinkitCommonsKit.common.models.LocationDetails
-import com.blinkit.blinkitCommonsKit.common.models.UserAddress
-import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitCallback
-import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
-import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
-import com.grofers.quickdelivery.QuickDeliveryLoggerInterceptors
-import com.grofers.quickdelivery.base.action.ActionManager
-import com.grofers.quickdelivery.base.action.blinkitaction.deserializer.BlinkitActionDeserializerDataClassProvider
 import com.grofers.quickdelivery.common.preferences.PreferencesManagerHelper.CART_ID
-import com.grofers.quickdelivery.ui.screens.cart.utils.CartConstants
 import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.commons.helpers.BasePreferencesManager
@@ -497,24 +497,18 @@ class BlinkitApplication : Application(), Configuration.Provider {
     private fun initLocationAndAddress() {
         AddressAndLocationHelper.initLocationAndAddress(
             LocationDetails(
-                PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0").toDouble(),
-                PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0").toDouble(),
-                PreferencesManager.get(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS, "")
+                LocationHelper.getCurrentLat().toDoubleOrNull() ?: 0.0,
+                LocationHelper.getCurrentLong().toDoubleOrNull() ?: 0.0,
+                LocationHelper.getCurrentAddress()
             ),
             UserAddress(
-                addressId = PreferencesManager.getInt(
-                    CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID,
-                    CartConstants.NO_ADDRESS_ID.toInt()
-                ),
+                addressId = LocationHelper.getCurrentAddressId(),
                 location = LocationDetails(
-                    PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0").toDouble(),
-                    PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0").toDouble(),
-                    PreferencesManager.get(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS, "")
+                    LocationHelper.getCurrentLat().toDoubleOrNull() ?: 0.0,
+                    LocationHelper.getCurrentLong().toDoubleOrNull() ?: 0.0,
+                    LocationHelper.getCurrentAddress()
                 ),
-                label = PreferencesManager.get(
-                    CommonLib.SharedPrefsKeys.ADDRESS_LABEL,
-                    CartConstants.NO_ADDRESS_LABEL
-                ),
+                label = LocationHelper.getAddressLabel(),
                 addressLineFirst = PreferencesManager.get(
                     CommonLib.SharedPrefsKeys.ADDRESS_LINE_FIRST,
                     null

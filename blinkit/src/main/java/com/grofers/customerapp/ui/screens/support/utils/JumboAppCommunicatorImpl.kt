@@ -12,7 +12,7 @@ import com.library.zomato.jumbo2.JumboAppCommunicator
 import com.zomato.commons.helpers.BasePreferencesManager
 import java.util.*
 
-class JumboAppCommunicatorImpl(private val context: Context): JumboAppCommunicator {
+class JumboAppCommunicatorImpl(private val context: Context) : JumboAppCommunicator {
     override fun getApplicationContext(): Context {
         return context
     }

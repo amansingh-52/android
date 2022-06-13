@@ -110,7 +110,7 @@ class SearchAddressActivity : BaseLocationActivity<ActivitySearchAddressBinding>
 data class SearchAddressActivityModel(
     override var requestCode: Int? = null,
     val starterConfig: SearchActivityStarterConfig
-) : Serializable, QDPageCustomModel {
+) : Serializable, QDPageCustomModel() {
     override val clazz: Class<*>
         get() = SearchAddressActivity::class.java
 }

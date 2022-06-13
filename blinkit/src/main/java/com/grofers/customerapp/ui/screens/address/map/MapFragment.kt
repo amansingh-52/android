@@ -15,13 +15,16 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.doOnLayout
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.BaseViewModel
-import com.blinkit.blinkitCommonsKit.common.helpers.AddressAndLocationHelper
-import com.blinkit.blinkitCommonsKit.common.models.LocationDetails
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.OnMapReadyCallback
-import com.google.android.gms.maps.model.*
+import com.google.android.gms.maps.model.BitmapDescriptor
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MarkerOptions
+import com.google.android.gms.maps.model.PolygonOptions
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.screen.ScreenEventName
@@ -29,10 +32,15 @@ import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
-import com.grofers.customerapp.common.*
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.helpers.LocationHelper.isAddressEquator
 import com.grofers.customerapp.common.models.geocode.Coordinate
+import com.grofers.customerapp.common.showGrofersToast
+import com.grofers.customerapp.common.toLatLng
+import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.MapFragmentBinding
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
@@ -57,6 +65,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         CONFIRM_LOCATION,
         ENTER_ADDRESS_DETAILS
     }
+
     private var _mapEntrySource: MapEntrySource? = null
     private val RECURSION_MAX_COUNT = 3
     private val KEY_MAP_SAVED_STATE = "map_state"
@@ -68,6 +77,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     protected val POLYGON_STROKE_COLOUR = 0xFF1991FF
     protected val POLYGON_STROKE_WIDTH = 2F
     private var _mapVM: MapVM? = null
+
     // _curAddress variable refers to current state of address when map is opened
     // this variable is very sensitive and should not be mutated irresponsibly
     private var _curAddress: Address? = null
@@ -75,7 +85,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     private var _markerHeight = 0
     private var _currentPolygon: Polygon? = null
     private lateinit var _mapView: MapView
-    private lateinit var _googleMap: GoogleMap
+    private var _googleMap: GoogleMap? = null
     private lateinit var decelerateInterpolator: DecelerateInterpolator
     private lateinit var poiMarker: BitmapDescriptor
     private lateinit var tooltipLayerView: FrameLayout
@@ -135,34 +145,40 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         return OnMapReadyCallback { googleMap ->
             _googleMap = googleMap
             afterMapReady()
+
         }
     }
 
     private fun afterMapReady() {
         setMapStartingLocation(0)
-        _googleMap.uiSettings.isRotateGesturesEnabled = false
-        _googleMap.uiSettings.isMyLocationButtonEnabled = false
-        _googleMap.mapType = GoogleMap.MAP_TYPE_NORMAL
-        _googleMap.setOnCameraMoveStartedListener {
-            binding.rippleMarker.visibleGoneIf(false)
-            setTooltipVisibility(false)
-            hideDeliveryTooltip()
-            updatePinMarkerVisibility(PinDrawableType.PIN, null)
-            binding.promptShimmer.visibleGoneIf(true)
-            binding.serviceableView.visibleGoneIf(false)
-            binding.nsaLayout.nonServiceableView.visibleGoneIf(false)
+        _googleMap?.let { map ->
+            map.uiSettings.isRotateGesturesEnabled = false
+            map.uiSettings.isMyLocationButtonEnabled = false
+            map.mapType = GoogleMap.MAP_TYPE_NORMAL
+            map.setOnCameraMoveStartedListener {
+                binding.rippleMarker.visibleGoneIf(false)
+                setTooltipVisibility(false)
+                hideDeliveryTooltip()
+                updatePinMarkerVisibility(PinDrawableType.PIN, null)
+                binding.promptShimmer.visibleGoneIf(true)
+                binding.serviceableView.visibleGoneIf(false)
+                binding.nsaLayout.nonServiceableView.visibleGoneIf(false)
+            }
+            map.setOnCameraIdleListener { onNewPinLocation() }
+            binding.useMyLocation.visibility = View.VISIBLE
+            binding.promptLayout.doOnLayout {
+                map.setPadding(0, 0, 0, binding.promptLayout.height)
+                binding.pinMessageLayout.setPadding(
+                    0,
+                    0,
+                    0,
+                    binding.promptLayout.height + ResourceUtils.getDimension(R.dimen.size_24)
+                        .toInt()
+                        .dpToPX()
+                )
+            }
         }
-        _googleMap.setOnCameraIdleListener { onNewPinLocation() }
-        binding.promptLayout.doOnLayout {
-            _googleMap.setPadding(0, 0, 0, binding.promptLayout.height)
-            binding.pinMessageLayout.setPadding(
-                0,
-                0,
-                0,
-                binding.promptLayout.height + ResourceUtils.getDimension(R.dimen.size_24).toInt()
-                    .dpToPX()
-            )
-        }
+
     }
 
     private fun onMapLocationChange(newBundle: Bundle?) {
@@ -175,12 +191,12 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
             context?.showGrofersToast("unable to fetch device location")
             return null
         }
-        if (_googleMap.cameraPosition == null) {
+        if (_googleMap?.cameraPosition == null) {
             Handler().postDelayed({
                 getCameraPositionFromMap(recursionCount + 1)
             }, RECURSION_RETRY_INTERVAL.toLong())
         }
-        return _googleMap.cameraPosition
+        return _googleMap?.cameraPosition
     }
 
     private fun onNewPinLocation() {
@@ -225,7 +241,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
             return
         }
         try {
-            _googleMap.moveCamera(
+            _googleMap?.moveCamera(
                 CameraUpdateFactory.newLatLngZoom(
                     startingLocation,
                     DEFAULT_ZOOM_LEVEL.toFloat()
@@ -304,7 +320,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
                 }
                 else -> {
                     trackMapClick(MapClickSource.CONFIRM_LOCATION)
-                    LocationHelper.onLocationChanged(_curAddress)
+                    LocationHelper.saveAddress(_curAddress)
                     onAddressSelectionCompleted()
                 }
             }
@@ -347,16 +363,14 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
                         isInResumedState() -> {
                             location?.let {
                                 animateMapPinUp()
-                                if (::_googleMap.isInitialized) {
-                                    _googleMap.moveCamera(
-                                        CameraUpdateFactory.newLatLngZoom(
-                                            LatLng(
-                                                location.latitude,
-                                                location.longitude
-                                            ), DEFAULT_ZOOM_LEVEL.toFloat()
-                                        )
+                                _googleMap?.moveCamera(
+                                    CameraUpdateFactory.newLatLngZoom(
+                                        LatLng(
+                                            location.latitude,
+                                            location.longitude
+                                        ), DEFAULT_ZOOM_LEVEL.toFloat()
                                     )
-                                }
+                                )
                             }
                         }
                     }
@@ -579,11 +593,11 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     }
 
     private fun clearOverlays() {
-        _googleMap.clear()
+        _googleMap?.clear()
     }
 
     private fun setUpPolygonOverlay(polygon: Polygon) {
-        _googleMap.addPolygon(
+        _googleMap?.addPolygon(
             PolygonOptions()
                 .addAll(polygon.coordinates.map { coordinate -> coordinate.toLatLng() })
                 .fillColor(POLYGON_FILL_COLOUR)
@@ -599,23 +613,25 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     }
 
     private fun setUpTooltipOverlay(coordinate: Coordinate, view: View) {
-        val point = _googleMap.projection.toScreenLocation(
-            LatLng(
-                coordinate.latitude,
-                coordinate.longitude
+        _googleMap?.let { map ->
+            val point = map.projection.toScreenLocation(
+                LatLng(
+                    coordinate.latitude,
+                    coordinate.longitude
+                )
             )
-        )
-        view.measure(
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
-            View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
-        )
-        view.x = point.x - CommonLib.convertDpToPixel(MARKER_PADDING, context)
-        view.y = point.y - _markerHeight - view.measuredHeight.toFloat()
-        tooltipLayerView.addView(view)
+            view.measure(
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED)
+            )
+            view.x = point.x - CommonLib.convertDpToPixel(MARKER_PADDING, context)
+            view.y = point.y - _markerHeight - view.measuredHeight.toFloat()
+            tooltipLayerView.addView(view)
+        }
     }
 
     private fun setUpMarkerOverlay(centroid: Coordinate) {
-        _googleMap.addMarker(
+        _googleMap?.addMarker(
             MarkerOptions()
                 .position(LatLng(centroid.latitude, centroid.longitude))
                 .icon(poiMarker)
@@ -624,7 +640,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
 
     private fun moveMapCamera(latLng: LatLng?, zoomLevel: Float = DEFAULT_ZOOM_LEVEL.toFloat()) {
         latLng?.let {
-            _googleMap.moveCamera(
+            _googleMap?.moveCamera(
                 CameraUpdateFactory.newLatLngZoom(
                     it, zoomLevel
                 )
