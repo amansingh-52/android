@@ -339,14 +339,14 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
                         }
                         when (_mapEntrySource) {
                             MapEntrySource.ADD_ADDRESS_WITH_REFRESH -> {
-                                LocationHelper.onLocationChanged(this)
+                                LocationHelper.saveAddress(this)
                                 _mapVM?.saveUserAddress(this)
                             }
                             MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH -> {
                                 _mapVM?.saveUserAddress(this)
                             }
                             MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
-                                LocationHelper.onLocationChanged(this)
+                                LocationHelper.saveAddress(this)
                                 _mapVM?.editUserAddress(this)
                             }
                             MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH -> {

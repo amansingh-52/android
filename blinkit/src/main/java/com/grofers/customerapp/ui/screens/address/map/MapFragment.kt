@@ -318,7 +318,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
                 }
                 else -> {
                     trackMapClick(MapClickSource.CONFIRM_LOCATION)
-                    LocationHelper.onLocationChanged(_curAddress)
+                    LocationHelper.saveAddress(_curAddress)
                     onAddressSelectionCompleted()
                 }
             }

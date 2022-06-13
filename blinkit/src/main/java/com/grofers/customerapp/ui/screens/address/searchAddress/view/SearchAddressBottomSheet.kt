@@ -53,7 +53,6 @@ import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
-import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
@@ -405,7 +404,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                         )
                     }
                     else -> {
-                        LocationHelper.onLocationChanged(data)
+                        LocationHelper.saveAddress(data)
                         AddressUtils.updateAppLocation(address = data)
                         finishBottomSheetActivity()
                     }

@@ -9,6 +9,7 @@ import com.google.firebase.messaging.FirebaseMessaging
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.UserAttributeConstants.IS_DEVICE_ID_NEW
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.UserAttributes
 import com.grofers.customerapp.service.api.Constants
 import timber.log.Timber
@@ -30,14 +31,6 @@ object DeviceInfo {
 
     private var isDeviceInfoToBeUpdated = false
     private val TOPICS = arrayOf("global")
-
-    fun getLatitude(): String {
-        return PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, null)
-    }
-
-    fun getLongitude(): String {
-        return PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, null)
-    }
 
     fun getRegistrationId(): String {
         return PreferencesManager.get(REGISTRATION_ID, DEFAULT)
@@ -181,8 +174,8 @@ object DeviceInfo {
         val androidId: String = getAndroidId()
         val playStoreEmailId: String = getPlayStoreEmailId()
         val advertisingId = getAdvertisingId()
-        val lat: String = getLatitude()
-        val lon: String = getLongitude()
+        val lat: String = LocationHelper.getCurrentLat()
+        val lon: String = LocationHelper.getCurrentLong()
         val deviceIpAddress: String = getDeviceIpAddress()
 
         if (!TextUtils.isEmpty(registrationId)) params[REGISTRATION_ID] = registrationId
