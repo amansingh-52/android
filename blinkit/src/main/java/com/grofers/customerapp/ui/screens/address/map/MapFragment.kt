@@ -151,11 +151,11 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
 
     private fun afterMapReady() {
         setMapStartingLocation(0)
-        _googleMap?.let { _googleMap ->
-            _googleMap.uiSettings.isRotateGesturesEnabled = false
-            _googleMap.uiSettings.isMyLocationButtonEnabled = false
-            _googleMap.mapType = GoogleMap.MAP_TYPE_NORMAL
-            _googleMap.setOnCameraMoveStartedListener {
+        _googleMap?.let { map ->
+            map.uiSettings.isRotateGesturesEnabled = false
+            map.uiSettings.isMyLocationButtonEnabled = false
+            map.mapType = GoogleMap.MAP_TYPE_NORMAL
+            map.setOnCameraMoveStartedListener {
                 binding.rippleMarker.visibleGoneIf(false)
                 setTooltipVisibility(false)
                 hideDeliveryTooltip()
@@ -164,10 +164,10 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
                 binding.serviceableView.visibleGoneIf(false)
                 binding.nsaLayout.nonServiceableView.visibleGoneIf(false)
             }
-            _googleMap.setOnCameraIdleListener { onNewPinLocation() }
+            map.setOnCameraIdleListener { onNewPinLocation() }
             binding.useMyLocation.visibility = View.VISIBLE
             binding.promptLayout.doOnLayout {
-                _googleMap.setPadding(0, 0, 0, binding.promptLayout.height)
+                map.setPadding(0, 0, 0, binding.promptLayout.height)
                 binding.pinMessageLayout.setPadding(
                     0,
                     0,
@@ -613,8 +613,8 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     }
 
     private fun setUpTooltipOverlay(coordinate: Coordinate, view: View) {
-        _googleMap?.let { _googleMap ->
-            val point = _googleMap.projection.toScreenLocation(
+        _googleMap?.let { map ->
+            val point = map.projection.toScreenLocation(
                 LatLng(
                     coordinate.latitude,
                     coordinate.longitude
