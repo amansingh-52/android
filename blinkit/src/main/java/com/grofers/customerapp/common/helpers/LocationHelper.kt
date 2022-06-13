@@ -22,15 +22,15 @@ object LocationHelper {
 
     fun onLocationChanged(address: Address?) {
         trackLocationChanged(address)
-        address?.let { address ->
+        address?.let {
             AddressAndLocationHelper.updateUserAddress(
                 UserAddress(
-                    addressId = address.id ?: -1,
-                    label = address.label,
-                    addressLineSecond = address.displayLineSecond,
-                    addressLineFirst = address.displayLineFirst,
+                    addressId = it.id ?: -1,
+                    label = it.label,
+                    addressLineSecond = it.displayLineSecond,
+                    addressLineFirst = it.displayLineFirst,
                     location = LocationDetails(
-                        address.lat, address.lon, address.label
+                        it.lat, it.lon, AddressUtils.getDisplayString(it)
                     )
                 )
             )
