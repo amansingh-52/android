@@ -74,8 +74,8 @@ object LocationHelper {
 
     fun getPreviousLatLng(): LatLng {
         return LatLng(
-            getCurrentLat().toDouble(),
-            getCurrentLong().toDouble()
+            getCurrentLat().toDoubleOrNull() ?: 0.0,
+            getCurrentLong().toDoubleOrNull() ?: 0.0
         )
     }
 

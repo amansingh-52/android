@@ -497,15 +497,15 @@ class BlinkitApplication : Application(), Configuration.Provider {
     private fun initLocationAndAddress() {
         AddressAndLocationHelper.initLocationAndAddress(
             LocationDetails(
-                LocationHelper.getCurrentLat().toDouble(),
-                LocationHelper.getCurrentLong().toDouble(),
+                LocationHelper.getCurrentLat().toDoubleOrNull() ?: 0.0,
+                LocationHelper.getCurrentLong().toDoubleOrNull() ?: 0.0,
                 LocationHelper.getCurrentAddress()
             ),
             UserAddress(
                 addressId = LocationHelper.getCurrentAddressId(),
                 location = LocationDetails(
-                    LocationHelper.getCurrentLat().toDouble(),
-                    LocationHelper.getCurrentLong().toDouble(),
+                    LocationHelper.getCurrentLat().toDoubleOrNull() ?: 0.0,
+                    LocationHelper.getCurrentLong().toDoubleOrNull() ?: 0.0,
                     LocationHelper.getCurrentAddress()
                 ),
                 label = LocationHelper.getAddressLabel(),
