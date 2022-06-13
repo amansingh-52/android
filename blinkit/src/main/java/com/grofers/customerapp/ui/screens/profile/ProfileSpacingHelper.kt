@@ -2,6 +2,7 @@ package com.grofers.customerapp.ui.screens.profile
 
 
 import com.blinkit.blinkitCommonsKit.base.ui.layout.SpacingHelper
+import com.grofers.customerapp.ui.screens.address.locationPicker.ZTextViewItemRendererData
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarData
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterData
 import com.zomato.commons.helpers.ResourceUtils
@@ -9,7 +10,6 @@ import com.zomato.ui.atomiclib.snippets.SnippetConfigSeparatorType
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import com.zomato.ui.lib.data.listing.TextListingData
 import com.zomato.ui.lib.data.listing.TextTagItemData
-import com.zomato.ui.lib.data.ztextview.ZTextViewItemRendererData
 
 class ProfileSpacingHelper(val adapter: UniversalAdapter) : SpacingHelper() {
     override fun shouldApplyOffset(position: Int): Boolean? {
