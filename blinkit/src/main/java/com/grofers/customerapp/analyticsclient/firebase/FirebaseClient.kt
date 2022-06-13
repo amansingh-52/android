@@ -7,6 +7,7 @@ import com.grofers.blinkitanalytics.base.AnalyticsClient
 import com.grofers.blinkitanalytics.base.Destination
 import com.grofers.blinkitanalytics.events.models.EventConstants.Key.Global
 import com.grofers.blinkitanalytics.identification.CommonAnalyticsAttributes
+import java.util.*
 
 class FirebaseClient(val context: Context) : AnalyticsClient {
 
@@ -29,7 +30,7 @@ class FirebaseClient(val context: Context) : AnalyticsClient {
         screenProperties: Map<String, Any?>?,
         pTraits: CommonAnalyticsAttributes
     ) {
-        firebaseAnalytics.logEvent(screenName, null)
+        firebaseAnalytics.logEvent(getFormattedEventName(screenName), null)
     }
 
     override fun identify(pTraits: CommonAnalyticsAttributes) {
@@ -43,7 +44,11 @@ class FirebaseClient(val context: Context) : AnalyticsClient {
         eventProperties: Map<String, Any?>?,
         pTraits: CommonAnalyticsAttributes
     ) {
-        firebaseAnalytics.logEvent(eventName, null)
+        firebaseAnalytics.logEvent(getFormattedEventName(eventName), null)
+    }
+
+    private fun getFormattedEventName(eventName: String): String {
+        return eventName.toLowerCase(Locale.getDefault()).replace(" ", "_")
     }
 
     override fun login() {
