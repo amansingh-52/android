@@ -19,6 +19,7 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.LocationSearchFragmentBinding
@@ -187,6 +188,7 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
 
     private fun setupListeners() {
         binding.buttonView.setOnClickListener {
+            viewModel.sendClickEvent(EventConstants.Value.DETECT_MY_LOCATION)
             (activity as? HomeActivity)?.detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
                 override fun gotLocation(location: Location?) {
                     if (isInResumedState()) {
