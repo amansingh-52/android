@@ -672,3 +672,11 @@
 -keep class org.aomedia.avif.android.AvifDecoder$Info {
   *;
 }
+
+-keep class kotlinx.coroutines.android.** {*;}
+-keepnames class kotlinx.coroutines.internal.MainDispatcherFactory {}
+-keep class kotlinx.coroutines.android.AndroidDispatcherFactory {*;}
+-keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}
+-keepclassmembernames class kotlinx.** {
+    volatile <fields>;
+}
