@@ -47,7 +47,7 @@ import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiff
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.toAddressModel
-import com.mindorks.framework.mvvm.ViewModelProviderFactory
+import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.annotations.FontName

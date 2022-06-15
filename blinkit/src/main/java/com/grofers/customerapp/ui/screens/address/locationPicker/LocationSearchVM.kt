@@ -261,7 +261,7 @@ class LocationSearchVM(
             private val params: HashMap<String, Any?>?,
             private val placesClient: PlacesClient
     ): ViewModelProvider.Factory {
-        override fun <T : ViewModel?> create(modelClass: Class<T>): T {
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
             return LocationSearchVM(repo, params, placesClient) as T
         }
     }

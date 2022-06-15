@@ -55,7 +55,7 @@ import com.grofers.quickdelivery.quickDeliveryCrystalPage.view.viewrenderer.Snip
 import com.grofers.quickdelivery.ui.base.payments.BasePaymentViewModel
 import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
 import com.grofers.quickdelivery.ui.base.payments.views.BasePaymentFragment
-import com.mindorks.framework.mvvm.ViewModelProviderFactory
+import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.action.ActionItemData

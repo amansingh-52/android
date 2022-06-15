@@ -30,7 +30,7 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
 import com.grofers.customerapp.utils.AddressUtils
-import com.mindorks.framework.mvvm.ViewModelProviderFactory
+import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface

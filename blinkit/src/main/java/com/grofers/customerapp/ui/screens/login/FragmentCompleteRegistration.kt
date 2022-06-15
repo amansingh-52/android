@@ -40,7 +40,7 @@ import com.grofers.customerapp.databinding.FragmentCompleteregBinding
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.Verification
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.mindorks.framework.mvvm.ViewModelProviderFactory
+import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.utils.theme.ResourceThemeResolver
 import java.util.regex.Pattern

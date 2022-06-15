@@ -6,13 +6,20 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Looper
-import com.grofers.customerapp.core.logger.Log
 import androidx.core.app.ActivityCompat
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.ResolvableApiException
-import com.google.android.gms.location.*
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationListener
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.LocationSettingsRequest
+import com.google.android.gms.location.LocationSettingsStatusCodes
+import com.google.android.gms.location.SettingsClient
 import com.grofers.blinkitanalytics.InteractionAnalytics
-import com.grofers.blinkitanalytics.events.core.TrackActionPayload
+import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.zomato.commons.logging.ZLogger
@@ -94,7 +101,7 @@ object DeviceLocation : LocationListener {
 
     fun stopDeviceLocationUpdates() {
         locationResultCallback = null
-        mFusedLocationClient?.removeLocationUpdates(mLocationCallback)
+        mLocationCallback?.let { mFusedLocationClient?.removeLocationUpdates(it) }
         // todo: pause location updates on pause and resume
     }
 
@@ -167,62 +174,64 @@ object DeviceLocation : LocationListener {
      */
     private fun startLocationUpdates() {
         context?.get()?.let {
-            mSettingsClient?.checkLocationSettings(mLocationSettingsRequest)
-                ?.addOnSuccessListener(it as Activity) {
-                    ZLogger.log(
-                        "OnSuccess",
-                        "Reached on Success on Request location"
-                    )
-                    requestForLocationIfEnabled()
-                }
-                ?.addOnFailureListener(it) { e ->
-                    val statusCode = (e as ApiException).statusCode
-                    locationResultCallback?.hideLoader()
-                    when (statusCode) {
-                        LocationSettingsStatusCodes.RESOLUTION_REQUIRED -> try {
-                            // Show the dialog by calling startResolutionForResult(), and check the
-                            // result in onActivityResult().
-                            locationSettingsResolutionRetryCount++
-                            if (locationSettingsResolutionRetryCount > MAX_LOCATION_SETTINGS_RESOLUTION_COUNT) {
-                                Log.e(
-                                    "LocationSettingsClient",
-                                    IllegalStateException("LocationSettingsClient: Max Retries Reached").message,
-                                    CommonLib.Priority.MEDIUM
+            mLocationSettingsRequest?.let { locationSettingsRequest ->
+                mSettingsClient?.checkLocationSettings(locationSettingsRequest)
+                    ?.addOnSuccessListener(it as Activity) {
+                        ZLogger.log(
+                            "OnSuccess",
+                            "Reached on Success on Request location"
+                        )
+                        requestForLocationIfEnabled()
+                    }
+                    ?.addOnFailureListener(it) { e ->
+                        val statusCode = (e as ApiException).statusCode
+                        locationResultCallback?.hideLoader()
+                        when (statusCode) {
+                            LocationSettingsStatusCodes.RESOLUTION_REQUIRED -> try {
+                                // Show the dialog by calling startResolutionForResult(), and check the
+                                // result in onActivityResult().
+                                locationSettingsResolutionRetryCount++
+                                if (locationSettingsResolutionRetryCount > MAX_LOCATION_SETTINGS_RESOLUTION_COUNT) {
+                                    Log.e(
+                                        "LocationSettingsClient",
+                                        IllegalStateException("LocationSettingsClient: Max Retries Reached").message,
+                                        CommonLib.Priority.MEDIUM
+                                    )
+                                    locationSettingsResolutionRetryCount = 0
+                                    locationResultCallback?.apply {
+                                        failed()
+                                    }
+                                    return@addOnFailureListener
+                                }
+                                val rae = e as ResolvableApiException
+                                rae.startResolutionForResult(
+                                    it,
+                                    LOCATION_SETTINGS
                                 )
-                                locationSettingsResolutionRetryCount = 0
+                            } catch (ex: Exception) {
+                                Log.e("LocationSettingsClient", ex.message, CommonLib.Priority.MEDIUM)
                                 locationResultCallback?.apply {
                                     failed()
                                 }
-                                return@addOnFailureListener
                             }
-                            val rae = e as ResolvableApiException
-                            rae.startResolutionForResult(
-                                it,
-                                LOCATION_SETTINGS
-                            )
-                        } catch (ex: Exception) {
-                            Log.e("LocationSettingsClient", ex.message, CommonLib.Priority.MEDIUM)
-                            locationResultCallback?.apply {
-                                failed()
+                            LocationSettingsStatusCodes.SETTINGS_CHANGE_UNAVAILABLE -> {
+                                locationResultCallback?.apply {
+                                    failed()
+                                }
+                                Log.e(
+                                    "LocationSettingsClient",
+                                    IllegalStateException("LocationSettingsClient: Settings change unavailable").message,
+                                    CommonLib.Priority.MEDIUM
+                                )
                             }
-                        }
-                        LocationSettingsStatusCodes.SETTINGS_CHANGE_UNAVAILABLE -> {
-                            locationResultCallback?.apply {
-                                failed()
-                            }
-                            Log.e(
-                                "LocationSettingsClient",
-                                IllegalStateException("LocationSettingsClient: Settings change unavailable").message,
-                                CommonLib.Priority.MEDIUM
-                            )
                         }
                     }
-                }
+            }
         }
     }
 
-    override fun onLocationChanged(location: Location?) {
-        location?.let {
+    override fun onLocationChanged(location: Location) {
+        location.let {
             currentLocation = location
             when (locationUpdateType) {
                 LocationUpdateType.REGULAR -> locationResultCallback?.apply {
@@ -252,10 +261,17 @@ object DeviceLocation : LocationListener {
                     Manifest.permission.ACCESS_COARSE_LOCATION
                 ) == PackageManager.PERMISSION_GRANTED
             ) {
-                mFusedLocationClient?.requestLocationUpdates(
-                    mLocationRequest,
-                    mLocationCallback, Looper.myLooper()
-                )
+                val looper = Looper.myLooper()
+                if (mLocationRequest != null && mLocationCallback != null && looper != null) {
+                    mLocationRequest?.let { locationRequest ->
+                        mLocationCallback?.let { locationCallback ->
+                            mFusedLocationClient?.requestLocationUpdates(
+                                locationRequest,
+                                locationCallback, looper
+                            )
+                        }
+                    }
+                }
             }
         }
     }

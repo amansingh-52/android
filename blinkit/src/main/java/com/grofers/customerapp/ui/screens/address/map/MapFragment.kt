@@ -53,7 +53,7 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.init.AddressSelectionType
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.mindorks.framework.mvvm.ViewModelProviderFactory
+import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.dpToPX
 import com.grofers.customerapp.ui.screens.address.map.Constants as MapConstants
@@ -119,7 +119,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
 
     private fun setupMapView(bundle: Bundle?) {
         _isFirstMapOpen = true
-        _mapView = MapView(context)
+        _mapView = MapView(requireContext())
         val layoutParams = FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT,
             FrameLayout.LayoutParams.WRAP_CONTENT

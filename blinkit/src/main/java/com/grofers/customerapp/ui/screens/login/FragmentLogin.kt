@@ -3,6 +3,7 @@ package com.grofers.customerapp.ui.screens.login
 import android.app.Activity
 import android.content.Intent
 import android.location.Location
+import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextUtils
@@ -29,7 +30,6 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BFragmentLoginBinding
 import com.grofers.customerapp.ui.screens.address.common.models.Address
-import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.utils.LoginSignUpUtils.RC_HINT
 import com.grofers.customerapp.utils.LoginSignUpUtils.fetchLoginHints
@@ -38,14 +38,13 @@ import com.grofers.customerapp.utils.LoginSignUpUtils.isSimCardPresent
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidIndiaMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidMobile
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.truecaller.android.sdk.TrueClient
+import com.grofers.quickdelivery.quickDeliveryCrystalPage.base.Provider
+import com.truecaller.android.sdk.TruecallerSDK
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.utils.setIconData
 
-class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListener{
-    private var mTrueClient: TrueClient? = null
-    private var trueClientCallback: TrueClientCallback? = null
+class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListener {
     private var isPhoneInputFocused = false
     private var mPhone = CommonLib.EMPTY_STRING
 
@@ -60,7 +59,8 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     }
 
     private fun unpackBundle(bundle: Bundle?) {
-        mPhone = bundle?.getString(CommonLib.BundleConstants.PHONE, CommonLib.EMPTY_STRING) ?: CommonLib.EMPTY_STRING
+        mPhone = bundle?.getString(CommonLib.BundleConstants.PHONE, CommonLib.EMPTY_STRING)
+            ?: CommonLib.EMPTY_STRING
     }
 
     private fun setupView() {
@@ -105,7 +105,8 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     }
 
     private fun setupEditTextView() {
-        binding.inputPhone.setText(mPhone)
+        binding.inputPhone.setSelection(0)
+        binding.inputPhone.callOnClick()
     }
 
     override fun onClick(v: View?) {
@@ -115,21 +116,29 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                     onContinueClicked()
                 }
                 R.id.truecaller_button -> {
-                    onTrueCallerClicked()
+                    getTruecallerSdkManager()?.onTrueCallerClicked(activity!!)
                 }
                 R.id.skip_login -> {
-                    PreferencesManager.putBooleanNow(CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, false)
+                    PreferencesManager.putBooleanNow(
+                        CommonLib.SharedPrefsKeys.SHOW_ONBOARDING,
+                        false
+                    )
                     trackSkipLoginClicked()
-                    if(source!=LoginEntrySource.PROFILE.name){
-                      activity?.setResult(Activity.RESULT_OK)
+                    if (source != LoginEntrySource.PROFILE.name) {
+                        activity?.setResult(Activity.RESULT_OK)
                     }
                     activity?.finish()
                 }
                 R.id.terms_of_service -> {
                     val bundle = Bundle()
-                    bundle.putString(CommonLib.BundleConstants.URL, (activity as? ActivityLogin)?.remoteConfigUtils?.termsAndConditionsUrl)
-                    (activity as? ActivityLogin)?.loadFragment(bundle,
-                        ID_ABOUT_US_DETAIL, null)
+                    bundle.putString(
+                        CommonLib.BundleConstants.URL,
+                        (activity as? ActivityLogin)?.remoteConfigUtils?.termsAndConditionsUrl
+                    )
+                    (activity as? ActivityLogin)?.loadFragment(
+                        bundle,
+                        ID_ABOUT_US_DETAIL, null
+                    )
                 }
                 R.id.privacy_policy -> {
                     val bundle = Bundle()
@@ -171,7 +180,10 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         binding.inputPhone.setOnClickListener(this)
         binding.inputPhone.setOnFocusChangeListener { _, hasFocus ->
             if (!isPhoneInputFocused) {
-                if (activity != null && hasFocus && !isPhoneInputFocused && isSimCardPresent(mContext)) {
+                if (activity != null && hasFocus && !isPhoneInputFocused && isSimCardPresent(
+                        mContext
+                    )
+                ) {
                     fetchLoginHints(this)
                     isPhoneInputFocused = true
                 }
@@ -192,11 +204,13 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
             }
 
             override fun afterTextChanged(editable: Editable?) {
-                val enteredPhoneNumber = editable.toString();
+                val enteredPhoneNumber = editable.toString()
                 if (enteredPhoneNumber.length > CommonLib.PHONE_NUMBER_LENGTH) {
                     context?.showGrofersToast(getString(R.string.only_enter_ten_digits))
-                    editable?.delete(CommonLib.PHONE_NUMBER_LENGTH,
-                        CommonLib.PHONE_NUMBER_LENGTH + 1);
+                    editable?.delete(
+                        CommonLib.PHONE_NUMBER_LENGTH,
+                        CommonLib.PHONE_NUMBER_LENGTH + 1
+                    )
                 }
             }
         })
@@ -208,14 +222,9 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         )
     }
 
-    fun trackTruecallerClicked() {
-        InteractionAnalytics.trackClick(hashMapOf(Pair("event_name", EventConstants.Key.Login.TRUECALLER_LOGIN_TAPPED)))
-    }
-
     private fun setupTrueCaller() {
-        if (isTrueCallerPresent()){
+        if (isTrueCallerPresent() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
             binding.truecallerSection.visibility = View.VISIBLE
-            mTrueClient = trueClientCallback?.trueClient
         }
     }
 
@@ -236,7 +245,8 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
 
     private fun trackOtpTapped(actionType: String?) {
         val analyticsData = hashMapOf<String, Any?>()
-        analyticsData[EventConstants.Key.PHONE_NUMBER] =  binding.inputPhone.text.toString().trim { it <= ' ' }
+        analyticsData[EventConstants.Key.PHONE_NUMBER] =
+            binding.inputPhone.text.toString().trim { it <= ' ' }
         analyticsData[EventConstants.Key.Login.ACTION_TYPE] = actionType
         analyticsData["event_name"] = EventConstants.Key.Login.SEND_OTP_TAPPED
         InteractionAnalytics.trackAction(analyticsData)
@@ -247,29 +257,24 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         val bundle = Bundle()
         val mPhoneNumber: String = binding.inputPhone.text.toString().trim { it <= ' ' }
         val imm = requireContext().getSystemService(
-            Activity.INPUT_METHOD_SERVICE) as InputMethodManager
+            Activity.INPUT_METHOD_SERVICE
+        ) as InputMethodManager
         imm.hideSoftInputFromWindow(binding.inputPhone.windowToken, 0)
         if (isValidIndiaMobileNumber(mPhoneNumber)) {
             bundle.putString(CommonLib.BundleConstants.PHONE, mPhoneNumber)
-            baseFragmentLoader?.loadFragment(bundle, ActivityLogin.ID_COMPLETE_REGISTRATION, "COMPLETE REGISTRATION")
+            baseFragmentLoader?.loadFragment(
+                bundle,
+                ActivityLogin.ID_COMPLETE_REGISTRATION,
+                "COMPLETE REGISTRATION"
+            )
         } else {
             context?.showGrofersToast("Please enter a valid phone number of 10 digits")
         }
     }
 
-    private fun onTrueCallerClicked() {
-        trackTruecallerClicked()
-        activity?.let { mTrueClient?.getTruecallerUserProfile(it) }
-    }
-
-    override fun onAttach(activity: Activity) {
-        super.onAttach(activity)
-        trueClientCallback = activity as ActivityLogin
-    }
-
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        when(requestCode) {
+        when (requestCode) {
             RC_HINT -> {
                 if (resultCode == Activity.RESULT_OK) {
                     val credential: Credential? = data?.getParcelableExtra(Credential.EXTRA_KEY)
@@ -283,8 +288,8 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                         showKeyboard(binding.inputPhone)
                     }
                 } else {
-                    binding.inputPhone.setSelection(binding.inputPhone.text?.length ?: 0)
                     showKeyboard(binding.inputPhone)
+                    isPhoneInputFocused = true
                 }
             }
             else -> {
@@ -293,8 +298,13 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         }
     }
 
+    fun showKeyboardAndFocusInputPhone() {
+        showKeyboard(binding.inputPhone)
+    }
+
     companion object {
         const val ID_ABOUT_US_DETAIL = 101
+        const val TAG = "Take Phone Number"
     }
 
     override fun setup() {
@@ -325,6 +335,9 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
 
     override fun getCustomScreenProperties(): HashMap<String, Any?>? {
         return null
+    }
+    private fun getTruecallerSdkManager(): TruecallerSdkManager? {
+        return (activity as? Provider)?.get(TruecallerSdkManager::class.java)
     }
 }
 

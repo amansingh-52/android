@@ -19,7 +19,7 @@ import com.grofers.quickdelivery.base.BaseRvViewInitializer
 import com.grofers.quickdelivery.base.interaction.BlinkitInteractionSources
 import com.grofers.quickdelivery.base.interaction.BlinkitSnippetInteractionProvider
 import com.grofers.quickdelivery.base.rv.RendererListHelper
-import com.mindorks.framework.mvvm.ViewModelProviderFactory
+import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 
 class WalletFragment : BaseToolbarFragment<FragmentWalletBinding>() {

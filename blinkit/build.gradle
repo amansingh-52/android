@@ -44,7 +44,6 @@ android {
                 cleverTapAccountId: "TEST-5ZZ-455-W45Z",
                 cleverTapToken    : "TEST-554-115",
         ]
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
@@ -106,7 +105,6 @@ android {
 def rootConfiguration = rootProject.ext
 
 repositories {
-    maven { url 'https://maven.mapmyindia.com/repository/mapmyindia/' }
     flatDir { dirs 'libs' }
     mavenCentral()
     maven {
@@ -119,40 +117,33 @@ repositories {
 }
 
 dependencies {
-    implementation "androidx.lifecycle:lifecycle-livedata-ktx:2.4.1"
+    implementation "androidx.lifecycle:lifecycle-livedata-ktx:${rootConfiguration.lifecycleVersion}"
 
     implementation "com.zomato.sushilib:sushilib-android:${rootConfiguration.sushiVersion}"
-    implementation 'com.zomato:imageloader-release:1.2.4'
+    implementation "com.zomato:imageloader-release:${rootConfiguration.imageLoaderVersion}"
     implementation "com.zomato.atomicuikit:atomicuikit-release:${rootConfiguration.atomicUiKitVersion}"
-    implementation 'com.zomato.jumbo:jumbo2:2.1.5'
-    implementation 'com.zomato.commons:commonskit-android-gms-release:0.8.0'
-    implementation "com.google.android.exoplayer:exoplayer:2.16.1"
+    implementation "com.zomato.jumbo:jumbo2:${rootConfiguration.jumbo2Version}"
+    implementation "com.zomato.commons:commonskit-android-gms-release:${rootConfiguration.commonsKitVersion}"
 
-    implementation "androidx.core:core-ktx:${rootConfiguration.androidCoreKtxVersion}"
-    implementation 'androidx.appcompat:appcompat:1.4.1'
-    implementation 'com.google.android.material:material:1.5.0'
-    implementation 'androidx.constraintlayout:constraintlayout:2.1.3'
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:1.5.31"
+    implementation "androidx.core:core-ktx:${rootConfiguration.androidxCoreVersion}"
+    implementation "androidx.appcompat:appcompat:${rootConfiguration.appCompatVersion}"
+    implementation "com.google.android.material:material:${rootConfiguration.materialVersion}"
+    implementation "androidx.constraintlayout:constraintlayout:${rootConfiguration.constraintLayoutVersion}"
+    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:${rootConfiguration.kotlinStdLibVersion}"
     implementation "androidx.work:work-runtime-ktx:${rootConfiguration.work_manager_version}"
     implementation project(':quick-delivery-sdk')
     implementation project(':blinkit-analytics')
     implementation project(':blinkit-commons-kit')
-    implementation 'com.google.firebase:firebase-config-ktx:21.0.1'
-    implementation 'androidx.legacy:legacy-support-v4:1.0.0'
-    implementation 'com.google.android.libraries.places:places:2.6.0'
-    implementation "com.google.android.play:core:${ANDROID_PLAY_CORE_VERSION}"
+    implementation 'com.google.firebase:firebase-config-ktx'
+    implementation "com.google.android.libraries.places:places:${rootConfiguration.placesVersion}"
+    debugImplementation(name: 'networklogger-release', ext: 'aar')
 
-    testImplementation 'junit:junit:4.13.2'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.3'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.4.0'
-
-    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-core:1.1.1"
-    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.1.1"
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:${rootConfiguration.kotlinxCoroutineVersion}"
     //Fragment
     implementation "androidx.fragment:fragment-ktx:${rootConfiguration.fragmentVersion}"
 
-    implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:2.3.0"
-    implementation "androidx.lifecycle:lifecycle-runtime-ktx:2.3.0"
+    implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:${rootConfiguration.lifecycleVersion}"
+    implementation "androidx.lifecycle:lifecycle-runtime-ktx:${rootConfiguration.lifecycleVersion}"
     implementation "com.google.code.gson:gson:${rootConfiguration.gsonVersion}"
     implementation platform("com.google.firebase:firebase-bom:${rootConfiguration.firebaseBomVersion}")
     // Firebase Android SDKs mapped to Declared BoM version
@@ -163,45 +154,41 @@ dependencies {
     implementation 'com.google.firebase:firebase-crashlytics'
     implementation 'com.google.firebase:firebase-analytics'
     implementation 'com.google.firebase:firebase-perf-ktx'
-    implementation "com.google.android.gms:play-services-location:${ANDROID_PLAY_SERVICES_LOCATION_VERSION}"
-    implementation "com.google.android.gms:play-services-maps:${ANDROID_PLAY_SERVICES_LOCATION_VERSION}"
+    implementation "com.google.android.gms:play-services-location:${rootConfiguration.locationVersion}"
+    implementation "androidx.legacy:legacy-support-v4:${rootConfiguration.legacySupportVersion}"
+    implementation "com.google.android.gms:play-services-maps:${rootConfiguration.mapVersion}"
+    implementation "com.google.android.play:core:${ANDROID_PLAY_CORE_VERSION}"
+    implementation "com.truecaller.android.sdk:truecaller-sdk:${rootConfiguration.trueCallerSdkVersion}"
 
-    implementation(name: "truesdk-0.5", ext: "aar")
     implementation "com.google.android.gms:play-services-auth:${ANDROID_PLAY_SERVICES_AUTH_VERSION}"
-    //Butterknife
-    implementation 'com.jakewharton:butterknife:10.1.0'
-    kapt 'com.jakewharton:butterknife-compiler:10.1.0'
 
-    implementation(name: 'androiduikit-release', ext: 'aar')
-    implementation "com.google.dagger:hilt-android:2.38.1"
-    kapt "com.google.dagger:hilt-compiler:2.38.1"
+    implementation "com.google.dagger:hilt-android:${rootConfiguration.hiltAndroidGradlePlugin}"
+    kapt "com.google.dagger:hilt-compiler:${rootConfiguration.hiltAndroidGradlePlugin}"
 
-    implementation "androidx.room:room-ktx:2.3.0"
-    kapt "androidx.room:room-compiler:2.3.0"
+    implementation "androidx.room:room-ktx:${rootConfiguration.roomVersion}"
+    implementation "com.jakewharton.timber:timber:${rootConfiguration.timberVersion}"
+    kapt "androidx.room:room-compiler:${rootConfiguration.roomVersion}"
 
-    implementation "org.androidannotations:androidannotations-api:4.6.0"
-    kapt "org.androidannotations:androidannotations:4.6.0"
-    implementation 'com.mapmyindia.sdk:mapmyindia-android-raster-sdk:2.5.1'
 
-    implementation 'com.clevertap.android:clevertap-android-sdk:4.4.0'
-    implementation 'com.clevertap.android:clevertap-xiaomi-sdk:1.3.0'
-    implementation 'com.clevertap.android:push-templates:1.0.1'
-    implementation 'com.clevertap.android:clevertap-segment-android:1.2.2'
-    implementation 'com.segment.analytics.android:analytics:4.9.4'
+    implementation "com.clevertap.android:clevertap-android-sdk:${rootConfiguration.cleverTapVersion}"
+    implementation "com.clevertap.android:clevertap-xiaomi-sdk:${rootConfiguration.cleverTapXiaomiSdkVersion}"
+    implementation "com.clevertap.android:push-templates:${rootConfiguration.cleverTapPushTemplates}"
+    implementation "com.clevertap.android:clevertap-segment-android:${rootConfiguration.cleverTapSegmentVersion}"
+    implementation "com.segment.analytics.android:analytics:${rootConfiguration.segmentVersion}"
     implementation 'com.android.installreferrer:installreferrer:2.2'
 
-    implementation "com.zomato.chat:chatsdk-gms-release:0.8.3"
-    implementation "com.zomato.mqtt:mqtt-sdk-android-gms-release:0.2.9"
+    implementation "com.zomato.chat:chatsdk-gms-release:${rootConfiguration.chatSdkVersion}"
+    implementation "com.zomato.mqtt:mqtt-sdk-android-gms-release:${rootConfiguration.mqttVersion}"
 
-    implementation 'androidx.hilt:hilt-work:1.0.0'
-    kapt 'androidx.hilt:hilt-compiler:1.0.0'
+    implementation "androidx.hilt:hilt-work:${rootConfiguration.hiltVersion}"
+    kapt "androidx.hilt:hilt-compiler:${rootConfiguration.hiltVersion}"
     // Chrome Custom Tabs
-    implementation "androidx.browser:browser:1.4.0"
-    implementation "com.github.Dimezis:BlurView:version-1.6.6"
-    implementation "com.zomato.android:zcommons-release:0.1.0"
+    implementation "androidx.browser:browser:${rootConfiguration.browserVersion}"
+    implementation "com.github.Dimezis:BlurView:version-${rootConfiguration.blurviewLibVersion}"
+    implementation "com.zomato.android:zcommons-release:${rootConfiguration.zcommonsVersion}"
     implementation "paymentsAndroidSDK:paymentkit-release:${rootConfiguration.paymentSDK}"
 
     //Branch io
-    implementation 'io.branch.sdk.android:library:5.1.0'
+    implementation "io.branch.sdk.android:library:${rootConfiguration.branchVersion}"
 
 }

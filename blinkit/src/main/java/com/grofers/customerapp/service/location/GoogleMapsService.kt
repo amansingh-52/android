@@ -327,7 +327,8 @@ class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(device
     }
 
     override fun onSaveInstanceState(mapState: Bundle?) {
-        mapView.onSaveInstanceState(mapState)
+        if (mapState!=null)
+            mapView.onSaveInstanceState(mapState)
     }
 
     override fun getLatLng(): LatLng? {
