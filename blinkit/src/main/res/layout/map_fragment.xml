@@ -122,6 +122,7 @@
         android:paddingVertical="@dimen/sushi_spacing_macro"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
+        android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@+id/prompt_layout"
         android:layout_marginBottom="@dimen/sushi_spacing_extra">
 
