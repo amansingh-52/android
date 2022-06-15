@@ -117,7 +117,7 @@ data class PrimaryConfigData(
     var locationInfo: LocationInfo? = null,
 
     @Expose @SerializedName("merchant_id")
-    var merchantId: Long? = null,
+    var merchantId: Int? = null,
 
     @Expose @SerializedName("bottom_bar_config")
     var bottomBarConfig: List<BottomNavBarConfigData>? = null,

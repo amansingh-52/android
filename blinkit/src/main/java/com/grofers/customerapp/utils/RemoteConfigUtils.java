@@ -119,7 +119,7 @@ public class RemoteConfigUtils {
         isFirebaseConfigFetched = false;
     }
 
-    public Long getMerchantId() {
+    public Integer getMerchantId() {
         return serverConfig != null ? serverConfig.getMerchantId() : null;
     }
 

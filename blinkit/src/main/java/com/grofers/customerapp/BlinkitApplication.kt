@@ -197,6 +197,10 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 ZCrashLogger.logMessage(logMessage)
             }
 
+            override fun fetchCurrentMerchantId(): Int? {
+                return PreferencesManager.get(CommonLib.MERCHANT_ID, null).toIntOrNull()
+            }
+
             override suspend fun getAccessToken(): String? {
                 AppLogout.logoutUser(false)
                 withContext(Dispatchers.Main) {
