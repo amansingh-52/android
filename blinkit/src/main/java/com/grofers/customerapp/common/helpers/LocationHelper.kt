@@ -22,20 +22,7 @@ object LocationHelper {
 
     fun onLocationChanged(address: Address?) {
         trackLocationChanged(address)
-        address?.let {
-            AddressAndLocationHelper.updateUserAddress(
-                UserAddress(
-                    addressId = it.id ?: -1,
-                    label = it.label,
-                    addressLineSecond = it.displayLineSecond,
-                    addressLineFirst = it.displayLineFirst,
-                    location = LocationDetails(
-                        it.lat, it.lon, AddressUtils.getDisplayString(it)
-                    )
-                )
-            )
-        }
-        saveAddress(address)
+        saveAddress(address, true)
     }
 
 
@@ -79,7 +66,7 @@ object LocationHelper {
         )
     }
 
-    fun saveAddress(address: Address?) {
+    fun saveAddress(address: Address?, triggerRefresh: Boolean = false) {
         if (address != null && address.id != -1) {
             PreferencesManager.putIntNow(
                 CURRENT_ADDRESS_ID,
@@ -98,11 +85,31 @@ object LocationHelper {
             AddressUtils.getDisplayString(address)
         )
         saveLatLon(address?.lat.toString(), address?.lon.toString())
+        address?.let {
+            AddressAndLocationHelper.updateUserAddress(
+                UserAddress(
+                    addressId = it.id ?: -1,
+                    label = it.label,
+                    addressLineSecond = it.displayLineSecond,
+                    addressLineFirst = it.displayLineFirst,
+                    location = LocationDetails(
+                        it.lat, it.lon, AddressUtils.getDisplayString(it)
+                    )
+                ),
+                triggerRefresh
+            )
+        }
     }
 
     fun saveLatLon(lat: String, lon: String) {
         PreferencesManager.putStringNow(LATITUDE, lat)
         PreferencesManager.putStringNow(LONGITUDE, lon)
+        AddressAndLocationHelper.updateUserLocation(
+            LocationDetails(
+                lat.toDoubleOrNull() ?: 0.0,
+                lon.toDoubleOrNull() ?: 0.0
+            ), false
+        )
     }
 
     fun isProviderEnabled(locationManager: LocationManager?): Boolean {
