@@ -14,6 +14,7 @@ import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.QuickDeliveryLib
 import com.zomato.commons.logging.ZCrashLogger
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
@@ -101,6 +102,9 @@ object ConfigCall {
                     addEnabledFeaturesInAnalytics(it)
                 }
                 PreferencesManager.putString(CommonLib.MERCHANT_ID, it.merchantId.toString())
+                it.merchantId?.let { merchantId ->
+                    QuickDeliveryLib.provideMerchantId(merchantId)
+                }
             }
         }
     }
