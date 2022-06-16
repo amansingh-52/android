@@ -141,21 +141,15 @@
     <string name="verification_failed">Verification failed</string>
     <string name="enter_complete_address">Enter complete address</string>
     <string-array name="qd_shimmer_phrases_array">
-        <item>Sunions are genetically engineered \‘tearless\' onions that don\'t make you cry when you cut them.</item>
-        <item>Please cake care today.</item>
-        <item>Why wait for tomorrow for today\'s delivery?</item>
-        <item>Carpe briem. Cheese the day.</item>
-        <item>The original color of carrots was purple</item>
-        <item>Cucumber peel can be used to erase pen ink</item>
-        <item>It takes 14 to 18 months for one pineapple to grow</item>
+        <item>Original color of carrots was purple</item>
         <item>Ms in M&amp;M\'s stand for Mars and Murrie</item>
         <item>Cucumbers are 96% water</item>
-        <item>Potatoes were the first vegetables ever planted in space</item>
-        <item>The word Dorito means "little golden things" in Spanish</item>
-        <item>Humans consume 1 trillion hens\' eggs annually.</item>
-        <item>Wheat, rice, corn, oats, rice and barley all belong to the grass family.</item>
-        <item>Tomatoes are the world\'s highest-value crop.</item>
-        <item>The word \'potato\' comes from the Spanish word patata</item>
+        <item>French fries were invented in Belgium</item>
+        <item>Chicago was named after garlic</item>
+        <item>The word \'salary\' comes from salt</item>
+        <item>Noodles originated in Italy</item>
+        <item>Maggi was introduced to India in 1983</item>
+        <item>Dabur was founded in 1884 in Calcutta</item>
     </string-array>
 
     <string name="inapp_update_download">An update has just been downloaded.</string>
