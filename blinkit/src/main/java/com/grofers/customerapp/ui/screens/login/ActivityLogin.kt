@@ -287,7 +287,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
         currentId = fragmentId
         when (fragmentId) {
             ID_NU_LOGIN -> {
-                if (!isActivityDestroyed()) {
+                if (!isActivityDestroyed() && !isFinishing && isInstanceStateRestored) {
                     val fragment = FragmentLogin()
                     phone?.let {  bundle?.putString(CommonLib.BundleConstants.PHONE, it) }
                     fragment.arguments = bundle
@@ -296,7 +296,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
                 }
             }
             ID_COMPLETE_REGISTRATION -> {
-                if (!isActivityDestroyed()) {
+                if (!isActivityDestroyed() && !isFinishing && isInstanceStateRestored) {
                     verificationBundle = bundle
                     val fragment = FragmentCompleteRegistration()
                     fragment.setConfigureStatusBarCallback(this)
@@ -312,7 +312,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
                 }
             }
             ID_ABOUT_US_DETAIL -> {
-                if (!isActivityDestroyed()) {
+                if (!isActivityDestroyed() && !isFinishing && isInstanceStateRestored) {
                     val url = bundle?.getString(CommonLib.BundleConstants.URL)
                     url?.let {
                         ChromeCustomTab.openCustomTab(url, this)
