@@ -55,7 +55,11 @@ import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.mindorks.framework.mvvm.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.ui.atomiclib.annotations.ZTextViewType
+import com.zomato.ui.atomiclib.data.text.TextData
+import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.dpToPX
+import com.zomato.ui.atomiclib.utils.setTextData
 import com.grofers.customerapp.ui.screens.address.map.Constants as MapConstants
 
 class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
@@ -71,6 +75,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     private val KEY_MAP_SAVED_STATE = "map_state"
     private val RECURSION_RETRY_INTERVAL = 50
     private val DEFAULT_ZOOM_LEVEL = 18
+    private val FINAL_ZOOM_LEVEL = 17
     private val PIN_TRANSLATION_Y_AMOUNT = 20
     private val MARKER_PADDING = 11F
     protected val POLYGON_FILL_COLOUR = 0x1A1991FF
@@ -279,10 +284,10 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     private fun setupViews() {
         when (_mapEntrySource) {
             MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
-                binding.enterAddress.text = "Enter Address Details"
+                binding.enterAddress.text = getString(R.string.enter_complete_address)
             }
             else -> {
-                binding.enterAddress.text = "Confirm Location"
+                binding.enterAddress.text = getString(R.string.confirm_location)
             }
         }
     }
@@ -296,6 +301,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     private fun animateMapPinDown() {
         binding.pinMessageLayout.animate().translationY(0f).setDuration(500)
             .setInterpolator(decelerateInterpolator).start()
+        updatePinMarkerVisibility(PinDrawableType.EXPANDED_MARKER, null)
     }
 
     private fun trackMapClick(clickSource: MapClickSource) {
@@ -363,14 +369,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
                         isInResumedState() -> {
                             location?.let {
                                 animateMapPinUp()
-                                _googleMap?.moveCamera(
-                                    CameraUpdateFactory.newLatLngZoom(
-                                        LatLng(
-                                            location.latitude,
-                                            location.longitude
-                                        ), DEFAULT_ZOOM_LEVEL.toFloat()
-                                    )
-                                )
+                                moveMapCamera(LatLng(location.latitude, location.longitude))
                             }
                         }
                     }
@@ -527,7 +526,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
             }
             PinDrawableType.EXPANDED_MARKER -> {
                 binding.imgMapMarker.visibility = View.INVISIBLE
-                binding.poiMarkerText.text = markerText ?: ""
+                binding.poiMarkerText.text = getString(R.string.your_order_will_be_delivered_here)
                 binding.poiMarkerPin.visibility = View.VISIBLE
             }
         }
@@ -539,8 +538,28 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         subTitle: String
     ) {
         updateCurrentAddress(apiLocationInfoResponse, title, subTitle)
-        binding.mapLocalityView.title.text = title
-        binding.mapLocalityView.subTitle.text = subTitle
+        binding.mapLocalityView.title.apply {
+            setTextData(
+                ZTextData.create(
+                    ZTextViewType.SEMIBOLD_400,
+                    TextData(
+                        title
+                    ),
+                    textColorRes = R.color.sushi_black
+                )
+            )
+        }
+        binding.mapLocalityView.subTitle.apply {
+            setTextData(
+                ZTextData.create(
+                    ZTextViewType.REGULAR_300,
+                    TextData(
+                        subTitle,
+                    ),
+                    textColorRes = R.color.sushi_grey_800
+                )
+            )
+        }
     }
 
     private fun getGoogleMapBundle(bundle: Bundle?): Bundle? {
@@ -640,10 +659,19 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
 
     private fun moveMapCamera(latLng: LatLng?, zoomLevel: Float = DEFAULT_ZOOM_LEVEL.toFloat()) {
         latLng?.let {
-            _googleMap?.moveCamera(
-                CameraUpdateFactory.newLatLngZoom(
-                    it, zoomLevel
-                )
+            _googleMap?.animateCamera(
+                CameraUpdateFactory.newCameraPosition(
+                    CameraPosition.Builder()
+                        .target(
+                            LatLng(
+                                it.latitude,
+                                it.longitude
+                            )
+                        )
+                        .bearing(DEFAULT_ZOOM_LEVEL.toFloat())
+                        .zoom(FINAL_ZOOM_LEVEL.toFloat())
+                        .build()
+                ), 500, null
             )
         }
     }
