@@ -273,7 +273,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        trackAppLaunch()
         savedInstanceState?.let {
             intentDeeplink = it.getString(CommonLib.BundleConstants.HOME_INTENT_DEEPLINK)
         } ?: run {
@@ -685,7 +685,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private fun onAnimationFinished() {
         PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE)
-        trackAppLaunch()
         startNextActivity()
         setUpObservers()
     }
