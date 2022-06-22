@@ -59,9 +59,9 @@
     <!--onboarding-->
     <string name="skip_login">skip login</string>
     <string name="login_intent">Grocery delivery\nin minutes</string>
-    <string name="login_signup_heading"> log in or sign up </string>
-    <string name="enter_mobile_num"><b> enter mobile number </b></string>
-    <string name="truecaller_choice_text"> or log in via </string>
+    <string name="login_signup_heading"> Log in or sign up </string>
+    <string name="enter_mobile_num"><b> Enter mobile number </b></string>
+    <string name="truecaller_choice_text"> or Log in via </string>
     <string name="isd_ind">+91</string>
     <string name="unable_to_request_otp"> unable to request verification code, please retry. </string>
 
