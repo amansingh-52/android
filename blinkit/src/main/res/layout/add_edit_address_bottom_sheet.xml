@@ -208,7 +208,7 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:elevation="@dimen/sushi_spacing_pico"
-                            android:hint="Recepient's name"
+                            android:hint="@string/recipients_name"
                             android:inputType="textNoSuggestions"
                             android:textColorHint="@color/sushi_grey_400"
                             android:translationZ="10dp"
