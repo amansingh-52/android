@@ -86,7 +86,8 @@ object LocationHelper {
             AddressUtils.getDisplayString(address)
         )
         PreferencesManager.putStringNow(RECIPIENTS_NAME, address?.name)
-        saveLatLon(address?.lat.toString(), address?.lon.toString())
+        PreferencesManager.putStringNow(LATITUDE, address?.lat.toString())
+        PreferencesManager.putStringNow(LONGITUDE, address?.lon.toString())
         address?.let {
             AddressAndLocationHelper.updateUserAddress(
                 UserAddress(
@@ -103,13 +104,20 @@ object LocationHelper {
         }
     }
 
-    fun saveLatLon(lat: String, lon: String) {
+    fun saveLocationDetails(lat: String, lon: String, displayAddress: String? = null) {
         PreferencesManager.putStringNow(LATITUDE, lat)
         PreferencesManager.putStringNow(LONGITUDE, lon)
+        displayAddress?.let {
+            PreferencesManager.putStringNow(
+                CURRENT_ADDRESS,
+                displayAddress
+            )
+        }
         AddressAndLocationHelper.updateUserLocation(
             LocationDetails(
                 lat.toDoubleOrNull() ?: 0.0,
-                lon.toDoubleOrNull() ?: 0.0
+                lon.toDoubleOrNull() ?: 0.0,
+                displayAddress
             ), false
         )
     }

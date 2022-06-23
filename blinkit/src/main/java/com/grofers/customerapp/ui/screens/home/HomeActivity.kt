@@ -161,11 +161,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             override fun gotLocation(location: Location?) {
                 super.gotLocation(location)
                 if (location != null) {
-                    LocationHelper.onLocationChanged(
-                        Address(
-                            lat = location.latitude,
-                            lon = location.longitude
-                        )
+                    LocationHelper.saveLocationDetails(
+                        lat = location.latitude.toString(),
+                        lon = location.longitude.toString()
                     )
                     shouldFetchNearestAddress = true
                     prevLatLon = LatLon(
