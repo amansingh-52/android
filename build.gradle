@@ -33,10 +33,11 @@ buildscript {
 }
 allprojects {
     repositories {
-        google()
         mavenCentral()
+        google()
         jcenter()
         flatDir {
+            dirs 'libs'
             dirs project(':quick-delivery-sdk').file('libs')
         }
         maven { url 'https://jitpack.io' }

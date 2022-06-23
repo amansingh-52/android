@@ -25,6 +25,8 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
+import com.blinkit.blinkitCommonsKit.common.constants.HostAppFlavor
+import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BFragmentLoginBinding
@@ -213,7 +215,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     }
 
     private fun setupTrueCaller() {
-        if (isTrueCallerPresent()){
+        if (isTrueCallerPresent() && BuildConfig.FLAVOR != HostAppFlavor.LIT.flavor){
             binding.truecallerSection.visibility = View.VISIBLE
             mTrueClient = trueClientCallback?.trueClient
         }

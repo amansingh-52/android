@@ -1,6 +1,6 @@
 package com.grofers.customerapp.common.deviceInfo
 
-import com.grofers.customerapp.network.NetworkConstants
+import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.grofers.quickdelivery.base.RetrofitRepo
 import javax.inject.Inject
 

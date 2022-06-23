@@ -3,7 +3,7 @@ package com.grofers.customerapp.ui.screens.login
 import com.blinkit.blinkitCommonsKit.base.ApiParams
 import com.blinkit.blinkitCommonsKit.base.BaseApiPageFetcher
 import com.grofers.customerapp.common.api.ApiConstants
-import com.grofers.customerapp.network.NetworkConstants
+import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.grofers.customerapp.ui.screens.login.models.NumberVerification
 import com.grofers.customerapp.ui.screens.login.models.Verification
 import com.grofers.customerapp.utils.ApiUtils

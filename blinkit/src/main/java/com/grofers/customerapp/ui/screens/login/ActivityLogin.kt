@@ -30,7 +30,7 @@ import com.blinkit.blinkitCommonsKit.common.helpers.APP_REFRESH_TRIGGER
 import com.blinkit.blinkitCommonsKit.common.helpers.AppRefreshHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.ActivityLoginBinding
-import com.grofers.customerapp.network.NetworkConstants
+import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.grofers.customerapp.ui.screens.login.interfaces.ButtonClickListener
 import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
