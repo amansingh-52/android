@@ -89,9 +89,10 @@ object ConfigCall {
         primaryConfigData?.let {
             if (it.isSuccess) {
                 if (it.shouldRefetchConfig && refetchLocationChangeConfigCount < MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT) {
-                    LocationHelper.saveLatLon(
+                    LocationHelper.saveLocationDetails(
                         previousLatLon?.lat.toString(),
-                        previousLatLon?.lon.toString()
+                        previousLatLon?.lon.toString(),
+                        LocationHelper.getCurrentAddress()
                     )
                     fetchPrimaryConfig(previousLatLon, false, null, remoteConfigUtils)
                     refetchLocationChangeConfigCount++
