@@ -6,7 +6,7 @@ import com.blinkit.blinkitCommonsKit.base.RvListHolder
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.ui.widgets.common.models.Pagination
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.network.NetworkConstants
+import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.grofers.customerapp.utils.BlinkitUniversalTransformer
 import com.grofers.quickdelivery.ui.WidgetConstants.TYPE_WALLET_DETAIL
 import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder

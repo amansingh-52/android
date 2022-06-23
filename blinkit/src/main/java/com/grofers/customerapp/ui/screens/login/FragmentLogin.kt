@@ -26,6 +26,8 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
+import com.blinkit.blinkitCommonsKit.common.constants.HostAppFlavor
+import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BFragmentLoginBinding
@@ -39,7 +41,6 @@ import com.grofers.customerapp.utils.LoginSignUpUtils.isValidIndiaMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidMobile
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.base.Provider
-import com.truecaller.android.sdk.TruecallerSDK
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.utils.setIconData
@@ -116,7 +117,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                     onContinueClicked()
                 }
                 R.id.truecaller_button -> {
-                    getTruecallerSdkManager()?.onTrueCallerClicked(activity!!)
+                    getTruecallerSdkManager()?.onTrueCallerClicked(requireActivity())
                 }
                 R.id.skip_login -> {
                     PreferencesManager.putBooleanNow(
@@ -223,7 +224,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     }
 
     private fun setupTrueCaller() {
-        if (isTrueCallerPresent() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+        if (isTrueCallerPresent() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && BuildConfig.FLAVOR != HostAppFlavor.LIT.flavor) {
             binding.truecallerSection.visibility = View.VISIBLE
         }
     }
