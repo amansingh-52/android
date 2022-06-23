@@ -7,7 +7,7 @@
         android:scaleX="0.10546875"
         android:scaleY="0.10546875">
         <path
-            android:pathData="M0,0h1024v1024h-1024z"
-            android:fillColor="@color/splash_color" />
+            android:fillColor="@color/splash_color"
+            android:pathData="M0,0h1024v1024h-1024z" />
     </group>
 </vector>

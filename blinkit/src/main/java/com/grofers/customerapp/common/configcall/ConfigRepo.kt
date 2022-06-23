@@ -3,7 +3,7 @@ package com.grofers.customerapp.common.configcall
 
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.grofers.customerapp.common.models.application.SecondaryConfigData
-import com.grofers.customerapp.network.NetworkConstants
+import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.grofers.quickdelivery.base.RetrofitRepo
 
 class ConfigRepo : RetrofitRepo<ConfigApi>(ConfigApi::class.java, TAG = NetworkConstants.BLINKIT_TAG) {

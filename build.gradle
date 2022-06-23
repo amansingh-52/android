@@ -33,10 +33,11 @@ buildscript {
 }
 allprojects {
     repositories {
-        google()
         mavenCentral()
+        google()
         jcenter()
         flatDir {
+            dirs 'libs'
             dirs project(':quick-delivery-sdk').file('libs')
             dirs project(':blinkit-commons-kit').file('libs')
         }
@@ -73,8 +74,8 @@ ext {
     firebaseBomVersion = '29.0.3'
     work_manager_version = '2.7.1'
     gsonVersion = '2.8.9'
+    scalarsVersion = '2.9.0'
     fragmentVersion = '1.4.1'
-
     appCompatVersion = '1.4.2'
     androidxCoreVersion = '1.7.0' // don't update becuase of kotlin version dependency
     materialVersion = '1.6.1'
@@ -88,6 +89,7 @@ ext {
     locationVersion = '19.0.1'
     legacySupportVersion = '1.0.0'
     mapVersion = '18.0.2'
+    mapsUtilsVersion = '0.5'
     roomVersion = '2.3.0' // don't update to latest version until kotlin version is updated
     lifecycleVersion = '2.4.1'
     rudderVersion = '1.0.8'
@@ -107,14 +109,10 @@ ext {
     atomicUiKitVersion = '5.9.14'
     commonsKitVersion = '0.8.0'
     zcommonsVersion = '0.1.0'
-
-    //Development
-    kotlinxCoroutineVersion = '1.4.0'   // latest version is 1.6.0 but due to kotlin_version being 1.4.0 cant be more than this
-
-
-    //blur view
+    kotlinxCoroutineVersion = '1.4.0' // latest version is 1.6.0 but due to kotlin_version being 1.4.0 cant be more than this
     blurviewLibVersion ='1.6.6'
     branchVersion = '5.1.0'
     hiltVersion = '1.0.0'
     timberVersion = '5.0.1'
+    installReferrerVersion = '2.2'
 }
