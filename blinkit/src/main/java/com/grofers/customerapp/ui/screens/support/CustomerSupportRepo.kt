@@ -1,6 +1,6 @@
 package com.grofers.customerapp.ui.screens.support
 
-import com.blinkit.blinkitCommonsKit.network.NetworkConstants
+import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.ui.screens.support.models.ZomatoChatAuthResponse
 import com.grofers.customerapp.ui.screens.support.models.ZomatoChatPayloadResponse
 import com.grofers.customerapp.ui.screens.support.utils.ApiResponseWrapper

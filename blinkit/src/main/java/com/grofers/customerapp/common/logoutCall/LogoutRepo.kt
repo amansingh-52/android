@@ -1,6 +1,6 @@
 package com.grofers.customerapp.common.logoutCall
 
-import com.blinkit.blinkitCommonsKit.network.NetworkConstants
+import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.ui.screens.login.models.LogoutResponse
 import com.grofers.quickdelivery.base.RetrofitRepo
 

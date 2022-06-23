@@ -9,9 +9,8 @@ import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.grofers.customerapp.common.models.application.SecondaryConfigData
-import com.blinkit.blinkitCommonsKit.common.helpers.HostAppConstantsHelper
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
-import com.blinkit.blinkitCommonsKit.network.NetworkConstants
+import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.RemoteConfigUtils
@@ -80,7 +79,7 @@ object ConfigCall {
         val primaryConfigData =
             configRepo.fetchPrimaryConfig(
                 headers.toMap(),
-                HostAppConstantsHelper.getApiAppVersion()?.toString().orEmpty(),
+                NetworkConstants.HeaderValues.APP_VERSION_STRING,
                 shouldFetchNearestAddress,
                 previousLat,
                 previousLon

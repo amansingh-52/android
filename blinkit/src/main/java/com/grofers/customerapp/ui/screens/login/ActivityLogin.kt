@@ -32,7 +32,7 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.ActivityLoginBinding
-import com.blinkit.blinkitCommonsKit.network.NetworkConstants
+import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.ui.screens.login.interfaces.ButtonClickListener
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource

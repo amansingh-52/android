@@ -15,7 +15,6 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.BaseViewModel
-import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.screen.ScreenEventName
@@ -37,13 +36,11 @@ import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.zomato.commons.helpers.KeyboardVisibilityListener
 import com.zomato.commons.helpers.ResourceUtils
-import com.zomato.sushilib.atoms.drawables.SushiIconDrawable
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
-import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.molecules.ZTextInputField
 import com.zomato.ui.atomiclib.utils.setTextData
@@ -115,9 +112,9 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
         initHeader()
         unpackArguments()
         initLabelWithViewMap()
-        setClickListeners()
         updateViews()
         setupViewModel()
+        setClickListeners()
         observeKeyBoardVisibility()
         observeAddEditAddressApiResponse()
     }
@@ -172,9 +169,6 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
         when (_mapEntrySource) {
             MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH -> {
                 updateLabelOnTouch(AddressLabel.HOME)
-                getRecipientName()?.let {
-                    binding.recipientName.editText.setText(it)
-                }
             }
             MapEntrySource.EDIT_ADDRESS_WITH_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH -> {
                 val currentLabel: AddressLabel = when (_curAddress?.label) {
@@ -191,13 +185,6 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
             }
             else -> {
             }
-        }
-        binding.line1.requestFocus()
-        if (!isKeyboardShown) {
-            imm?.showSoftInput(
-                binding.line1.editText,
-                InputMethodManager.SHOW_IMPLICIT
-            )
         }
     }
 
@@ -227,14 +214,6 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
             binding.btnNicknameHotel.visibleGoneIf(false)
             binding.othersTextInput.visibleGoneIf(true)
         }
-    }
-
-    private fun getRecipientName(): String? {
-        if (!LocationHelper.getRecipientsName().isNullOrEmpty()) {
-            return LocationHelper.getRecipientsName()
-        }
-        return PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_NAME, "")
-            .takeIf { it.isNotEmpty() }
     }
 
     private fun setClickListeners() {
@@ -289,6 +268,16 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
         )
 
 
+        binding.line1.apply {
+            setTextWatcher(getEditTextWatcher(this))
+            setCrossClickListener(
+                object : ZTextInputField.CrossClickListener {
+                    override fun onCrossClicked(text: String) {
+                        editText.setText("")
+                    }
+                }
+            )
+        }
 
         binding.line1.setEditTextFocusListener { p0, p1 ->
             if (p1 && binding.othersTextInput.editText.text.isNullOrBlank()) {
@@ -301,22 +290,13 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
                 toggleOthersTextInput(true)
             }
         }
+
         binding.recipientName.setEditTextFocusListener { p0, p1 ->
             if (p1 && binding.othersTextInput.editText.text.isNullOrBlank()) {
                 toggleOthersTextInput(true)
             }
         }
 
-        binding.line1.apply {
-            setTextWatcher(getEditTextWatcher(this))
-            setCrossClickListener(
-                object : ZTextInputField.CrossClickListener {
-                    override fun onCrossClicked(text: String) {
-                        editText.setText("")
-                    }
-                }
-            )
-        }
         binding.line2.apply {
             setTextWatcher(getEditTextWatcher(this))
             setCrossClickListener(
@@ -439,30 +419,6 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
         }
     }
 
-    private fun setCrossButtonVisibility(view: ZTextInputField, query: Editable?) {
-        val iconData = ZIconData.create(
-            icon = ResourceUtils.getString(R.string.icon_cross_filled)
-        )
-        val show = !query.isNullOrEmpty()
-        view.editText.apply {
-            if (show) {
-                setCompoundDrawablesRelativeWithIntrinsicBounds(
-                    null,
-                    null,
-                    SushiIconDrawable.Builder(requireContext())
-                        .setIconChar(iconData.icon)
-                        .setIconSize(ResourceUtils.getDimensionPixelSize(R.dimen.dimen_16))
-                        .build(),
-                    null,
-                )
-            } else {
-                requestFocus()
-                setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null)
-            }
-        }
-    }
-
-
     private fun trackDeliveryAddressAdded() {
         val properties = hashMapOf<String, Any?>()
         properties["event_name"] = AnalyticsEvent.DeliveryAddressAdded.event
@@ -482,13 +438,31 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
     private fun getEditTextWatcher(view: ZTextInputField): TextWatcher {
         return object : TextWatcher {
             override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
-
-            override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
-
-            override fun afterTextChanged(p0: Editable?) {
-                setCrossButtonVisibility(view, p0)
+            override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
+                setCrossButtonVisibility(view, p0.toString())
             }
+
+            override fun afterTextChanged(p0: Editable?) {}
         }
+    }
+
+    private fun setCrossButtonVisibility(view: ZTextInputField, query: String) {
+        // todo: fix me
+//        val iconData = ZIconData.create(
+//            icon = ResourceUtils.getString(R.string.iconfont_my_location_precise),
+//            colorRes = R.color.red_ee0606,
+//            size = 16
+//        )
+//        if (query.isNotEmpty()) {
+//            iconData.let {
+//                view.editText.setCompoundDrawables(null,null,SushiIconDrawable.Builder(requireContext())
+//                    .setIconSizeRes(it.size ?: 12)
+//                    .setIconChar(it.icon)
+//                    .build(),null)
+//            }
+//        } else {
+//            view.editText.setCompoundDrawables(null,null,null,null)
+//        }
     }
 
     private fun setupViewModel() {

@@ -1,6 +1,6 @@
 package com.grofers.customerapp.ui.screens.home
 
-import com.blinkit.blinkitCommonsKit.network.NetworkConstants
+import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
 import com.grofers.quickdelivery.base.RetrofitRepo
 

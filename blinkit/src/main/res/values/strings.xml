@@ -76,7 +76,7 @@
     <string name="no_balance">No balance</string>
     <string name="empty_order">Oops, you haven’t placed an order yet</string>
     <string name="no_saved_address">You have no saved address</string>
-    <string name="add_address">Add address</string>
+    <string name="add_address">Add Address</string>
     <string name="select_loaction">Manually Select Your location</string>
     <string name="no_internet">No internet connection</string>
     <string name="something_went_wrong">Something went wrong</string>
@@ -103,7 +103,7 @@
     <string name="see_more">see more</string>
     <string name="otp_verification_title">OTP Verification</string>
     <string name="confirm_location_title">Confirm Location</string>
-    <string name="edit_address_title">Edit address</string>
+    <string name="edit_address_title">Edit Address</string>
     <string name="try_again">Try Again</string>
 
     <string name="title_aboutUs">About Us</string>
@@ -164,7 +164,6 @@
     <string name="host_branch_blinkt_alter_com">blnkt-alternate.com</string>
     <string name="host_branch_link_blinkit_com">link.blinkit.com</string>
     <string name="host_branch_blnkt_alter_com">blnkt-alternate.com</string>
-    <string name="confirm_location">Confirm Location</string>
 
     <string-array name="host_branch_app_links">
         <item>@string/host_branch_grfs</item>

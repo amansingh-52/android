@@ -16,7 +16,6 @@ import androidx.work.Configuration
 import androidx.work.WorkManager
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorStateData
-import com.blinkit.blinkitCommonsKit.common.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.common.constants.HostAppType
 import com.blinkit.blinkitCommonsKit.common.helpers.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.common.helpers.HostAppConstants
@@ -55,8 +54,7 @@ import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
 import com.grofers.customerapp.network.BlinkitNetworkKit
-import com.blinkit.blinkitCommonsKit.network.NetworkConstants
-import com.grofers.blinkitanalytics.base.init.AnalyticsHostAppConstants
+import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.ui.aerobar.AeroBar
@@ -172,7 +170,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
          }
         AnalyticsInitModel(
             getAnalyticsConfigExpiryTime(),
-            AnalyticsHostAppConstants(BuildConfig.VERSION_NAME, BuildConfig.RN_BUNDLE_VERSION_NAME, getHostAppFlavor().flavor),
+            HostAppConstantsHelper.getAppVersion()?.name ?: AnalyticsDefaultValue.STRING.value,
             advId
         )
     }
@@ -399,23 +397,14 @@ class BlinkitApplication : Application(), Configuration.Provider {
             stopTraceForOnCreate()
         }
     }
-    
-    private fun getHostAppFlavor(): HostAppFlavor {
-        return HostAppFlavor.getHostAppFlavorFromValue(BuildConfig.FLAVOR)
-    }
 
     private fun initBlinkitCommonsKit() {
-        HostAppConstantsHelper.setHostAppConstants(
-            HostAppConstants(
-                HostAppType.BLINKIT,
-                getHostAppFlavor(),
-                getClientRequestKey(),
-                AppVersion(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME),
-                AppVersion(BuildConfig.RN_BUNDLE_VERSION_CODE, BuildConfig.RN_BUNDLE_VERSION_NAME),
-                BuildConfig.VERSION_CODE_API
-            )
-        )
-        
+        HostAppConstantsHelper.setHostAppConstants(HostAppConstants(
+            HostAppType.BLINKIT,
+            getClientRequestKey(),
+            AppVersion(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME),
+            BuildConfig.VERSION_CODE.toString().substring(1)
+        ))
         BlinkitCommonsKitInit.addActionDataClasses(BlinkitActionDeserializerDataClassProvider.getActionDataClasses())
 
         BlinkitCommonsKitInit.provideApplicationContext(this.applicationContext)

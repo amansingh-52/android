@@ -19,7 +19,6 @@ object LocationHelper {
     private const val CURRENT_ADDRESS_ID = "current_address_id"
     private const val CURRENT_ADDRESS = "current_address"
     private const val ADDRESS_LABEL = "address_label"
-    private const val RECIPIENTS_NAME = "recipients_name"
 
     fun onLocationChanged(address: Address?) {
         trackLocationChanged(address)
@@ -85,7 +84,6 @@ object LocationHelper {
             CURRENT_ADDRESS,
             AddressUtils.getDisplayString(address)
         )
-        PreferencesManager.putStringNow(RECIPIENTS_NAME, address?.name)
         PreferencesManager.putStringNow(LATITUDE, address?.lat.toString())
         PreferencesManager.putStringNow(LONGITUDE, address?.lon.toString())
         address?.let {
@@ -187,7 +185,4 @@ object LocationHelper {
         return PreferencesManager.get(ADDRESS_LABEL, "")
     }
 
-    fun getRecipientsName(): String? {
-        return PreferencesManager.get(RECIPIENTS_NAME, null)
-    }
 }

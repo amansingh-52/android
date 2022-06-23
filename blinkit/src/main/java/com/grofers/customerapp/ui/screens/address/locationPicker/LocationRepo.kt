@@ -10,8 +10,8 @@ import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.libraries.places.api.net.FindAutocompletePredictionsResponse
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.DeviceLocation
-import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.network.NetworkConstants
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.service.database.recentSearches.RecentLocationSearchesDao
 import com.grofers.customerapp.service.location.LocationProvider
