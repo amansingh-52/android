@@ -165,6 +165,7 @@
     <string name="host_branch_link_blinkit_com">link.blinkit.com</string>
     <string name="host_branch_blnkt_alter_com">blnkt-alternate.com</string>
     <string name="confirm_location">Confirm Location</string>
+    <string name="recipients_name">Recipient\'s name</string>
 
     <string-array name="host_branch_app_links">
         <item>@string/host_branch_grfs</item>

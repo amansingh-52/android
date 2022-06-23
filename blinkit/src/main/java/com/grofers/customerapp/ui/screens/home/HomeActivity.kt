@@ -273,7 +273,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        trackAppLaunch()
         savedInstanceState?.let {
             intentDeeplink = it.getString(CommonLib.BundleConstants.HOME_INTENT_DEEPLINK)
         } ?: run {
@@ -698,7 +698,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private fun onAnimationFinished() {
         PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE)
-        trackAppLaunch()
         startNextActivity()
         setUpObservers()
     }
@@ -810,18 +809,18 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     override fun onAeroBarShown() {
+        isAerobarAvailable = true
+        homeViewModel.onAeroBarShown()
         if (isInResumedState()) {
-            isAerobarAvailable = true
             binding.aerobarContainer.visibleGoneIf(viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment)
-            homeViewModel.onAeroBarShown()
         }
     }
 
     override fun onAeroBarHidden() {
+        isAerobarAvailable = false
+        homeViewModel.onAeroBarHidden()
         if (isInResumedState()) {
-            isAerobarAvailable = false
             binding.aerobarContainer.visibility = View.GONE
-            homeViewModel.onAeroBarHidden()
         }
     }
 
