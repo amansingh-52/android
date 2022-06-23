@@ -1,13 +1,18 @@
-# Workflow that triggers if a label is added or removed from the PR or the PR has been edited.
+# Workflow that triggers if a label is added on the PR or the PR has been edited.
 # It's mainly used for Airport release but can also be used as a checker before merging the PR to development/master
-
+# make sure to point your commit head to the right commit in your PR
 name: Internal CI
 
 on:
   pull_request:
-    branches: [ demo ]
-    types: [ labeled, unlabeled, edited ]
+    branches: [ dev,beta,release ]
+    types: [ labeled,edited ]
   workflow_dispatch:
+    inputs:
+      quick_delivery_branch:
+        required: true
+        description: Branch of quick delivery sdk (leave empty for pointing to commit head)
+        default: dev
 
 env:
   PR_NUMBER: ${{ github.event.number }}
@@ -15,7 +20,7 @@ env:
   AWS_S3_BUCKET: ${{ secrets.AWS_S3_BUCKET }}
   IS_AIRPORT: ${{ contains(github.event.pull_request.labels.*.name, 'Airport-Public') || contains(github.event.pull_request.labels.*.name, 'Airport') }}
   IS_AIRPORT_PUBLIC: ${{ contains(github.event.pull_request.labels.*.name, 'Airport-Public') }}
-
+  
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -54,6 +59,10 @@ jobs:
           echo "APP_ID=$app_id" >> $GITHUB_ENV
 
           outputs_path="blinkit/build/outputs/"
+          if ${{ github.event.inputs.quick_delivery_branch != '' }}
+          then
+            bash scripts/quick_delivery_checkout.sh $GITHUB_WORKSPACE ${{ github.event.inputs.quick_delivery_branch }}  
+          fi
           if ${{ env.IS_AIRPORT_PUBLIC == 'true' }}; then
             apk_file="${outputs_path}apk/normal/release/blinkit-normal-release.apk"
           else
@@ -119,7 +128,7 @@ jobs:
 
       - name: Update on Airport
         id: airport-update
-        if: success()
+        if: success() && ${{ env.IS_AIRPORT }}
         env:
           FIRESTORE_CREDS: ${{ secrets.FIRESTORE_CREDS }}
           FCM_TOKEN: ${{ secrets.AIRPORT_FCM_TOKEN }}
@@ -131,11 +140,15 @@ jobs:
             is_release="false"
           fi
           is_recurring_build="false"
-          bash scripts/Airport/airport_update.sh "$FIRESTORE_CREDS" "$FCM_TOKEN" "$is_recurring_build" "${{ env.APP_LINK }}" "${{ env.APP_ID }}" "$is_release" "${{ env.PR_NUMBER }}" "$GITHUB_TOKEN"
+          if ${{ env.IS_AIRPORT }}; then
+            bash scripts/Airport/airport_update.sh "$FIRESTORE_CREDS" "$FCM_TOKEN" "$is_recurring_build" "${{ env.APP_LINK }}" "${{ env.APP_ID }}" "$is_release" "${{ env.PR_NUMBER }}" "$GITHUB_TOKEN"
+          fi
 
       - name: Comment on PR
-        if: success()
+        if: success() && ${{ env.IS_AIRPORT }}
         env:
           GITHUB_TOKEN: ${{ env.GITHUB_ACTIONS_TOKEN }}
         run: |
-          bash scripts/single_comment.sh $GITHUB_TOKEN "${{ env.PR_NUMBER }}" "${{ steps.airport-update.outputs.comment }}" "airport"
+          if ${{ env.IS_AIRPORT }}; then
+            bash scripts/single_comment.sh $GITHUB_TOKEN "${{ env.PR_NUMBER }}" "${{ steps.airport-update.outputs.comment }}" "airport"
+          fi

@@ -33,10 +33,11 @@ buildscript {
 }
 allprojects {
     repositories {
-        google()
         mavenCentral()
+        google()
         jcenter()
         flatDir {
+            dirs 'libs'
             dirs project(':quick-delivery-sdk').file('libs')
             dirs project(':blinkit-commons-kit').file('libs')
         }
@@ -45,7 +46,7 @@ allprojects {
             url "https://zartifacts-406086765721.d.codeartifact.ap-southeast-1.amazonaws.com/maven/zomato-internal-android-libs"
             credentials {
                 username = "aws"
-                password = System.getenv("CODEARTIFACT_AUTH_TOKEN")
+                password = "eyJ2ZXIiOjEsImlzdSI6MTY1NTk3NDA1MSwiZW5jIjoiQTEyOEdDTSIsInRhZyI6IkljT1kzX0U3RUY3c0IwVkNCelZraXciLCJleHAiOjE2NTYwMTcyNTEsImFsZyI6IkExMjhHQ01LVyIsIml2IjoiVTlqaVlpU2xZSnNzVFhZdSJ9.KaXYoYyPDNreDLmQzneiAQ.loRZltjBzumWQ6g5.uCvZiFRBCkmAhX-MbHxzRD0XRHW1QA9cOfZ5XloGaEnMTDO5rQq2i7tzPwo7a7GGTq_sbOTc5FHLONodFX1JrH9efQL3ESq3I8lQNcO3qLmSpvZn5sopPmyumKofrPPH6frmte_llwhrzSLBAHYT-DtQL8-flcl8KjoYkotKINA3ayVoFvesSG5no66RV6On3MEYFTzZwMBTBz6x5F4A6BfB-pqiEfj5OqX-rX6SiZLSWVeFoza2gQ6uceAgOwhhp6_AVxkZxmvpRJ-S3P76kUrsOv5d0VW5ADQA4FgFXzBWfn8-2yV1R3FyINo8TZ6xAfslDT7bzEEzahwuEGlLHJfsqgjODxAbNRbMvLGFEglrVDQzchnZZ5F56gJjqJ0Czb91a_Z2N7PJtv7Pu3KpbKkS_zoCQApHfB1c3-AgHNGPYklohhiah1vgLxQMfWYgjOV3c-Bd3LJnbdMiAvI38tbFVTbmw25QOyjFIwoOse_t2yw11XsGHrtl21c1jZXOjr0IAQRUtxRaDxWyHPmlQf2jSyIEZDyEn9v__AfxUOyaF7FSZyjxPJ-JWZScn6HV7Y8IPQ9YQ6Ahf5SPX8k8Y_xqymBJ_44fiuExQhJq-V3PnbULerEmU33VzELSJRHji2XKXuIQJHxkVRkVvyXQ41wWD0IuLdPMOrkIqy1_yRj_D8O-HVZ9zr-BoeLwf8Iu9Yq5Hn4gS9PLI6MbqoaFmKkwWuudKJICmV1ooUP8FfNNZfjvjwO8vewNLNJz3aMZcgI688CAN-mGQ-wEfTAmtvADmLWUEkO9A7C12w48fAnPbd7oeWK7_7-Hpk7VY71qnzy7sups_EjV4n1I65hJzj7MbIA9LCzjCK1mYl8ht-fRMwk2aCLutD8O7k-jr_U_AgqjUWeGn_5t36wJ_OAIzXsIFbMwYrPH_MkW1Xb92Vg.KiZmmkU9SpehVLZ3c8AVxA"
             }
         }
         maven { url 'https://developer.huawei.com/repo/' }
@@ -73,8 +74,8 @@ ext {
     firebaseBomVersion = '29.0.3'
     work_manager_version = '2.7.1'
     gsonVersion = '2.8.9'
+    scalarsVersion = '2.9.0'
     fragmentVersion = '1.4.1'
-
     appCompatVersion = '1.4.2'
     androidxCoreVersion = '1.7.0' // don't update becuase of kotlin version dependency
     materialVersion = '1.6.1'
@@ -88,6 +89,7 @@ ext {
     locationVersion = '19.0.1'
     legacySupportVersion = '1.0.0'
     mapVersion = '18.0.2'
+    mapsUtilsVersion = '0.5'
     roomVersion = '2.3.0' // don't update to latest version until kotlin version is updated
     lifecycleVersion = '2.4.1'
     rudderVersion = '1.0.8'
@@ -107,14 +109,10 @@ ext {
     atomicUiKitVersion = '5.9.14'
     commonsKitVersion = '0.8.0'
     zcommonsVersion = '0.1.0'
-
-    //Development
-    kotlinxCoroutineVersion = '1.4.0'   // latest version is 1.6.0 but due to kotlin_version being 1.4.0 cant be more than this
-
-
-    //blur view
+    kotlinxCoroutineVersion = '1.4.0' // latest version is 1.6.0 but due to kotlin_version being 1.4.0 cant be more than this
     blurviewLibVersion ='1.6.6'
     branchVersion = '5.1.0'
     hiltVersion = '1.0.0'
     timberVersion = '5.0.1'
+    installReferrerVersion = '2.2'
 }

@@ -41,9 +41,15 @@
         },
         {
           "current_key": "AIzaSyA2w4Dlnn146jMn9O-Vr2YJNREgz4bsd8s"
+        },
+        {
+          "current_key": "AIzaSyDCpOh639MuKVcq3mLt6HeQFegc2pOJ_4Q"
         }
       ],
       "services": {
+        "analytics_service": {
+          "status": 1
+        },
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
@@ -57,19 +63,45 @@
                 "bundle_id": "com.grofers.consumer",
                 "app_store_id": "960335206"
               }
+            },
+            {
+              "client_id": "208615509893-jhbcmqv0rp1ignrj2e7lma3tlnsduo49.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.consumer.blinkit"
+              }
             }
           ]
+        },
+        "ads_service": {
+          "status": 2
         }
       }
     },
     {
       "client_info": {
-        "mobilesdk_app_id": "1:208615509893:android:c7467b4542547cc3ccbeec",
+        "mobilesdk_app_id": "1:208615509893:android:7e58c2d437b02a19",
         "android_client_info": {
-          "package_name": "com.grofers.quickdeliveryapp"
+          "package_name": "com.grofers.customerapp.lit"
         }
       },
       "oauth_client": [
+        {
+          "client_id": "208615509893-cs66914vq8rj1iqsn9dko1qsmutmho3g.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.grofers.customerapp.lit",
+            "certificate_hash": "5b7f42a4b014511e44c93f201c2dfa35cac44fee"
+          }
+        },
+        {
+          "client_id": "208615509893-dhqa5rr7ecm3flpa6pt4qfvkat1su1dn.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.grofers.customerapp.lit",
+            "certificate_hash": "42866e7b910700267a347cadd24fcf57997d4f2a"
+          }
+        },
         {
           "client_id": "208615509893-051m22qcv2fmb7ko13e3q24irql9flsa.apps.googleusercontent.com",
           "client_type": 3
@@ -81,9 +113,15 @@
         },
         {
           "current_key": "AIzaSyA2w4Dlnn146jMn9O-Vr2YJNREgz4bsd8s"
+        },
+        {
+          "current_key": "AIzaSyDCpOh639MuKVcq3mLt6HeQFegc2pOJ_4Q"
         }
       ],
       "services": {
+        "analytics_service": {
+          "status": 1
+        },
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
@@ -97,8 +135,18 @@
                 "bundle_id": "com.grofers.consumer",
                 "app_store_id": "960335206"
               }
+            },
+            {
+              "client_id": "208615509893-jhbcmqv0rp1ignrj2e7lma3tlnsduo49.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.consumer.blinkit"
+              }
             }
           ]
+        },
+        "ads_service": {
+          "status": 2
         }
       }
     }
