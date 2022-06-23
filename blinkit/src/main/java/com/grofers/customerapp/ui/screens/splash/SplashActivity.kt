@@ -10,12 +10,8 @@ import io.branch.referral.Branch
 class SplashActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        onSplashCompleted()
-    }
-
-    override fun onStart() {
-        super.onStart()
         Branch.expectDelayedSessionInitialization(true)
+        onSplashCompleted()
     }
 
     private fun onSplashCompleted() {
