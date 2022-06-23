@@ -286,7 +286,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             Branch.sessionBuilder(this).withCallback(branchReferralInitListener)
                 .withData(intent?.data).init()
         } catch (e: Exception) {
-            Log.e(tagHome, "Branch sessionBuilder init onCreate ${e.message}", CommonLib.Priority.HIGH)
+            Log.e(
+                tagHome,
+                "Branch sessionBuilder init onCreate ${e.message}",
+                CommonLib.Priority.HIGH
+            )
         }
     }
 
@@ -294,7 +298,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         this.intent = newIntent
         super.onNewIntent(newIntent)
         intentDeeplink = intent.getDeeplinkString()
-        if(intent.getDeeplinkString().isBranchAppLink(this).not()) {
+        if (intent.getDeeplinkString().isBranchAppLink(this).not()) {
             saveDeeplinkFromUrl(intentDeeplink)
             handleNativeDeeplink()
         }
@@ -304,8 +308,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         try {
             intent?.putExtra(DeeplinkSourceManager.BRANCH_FORCE_NEW_SESSION, true)
             Branch.sessionBuilder(this).withCallback(branchReferralInitListener).reInit()
-        } catch (e:Exception) {
-            Log.e(tagHome, "Branch sessionBuilder reInit onNewIntent ${e.message}", CommonLib.Priority.HIGH)
+        } catch (e: Exception) {
+            Log.e(
+                tagHome,
+                "Branch sessionBuilder reInit onNewIntent ${e.message}",
+                CommonLib.Priority.HIGH
+            )
         }
     }
 
@@ -407,7 +415,14 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     BottomTabData.getFromNetworkData(index, bottomBarConfigData)
                 }
                 )
-                ImpressionAnalytics.viewShown(hashMapOf(Pair(Constants.EVENT_NAME, AnalyticsEvent.BottomBarShown.event)))
+                ImpressionAnalytics.viewShown(
+                    hashMapOf(
+                        Pair(
+                            Constants.EVENT_NAME,
+                            AnalyticsEvent.BottomBarShown.event
+                        )
+                    )
+                )
                 if (it.size == 1) {
                     shouldShowCartStripAndAerobar = false
                     setBottomNavCartStripAndAerobarVisibility(View.GONE)
@@ -545,10 +560,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 }
             }
         }
-        
+
         ConfigCall.secondaryConfigData.observe(this) { secondaryConfigData ->
             secondaryConfigData?.backendAnalyticsAttributes?.let { backendAnalyticsAttributes ->
-                BlinkitAnalyticsLibCommunicatorImpl.onBackendAttributesChanged(backendAnalyticsAttributes)
+                BlinkitAnalyticsLibCommunicatorImpl.onBackendAttributesChanged(
+                    backendAnalyticsAttributes
+                )
             }
         }
     }
@@ -626,7 +643,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 val shouldFetchNearestAddress = false
                 val prevLatLon: LatLon? = null
                 if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
-                    detectLocation(deviceLocationResultCallback, DeviceLocation.LocationUpdateType.ONE_SHOT)
+                    detectLocation(
+                        deviceLocationResultCallback,
+                        DeviceLocation.LocationUpdateType.ONE_SHOT
+                    )
                 } else {
                     fetchConfig(shouldFetchNearestAddress, prevLatLon)
                 }
@@ -796,18 +816,18 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     override fun onAeroBarShown() {
+        isAerobarAvailable = true
+        homeViewModel.onAeroBarShown()
         if (isInResumedState()) {
-            isAerobarAvailable = true
             binding.aerobarContainer.visibleGoneIf(viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment)
-            homeViewModel.onAeroBarShown()
         }
     }
 
     override fun onAeroBarHidden() {
+        isAerobarAvailable = false
+        homeViewModel.onAeroBarHidden()
         if (isInResumedState()) {
-            isAerobarAvailable = false
             binding.aerobarContainer.visibility = View.GONE
-            homeViewModel.onAeroBarHidden()
         }
     }
 
@@ -841,7 +861,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             try {
                 if (linkProperties?.getBoolean(DeeplinkUtils.CLICKED_BRANCH_LINK) == true) {
                     handleBranchDeeplinkParam(linkProperties)
-                    if(isFeedShown) { handleNativeDeeplink() }
+                    if (isFeedShown) {
+                        handleNativeDeeplink()
+                    }
                 }
             } catch (e: JSONException) {
                 e.printStackTrace()
@@ -909,7 +931,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 } else {
                     deeplink
                 }
-            BlinkitAnalyticsLibCommunicatorImpl.onSessionAttributesChanged(SessionLaunchModel(deeplink))
+            BlinkitAnalyticsLibCommunicatorImpl.onSessionAttributesChanged(
+                SessionLaunchModel(
+                    deeplink
+                )
+            )
             var parsedDeepLinkFromWeb = ""
             var uri = Uri.parse(DeeplinkUtils.sanitizeUrl(updatedDeeplink))
             if (uri.scheme == getString(R.string.scheme_http) || uri.scheme == getString(R.string.scheme_https)) {
