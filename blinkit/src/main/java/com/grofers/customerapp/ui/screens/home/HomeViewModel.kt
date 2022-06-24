@@ -14,6 +14,7 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
+import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.zomato.commons.common.SingleLiveEvent
@@ -36,7 +37,7 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
 
-    fun fetchConfigs(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
+    fun fetchConfigs(shouldFetchNearestAddress: Boolean, selectedAddress: Address?) {
         viewModelScope.launch(apiCoroutineContext) {
             val currentLocation = LatLon(
                 LocationHelper.getCurrentLat(),
@@ -46,7 +47,7 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
                 ConfigCall.fetchPrimaryConfig(
                     currentLocation,
                     shouldFetchNearestAddress = shouldFetchNearestAddress,
-                    previousLatLon,
+                    selectedAddress,
                     remoteConfigUtils
                 )
             }

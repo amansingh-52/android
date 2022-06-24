@@ -25,6 +25,7 @@ import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.LocationSearchFragmentBinding
+import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.ui.screens.home.HomeActivity
@@ -282,5 +283,5 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
 }
 
 interface LocationSelectedListener {
-    fun startFetchingConfig(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?)
+    fun startFetchingConfig(shouldFetchNearestAddress: Boolean, selectAddress: Address?)
 }

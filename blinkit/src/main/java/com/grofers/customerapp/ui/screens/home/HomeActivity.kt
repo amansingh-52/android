@@ -119,7 +119,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private val tagHome: String = HomeActivity::class.java.simpleName
     private var _curAddress: Address? = null
     private var locationManager: LocationManager? = null
-    private val previousLatLon = LocationHelper.getPreviousLatLng()
+    private var selectedAddress: Address? = null
     private var defaultNavigationBarColor = 0
     private var entrySource: LoginEntrySource? = null
     private var homeTabPosition = 0
@@ -156,22 +156,20 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private val deviceLocationResultCallback by lazy {
         var shouldFetchNearestAddress = false
-        var prevLatLon: LatLon? = null
         object : DeviceLocation.DeviceLocationResultCallback {
             override fun gotLocation(location: Location?) {
                 super.gotLocation(location)
                 if (location != null) {
-                    LocationHelper.saveLocationDetails(
-                        lat = location.latitude.toString(),
-                        lon = location.longitude.toString()
+                    selectedAddress = LocationHelper.getSelectedAddress()
+                    LocationHelper.saveAddress(
+                        Address(
+                            lat = location.latitude,
+                            lon = location.longitude
+                        )
                     )
                     shouldFetchNearestAddress = true
-                    prevLatLon = LatLon(
-                        previousLatLon.latitude.toString(),
-                        previousLatLon.longitude.toString()
-                    )
                 }
-                fetchConfig(shouldFetchNearestAddress, prevLatLon)
+                fetchConfig(shouldFetchNearestAddress, selectedAddress)
             }
 
             override fun failed() {
@@ -608,14 +606,14 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private fun fetchConfig(
         shouldFetchNearestAddress: Boolean,
-        previousLatLon: LatLon?,
+        selectedAddress: Address?,
         showLoader: Boolean = true
     ) {
         if (canFetchConfig()) {
             if (showLoader) {
                 homeViewModel.setLoadingOverlay()
             }
-            homeViewModel.fetchConfigs(shouldFetchNearestAddress, previousLatLon)
+            homeViewModel.fetchConfigs(shouldFetchNearestAddress, selectedAddress)
         }
     }
 
@@ -634,14 +632,13 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         binding.lottieSplash.addAnimatorListener(object : Animator.AnimatorListener {
             override fun onAnimationStart(p0: Animator?) {
                 val shouldFetchNearestAddress = false
-                val prevLatLon: LatLon? = null
                 if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
                     detectLocation(
                         deviceLocationResultCallback,
                         DeviceLocation.LocationUpdateType.ONE_SHOT
                     )
-                } else {
-                    fetchConfig(shouldFetchNearestAddress, prevLatLon)
+                } else if (LocationHelper.isPreviousLatLonPresent()) {
+                    fetchConfig(shouldFetchNearestAddress, null)
                 }
             }
 
@@ -764,8 +761,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         private const val ANIMATION_DURATION = 150L
     }
 
-    override fun startFetchingConfig(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
-        fetchConfig(shouldFetchNearestAddress, previousLatLon)
+    override fun startFetchingConfig(shouldFetchNearestAddress: Boolean, selectedAddress: Address?) {
+        fetchConfig(shouldFetchNearestAddress, selectedAddress)
     }
 
     override fun notifyObservable() {
