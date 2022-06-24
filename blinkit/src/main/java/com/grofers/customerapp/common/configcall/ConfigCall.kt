@@ -93,6 +93,10 @@ object ConfigCall {
                 if (it.shouldRefetchConfig && refetchLocationChangeConfigCount < MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT) {
                     LocationHelper.saveAddress(selectedAddress)
                     fetchPrimaryConfig(LatLon(previousLat, previousLon), false, null, remoteConfigUtils)
+                    fetchSecondaryConfig(PreferencesManager.get(
+                        CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS,
+                        "0"
+                    ))
                     refetchLocationChangeConfigCount++
                 } else {
                     appPrimaryConfigData = it
