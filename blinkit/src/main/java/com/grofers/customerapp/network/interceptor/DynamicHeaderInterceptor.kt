@@ -1,6 +1,7 @@
 package com.grofers.customerapp.network.interceptor
 
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.common.preferences.Constants
 import com.grofers.quickdelivery.common.preferences.PreferencesManager
 import com.grofers.quickdelivery.network.NetworkConstants
 import okhttp3.Interceptor
@@ -20,6 +21,15 @@ object DynamicHeaderInterceptor : Interceptor {
             header(
                 NetworkConstants.Headers.LONGITUDE,
                 LocationHelper.getPreviousLatLng().longitude.toString()
+            )
+
+            val deviceId = com.grofers.customerapp.common.preferences.PreferencesManager.get(
+                Constants.DeviceInfoConstants.ANDROID_ID,
+                com.grofers.customerapp.network.NetworkConstants.HeaderValues.DEFAULT_VALUE
+            )
+            header(
+                com.grofers.customerapp.network.NetworkConstants.Headers.DEVICE_ID,
+                deviceId
             )
     
             val cookie: String = PreferencesManager.get(
