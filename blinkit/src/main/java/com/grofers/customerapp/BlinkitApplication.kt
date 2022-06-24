@@ -350,8 +350,13 @@ class BlinkitApplication : Application(), Configuration.Provider {
             startTracesForPerformanceMonitoring()
 
             PreferencesManager.init(this)
+
             BasePreferencesManager.Initialize(this)
+
+            DeviceInfo.getAndroidId()
+
             initBlinkitCommonsKit()
+
             initNetworkKit(this)
 
             initFirebaseRemoteConfig()
