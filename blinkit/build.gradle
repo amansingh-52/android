@@ -31,7 +31,7 @@ def appApiVersionCode = appVersionCode % 100000000
 
 // Hardcoded RN Versions for backward compatibility
 def rnBundleVersionCode = 1009007045
-def rnBundleVersionName = "9.2.1"
+def rnBundleVersionName = "9.7.45"
 
 android {
     lintOptions {
