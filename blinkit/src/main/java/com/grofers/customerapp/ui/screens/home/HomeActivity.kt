@@ -948,13 +948,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 PreferencesManager.putString(CommonLib.BundleConstants.DEEPLINK_TYPE, uri.host)
             }
 
-            val iterator: Iterator<*> = params.iterator()
-            while (iterator.hasNext()) {
-                val param = iterator.next() as String
-                val value = uri.getQueryParameter(param)
-                PreferencesManager.putString(param, value)
-            }
-
             processedDeeplink?.let { DeeplinkSourceManager.handleDeeplink(it) }
         }
     }

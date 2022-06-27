@@ -109,7 +109,6 @@ class NoContentView @JvmOverloads constructor(
             NoContentViewType.TYPE_EMPTY_ORDER -> {
                 ncvData.imageDrawableId = R.drawable.no_orders
                 ncvData.titleTextId = R.string.empty_order
-                ncvData.subtitleTextId = R.string.place_order_history
             }
             NoContentViewType.TYPE_EMPTY_WALLET -> {
                 ncvData.imageDrawableId = R.drawable.no_balance
