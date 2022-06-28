@@ -38,8 +38,6 @@ public class RemoteConfigUtils {
     private PrimaryConfigData serverConfig;
     private SecondaryConfigData secondaryData;
     private FirebaseRemoteConfig firebaseRemoteConfig;
-    private boolean isServerConfigFetched;
-    private boolean isFirebaseConfigFetched;
     private List<String> httpErrorTrackingKeys;
     private List<Integer> httpErrorCodesToTrack;
 
@@ -75,16 +73,13 @@ public class RemoteConfigUtils {
         //Fetch config from Firebase
         //setting cache_expiration to 0 in DEBUG mode and getting it from config in production.
         // @see <a href="https://firebase.google.com/docs/remote-config/android#caching">Official Doc</a>
-        isFirebaseConfigFetched = false;
         long firebaseCacheExpiration = BuildConfig.DEBUG ? 0L : firebaseRemoteConfig.getLong(Parameters.CACHE_EXPIRATION);
         firebaseRemoteConfig
                 .fetch(firebaseCacheExpiration)
                 .addOnSuccessListener(onSuccess -> {
-                    isFirebaseConfigFetched = true;
                     firebaseRemoteConfig.activate();
                 })
                 .addOnFailureListener(e -> {
-                    isFirebaseConfigFetched = true;
                     firebaseRemoteConfig.activate();
                     ZCrashLogger.logAndPrintException(e);
                 });
@@ -100,13 +95,7 @@ public class RemoteConfigUtils {
 
     public void savePrimaryConfig(PrimaryConfigData configuration) {
         serverConfig = configuration;
-        isServerConfigFetched = true;
-        sendConfigSuccess();
 
-    }
-
-    private void sendConfigSuccess() {
-        CommonLib.updateConfig(serverConfig);
     }
 
     public void onPrimaryConfigFailed() {
@@ -114,12 +103,7 @@ public class RemoteConfigUtils {
         serverConfig = null;
     }
 
-    public void invalidate() {
-        isServerConfigFetched = false;
-        isFirebaseConfigFetched = false;
-    }
-
-    public Long getMerchantId() {
+    public Integer getMerchantId() {
         return serverConfig != null ? serverConfig.getMerchantId() : null;
     }
 

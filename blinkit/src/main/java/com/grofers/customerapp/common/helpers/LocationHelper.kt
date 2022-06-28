@@ -9,6 +9,8 @@ import com.google.android.gms.maps.model.LatLng
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.address.common.models.DisplayAddressModel
 import com.grofers.customerapp.utils.AddressUtils
 
 object LocationHelper {
@@ -23,20 +25,7 @@ object LocationHelper {
 
     fun onLocationChanged(address: Address?) {
         trackLocationChanged(address)
-        address?.let {
-            AddressAndLocationHelper.updateUserAddress(
-                UserAddress(
-                    addressId = it.id ?: -1,
-                    label = it.label,
-                    addressLineSecond = it.displayLineSecond,
-                    addressLineFirst = it.displayLineFirst,
-                    location = LocationDetails(
-                        it.lat, it.lon, AddressUtils.getDisplayString(it)
-                    )
-                )
-            )
-        }
-        saveAddress(address)
+        saveAddress(address, true)
     }
 
 
@@ -60,13 +49,8 @@ object LocationHelper {
     }
 
     fun isPreviousLatLonPresent(): Boolean {
-        if (getCurrentLat()
-                .isEmpty() || getCurrentLong()
-                .isEmpty()
-        ) {
-            return false
-        }
-        return true
+        if (getPreviousLatLng() != defaultLocation) return true
+        return false
     }
 
     fun isAddressEquator(latitude: Double, longitude: Double): Boolean {
@@ -80,7 +64,7 @@ object LocationHelper {
         )
     }
 
-    fun saveAddress(address: Address?) {
+    fun saveAddress(address: Address?, triggerRefresh: Boolean = false) {
         if (address != null && address.id != -1) {
             PreferencesManager.putIntNow(
                 CURRENT_ADDRESS_ID,
@@ -98,13 +82,25 @@ object LocationHelper {
             CURRENT_ADDRESS,
             AddressUtils.getDisplayString(address)
         )
-        PreferencesManager.putStringNow(RECIPIENTS_NAME, address?.name)
-        saveLatLon(address?.lat.toString(), address?.lon.toString())
-    }
-
-    fun saveLatLon(lat: String, lon: String) {
-        PreferencesManager.putStringNow(LATITUDE, lat)
-        PreferencesManager.putStringNow(LONGITUDE, lon)
+        address?.name?.let {
+            PreferencesManager.putStringNow(RECIPIENTS_NAME, it)
+        }
+        PreferencesManager.putStringNow(LATITUDE, address?.lat.toString())
+        PreferencesManager.putStringNow(LONGITUDE, address?.lon.toString())
+        address?.let {
+            AddressAndLocationHelper.updateUserAddress(
+                UserAddress(
+                    addressId = it.id ?: -1,
+                    label = it.label,
+                    addressLineSecond = it.displayLineSecond,
+                    addressLineFirst = it.displayLineFirst,
+                    location = LocationDetails(
+                        it.lat, it.lon, AddressUtils.getDisplayString(it)
+                    )
+                ),
+                triggerRefresh
+            )
+        }
     }
 
     fun isProviderEnabled(locationManager: LocationManager?): Boolean {
@@ -153,11 +149,11 @@ object LocationHelper {
     }
 
     fun getCurrentLat(): String {
-        return PreferencesManager.get(LATITUDE, "")
+        return PreferencesManager.get(LATITUDE, "0.0")
     }
 
     fun getCurrentLong(): String {
-        return PreferencesManager.get(LONGITUDE, "")
+        return PreferencesManager.get(LONGITUDE, "0.0")
     }
 
     fun getCurrentAddress(): String {
@@ -174,5 +170,18 @@ object LocationHelper {
 
     fun getRecipientsName(): String? {
         return PreferencesManager.get(RECIPIENTS_NAME, null)
+    }
+
+    fun getSelectedAddress(): Address {
+        return Address(
+            id = getCurrentAddressId(),
+            lat = getCurrentLat().toDouble(),
+            lon = getCurrentLong().toDouble(),
+            name = getRecipientsName(),
+            label = getAddressLabel(),
+            displayLineFirst = getCurrentAddress(),
+        ).apply {
+            addressLineFirst = getCurrentAddress()
+        }
     }
 }

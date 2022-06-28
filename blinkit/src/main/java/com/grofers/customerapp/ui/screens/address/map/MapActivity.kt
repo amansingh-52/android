@@ -12,7 +12,7 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.databinding.MapActivityBinding
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
-import com.mindorks.framework.mvvm.ViewModelProviderFactory
+import com.grofers.quickdelivery.base.ViewModelProviderFactory
 
 class MapActivity : BaseLocationActivity<MapActivityBinding>() {
 

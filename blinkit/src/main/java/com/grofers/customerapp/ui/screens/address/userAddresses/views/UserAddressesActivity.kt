@@ -11,7 +11,7 @@ import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
 import com.grofers.quickdelivery.base.ViewBindingActivity
 import com.grofers.quickdelivery.common.deeplink.QDPageCustomModel
-import com.mindorks.framework.mvvm.ViewModelProviderFactory
+import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import java.io.Serializable
 
 class UserAddressesActivity : ViewBindingActivity<ActivityUserAddressesBinding>() {

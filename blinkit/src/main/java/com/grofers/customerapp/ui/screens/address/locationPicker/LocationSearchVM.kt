@@ -13,12 +13,15 @@ import com.blinkit.blinkitCommonsKit.base.exception.ExceptionHandlerHelper.defau
 import com.blinkit.blinkitCommonsKit.base.rv.updater.SetItemDataUpdater
 import com.example.blinkitCommonsKit.base.views.loadingErrorOverlay.ApiRequestType
 import com.google.android.libraries.places.api.net.PlacesClient
+import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.R
+import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.quickdelivery.base.tracking.Constants
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.action.ActionItemData
@@ -261,9 +264,21 @@ class LocationSearchVM(
             private val params: HashMap<String, Any?>?,
             private val placesClient: PlacesClient
     ): ViewModelProvider.Factory {
-        override fun <T : ViewModel?> create(modelClass: Class<T>): T {
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
             return LocationSearchVM(repo, params, placesClient) as T
         }
+    }
+
+    fun sendClickEvent(clickSource : String) {
+        InteractionAnalytics.trackClick(
+            hashMapOf(
+                Pair(
+                    Constants.EVENT_NAME,
+                    EventConstants.Name.PICK_LOCALITY_CLICKED
+                ),
+                Pair(EventConstants.Key.EVENT_SOURCE_IDENTIFIER, clickSource)
+            )
+        )
     }
 
     override fun onLocationSelected(data: BLocationItemViewRendererData?, clickAction: ActionItemData?) {
@@ -271,9 +286,11 @@ class LocationSearchVM(
                 ACTION_ADDRESS_CLICK -> {
                     val address = (clickAction.actionData as? Address)
                     _addressSelectionEventLd.value = address
+                    sendClickEvent(EventConstants.Value.SAVED_ADDRESS)
                 }
                 ACTION_SUGGESTION_CLICK -> {
                     val loc1 = (clickAction.actionData as? GooglePlacesLocationObject)
+                    sendClickEvent(EventConstants.Value.SEARCH_RESULT)
                     viewModelScope.launch(Dispatchers.IO + defaultExceptionHandler) {
                         val locationInfoResponse: ApiLocationInfoResponse =
                             repo.getLocationInfo(loc1?.placeId, null, null, null)

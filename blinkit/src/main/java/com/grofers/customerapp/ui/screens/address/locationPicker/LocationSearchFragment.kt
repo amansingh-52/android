@@ -21,9 +21,11 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.LocationSearchFragmentBinding
+import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.ui.screens.home.HomeActivity
@@ -183,6 +185,7 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
 
     private fun setupListeners() {
         binding.buttonView.setOnClickListener {
+            viewModel.sendClickEvent(EventConstants.Value.DETECT_MY_LOCATION)
             (activity as? HomeActivity)?.detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
                 override fun gotLocation(location: Location?) {
                     if (isInResumedState()) {
@@ -280,5 +283,5 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
 }
 
 interface LocationSelectedListener {
-    fun startFetchingConfig(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?)
+    fun startFetchingConfig(shouldFetchNearestAddress: Boolean, selectAddress: Address?)
 }

@@ -13,8 +13,10 @@ import com.blinkit.blinkitCommonsKit.common.helpers.HostAppConstantsHelper
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
+import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.QuickDeliveryLib
 import com.zomato.commons.logging.ZCrashLogger
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
@@ -58,7 +60,7 @@ object ConfigCall {
     suspend fun fetchPrimaryConfig(
         currentLatLon: LatLon?,
         shouldFetchNearestAddress: Boolean,
-        previousLatLon: LatLon?,
+        selectedAddress: Address?,
         remoteConfigUtils: RemoteConfigUtils
     ) {
         val headers: MutableMap<String, String> = mutableMapOf()
@@ -67,9 +69,9 @@ object ConfigCall {
 
         var previousLat: String? = null
         var previousLon: String? = null
-        if (previousLatLon != null) {
-            previousLat = previousLatLon.lat
-            previousLon = previousLatLon.lon
+        selectedAddress?.let {
+            previousLat = selectedAddress.lat.toString()
+            previousLon = selectedAddress.lon.toString()
         }
         if (currentLat != null && currentLon != null) {
             headers[NetworkConstants.Headers.LATITUDE] = currentLat
@@ -89,11 +91,12 @@ object ConfigCall {
         primaryConfigData?.let {
             if (it.isSuccess) {
                 if (it.shouldRefetchConfig && refetchLocationChangeConfigCount < MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT) {
-                    LocationHelper.saveLatLon(
-                        previousLatLon?.lat.toString(),
-                        previousLatLon?.lon.toString()
-                    )
-                    fetchPrimaryConfig(previousLatLon, false, null, remoteConfigUtils)
+                    LocationHelper.saveAddress(selectedAddress)
+                    fetchPrimaryConfig(LatLon(previousLat, previousLon), false, null, remoteConfigUtils)
+                    fetchSecondaryConfig(PreferencesManager.get(
+                        CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS,
+                        "0"
+                    ))
                     refetchLocationChangeConfigCount++
                 } else {
                     appPrimaryConfigData = it
@@ -102,6 +105,9 @@ object ConfigCall {
                     addEnabledFeaturesInAnalytics(it)
                 }
                 PreferencesManager.putString(CommonLib.MERCHANT_ID, it.merchantId.toString())
+                it.merchantId?.let { merchantId ->
+                    QuickDeliveryLib.provideMerchantId(merchantId)
+                }
             }
         }
     }

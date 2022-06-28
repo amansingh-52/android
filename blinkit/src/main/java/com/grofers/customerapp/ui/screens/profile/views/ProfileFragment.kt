@@ -17,6 +17,7 @@ import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.BaseFcmService
+import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.blinkit.blinkitCommonsKit.base.preferences.Constants
@@ -55,7 +56,7 @@ import com.grofers.quickdelivery.quickDeliveryCrystalPage.view.viewrenderer.Snip
 import com.grofers.quickdelivery.ui.base.payments.BasePaymentViewModel
 import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
 import com.grofers.quickdelivery.ui.base.payments.views.BasePaymentFragment
-import com.mindorks.framework.mvvm.ViewModelProviderFactory
+import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.action.ActionItemData
@@ -344,13 +345,13 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
     private fun initProfileHeader() {
         if (LoginSignUpUtils.isUserLoggedIn()) {
             PreferencesManager.get(
-                Constants.SharedPrefsKeys.USER_NAME,
+                CommonLib.SharedPrefsKeys.USER_NAME,
                 null
             ).let {
                 if (it.isNotBlank())
                     binding.header.title.text = it
             }
-            PreferencesManager.get(Constants.SharedPrefsKeys.USER_PHONE, null).let {
+            PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_PHONE, null).let {
                 if (it.isNotBlank())
                     binding.header.subtitle.text = it
                 else

@@ -119,7 +119,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private val tagHome: String = HomeActivity::class.java.simpleName
     private var _curAddress: Address? = null
     private var locationManager: LocationManager? = null
-    private val previousLatLon = LocationHelper.getPreviousLatLng()
+    private var selectedAddress: Address? = null
     private var defaultNavigationBarColor = 0
     private var entrySource: LoginEntrySource? = null
     private var homeTabPosition = 0
@@ -156,24 +156,20 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private val deviceLocationResultCallback by lazy {
         var shouldFetchNearestAddress = false
-        var prevLatLon: LatLon? = null
         object : DeviceLocation.DeviceLocationResultCallback {
             override fun gotLocation(location: Location?) {
                 super.gotLocation(location)
                 if (location != null) {
-                    LocationHelper.onLocationChanged(
+                    selectedAddress = LocationHelper.getSelectedAddress()
+                    LocationHelper.saveAddress(
                         Address(
                             lat = location.latitude,
                             lon = location.longitude
                         )
                     )
                     shouldFetchNearestAddress = true
-                    prevLatLon = LatLon(
-                        previousLatLon.latitude.toString(),
-                        previousLatLon.longitude.toString()
-                    )
                 }
-                fetchConfig(shouldFetchNearestAddress, prevLatLon)
+                fetchConfig(shouldFetchNearestAddress, selectedAddress)
             }
 
             override fun failed() {
@@ -275,7 +271,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        trackAppLaunch()
         savedInstanceState?.let {
             intentDeeplink = it.getString(CommonLib.BundleConstants.HOME_INTENT_DEEPLINK)
         } ?: run {
@@ -610,14 +606,14 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private fun fetchConfig(
         shouldFetchNearestAddress: Boolean,
-        previousLatLon: LatLon?,
+        selectedAddress: Address?,
         showLoader: Boolean = true
     ) {
         if (canFetchConfig()) {
             if (showLoader) {
                 homeViewModel.setLoadingOverlay()
             }
-            homeViewModel.fetchConfigs(shouldFetchNearestAddress, previousLatLon)
+            homeViewModel.fetchConfigs(shouldFetchNearestAddress, selectedAddress)
         }
     }
 
@@ -636,14 +632,13 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         binding.lottieSplash.addAnimatorListener(object : Animator.AnimatorListener {
             override fun onAnimationStart(p0: Animator?) {
                 val shouldFetchNearestAddress = false
-                val prevLatLon: LatLon? = null
                 if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
                     detectLocation(
                         deviceLocationResultCallback,
                         DeviceLocation.LocationUpdateType.ONE_SHOT
                     )
-                } else {
-                    fetchConfig(shouldFetchNearestAddress, prevLatLon)
+                } else if (LocationHelper.isPreviousLatLonPresent()) {
+                    fetchConfig(shouldFetchNearestAddress, null)
                 }
             }
 
@@ -700,7 +695,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private fun onAnimationFinished() {
         PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE)
-        trackAppLaunch()
         startNextActivity()
         setUpObservers()
     }
@@ -767,8 +761,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         private const val ANIMATION_DURATION = 150L
     }
 
-    override fun startFetchingConfig(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
-        fetchConfig(shouldFetchNearestAddress, previousLatLon)
+    override fun startFetchingConfig(shouldFetchNearestAddress: Boolean, selectedAddress: Address?) {
+        fetchConfig(shouldFetchNearestAddress, selectedAddress)
     }
 
     override fun notifyObservable() {
@@ -812,18 +806,18 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     override fun onAeroBarShown() {
+        isAerobarAvailable = true
+        homeViewModel.onAeroBarShown()
         if (isInResumedState()) {
-            isAerobarAvailable = true
             binding.aerobarContainer.visibleGoneIf(viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment)
-            homeViewModel.onAeroBarShown()
         }
     }
 
     override fun onAeroBarHidden() {
+        isAerobarAvailable = false
+        homeViewModel.onAeroBarHidden()
         if (isInResumedState()) {
-            isAerobarAvailable = false
             binding.aerobarContainer.visibility = View.GONE
-            homeViewModel.onAeroBarHidden()
         }
     }
 
@@ -952,13 +946,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 )
             ) {
                 PreferencesManager.putString(CommonLib.BundleConstants.DEEPLINK_TYPE, uri.host)
-            }
-
-            val iterator: Iterator<*> = params.iterator()
-            while (iterator.hasNext()) {
-                val param = iterator.next() as String
-                val value = uri.getQueryParameter(param)
-                PreferencesManager.putString(param, value)
             }
 
             processedDeeplink?.let { DeeplinkSourceManager.handleDeeplink(it) }
