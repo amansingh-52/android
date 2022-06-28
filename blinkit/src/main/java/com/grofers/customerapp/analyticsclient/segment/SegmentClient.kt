@@ -8,7 +8,7 @@ import com.grofers.blinkitanalytics.identification.CommonAnalyticsAttributes
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.analyticsclient.segment.middleware.CleverTapCustomIntegration
 import com.grofers.customerapp.common.configcall.ConfigCall
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.segment.analytics.Analytics
 import com.segment.analytics.Options

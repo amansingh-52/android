@@ -6,6 +6,7 @@
     <permission
         android:name="${applicationId}.permission.C2D_MESSAGE"
         android:protectionLevel="signature" />
+    <uses-sdk tools:overrideLibrary="com.truecaller.android.sdk"/>
 
     <queries>
         <package android:name="com.android.chrome" />

@@ -10,6 +10,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
+import com.blinkit.blinkitCommonsKit.base.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.ui.layout.SpacingHelper
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.blinkitanalytics.screen.ScreenEventName
@@ -23,13 +25,11 @@ import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.LocationSearchFragmentBinding
+import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.ui.screens.home.HomeActivity
-import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
-import com.grofers.quickdelivery.base.BaseViewModel
-import com.grofers.quickdelivery.base.SpacingHelper
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.IOException
@@ -133,21 +133,18 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
     private fun setObservers() {
         viewModel.addressSelectionEventLd.observe(viewLifecycleOwner) {
             LocationHelper.onLocationChanged(it)
-            AddressUtils.sendAddressToQdSdk(it)
             dismiss()
             locationSelectedListener?.startFetchingConfig(false, null)
         }
 
         viewModel.suggestionSelectionEventLd.observe(viewLifecycleOwner) {
             LocationHelper.onLocationChanged(it)
-            AddressUtils.sendAddressToQdSdk(it)
             dismiss()
             locationSelectedListener?.startFetchingConfig(false, null)
         }
 
         viewModel.deviceLocationInfoLd.observe(viewLifecycleOwner) {
             LocationHelper.onLocationChanged(it)
-            AddressUtils.sendAddressToQdSdk(it)
             dismiss()
             locationSelectedListener?.startFetchingConfig(false, null)
         }
@@ -286,5 +283,5 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
 }
 
 interface LocationSelectedListener {
-    fun startFetchingConfig(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?)
+    fun startFetchingConfig(shouldFetchNearestAddress: Boolean, selectAddress: Address?)
 }

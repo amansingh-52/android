@@ -5,26 +5,31 @@ import android.location.Location
 import android.os.Bundle
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentActivity
+import com.blinkit.blinkitCommonsKit.common.models.LocationDetails
+import com.blinkit.blinkitCommonsKit.common.models.UserAddress
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.common.views.clickhandler.ActionCallback
 import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
-import com.grofers.customerapp.ui.screens.address.common.models.*
+import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIconData
+import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
+import com.grofers.customerapp.ui.screens.address.common.models.SectionHeaderData
+import com.grofers.customerapp.ui.screens.address.common.models.SeeMoreData
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.AddressSelectionType
-import com.grofers.quickdelivery.base.init.LocationDetails
-import com.grofers.quickdelivery.base.init.UserAddress
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
@@ -161,7 +166,7 @@ object AddressUtils {
     }
 
     fun getEditAddressEntrySource(addressId: Int): MapEntrySource {
-        return when (PreferencesManager.getInt(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID, -1) == addressId) {
+        return when (LocationHelper.getCurrentAddressId() == addressId) {
             true -> MapEntrySource.EDIT_ADDRESS_WITH_REFRESH
             false -> MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH
         }

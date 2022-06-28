@@ -8,6 +8,10 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.blinkit.blinkitCommonsKit.base.BaseRvDataHolderImpl
+import com.blinkit.blinkitCommonsKit.base.exception.ExceptionHandlerHelper.defaultExceptionHandler
+import com.blinkit.blinkitCommonsKit.base.rv.updater.SetItemDataUpdater
+import com.example.blinkitCommonsKit.base.views.loadingErrorOverlay.ApiRequestType
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.R
@@ -17,10 +21,6 @@ import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.utils.AddressUtils
-import com.grofers.quickdelivery.base.ApiRequestType
-import com.grofers.quickdelivery.base.BaseRvDataHolderImpl
-import com.grofers.quickdelivery.base.rv.updater.SetItemDataUpdater
-import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
@@ -264,7 +264,7 @@ class LocationSearchVM(
             private val params: HashMap<String, Any?>?,
             private val placesClient: PlacesClient
     ): ViewModelProvider.Factory {
-        override fun <T : ViewModel?> create(modelClass: Class<T>): T {
+        override fun <T : ViewModel> create(modelClass: Class<T>): T {
             return LocationSearchVM(repo, params, placesClient) as T
         }
     }

@@ -3,18 +3,20 @@ package com.grofers.customerapp.ui.screens.home
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.blinkit.blinkitCommonsKit.base.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.ScreenType
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorOverlayDataType
+import com.example.blinkitCommonsKit.base.views.loadingErrorOverlay.ApiRequestType
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.configcall.ConfigCall
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
+import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.RemoteConfigUtils
-import com.grofers.quickdelivery.base.ApiRequestType
-import com.grofers.quickdelivery.base.BaseViewModel
-import com.grofers.quickdelivery.base.ScreenType
-import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorOverlayDataType
 import com.zomato.commons.common.SingleLiveEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -35,19 +37,17 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
 
-    fun fetchConfigs(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
+    fun fetchConfigs(shouldFetchNearestAddress: Boolean, selectedAddress: Address?) {
         viewModelScope.launch(apiCoroutineContext) {
             val currentLocation = LatLon(
-                PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0.0"),
-                PreferencesManager.get(
-                    CommonLib.SharedPrefsKeys.LONGITUDE, "0.0"
-                )
+                LocationHelper.getCurrentLat(),
+                LocationHelper.getCurrentLong()
             )
             viewModelScope.launch(apiCoroutineContext) {
                 ConfigCall.fetchPrimaryConfig(
                     currentLocation,
                     shouldFetchNearestAddress = shouldFetchNearestAddress,
-                    previousLatLon,
+                    selectedAddress,
                     remoteConfigUtils
                 )
             }

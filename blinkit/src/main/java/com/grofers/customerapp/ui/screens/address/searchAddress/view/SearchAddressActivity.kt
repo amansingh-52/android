@@ -17,7 +17,7 @@ import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressVie
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.init.AddressSelectionType
 import com.grofers.quickdelivery.common.deeplink.QDPageCustomModel
-import com.mindorks.framework.mvvm.ViewModelProviderFactory
+import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.Serializable
 import javax.inject.Inject
@@ -110,7 +110,7 @@ class SearchAddressActivity : BaseLocationActivity<ActivitySearchAddressBinding>
 data class SearchAddressActivityModel(
     override var requestCode: Int? = null,
     val starterConfig: SearchActivityStarterConfig
-) : Serializable, QDPageCustomModel {
+) : Serializable, QDPageCustomModel() {
     override val clazz: Class<*>
         get() = SearchAddressActivity::class.java
 }

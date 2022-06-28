@@ -17,10 +17,10 @@ import androidx.annotation.NonNull
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.Lifecycle
 import androidx.viewbinding.ViewBinding
+import com.blinkit.blinkitCommonsKit.base.ui.layout.SpacingConfigExtProvider
+import com.blinkit.blinkitCommonsKit.base.ui.layout.SpacingHelper
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.grofers.quickdelivery.base.BaseBottomSheetFragment
-import com.grofers.quickdelivery.base.SpacingConfigExtProvider
-import com.grofers.quickdelivery.base.SpacingHelper
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
 

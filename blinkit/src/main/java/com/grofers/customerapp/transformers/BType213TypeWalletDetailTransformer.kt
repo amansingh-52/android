@@ -1,25 +1,20 @@
 package com.grofers.customerapp.transformers
 
-import android.view.ContextThemeWrapper
 import com.grofers.customerapp.ui.screens.wallet.WalletConstants
 import com.grofers.customerapp.ui.screens.wallet.WalletResponse
-import com.grofers.customerapp.uikit.UIKitBridgeProviderImpl
 import com.grofers.customerapp.utils.getDate
-import com.grofers.quickdelivery.base.utils.Utils
+import com.blinkit.blinkitCommonsKit.common.utils.Utils
 import com.grofers.quickdelivery.ui.BaseItemTransformer
 import com.grofers.quickdelivery.ui.snippets.walletTransaction.ImageTextSnippetTransactionData
 import com.grofers.quickdelivery.ui.widgets.common.models.WidgetModel
 import com.zomato.sushilib.annotations.ColorName
-import com.zomato.sushilib.utils.theme.ResourceThemeResolver
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
-import com.zomato.ui.atomiclib.init.AtomicUiKit
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
-import com.zomato.ui.lib.R
 import java.util.*
 
 class BType213TypeWalletDetailTransformer : BaseItemTransformer<WalletResponse> {

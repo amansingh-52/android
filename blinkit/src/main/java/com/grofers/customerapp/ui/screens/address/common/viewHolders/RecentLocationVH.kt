@@ -2,8 +2,7 @@ package com.grofers.customerapp.ui.screens.address.common.viewHolders
 
 import android.view.View
 import com.google.android.gms.maps.model.LatLng
-import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
@@ -114,9 +113,9 @@ class RecentLocationVH(
         if (currentData == null) return ""
 
         val currentLat =
-            PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "").toDoubleOrNull()
+            LocationHelper.getCurrentLat().toDoubleOrNull()
         val currentLon =
-            PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "").toDoubleOrNull()
+            LocationHelper.getCurrentLong().toDoubleOrNull()
 
         if (currentLat != null && currentLon != null && currentData?.lat != null && currentData?.lon != null) {
             val dist = AddressUtils.distanceBetweenInKm(

@@ -51,7 +51,7 @@ object NotificationUtil {
     }
 
     fun isPayloadEmpty(notificationPayload: HashMap<String, String>): Boolean {
-        return notificationPayload.isNullOrEmpty()
+        return notificationPayload.isEmpty()
     }
 
     fun isCleverTapPayload(notificationBundle: Bundle): Boolean {
@@ -130,25 +130,26 @@ object NotificationUtil {
     fun getPendingIntentForUri(
         payloadBundle: Bundle,
         notificationType: Int,
-        isMainAction: Boolean
+        isMainAction: Boolean,
     ): PendingIntent? {
-        val context = BlinkitApplication.applicationContext()
-        val intentToOpen: Intent = launchIntent(payloadBundle.getString(DEEPLINK_URI))
+        val intentToOpen = launchIntent(payloadBundle.getString(DEEPLINK_URI))?.apply {
+            flags =
+                (Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            putExtra(CommonLib.BundleConstants.FROM_NOTIFICATION, true)
+            putExtra(CommonLib.BundleConstants.NOTIFICATION_BUNDLE, payloadBundle)
+            putExtra(CommonLib.BundleConstants.NOTIFICATION_TYPE_ID, notificationType)
+            putExtra(CommonLib.BundleConstants.NOTIFICATION_ACTION_MAIN, isMainAction)
+            putExtra(CommonLib.Firebase.TAG_SOURCE, CommonLib.Firebase.SOURCE_NOTIFICATION)
+            putExtra(
+                DEEPLINK_URI,
+                payloadBundle.getString(DEEPLINK_URI)
+            )
+        }
 
-        intentToOpen.flags =
-            (Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-        intentToOpen.putExtra(CommonLib.BundleConstants.FROM_NOTIFICATION, true)
-        intentToOpen.putExtra(CommonLib.BundleConstants.NOTIFICATION_BUNDLE, payloadBundle)
-        intentToOpen.putExtra(CommonLib.BundleConstants.NOTIFICATION_TYPE_ID, notificationType)
-        intentToOpen.putExtra(CommonLib.BundleConstants.NOTIFICATION_ACTION_MAIN, isMainAction)
-        intentToOpen.putExtra(CommonLib.Firebase.TAG_SOURCE, CommonLib.Firebase.SOURCE_NOTIFICATION)
-        intentToOpen.putExtra(
-            DEEPLINK_URI,
-            payloadBundle.getString(DEEPLINK_URI)
-        )
+        intentToOpen ?: return null
 
-        return context?.let {
-            PendingIntent.getActivity(context, 0, intentToOpen, getNotificationFlag)
+        return BlinkitApplication.applicationContext()?.let {
+            PendingIntent.getActivity(it, 0, intentToOpen, getNotificationFlag)
         }
     }
 
@@ -162,15 +163,17 @@ object NotificationUtil {
         mNotificationManager = notificationManager
     }
 
-    private fun launchIntent(deeplink: String?): Intent {
-        return Intent(Intent.ACTION_VIEW, Uri.parse(deeplink)).apply {
-            setPackage(BuildConfig.APPLICATION_ID)
+    private fun launchIntent(deeplink: String?): Intent? {
+        return deeplink?.let {
+            Intent(Intent.ACTION_VIEW, Uri.parse(deeplink)).apply {
+                setPackage(BuildConfig.APPLICATION_ID)
+            }
         }
     }
 
     private fun checkCaseAppUpdate(data: Bundle): Boolean {
         val appVersion = data.getString(BaseFcmService.APP_VERSION)?.toLong()
-        return appVersion ?: 0L > CommonLib.APP_VERSION_NAME.toLongOrNull() ?: 0L
+        return (appVersion ?: 0L) > (CommonLib.APP_VERSION_NAME.toLongOrNull() ?: 0L)
     }
 
     private fun checkCaseCancel(payload: HashMap<String, String>): Boolean {

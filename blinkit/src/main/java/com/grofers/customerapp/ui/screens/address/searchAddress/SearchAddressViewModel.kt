@@ -3,9 +3,12 @@ package com.grofers.customerapp.ui.screens.address.searchAddress
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.blinkit.blinkitCommonsKit.base.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.ScreenType
+import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorOverlayDataType
+import com.example.blinkitCommonsKit.base.views.loadingErrorOverlay.ApiRequestType
 import com.google.android.libraries.places.api.net.PlacesClient
-import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
@@ -15,10 +18,6 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePl
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.isValidList
-import com.grofers.quickdelivery.base.ApiRequestType
-import com.grofers.quickdelivery.base.BaseViewModel
-import com.grofers.quickdelivery.base.ScreenType
-import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorOverlayDataType
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collect
@@ -134,9 +133,10 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo,
     private fun fetchSuggestionsFromAPI(query: String) {
         searchSuggestionJob?.cancel()
         searchSuggestionJob = viewModelScope.launch(apiCoroutineContext) {
-            apiRepo.getSearchSuggestions(query,
-                PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, ""),
-                PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, ""),
+            apiRepo.getSearchSuggestions(
+                query,
+                LocationHelper.getCurrentLat(),
+                LocationHelper.getCurrentLong(),
                 placesClient
             ) { response ->
                 val predictionList = mutableListOf<GooglePlacesLocationObject>()

@@ -1,6 +1,7 @@
 package com.grofers.customerapp.ui.screens.login
 
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -9,7 +10,14 @@ import android.view.LayoutInflater
 import android.view.View
 import android.widget.Toast
 import androidx.core.util.Supplier
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager.putLongNow
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager.putStringNow
+import com.blinkit.blinkitCommonsKit.common.helpers.APP_REFRESH_TRIGGER
+import com.blinkit.blinkitCommonsKit.common.helpers.AppRefreshHelper
+import com.blinkit.blinkitCommonsKit.common.models.QdStatusBarConfig
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -22,14 +30,10 @@ import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.interfaces.StatusBarCallback
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
-import com.grofers.customerapp.common.preferences.PreferencesManager
-import com.grofers.customerapp.common.preferences.PreferencesManager.putLongNow
-import com.grofers.customerapp.common.preferences.PreferencesManager.putStringNow
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.ActivityLoginBinding
-import com.grofers.customerapp.network.NetworkConstants
+import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.grofers.customerapp.ui.screens.login.interfaces.ButtonClickListener
-import com.grofers.customerapp.ui.screens.login.interfaces.TrueClientCallback
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.login.models.Verification
@@ -37,18 +41,17 @@ import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.FragmentTransitionUtil.getForwardAnimatedFragmentTransaction
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
+import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.UserDetails
-import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.grofers.quickdelivery.common.deeplink.QDPageModel
-import com.grofers.quickdelivery.common.helpers.APP_REFRESH_TRIGGER
-import com.grofers.quickdelivery.common.helpers.AppRefreshHelper
 import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
-import com.mindorks.framework.mvvm.ViewModelProviderFactory
+import com.grofers.quickdelivery.quickDeliveryCrystalPage.base.Provider
 import com.truecaller.android.sdk.ITrueCallback
-import com.truecaller.android.sdk.TrueClient
 import com.truecaller.android.sdk.TrueError
 import com.truecaller.android.sdk.TrueProfile
+import com.truecaller.android.sdk.TruecallerSDK
+import com.truecaller.android.sdk.TruecallerSdkScope
 import com.zomato.commons.helpers.ResourceUtils
 import dagger.hilt.android.AndroidEntryPoint
 import io.branch.referral.Branch
@@ -60,7 +63,7 @@ import javax.inject.Inject
  */
 @AndroidEntryPoint
 class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
-    ButtonClickListener, ITrueCallback, TrueClientCallback, VerifyPhoneCallback, StatusBarCallback {
+    ButtonClickListener, ITrueCallback, VerifyPhoneCallback, StatusBarCallback, Provider {
     private val LOG_TAG = ActivityLogin::class.java.simpleName
     private val ID_TAKE_PHONE_NUMBER = 1
     private val ID_NU_LOGIN = 3
@@ -80,6 +83,9 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
     lateinit var remoteConfigUtils: RemoteConfigUtils
 
     var smsSent = false
+    private val trueCallerSdkManger by lazy {
+        TruecallerSdkManager()
+    }
     private var currentId = 0
     private var call = false
     private var phone: String? = null
@@ -90,8 +96,6 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
     private var payableAmount = 0
     private var verificationBundle: Bundle? = null
     private var bundle: Bundle? = null
-    private var mTrueClient: TrueClient? = null
-    private var mTrueProfile: TrueProfile? = null
     private var referralCode: String? = null
     private var redirectUrl: String? = null
     private var verification: Verification? = null
@@ -140,9 +144,9 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
             callCount = savedInstanceState.getInt(ARG_APICALL_COUNT)
             if (call) makeApiCall()
         }
-        mTrueClient = TrueClient(this, this)
         handler = Handler()
         runnable = Runnable { makeApiCall() }
+        trueCallerSdkManger.initTruecaller(this,this,remoteConfigUtils)
         setResult(CODE_UPDATE_COLORS)
     }
 
@@ -160,7 +164,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
         val fragmentLogin = FragmentLogin()
         fragmentLogin.arguments = bundle
         supportFragmentManager.beginTransaction()
-            .add(R.id.login_container, fragmentLogin, "Take Phone Number").commit()
+            .add(R.id.login_container, fragmentLogin, FragmentLogin.TAG).commit()
     }
 
     fun trackLoginSuccessful(loginMode: String) {
@@ -337,8 +341,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
 
     override fun onButtonClicked(view: View?) {}
 
-    override fun onSuccesProfileShared(trueProfile: TrueProfile) {
-        mTrueProfile = trueProfile
+    override fun onSuccessProfileShared(trueProfile: TrueProfile) {
         verifyTrueCaller(trueProfile)
     }
 
@@ -352,20 +355,32 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
                     TRUECALLER_VERIFY_REQUEST
                 )
                 showGrofersToast(getString(R.string.emptycases_no_internet))
+            } else if (trueError.errorType == TrueError.ERROR_TYPE_CONTINUE_WITH_DIFFERENT_NUMBER) {
+                supportFragmentManager.findFragmentByTag(FragmentLogin.TAG)
+                    ?.takeIf { it.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) }?.let {
+                    (it as? FragmentLogin)?.showKeyboardAndFocusInputPhone()
+                }
             } else if (trueError.errorType == TrueError.ERROR_TYPE_TRUESDK_TOO_OLD) {
                 showGrofersToast(getString(R.string.truecaller_not_updated))
-            }
-            else if (trueError.errorType != TrueError.ERROR_TYPE_USER_DENIED && trueError.errorType != TrueError.ERROR_TYPE_UNAUTHORIZED_USER) {
+            } else if (trueError.errorType != TrueError.ERROR_TYPE_USER_DENIED && trueError.errorType != TrueError.ERROR_TYPE_UNAUTHORIZED_USER) {
                 showGrofersToast(getString(R.string.truecaller_login_error_message))
             }
+
         }, 0)
     }
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        mTrueClient?.let {
-            if (it.onActivityResult(requestCode, resultCode, data))
-                return
+    override fun onVerificationRequired(error: TrueError?) {
+        if (error != null) {
+            onFailureProfileShared(error)
         }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1)
+            if (TruecallerSDK.getInstance()
+                    .onActivityResultObtained(this, requestCode, resultCode, data)
+            )
+                return
         super.onActivityResult(requestCode, resultCode, data)
     }
 
@@ -431,10 +446,6 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
         this.referralCode = referralCode
     }
 
-    override fun getTrueClient(): TrueClient? {
-        return mTrueClient
-    }
-
     companion object {
         const val ID_COMPLETE_REGISTRATION = 2
         const val ID_ABOUT_US_DETAIL = 101
@@ -455,6 +466,21 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
     override fun update(statusBarConfig: QdStatusBarConfig?) {
         statusBarConfig?.let { configureStatusBar(it) }
     }
+
+    override fun onDestroy() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+            TruecallerSDK.clear()
+        }
+        super.onDestroy()
+    }
+
+    override fun <T> get(clazz: Class<T>): T? {
+        return when {
+            clazz==TruecallerSdkManager::class.java ->  trueCallerSdkManger as? T?
+            else -> null
+        }
+    }
+
 }
 
 data class LoginModel(val source: LoginEntrySource?) : Serializable, QDPageModel {
