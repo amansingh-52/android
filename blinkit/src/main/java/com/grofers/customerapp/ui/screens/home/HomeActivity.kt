@@ -172,7 +172,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     )
                     shouldFetchNearestAddress = true
                 }
-                fetchConfig(shouldFetchNearestAddress, selectedAddress)
+                fetchFeedAndConfig(shouldFetchNearestAddress, prevLatLon)
+
             }
 
             override fun showLoader() {
@@ -203,7 +204,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 Activity.RESULT_OK -> {
                     when {
                         LocationHelper.isPreviousLatLonPresent() -> {
-                            fetchConfig(true, null)
+                            fetchFeedAndConfig(true, null)
                         }
                         canFetchDeviceLatLon() -> {
                             binding.shimmerBackground.visibility = View.VISIBLE
@@ -403,7 +404,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         homeViewModel.setLoadingOverlay()
         intentDeeplink = null
         processedDeeplink = null
-        fetchConfig(true, null)
+        fetchFeedAndConfig(true, null)
         binding.bottomNavBar.selectTab(homeTabPosition)
     }
 
@@ -499,16 +500,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         }
 
-        homeViewModel.showAerobarEvent.observe(this) {
-            it?.let {
-                if (it.first) {
-                    AeroBarHelper.showAeroBar(this, it.second, this)
-                } else {
-                    AeroBarHelper.hideAerobar(this)
-                }
-            }
-        }
-
         lifecycleScope.launch {
             ConfigCall.getAppConfigRefreshFlow().collectLatest {
                 it?.let {
@@ -521,10 +512,20 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         }
 
+        homeViewModel.showAerobarEvent.observe(this) {
+            it?.let {
+                if (it.first) {
+                    AeroBarHelper.showAeroBar(this, it.second, this)
+                } else {
+                    AeroBarHelper.hideAerobar(this)
+                }
+            }
+        }
+
         lifecycleScope.launch {
             AddressUtils.getAppAddressRefreshFlow().collectLatest {
                 _curAddress = it.address
-                fetchConfig(false, null, false)
+                fetchFeedAndConfig(false, null, false)
             }
         }
 
@@ -616,7 +617,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
     }
 
-    private fun fetchConfig(
+    private fun fetchFeedAndConfig(
         shouldFetchNearestAddress: Boolean,
         selectedAddress: Address?,
         showLoader: Boolean = true
@@ -625,7 +626,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             if (showLoader) {
                 homeViewModel.setLoadingOverlay()
             }
-            homeViewModel.fetchConfigs(shouldFetchNearestAddress, selectedAddress)
+            homeViewModel.fetchFeedAndConfigs(shouldFetchNearestAddress, previousLatLon)
         }
     }
 
@@ -651,7 +652,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                         remoteConfigUtils.maxAccurateDistance.toFloatOrNull()
                     )
                 } else if (LocationHelper.isPreviousLatLonPresent()) {
-                    fetchConfig(shouldFetchNearestAddress, null)
+                    fetchFeedAndConfig(shouldFetchNearestAddress, null)
                 }
             }
 
@@ -774,8 +775,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         private const val ANIMATION_DURATION = 150L
     }
 
-    override fun startFetchingConfig(shouldFetchNearestAddress: Boolean, selectedAddress: Address?) {
-        fetchConfig(shouldFetchNearestAddress, selectedAddress)
+    override fun startFetchingConfig(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
+        fetchFeedAndConfig(shouldFetchNearestAddress, previousLatLon)
+
     }
 
     override fun notifyObservable() {

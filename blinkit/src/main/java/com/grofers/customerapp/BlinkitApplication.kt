@@ -45,6 +45,7 @@ import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
 import com.grofers.customerapp.common.BlinkitDatabaseManager
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
@@ -86,6 +87,7 @@ import com.grofers.quickdelivery.base.init.RenderedPage
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.common.preferences.PreferencesManagerHelper.CART_ID
+import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
 import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.commons.helpers.BasePreferencesManager
@@ -199,6 +201,10 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 ZCrashLogger.logMessage(logMessage)
             }
 
+            override fun onFeedFetched(): FeedResponse? {
+                return ConfigCall.mFeedData
+            }
+            
             override fun fetchCurrentMerchantId(): Int? {
                 return PreferencesManager.get(CommonLib.MERCHANT_ID, null).toIntOrNull()
             }

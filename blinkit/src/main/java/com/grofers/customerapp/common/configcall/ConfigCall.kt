@@ -6,6 +6,7 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
+import com.grofers.customerapp.common.feedCall.AppFeedRepo
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.grofers.customerapp.common.models.application.SecondaryConfigData
@@ -16,13 +17,17 @@ import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.zomato.commons.logging.ZCrashLogger
 import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 object ConfigCall {
 
@@ -31,6 +36,11 @@ object ConfigCall {
     private val configRepo by lazy { ConfigRepo() }
 
     private var appPrimaryConfigData: PrimaryConfigData? = null
+
+    private var appFeed: FeedResponse? = null
+
+    val mFeedData: FeedResponse?
+        get() = appFeed
 
     val getAppPrimaryConfigData: PrimaryConfigData?
         get() = appPrimaryConfigData
@@ -57,7 +67,7 @@ object ConfigCall {
     }
 
     //TODO: Shubham, pass remoteConfigUtils using Inject
-    suspend fun fetchPrimaryConfig(
+    suspend fun fetchPrimaryConfigAndFeed(
         currentLatLon: LatLon?,
         shouldFetchNearestAddress: Boolean,
         selectedAddress: Address?,
@@ -77,36 +87,44 @@ object ConfigCall {
             headers[NetworkConstants.Headers.LATITUDE] = currentLat
             headers[NetworkConstants.Headers.LONGITUDE] = currentLon
         }
-        PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.CONFIG_CALL_START_TO_FETCH)
-        val primaryConfigData =
-            configRepo.fetchPrimaryConfig(
-                headers.toMap(),
-                HostAppConstantsHelper.getApiAppVersion()?.toString().orEmpty(),
-                shouldFetchNearestAddress,
-                previousLat,
-                previousLon
-            )
-        PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_CONFIG_RESPONSE)
-        PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.CONFIG_CALL_START_TO_FETCH)
-        primaryConfigData?.let {
-            if (it.isSuccess) {
-                if (it.shouldRefetchConfig && refetchLocationChangeConfigCount < MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT) {
-                    LocationHelper.saveAddress(selectedAddress)
-                    fetchPrimaryConfig(LatLon(previousLat, previousLon), false, null, remoteConfigUtils)
-                    fetchSecondaryConfig(PreferencesManager.get(
-                        CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS,
-                        "0"
-                    ))
-                    refetchLocationChangeConfigCount++
-                } else {
-                    appPrimaryConfigData = it
-                    appConfigRefreshFlow.emit(it)
-                    remoteConfigUtils.savePrimaryConfig(it)
-                    addEnabledFeaturesInAnalytics(it)
-                }
-                PreferencesManager.putString(CommonLib.MERCHANT_ID, it.merchantId.toString())
-                it.merchantId?.let { merchantId ->
+        withContext(Dispatchers.IO) {
+            val primaryConfiCall = async {
+                configRepo.fetchPrimaryConfig(
+                    headers.toMap(),
+                    NetworkConstants.HeaderValues.APP_VERSION_STRING,
+                    shouldFetchNearestAddress,
+                    previousLat,
+                    previousLon
+                )
+            }
+            val feedCall = async { AppFeedRepo().fetchFeed(null) }
+            PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.CONFIG_CALL_START_TO_FETCH)
+            val primaryConfigData = primaryConfiCall.await()
+            val feedData = feedCall.await()
+            PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_CONFIG_RESPONSE)
+            PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.CONFIG_CALL_START_TO_FETCH)
+            primaryConfigData?.let {
+                if (it.isSuccess) {
+                    if (it.shouldRefetchConfig && refetchLocationChangeConfigCount < MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT) {
+                        LocationHelper.saveLatLon(
+                            previousLatLon?.lat.toString(),
+                            previousLatLon?.lon.toString()
+                        )
+                        fetchPrimaryConfigAndFeed(previousLatLon, false, null, remoteConfigUtils)
+                        refetchLocationChangeConfigCount++
+                    } else {
+                        appPrimaryConfigData = it
+                        if (!isMerchantChanged(it)) {
+                            appFeed = feedData
+                        }
+                        appConfigRefreshFlow.emit(it)
+                        remoteConfigUtils.savePrimaryConfig(it)
+                        addEnabledFeaturesInAnalytics(it)
+                    }
+                    PreferencesManager.putString(CommonLib.MERCHANT_ID, it.merchantId.toString())
+                    it.merchantId?.let { merchantId ->
                     QuickDeliveryLib.provideMerchantId(merchantId)
+                }
                 }
             }
         }
@@ -129,6 +147,14 @@ object ConfigCall {
         } ?: run {
             secondaryMutableConfigFetched.postValue(false)
         }
+    }
+
+    private fun isMerchantChanged(primaryData: PrimaryConfigData): Boolean {
+        primaryData.nearestAddresses?.let {
+            if (it.isNotEmpty() && it[0].merchantId != primaryData.merchantId)
+                return true
+        }
+        return false
     }
 
 }

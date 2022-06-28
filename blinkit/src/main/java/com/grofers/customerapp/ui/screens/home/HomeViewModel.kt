@@ -37,14 +37,14 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
 
-    fun fetchConfigs(shouldFetchNearestAddress: Boolean, selectedAddress: Address?) {
+    fun fetchFeedAndConfigs(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
         viewModelScope.launch(apiCoroutineContext) {
             val currentLocation = LatLon(
                 LocationHelper.getCurrentLat(),
                 LocationHelper.getCurrentLong()
             )
             viewModelScope.launch(apiCoroutineContext) {
-                ConfigCall.fetchPrimaryConfig(
+                ConfigCall.fetchPrimaryConfigAndFeed(
                     currentLocation,
                     shouldFetchNearestAddress = shouldFetchNearestAddress,
                     selectedAddress,
@@ -61,6 +61,7 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
             }
         }
     }
+
     fun onAeroBarShown() {
         _aerobarVisibilityLD.value = true
     }
