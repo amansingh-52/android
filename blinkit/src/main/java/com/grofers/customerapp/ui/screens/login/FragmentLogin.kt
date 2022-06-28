@@ -61,8 +61,6 @@ import payments.zomato.paymentkit.nativeotp.view.DottedUnderlineSpan
 
 
 class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListener {
-    private var mTrueClient: TrueClient? = null
-    private var trueClientCallback: TrueClientCallback? = null
     private var isPhoneInputFocused = false
     private var mPhone = CommonLib.EMPTY_STRING
 
@@ -151,37 +149,6 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                         activity?.setResult(Activity.RESULT_OK)
                     }
                     activity?.finish()
-                }
-                R.id.terms_of_service -> {
-                    val bundle = Bundle()
-                    bundle.putString(
-                        CommonLib.BundleConstants.URL,
-                        (activity as? ActivityLogin)?.remoteConfigUtils?.termsAndConditionsUrl
-                    )
-                    (activity as? ActivityLogin)?.loadFragment(
-                        bundle,
-                        ID_ABOUT_US_DETAIL, null
-                    )
-                }
-                R.id.privacy_policy -> {
-                    val bundle = Bundle()
-                    bundle.putString(
-                        CommonLib.BundleConstants.URL,
-                        (activity as? ActivityLogin)?.remoteConfigUtils?.privacyPolicyUrl
-                    )
-                    (activity as? ActivityLogin)?.loadFragment(
-                        bundle,
-                        ID_ABOUT_US_DETAIL, null
-                    )
-                }
-                R.id.input_phone -> {
-                    if (activity != null && TextUtils.isEmpty(binding.inputPhone.text) && isSimCardPresent(
-                            mContext
-                        )
-                    ) {
-                        fetchLoginHints(this)
-                    } else {
-                    }
                 }
                 R.id.back_button -> {
                     activity?.finish()
@@ -409,6 +376,10 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         }
         textView.setText(finalSpanBuilderStr, TextView.BufferType.SPANNABLE)
         textView.movementMethod = LinkMovementMethod.getInstance()
+    }
+
+    fun showKeyboardAndFocusInputPhone() {
+        showKeyboard(binding.inputPhone)
     }
 
     private fun getClickableSpan(
