@@ -172,7 +172,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     )
                     shouldFetchNearestAddress = true
                 }
-                fetchFeedAndConfig(shouldFetchNearestAddress, prevLatLon)
+                fetchFeedAndConfig(shouldFetchNearestAddress, selectedAddress)
 
             }
 
@@ -626,7 +626,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             if (showLoader) {
                 homeViewModel.setLoadingOverlay()
             }
-            homeViewModel.fetchFeedAndConfigs(shouldFetchNearestAddress, previousLatLon)
+            homeViewModel.fetchFeedAndConfigs(shouldFetchNearestAddress, selectedAddress)
         }
     }
 
@@ -773,11 +773,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     companion object {
         private const val ANIMATION_DURATION = 150L
-    }
-
-    override fun startFetchingConfig(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
-        fetchFeedAndConfig(shouldFetchNearestAddress, previousLatLon)
-
     }
 
     override fun notifyObservable() {
@@ -970,5 +965,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString(CommonLib.BundleConstants.HOME_INTENT_DEEPLINK, intentDeeplink)
         super.onSaveInstanceState(outState)
+    }
+
+    override fun startFetchingConfig(
+        shouldFetchNearestAddress: Boolean,
+        selectedAddress: Address?
+    ) {
+        fetchFeedAndConfig(shouldFetchNearestAddress, selectedAddress)
     }
 }

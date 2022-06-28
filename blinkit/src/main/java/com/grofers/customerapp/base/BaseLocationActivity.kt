@@ -22,12 +22,14 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
         GRANTED,
         DENIED
     }
-    private enum class LocationPermissionPopupType{
+
+    private enum class LocationPermissionPopupType {
         SYSTEM,
         CUSTOM
     }
-    private var locationPermissionState : LocationPermissionState = LocationPermissionState.RESET
-    private var deviceLocationResultCallback : DeviceLocation.DeviceLocationResultCallback? = null
+
+    private var locationPermissionState: LocationPermissionState = LocationPermissionState.RESET
+    private var deviceLocationResultCallback: DeviceLocation.DeviceLocationResultCallback? = null
     private var locationUpdateType: DeviceLocation.LocationUpdateType =
         DeviceLocation.LocationUpdateType.ONE_SHOT
     private var maxAccurateDistance: Float? = null
@@ -95,7 +97,11 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
                 showLaunchSystemSettingDialog()
             } else {
                 properties[EventConstants.Key.POPUP_TYPE] = LocationPermissionPopupType.SYSTEM.name
-                PermissionUtils.requestPermissions(intArrayOf(PermissionUtils.REQUEST_LOCATION), this, PermissionUtils.REQUEST_LOCATION)
+                PermissionUtils.requestPermissions(
+                    intArrayOf(PermissionUtils.REQUEST_LOCATION),
+                    this,
+                    PermissionUtils.REQUEST_LOCATION
+                )
             }
             PermissionAnalytics.appPermissionShown(PermissionType.LOCATION, properties)
         }

@@ -159,8 +159,8 @@ object DeviceLocation : LocationListener {
             override fun onLocationResult(locationResult: LocationResult) {
                 super.onLocationResult(locationResult)
                 locationResult.lastLocation?.let {
-                        currentLocation = it
-                        trackDeviceLocationFetched()
+                    currentLocation = it
+                    trackDeviceLocationFetched()
                     when (locationUpdateType) {
                         LocationUpdateType.ACCURATE_LOCATION -> {
                             Log.d("Check", "Check")
@@ -192,12 +192,12 @@ object DeviceLocation : LocationListener {
                                 hideLoader()
                                 gotLocation(currentLocation)
                                 PerformanceMonitoringManager.stopTrace(
-                                        PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH
-                                    )
-                                }
-                                stopDeviceLocationUpdates()
+                                    PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH
+                                )
                             }
+                            stopDeviceLocationUpdates()
                         }
+                    }
                 }
             }
         }

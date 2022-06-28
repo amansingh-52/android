@@ -3,22 +3,21 @@ package com.grofers.customerapp.common.configcall
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.common.helpers.HostAppConstantsHelper
+import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.feedCall.AppFeedRepo
-import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.grofers.customerapp.common.models.application.SecondaryConfigData
-import com.blinkit.blinkitCommonsKit.common.helpers.HostAppConstantsHelper
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
-import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.RemoteConfigUtils
-import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
 import com.grofers.quickdelivery.QuickDeliveryLib
+import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
 import com.zomato.commons.logging.ZCrashLogger
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
@@ -91,7 +90,7 @@ object ConfigCall {
             val primaryConfiCall = async {
                 configRepo.fetchPrimaryConfig(
                     headers.toMap(),
-                    NetworkConstants.HeaderValues.APP_VERSION_STRING,
+                    HostAppConstantsHelper.getApiAppVersion()?.toString().orEmpty(),
                     shouldFetchNearestAddress,
                     previousLat,
                     previousLon
@@ -106,11 +105,18 @@ object ConfigCall {
             primaryConfigData?.let {
                 if (it.isSuccess) {
                     if (it.shouldRefetchConfig && refetchLocationChangeConfigCount < MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT) {
-                        LocationHelper.saveLatLon(
-                            previousLatLon?.lat.toString(),
-                            previousLatLon?.lon.toString()
+                        fetchPrimaryConfigAndFeed(
+                            LatLon(previousLat, previousLon),
+                            false,
+                            null,
+                            remoteConfigUtils
                         )
-                        fetchPrimaryConfigAndFeed(previousLatLon, false, null, remoteConfigUtils)
+                        fetchSecondaryConfig(
+                            PreferencesManager.get(
+                                CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS,
+                                "0"
+                            )
+                        )
                         refetchLocationChangeConfigCount++
                     } else {
                         appPrimaryConfigData = it
@@ -151,7 +157,7 @@ object ConfigCall {
 
     private fun isMerchantChanged(primaryData: PrimaryConfigData): Boolean {
         primaryData.nearestAddresses?.let {
-            if (it.isNotEmpty() && it[0].merchantId != primaryData.merchantId)
+            if (it.isNotEmpty() && it[0].merchantId != primaryData.merchantId?.toLong())
                 return true
         }
         return false

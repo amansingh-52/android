@@ -37,7 +37,7 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
 
-    fun fetchFeedAndConfigs(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
+    fun fetchFeedAndConfigs(shouldFetchNearestAddress: Boolean, selectedAddress: Address?) {
         viewModelScope.launch(apiCoroutineContext) {
             val currentLocation = LatLon(
                 LocationHelper.getCurrentLat(),
