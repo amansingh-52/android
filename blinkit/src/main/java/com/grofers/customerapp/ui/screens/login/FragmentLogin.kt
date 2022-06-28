@@ -1,38 +1,48 @@
 package com.grofers.customerapp.ui.screens.login
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.location.Location
 import android.os.Build
 import android.os.Bundle
 import android.text.Editable
+import android.text.SpannableString
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.TextPaint
 import android.text.TextUtils
 import android.text.TextWatcher
+import android.text.method.LinkMovementMethod
+import android.text.style.ClickableSpan
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
 import android.widget.TextView
 import com.blinkit.blinkitCommonsKit.base.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.common.constants.HostAppFlavor
 import com.google.android.gms.auth.api.credentials.Credential
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
+import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
-import com.blinkit.blinkitCommonsKit.common.constants.HostAppFlavor
-import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BFragmentLoginBinding
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
+import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils.RC_HINT
 import com.grofers.customerapp.utils.LoginSignUpUtils.fetchLoginHints
 import com.grofers.customerapp.utils.LoginSignUpUtils.getIndianMobileNumber
@@ -42,10 +52,17 @@ import com.grofers.customerapp.utils.LoginSignUpUtils.isValidMobile
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.base.Provider
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.commons.logging.ZCrashLogger
+import com.zomato.sushilib.atoms.drawables.SushiIconDrawable
 import com.zomato.ui.atomiclib.data.IconData
+import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.utils.setIconData
+import payments.zomato.paymentkit.nativeotp.view.DottedUnderlineSpan
+
 
 class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListener {
+    private var mTrueClient: TrueClient? = null
+    private var trueClientCallback: TrueClientCallback? = null
     private var isPhoneInputFocused = false
     private var mPhone = CommonLib.EMPTY_STRING
 
@@ -68,6 +85,10 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         val screenWidth = CommonLib.getScreenWidth(context)
         binding.imageViewLogin.layoutParams.width = screenWidth
         binding.imageViewLogin.layoutParams.height = screenWidth
+        setClickableTermsOnTextView(
+            binding.textMainTermsContainer,
+            ResourceUtils.getString(R.string.login_terms)
+        )
         source?.let {
             when (it) {
                 LoginEntrySource.PROFILE.name -> {
@@ -106,8 +127,9 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     }
 
     private fun setupEditTextView() {
-        binding.inputPhone.setSelection(0)
-        binding.inputPhone.callOnClick()
+        if (mPhone != "") {
+            binding.inputPhone.setText(mPhone)
+        }
     }
 
     override fun onClick(v: View?) {
@@ -176,19 +198,15 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         binding.truecallerButton.setOnClickListener(this)
         binding.skipLogin.setOnClickListener(this)
         binding.backButton.setOnClickListener(this)
-        binding.termsOfService.setOnClickListener(this)
-        binding.privacyPolicy.setOnClickListener(this)
-        binding.inputPhone.setOnClickListener(this)
-        binding.inputPhone.setOnFocusChangeListener { _, hasFocus ->
-            if (!isPhoneInputFocused) {
-                if (activity != null && hasFocus && !isPhoneInputFocused && isSimCardPresent(
-                        mContext
-                    )
-                ) {
-                    fetchLoginHints(this)
-                    isPhoneInputFocused = true
-                }
+        binding.inputPhone.setOnTouchListener { v, event ->
+            if (activity != null && TextUtils.isEmpty(binding.inputPhone.text) && isSimCardPresent(
+                    mContext
+                ) && !LoginSignUpUtils.isPhoneHintShown
+            ) {
+                LoginSignUpUtils.isPhoneHintShown = true
+                fetchLoginHints(this)
             }
+            true
         }
         binding.inputPhone.setOnEditorActionListener(TextView.OnEditorActionListener { v, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
@@ -199,22 +217,59 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
             false
         })
         binding.inputPhone.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {}
+            override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
+
+            }
 
             override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
             }
 
             override fun afterTextChanged(editable: Editable?) {
-                val enteredPhoneNumber = editable.toString()
+                setCrossButtonVisibility(binding.inputPhone, editable)
+                val enteredPhoneNumber = editable.toString();
                 if (enteredPhoneNumber.length > CommonLib.PHONE_NUMBER_LENGTH) {
                     context?.showGrofersToast(getString(R.string.only_enter_ten_digits))
                     editable?.delete(
                         CommonLib.PHONE_NUMBER_LENGTH,
                         CommonLib.PHONE_NUMBER_LENGTH + 1
-                    )
+                    );
                 }
             }
         })
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    private fun setCrossButtonVisibility(view: EditText, query: Editable?) {
+        val iconData = ZIconData.create(
+            icon = ResourceUtils.getString(R.string.icon_cross_filled)
+        )
+        val show = !query.isNullOrEmpty()
+        view.apply {
+            if (show) {
+                setCompoundDrawablesRelativeWithIntrinsicBounds(
+                    null,
+                    null,
+                    SushiIconDrawable.Builder(requireContext())
+                        .setIconChar(iconData.icon)
+                        .setIconSize(ResourceUtils.getDimensionPixelSize(R.dimen.dimen_16))
+                        .build(),
+                    null,
+                )
+                setOnTouchListener { v, event ->
+                    if (event?.action == MotionEvent.ACTION_UP) {
+                        if (event.rawX >= (v.right - (v as EditText).compoundDrawables[2].bounds.width())) {
+                            v.setText("")
+                            true;
+                        }
+                    }
+                    false
+                }
+            } else {
+                requestFocus()
+                setOnTouchListener(null)
+                setCompoundDrawablesRelativeWithIntrinsicBounds(null, null, null, null)
+            }
+        }
     }
 
     private fun trackSkipLoginClicked() {
@@ -299,8 +354,82 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         }
     }
 
-    fun showKeyboardAndFocusInputPhone() {
-        showKeyboard(binding.inputPhone)
+    private fun setClickableTermsOnTextView(
+        textView: TextView,
+        terms: String,
+    ) {
+        val termsOfService = ResourceUtils.getString(R.string.terms)
+        val privacyPolicy = ResourceUtils.getString(R.string.privacy_policy)
+        val finalSpanBuilderStr = SpannableStringBuilder(terms)
+        val cs1: ClickableSpan = getClickableSpan(
+            (activity as? ActivityLogin)?.remoteConfigUtils?.termsAndConditionsUrl,
+        )
+        val cs2: ClickableSpan = getClickableSpan(
+            (activity as? ActivityLogin)?.remoteConfigUtils?.privacyPolicyUrl
+        )
+        val dottedUnderlineSpan1 =
+            DottedUnderlineSpan(
+                ResourceUtils.getColor(R.color.sushi_grey_400),
+                privacyPolicy,
+                context
+            )
+        val dottedUnderlineSpan2 =
+            DottedUnderlineSpan(
+                ResourceUtils.getColor(R.color.sushi_grey_400),
+                termsOfService,
+                context
+            )
+        try {
+            finalSpanBuilderStr.setSpan(
+                cs1,
+                terms.indexOf(privacyPolicy),
+                terms.indexOf(privacyPolicy) + privacyPolicy.length,
+                SpannableString.SPAN_INCLUSIVE_EXCLUSIVE
+            )
+            finalSpanBuilderStr.setSpan(
+                dottedUnderlineSpan1,
+                terms.indexOf(privacyPolicy),
+                terms.indexOf(privacyPolicy) + privacyPolicy.length,
+                Spanned.SPAN_INCLUSIVE_EXCLUSIVE
+            )
+            finalSpanBuilderStr.setSpan(
+                cs2,
+                terms.indexOf(termsOfService),
+                terms.indexOf(termsOfService) + termsOfService.length,
+                SpannableString.SPAN_INCLUSIVE_EXCLUSIVE
+            )
+            finalSpanBuilderStr.setSpan(
+                dottedUnderlineSpan2,
+                terms.indexOf(termsOfService),
+                terms.indexOf(termsOfService) + termsOfService.length,
+                Spanned.SPAN_INCLUSIVE_EXCLUSIVE
+            )
+        } catch (e: Exception) {
+            ZCrashLogger.logAndPrintException(e)
+        }
+        textView.setText(finalSpanBuilderStr, TextView.BufferType.SPANNABLE)
+        textView.movementMethod = LinkMovementMethod.getInstance()
+    }
+
+    private fun getClickableSpan(
+        url: String?,
+    ): ClickableSpan {
+        return object : ClickableSpan() {
+            override fun onClick(widget: View) {
+                val bundle = Bundle()
+                bundle.putString(CommonLib.BundleConstants.URL, url)
+                (activity as? ActivityLogin)?.loadFragment(
+                    bundle,
+                    ID_ABOUT_US_DETAIL, null
+                )
+            }
+
+            override fun updateDrawState(ds: TextPaint) {
+                super.updateDrawState(ds)
+                ds.color = ResourceUtils.getColor(R.color.color_transparent)
+                ds.bgColor = ResourceUtils.getColor(R.color.color_transparent)
+            }
+        }
     }
 
     companion object {

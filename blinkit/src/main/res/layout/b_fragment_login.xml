@@ -165,68 +165,32 @@
                 android:layout_height="@dimen/size18"
                 android:layout_gravity="center_vertical"
                 android:layout_marginStart="@dimen/qd_margin_4"
-                android:src="@drawable/truecaller"/>
+                android:src="@drawable/truecaller" />
 
         </LinearLayout>
 
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/terms_and_privacy_policy"
-            android:layout_width="wrap_content"
+        <com.zomato.ui.atomiclib.atom.ZTextView
+            android:id="@+id/text_main_terms_container"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/qd_margin_24"
-            android:layout_marginTop="@dimen/qd_margin_32"
-            android:paddingBottom="@dimen/qd_padding_24"
+            android:background="@color/color_transparent"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:lineSpacingExtra="@dimen/sushi_spacing_micro"
+            android:paddingBottom="@dimen/sushi_spacing_micro"
+            android:textColor="@color/sushi_grey_800"
+            app:textViewType="REGULAR_100"
+            tools:text="Some Text For Terms and Conditions"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toBottomOf="@id/truecaller_section"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toRightOf="parent">
-
-            <com.zomato.ui.atomiclib.atom.ZTextView
-                android:id="@+id/terms_of_service"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="@dimen/sushi_textsize_100"
-                android:fontFamily="@font/okra_regular"
-                android:textColor="@color/sushi_grey_700"
-                android:layout_marginHorizontal="@dimen/qd_margin_8"
-                android:paddingHorizontal="@dimen/qd_padding_1"
-                android:paddingTop="@dimen/qd_padding_10"
-                android:paddingBottom="@dimen/qd_padding_2"
-                app:layout_constraintLeft_toLeftOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                android:text="@string/terms"/>
-
-            <View
-                android:layout_width="@dimen/qd_padding_0"
-                android:layout_height="@dimen/qd_padding_2"
-                android:background="@drawable/dashed_line"
-                app:layout_constraintLeft_toLeftOf="@id/terms_of_service"
-                app:layout_constraintRight_toRightOf="@id/terms_of_service"
-                app:layout_constraintBottom_toBottomOf="parent" />
-
-            <com.zomato.ui.atomiclib.atom.ZTextView
-                android:id="@+id/privacy_policy"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="@dimen/star_rating_text_size_100"
-                android:fontFamily="@font/okra_regular"
-                android:textColor="@color/sushi_grey_700"
-                android:layout_marginHorizontal="@dimen/qd_margin_8"
-                android:paddingHorizontal="@dimen/qd_padding_1"
-                android:paddingTop="@dimen/qd_padding_10"
-                android:paddingBottom="@dimen/qd_padding_2"
-                app:layout_constraintLeft_toRightOf="@id/terms_of_service"
-                app:layout_constraintTop_toTopOf="parent"
-                android:text="@string/privacy_policy"/>
-
-            <View
-                android:layout_width="@dimen/qd_padding_0"
-                android:layout_height="@dimen/qd_padding_2"
-                android:background="@drawable/dashed_line"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintLeft_toLeftOf="@id/privacy_policy"
-                app:layout_constraintRight_toRightOf="@id/privacy_policy"/>
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
+            android:layout_marginBottom="@dimen/size_44"
+            android:layout_marginTop="@dimen/sushi_spacing_loose"
+            app:layout_constraintVertical_bias="1.0"
+            android:paddingLeft="@dimen/sushi_spacing_loose"
+            android:paddingRight="@dimen/sushi_spacing_loose" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
