@@ -2,8 +2,6 @@ package com.grofers.customerapp.utils;
 
 import android.text.TextUtils;
 
-import androidx.lifecycle.MutableLiveData;
-
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigValue;
@@ -11,7 +9,6 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 import com.grofers.customerapp.BuildConfig;
 import com.grofers.customerapp.R;
-import com.grofers.customerapp.common.CommonLib;
 import com.grofers.customerapp.common.models.application.PrimaryConfigData;
 import com.grofers.customerapp.common.models.application.SecondaryConfigData;
 import com.grofers.customerapp.common.models.cart.DialogBoxData;
@@ -19,7 +16,6 @@ import com.grofers.customerapp.common.models.notification.NotificationChannels;
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager;
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants;
 import com.zomato.commons.logging.ZCrashLogger;
-import com.zomato.commons.logging.ZLogger;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -419,6 +415,10 @@ public class RemoteConfigUtils {
         return firebaseRemoteConfig.getString(Parameters.MAP_MARKER_TEXT);
     }
 
+    public String getMaxAccurateDistance() {
+        return firebaseRemoteConfig.getString(Parameters.MAX_ACCURATE_DISTANCE);
+    }
+
     public DialogBoxData getNoNotificationData() {
         String value = firebaseRemoteConfig.getString(Parameters.NO_NOTIFICATION_DATA);
         DialogBoxData dialogBoxData;
@@ -563,5 +563,6 @@ public class RemoteConfigUtils {
         public static final String ENABLE_NDK_CRASHES_MONITORING = "enable_ndk_crashes_monitoring";
         public static final String SHOULD_AUTO_UPDATE_LOCATION = "auto_update_location";
         public static final String NOTIFICATION_CHANNELS = "notification_channels";
+        public static final String MAX_ACCURATE_DISTANCE = "max_accurate_distance";
     }
 }

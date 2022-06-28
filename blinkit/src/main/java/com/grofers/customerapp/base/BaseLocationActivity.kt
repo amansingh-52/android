@@ -28,8 +28,9 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
     }
     private var locationPermissionState : LocationPermissionState = LocationPermissionState.RESET
     private var deviceLocationResultCallback : DeviceLocation.DeviceLocationResultCallback? = null
-    private var locationUpdateType : DeviceLocation.LocationUpdateType = DeviceLocation.LocationUpdateType.ONE_SHOT
-
+    private var locationUpdateType: DeviceLocation.LocationUpdateType =
+        DeviceLocation.LocationUpdateType.ONE_SHOT
+    private var maxAccurateDistance: Float? = null
     override fun onStart() {
         if (mGoogleApiClient != null) {
             mGoogleApiClient?.connect()
@@ -73,14 +74,23 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
         }
     }
 
-    fun detectLocation(deviceLocationResultCallback: DeviceLocation.DeviceLocationResultCallback, locationUpdateType: DeviceLocation.LocationUpdateType) {
+    fun detectLocation(
+        deviceLocationResultCallback: DeviceLocation.DeviceLocationResultCallback,
+        locationUpdateType: DeviceLocation.LocationUpdateType,
+        maxAccurateDistance: Float? = null
+    ) {
         this.deviceLocationResultCallback = deviceLocationResultCallback
         this.locationUpdateType = locationUpdateType
+        this.maxAccurateDistance = maxAccurateDistance
         if (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)) {
             requestLocation()
         } else {
             val properties = HashMap<String, String?>()
-            if (PermissionUtils.shouldShowRPR(PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION], this)) {
+            if (PermissionUtils.shouldShowRPR(
+                    PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION],
+                    this
+                )
+            ) {
                 properties[EventConstants.Key.POPUP_TYPE] = LocationPermissionPopupType.CUSTOM.name
                 showLaunchSystemSettingDialog()
             } else {
@@ -125,7 +135,12 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
 
     private fun requestLocation() {
         deviceLocationResultCallback?.showLoader()
-        DeviceLocation.fetchDeviceLocation(this, deviceLocationResultCallback, locationUpdateType)
+        DeviceLocation.fetchDeviceLocation(
+            this,
+            deviceLocationResultCallback,
+            locationUpdateType,
+            maxAccurateDistance
+        )
     }
 
     fun setDeviceLocationResultCallback(deviceLocationResultCallback: DeviceLocation.DeviceLocationResultCallback) {

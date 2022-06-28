@@ -69,7 +69,6 @@ import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.No
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSearchFragment
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSelectedListener
-import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LocationInfo
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
@@ -78,6 +77,7 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.InAppUpdateUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
+import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
@@ -112,6 +112,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     OnTabReselectedListener, LocationSelectedListener, AeroBarObservable,
     SubTabToTabsFragmentCommunicator,
     AerobarStateListener, AerobarLayoutListener, WidgetizedCartStripRemoveActivity {
+
+    @Inject
+    lateinit var remoteConfigUtils: RemoteConfigUtils
 
     @Inject
     lateinit var inAppUpdateUtils: InAppUpdateUtils
@@ -170,6 +173,15 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     shouldFetchNearestAddress = true
                 }
                 fetchConfig(shouldFetchNearestAddress, selectedAddress)
+            }
+
+            override fun showLoader() {
+                super.showLoader()
+                when {
+                    isInResumedState() -> {
+                        homeViewModel.setLoadingOverlay()
+                    }
+                }
             }
 
             override fun failed() {
@@ -635,7 +647,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
                     detectLocation(
                         deviceLocationResultCallback,
-                        DeviceLocation.LocationUpdateType.ONE_SHOT
+                        DeviceLocation.LocationUpdateType.ACCURATE_LOCATION,
+                        remoteConfigUtils.maxAccurateDistance.toFloatOrNull()
                     )
                 } else if (LocationHelper.isPreviousLatLonPresent()) {
                     fetchConfig(shouldFetchNearestAddress, null)
