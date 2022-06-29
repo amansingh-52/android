@@ -165,7 +165,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         binding.truecallerButton.setOnClickListener(this)
         binding.skipLogin.setOnClickListener(this)
         binding.backButton.setOnClickListener(this)
-        binding.inputPhone.setOnTouchListener { v, event ->
+        binding.inputPhone.setOnFocusChangeListener { v, event ->
             if (activity != null && TextUtils.isEmpty(binding.inputPhone.text) && isSimCardPresent(
                     mContext
                 ) && !LoginSignUpUtils.isPhoneHintShown
@@ -223,14 +223,8 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                         .build(),
                     null,
                 )
-                setOnTouchListener { v, event ->
-                    if (event?.action == MotionEvent.ACTION_UP) {
-                        if (event.rawX >= (v.right - (v as EditText).compoundDrawables[2].bounds.width())) {
-                            v.setText("")
-                            true;
-                        }
-                    }
-                    false
+                setOnClickListener{
+                   text.clear()
                 }
             } else {
                 requestFocus()
