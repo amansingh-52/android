@@ -31,7 +31,7 @@ import java.lang.ref.WeakReference
 object DeviceLocation : LocationListener {
     private val LOCATION_SETTINGS = 111
 
-    const val MAX_ACCURACY_VALUE = 10f
+    const val MAX_ACCURACY_VALUE = 100f
 
     /**
      * Provides status of fetching device location
@@ -163,7 +163,6 @@ object DeviceLocation : LocationListener {
                     trackDeviceLocationFetched()
                     when (locationUpdateType) {
                         LocationUpdateType.ACCURATE_LOCATION -> {
-                            Log.d("Check", "Check")
                             if (it.accuracy < maxAccurateDistance || System.currentTimeMillis() > locationTimer.plus(
                                     MAX_FETCH_TIME
                                 )
@@ -356,6 +355,6 @@ object DeviceLocation : LocationListener {
     const val UPDATE_INTERVAL_IN_MILLISECONDS: Long = 30000
     const val FASTEST_UPDATE_INTERVAL_IN_MILLISECONDS: Long = 5000
     const val MAX_LOCATION_SETTINGS_RESOLUTION_COUNT = 5
-    const val MAX_FETCH_TIME: Long = 15000
+    const val MAX_FETCH_TIME: Long = 5000
 
 }

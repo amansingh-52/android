@@ -179,7 +179,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             override fun showLoader() {
                 super.showLoader()
                 when {
-                    isInResumedState() -> {
+                    isInResumedState() && isFeedShown -> {
                         homeViewModel.setLoadingOverlay()
                     }
                 }
@@ -644,7 +644,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private fun addAnimationListeners() {
         binding.lottieSplash.addAnimatorListener(object : Animator.AnimatorListener {
             override fun onAnimationStart(p0: Animator?) {
-                val shouldFetchNearestAddress = false
                 if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
                     detectLocation(
                         deviceLocationResultCallback,
@@ -652,7 +651,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                         remoteConfigUtils.maxAccurateDistance.toFloatOrNull()
                     )
                 } else if (LocationHelper.isPreviousLatLonPresent()) {
-                    fetchFeedAndConfig(shouldFetchNearestAddress, null)
+                    fetchFeedAndConfig(false, null)
                 }
             }
 
