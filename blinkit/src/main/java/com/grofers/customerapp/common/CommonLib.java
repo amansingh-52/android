@@ -16,7 +16,7 @@ import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GoogleApiAvailability;
 import com.grofers.customerapp.BuildConfig;
 import com.grofers.customerapp.common.models.application.PrimaryConfigData;
-import com.grofers.customerapp.common.preferences.PreferencesManager;
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager;
 import com.grofers.customerapp.service.api.Constants;
 import com.grofers.customerapp.ui.screens.login.models.Verification;
 import com.grofers.quickdelivery.common.deeplink.PageConstant;
@@ -1412,8 +1412,6 @@ public class CommonLib {
 
         public static final String HAS_ASKED_BEFORE = "has_asked_before";
 
-        public static final String POPUP_SESSION_TIME = "popup_session_time";
-
         public static final String CUSTOM_STORAGE_PERM_SESSION = "custom_storage_permission_dialog_session";
 
         public static final String SHOW_SYSTEM_PERMISSION_LAUNCH_DIALOG = "show_system_perm_launch_dialog";
@@ -1423,23 +1421,15 @@ public class CommonLib {
         public static final String SENT_TOKEN_TO_SERVER = "sent_token_to_server";
 
         public static final String FETCH_NOTIFICATIONS_SINCE = "fetch _notifications_since";
-        public static final String CDN_BASE_URL = "cdn_base_url";
-        public static final String CDN_BUCKET = "cdn_bucket";
-        public static final String VERIFICATION_NUMBER = "verification_number";
-        public static final String HELPLINE = "helpline";
-        public static final String CITIES_STRING = "cities_string";
         public static final String SHOW_ONBOARDING = "show_onboarding";
         public static final String API_AUTHORITY = "api_authority";
         public static final String API_SCHEME = "api_scheme";
         public static final String API_TUNNEL_HOST = "api_tunnel_host";
         public static final String API_MFT_HOST = "api_mft_host";
         public static final String LAST_TIME_POPUP_SHOWN = "last_popup_time";
-        public static final String SHOW_WRITE_TO_US = "show_write_to_us";
         public static final String PRODUCT_POPUPS = "product_popups";
         public static final String OFFER_ZONE_LAST_VISIT_TS = "offer_zone_last_visit_ts";
         public static final String AFTER_UPDATE_NEW_LAUNCH_TIME = "new_launch_time_after_update";
-        public static final String ABOUT_THIS_RELEASE_SESSION_TIME = "about_this_release_session_time";
-        public static final String SHOW_CHAT_WITH_US = "show_chat_with_us";
         public static final String IS_PERMISSION_DIALOG_SHOWN = "is_permission_dialog_shown";
         public static final String IS_PROXY_ON = "is_proxy_on";
         public static final String IS_CONTACT_SYNCED = "is_contact_synced";
@@ -1454,12 +1444,6 @@ public class CommonLib {
          * Min Delivery overlay related prefs keys.
          */
         public static final String REORDER_ELIGIBLE = "reorder_eligible";
-
-        public static final String IS_MIN_ORDER_POPUP_DISMISSED = "is_min_order_popup_dismissed";
-
-        public static final String APP_CITY = "app_city";
-
-        public static final String SOURCE_FAQ = "fromFAQ";
 
         public static final String CURRENT_ADDRESS_ID = "current_address_id";
 
@@ -1578,13 +1562,7 @@ public class CommonLib {
 
         public static final String IS_LOCATION_CHANGED = "location_changed";
 
-        public static final String SHOW_CALL_US = "show_call_us";
-
-        public static final String LOCATION_CHANGED_RADIUS = "loc_radius";
-
         public static final String LOC_CHANGED_POPUP_TIME = "loc_change_time";
-
-        public static final String LOC_CHANGED_POPUP_INTERVAL = "loc_change_interval";
 
         /* If Cart contains any Undelivered Orders */
         public static final String ORDERS_STATUS = "orders_status";
@@ -1614,8 +1592,6 @@ public class CommonLib {
         public static final String LAST_LAUNCH_TIMESTAMP = "last_launch_timestamp";
 
         public static final String APP_RATING_DENIED_TIMESTAMP = "app_rating_denied_timestamp";
-
-        public static final String CITY_ID = "city_id";
 
         public static final String SHOW_PRODUCT_RECOMMENDATION = "show_product_recommendation";
 
@@ -2359,36 +2335,6 @@ public class CommonLib {
 //        }
 //    }
 //
-    public static void updateConfig(PrimaryConfigData config) {
-
-        if (config.isSuccess() && (config.isServiceArea())) {
-            PreferencesManager.INSTANCE
-                    .putString(CommonLib.SharedPrefsKeys.VERIFICATION_NUMBER, config.getVerificationNUmber())
-                    .putString(CommonLib.SharedPrefsKeys.HELPLINE, config.getHelpline())
-                    .putBoolean(CommonLib.SharedPrefsKeys.SHOW_CALL_US, config.isShowCallUs())
-                    .putInt(CommonLib.SharedPrefsKeys.LOCATION_CHANGED_RADIUS, config.getNewLocalityRadius())
-                    .putLong(CommonLib.SharedPrefsKeys.LOC_CHANGED_POPUP_INTERVAL, config.getNewLocPopupInterval())
-                    .putBoolean(CommonLib.SharedPrefsKeys.SHOW_WRITE_TO_US, config.isShowWriteUs())
-                    .putBoolean(CommonLib.SharedPrefsKeys.SHOW_CHAT_WITH_US, config.isShowChatWithUs())
-                    .putObject(CommonLib.BundleConstants.CANCEL_REASONS, config.getOrderCancelReasonList())
-                    .putString(CommonLib.SharedPrefsKeys.CITIES_STRING, config.getCitiesString())
-                    .putString(CommonLib.SharedPrefsKeys.VERIFICATION_NUMBER, config.getVerificationNUmber())
-                    .putString(CommonLib.SharedPrefsKeys.CDN_BASE_URL, config.getCdnBaseUrl())
-                    .putString(CommonLib.SharedPrefsKeys.CDN_BUCKET, config.getCdnBucket())
-                    .putString(CommonLib.SharedPrefsKeys.HELPLINE, config.getHelpline())
-                    .putString(CommonLib.SharedPrefsKeys.APP_CITY, config.getAppCity())
-                    .putLong(SharedPrefsKeys.CITY_ID, config.getCityId());
-
-            if (config.getPopupSessionTime() != null && config.getPopupSessionTime() != -1) {
-                PreferencesManager.INSTANCE.putLong(CommonLib.SharedPrefsKeys.POPUP_SESSION_TIME, config.getPopupSessionTime());
-            }
-
-            if (config.getAboutThisReleaseSessionTime() != -1) {
-                PreferencesManager.INSTANCE.putLong(SharedPrefsKeys.ABOUT_THIS_RELEASE_SESSION_TIME, config.getAboutThisReleaseSessionTime());
-            }
-        }
-
-    }
 
     //
 //    public static boolean compareString(String firstString, String secondString) {
@@ -2523,8 +2469,6 @@ public class CommonLib {
         public static final String ONE_TAP_OTP_REQUEST = "paytm_one_tap_otp_request";
 
         public static final String RATE_DELIVERY = "rate_delivery";
-
-        public static final String CANCEL_REASONS = "cancel_reasons";
 
         public static final String SEARCH_SPECIFIC_DATA = "search_specific_data";
 

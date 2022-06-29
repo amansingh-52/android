@@ -22,6 +22,10 @@ import androidx.core.app.ActivityCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.lifecycleScope
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorState
+import com.blinkit.blinkitCommonsKit.common.helpers.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.common.models.QdStatusBarConfig
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
@@ -42,7 +46,6 @@ import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.isBranchAppLink
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
-import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
@@ -78,11 +81,8 @@ import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.grofers.quickdelivery.base.views.loadingerroroverlay.LoadingErrorState
-import com.grofers.quickdelivery.common.QdStatusBarConfig
 import com.grofers.quickdelivery.common.deeplink.PageConstant.ACCOUNT
 import com.grofers.quickdelivery.common.deeplink.PageConstant.HOME
-import com.grofers.quickdelivery.common.helpers.AddressAndLocationHelper
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.util.OrderUtils
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
 import com.grofers.quickdelivery.ui.screens.widgetizedlayout.views.WidgetizedCartStripRemoveActivity
@@ -119,7 +119,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private val tagHome: String = HomeActivity::class.java.simpleName
     private var _curAddress: Address? = null
     private var locationManager: LocationManager? = null
-    private val previousLatLon = LocationHelper.getPreviousLatLng()
+    private var selectedAddress: Address? = null
     private var defaultNavigationBarColor = 0
     private var entrySource: LoginEntrySource? = null
     private var homeTabPosition = 0
@@ -156,22 +156,20 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private val deviceLocationResultCallback by lazy {
         var shouldFetchNearestAddress = false
-        var prevLatLon: LatLon? = null
         object : DeviceLocation.DeviceLocationResultCallback {
             override fun gotLocation(location: Location?) {
                 super.gotLocation(location)
                 if (location != null) {
-                    saveLatLonInPreferences(
-                        location.latitude.toString(),
-                        location.longitude.toString()
+                    selectedAddress = LocationHelper.getSelectedAddress()
+                    LocationHelper.saveAddress(
+                        Address(
+                            lat = location.latitude,
+                            lon = location.longitude
+                        )
                     )
                     shouldFetchNearestAddress = true
-                    prevLatLon = LatLon(
-                        previousLatLon.latitude.toString(),
-                        previousLatLon.longitude.toString()
-                    )
                 }
-                fetchConfig(shouldFetchNearestAddress, prevLatLon)
+                fetchConfig(shouldFetchNearestAddress, selectedAddress)
             }
 
             override fun failed() {
@@ -273,7 +271,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
+        trackAppLaunch()
         savedInstanceState?.let {
             intentDeeplink = it.getString(CommonLib.BundleConstants.HOME_INTENT_DEEPLINK)
         } ?: run {
@@ -286,7 +284,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             Branch.sessionBuilder(this).withCallback(branchReferralInitListener)
                 .withData(intent?.data).init()
         } catch (e: Exception) {
-            Log.e(tagHome, "Branch sessionBuilder init onCreate ${e.message}", CommonLib.Priority.HIGH)
+            Log.e(
+                tagHome,
+                "Branch sessionBuilder init onCreate ${e.message}",
+                CommonLib.Priority.HIGH
+            )
         }
     }
 
@@ -294,7 +296,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         this.intent = newIntent
         super.onNewIntent(newIntent)
         intentDeeplink = intent.getDeeplinkString()
-        if(intent.getDeeplinkString().isBranchAppLink(this).not()) {
+        if (intent.getDeeplinkString().isBranchAppLink(this).not()) {
             saveDeeplinkFromUrl(intentDeeplink)
             handleNativeDeeplink()
         }
@@ -304,8 +306,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         try {
             intent?.putExtra(DeeplinkSourceManager.BRANCH_FORCE_NEW_SESSION, true)
             Branch.sessionBuilder(this).withCallback(branchReferralInitListener).reInit()
-        } catch (e:Exception) {
-            Log.e(tagHome, "Branch sessionBuilder reInit onNewIntent ${e.message}", CommonLib.Priority.HIGH)
+        } catch (e: Exception) {
+            Log.e(
+                tagHome,
+                "Branch sessionBuilder reInit onNewIntent ${e.message}",
+                CommonLib.Priority.HIGH
+            )
         }
     }
 
@@ -407,7 +413,14 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     BottomTabData.getFromNetworkData(index, bottomBarConfigData)
                 }
                 )
-                ImpressionAnalytics.viewShown(hashMapOf(Pair(Constants.EVENT_NAME, AnalyticsEvent.BottomBarShown.event)))
+                ImpressionAnalytics.viewShown(
+                    hashMapOf(
+                        Pair(
+                            Constants.EVENT_NAME,
+                            AnalyticsEvent.BottomBarShown.event
+                        )
+                    )
+                )
                 if (it.size == 1) {
                     shouldShowCartStripAndAerobar = false
                     setBottomNavCartStripAndAerobarVisibility(View.GONE)
@@ -545,10 +558,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 }
             }
         }
-        
+
         ConfigCall.secondaryConfigData.observe(this) { secondaryConfigData ->
             secondaryConfigData?.backendAnalyticsAttributes?.let { backendAnalyticsAttributes ->
-                BlinkitAnalyticsLibCommunicatorImpl.onBackendAttributesChanged(backendAnalyticsAttributes)
+                BlinkitAnalyticsLibCommunicatorImpl.onBackendAttributesChanged(
+                    backendAnalyticsAttributes
+                )
             }
         }
     }
@@ -570,7 +585,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 val nearestAddress: Address = nearestAddresses[0]
                 LocationHelper.trackLocationSelected(nearestAddress)
                 LocationHelper.onLocationChanged(nearestAddress)
-                AddressUtils.sendAddressToQdSdk(nearestAddress)
             }
             // Case when current location is autoselected
             locationInfo != null -> {
@@ -582,7 +596,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 )
                 LocationHelper.trackLocationSelected(address)
                 LocationHelper.onLocationChanged(address)
-                AddressUtils.sendAddressToQdSdk(address)
             }
             // Case when manual location is selected
             else -> {
@@ -591,21 +604,16 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
     }
 
-    private fun saveLatLonInPreferences(lat: String, lon: String) {
-        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LATITUDE, lat)
-        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LONGITUDE, lon)
-    }
-
     private fun fetchConfig(
         shouldFetchNearestAddress: Boolean,
-        previousLatLon: LatLon?,
+        selectedAddress: Address?,
         showLoader: Boolean = true
     ) {
         if (canFetchConfig()) {
             if (showLoader) {
                 homeViewModel.setLoadingOverlay()
             }
-            homeViewModel.fetchConfigs(shouldFetchNearestAddress, previousLatLon)
+            homeViewModel.fetchConfigs(shouldFetchNearestAddress, selectedAddress)
         }
     }
 
@@ -624,11 +632,13 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         binding.lottieSplash.addAnimatorListener(object : Animator.AnimatorListener {
             override fun onAnimationStart(p0: Animator?) {
                 val shouldFetchNearestAddress = false
-                val prevLatLon: LatLon? = null
                 if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
-                    detectLocation(deviceLocationResultCallback, DeviceLocation.LocationUpdateType.ONE_SHOT)
-                } else {
-                    fetchConfig(shouldFetchNearestAddress, prevLatLon)
+                    detectLocation(
+                        deviceLocationResultCallback,
+                        DeviceLocation.LocationUpdateType.ONE_SHOT
+                    )
+                } else if (LocationHelper.isPreviousLatLonPresent()) {
+                    fetchConfig(shouldFetchNearestAddress, null)
                 }
             }
 
@@ -673,7 +683,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             )
         )
         ZCrashLogger.setUserIdentifier(userId)
-        BlinkitAnalyticsLibCommunicatorImpl.onCartAttributesChanged(com.grofers.quickdelivery.common.preferences.PreferencesManager.cartId)
+        BlinkitAnalyticsLibCommunicatorImpl.onCartAttributesChanged(com.grofers.quickdelivery.common.preferences.PreferencesManagerHelper.cartId)
     }
 
     private fun redirectToHome(config: PrimaryConfigData) {
@@ -685,7 +695,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private fun onAnimationFinished() {
         PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE)
-        trackAppLaunch()
         startNextActivity()
         setUpObservers()
     }
@@ -752,8 +761,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         private const val ANIMATION_DURATION = 150L
     }
 
-    override fun startFetchingConfig(shouldFetchNearestAddress: Boolean, previousLatLon: LatLon?) {
-        fetchConfig(shouldFetchNearestAddress, previousLatLon)
+    override fun startFetchingConfig(shouldFetchNearestAddress: Boolean, selectedAddress: Address?) {
+        fetchConfig(shouldFetchNearestAddress, selectedAddress)
     }
 
     override fun notifyObservable() {
@@ -797,18 +806,18 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     override fun onAeroBarShown() {
+        isAerobarAvailable = true
+        homeViewModel.onAeroBarShown()
         if (isInResumedState()) {
-            isAerobarAvailable = true
             binding.aerobarContainer.visibleGoneIf(viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment)
-            homeViewModel.onAeroBarShown()
         }
     }
 
     override fun onAeroBarHidden() {
+        isAerobarAvailable = false
+        homeViewModel.onAeroBarHidden()
         if (isInResumedState()) {
-            isAerobarAvailable = false
             binding.aerobarContainer.visibility = View.GONE
-            homeViewModel.onAeroBarHidden()
         }
     }
 
@@ -842,7 +851,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             try {
                 if (linkProperties?.getBoolean(DeeplinkUtils.CLICKED_BRANCH_LINK) == true) {
                     handleBranchDeeplinkParam(linkProperties)
-                    if(isFeedShown) { handleNativeDeeplink() }
+                    if (isFeedShown) {
+                        handleNativeDeeplink()
+                    }
                 }
             } catch (e: JSONException) {
                 e.printStackTrace()
@@ -910,7 +921,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 } else {
                     deeplink
                 }
-            BlinkitAnalyticsLibCommunicatorImpl.onSessionAttributesChanged(SessionLaunchModel(deeplink))
+            BlinkitAnalyticsLibCommunicatorImpl.onSessionAttributesChanged(
+                SessionLaunchModel(
+                    deeplink
+                )
+            )
             var parsedDeepLinkFromWeb = ""
             var uri = Uri.parse(DeeplinkUtils.sanitizeUrl(updatedDeeplink))
             if (uri.scheme == getString(R.string.scheme_http) || uri.scheme == getString(R.string.scheme_https)) {
@@ -931,13 +946,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 )
             ) {
                 PreferencesManager.putString(CommonLib.BundleConstants.DEEPLINK_TYPE, uri.host)
-            }
-
-            val iterator: Iterator<*> = params.iterator()
-            while (iterator.hasNext()) {
-                val param = iterator.next() as String
-                val value = uri.getQueryParameter(param)
-                PreferencesManager.putString(param, value)
             }
 
             processedDeeplink?.let { DeeplinkSourceManager.handleDeeplink(it) }

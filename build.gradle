@@ -8,11 +8,12 @@ buildscript {
     ext.firebaseCrashlyticsGradle = '2.8.1'
     ext.hiltAndroidGradlePlugin = '2.38.1'
     ext.firebasePerfGradlePlugin = '1.4.1'
-    ext.atomicUiKitVersion = '5.9.14'
     ext.sushiVersion = '3.0.13'
     ext.paymentSDK = '4.7.16'
     ext.blurviewLibVersion = '1.6.6'
+    ext.androidCoreKtxVersion = '1.7.0'
     ext.projectPath = projectDir
+    ext.liveDataVersion = '2.4.1'
     ext.supportedDebugBuildResConfigs = providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().isPresent() ?
             providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().get().split(",") :
             null
@@ -32,11 +33,13 @@ buildscript {
 }
 allprojects {
     repositories {
-        google()
         mavenCentral()
+        google()
         jcenter()
         flatDir {
+            dirs 'libs'
             dirs project(':quick-delivery-sdk').file('libs')
+            dirs project(':blinkit-commons-kit').file('libs')
         }
         maven { url 'https://jitpack.io' }
         maven {
@@ -71,5 +74,45 @@ ext {
     firebaseBomVersion = '29.0.3'
     work_manager_version = '2.7.1'
     gsonVersion = '2.8.9'
-    fragmentVersion = '1.3.4'
+    scalarsVersion = '2.9.0'
+    fragmentVersion = '1.4.1'
+    appCompatVersion = '1.4.2'
+    androidxCoreVersion = '1.7.0' // don't update becuase of kotlin version dependency
+    materialVersion = '1.6.1'
+    recyclerViewVersion = '1.2.1'
+    kotlinStdLibVersion = '1.5.31'
+    flexboxLayoutVersion = '3.0.0'
+    constraintLayoutVersion = '2.1.4'
+    trueCallerSdkVersion = '2.6.0'
+    browserVersion = '1.4.0'
+    exoPlayer2Version = '2.17.1'
+    locationVersion = '19.0.1'
+    legacySupportVersion = '1.0.0'
+    mapVersion = '18.0.2'
+    mapsUtilsVersion = '0.5'
+    roomVersion = '2.3.0' // don't update to latest version until kotlin version is updated
+    lifecycleVersion = '2.4.1'
+    rudderVersion = '1.0.8'
+    cleverTapVersion = "4.4.0"
+    cleverTapPushTemplates = "1.0.1"
+    cleverTapXiaomiSdkVersion = "1.3.0"
+    cleverTapSegmentVersion = '1.2.2'
+    segmentVersion = '4.10.4'
+    branchVersion = '5.1.0'
+    placesVersion = '2.6.0'
+    gradleToolsVersion = '3.4.2'
+    paymentSDK = '4.7.15'
+    imageLoaderVersion = '1.3.1'
+    jumbo2Version = '2.1.5'
+    chatSdkVersion = '0.8.3'
+    mqttVersion = '0.2.9'
+    atomicUiKitVersion = '5.9.14'
+    commonsKitVersion = '0.8.0'
+    zcommonsVersion = '0.1.0'
+    kotlinxCoroutineVersion = '1.4.0' // latest version is 1.6.0 but due to kotlin_version being 1.4.0 cant be more than this
+    blurviewLibVersion ='1.6.6'
+    branchVersion = '5.1.0'
+    hiltVersion = '1.0.0'
+    timberVersion = '5.0.1'
+    installReferrerVersion = '2.2'
 }

@@ -6,7 +6,7 @@
             <corners android:radius="@dimen/qd_margin_8"/>
             <stroke
                 android:width="@dimen/qd_padding_1"
-                android:color="@color/sushi_grey_500" />
+                android:color="@color/sushi_grey_300" />
         </shape>
     </item>
 </layer-list>

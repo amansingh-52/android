@@ -2,7 +2,7 @@ package com.grofers.customerapp.base.deeplink
 
 import android.net.Uri
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import org.json.JSONObject
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants

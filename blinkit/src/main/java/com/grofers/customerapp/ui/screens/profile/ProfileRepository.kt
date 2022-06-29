@@ -1,15 +1,15 @@
 package com.grofers.customerapp.ui.screens.profile
 
+import com.blinkit.blinkitCommonsKit.base.ApiParams
+import com.blinkit.blinkitCommonsKit.base.BaseRepository
+import com.blinkit.blinkitCommonsKit.base.RvListHolder
 import com.google.gson.Gson
 import com.grofers.customerapp.BlinkitApplication
-import com.grofers.customerapp.network.NetworkConstants
+import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.grofers.customerapp.ui.screens.profile.models.ProfileResponse
 import com.grofers.customerapp.ui.screens.profile.utils.CurateProfileData
 import com.grofers.customerapp.ui.screens.profile.utils.ProfileData
 import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.grofers.quickdelivery.base.ApiParams
-import com.grofers.quickdelivery.base.BaseRepository
-import com.grofers.quickdelivery.base.RvListHolder
 import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

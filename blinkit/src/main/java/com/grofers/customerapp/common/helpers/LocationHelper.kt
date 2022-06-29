@@ -1,55 +1,56 @@
 package com.grofers.customerapp.common.helpers
 
 import android.location.LocationManager
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.common.helpers.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.common.models.LocationDetails
+import com.blinkit.blinkitCommonsKit.common.models.UserAddress
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.blinkitanalytics.InteractionAnalytics
-import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
-import com.grofers.customerapp.common.preferences.PreferencesManager
 import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.address.common.models.DisplayAddressModel
 import com.grofers.customerapp.utils.AddressUtils
 
 object LocationHelper {
-    val defaultLocation = LatLng(0.0,0.0)
+    val defaultLocation = LatLng(0.0, 0.0)
+
+    private const val LONGITUDE = "longitude"
+    private const val LATITUDE = "latitude"
+    private const val CURRENT_ADDRESS_ID = "current_address_id"
+    private const val CURRENT_ADDRESS = "current_address"
+    private const val ADDRESS_LABEL = "address_label"
+    private const val RECIPIENTS_NAME = "recipients_name"
+
     fun onLocationChanged(address: Address?) {
         trackLocationChanged(address)
-        if (address != null && address.id != -1) {
-            PreferencesManager.putIntNow(
-                CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID,
-                address.id
-            )
-            PreferencesManager.putStringNow(
-                CommonLib.SharedPrefsKeys.ADDRESS_LABEL,
-                address.label
-            )
-        } else {
-            PreferencesManager.deleteStringNow(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID)
-            PreferencesManager.deleteStringNow(CommonLib.SharedPrefsKeys.ADDRESS_LABEL)
-        }
-        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LATITUDE, address?.lat.toString())
-        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.LONGITUDE, address?.lon.toString())
-        PreferencesManager.putStringNow(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS, AddressUtils.getDisplayString(address))
+        saveAddress(address, true)
     }
-
 
 
     private fun trackLocationChanged(address: Address?) {
         val properties = hashMapOf<String, Any?>()
         properties["event_name"] = EventConstants.Name.LOCATION_CHANGED
-        properties["previous_address_id"] = PreferencesManager.getInt(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID, -1)
+        properties["previous_address_id"] =
+            PreferencesManager.getInt(CURRENT_ADDRESS_ID, -1)
         properties["new_address_id"] = address?.id ?: EventConstants.Value.DUMMY_INT
-        properties["old_latitude"] = PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, EventConstants.Value.DUMMY_STRING)
-        properties["old_longitude"] = PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, EventConstants.Value.DUMMY_STRING)
+        properties["old_latitude"] = PreferencesManager.get(
+            LATITUDE,
+            EventConstants.Value.DUMMY_STRING
+        )
+        properties["old_longitude"] = PreferencesManager.get(
+            LONGITUDE,
+            EventConstants.Value.DUMMY_STRING
+        )
         properties["new_latitude"] = address?.lat ?: EventConstants.Value.DUMMY_INT
         properties["new_longitude"] = address?.lon ?: EventConstants.Value.DUMMY_INT
         InteractionAnalytics.trackAction(properties)
     }
 
     fun isPreviousLatLonPresent(): Boolean {
-        if (PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "").isEmpty() || PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "").isEmpty()) {
-            return false
-        }
-        return true
+        if (getPreviousLatLng() != defaultLocation) return true
+        return false
     }
 
     fun isAddressEquator(latitude: Double, longitude: Double): Boolean {
@@ -58,9 +59,48 @@ object LocationHelper {
 
     fun getPreviousLatLng(): LatLng {
         return LatLng(
-            PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, "0").toDouble(),
-            PreferencesManager.get(CommonLib.SharedPrefsKeys.LONGITUDE, "0").toDouble()
+            getCurrentLat().toDoubleOrNull() ?: 0.0,
+            getCurrentLong().toDoubleOrNull() ?: 0.0
         )
+    }
+
+    fun saveAddress(address: Address?, triggerRefresh: Boolean = false) {
+        if (address != null && address.id != -1) {
+            PreferencesManager.putIntNow(
+                CURRENT_ADDRESS_ID,
+                address.id
+            )
+            PreferencesManager.putStringNow(
+                ADDRESS_LABEL,
+                address.label
+            )
+        } else {
+            PreferencesManager.deleteStringNow(CURRENT_ADDRESS_ID)
+            PreferencesManager.deleteStringNow(ADDRESS_LABEL)
+        }
+        PreferencesManager.putStringNow(
+            CURRENT_ADDRESS,
+            AddressUtils.getDisplayString(address)
+        )
+        address?.name?.let {
+            PreferencesManager.putStringNow(RECIPIENTS_NAME, it)
+        }
+        PreferencesManager.putStringNow(LATITUDE, address?.lat.toString())
+        PreferencesManager.putStringNow(LONGITUDE, address?.lon.toString())
+        address?.let {
+            AddressAndLocationHelper.updateUserAddress(
+                UserAddress(
+                    addressId = it.id ?: -1,
+                    label = it.label,
+                    addressLineSecond = it.displayLineSecond,
+                    addressLineFirst = it.displayLineFirst,
+                    location = LocationDetails(
+                        it.lat, it.lon, AddressUtils.getDisplayString(it)
+                    )
+                ),
+                triggerRefresh
+            )
+        }
     }
 
     fun isProviderEnabled(locationManager: LocationManager?): Boolean {
@@ -78,8 +118,8 @@ object LocationHelper {
                     true -> true
                     false -> false
                 }
+            } catch (exception: Exception) {
             }
-            catch (exception: Exception) {}
         }
         return false
     }
@@ -91,8 +131,8 @@ object LocationHelper {
                     true -> true
                     false -> false
                 }
+            } catch (exception: Exception) {
             }
-            catch (exception: Exception) {}
         }
         return false
     }
@@ -100,10 +140,48 @@ object LocationHelper {
     fun trackLocationSelected(address: Address?) {
         val properties = hashMapOf<String, Any?>()
         properties["event_name"] = EventConstants.Name.LOCATION_SELECTED
-        properties["previous_address_id"] = PreferencesManager.getInt(CommonLib.SharedPrefsKeys.CURRENT_ADDRESS_ID, -1)
+        properties["previous_address_id"] =
+            PreferencesManager.getInt(CURRENT_ADDRESS_ID, -1)
         properties["new_address_id"] = address?.id ?: EventConstants.Value.DUMMY_INT
         properties["new_latitude"] = address?.lat ?: EventConstants.Value.DUMMY_INT
         properties["new_longitude"] = address?.lon ?: EventConstants.Value.DUMMY_INT
         InteractionAnalytics.trackAction(properties)
+    }
+
+    fun getCurrentLat(): String {
+        return PreferencesManager.get(LATITUDE, "0.0")
+    }
+
+    fun getCurrentLong(): String {
+        return PreferencesManager.get(LONGITUDE, "0.0")
+    }
+
+    fun getCurrentAddress(): String {
+        return PreferencesManager.get(CURRENT_ADDRESS, "")
+    }
+
+    fun getCurrentAddressId(): Int {
+        return PreferencesManager.getInt(CURRENT_ADDRESS_ID, -1)
+    }
+
+    fun getAddressLabel(): String {
+        return PreferencesManager.get(ADDRESS_LABEL, "")
+    }
+
+    fun getRecipientsName(): String? {
+        return PreferencesManager.get(RECIPIENTS_NAME, null)
+    }
+
+    fun getSelectedAddress(): Address {
+        return Address(
+            id = getCurrentAddressId(),
+            lat = getCurrentLat().toDouble(),
+            lon = getCurrentLong().toDouble(),
+            name = getRecipientsName(),
+            label = getAddressLabel(),
+            displayLineFirst = getCurrentAddress(),
+        ).apply {
+            addressLineFirst = getCurrentAddress()
+        }
     }
 }

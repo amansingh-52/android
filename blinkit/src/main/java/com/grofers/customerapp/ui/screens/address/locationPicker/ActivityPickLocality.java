@@ -39,7 +39,7 @@
 //import com.grofers.customerapp.common.CommonLib;
 //import com.grofers.customerapp.common.DeviceLocation;
 //import com.grofers.customerapp.common.models.geocode.GooglePlacesLocationObject;
-//import com.grofers.customerapp.common.preferences.PreferencesManager;
+//import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager;
 //import com.grofers.customerapp.common.views.EditTextRegularFontKeyboard;
 //import com.grofers.customerapp.common.views.IconTextView;
 //import com.grofers.customerapp.common.views.clickhandler.RecyclerViewItemClick;

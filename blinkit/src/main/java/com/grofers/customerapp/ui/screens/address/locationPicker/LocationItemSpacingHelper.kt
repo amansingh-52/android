@@ -1,7 +1,7 @@
 package com.grofers.customerapp.ui.screens.address.locationPicker
 
+import com.blinkit.blinkitCommonsKit.base.ui.layout.SpacingHelper
 import com.grofers.quickdelivery.R
-import com.grofers.quickdelivery.base.SpacingHelper
 import com.zomato.ui.atomiclib.init.AtomicUiKit
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 

@@ -2,13 +2,16 @@ package com.grofers.customerapp.ui.screens.address.locationPicker
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.blinkit.blinkitCommonsKit.base.ApiParams
+import com.blinkit.blinkitCommonsKit.base.BaseRepository
+import com.blinkit.blinkitCommonsKit.base.RvListHolder
+import com.blinkit.blinkitCommonsKit.base.exception.ExceptionHandlerHelper
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.libraries.places.api.net.FindAutocompletePredictionsResponse
 import com.google.android.libraries.places.api.net.PlacesClient
-import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
-import com.grofers.customerapp.common.preferences.PreferencesManager
-import com.grofers.customerapp.network.NetworkConstants
+import com.blinkit.blinkitCommonsKit.network.NetworkConstants
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.service.database.recentSearches.RecentLocationSearchesDao
 import com.grofers.customerapp.service.location.LocationProvider
@@ -19,10 +22,6 @@ import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoR
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
-import com.grofers.quickdelivery.base.ApiParams
-import com.grofers.quickdelivery.base.BaseRepository
-import com.grofers.quickdelivery.base.RvListHolder
-import com.grofers.quickdelivery.base.exception.ExceptionHandlerHelper
 import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CoroutineScope
@@ -71,8 +70,8 @@ class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class
         _getSearchSuggestionsJob = CoroutineScope(Dispatchers.IO).launch(ExceptionHandlerHelper.defaultExceptionHandler) {
             locationService.getSuggestionsForString(
                 query,
-                PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, ""),
-                PreferencesManager.get(CommonLib.SharedPrefsKeys.LATITUDE, ""),
+                LocationHelper.getCurrentLat(),
+                LocationHelper.getCurrentLong(),
                 placesClient
             ) { response ->
                 val predictionList = mutableListOf<GooglePlacesLocationObject>()
