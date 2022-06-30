@@ -32,9 +32,10 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
 
     private var locationPermissionState: LocationPermissionState = LocationPermissionState.RESET
     private var deviceLocationResultCallback: DeviceLocationResultCallback? = null
-    private var locationUpdateType: LocationUpdateType =
-        LocationUpdateType.ONE_SHOT
+    private var locationUpdateType: LocationUpdateType = LocationUpdateType.ONE_SHOT
     private var maxAccurateDistance: Float? = null
+    private var maxAccurateTimeout: Long? = null
+
     override fun onStart() {
         if (mGoogleApiClient != null) {
             mGoogleApiClient?.connect()
@@ -81,11 +82,13 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
     fun detectLocation(
         deviceLocationResultCallback: DeviceLocationResultCallback,
         locationUpdateType: LocationUpdateType,
-        maxAccurateDistance: Float? = null
+        maxAccurateDistance: Float? = null,
+        maxAccurateTimeout: Long? = null
     ) {
         this.deviceLocationResultCallback = deviceLocationResultCallback
         this.locationUpdateType = locationUpdateType
         this.maxAccurateDistance = maxAccurateDistance
+        this.maxAccurateTimeout = maxAccurateTimeout
         if (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)) {
             requestLocation()
         } else {
@@ -147,7 +150,8 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
             this,
             deviceLocationResultCallback,
             locationUpdateType,
-            maxAccurateDistance
+            maxAccurateDistance,
+            maxAccurateTimeout
         )
     }
 

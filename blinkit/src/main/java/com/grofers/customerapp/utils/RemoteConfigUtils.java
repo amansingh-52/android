@@ -432,6 +432,14 @@ public class RemoteConfigUtils {
         return firebaseRemoteConfig.getString(Parameters.MAP_MARKER_TEXT);
     }
 
+    public boolean accurateLocationEnabled() {
+        return firebaseRemoteConfig.getBoolean(Parameters.ACCURATE_LOCATION_ENABLED);
+    }
+
+    public String getMaxAccurateTimeout() {
+        return firebaseRemoteConfig.getString(Parameters.MAX_ACCURATE_TIMEOUT);
+    }
+
     public String getMaxAccurateDistance() {
         return firebaseRemoteConfig.getString(Parameters.MAX_ACCURATE_DISTANCE);
     }
@@ -582,5 +590,7 @@ public class RemoteConfigUtils {
         public static final String NOTIFICATION_CHANNELS = "notification_channels";
         public static final String MISSING_PERMISSION_PROMPT_DATA = "missing_permission_prompt_data";
         public static final String MAX_ACCURATE_DISTANCE = "max_accurate_distance";
+        public static final String ACCURATE_LOCATION_ENABLED = "accurate_location_enabled";
+        public static final String MAX_ACCURATE_TIMEOUT = "max_accurate_timeout";
     }
 }

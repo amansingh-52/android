@@ -657,8 +657,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
                     detectLocation(
                         deviceLocationResultCallback,
-                        LocationUpdateType.ACCURATE_LOCATION,
-                        remoteConfigUtils.maxAccurateDistance.toFloatOrNull()
+                        if (remoteConfigUtils.accurateLocationEnabled()) LocationUpdateType.ACCURATE_LOCATION else LocationUpdateType.ONE_SHOT,
+                        remoteConfigUtils.maxAccurateDistance.toFloatOrNull(),
+                        remoteConfigUtils.maxAccurateTimeout.toLongOrNull()
                     )
                 } else if (LocationHelper.isPreviousLatLonPresent()) {
                     fetchFeedAndConfig(false, null)

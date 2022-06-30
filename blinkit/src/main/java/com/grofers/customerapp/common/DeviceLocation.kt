@@ -34,6 +34,7 @@ object DeviceLocation : LocationListener {
     private val LOCATION_SETTINGS = 111
 
     const val MAX_ACCURACY_VALUE = 100f
+    const val MAX_FETCH_TIME: Long = 5000
 
     /**
      * Provides status of fetching device location
@@ -83,18 +84,23 @@ object DeviceLocation : LocationListener {
     private var locationUpdateType: LocationUpdateType = LocationUpdateType.ONE_SHOT
     private var locationTimer: Long = 0L
     private var maxAccurateDistance: Float = MAX_ACCURACY_VALUE
+    private var maxAccurateTimeout: Long = MAX_FETCH_TIME
 
     fun fetchDeviceLocation(
         context: Context?,
         locationResultCallback: DeviceLocationResultCallback?,
         locationUpdateType: LocationUpdateType,
         maxAccurateDistance: Float?,
+        maxAccurateTimeout: Long? = null
     ) {
         this.context = WeakReference(context)
         this.locationResultCallback = locationResultCallback
         this.locationUpdateType = locationUpdateType
-        if (maxAccurateDistance != null) {
-            this.maxAccurateDistance = maxAccurateDistance
+        maxAccurateDistance?.let {
+            this.maxAccurateDistance = it
+        }
+        maxAccurateTimeout?.let {
+            this.maxAccurateTimeout = it
         }
         PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH)
         startLocationTracking()
@@ -127,10 +133,11 @@ object DeviceLocation : LocationListener {
     }
 
     private fun createLocationRequest() {
-        mLocationRequest = LocationRequest()
-        mLocationRequest?.interval = UPDATE_INTERVAL_IN_MILLISECONDS
-        mLocationRequest?.fastestInterval = FASTEST_UPDATE_INTERVAL_IN_MILLISECONDS
-        mLocationRequest?.priority = LocationRequest.PRIORITY_HIGH_ACCURACY
+        mLocationRequest = LocationRequest.create().apply {
+            interval = UPDATE_INTERVAL_IN_MILLISECONDS
+            fastestInterval = FASTEST_UPDATE_INTERVAL_IN_MILLISECONDS
+            priority = LocationRequest.PRIORITY_HIGH_ACCURACY
+        }
     }
 
     private fun buildLocationSettingsRequest() {
@@ -146,7 +153,7 @@ object DeviceLocation : LocationListener {
         mLocationCallback = object : LocationCallback() {
             override fun onLocationResult(locationResult: LocationResult) {
                 super.onLocationResult(locationResult)
-                locationResult.lastLocation?.let {
+                locationResult.lastLocation.let {
                     currentLocation = it
                     trackDeviceLocationFetched()
                     when (locationUpdateType) {
@@ -336,6 +343,5 @@ object DeviceLocation : LocationListener {
     const val UPDATE_INTERVAL_IN_MILLISECONDS: Long = 30000
     const val FASTEST_UPDATE_INTERVAL_IN_MILLISECONDS: Long = 5000
     const val MAX_LOCATION_SETTINGS_RESOLUTION_COUNT = 5
-    const val MAX_FETCH_TIME: Long = 5000
 
 }
