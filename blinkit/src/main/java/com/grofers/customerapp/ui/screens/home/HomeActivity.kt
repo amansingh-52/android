@@ -535,7 +535,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         lifecycleScope.launch {
             AddressUtils.getAppAddressRefreshFlow().collectLatest {
                 _curAddress = it.address
-                fetchFeedAndConfig(false, null, false)
+                fetchFeedAndConfig(false, null, true)
             }
         }
 
