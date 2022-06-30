@@ -2,10 +2,15 @@ package com.grofers.customerapp.utils;
 
 import android.text.TextUtils;
 
+import androidx.lifecycle.MutableLiveData;
+
+import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigValue;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonSyntaxException;
 import com.google.gson.reflect.TypeToken;
 import com.grofers.customerapp.BuildConfig;
 import com.grofers.customerapp.R;
@@ -121,6 +126,18 @@ public class RemoteConfigUtils {
 
     public String getAppAboutUsText() {
         return serverConfig != null && !TextUtils.isEmpty(serverConfig.getAppAboutUsText()) ? serverConfig.getAppAboutUsText() : null;
+    }
+
+    public MissingLocationPermissionPromptData getMissingPermissionPromptInfo() {
+        String jsonString = firebaseRemoteConfig.getString(Parameters.MISSING_PERMISSION_PROMPT_DATA);
+        try {
+            Gson gson = new GsonBuilder().create();
+            return gson.fromJson(jsonString, new TypeToken<MissingLocationPermissionPromptData>() {
+            }.getType());
+        }
+        catch (JsonSyntaxException json){
+            return null;
+        }
     }
 
     public Map<String, Integer> getProductSkuLimit() {
@@ -563,6 +580,7 @@ public class RemoteConfigUtils {
         public static final String ENABLE_NDK_CRASHES_MONITORING = "enable_ndk_crashes_monitoring";
         public static final String SHOULD_AUTO_UPDATE_LOCATION = "auto_update_location";
         public static final String NOTIFICATION_CHANNELS = "notification_channels";
+        public static final String MISSING_PERMISSION_PROMPT_DATA = "missing_permission_prompt_data";
         public static final String MAX_ACCURATE_DISTANCE = "max_accurate_distance";
     }
 }

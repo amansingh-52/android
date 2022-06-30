@@ -77,19 +77,26 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.InAppUpdateUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
+import com.grofers.quickdelivery.base.action.popup.BlinkitDialogFragment
+import com.grofers.quickdelivery.base.action.popup.BottomShowcaseData
+import com.grofers.quickdelivery.base.interaction.InteractionClickHandler
+import com.grofers.quickdelivery.base.interaction.NextActionListener
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.common.deeplink.PageConstant.ACCOUNT
 import com.grofers.quickdelivery.common.deeplink.PageConstant.HOME
+import com.grofers.quickdelivery.quickDeliveryCrystalPage.base.Provider
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.util.OrderUtils
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
+import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
 import com.grofers.quickdelivery.ui.screens.widgetizedlayout.views.WidgetizedCartStripRemoveActivity
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.commons.network.utils.NetworkUtils
+import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.lib.data.interfaces.TopLevelNavigator
 import com.zomato.ui.lib.data.tab.PageTypeEnum
@@ -111,7 +118,8 @@ import javax.inject.Inject
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
     OnTabReselectedListener, LocationSelectedListener, AeroBarObservable,
     SubTabToTabsFragmentCommunicator,
-    AerobarStateListener, AerobarLayoutListener, WidgetizedCartStripRemoveActivity {
+    AerobarStateListener, AerobarLayoutListener, WidgetizedCartStripRemoveActivity,
+    InteractionClickHandler, Provider, FeedFragment.FeedCallback {
 
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
@@ -767,6 +775,25 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         )
     }
 
+    private fun canPromptForLocationPermission(): Boolean {
+        val hasUserClickedOnPermissionDeny = PermissionUtils.shouldShowRPR(
+            PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION],
+            this
+        )
+        return !canFetchDeviceLatLon() && (homeViewModel.shouldPromptWithSystemPopup() || hasUserClickedOnPermissionDeny) && homeViewModel.canShowLocationPermission()
+    }
+
+    private fun promptForLocationPermission() {
+        homeViewModel.getMissingLocationPromptInfo()
+            ?.let {
+                homeViewModel.requestingLocationPrompt()
+                BlinkitDialogFragment.showFragment(
+                    BottomShowcaseData.getLocationPermissionData(it),
+                    supportFragmentManager
+                )
+            }
+    }
+
     private fun Intent.getDeeplinkString(): String? =
         dataString ?: getStringExtra(CommonLib.BundleConstants.DEEPLINK_URI)
 
@@ -972,4 +999,29 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     ) {
         fetchFeedAndConfig(shouldFetchNearestAddress, selectedAddress)
     }
+
+    override fun handleClickActionEvent(
+        actionData: ActionItemData?,
+        nextActionListener: NextActionListener?
+    ) {
+        if (actionData?.actionType.equals(com.blinkit.blinkitCommonsKit.base.preferences.Constants.Common.ENABLE_PERMISSION)) {
+            detectLocation(
+                deviceLocationResultCallback,
+                DeviceLocation.LocationUpdateType.ONE_SHOT
+            )
+        }
+    }
+
+    override fun <T> get(clazz: Class<T>): T? {
+        if (clazz.isAssignableFrom(InteractionClickHandler::class.java))
+            return this as? T?
+        return null
+    }
+
+    override fun onFeedUpdate() {
+        if (canPromptForLocationPermission()) {
+            promptForLocationPermission()
+        }
+    }
+
 }
