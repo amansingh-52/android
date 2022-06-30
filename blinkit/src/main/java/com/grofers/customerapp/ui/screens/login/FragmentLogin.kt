@@ -324,10 +324,10 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         val privacyPolicy = ResourceUtils.getString(R.string.privacy_policy)
         val finalSpanBuilderStr = SpannableStringBuilder(terms)
         val cs1: ClickableSpan = getClickableSpan(
-            (activity as? ActivityLogin)?.remoteConfigUtils?.termsAndConditionsUrl,
+            (activity as? ActivityLogin)?.remoteConfigUtils?.privacyPolicyUrl
         )
         val cs2: ClickableSpan = getClickableSpan(
-            (activity as? ActivityLogin)?.remoteConfigUtils?.privacyPolicyUrl
+            (activity as? ActivityLogin)?.remoteConfigUtils?.termsAndConditionsUrl
         )
         val dottedUnderlineSpan1 =
             DottedUnderlineSpan(
