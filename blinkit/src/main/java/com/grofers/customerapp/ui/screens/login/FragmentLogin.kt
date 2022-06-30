@@ -53,6 +53,7 @@ import com.grofers.customerapp.utils.LoginSignUpUtils.isValidIndiaMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidMobile
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.base.Provider
+import com.truecaller.android.sdk.TruecallerSDK
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.sushilib.atoms.drawables.SushiIconDrawable
@@ -247,9 +248,8 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     }
 
     private fun isTrueCallerPresent(): Boolean {
-        return if (mContext != null) {
-            CommonLib.isPackageInstalled(getString(R.string.package_name_truecaller), mContext)
-        } else false
+        return context!= null && CommonLib.isPackageInstalled(getString(R.string.package_name_truecaller), mContext) &&
+                TruecallerSDK.getInstance().isUsable
     }
 
     private fun onContinueClicked() {

@@ -97,7 +97,7 @@ ext {
     cleverTapPushTemplates = "1.0.1"
     cleverTapXiaomiSdkVersion = "1.3.0"
     cleverTapSegmentVersion = '1.2.2'
-    segmentVersion = '4.10.4'
+    segmentVersion = '4.9.4'
     branchVersion = '5.1.0'
     placesVersion = '2.6.0'
     gradleToolsVersion = '3.4.2'
