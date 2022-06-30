@@ -7,6 +7,8 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Looper
 import androidx.core.app.ActivityCompat
+import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
+import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.ResolvableApiException
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -81,20 +83,6 @@ object DeviceLocation : LocationListener {
     private var locationUpdateType: LocationUpdateType = LocationUpdateType.ONE_SHOT
     private var locationTimer: Long = 0L
     private var maxAccurateDistance: Float = MAX_ACCURACY_VALUE
-
-    enum class LocationUpdateType {
-        ONE_SHOT,
-
-        /**
-         * In this case requestor needs to call stopFetchingDeviceLocation
-         */
-        REGULAR,
-
-        /**
-         * In this case requestor needs to fetch accurate location upto x meters
-         */
-        ACCURATE_LOCATION
-    }
 
     fun fetchDeviceLocation(
         context: Context?,
@@ -343,13 +331,6 @@ object DeviceLocation : LocationListener {
         properties[EventConstants.Key.LOCATION_UPDATE_TYPE] = locationUpdateType.name
         properties["event_name"] = "Device Location Fetched"
         InteractionAnalytics.trackAction(properties)
-    }
-
-    interface DeviceLocationResultCallback {
-        fun gotLocation(location: Location?) {}
-        fun showLoader() {}
-        fun hideLoader() {}
-        fun failed() {}
     }
 
     const val UPDATE_INTERVAL_IN_MILLISECONDS: Long = 30000

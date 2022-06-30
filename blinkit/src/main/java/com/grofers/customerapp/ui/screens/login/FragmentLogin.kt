@@ -26,6 +26,8 @@ import android.widget.TextView
 import com.blinkit.blinkitCommonsKit.base.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.common.constants.HostAppFlavor
+import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
+import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.google.android.gms.auth.api.credentials.Credential
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -100,7 +102,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                     binding.backButton.visibility = View.GONE
                     binding.skipLogin.visibility = View.VISIBLE
                     (activity as? ActivityLogin)?.detectLocation(object :
-                        DeviceLocation.DeviceLocationResultCallback {
+                        DeviceLocationResultCallback {
                         override fun gotLocation(location: Location?) {
                             location?.let {
                                 LocationHelper.saveAddress(
@@ -111,7 +113,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                                 )
                             }
                         }
-                    }, DeviceLocation.LocationUpdateType.ONE_SHOT)
+                    }, LocationUpdateType.ONE_SHOT)
                 }
                 else -> {
                     binding.backButton.visibility = View.VISIBLE

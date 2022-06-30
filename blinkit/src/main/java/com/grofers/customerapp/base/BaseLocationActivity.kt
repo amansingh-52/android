@@ -2,6 +2,8 @@ package com.grofers.customerapp.base
 
 import android.content.Intent
 import androidx.viewbinding.ViewBinding
+import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
+import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.grofers.blinkitanalytics.PermissionAnalytics
 import com.grofers.blinkitanalytics.PermissionStatus
 import com.grofers.blinkitanalytics.PermissionType
@@ -29,9 +31,9 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
     }
 
     private var locationPermissionState: LocationPermissionState = LocationPermissionState.RESET
-    private var deviceLocationResultCallback: DeviceLocation.DeviceLocationResultCallback? = null
-    private var locationUpdateType: DeviceLocation.LocationUpdateType =
-        DeviceLocation.LocationUpdateType.ONE_SHOT
+    private var deviceLocationResultCallback: DeviceLocationResultCallback? = null
+    private var locationUpdateType: LocationUpdateType =
+        LocationUpdateType.ONE_SHOT
     private var maxAccurateDistance: Float? = null
     override fun onStart() {
         if (mGoogleApiClient != null) {
@@ -77,8 +79,8 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
     }
 
     fun detectLocation(
-        deviceLocationResultCallback: DeviceLocation.DeviceLocationResultCallback,
-        locationUpdateType: DeviceLocation.LocationUpdateType,
+        deviceLocationResultCallback: DeviceLocationResultCallback,
+        locationUpdateType: LocationUpdateType,
         maxAccurateDistance: Float? = null
     ) {
         this.deviceLocationResultCallback = deviceLocationResultCallback
@@ -149,7 +151,7 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
         )
     }
 
-    fun setDeviceLocationResultCallback(deviceLocationResultCallback: DeviceLocation.DeviceLocationResultCallback) {
+    fun setDeviceLocationResultCallback(deviceLocationResultCallback: DeviceLocationResultCallback) {
         this.deviceLocationResultCallback = deviceLocationResultCallback
         DeviceLocation.locationResultCallback = deviceLocationResultCallback
 

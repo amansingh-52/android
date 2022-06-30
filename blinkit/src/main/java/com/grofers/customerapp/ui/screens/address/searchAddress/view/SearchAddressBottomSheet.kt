@@ -15,6 +15,8 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.blinkit.blinkitCommonsKit.base.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorState
+import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
+import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -342,7 +344,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         super.onDetectCurrentLocationClick(flow)
         sendEvent(ViewHolderType.CURRENT_LOCATION)
         (activity as? BaseLocationActivity<*>)?.detectLocation(
-            object : DeviceLocation.DeviceLocationResultCallback {
+            object : DeviceLocationResultCallback {
                 override fun gotLocation(location: Location?) {
                     when {
                         isInResumedState() -> {
@@ -384,7 +386,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                 }
 
             },
-            DeviceLocation.LocationUpdateType.ONE_SHOT
+            LocationUpdateType.ONE_SHOT
         )
     }
 

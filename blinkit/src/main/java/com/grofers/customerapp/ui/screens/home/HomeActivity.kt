@@ -25,6 +25,8 @@ import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.common.helpers.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
+import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.common.models.QdStatusBarConfig
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -167,7 +169,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private val deviceLocationResultCallback by lazy {
         var shouldFetchNearestAddress = false
-        object : DeviceLocation.DeviceLocationResultCallback {
+        object : DeviceLocationResultCallback {
             override fun gotLocation(location: Location?) {
                 super.gotLocation(location)
                 if (location != null) {
@@ -655,7 +657,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
                     detectLocation(
                         deviceLocationResultCallback,
-                        DeviceLocation.LocationUpdateType.ACCURATE_LOCATION,
+                        LocationUpdateType.ACCURATE_LOCATION,
                         remoteConfigUtils.maxAccurateDistance.toFloatOrNull()
                     )
                 } else if (LocationHelper.isPreviousLatLonPresent()) {

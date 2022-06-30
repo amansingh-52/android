@@ -22,7 +22,9 @@ import com.blinkit.blinkitCommonsKit.common.helpers.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.common.helpers.HostAppConstants
 import com.blinkit.blinkitCommonsKit.common.helpers.HostAppConstantsHelper
 import com.blinkit.blinkitCommonsKit.common.models.AppVersion
+import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationDetails
+import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.common.models.UserAddress
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitCallback
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
@@ -58,6 +60,7 @@ import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringM
 import com.grofers.customerapp.network.BlinkitNetworkKit
 import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsHostAppConstants
+import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.ui.aerobar.AeroBar
@@ -249,6 +252,17 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 addressSelectionType: AddressSelectionType
             ) {
                 AddressUtils.openSearchAddressScreenFromDeeplink(activity, addressSelectionType)
+            }
+
+            override fun fetchDeviceLocation(
+                activity: Activity,
+                locationResultCallback: DeviceLocationResultCallback?,
+                locationUpdateType: LocationUpdateType
+            ) {
+                DeviceLocation.fetchDeviceLocation(
+                    activity, locationResultCallback,
+                    locationUpdateType, null
+                )
             }
 
             override fun openSupportChatScreen(
