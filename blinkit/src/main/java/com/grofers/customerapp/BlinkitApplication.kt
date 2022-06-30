@@ -1,14 +1,18 @@
 package com.grofers.customerapp
 
+import android.Manifest
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+import android.content.pm.PackageManager
+import android.location.LocationManager
 import android.os.Process
 import android.view.View
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.app.ActivityCompat
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
@@ -75,6 +79,7 @@ import com.grofers.customerapp.ui.screens.support.utils.ZomatoChatSdkImpl
 import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.grofers.customerapp.uikit.initialize
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.NetworkLoggingUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
@@ -254,15 +259,27 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 AddressUtils.openSearchAddressScreenFromDeeplink(activity, addressSelectionType)
             }
 
-            override fun fetchDeviceLocation(
+            override fun requestDeviceLocation(
                 activity: Activity,
                 locationResultCallback: DeviceLocationResultCallback?,
                 locationUpdateType: LocationUpdateType
             ) {
-                DeviceLocation.fetchDeviceLocation(
-                    activity, locationResultCallback,
-                    locationUpdateType, null
-                )
+                val locationManager = getSystemService(LOCATION_SERVICE) as? LocationManager?
+                if ((PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, activity)
+                            && LocationHelper.isProviderEnabled(locationManager)
+                            && ActivityCompat.checkSelfPermission(
+                        activity,
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
+                        activity,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED)
+                ) {
+                    DeviceLocation.fetchDeviceLocation(
+                        activity, locationResultCallback,
+                        locationUpdateType, null
+                    )
+                }
             }
 
             override fun openSupportChatScreen(
