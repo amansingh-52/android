@@ -124,6 +124,7 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
 
     fun canShowLocationPermission(): Boolean {
         if (getLocationPromptRefreshTimestamp() == 0L) {
+            isLocationRequestedInThisSession = true
             setLocationPromptRefreshTimestamp()
             return false
         }

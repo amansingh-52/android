@@ -629,9 +629,7 @@
         </value>
     </entry>
     <entry>
-        <key>
-            missing_permission_prompt_data
-        </key>
+        <key>missing_permission_prompt_data</key>
         <value>
             {
             "title": "Location permission not enabled",
