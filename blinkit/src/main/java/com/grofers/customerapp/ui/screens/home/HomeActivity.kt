@@ -1009,7 +1009,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         if (actionData?.actionType.equals(com.blinkit.blinkitCommonsKit.base.preferences.Constants.Common.ENABLE_PERMISSION)) {
             detectLocation(
                 deviceLocationResultCallback,
-                DeviceLocation.LocationUpdateType.ONE_SHOT
+                LocationUpdateType.ONE_SHOT
             )
         }
     }

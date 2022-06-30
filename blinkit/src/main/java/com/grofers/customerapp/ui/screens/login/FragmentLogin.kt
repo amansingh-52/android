@@ -174,9 +174,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
             ) {
                 LoginSignUpUtils.isPhoneHintShown = true
                 fetchLoginHints(this)
-                return@setOnTouchListener true
             }
-            false
         }
         binding.inputPhone.setOnEditorActionListener(TextView.OnEditorActionListener { v, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_DONE) {
