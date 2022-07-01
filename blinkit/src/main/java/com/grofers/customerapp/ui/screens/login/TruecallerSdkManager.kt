@@ -39,7 +39,9 @@ class TruecallerSdkManager {
     fun onTrueCallerClicked(activity: FragmentActivity) {
         if (!activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         trackTruecallerClicked()
-        activity?.let { TruecallerSDK.getInstance()?.getUserProfile(it) }
+        if (TruecallerSDK.getInstance().isUsable) {
+            TruecallerSDK.getInstance()?.getUserProfile(activity)
+        }
     }
 
 }
