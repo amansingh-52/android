@@ -66,6 +66,8 @@ android {
 
     buildTypes {
         debug {
+            getIsDefault().set(true)
+
             signingConfig signingConfigs.debug
             zipAlignEnabled false
             debuggable true
@@ -103,6 +105,8 @@ android {
     productFlavors {
         normal { dimension "environment" }
         dev {
+            getIsDefault().set(true)
+
             dimension "environment"
 
             proguardFiles 'devrelease-proguard-rules.pro'
