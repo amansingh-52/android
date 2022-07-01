@@ -376,7 +376,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && lifecycle.currentState.isAtLeast(Lifecycle.State.CREATED))
             if (TruecallerSDK.getInstance()
                     .onActivityResultObtained(this, requestCode, resultCode, data)
             )
