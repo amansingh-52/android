@@ -32,6 +32,7 @@ import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.common.models.UserAddress
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitCallback
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
+import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
@@ -39,6 +40,7 @@ import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.base.init.AnalyticsHostAppConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
@@ -62,8 +64,6 @@ import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
 import com.grofers.customerapp.network.BlinkitNetworkKit
-import com.blinkit.blinkitCommonsKit.network.NetworkConstants
-import com.grofers.blinkitanalytics.base.init.AnalyticsHostAppConstants
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.service.database.DatabaseManager
@@ -77,6 +77,7 @@ import com.grofers.customerapp.ui.screens.support.utils.Constants
 import com.grofers.customerapp.ui.screens.support.utils.JumboAppCommunicatorImpl
 import com.grofers.customerapp.ui.screens.support.utils.ZomatoChatSdkImpl
 import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
+import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.uikit.initialize
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.PermissionUtils
@@ -212,7 +213,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
             override fun onFeedFetched(): FeedResponse? {
                 return ConfigCall.mFeedData
             }
-            
+
             override fun fetchCurrentMerchantId(): Int? {
                 return PreferencesManager.get(CommonLib.MERCHANT_ID, null).toIntOrNull()
             }
@@ -360,6 +361,16 @@ class BlinkitApplication : Application(), Configuration.Provider {
             override fun onPageRenderingCompleted(renderedPage: RenderedPage) {
                 if (renderedPage === RenderedPage.FEED) {
                     stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER)
+                }
+            }
+
+            override fun openExternalDeeplink(context: Context?, webUrl: String?) {
+                if (context != null && webUrl != null) {
+                    ChromeCustomTab.openCustomTab(
+                        webUrl,
+                        context,
+                        remoteConfigUtils = remoteConfigUtils
+                    )
                 }
             }
         }

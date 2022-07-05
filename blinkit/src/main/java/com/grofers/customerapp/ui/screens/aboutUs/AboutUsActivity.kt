@@ -10,7 +10,6 @@ import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.FragmentTransitionUtil.getBackwardAnimatedFragmentTransaction
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.common.deeplink.QDPageModel
-import com.grofers.quickdelivery.ui.screens.orderhistory.BlinkitOrderHistoryActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -49,7 +48,7 @@ class AboutUsActivity : BaseActivity<ActivityAboutUsBinding>() {
         } else if (!isActivityDestroyed() && !isActivityStopped && fragmentId == ID_ABOUT_US_DETAIL) {
             val url = bundle?.getString(CommonLib.BundleConstants.URL)
             url?.let {
-                ChromeCustomTab.openCustomTab(url, this)
+                ChromeCustomTab.openCustomTab(url, this, remoteConfigUtils = remoteConfigUtils)
             }
         }
     }
