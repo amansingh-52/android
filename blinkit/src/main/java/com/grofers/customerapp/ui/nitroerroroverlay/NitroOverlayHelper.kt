@@ -341,6 +341,7 @@ object NitroOverlayHelper {
             return when (it) {
                 LoadingErrorOverlaySizeType.FULL_SCREEN -> OverlaySizeType.FULL_SCREEN
                 LoadingErrorOverlaySizeType.FULL_SCREEN_NO_BOUNDS -> OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                LoadingErrorOverlaySizeType.MINI -> OverlaySizeType.MINI
             }
         }
         return defaultValue
