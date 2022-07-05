@@ -6,7 +6,6 @@ on:
       quick_delivery_branch:
         required: false
         description: Branch of quick delivery sdk (leave empty for pointing to commit head)
-        default: dev
       is_beta:
         required: true
         description: Is this release a beta release
