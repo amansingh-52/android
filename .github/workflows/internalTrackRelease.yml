@@ -131,7 +131,11 @@ jobs:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
         run: |
           echo $SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
-          ./gradlew assembleNormalRelease bundleNormalRelease
+          if $IS_BETA; then
+            ./gradlew blinkit:assembleBetaRelease blinkit:bundleBetaRelease
+          else
+            ./gradlew blinkit:assembleNormalRelease blinkit:bundleNormalRelease
+          fi
       - name: Upload build to play store
         if: success()
         env:
