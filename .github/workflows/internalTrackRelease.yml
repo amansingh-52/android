@@ -66,8 +66,14 @@ jobs:
           b=$(echo ${GITHUB_REF#refs/heads/} | sed 's/\//_/g' | tr '[:upper:]' '[:lower:]')
           outputs_path="blinkit/build/outputs/"
            aws_s3_path="/android/builds/blinkit-release"
-           apk_file="${outputs_path}apk/normal/release/blinkit-normal-release.apk"
-           aab_file="${outputs_path}bundle/normalRelease/blinkit-normal-release.aab"
+          if $IS_BETA
+          then
+            apk_file="${outputs_path}apk/beta/release/blinkit-beta-release.apk"
+            aab_file="${outputs_path}bundle/betaRelease/blinkit-beta-release.aab"
+          else
+            apk_file="${outputs_path}apk/normal/release/blinkit-normal-release.apk"
+            aab_file="${outputs_path}bundle/normalRelease/blinkit-normal-release.aab"
+          fi
            is_beta=${{ github.event.inputs.is_beta }}
            if ${{ github.event.inputs.bump_version }}
            then
