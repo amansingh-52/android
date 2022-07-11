@@ -334,15 +334,6 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 }
             }
 
-            override fun openCommonWidgetizedPage(context: Context?, pageUrl: String) {
-                context?.let {
-                    val intent = Intent(it, CommonWidgetizedActivity::class.java).apply {
-                        this.putExtra(CommonLib.BundleConstants.PAGE_URL, pageUrl)
-                    }
-                    it.startActivity(intent)
-                }
-            }
-
             override fun onPageRenderingCompleted(renderedPage: RenderedPage) {
                 if (renderedPage === RenderedPage.FEED) {
                     stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER)

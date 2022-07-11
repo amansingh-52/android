@@ -10,8 +10,8 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
 import com.grofers.quickdelivery.base.ViewBindingActivity
-import com.grofers.quickdelivery.common.deeplink.QDPageCustomModel
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
+import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
 import java.io.Serializable
 
 class UserAddressesActivity : ViewBindingActivity<ActivityUserAddressesBinding>() {
