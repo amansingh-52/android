@@ -5,8 +5,8 @@ import android.text.TextUtils
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.grofers.quickdelivery.common.deeplink.PageConstant
-import com.grofers.quickdelivery.service.api.Constants
 import com.zomato.ui.atomiclib.utils.getSafely
 import timber.log.Timber
 
@@ -182,7 +182,7 @@ object DeeplinkUtils {
             productId
         )
         builder.appendQueryParameter(CommonLib.BundleConstants.IS_WEBLINK, true.toString())
-        builder.appendQueryParameter(Constants.GrofersApi.PDP_MERCHANT_ID, PreferencesManager.get(CommonLib.MERCHANT_ID, ""))
+        builder.appendQueryParameter(com.grofers.quickdelivery.service.api.Constants.GrofersApi.PDP_MERCHANT_ID, PreferencesManager.get(CommonLib.MERCHANT_ID, ""))
         return builder.build()
     }
 

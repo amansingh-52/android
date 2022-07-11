@@ -2,6 +2,7 @@ package com.grofers.customerapp.ui.screens.aboutUs
 
 import android.os.Bundle
 import android.view.LayoutInflater
+import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.common.CommonLib
@@ -9,7 +10,6 @@ import com.grofers.customerapp.databinding.ActivityAboutUsBinding
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.FragmentTransitionUtil.getBackwardAnimatedFragmentTransaction
 import com.grofers.customerapp.utils.RemoteConfigUtils
-import com.grofers.quickdelivery.common.deeplink.QDPageModel
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 

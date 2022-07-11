@@ -3,8 +3,8 @@ package com.grofers.customerapp.ui.screens.login
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.blinkit.blinkitCommonsKit.base.BaseApiVMImpl
-import com.example.blinkitCommonsKit.base.views.loadingErrorOverlay.ApiRequestType
+import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseApiVMImpl
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.grofers.customerapp.ui.screens.login.models.NumberVerification
 import com.grofers.customerapp.ui.screens.login.models.Verification
 import kotlinx.coroutines.launch

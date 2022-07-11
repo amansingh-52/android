@@ -2,15 +2,13 @@ package com.grofers.customerapp.common.helpers
 
 import android.location.LocationManager
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.common.helpers.AddressAndLocationHelper
-import com.blinkit.blinkitCommonsKit.common.models.LocationDetails
-import com.blinkit.blinkitCommonsKit.common.models.UserAddress
+import com.blinkit.blinkitCommonsKit.models.LocationDetails
+import com.blinkit.blinkitCommonsKit.models.UserAddress
+import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.ui.screens.address.common.models.Address
-import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
-import com.grofers.customerapp.ui.screens.address.common.models.DisplayAddressModel
 import com.grofers.customerapp.utils.AddressUtils
 
 object LocationHelper {

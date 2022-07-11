@@ -1,14 +1,14 @@
 package com.grofers.customerapp.utils
 
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.BlinkitDeeplinkActionData
+import com.blinkit.blinkitCommonsKit.models.BaseWidgetData
 import com.grofers.customerapp.transformers.BType213TypeWalletDetailTransformer
 import com.grofers.quickdelivery.BuildConfig
 import com.grofers.quickdelivery.R
-import com.grofers.quickdelivery.base.action.blinkitaction.BlinkitDeeplinkActionData
-import com.blinkit.blinkitCommonsKit.common.utils.ColorUtil
-import com.blinkit.blinkitCommonsKit.common.utils.Utils
+import com.blinkit.blinkitCommonsKit.utils.ColorUtil
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.grofers.quickdelivery.ui.BaseItemTransformer
 import com.grofers.quickdelivery.ui.WidgetConstants
-import com.grofers.quickdelivery.ui.widgets.common.models.BaseWidgetData
 import com.grofers.quickdelivery.ui.widgets.common.models.WidgetModel
 import com.zomato.commons.logging.ZLogger
 import com.zomato.sushilib.annotations.ColorName
@@ -77,7 +77,7 @@ object BlinkitUniversalTransformer {
             if (data.headerConfig?.showButton == true) {
                 buttonData.text = data.headerConfig?.buttonText
                 buttonData.font = TextSizeData(FontName.BOLD, VariationType.VARIATION_300)
-                buttonData.color = Utils.getAccentColorData()
+                buttonData.color = CommonUtils.getAccentColorData()
                 buttonData.clickAction =
                     ActionItemData(actionData = BlinkitDeeplinkActionData(data.headerConfig?.buttonDeeplink))
             }

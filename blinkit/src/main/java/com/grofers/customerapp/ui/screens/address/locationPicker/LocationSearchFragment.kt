@@ -10,10 +10,12 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
-import com.blinkit.blinkitCommonsKit.base.BaseViewModel
-import com.blinkit.blinkitCommonsKit.base.ui.layout.SpacingHelper
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.base.rv.BaseRecyclerViewInitializerImpl
+import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemVR
+import com.blinkit.blinkitCommonsKit.ui.spacing.SpacingHelper
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.blinkitanalytics.screen.ScreenEventName
@@ -31,7 +33,6 @@ import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.ui.screens.home.HomeActivity
-import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.IOException

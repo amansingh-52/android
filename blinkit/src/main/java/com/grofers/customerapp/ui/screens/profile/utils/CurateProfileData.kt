@@ -1,14 +1,14 @@
 package com.grofers.customerapp.ui.screens.profile.utils
 
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.BlinkitDeeplinkActionData
+import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextItemData
+import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemRendererData
 import com.grofers.customerapp.BuildConfig
-import com.grofers.customerapp.ui.screens.address.locationPicker.ZTextItemData
-import com.grofers.customerapp.ui.screens.address.locationPicker.ZTextViewItemRendererData
 import com.grofers.customerapp.ui.screens.profile.models.ProfileBottomSection
 import com.grofers.customerapp.ui.screens.profile.models.ProfileListingSectionData
 import com.grofers.customerapp.ui.screens.profile.models.ProfileTagSection
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarData
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterData
-import com.grofers.quickdelivery.base.action.blinkitaction.BlinkitDeeplinkActionData
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.text.TextData

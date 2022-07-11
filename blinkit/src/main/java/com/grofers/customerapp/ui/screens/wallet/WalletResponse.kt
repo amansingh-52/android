@@ -1,8 +1,8 @@
 package com.grofers.customerapp.ui.screens.wallet
 
+import com.blinkit.blinkitCommonsKit.models.BaseWidgetData
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
-import com.grofers.quickdelivery.ui.widgets.common.models.BaseWidgetData
 import java.io.Serializable
 
 data class WalletResponse(

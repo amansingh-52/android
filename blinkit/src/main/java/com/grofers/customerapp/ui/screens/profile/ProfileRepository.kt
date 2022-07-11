@@ -1,11 +1,11 @@
 package com.grofers.customerapp.ui.screens.profile
 
-import com.blinkit.blinkitCommonsKit.base.ApiParams
-import com.blinkit.blinkitCommonsKit.base.BaseRepository
-import com.blinkit.blinkitCommonsKit.base.RvListHolder
+import com.blinkit.blinkitCommonsKit.base.api.BaseRepository
+import com.blinkit.blinkitCommonsKit.base.api.interfaces.RvListHolder
+import com.blinkit.blinkitCommonsKit.models.ApiParams
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.google.gson.Gson
 import com.grofers.customerapp.BlinkitApplication
-import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.grofers.customerapp.ui.screens.profile.models.ProfileResponse
 import com.grofers.customerapp.ui.screens.profile.utils.CurateProfileData
 import com.grofers.customerapp.ui.screens.profile.utils.ProfileData

@@ -2,7 +2,7 @@ package com.grofers.customerapp.ui.bottomnavbar.models
 
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
-import com.grofers.quickdelivery.base.action.blinkitaction.BlinkitDeeplinkActionData
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.BlinkitDeeplinkActionData
 import java.io.Serializable
 
 /**

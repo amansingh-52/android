@@ -5,7 +5,13 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
-import com.blinkit.blinkitCommonsKit.base.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.interaction.constants.BlinkitInteractionSources
+import com.blinkit.blinkitCommonsKit.base.rv.BaseRecyclerViewInitializerImpl
+import com.blinkit.blinkitCommonsKit.base.rv.RendererListHelper
+import com.blinkit.blinkitCommonsKit.base.rv.interfaces.BaseRvViewInitializer
+import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
+import com.blinkit.blinkitCommonsKit.ui.interaction.BlinkitSnippetInteractionProvider
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
@@ -14,12 +20,6 @@ import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.databinding.FragmentWalletBinding
 import com.grofers.customerapp.ui.screens.wallet.WalletRepository
 import com.grofers.customerapp.ui.screens.wallet.WalletViewModel
-import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
-import com.grofers.quickdelivery.base.BaseRvViewInitializer
-import com.grofers.quickdelivery.base.interaction.BlinkitInteractionSources
-import com.grofers.quickdelivery.base.interaction.BlinkitSnippetInteractionProvider
-import com.grofers.quickdelivery.base.rv.RendererListHelper
-import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 
 class WalletFragment : BaseToolbarFragment<FragmentWalletBinding>() {
