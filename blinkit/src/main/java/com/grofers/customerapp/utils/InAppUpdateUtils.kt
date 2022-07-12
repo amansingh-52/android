@@ -17,12 +17,13 @@ import com.google.android.play.core.install.model.ActivityResult.RESULT_IN_APP_U
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
+import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.GrofersToast
 import com.grofers.customerapp.core.logger.Log
-import dagger.hilt.android.qualifiers.ApplicationContext
-
+import com.grofers.quickdelivery.base.tracking.Constants
 import java.lang.ref.WeakReference
 import javax.inject.Inject
 
@@ -154,26 +155,26 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) {
         when (resultCode) {
             RESULT_OK -> {
                 Log.d(LOG_TAG, "In app update accepted!", CommonLib.Priority.HIGH)
-//                AnalyticsManager.track(TrackPayload(EventConstants.Name.IN_APP_UPDATE_DIALOG_CLICK, getTrackPayload(EventConstants.Value.DialogClickSource.POSITIVE_BUTTON).toMutableMap()))
+                InteractionAnalytics.trackAction(hashMapOf(Pair(Constants.EVENT_NAME,
+                    EventConstants.Name.IN_APP_UPDATE_DIALOG_CLICK),
+                    Pair(EventConstants.Key.CLICK_SOURCE,
+                        EventConstants.Value.DialogClickSource.POSITIVE_BUTTON)))
             }
             RESULT_IN_APP_UPDATE_FAILED -> {
                 Log.d(LOG_TAG, "In app update flow failed!", CommonLib.Priority.HIGH)
-//                AnalyticsManager.track(TrackPayload(EventConstants.Name.IN_APP_UPDATE_FAILED))
+                InteractionAnalytics.trackAction(hashMapOf(Pair(Constants.EVENT_NAME,
+                    EventConstants.Name.IN_APP_UPDATE_FAILED)))
                 checkForUpdates()
             }
             RESULT_CANCELED -> {
                 Log.d(LOG_TAG, "In app update cancelled!", CommonLib.Priority.HIGH)
                 grofersToast.showToastMessage(remoteConfigUtils.message)
-//                AnalyticsManager.track(TrackPayload(EventConstants.Name.IN_APP_UPDATE_DIALOG_CLICK, getTrackPayload(EventConstants.Value.DialogClickSource.NEGATIVE_BUTTON).toMutableMap()))
+                InteractionAnalytics.trackAction(hashMapOf(Pair(Constants.EVENT_NAME,
+                    EventConstants.Name.IN_APP_UPDATE_DIALOG_CLICK),
+                    Pair(EventConstants.Key.CLICK_SOURCE,
+                        EventConstants.Value.DialogClickSource.NEGATIVE_BUTTON)))
                 checkForUpdates()
             }
         }
     }
-
-//    fun getTrackPayload(clickSource: String): Map<String, String> {
-//        val map = HashMap<String, String>()
-//        map[EventConstants.Key.CLICK_SOURCE] = clickSource
-//        return map
-//    }
-
 }

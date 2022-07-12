@@ -57,7 +57,7 @@
     <string name="detect_my_location">Detect my location</string>
 
     <!--onboarding-->
-    <string name="skip_login">skip login</string>
+    <string name="skip_login">Skip login</string>
     <string name="login_intent">Grocery delivery\nin minutes</string>
     <string name="login_signup_heading"> Log in or sign up </string>
     <string name="enter_mobile_num"><b> Enter mobile number </b></string>
