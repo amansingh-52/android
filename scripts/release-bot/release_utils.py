@@ -7,7 +7,7 @@ ANDROID = "Android"
 QUICK_DELIVERY_SDK = "quick-delivery-sdk-android"
 
 RELEASES_URL_PATTERN = 'https://api.github.com/repos/grofers/{0}/releases'
-LATEST_RELEASE_URL_PATTERN = 'https://api.github.com/repos/grofers/{0}/releases/latest'
+LATEST_RELEASE_URL_PATTERN = 'https://api.github.com/repos/grofers/{0}/git/refs/tags'
 COMPARE_BRANCHES_URL_PATTERN = 'https://api.github.com/repos/grofers/{0}/compare/{1}...{2}'
 TAG_URL_PATTERN = 'https://github.com/grofers/{0}/releases/tag/{1}'
 
@@ -34,7 +34,8 @@ CONTENT_TYPE = 'Content-Type'
 CONTENT_TYPE_JSON = 'application/json'
 AUTHORIZATION = 'Authorization'
 AUTHORIZATION_ACCESS_TOKEN = 'token ' + ACCESS_TOKEN
-
+REF_KEY = 'ref'
+VERSION_PREFIX = 'v'
 
 def get_response_from_github_url(url):
     response = requests.get(url,
@@ -149,7 +150,10 @@ def get_release_track():
 
 #     return ''
 
+def version_to_tuple(v):
+    return tuple(map(int, (v.split("."))))
 
+# Fetches all versions and find the highest one among them
 def get_previous_release_tag(repository):
     # if repository == ANDROID:
     #     previous_release_tag = get_previous_react_release_tag(repository)
@@ -160,8 +164,16 @@ def get_previous_release_tag(repository):
 
     latest_release_url = LATEST_RELEASE_URL_PATTERN.format(repository)
     response = get_response_from_github_url(latest_release_url)
+    latest_release_tag='0'
+    for r in response:
+        if REF_KEY in r:
+            v_idx=r[REF_KEY].index(VERSION_PREFIX)
+            version=r[REF_KEY][v_idx+1:]
+            if version_to_tuple(version)>version_to_tuple(latest_release_tag):
+                latest_release_tag=version
+    version_s=VERSION_PREFIX+str(latest_release_tag)
 
-    return response['tag_name']
+    return version_s
 
 
 def get_commits_since_previous_release(repository):
