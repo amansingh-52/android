@@ -23,9 +23,9 @@ RR  -> MINOR APP VERSION
 PP  -> PATCH VERSION
 */
 // Documentation : https://grofers.atlassian.net/wiki/spaces/PF/pages/2729017347/App+Versioning
-// eg. (280140233) -> MAJOR/BETA APP VER: 014 | MINOR VERSION: 02 | PATCH VERSION: 33
-def appVersionCode = 280140233 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
-def appVersionName = "14.2.33" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
+// eg. (280140300) -> MAJOR APP VER: 014 | PROD/BETA VERSION: 02/03 | MINOR VERSION: 0 | PATCH VERSION: 0
+def appVersionCode = 280140300 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
+def appVersionName = "14.3.0.0" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
 
 def appApiVersionCode = appVersionCode % 100000000
 
@@ -66,6 +66,8 @@ android {
 
     buildTypes {
         debug {
+            getIsDefault().set(true)
+
             signingConfig signingConfigs.debug
             zipAlignEnabled false
             debuggable true
@@ -103,6 +105,8 @@ android {
     productFlavors {
         normal { dimension "environment" }
         dev {
+            getIsDefault().set(true)
+
             dimension "environment"
 
             proguardFiles 'devrelease-proguard-rules.pro'

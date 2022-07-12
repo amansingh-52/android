@@ -7,6 +7,8 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Looper
 import androidx.core.app.ActivityCompat
+import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
+import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.ResolvableApiException
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -30,6 +32,9 @@ import java.lang.ref.WeakReference
  */
 object DeviceLocation : LocationListener {
     private val LOCATION_SETTINGS = 111
+
+    const val MAX_ACCURACY_VALUE = 100f
+    const val MAX_FETCH_TIME: Long = 5000
 
     /**
      * Provides status of fetching device location
@@ -77,24 +82,26 @@ object DeviceLocation : LocationListener {
     private var context: WeakReference<Context?>? = null
     var locationResultCallback: DeviceLocationResultCallback? = null
     private var locationUpdateType: LocationUpdateType = LocationUpdateType.ONE_SHOT
-
-    enum class LocationUpdateType {
-        ONE_SHOT,
-
-        /**
-         * In this case requestor needs to call stopFetchingDeviceLocation
-         */
-        REGULAR
-    }
+    private var locationTimer: Long = 0L
+    private var maxAccurateDistance: Float = MAX_ACCURACY_VALUE
+    private var maxAccurateTimeout: Long = MAX_FETCH_TIME
 
     fun fetchDeviceLocation(
         context: Context?,
         locationResultCallback: DeviceLocationResultCallback?,
-        locationUpdateType: LocationUpdateType
+        locationUpdateType: LocationUpdateType,
+        maxAccurateDistance: Float?,
+        maxAccurateTimeout: Long? = null
     ) {
         this.context = WeakReference(context)
         this.locationResultCallback = locationResultCallback
         this.locationUpdateType = locationUpdateType
+        maxAccurateDistance?.let {
+            this.maxAccurateDistance = it
+        }
+        maxAccurateTimeout?.let {
+            this.maxAccurateTimeout = it
+        }
         PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH)
         startLocationTracking()
     }
@@ -126,10 +133,11 @@ object DeviceLocation : LocationListener {
     }
 
     private fun createLocationRequest() {
-        mLocationRequest = LocationRequest()
-        mLocationRequest?.interval = UPDATE_INTERVAL_IN_MILLISECONDS
-        mLocationRequest?.fastestInterval = FASTEST_UPDATE_INTERVAL_IN_MILLISECONDS
-        mLocationRequest?.priority = LocationRequest.PRIORITY_HIGH_ACCURACY
+        mLocationRequest = LocationRequest.create().apply {
+            interval = UPDATE_INTERVAL_IN_MILLISECONDS
+            fastestInterval = FASTEST_UPDATE_INTERVAL_IN_MILLISECONDS
+            priority = LocationRequest.PRIORITY_HIGH_ACCURACY
+        }
     }
 
     private fun buildLocationSettingsRequest() {
@@ -145,10 +153,29 @@ object DeviceLocation : LocationListener {
         mLocationCallback = object : LocationCallback() {
             override fun onLocationResult(locationResult: LocationResult) {
                 super.onLocationResult(locationResult)
-                if (locationResult.lastLocation != null) {
-                    currentLocation = locationResult.lastLocation
+                locationResult.lastLocation.let {
+                    currentLocation = it
                     trackDeviceLocationFetched()
                     when (locationUpdateType) {
+                        LocationUpdateType.ACCURATE_LOCATION -> {
+                            if (it.accuracy < maxAccurateDistance || System.currentTimeMillis() > locationTimer.plus(
+                                    MAX_FETCH_TIME
+                                )
+                            ) {
+                                locationResultCallback?.apply {
+                                    hideLoader()
+                                    gotLocation(currentLocation)
+                                    PerformanceMonitoringManager.stopTrace(
+                                        PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH
+                                    )
+                                }
+                                stopDeviceLocationUpdates()
+                            } else {
+                                locationResultCallback?.apply {
+                                    showLoader()
+                                }
+                            }
+                        }
                         LocationUpdateType.REGULAR -> locationResultCallback?.apply {
                             hideLoader()
                             gotLocation(currentLocation)
@@ -158,7 +185,9 @@ object DeviceLocation : LocationListener {
                             locationResultCallback?.apply {
                                 hideLoader()
                                 gotLocation(currentLocation)
-                                PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH)
+                                PerformanceMonitoringManager.stopTrace(
+                                    PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH
+                                )
                             }
                             stopDeviceLocationUpdates()
                         }
@@ -234,6 +263,23 @@ object DeviceLocation : LocationListener {
         location.let {
             currentLocation = location
             when (locationUpdateType) {
+                LocationUpdateType.ACCURATE_LOCATION -> {
+                    if (it.accuracy < maxAccurateDistance || System.currentTimeMillis() > locationTimer.plus(
+                            MAX_FETCH_TIME
+                        )
+                    ) {
+                        locationResultCallback?.apply {
+                            hideLoader()
+                            gotLocation(currentLocation)
+                            PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH)
+                        }
+                        stopDeviceLocationUpdates()
+                    } else {
+                        locationResultCallback?.apply {
+                            showLoader()
+                        }
+                    }
+                }
                 LocationUpdateType.REGULAR -> locationResultCallback?.apply {
                     hideLoader()
                     gotLocation(location)
@@ -261,16 +307,21 @@ object DeviceLocation : LocationListener {
                     Manifest.permission.ACCESS_COARSE_LOCATION
                 ) == PackageManager.PERMISSION_GRANTED
             ) {
-                val looper = Looper.myLooper()
-                if (mLocationRequest != null && mLocationCallback != null && looper != null) {
-                    mLocationRequest?.let { locationRequest ->
-                        mLocationCallback?.let { locationCallback ->
-                            mFusedLocationClient?.requestLocationUpdates(
-                                locationRequest,
-                                locationCallback, looper
-                            )
-                        }
-                    }
+                locationTimer = System.currentTimeMillis()
+                requestLocationUpdates()
+            }
+        }
+    }
+
+    private fun requestLocationUpdates() {
+        val looper = Looper.myLooper()
+        if (mLocationRequest != null && mLocationCallback != null && looper != null) {
+            mLocationRequest?.let { locationRequest ->
+                mLocationCallback?.let { locationCallback ->
+                    mFusedLocationClient?.requestLocationUpdates(
+                        locationRequest,
+                        locationCallback, looper
+                    )
                 }
             }
         }
@@ -278,20 +329,15 @@ object DeviceLocation : LocationListener {
 
     private fun trackDeviceLocationFetched() {
         val properties = hashMapOf<String, Any?>()
-        properties[EventConstants.Key.POST_CHANGE_LATITUDE] =  currentLocation?.latitude.toString()
+        properties[EventConstants.Key.POST_CHANGE_LATITUDE] = currentLocation?.latitude.toString()
         properties[EventConstants.Key.POST_CHANGE_LONGITUDE] = currentLocation?.longitude.toString()
-        properties[EventConstants.Key.LOCATION_FETCH_ACCURACY] = currentLocation?.accuracy.toString()
-        properties[EventConstants.Key.LOCATION_FETCH_ALTITUDE] = currentLocation?.altitude.toString()
+        properties[EventConstants.Key.LOCATION_FETCH_ACCURACY] =
+            currentLocation?.accuracy.toString()
+        properties[EventConstants.Key.LOCATION_FETCH_ALTITUDE] =
+            currentLocation?.altitude.toString()
         properties[EventConstants.Key.LOCATION_UPDATE_TYPE] = locationUpdateType.name
         properties["event_name"] = "Device Location Fetched"
         InteractionAnalytics.trackAction(properties)
-    }
-
-    interface DeviceLocationResultCallback {
-        fun gotLocation(location: Location?) {}
-        fun showLoader() {}
-        fun hideLoader() {}
-        fun failed() {}
     }
 
     const val UPDATE_INTERVAL_IN_MILLISECONDS: Long = 30000

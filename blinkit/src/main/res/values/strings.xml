@@ -164,6 +164,8 @@
     <string name="host_branch_link_blinkit_com">link.blinkit.com</string>
     <string name="host_branch_blnkt_alter_com">blnkt-alternate.com</string>
     <string name="confirm_location">Confirm Location</string>
+    <string name="unknown_url">Unknown Url</string>
+    <string name="login_terms">By continuing, you agree to our \n Terms of service &amp;  Privacy policy</string>
     <string name="recipients_name">Recipient\'s name</string>
 
     <string-array name="host_branch_app_links">

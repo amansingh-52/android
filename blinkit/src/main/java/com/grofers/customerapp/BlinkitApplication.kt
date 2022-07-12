@@ -1,14 +1,18 @@
 package com.grofers.customerapp
 
+import android.Manifest
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+import android.content.pm.PackageManager
+import android.location.LocationManager
 import android.os.Process
 import android.view.View
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.app.ActivityCompat
 import androidx.core.net.toUri
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
@@ -22,10 +26,13 @@ import com.blinkit.blinkitCommonsKit.common.helpers.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.common.helpers.HostAppConstants
 import com.blinkit.blinkitCommonsKit.common.helpers.HostAppConstantsHelper
 import com.blinkit.blinkitCommonsKit.common.models.AppVersion
+import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationDetails
+import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.common.models.UserAddress
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitCallback
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
+import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
@@ -33,6 +40,7 @@ import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.base.init.AnalyticsHostAppConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
@@ -45,6 +53,7 @@ import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
 import com.grofers.customerapp.common.BlinkitDatabaseManager
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
@@ -55,8 +64,7 @@ import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
 import com.grofers.customerapp.network.BlinkitNetworkKit
-import com.blinkit.blinkitCommonsKit.network.NetworkConstants
-import com.grofers.blinkitanalytics.base.init.AnalyticsHostAppConstants
+import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.ui.aerobar.AeroBar
@@ -69,8 +77,10 @@ import com.grofers.customerapp.ui.screens.support.utils.Constants
 import com.grofers.customerapp.ui.screens.support.utils.JumboAppCommunicatorImpl
 import com.grofers.customerapp.ui.screens.support.utils.ZomatoChatSdkImpl
 import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
+import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.uikit.initialize
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.NetworkLoggingUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
@@ -86,6 +96,7 @@ import com.grofers.quickdelivery.base.init.RenderedPage
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.common.preferences.PreferencesManagerHelper.CART_ID
+import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
 import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.commons.helpers.BasePreferencesManager
@@ -199,6 +210,10 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 ZCrashLogger.logMessage(logMessage)
             }
 
+            override fun onFeedFetched(): FeedResponse? {
+                return ConfigCall.mFeedData
+            }
+
             override fun fetchCurrentMerchantId(): Int? {
                 return PreferencesManager.get(CommonLib.MERCHANT_ID, null).toIntOrNull()
             }
@@ -243,6 +258,29 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 addressSelectionType: AddressSelectionType
             ) {
                 AddressUtils.openSearchAddressScreenFromDeeplink(activity, addressSelectionType)
+            }
+
+            override fun requestDeviceLocation(
+                activity: Activity,
+                locationResultCallback: DeviceLocationResultCallback?,
+                locationUpdateType: LocationUpdateType
+            ) {
+                val locationManager = getSystemService(LOCATION_SERVICE) as? LocationManager?
+                if ((PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, activity)
+                            && LocationHelper.isProviderEnabled(locationManager)
+                            && ActivityCompat.checkSelfPermission(
+                        activity,
+                        Manifest.permission.ACCESS_FINE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
+                        activity,
+                        Manifest.permission.ACCESS_COARSE_LOCATION
+                    ) == PackageManager.PERMISSION_GRANTED)
+                ) {
+                    DeviceLocation.fetchDeviceLocation(
+                        activity, locationResultCallback,
+                        locationUpdateType, null
+                    )
+                }
             }
 
             override fun openSupportChatScreen(
@@ -323,6 +361,16 @@ class BlinkitApplication : Application(), Configuration.Provider {
             override fun onPageRenderingCompleted(renderedPage: RenderedPage) {
                 if (renderedPage === RenderedPage.FEED) {
                     stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER)
+                }
+            }
+
+            override fun openExternalDeeplink(context: Context?, webUrl: String?) {
+                if (context != null && webUrl != null) {
+                    ChromeCustomTab.openCustomTab(
+                        webUrl,
+                        context,
+                        remoteConfigUtils = remoteConfigUtils
+                    )
                 }
             }
         }

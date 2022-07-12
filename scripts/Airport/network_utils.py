@@ -66,7 +66,7 @@ def getPrInfo(repoName, prNumber, token):
         }
         headers = {"Authorization": "token " + token}
         prRequest = requests.post(
-            BASE_URL, 
+            BASE_URL,
             json = {'query': prInfoQuery, 'variables': inputVariables},
             headers = headers)
 
