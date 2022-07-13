@@ -590,7 +590,6 @@
     <entry>
         <key>notification_channels</key>
         <value>
-            <value>
                 {
                 "create": [
                 {
@@ -619,15 +618,27 @@
                 },
                 {
                 "id": "others",
-                "name": "Others",
-                "desc": "Miscellaneous channel which will help us in mapping new undefined
-                notifications",
-                "importance": 3
-                }
-                ],
-                "delete": []
-                }
-            </value>
+            "name": "Others",
+            "desc": "Miscellaneous channel which will help us in mapping new undefined
+            notifications",
+            "importance": 3
+            }
+            ],
+            "delete": []
+            }
         </value>
+    </entry>
+    <entry>
+        <key>missing_permission_prompt_data</key>
+        <value>
+            {
+            "title": "Location permission not enabled",
+            "subtitle": "Please enable location permission for a better delivery experience",
+            "num_of_days": -1,
+            "frequency": -1,
+            "prompt_with_system_dialog": false
+            }
+        </value>
+
     </entry>
 </defaultsMap>

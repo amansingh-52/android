@@ -18,6 +18,7 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager.putStri
 import com.blinkit.blinkitCommonsKit.common.helpers.APP_REFRESH_TRIGGER
 import com.blinkit.blinkitCommonsKit.common.helpers.AppRefreshHelper
 import com.blinkit.blinkitCommonsKit.common.models.QdStatusBarConfig
+import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -32,7 +33,6 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.ActivityLoginBinding
-import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.grofers.customerapp.ui.screens.login.interfaces.ButtonClickListener
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
@@ -51,7 +51,6 @@ import com.truecaller.android.sdk.ITrueCallback
 import com.truecaller.android.sdk.TrueError
 import com.truecaller.android.sdk.TrueProfile
 import com.truecaller.android.sdk.TruecallerSDK
-import com.truecaller.android.sdk.TruecallerSdkScope
 import com.zomato.commons.helpers.ResourceUtils
 import dagger.hilt.android.AndroidEntryPoint
 import io.branch.referral.Branch
@@ -319,7 +318,11 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
                 if (!isActivityDestroyed() && !isFinishing && isInstanceStateRestored) {
                     val url = bundle?.getString(CommonLib.BundleConstants.URL)
                     url?.let {
-                        ChromeCustomTab.openCustomTab(url, this)
+                        ChromeCustomTab.openCustomTab(
+                            url,
+                            this,
+                            remoteConfigUtils = remoteConfigUtils
+                        )
                     }
                 }
             }/*
@@ -376,7 +379,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && lifecycle.currentState.isAtLeast(Lifecycle.State.CREATED))
             if (TruecallerSDK.getInstance()
                     .onActivityResultObtained(this, requestCode, resultCode, data)
             )

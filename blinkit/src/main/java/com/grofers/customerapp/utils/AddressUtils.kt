@@ -345,7 +345,7 @@ object AddressUtils {
         val bundle = Bundle()
         bundle.putString(
             CustomDialogBox.TITLE,
-            "location permission denied"
+            "Location permission denied"
         )
         bundle.putString(
             CustomDialogBox.MESSAGE,

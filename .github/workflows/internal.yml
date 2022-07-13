@@ -20,7 +20,7 @@ env:
   AWS_S3_BUCKET: ${{ secrets.AWS_S3_BUCKET }}
   IS_AIRPORT: ${{ contains(github.event.pull_request.labels.*.name, 'Airport-Public') || contains(github.event.pull_request.labels.*.name, 'Airport') }}
   IS_AIRPORT_PUBLIC: ${{ contains(github.event.pull_request.labels.*.name, 'Airport-Public') }}
-  
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -47,7 +47,7 @@ jobs:
         with:
           role-to-assume: ${{ secrets.ARN_AWS }}
           role-session-name: AirportSession
-          aws-region: ap-southeast-1
+          aws-region: ${{ secrets.AWS_REGION }}
 
       - name: Set up environment
         run: |
@@ -57,11 +57,12 @@ jobs:
 
           echo "BRANCH=$b" >> $GITHUB_ENV
           echo "APP_ID=$app_id" >> $GITHUB_ENV
+          find $GITHUB_WORKSPACE -type f -name "*.pro" -exec sed -i 's/optimizationpasses 5/optimizationpasses 1/' {} \;
 
           outputs_path="blinkit/build/outputs/"
           if ${{ github.event.inputs.quick_delivery_branch != '' }}
           then
-            bash scripts/quick_delivery_checkout.sh $GITHUB_WORKSPACE ${{ github.event.inputs.quick_delivery_branch }}  
+            bash scripts/quick_delivery_checkout.sh $GITHUB_WORKSPACE ${{ github.event.inputs.quick_delivery_branch }}
           fi
           if ${{ env.IS_AIRPORT_PUBLIC == 'true' }}; then
             apk_file="${outputs_path}apk/normal/release/blinkit-normal-release.apk"
@@ -116,10 +117,10 @@ jobs:
         run: |
           if ${{ env.IS_AIRPORT_PUBLIC == 'true' }}; then
             echo $SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
-            ./gradlew assembleNormalRelease
+            ./gradlew blinkit:assembleNormalRelease
           else
             echo $SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
-            ./gradlew assembleDevRelease
+            ./gradlew blinkit:assembleDevRelease
             
           fi
       - name: Upload to S3

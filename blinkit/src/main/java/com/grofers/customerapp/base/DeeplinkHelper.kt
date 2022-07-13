@@ -8,6 +8,9 @@ import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
 import com.grofers.customerapp.common.deeplink.BlinkitModelFetcher
 import com.grofers.customerapp.ui.screens.home.HomeActivity
+import com.grofers.customerapp.ui.webviews.ChromeCustomTab
+import com.grofers.customerapp.ui.webviews.QDCustomTabModel
+import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.action.blinkitaction.BlinkitDeeplinkActionData
 import com.grofers.quickdelivery.common.deeplink.QDBaseModel
@@ -24,7 +27,11 @@ const val DEEPLINK_MODEL = "model"
 
 class DeeplinkHelper {
 
-    fun handleDeeplinkActionData(context: Context, deeplink: String, extraParams: Map<String, Any>? = null) {
+    fun handleDeeplinkActionData(
+        context: Context,
+        deeplink: String,
+        extraParams: Map<String, Any>? = null
+    ) {
         val isDeeplinkHandled =
             QuickDeliveryLib.getQuickDeliveryCommunicator().handleDeeplink(context, deeplink)
         if (isDeeplinkHandled) {
@@ -50,15 +57,28 @@ class DeeplinkHelper {
         }
     }
 
-    private fun fireDeeplink(context: Context, model: QDBaseModel? = null, customIntent: Intent? = null) {
-        if(customIntent != null) {
+    private fun fireDeeplink(
+        context: Context,
+        model: QDBaseModel? = null,
+        customIntent: Intent? = null
+    ) {
+        if (customIntent != null) {
             context.startActivity(customIntent)
             return
         }
 
-        if(ignoreDeeplink(context, model)) return
+        if (ignoreDeeplink(context, model)) return
 
-        when(model) {
+        when (model) {
+            is QDCustomTabModel -> {
+                model.url?.let {
+                    ChromeCustomTab.openCustomTab(
+                        it,
+                        context,
+                        remoteConfigUtils = model.remoteConfigUtils
+                    )
+                }
+            }
             is QDPageCustomModel -> {
                 val intent = Intent(context, model.clazz).apply {
                     putExtras(Bundle().apply {
@@ -90,11 +110,16 @@ class DeeplinkHelper {
         }
     }
 
-    fun openNativeDeeplink(context: Context,deeplink: String?) {
-        if(deeplink.isNullOrEmpty() || Uri.parse(deeplink).host == null) {
+    fun openNativeDeeplink(
+        context: Context,
+        deeplink: String?,
+        remoteConfigUtils: RemoteConfigUtils
+    ) {
+        if (deeplink.isNullOrEmpty() || Uri.parse(deeplink).host == null) {
             return
         }
-        handleDeeplinkActionData(context, deeplink)
+
+        handleDeeplinkActionData(context, deeplink, mapOf(Pair("remote_config", remoteConfigUtils)))
     }
 
     private fun ignoreDeeplink(context: Context, model: QDBaseModel?): Boolean {

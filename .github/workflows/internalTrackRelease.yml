@@ -1,0 +1,238 @@
+name: Play store internal release
+
+on:
+  workflow_dispatch:
+    inputs:
+      quick_delivery_branch:
+        required: false
+        description: Branch of quick delivery sdk (leave empty for pointing to commit head)
+      is_beta:
+        required: true
+        description: Is this release a beta release
+        type: boolean
+        default: false
+      bump_version:
+        required: true
+        description: Do you need to bump version for the scripts
+        type: boolean
+        default: false
+      update_type:
+        required: true
+        type: choice
+        description: Update type of version
+        default: patch
+        options:
+          - major
+          - minor
+          - beta
+          - patch
+env:
+  GITHUB_TOKEN: ${{ secrets.PAT_CI }}
+  BLINKIT_SLACK_TOKEN: ${{ secrets.BLINKIT_SLACK_TOKEN }}
+  QD_COMMITISH_BRANCH: "dev"
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+      actions: write
+
+    steps:
+      - uses: actions/checkout@v2
+        with:
+          token: ${{ secrets.PAT_CI }}
+          submodules: true
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          role-to-assume: ${{ secrets.ARN_AWS }}
+          role-session-name: AirportSession
+          aws-region: ${{ secrets.AWS_REGION }}
+      - name: Setup python
+        if: success()
+        uses: actions/setup-python@v2
+        with:
+          token: ${{ secrets.PAT_CI }}
+          python-version: "3.8.6"
+          architecture: "x64"
+      - name: Setup pip
+        if: success()
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ./scripts/terminal-setup/py-requirements.txt
+      - name: Set up environment
+        run: |
+          b=$(echo ${GITHUB_REF#refs/heads/} | sed 's/\//_/g' | tr '[:upper:]' '[:lower:]')
+          outputs_path="blinkit/build/outputs/"
+           aws_s3_path="/android/builds/blinkit-release"
+           apk_file="${outputs_path}apk/normal/release/blinkit-normal-release.apk"
+           aab_file="${outputs_path}bundle/normalRelease/blinkit-normal-release.aab"
+           is_beta=${{ github.event.inputs.is_beta }}
+           if ${{ github.event.inputs.bump_version }}
+           then
+              cd scripts;UPDATE_TYPE=${{ github.event.inputs.update_type }} python3 bump_version.py; cd ..
+            fi
+
+          aws_apk_path="${aws_s3_path}.apk"
+          aws_aab_path="${aws_s3_path}.aab"
+          if ${{ github.event.inputs.quick_delivery_branch != '' }}
+          then
+            bash scripts/quick_delivery_checkout.sh $GITHUB_WORKSPACE ${{ github.event.inputs.quick_delivery_branch }}
+          fi
+
+          echo "AWS_APK_PATH=$aws_apk_path" >> $GITHUB_ENV
+          echo "AWS_AAB_PATH=$aws_aab_path" >> $GITHUB_ENV
+          echo "APK_FILE=$apk_file" >> $GITHUB_ENV
+          echo "AAB_FILE=$aab_file" >> $GITHUB_ENV
+          echo "IS_BETA=$is_beta" >> $GITHUB_ENV
+          echo "BRANCH=$branch" >> $GITHUB_ENV
+          version_name="$(cd scripts;UPDATE_TYPE=${{ github.event.inputs.update_type }} python3 get_version.py;cd ..)"
+          tag="v${version_name}"
+          app_id="release_test-${tag}"
+          echo "VERSION_NAME=$version_name" >> $GITHUB_ENV
+          echo "TAG=$tag" >> $GITHUB_ENV
+          if $IS_BETA; then
+            release_type="beta"
+          else
+            release_type="production"
+          fi
+          qd_tag=`python $GITHUB_WORKSPACE/scripts/release-bot/get_qd_release.py`
+          gh_changelog_qd=`python $GITHUB_WORKSPACE/scripts/release-bot/slack_helper.py "get-github-changelog" $version_name $release_type 'qd'`
+          gh_changelog_android=`python $GITHUB_WORKSPACE/scripts/release-bot/slack_helper.py "get-github-changelog" $version_name $release_type 'Android' $qd_tag`
+
+          CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --query authorizationToken --output text)"
+          echo "::add-mask::$CODEARTIFACT_AUTH_TOKEN"
+          echo "CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN" >> $GITHUB_ENV
+
+          echo "GH_CHANGELOG_QD<<EOF" >> $GITHUB_ENV
+          echo "$gh_changelog_qd" >> $GITHUB_ENV
+          echo "EOF" >> $GITHUB_ENV
+
+          echo "GH_CHANGELOG_ANDROID<<EOF" >> $GITHUB_ENV
+          echo "$gh_changelog_android" >> $GITHUB_ENV
+          echo "EOF" >> $GITHUB_ENV
+
+          echo "QD_TAG=$qd_tag" >> $GITHUB_ENV
+
+          echo "y" | sudo ${ANDROID_HOME}/tools/bin/sdkmanager --install
+          echo "APP_ID=$app_id" >> $GITHUB_ENV
+      - name: Set up JDK 11
+        uses: actions/setup-java@v2.4.0
+        with:
+          java-version: 11
+          distribution: "adopt"
+      - name: Copy CI gradle.properties
+        run: mkdir -p ~/.gradle ; cp .github/ci-gradle.properties ~/.gradle/gradle.properties
+      - name: Build with Gradle
+        if: success()
+        env:
+          SIGNING_PASS: ${{ secrets.SIGNING_PASS }}
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+        run: |
+          echo $SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
+          ./gradlew blinkit:assembleNormalRelease  blinkit:bundleNormalRelease
+      - name: Upload build to play store
+        if: success()
+        env:
+          PLAY_SERVICE_ACCOUNT_CREDS: ${{ secrets.PLAY_SERVICE_ACCOUNT_CREDS }}
+        run: |
+          python scripts/release-bot/releasemaker.py "internal" "$PLAY_SERVICE_ACCOUNT_CREDS" "upload-aab" ${{ env.AAB_FILE }} ${{ env.VERSION_NAME }}
+      - name: Upload to S3
+        if: success()
+        env:
+          AWS_S3_BUCKET: ${{ secrets.AWS_S3_BUCKET }}
+        run: |
+          if $IS_BETA; then
+            aws s3 cp ${{ env.APK_FILE }} s3://${{ env.AWS_S3_BUCKET }}${{ format('/android/builds/blinkit-beta{0}.apk', env.VERSION_NAME) }} --acl bucket-owner-full-control
+            aws s3 cp ${{ env.AAB_FILE }} s3://${{ env.AWS_S3_BUCKET }}${{ format('/android/builds/blinkit-betaaab{0}.aab', env.VERSION_NAME) }} --acl bucket-owner-full-control
+          else
+            aws s3 cp ${{ env.APK_FILE }} s3://${{ env.AWS_S3_BUCKET }}${{ format('/android/builds/blinkit-prod{0}.apk', env.VERSION_NAME) }} --acl bucket-owner-full-control
+            aws s3 cp ${{ env.AAB_FILE }} s3://${{ env.AWS_S3_BUCKET }}${{ format('/android/builds/blinkit-prodaab{0}.aab', env.VERSION_NAME) }} --acl bucket-owner-full-control
+          fi
+      - name: Update on Airport
+        id: airport-update
+        if: success()
+        env:
+          FIRESTORE_CREDS: ${{ secrets.FIRESTORE_CREDS }}
+          FCM_TOKEN: ${{ secrets.AIRPORT_FCM_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.PAT_CI }}
+        run: |
+          if $IS_BETA; then
+            app_link="http://zoma.to/blinkit/beta${{ env.VERSION_NAME }}"
+            build_name="Beta - ${{ env.VERSION_NAME }}"
+          else
+            app_link="http://zoma.to/blinkit/prod${{ env.VERSION_NAME }}"
+            build_name="Release - ${{ env.VERSION_NAME }}"
+          fi
+          echo "APP_LINK=$app_link" >> $GITHUB_ENV
+
+          is_release="true"
+          is_recurring_build="true"
+          bash $GITHUB_WORKSPACE/scripts/Airport/airport_update.sh "$FIRESTORE_CREDS" "$FCM_TOKEN" "$is_recurring_build" "$app_link" "${{ env.APP_ID }}" "$is_release" "$build_name" ""
+      - name: Publish quick delivery release on github
+        id: create_release_quick_delivery
+        if: success()
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.PAT_CI }}
+        with:
+          tag_name: ${{ env.QD_TAG }}
+          release_name: ${{ env.QD_TAG }}
+          repo: quick-delivery-sdk-android
+          commitish: ${{ env.QD_COMMITISH_BRANCH }}
+          body: |
+            ${{ env.GH_CHANGELOG_QD }}
+
+          draft: false
+          prerelease: ${{ github.event.inputs.is_beta }}
+      - name: Publish release on github
+        id: create_release
+        if: success()
+        uses: actions/create-release@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.PAT_CI }}
+        with:
+          tag_name: ${{ env.TAG }}
+          release_name: ${{ env.VERSION_NAME }}
+          body: |
+            ${{ env.GH_CHANGELOG_ANDROID }}
+          draft: false
+          prerelease: ${{ github.event.inputs.is_beta }}
+      - name: Upload AAB Release Asset
+        id: upload-aab-release-asset
+        if: success()
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.PAT_CI }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ${{ env.AAB_FILE }}
+          asset_name: blinkit-${{ env.VERSION_NAME }}.aab
+          asset_content_type: application/zip
+      - name: Upload APK Release Asset
+        id: upload-apk-release-asset
+        if: success()
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.PAT_CI }}
+        with:
+          upload_url: ${{ steps.create_release.outputs.upload_url }}
+          asset_path: ${{ env.APK_FILE }}
+          asset_name: blinkit-${{ env.VERSION_NAME }}.apk
+          asset_content_type: application/zip
+      - name: Communication
+        if: success()
+        env:
+          FRONTEND_CHAPTER_SLACK_CHANNEL_ID: ${{ secrets.FRONTEND_CHAPTER_SLACK_CHANNEL_ID }}
+          BLINKIT_SLACK_WORKSPACE_ID: ${{ secrets.BLINKIT_SLACK_WORKSPACE_ID }}
+          BLINKIT_SLACK_TOKEN: ${{ secrets.BLINKIT_SLACK_TOKEN }}
+        run: |
+          if $IS_BETA; then
+            release_type="beta"
+          else
+            release_type="prod"
+          fi
+          ls $GITHUB_WORKSPACE/scripts/release-bot/
+          chmod +x $GITHUB_WORKSPACE/scripts/release-bot/slack_helper.py
+          python $GITHUB_WORKSPACE/scripts/release-bot/slack_helper.py "post" $BLINKIT_SLACK_TOKEN ${{ env.VERSION_NAME }} $release_type ${{ env.APP_LINK }}

@@ -5,22 +5,22 @@ import android.telephony.TelephonyManager
 import android.text.TextUtils
 import android.util.Patterns
 import androidx.fragment.app.Fragment
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.google.android.gms.auth.api.credentials.CredentialPickerConfig
 import com.google.android.gms.auth.api.credentials.Credentials
 import com.google.android.gms.auth.api.credentials.HintRequest
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.customerapp.common.CommonLib
-import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import io.branch.referral.Branch
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.quickdelivery.ui.utils.ProductUtils
 import com.zomato.chatsdk.init.ChatSdk
+import io.branch.referral.Branch
 
 object LoginSignUpUtils {
 
     const val RC_HINT = 6843
-
+    var isPhoneHintShown = false
     const val INDIAN_MOBILE_NUMBER_DIGITS = 10
     const val ZERO_ZERO = "00"
     const val PLUS = "+"

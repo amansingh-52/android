@@ -38,6 +38,8 @@ data class Address(
     var id: Int = -1,
     @Expose @SerializedName("address_type")
     var addressType: Int? = 0,
+    @Expose @SerializedName("merchant_id")
+    var merchantId: Long? = -1,
 
     @Expose @SerializedName("displayLine1") @ColumnInfo(name = "addressLineFirst")
     var displayLineFirst: String? = null,

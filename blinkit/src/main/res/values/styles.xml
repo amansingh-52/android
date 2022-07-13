@@ -325,6 +325,7 @@
     <style name="ChatSdkTheme">
         <item name="colorAccent">@color/sushi_avacado_700</item>
         <item name="android:colorControlActivated">@color/sushi_avacado_700</item>
+        <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
 
 </resources>

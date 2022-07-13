@@ -2,8 +2,8 @@ package com.grofers.customerapp.transformers
 
 import com.grofers.customerapp.ui.screens.wallet.WalletConstants
 import com.grofers.customerapp.ui.screens.wallet.WalletResponse
-import com.grofers.customerapp.utils.getDate
 import com.blinkit.blinkitCommonsKit.common.utils.Utils
+import com.grofers.customerapp.utils.DateTimeUtil
 import com.grofers.quickdelivery.ui.BaseItemTransformer
 import com.grofers.quickdelivery.ui.snippets.walletTransaction.ImageTextSnippetTransactionData
 import com.grofers.quickdelivery.ui.widgets.common.models.WidgetModel
@@ -39,7 +39,7 @@ class BType213TypeWalletDetailTransformer : BaseItemTransformer<WalletResponse> 
                     subtitleData = it?.time?.let { time ->
                         TextData(
                             text = "ID: ${it.id} | ${
-                                getDate(
+                                DateTimeUtil.getDate(
                                     time * 1000,
                                     "dd MMM yy hh:mm a"
                                 )

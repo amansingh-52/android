@@ -5,8 +5,10 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.blinkit.blinkitCommonsKit.base.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.ScreenType
+import com.blinkit.blinkitCommonsKit.base.preferences.Constants
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorOverlayDataType
+import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData
 import com.example.blinkitCommonsKit.base.views.loadingErrorOverlay.ApiRequestType
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.configcall.ConfigCall
@@ -16,6 +18,7 @@ import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
+import com.grofers.customerapp.utils.DateTimeUtil
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.zomato.commons.common.SingleLiveEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -34,17 +37,21 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
     val aerobarVisibilityLD: LiveData<Boolean>
         get() = _aerobarVisibilityLD
 
+    private var missingLocationPermissionPromptData: MissingLocationPermissionPromptData? = null
+    private var isLocationRequestedInThisSession = false
+
+
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
 
-    fun fetchConfigs(shouldFetchNearestAddress: Boolean, selectedAddress: Address?) {
+    fun fetchFeedAndConfigs(shouldFetchNearestAddress: Boolean, selectedAddress: Address?) {
         viewModelScope.launch(apiCoroutineContext) {
             val currentLocation = LatLon(
                 LocationHelper.getCurrentLat(),
                 LocationHelper.getCurrentLong()
             )
             viewModelScope.launch(apiCoroutineContext) {
-                ConfigCall.fetchPrimaryConfig(
+                ConfigCall.fetchPrimaryConfigAndFeed(
                     currentLocation,
                     shouldFetchNearestAddress = shouldFetchNearestAddress,
                     selectedAddress,
@@ -61,6 +68,7 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
             }
         }
     }
+
     fun onAeroBarShown() {
         _aerobarVisibilityLD.value = true
     }
@@ -74,6 +82,77 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
             showAerobarIfPossible(tabData.position)
         }
     }
+
+    private fun shouldRefreshLocationPermissionCount(noOfDays: Int) =
+        DateTimeUtil.isTimestampOlderThan(getLocationPromptRefreshTimestamp(), noOfDays)
+
+    private fun resetLocationPromptViewCount() = setLocationPromptViewCount(0)
+
+    private fun setLocationPromptViewCount(count: Int) {
+        PreferencesManager.putIntNow(
+            Constants.SharedPrefsKeys.LOCATION_PROMPT_VIEW_COUNT,
+            count
+        )
+    }
+
+    private fun getLocationPromptViewCount(): Int {
+        return PreferencesManager.getInt(
+            Constants.SharedPrefsKeys.LOCATION_PROMPT_VIEW_COUNT,
+            0
+        )
+    }
+
+    private fun setLocationPromptRefreshTimestamp() {
+        PreferencesManager.putLongNow(
+            Constants.SharedPrefsKeys.LOCATION_PROMPT_COUNT_LAST_REFRESHED_ON,
+            System.currentTimeMillis()
+        )
+    }
+
+    private fun getLocationPromptRefreshTimestamp() = PreferencesManager.getLong(
+        Constants.SharedPrefsKeys.LOCATION_PROMPT_COUNT_LAST_REFRESHED_ON,
+        0
+    )
+
+
+    fun requestingLocationPrompt() {
+        isLocationRequestedInThisSession = true
+        setLocationPromptViewCount(getLocationPromptViewCount() + 1)
+    }
+
+    fun shouldPromptWithSystemPopup() = getMissingLocationPromptInfo()?.promptWithSystemDialog ?: false
+
+    fun canShowLocationPermission(): Boolean {
+        if (getLocationPromptRefreshTimestamp() == 0L) {
+            isLocationRequestedInThisSession = true
+            setLocationPromptRefreshTimestamp()
+            return false
+        }
+        return !isLocationRequestedInThisSession && getMissingLocationPromptInfo()?.let {
+            if (it.frequency < 0 || it.numberOfDays < 0) {
+                true
+            } else {
+                val currentPromptViewCount =
+                    if (shouldRefreshLocationPermissionCount(it.numberOfDays)) {
+                        setLocationPromptRefreshTimestamp()
+                        resetLocationPromptViewCount()
+                        0
+                    } else {
+                        getLocationPromptViewCount()
+                    }
+                it.frequency > currentPromptViewCount
+            }
+        } ?: false
+    }
+
+    fun getMissingLocationPromptInfo(): MissingLocationPermissionPromptData? {
+
+        if (missingLocationPermissionPromptData == null) {
+            missingLocationPermissionPromptData = remoteConfigUtils.missingPermissionPromptInfo
+        }
+        return missingLocationPermissionPromptData
+    }
+
 
     fun showAerobarIfPossible(position: Int, notified: Boolean = false) {
         val tab = "home-tab"

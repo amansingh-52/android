@@ -12,6 +12,8 @@ import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.blinkit.blinkitCommonsKit.base.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.ui.layout.SpacingHelper
+import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
+import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.blinkitanalytics.screen.ScreenEventName
@@ -186,7 +188,7 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
     private fun setupListeners() {
         binding.buttonView.setOnClickListener {
             viewModel.sendClickEvent(EventConstants.Value.DETECT_MY_LOCATION)
-            (activity as? HomeActivity)?.detectLocation(object : DeviceLocation.DeviceLocationResultCallback {
+            (activity as? HomeActivity)?.detectLocation(object : DeviceLocationResultCallback {
                 override fun gotLocation(location: Location?) {
                     if (isInResumedState()) {
                         if (location != null) {
@@ -211,7 +213,7 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
                         setVisibility(binding.searchProgressView, false)
                     }
                 }
-            }, DeviceLocation.LocationUpdateType.ONE_SHOT)
+            }, LocationUpdateType.ONE_SHOT)
         }
 
         binding.icDelete.setOnClickListener{

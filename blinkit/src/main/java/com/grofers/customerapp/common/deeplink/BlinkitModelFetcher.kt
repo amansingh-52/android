@@ -3,18 +3,19 @@ package com.grofers.customerapp.common.deeplink
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.blinkit.blinkitCommonsKit.common.utils.convertToNonNullableMap
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.ui.screens.nonServiceableView.NonServiceableViewActivity
 import com.grofers.customerapp.ui.screens.NotificationActivity
 import com.grofers.customerapp.ui.screens.aboutUs.AboutUsActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
 import com.grofers.customerapp.ui.screens.address.userAddresses.views.UserAddressesActivity
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
+import com.grofers.customerapp.ui.screens.nonServiceableView.NonServiceableViewActivity
 import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.grofers.customerapp.ui.screens.wallet.views.WalletActivity
+import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.blinkit.blinkitCommonsKit.common.utils.convertToNonNullableMap
 import com.grofers.quickdelivery.common.deeplink.QDBaseModel
 import com.grofers.quickdelivery.ui.screens.orderhistory.BlinkitOrderHistoryActivity
 import com.zomato.chatsdk.activities.ChatSDKDeepLinkRouter
@@ -37,14 +38,20 @@ object BlinkitModelFetcher {
         pageToOpenPostLogIn = null
         return when (hostPage) {
             BlinkitPageConstant.LOGIN -> ActivityLogin.getModel(queryParameters)
-            BlinkitPageConstant.USER_ADDRESS -> UserAddressesActivity.getModel().loginIfRequired(true)
-            BlinkitPageConstant.ORDER_HISTORY -> BlinkitOrderHistoryActivity.getModel().loginIfRequired(true)
+            BlinkitPageConstant.USER_ADDRESS -> UserAddressesActivity.getModel()
+                .loginIfRequired(true)
+            BlinkitPageConstant.ORDER_HISTORY -> BlinkitOrderHistoryActivity.getModel()
+                .loginIfRequired(true)
             BlinkitPageConstant.ABOUT_US -> AboutUsActivity.getModel()
-            BlinkitPageConstant.NOTIFICATIONS -> NotificationActivity.getModel().loginIfRequired(true)
-            BlinkitPageConstant.CUSTOMER_SUPPORT -> CustomerSupportActivity.getModel(queryParameters).loginIfRequired(true)
+            BlinkitPageConstant.NOTIFICATIONS -> NotificationActivity.getModel()
+                .loginIfRequired(true)
+            BlinkitPageConstant.CUSTOMER_SUPPORT -> CustomerSupportActivity.getModel(queryParameters)
+                .loginIfRequired(true)
             BlinkitPageConstant.WALLET -> WalletActivity.getModel().loginIfRequired(true)
             BlinkitPageConstant.SEARCH_ADDRESS -> SearchAddressActivity.getModel(queryParameters)
             BlinkitPageConstant.NON_SERVICEABLE -> NonServiceableViewActivity.getModel()
+            BlinkitPageConstant.WEB_PAGE_FULL -> ChromeCustomTab.getWebPageModel(queryParameters)
+            BlinkitPageConstant.WEB_EXTERNAL -> ChromeCustomTab.getWebModel(queryParameters)
             else -> null
         }
     }

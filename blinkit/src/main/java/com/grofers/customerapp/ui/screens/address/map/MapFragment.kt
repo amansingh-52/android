@@ -15,6 +15,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.doOnLayout
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.BaseViewModel
+import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
+import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.MapView
@@ -363,7 +365,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     private fun goToCurrentLocation() {
         animateMapPinUp()
         (activity as? MapActivity)?.detectLocation(
-            object : DeviceLocation.DeviceLocationResultCallback {
+            object : DeviceLocationResultCallback {
                 override fun gotLocation(location: Location?) {
                     when {
                         isInResumedState() -> {
@@ -395,7 +397,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
 
                 override fun failed() {}
             },
-            DeviceLocation.LocationUpdateType.ONE_SHOT
+            LocationUpdateType.ONE_SHOT
         )
     }
 

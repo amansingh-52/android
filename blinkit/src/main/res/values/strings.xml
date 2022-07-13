@@ -57,7 +57,7 @@
     <string name="detect_my_location">Detect my location</string>
 
     <!--onboarding-->
-    <string name="skip_login">skip login</string>
+    <string name="skip_login">Skip login</string>
     <string name="login_intent">Grocery delivery\nin minutes</string>
     <string name="login_signup_heading"> Log in or sign up </string>
     <string name="enter_mobile_num"><b> Enter mobile number </b></string>
@@ -164,6 +164,8 @@
     <string name="host_branch_link_blinkit_com">link.blinkit.com</string>
     <string name="host_branch_blnkt_alter_com">blnkt-alternate.com</string>
     <string name="confirm_location">Confirm Location</string>
+    <string name="unknown_url">Unknown Url</string>
+    <string name="login_terms">By continuing, you agree to our \n Terms of service &amp;  Privacy policy</string>
     <string name="recipients_name">Recipient\'s name</string>
 
     <string-array name="host_branch_app_links">

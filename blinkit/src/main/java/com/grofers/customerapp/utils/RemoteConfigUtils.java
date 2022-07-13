@@ -4,14 +4,16 @@ import android.text.TextUtils;
 
 import androidx.lifecycle.MutableLiveData;
 
+import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings;
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigValue;
 import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import com.google.gson.JsonSyntaxException;
 import com.google.gson.reflect.TypeToken;
 import com.grofers.customerapp.BuildConfig;
 import com.grofers.customerapp.R;
-import com.grofers.customerapp.common.CommonLib;
 import com.grofers.customerapp.common.models.application.PrimaryConfigData;
 import com.grofers.customerapp.common.models.application.SecondaryConfigData;
 import com.grofers.customerapp.common.models.cart.DialogBoxData;
@@ -19,7 +21,6 @@ import com.grofers.customerapp.common.models.notification.NotificationChannels;
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager;
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants;
 import com.zomato.commons.logging.ZCrashLogger;
-import com.zomato.commons.logging.ZLogger;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -125,6 +126,18 @@ public class RemoteConfigUtils {
 
     public String getAppAboutUsText() {
         return serverConfig != null && !TextUtils.isEmpty(serverConfig.getAppAboutUsText()) ? serverConfig.getAppAboutUsText() : null;
+    }
+
+    public MissingLocationPermissionPromptData getMissingPermissionPromptInfo() {
+        String jsonString = firebaseRemoteConfig.getString(Parameters.MISSING_PERMISSION_PROMPT_DATA);
+        try {
+            Gson gson = new GsonBuilder().create();
+            return gson.fromJson(jsonString, new TypeToken<MissingLocationPermissionPromptData>() {
+            }.getType());
+        }
+        catch (JsonSyntaxException json){
+            return null;
+        }
     }
 
     public Map<String, Integer> getProductSkuLimit() {
@@ -419,6 +432,18 @@ public class RemoteConfigUtils {
         return firebaseRemoteConfig.getString(Parameters.MAP_MARKER_TEXT);
     }
 
+    public boolean accurateLocationEnabled() {
+        return firebaseRemoteConfig.getBoolean(Parameters.ACCURATE_LOCATION_ENABLED);
+    }
+
+    public String getMaxAccurateTimeout() {
+        return firebaseRemoteConfig.getString(Parameters.MAX_ACCURATE_TIMEOUT);
+    }
+
+    public String getMaxAccurateDistance() {
+        return firebaseRemoteConfig.getString(Parameters.MAX_ACCURATE_DISTANCE);
+    }
+
     public DialogBoxData getNoNotificationData() {
         String value = firebaseRemoteConfig.getString(Parameters.NO_NOTIFICATION_DATA);
         DialogBoxData dialogBoxData;
@@ -563,5 +588,9 @@ public class RemoteConfigUtils {
         public static final String ENABLE_NDK_CRASHES_MONITORING = "enable_ndk_crashes_monitoring";
         public static final String SHOULD_AUTO_UPDATE_LOCATION = "auto_update_location";
         public static final String NOTIFICATION_CHANNELS = "notification_channels";
+        public static final String MISSING_PERMISSION_PROMPT_DATA = "missing_permission_prompt_data";
+        public static final String MAX_ACCURATE_DISTANCE = "max_accurate_distance";
+        public static final String ACCURATE_LOCATION_ENABLED = "accurate_location_enabled";
+        public static final String MAX_ACCURATE_TIMEOUT = "max_accurate_timeout";
     }
 }
