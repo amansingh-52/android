@@ -117,10 +117,10 @@ jobs:
         run: |
           if ${{ env.IS_AIRPORT_PUBLIC == 'true' }}; then
             echo $SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
-            ./gradlew assembleNormalRelease
+            ./gradlew blinkit:assembleNormalRelease
           else
             echo $SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
-            ./gradlew assembleDevRelease
+            ./gradlew blinkit:assembleDevRelease
             
           fi
       - name: Upload to S3
