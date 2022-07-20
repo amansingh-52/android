@@ -205,8 +205,12 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 ZCrashLogger.logMessage(logMessage)
             }
 
-            override fun onFeedFetched(): FeedResponse? {
+            override fun getFetchedFeedData(): FeedResponse? {
                 return ConfigCall.mFeedData
+            }
+
+            override fun invalidateFeedData() {
+                ConfigCall.invalidateFeedData()
             }
 
             override fun fetchCurrentMerchantId(): Int? {
