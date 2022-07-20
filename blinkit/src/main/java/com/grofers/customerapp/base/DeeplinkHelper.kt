@@ -6,18 +6,17 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.BlinkitDeeplinkActionData
+import com.blinkit.blinkitCommonsKit.models.base.QDBaseModel
+import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
+import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.grofers.customerapp.common.deeplink.BlinkitModelFetcher
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.ui.webviews.QDCustomTabModel
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
-import com.grofers.quickdelivery.base.action.blinkitaction.BlinkitDeeplinkActionData
-import com.grofers.quickdelivery.common.deeplink.QDBaseModel
 import com.grofers.quickdelivery.common.deeplink.QDBottomSheetModal
-import com.grofers.quickdelivery.common.deeplink.QDPageCustomModel
-import com.grofers.quickdelivery.common.deeplink.QDPageModel
-
 
 /**
  * Created by shubhamgupta on 11/04/22

@@ -12,7 +12,7 @@ import com.grofers.customerapp.service.database.cart.CartDao
 import com.grofers.customerapp.service.database.cart.CartItem
 import com.grofers.customerapp.service.database.recentSearches.RecentLocationSearchesDao
 import com.grofers.customerapp.ui.screens.address.common.models.Address
-import com.grofers.quickdelivery.NetworkLoggingUtils
+import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.zomato.commons.logging.ZCrashLogger
@@ -76,7 +76,7 @@ abstract class AppDatabase : RoomDatabase() {
             val logMessage = String.format(
                 "%s | %s | %s",
                 "NETWORK ERROR",
-                apiExceptionData.params[NetworkLoggingUtils.STATUS_CODE],
+                apiExceptionData.params[NetworkLoggingUtil.STATUS_CODE],
                 apiExceptionData.params["endpoint"]
             )
             ZCrashLogger.logMessage(logMessage)

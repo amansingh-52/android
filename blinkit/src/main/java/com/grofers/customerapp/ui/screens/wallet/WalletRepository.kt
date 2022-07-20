@@ -1,16 +1,16 @@
 package com.grofers.customerapp.ui.screens.wallet
 
-import com.blinkit.blinkitCommonsKit.base.ApiParams
-import com.blinkit.blinkitCommonsKit.base.BaseRepository
-import com.blinkit.blinkitCommonsKit.base.RvListHolder
+import com.blinkit.blinkitCommonsKit.base.api.BaseRepository
+import com.blinkit.blinkitCommonsKit.base.api.interfaces.RvListHolder
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.base.ui.widgets.common.models.Pagination
+import com.blinkit.blinkitCommonsKit.models.ApiParams
+import com.blinkit.blinkitCommonsKit.models.BaseWidgetData
+import com.blinkit.blinkitCommonsKit.models.Pagination
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.grofers.customerapp.common.CommonLib
-import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.grofers.customerapp.utils.BlinkitUniversalTransformer
 import com.grofers.quickdelivery.ui.WidgetConstants.TYPE_WALLET_DETAIL
 import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
-import com.grofers.quickdelivery.ui.widgets.common.models.BaseWidgetData
 import com.grofers.quickdelivery.ui.widgets.common.models.WidgetModel
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.annotations.ColorName

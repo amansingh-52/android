@@ -7,8 +7,20 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
-import com.blinkit.blinkitCommonsKit.base.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.deserializer.BlinkitGenericActionData
+import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
+import com.blinkit.blinkitCommonsKit.base.rv.BaseRecyclerViewInitializerImpl
+import com.blinkit.blinkitCommonsKit.base.rv.interfaces.BaseRvViewInitializer
+import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
+import com.blinkit.blinkitCommonsKit.ui.snippets.separator.SnippetSeparatorVR
+import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemVR
+import com.blinkit.blinkitCommonsKit.ui.spacing.SpacingHelper
+import com.blinkit.blinkitCommonsKit.utils.ShareUtils.PlayStore.openPlayStoreForBlinkit
+import com.blinkit.blinkitCommonsKit.utils.ShareUtils.PlayStore.shareApp
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.screen.ScreenEventName
@@ -20,10 +32,6 @@ import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
-import com.blinkit.blinkitCommonsKit.base.preferences.Constants
-import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.base.ui.layout.SpacingHelper
-import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorState
 import com.grofers.customerapp.databinding.FragmentProfileBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
@@ -40,23 +48,15 @@ import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItems
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVR
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterVR
 import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.grofers.quickdelivery.base.BaseRecyclerViewInitializerImpl
-import com.grofers.quickdelivery.base.BaseRvViewInitializer
+import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.action.popup.BlinkitDialogFragment
 import com.grofers.quickdelivery.base.action.popup.BlinkitPopupData
 import com.grofers.quickdelivery.base.action.popup.BottomShowcaseData
 import com.grofers.quickdelivery.base.action.popup.deserializer.BlinkitGenericDialogData
-import com.grofers.quickdelivery.base.interaction.InteractionClickHandler
-import com.grofers.quickdelivery.base.interaction.NextActionListener
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
-import com.blinkit.blinkitCommonsKit.common.utils.ShareUtils.PlayStore.shareApp
-import com.blinkit.blinkitCommonsKit.common.utils.ShareUtils.PlayStore.openPlayStoreForBlinkit
-import com.grofers.quickdelivery.quickDeliveryCrystalPage.base.Provider
-import com.grofers.quickdelivery.quickDeliveryCrystalPage.view.viewrenderer.SnippetSeparatorVR
 import com.grofers.quickdelivery.ui.base.payments.BasePaymentViewModel
 import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
 import com.grofers.quickdelivery.ui.base.payments.views.BasePaymentFragment
-import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.action.ActionItemData
@@ -68,12 +68,10 @@ import com.zomato.ui.lib.utils.rv.viewrenderer.TextIconItemViewRenderer
 import com.zomato.ui.lib.utils.rv.viewrenderer.TextTagItemViewRenderer
 import dagger.hilt.android.AndroidEntryPoint
 import com.grofers.quickdelivery.base.tracking.Constants as TrackConstants
-import com.grofers.customerapp.ui.screens.address.locationPicker.ZTextViewItemVR
 
 @AndroidEntryPoint
 class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepository>(),
-    InteractionClickHandler,
-    Provider {
+    InteractionClickHandler, Provider {
 
     private val baseRvView: BaseRvViewInitializer by lazy {
         BaseRecyclerViewInitializerImpl(
@@ -388,10 +386,7 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
         (activity as HomeActivity).startActivityLogin(LoginEntrySource.PROFILE)
     }
 
-    override fun handleClickActionEvent(
-        actionData: ActionItemData?,
-        nextActionListener: NextActionListener?
-    ) {
+    override fun handleClickActionEvent(actionData: ActionItemData?) {
         if (actionData?.actionType.equals("Logout")) {
             viewModel.fetchLogoutResponse()
         }

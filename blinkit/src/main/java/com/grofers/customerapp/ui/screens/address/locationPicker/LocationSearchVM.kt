@@ -8,10 +8,11 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.blinkit.blinkitCommonsKit.base.BaseRvDataHolderImpl
-import com.blinkit.blinkitCommonsKit.base.exception.ExceptionHandlerHelper.defaultExceptionHandler
-import com.blinkit.blinkitCommonsKit.base.rv.updater.SetItemDataUpdater
-import com.example.blinkitCommonsKit.base.views.loadingErrorOverlay.ApiRequestType
+import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseRvDataHolderImpl
+import com.blinkit.blinkitCommonsKit.base.rv.updater.SetClearItemsAdapterUpdater
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
+import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextItemData
+import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemRendererData
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.R
@@ -93,7 +94,7 @@ class LocationSearchVM(
         getCuratedRvData(responseData).let {
             withContext(Dispatchers.Main) {
                 _isListEmptyLd.value = false
-                universalListUpdateEvent.value = SetItemDataUpdater(it)
+                universalListUpdateEvent.value = SetClearItemsAdapterUpdater(it)
             }
         }
     }
@@ -174,7 +175,7 @@ class LocationSearchVM(
             )
         }
         _isListEmptyLd.value = false
-        universalListUpdateEvent.value = SetItemDataUpdater(list)
+        universalListUpdateEvent.value = SetClearItemsAdapterUpdater(list)
     }
 
     private fun getTitleText(name: String): String? {
@@ -214,7 +215,7 @@ class LocationSearchVM(
     override fun resetSearchResults() {
        when (curatedAddressList.isNotEmpty()) {
            true -> {
-               universalListUpdateEvent.value = SetItemDataUpdater(curatedAddressList)
+               universalListUpdateEvent.value = SetClearItemsAdapterUpdater(curatedAddressList)
            }
            false -> {
                _isListEmptyLd.value = true
@@ -237,7 +238,7 @@ class LocationSearchVM(
             when (throwable.message == LocationConstants.EMPTY_ADDRESS_LIST) {
                 true -> {
                     _isListEmptyLd.value = true
-                    universalListUpdateEvent.value = SetItemDataUpdater(emptyList())
+                    universalListUpdateEvent.value = SetClearItemsAdapterUpdater(emptyList())
                 }
                 false -> {
                     _apiFailureLd.value = it
@@ -245,7 +246,7 @@ class LocationSearchVM(
             }
         } ?: run {
             _isListEmptyLd.value = true
-            universalListUpdateEvent.value = SetItemDataUpdater(emptyList())
+            universalListUpdateEvent.value = SetClearItemsAdapterUpdater(emptyList())
         }
     }
 

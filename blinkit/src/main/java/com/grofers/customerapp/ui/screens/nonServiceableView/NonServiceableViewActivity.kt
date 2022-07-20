@@ -2,12 +2,12 @@ package com.grofers.customerapp.ui.screens.nonServiceableView
 
 import android.view.LayoutInflater
 import androidx.lifecycle.lifecycleScope
-import com.blinkit.blinkitCommonsKit.common.utils.openFragment
+import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
+import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.databinding.ActivityNonServiceViewBinding
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.quickdelivery.base.ViewBindingActivity
-import com.grofers.quickdelivery.common.deeplink.QDPageCustomModel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.io.Serializable

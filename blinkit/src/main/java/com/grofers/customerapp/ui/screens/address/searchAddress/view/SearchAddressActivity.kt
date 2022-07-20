@@ -4,6 +4,9 @@ import android.content.Intent
 import android.view.LayoutInflater
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
+import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
+import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
+import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.common.CommonLib
@@ -15,9 +18,6 @@ import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
 import com.grofers.customerapp.utils.AddressUtils
-import com.grofers.quickdelivery.base.init.AddressSelectionType
-import com.grofers.quickdelivery.common.deeplink.QDPageCustomModel
-import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.Serializable
 import javax.inject.Inject

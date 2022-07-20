@@ -4,12 +4,12 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.DEEPLINK_MODEL
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.support.utils.Constants
 import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_CHAT_BOT_REQUEST_CODE
-import com.grofers.quickdelivery.common.deeplink.QDPageModel
 import com.zomato.chatsdk.init.ChatSdk.createChatSDKIntent
 import com.zomato.chatsdk.utils.helpers.ChatSDKReturnCodes
 import dagger.hilt.android.AndroidEntryPoint

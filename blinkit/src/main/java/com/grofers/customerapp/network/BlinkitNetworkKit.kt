@@ -1,7 +1,7 @@
 package com.grofers.customerapp.network
 
 import android.content.Context
-import com.blinkit.blinkitCommonsKit.network.NetworkConstants.BLINKIT_TAG
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.BLINKIT_TAG
 import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.commons.network.NetworkConfig
 import com.zomato.commons.network.NetworkKitInitializer
