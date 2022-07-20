@@ -396,7 +396,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         when (data.type) {
             ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
                 when (starterConfig?.source) {
-                    SearchAddressScreenSource.BASE_APP_MAP -> {
+                    SearchAddressScreenSource.BASE_APP_MAP_SCREEN -> {
                         AddressUtils.openMapActivity(
                             activity,
                             data,

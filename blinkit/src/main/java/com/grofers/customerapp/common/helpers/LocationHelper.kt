@@ -94,7 +94,8 @@ object LocationHelper {
                     addressLineFirst = it.displayLineFirst,
                     location = LocationDetails(
                         it.lat, it.lon, AddressUtils.getDisplayString(it)
-                    )
+                    ),
+                    recepientName = getRecipientsName()
                 ),
                 triggerRefresh
             )
