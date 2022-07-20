@@ -18,9 +18,9 @@ import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
 import com.grofers.blinkitanalytics.InteractionAnalytics
-import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.GrofersToast
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.quickdelivery.base.tracking.Constants

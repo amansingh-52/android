@@ -3,10 +3,10 @@ package com.grofers.customerapp.ui.screens.address.userAddresses
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.blinkit.blinkitCommonsKit.base.BaseViewModel
-import com.blinkit.blinkitCommonsKit.base.ScreenType
-import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorOverlayDataType
-import com.example.blinkitCommonsKit.base.views.loadingErrorOverlay.ApiRequestType
+import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo

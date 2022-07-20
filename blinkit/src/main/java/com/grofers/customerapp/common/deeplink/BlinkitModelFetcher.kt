@@ -3,7 +3,7 @@ package com.grofers.customerapp.common.deeplink
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import com.blinkit.blinkitCommonsKit.common.utils.convertToNonNullableMap
+import com.blinkit.blinkitCommonsKit.models.base.QDBaseModel
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.NotificationActivity
 import com.grofers.customerapp.ui.screens.aboutUs.AboutUsActivity
@@ -16,7 +16,7 @@ import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.grofers.customerapp.ui.screens.wallet.views.WalletActivity
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.grofers.quickdelivery.common.deeplink.QDBaseModel
+import com.blinkit.blinkitCommonsKit.utils.extensions.convertToNonNullableMap
 import com.grofers.quickdelivery.ui.screens.orderhistory.BlinkitOrderHistoryActivity
 import com.zomato.chatsdk.activities.ChatSDKDeepLinkRouter
 import com.zomato.commons.helpers.getSafely

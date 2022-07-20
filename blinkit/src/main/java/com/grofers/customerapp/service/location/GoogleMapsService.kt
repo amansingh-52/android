@@ -28,7 +28,7 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.LocalityApi
 import com.grofers.customerapp.ui.screens.address.map.MapActivity.Companion.TAG
 import com.grofers.customerapp.ui.screens.address.map.MapsListener
 import com.grofers.customerapp.ui.screens.address.map.models.Polygon
-import com.blinkit.blinkitCommonsKit.network.NetworkConstants
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.zomato.commons.network.retrofit.RetrofitHelper
 
 

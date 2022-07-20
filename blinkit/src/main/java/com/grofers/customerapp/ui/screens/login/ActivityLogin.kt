@@ -12,13 +12,15 @@ import android.widget.Toast
 import androidx.core.util.Supplier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
+import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager.putLongNow
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager.putStringNow
-import com.blinkit.blinkitCommonsKit.common.helpers.APP_REFRESH_TRIGGER
-import com.blinkit.blinkitCommonsKit.common.helpers.AppRefreshHelper
-import com.blinkit.blinkitCommonsKit.common.models.QdStatusBarConfig
-import com.blinkit.blinkitCommonsKit.network.NetworkConstants
+import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
+import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshTrigger
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -44,9 +46,7 @@ import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.UserDetails
-import com.grofers.quickdelivery.common.deeplink.QDPageModel
 import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
-import com.grofers.quickdelivery.quickDeliveryCrystalPage.base.Provider
 import com.truecaller.android.sdk.ITrueCallback
 import com.truecaller.android.sdk.TrueError
 import com.truecaller.android.sdk.TrueProfile
@@ -407,7 +407,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
                 saveUserDataInSharedPreferences(it)
                 if (loginArgumentsModel?.source == LoginEntrySource.ACCESS_TOKEN) {
                     AppRefreshHelper.triggerAppRefresh(
-                        APP_REFRESH_TRIGGER.ACCESS_TOKEN_REFRESH,
+                        AppRefreshTrigger.ACCESS_TOKEN_REFRESH,
                         null
                     )
                 }

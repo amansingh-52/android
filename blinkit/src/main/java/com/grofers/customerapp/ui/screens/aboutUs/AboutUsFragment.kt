@@ -4,8 +4,8 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.blinkit.blinkitCommonsKit.base.BaseViewModel
-import com.blinkit.blinkitCommonsKit.common.helpers.HostAppConstantsHelper
+import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
@@ -27,7 +27,7 @@ class AboutUsFragment : BaseToolbarFragment<FragmentAboutUsBinding>() {
     override fun setup() {
         binding.titleAboutUs.text = getString(R.string.title_aboutUs)
         
-        HostAppConstantsHelper.getAppVersion()?.name?.let {
+        HostAppHelper.getAppVersion()?.name?.let {
             binding.aboutUsVersion.visibility = View.VISIBLE
             binding.aboutUsVersion.text = ResourceUtils.getString(
                 R.string.about_us_v,

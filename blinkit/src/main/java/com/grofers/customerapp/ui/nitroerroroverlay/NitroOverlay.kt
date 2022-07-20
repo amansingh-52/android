@@ -12,6 +12,7 @@ import android.widget.FrameLayout
 import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
 import androidx.core.view.ViewCompat
+import com.blinkit.blinkitCommonsKit.ui.snippets.type6.ViewUtils
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.NitroOverlayBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
@@ -20,7 +21,6 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeT
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData.Companion.UNSET_VALUE
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.NoContentView
-import com.grofers.quickdelivery.quickDeliveryCrystalPage.util.ViewUtils
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.getColorFromAttr
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModelInterface

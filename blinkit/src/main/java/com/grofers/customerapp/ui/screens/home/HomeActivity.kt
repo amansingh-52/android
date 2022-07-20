@@ -22,12 +22,16 @@ import androidx.core.app.ActivityCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.lifecycleScope
+import com.blinkit.blinkitCommonsKit.base.Provider
+import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
+import com.blinkit.blinkitCommonsKit.base.interaction.NextActionListener
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorState
-import com.blinkit.blinkitCommonsKit.common.helpers.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
-import com.blinkit.blinkitCommonsKit.common.models.QdStatusBarConfig
+import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
+import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.utils.util.OrderUtils
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
@@ -39,16 +43,12 @@ import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
-import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.DeeplinkException
-import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.*
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
-import com.grofers.customerapp.common.isBranchAppLink
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
-import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.databinding.ActivityHomeBinding
@@ -81,16 +81,12 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.base.action.popup.BlinkitDialogFragment
 import com.grofers.quickdelivery.base.action.popup.BottomShowcaseData
-import com.grofers.quickdelivery.base.interaction.InteractionClickHandler
-import com.grofers.quickdelivery.base.interaction.NextActionListener
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.common.deeplink.PageConstant.ACCOUNT
 import com.grofers.quickdelivery.common.deeplink.PageConstant.HOME
-import com.grofers.quickdelivery.quickDeliveryCrystalPage.base.Provider
-import com.grofers.quickdelivery.quickDeliveryCrystalPage.util.OrderUtils
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
 import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
 import com.grofers.quickdelivery.ui.screens.widgetizedlayout.views.WidgetizedCartStripRemoveActivity
@@ -1003,11 +999,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         fetchFeedAndConfig(shouldFetchNearestAddress, selectedAddress)
     }
 
-    override fun handleClickActionEvent(
-        actionData: ActionItemData?,
-        nextActionListener: NextActionListener?
-    ) {
-        if (actionData?.actionType.equals(com.blinkit.blinkitCommonsKit.base.preferences.Constants.Common.ENABLE_PERMISSION)) {
+    override fun handleClickActionEvent(actionData: ActionItemData?) {
+        if (actionData?.actionType.equals(com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common.ENABLE_PERMISSION)) {
             detectLocation(
                 deviceLocationResultCallback,
                 LocationUpdateType.ONE_SHOT

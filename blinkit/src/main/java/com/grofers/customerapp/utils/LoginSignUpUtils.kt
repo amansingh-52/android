@@ -6,6 +6,7 @@ import android.text.TextUtils
 import android.util.Patterns
 import androidx.fragment.app.Fragment
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.utils.product.ProductUtils
 import com.google.android.gms.auth.api.credentials.CredentialPickerConfig
 import com.google.android.gms.auth.api.credentials.Credentials
 import com.google.android.gms.auth.api.credentials.HintRequest
@@ -13,7 +14,6 @@ import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.aerobar.AeroBar
-import com.grofers.quickdelivery.ui.utils.ProductUtils
 import com.zomato.chatsdk.init.ChatSdk
 import io.branch.referral.Branch
 

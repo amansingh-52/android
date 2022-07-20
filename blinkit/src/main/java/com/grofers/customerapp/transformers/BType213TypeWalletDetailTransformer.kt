@@ -2,10 +2,10 @@ package com.grofers.customerapp.transformers
 
 import com.grofers.customerapp.ui.screens.wallet.WalletConstants
 import com.grofers.customerapp.ui.screens.wallet.WalletResponse
-import com.blinkit.blinkitCommonsKit.common.utils.Utils
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.grofers.customerapp.utils.DateTimeUtil
 import com.grofers.quickdelivery.ui.BaseItemTransformer
-import com.grofers.quickdelivery.ui.snippets.walletTransaction.ImageTextSnippetTransactionData
+import com.blinkit.blinkitCommonsKit.ui.snippets.walletTransaction.ImageTextSnippetTransactionData
 import com.grofers.quickdelivery.ui.widgets.common.models.WidgetModel
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.FontName
@@ -58,7 +58,7 @@ class BType213TypeWalletDetailTransformer : BaseItemTransformer<WalletResponse> 
                         },
                         color = when (it?.typeEnum) {
                             WalletConstants.PURCHASE -> ColorData(ColorName.RED,VariationType.VARIATION_500)
-                            else -> Utils.getAccentColorData()
+                            else -> CommonUtils.getAccentColorData()
                         },
                         font = TextSizeData(
                             weight = FontName.SEMI_BOLD,

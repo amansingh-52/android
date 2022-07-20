@@ -4,18 +4,15 @@
     android:layout_height="match_parent"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools">
-
     <FrameLayout
         android:id="@+id/map_view"
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
-
     <FrameLayout
         android:id="@+id/poi_title_container"
         android:layout_width="match_parent"
         app:layout_constraintStart_toStartOf="parent"
         android:layout_height="match_parent" />
-
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/pin_message_layout"
         android:layout_width="wrap_content"
@@ -24,7 +21,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintBottom_toBottomOf="@+id/prompt_layout">
-
         <com.grofers.customerapp.common.views.TextViewRegularFont
             android:id="@+id/txt_map_marker"
             android:layout_width="wrap_content"
@@ -41,7 +37,6 @@
             app:layout_constraintBottom_toTopOf="@+id/img_map_marker"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent" />
-
         <ImageView
             android:id="@+id/img_map_marker_arrow"
             android:layout_width="wrap_content"
@@ -52,7 +47,6 @@
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toBottomOf="@id/txt_map_marker" />
-
         <ImageView
             android:id="@+id/img_map_marker"
             android:layout_width="wrap_content"
@@ -63,7 +57,6 @@
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
-
         <com.zomato.ui.atomiclib.animation.ZLottieAnimationView
             android:id="@+id/ripple_marker"
             android:visibility="gone"
@@ -76,7 +69,6 @@
             app:lottie_autoPlay="true"
             app:lottie_loop="true"
             app:lottie_repeatMode="restart" />
-
         <LinearLayout
             android:id="@+id/poi_marker_pin"
             android:layout_width="wrap_content"
@@ -89,7 +81,6 @@
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent">
-
             <com.grofers.customerapp.common.views.TextViewRegularFont
                 android:id="@+id/poi_marker_text"
                 android:layout_width="wrap_content"
@@ -99,16 +90,12 @@
                 android:paddingHorizontal="@dimen/padding_12"
                 android:textSize="@dimen/font_icon_size_12"
                 android:background="@drawable/rounded_rectangle_black_48" />
-
             <ImageView
                 android:layout_width="@dimen/margin_2"
                 android:layout_height="@dimen/margin_24"
                 android:background="@drawable/rounded_rectangle_background_black" />
         </LinearLayout>
-
     </androidx.constraintlayout.widget.ConstraintLayout>
-
-
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -125,7 +112,6 @@
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@+id/prompt_layout"
         android:layout_marginBottom="@dimen/sushi_spacing_extra">
-
         <com.zomato.ui.atomiclib.atom.ZIconFontTextView
             android:id="@+id/use_my_location_icon"
             android:layout_width="wrap_content"
@@ -136,7 +122,6 @@
             android:textAlignment="center"
             android:textColor="@color/GRG1"
             android:textSize="@dimen/iconfont_size" />
-
         <com.zomato.ui.atomiclib.atom.ZTextView
             android:id="@+id/use_my_location_icon_text"
             android:layout_width="wrap_content"
@@ -146,14 +131,12 @@
             android:textColor="?attr/themeColor500"
             app:textViewType="MEDIUM_300" />
     </LinearLayout>
-
     <View
         android:id="@+id/cart_strip_shadow"
         android:layout_width="match_parent"
         android:layout_height="16dp"
         android:background="@drawable/bg_shadow"
         app:layout_constraintTop_toBottomOf="@id/use_my_location" />
-
     <LinearLayout
         android:id="@+id/prompt_layout"
         android:layout_width="match_parent"
