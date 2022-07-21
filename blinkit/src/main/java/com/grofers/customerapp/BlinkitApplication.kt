@@ -18,22 +18,27 @@ import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.deserializer.BlinkitGenericActionData
+import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
+import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
+import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorStateData
-import com.blinkit.blinkitCommonsKit.common.constants.HostAppFlavor
-import com.blinkit.blinkitCommonsKit.common.constants.HostAppType
-import com.blinkit.blinkitCommonsKit.common.helpers.AddressAndLocationHelper
-import com.blinkit.blinkitCommonsKit.common.helpers.HostAppConstants
-import com.blinkit.blinkitCommonsKit.common.helpers.HostAppConstantsHelper
-import com.blinkit.blinkitCommonsKit.common.models.AppVersion
+import com.blinkit.blinkitCommonsKit.base.tracking.ClientCustomAttributes
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
-import com.blinkit.blinkitCommonsKit.common.models.LocationDetails
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
-import com.blinkit.blinkitCommonsKit.common.models.UserAddress
-import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitCallback
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
-import com.blinkit.blinkitCommonsKit.network.NetworkConstants
+import com.blinkit.blinkitCommonsKit.init.interfaces.BlinkitCommonsKitCallback
+import com.blinkit.blinkitCommonsKit.utils.hostapp.models.AppVersion
+import com.blinkit.blinkitCommonsKit.models.LocationDetails
+import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
+import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
+import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
+import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
+import com.blinkit.commonWidgetizedUiKit.ui.view.CommonWidgetizedActivity
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -82,19 +87,13 @@ import com.grofers.customerapp.uikit.initialize
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
-import com.grofers.quickdelivery.NetworkLoggingUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.QuickDeliveryLoggerInterceptors
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.action.blinkitaction.deserializer.BlinkitActionDeserializerDataClassProvider
-import com.grofers.quickdelivery.base.init.AddressSelectionType
-import com.grofers.quickdelivery.base.init.ApiExceptionData
-import com.grofers.quickdelivery.base.init.ContactDetails
-import com.grofers.quickdelivery.base.init.InitModel
-import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
-import com.grofers.quickdelivery.base.init.RenderedPage
-import com.grofers.quickdelivery.base.init.UserDetails
+import com.grofers.quickdelivery.base.init.*
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
+import com.grofers.quickdelivery.base.tracking.QuickDeliveryAnalyticsHelper
 import com.grofers.quickdelivery.common.preferences.PreferencesManagerHelper.CART_ID
 import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
 import com.library.zomato.jumbo2.Jumbo
@@ -123,12 +122,8 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.HiltAndroidApp
 import dagger.hilt.components.SingletonComponent
 import io.branch.referral.Branch
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import okhttp3.Interceptor
 import javax.inject.Inject
 
@@ -191,7 +186,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
     private val quickDeliveryCallback by lazy {
         object : QuickDeliverySDKCallback {
             override fun onFeedActivityResume(activity: FragmentActivity) {
-//                TODO("Not yet implemented")
+                TODO("Not yet implemented")
             }
 
             override fun logApiException(apiExceptionData: ApiExceptionData) {
@@ -204,14 +199,18 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 val logMessage = String.format(
                     "%s | %s | %s",
                     "NETWORK ERROR",
-                    apiExceptionData.params[NetworkLoggingUtils.STATUS_CODE],
+                    apiExceptionData.params[NetworkLoggingUtil.STATUS_CODE],
                     apiExceptionData.params["endpoint"]
                 )
                 ZCrashLogger.logMessage(logMessage)
             }
 
-            override fun onFeedFetched(): FeedResponse? {
+            override fun getFetchedFeedData(): FeedResponse? {
                 return ConfigCall.mFeedData
+            }
+
+            override fun invalidateFeedData() {
+                ConfigCall.invalidateFeedData()
             }
 
             override fun fetchCurrentMerchantId(): Int? {
@@ -226,38 +225,19 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 return null
             }
 
-            override fun getView(
-                context: Context,
-                loadingErrorStateData: LoadingErrorStateData
-            ): View {
-                return NitroOverlayHelper.getLoadingErrorView(
-                    context,
-                    applicationContext,
-                    loadingErrorStateData
-                )
-            }
-
-            override fun setDataInView(view: View, loadingErrorStateData: LoadingErrorStateData) {
-                NitroOverlayHelper.setDataInExistingView(
-                    view,
-                    applicationContext,
-                    loadingErrorStateData
-                )
-            }
-
             override fun fetchCurrentAddress(): UserAddress? {
                 return null
             }
 
-            override fun openAddressAdditionAndSelectionScreen(activity: Activity) {
-                AddressUtils.openSearchAddressScreenFromDeeplink(activity)
+            override fun openAddressAdditionAndSelectionScreen(context: Context) {
+                AddressUtils.openSearchAddressScreenFromDeeplink(context)
             }
 
             override fun openAddressAdditionAndSelectionScreen(
-                activity: Activity,
+                context: Context,
                 addressSelectionType: AddressSelectionType
             ) {
-                AddressUtils.openSearchAddressScreenFromDeeplink(activity, addressSelectionType)
+                AddressUtils.openSearchAddressScreenFromDeeplink(context, addressSelectionType)
             }
 
             override fun requestDeviceLocation(
@@ -452,13 +432,13 @@ class BlinkitApplication : Application(), Configuration.Provider {
             stopTraceForOnCreate()
         }
     }
-    
+
     private fun getHostAppFlavor(): HostAppFlavor {
         return HostAppFlavor.getHostAppFlavorFromValue(BuildConfig.FLAVOR)
     }
 
     private fun initBlinkitCommonsKit() {
-        HostAppConstantsHelper.setHostAppConstants(
+        HostAppHelper.setHostAppConstants(
             HostAppConstants(
                 HostAppType.BLINKIT,
                 getHostAppFlavor(),
@@ -468,7 +448,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 BuildConfig.VERSION_CODE_API
             )
         )
-        
+
         BlinkitCommonsKitInit.addActionDataClasses(BlinkitActionDeserializerDataClassProvider.getActionDataClasses())
 
         BlinkitCommonsKitInit.provideApplicationContext(this.applicationContext)
@@ -478,15 +458,35 @@ class BlinkitApplication : Application(), Configuration.Provider {
         BlinkitCommonsKitInit.provideNetworkInterceptors(interceptors)
 
         BlinkitCommonsKitInit.provideBlinkitCommonsKitCallback(object : BlinkitCommonsKitCallback {
-            override fun performAction(
-                context: Context?,
-                blinkitGenericActionData: ActionItemData
-            ) {
-                ActionManager.performAction(context, blinkitGenericActionData)
+            override fun performActions(context: Context?, actions: List<ActionItemData>?) {
+                ActionManager.performActions(context, actions)
+            }
+
+            override fun getClientCustomAttributes(clientCustomAttributes: List<ClientCustomAttributes>?): HashMap<String, Any?>? {
+                return QuickDeliveryAnalyticsHelper.getClientCustomAttributes(clientCustomAttributes)
             }
 
             override suspend fun getAccessToken(): String? {
                 return QuickDeliveryLib.quickDeliverySDKCallback?.getAccessToken()
+            }
+
+            override fun getView(
+                context: Context,
+                loadingErrorStateData: LoadingErrorStateData
+            ): View {
+                return NitroOverlayHelper.getLoadingErrorView(
+                    context,
+                    applicationContext,
+                    loadingErrorStateData
+                )
+            }
+
+            override fun setDataInView(view: View, loadingErrorStateData: LoadingErrorStateData) {
+                NitroOverlayHelper.setDataInExistingView(
+                    view,
+                    applicationContext,
+                    loadingErrorStateData
+                )
             }
         })
     }
@@ -663,12 +663,12 @@ class BlinkitApplication : Application(), Configuration.Provider {
             }
         }
         val deviceId = PreferencesManager.get(
-            com.blinkit.blinkitCommonsKit.base.preferences.Constants.DeviceInfoConstants.ANDROID_ID,
+            com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants.ANDROID_ID,
             NetworkConstants.HeaderValues.DEFAULT_VALUE
         )
         ZCrashLogger.setString(CommonLib.SharedPrefsKeys.USER_ID, userId)
         ZCrashLogger.setString(
-            com.blinkit.blinkitCommonsKit.base.preferences.Constants.DeviceInfoConstants.ANDROID_ID,
+            com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants.ANDROID_ID,
             deviceId
         );
     }

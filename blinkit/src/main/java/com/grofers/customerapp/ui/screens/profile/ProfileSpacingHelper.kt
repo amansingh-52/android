@@ -1,8 +1,8 @@
 package com.grofers.customerapp.ui.screens.profile
 
 
-import com.blinkit.blinkitCommonsKit.base.ui.layout.SpacingHelper
-import com.grofers.customerapp.ui.screens.address.locationPicker.ZTextViewItemRendererData
+import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemRendererData
+import com.blinkit.blinkitCommonsKit.ui.spacing.SpacingHelper
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarData
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterData
 import com.zomato.commons.helpers.ResourceUtils

@@ -10,7 +10,7 @@ import androidx.lifecycle.LifecycleOwner
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.common.CommonLib.BundleConstants.ORDER_ID
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.common.utils.Utils.checkIfActivityIsDestroyed
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils.checkIfActivityIsDestroyed
 import com.grofers.quickdelivery.common.preferences.PreferencesManagerHelper.CART_ID
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.view.CrystalActivityV2
 import com.zomato.ui.atomiclib.data.action.ActionItemData

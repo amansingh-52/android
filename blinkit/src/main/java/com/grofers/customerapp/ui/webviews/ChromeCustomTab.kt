@@ -7,7 +7,7 @@ import android.net.Uri
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.browser.customtabs.CustomTabsIntent.SHARE_STATE_ON
-import com.blinkit.blinkitCommonsKit.common.utils.UrlUtils
+import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.GrofersToast

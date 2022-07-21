@@ -146,6 +146,8 @@ dependencies {
     implementation project(':quick-delivery-sdk')
     implementation project(':blinkit-analytics')
     implementation project(':blinkit-commons-kit')
+    implementation project(':common-widgetized-ui-kit')
+    implementation 'com.google.firebase:firebase-config-ktx:21.0.1'
 
     // Core
     implementation "androidx.core:core-ktx:${rootConfiguration.androidxCoreVersion}"

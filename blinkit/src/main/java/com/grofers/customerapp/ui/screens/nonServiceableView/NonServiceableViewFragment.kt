@@ -3,7 +3,8 @@ package com.grofers.customerapp.ui.screens.nonServiceableView
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import com.blinkit.blinkitCommonsKit.base.BaseViewModel
+import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
+import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
@@ -12,7 +13,6 @@ import com.grofers.customerapp.base.BaseFragment
 import com.grofers.customerapp.databinding.FragmentNonServiceViewBinding
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
-import com.grofers.quickdelivery.base.init.AddressSelectionType
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.text.TextData

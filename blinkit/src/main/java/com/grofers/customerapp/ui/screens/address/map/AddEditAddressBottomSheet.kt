@@ -14,8 +14,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
-import com.blinkit.blinkitCommonsKit.base.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.screen.ScreenEventName
@@ -34,7 +35,6 @@ import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
-import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.zomato.commons.helpers.KeyboardVisibilityListener
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.atoms.drawables.SushiIconDrawable

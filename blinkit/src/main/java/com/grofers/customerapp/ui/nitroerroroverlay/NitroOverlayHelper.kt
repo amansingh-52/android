@@ -2,11 +2,11 @@ package com.grofers.customerapp.ui.nitroerroroverlay
 
 import android.content.Context
 import android.view.View
-import com.blinkit.blinkitCommonsKit.base.ScreenType
+import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorOverlaySizeType
-import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorState
-import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorStateData
-import com.example.blinkitCommonsKit.base.views.loadingErrorOverlay.ApiRequestType
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.grofers.customerapp.R
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
