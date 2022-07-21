@@ -9,6 +9,7 @@ import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImp
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.feedCall.AppFeedRepo
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
 import com.grofers.customerapp.common.models.application.SecondaryConfigData
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
@@ -65,6 +66,10 @@ object ConfigCall {
         }
     }
 
+    fun invalidateFeedData() {
+        appFeed = null
+    }
+
     //TODO: Shubham, pass remoteConfigUtils using Inject
     suspend fun fetchPrimaryConfigAndFeed(
         currentLatLon: LatLon?,
@@ -105,6 +110,8 @@ object ConfigCall {
             primaryConfigData?.let {
                 if (it.isSuccess) {
                     if (it.shouldRefetchConfig && refetchLocationChangeConfigCount < MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT) {
+                        // Update previously selected address back into app
+                        LocationHelper.onLocationChanged(selectedAddress)
                         fetchPrimaryConfigAndFeed(
                             LatLon(previousLat, previousLon),
                             false,
