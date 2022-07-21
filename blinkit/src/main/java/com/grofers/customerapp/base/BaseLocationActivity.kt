@@ -12,6 +12,8 @@ import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.PermissionUtils
+import com.grofers.customerapp.utils.RemoteConfigUtils
+import javax.inject.Inject
 
 /**
  * Created by Vishu on 14/02/22.
@@ -30,11 +32,15 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
         CUSTOM
     }
 
+    @Inject
+    lateinit var remoteConfigUtils: RemoteConfigUtils
+
     private var locationPermissionState: LocationPermissionState = LocationPermissionState.RESET
     private var deviceLocationResultCallback: DeviceLocationResultCallback? = null
     private var locationUpdateType: LocationUpdateType = LocationUpdateType.ONE_SHOT
     private var maxAccurateDistance: Float? = null
     private var maxAccurateTimeout: Long? = null
+    private var lastShowRprStatus: Boolean = false
 
     override fun onStart() {
         if (mGoogleApiClient != null) {
@@ -73,7 +79,23 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
                 if (resultCode == RESULT_OK) {
                     requestLocation()
                 } else {
-                    showGrofersToast("Please enable device location for the best delivery experience")
+                    val currentShowRprStatus = PermissionUtils.shouldShowRPR(
+                        PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION],
+                        this
+                    )
+                    if (lastShowRprStatus == currentShowRprStatus && this::remoteConfigUtils.isInitialized) {
+                        showGrofersToast(remoteConfigUtils.fetchEnableDeviceLocationRequestMessage())
+                    } else {
+                        lastShowRprStatus = currentShowRprStatus
+                        this.deviceLocationResultCallback?.let {
+                            detectLocation(
+                                it,
+                                this.locationUpdateType,
+                                this.maxAccurateDistance,
+                                this.maxAccurateTimeout
+                            )
+                        }
+                    }
                 }
             }
         }
@@ -93,11 +115,11 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
             requestLocation()
         } else {
             val properties = HashMap<String, String?>()
-            if (PermissionUtils.shouldShowRPR(
-                    PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION],
-                    this
-                )
-            ) {
+            lastShowRprStatus = PermissionUtils.shouldShowRPR(
+                PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION],
+                this
+            )
+            if (lastShowRprStatus) {
                 properties[EventConstants.Key.POPUP_TYPE] = LocationPermissionPopupType.CUSTOM.name
                 showLaunchSystemSettingDialog()
             } else {

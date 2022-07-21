@@ -78,9 +78,6 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
     private val TAG_TAKE_PHONE_NUMBER = "take_phone_number"
     private val TRUECALLER_VERIFY_REQUEST = 1
 
-    @Inject
-    lateinit var remoteConfigUtils: RemoteConfigUtils
-
     var smsSent = false
     private val trueCallerSdkManger by lazy {
         TruecallerSdkManager()

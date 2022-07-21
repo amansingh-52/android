@@ -28,7 +28,6 @@ import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DEEPLINK_MODEL
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.helpers.LocationHelper
@@ -48,6 +47,7 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePl
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.toAddressModel
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
@@ -71,6 +71,9 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
 
     @Inject
     lateinit var placesClient: PlacesClient
+
+    @Inject
+    lateinit var remoteConfigUtils: RemoteConfigUtils
 
     private val heightFactor = 0.95
     private var searchAdapter: LocationSearchAdapter? = null
@@ -360,28 +363,30 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                                     searchAddressScreenSource = starterConfig?.source
                                 )
                             } ?: run {
-                                context?.showGrofersToast("device location fetch failed")
+                                if (this@SearchAddressBottomSheet::remoteConfigUtils.isInitialized) {
+                                    context?.showGrofersToast(remoteConfigUtils.fetchDeviceLocationFailedMessage())
+                                }
                             }
                         }
                     }
                 }
 
                 override fun showLoader() {
-                    when {
-                        isInResumedState() -> {
-                            viewModel.showLoader(true)
-                        }
+                    if (isInResumedState()) {
+                        viewModel.showLoader(true)
                     }
                 }
 
-                override fun hideLoader() {}
+                override fun hideLoader() {
+                    if (isInResumedState()) {
+                        viewModel.showLoader(false)
+                    }
+                }
 
                 override fun failed() {
-                    when {
-                        isInResumedState() -> {
-                            viewModel.showLoader(false)
-                            context?.showGrofersToast("device location fetch failed")
-                        }
+                    if (isInResumedState()) {
+                        viewModel.showLoader(false)
+                        context?.showGrofersToast(remoteConfigUtils.fetchDeviceLocationFailedMessage())
                     }
                 }
 

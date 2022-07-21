@@ -500,6 +500,16 @@ public class RemoteConfigUtils {
         return firebaseRemoteConfig.getDouble(key);
     }
 
+
+    public String fetchEnableDeviceLocationRequestMessage() {
+        return firebaseRemoteConfig.getString(Parameters.ENABLE_DEVICE_LOCATION_REQUEST_MESSAGE);
+    }
+
+    public String fetchDeviceLocationFailedMessage() {
+        return firebaseRemoteConfig.getString(Parameters.DEVICE_LOCATION_FAILED_MESSAGE);
+    }
+
+
     public enum MapTypes {
         GOOGLE_MAPS,
         MAP_MY_INDIA;
@@ -592,5 +602,7 @@ public class RemoteConfigUtils {
         public static final String MAX_ACCURATE_DISTANCE = "max_accurate_distance";
         public static final String ACCURATE_LOCATION_ENABLED = "accurate_location_enabled";
         public static final String MAX_ACCURATE_TIMEOUT = "max_accurate_timeout";
+        private static final String ENABLE_DEVICE_LOCATION_REQUEST_MESSAGE = "enable_device_location_request_message";
+        private static final String DEVICE_LOCATION_FAILED_MESSAGE = "device_location_failed_message";
     }
 }

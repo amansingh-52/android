@@ -118,9 +118,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     InteractionClickHandler, Provider, FeedFragment.FeedCallback {
 
     @Inject
-    lateinit var remoteConfigUtils: RemoteConfigUtils
-
-    @Inject
     lateinit var inAppUpdateUtils: InAppUpdateUtils
 
     private val tagHome: String = HomeActivity::class.java.simpleName
@@ -181,20 +178,20 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
 
             override fun showLoader() {
-                super.showLoader()
-                when {
-                    isInResumedState() && isFeedShown -> {
-                        homeViewModel.setLoadingOverlay()
-                    }
+                if (isInResumedState() && isFeedShown) {
+                    homeViewModel.setLoadingOverlay()
+                }
+            }
+
+            override fun hideLoader() {
+                if (isInResumedState() && isFeedShown) {
+                    homeViewModel.removeOverlay()
                 }
             }
 
             override fun failed() {
-                super.failed()
-                when {
-                    isInResumedState() -> {
-                        homeViewModel.setLocationError()
-                    }
+                if (isInResumedState()) {
+                    homeViewModel.setLocationError()
                 }
             }
         }
@@ -773,11 +770,15 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun canPromptForLocationPermission(): Boolean {
+        val isPromptEnabledOnRemoteConfig = homeViewModel.canShowLocationPermission()
         val hasUserClickedOnPermissionDeny = PermissionUtils.shouldShowRPR(
             PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION],
             this
         )
-        return !canFetchDeviceLatLon() && (homeViewModel.shouldPromptWithSystemPopup() || hasUserClickedOnPermissionDeny) && homeViewModel.canShowLocationPermission()
+        val isLocationDisabled = !LocationHelper.isProviderEnabled(locationManager)
+        val isLocationPermissionMissing =
+            !PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)
+        return isPromptEnabledOnRemoteConfig && ((isLocationPermissionMissing && (hasUserClickedOnPermissionDeny || homeViewModel.shouldPromptWithSystemPopup())) || isLocationDisabled)
     }
 
     private fun promptForLocationPermission() {
