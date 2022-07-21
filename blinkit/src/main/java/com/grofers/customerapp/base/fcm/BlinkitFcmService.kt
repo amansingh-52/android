@@ -16,7 +16,6 @@ import com.zomato.commons.helpers.toBundle
 class BlinkitFcmService : BaseFcmService() {
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         super.onMessageReceived(remoteMessage)
-        Log.e(FCM_TAG, "fcm: onMessageReceived ${remoteMessage.data}", CommonLib.Priority.HIGH)
 
         notificationPayload = HashMap(remoteMessage.data)
         notificationBundle = notificationPayload.toBundle()
@@ -26,18 +25,34 @@ class BlinkitFcmService : BaseFcmService() {
                 Log.e(FCM_TAG, "fcm: isPayloadEmpty", CommonLib.Priority.HIGH)
             }
             NotificationUtil.isCleverTapPayload(notificationBundle) -> {
-                Log.e(FCM_TAG, "fcm: isCleverTapPayload $notificationBundle", CommonLib.Priority.HIGH)
+                Log.e(
+                    FCM_TAG,
+                    "fcm: isCleverTapPayload $notificationBundle",
+                    CommonLib.Priority.HIGH
+                )
                 ClevertapManager.handleNotification(notificationBundle)
             }
             NotificationUtil.isZomatoChatNotification(notificationPayload) -> {
-                Log.e(FCM_TAG, "fcm: isZomatoChatNotification $notificationBundle", CommonLib.Priority.HIGH)
+                Log.e(
+                    FCM_TAG,
+                    "fcm: isZomatoChatNotification $notificationBundle",
+                    CommonLib.Priority.HIGH
+                )
                 showZomatoChatNotification(notificationPayload)
             }
             NotificationUtil.isNotValidPayload(notificationPayload) -> {
-                Log.e(FCM_TAG, "fcm: isNotValidPayload $notificationBundle", CommonLib.Priority.HIGH)
+                Log.e(
+                    FCM_TAG,
+                    "fcm: isNotValidPayload $notificationBundle",
+                    CommonLib.Priority.HIGH
+                )
             }
             NotificationUtil.shouldShowNotification(notificationPayload) -> {
-                Log.e(FCM_TAG, "fcm: shouldShowNotification $notificationBundle", CommonLib.Priority.HIGH)
+                Log.e(
+                    FCM_TAG,
+                    "fcm: shouldShowNotification $notificationBundle",
+                    CommonLib.Priority.HIGH
+                )
                 showDefaultNotification(notificationPayload)
             }
             else -> {
@@ -62,7 +77,7 @@ class BlinkitFcmService : BaseFcmService() {
                     )
                 )
             }
-        } catch (e:Exception) {
+        } catch (e: Exception) {
             Log.e(FCM_TAG, "ZomatoChatNotification ${e.message}", CommonLib.Priority.HIGH)
         }
     }
