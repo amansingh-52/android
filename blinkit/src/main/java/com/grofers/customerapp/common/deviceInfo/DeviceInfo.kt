@@ -137,7 +137,7 @@ object DeviceInfo {
 
     fun getAndroidId(): String {
         var androidId = PreferencesManager.get(
-            com.blinkit.blinkitCommonsKit.base.preferences.Constants.DeviceInfoConstants.ANDROID_ID,
+            com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants.ANDROID_ID,
             DEFAULT
         )
         if (androidId == DEFAULT) {
@@ -147,7 +147,7 @@ object DeviceInfo {
                     androidId = DEFAULT
                 }
                 PreferencesManager.putString(
-                    com.blinkit.blinkitCommonsKit.base.preferences.Constants.DeviceInfoConstants.ANDROID_ID,
+                    com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants.ANDROID_ID,
                     androidId
                 )
             } catch (e: java.lang.Exception) {

@@ -3,18 +3,11 @@ package com.grofers.customerapp.ui.screens.profile
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorOverlayDataType
-import com.blinkit.blinkitCommonsKit.common.models.LocationAndAddress
-import com.example.blinkitCommonsKit.base.views.loadingErrorOverlay.ApiRequestType
-import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
-import com.grofers.blinkitanalytics.identification.model.UserModel
-import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.configcall.ConfigCall
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
+import com.blinkit.blinkitCommonsKit.models.LocationAndAddress
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.grofers.customerapp.common.logoutCall.AppLogout
 import com.grofers.customerapp.ui.screens.profile.models.ProfileResponse
-import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.grofers.quickdelivery.QuickDeliveryLib
-import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.ui.base.payments.BasePaymentViewModel
 import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -34,6 +27,9 @@ class ProfileViewModel @Inject constructor(
     private val _isUserLogoutSuccess: MutableLiveData<Boolean> = MutableLiveData()
     val isUserLogoutSuccess: LiveData<Boolean>
         get() = _isUserLogoutSuccess
+    private val _isUserLoginSuccess = MutableLiveData<Boolean>()
+    val isUserLoginSuccess: LiveData<Boolean>
+        get() = _isUserLoginSuccess
 
     fun fetchMockData(emptyJsonString: String) {
         viewModelScope.launch {
@@ -43,6 +39,7 @@ class ProfileViewModel @Inject constructor(
 
     override fun onUserAccessTokenRefresh() {
         createPaymentsClient()
+        _isUserLoginSuccess.value = true
         super.onUserAccessTokenRefresh()
     }
 

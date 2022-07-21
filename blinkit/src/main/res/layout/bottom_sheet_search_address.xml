@@ -51,7 +51,7 @@
             app:layout_constraintTop_toTopOf="parent"
             app:textViewType="SEMIBOLD_600" />
 
-        <com.grofers.quickdelivery.ui.snippets.searchBar.QdSearchBar
+        <com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBar
             android:id="@+id/search_bar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

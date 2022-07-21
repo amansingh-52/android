@@ -2,15 +2,15 @@ package com.grofers.customerapp.ui.screens.address.locationPicker
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.blinkit.blinkitCommonsKit.base.ApiParams
-import com.blinkit.blinkitCommonsKit.base.BaseRepository
-import com.blinkit.blinkitCommonsKit.base.RvListHolder
-import com.blinkit.blinkitCommonsKit.base.exception.ExceptionHandlerHelper
+import com.blinkit.blinkitCommonsKit.base.api.BaseRepository
+import com.blinkit.blinkitCommonsKit.base.api.interfaces.RvListHolder
+import com.blinkit.blinkitCommonsKit.models.ApiParams
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
+import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.libraries.places.api.net.FindAutocompletePredictionsResponse
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.DeviceLocation
-import com.blinkit.blinkitCommonsKit.network.NetworkConstants
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.service.database.recentSearches.RecentLocationSearchesDao
@@ -23,13 +23,8 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePl
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
-import kotlinx.coroutines.CancellableContinuation
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response

@@ -2,11 +2,10 @@ package com.grofers.customerapp.ui.screens.wallet.views
 
 import android.os.Bundle
 import android.view.LayoutInflater
+import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.databinding.ActivityWalletBinding
-import com.grofers.customerapp.ui.screens.NotificationActivity
-import com.grofers.quickdelivery.common.deeplink.QDPageModel
 
 class WalletActivity : BaseActivity<ActivityWalletBinding>() {
 
