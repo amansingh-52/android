@@ -266,6 +266,10 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
             }
         }
 
+        viewModel.isUserLoginSuccess.observe(viewLifecycleOwner) {
+            viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
+        }
+
         viewModel.loadingErrorOverlayDataType.observe(viewLifecycleOwner) {
             when (it.state) {
                 LoadingErrorState.LOADING -> {

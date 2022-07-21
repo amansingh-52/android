@@ -27,6 +27,9 @@ class ProfileViewModel @Inject constructor(
     private val _isUserLogoutSuccess: MutableLiveData<Boolean> = MutableLiveData()
     val isUserLogoutSuccess: LiveData<Boolean>
         get() = _isUserLogoutSuccess
+    private val _isUserLoginSuccess = MutableLiveData<Boolean>()
+    val isUserLoginSuccess: LiveData<Boolean>
+        get() = _isUserLoginSuccess
 
     fun fetchMockData(emptyJsonString: String) {
         viewModelScope.launch {
@@ -36,6 +39,7 @@ class ProfileViewModel @Inject constructor(
 
     override fun onUserAccessTokenRefresh() {
         createPaymentsClient()
+        _isUserLoginSuccess.value = true
         super.onUserAccessTokenRefresh()
     }
 
