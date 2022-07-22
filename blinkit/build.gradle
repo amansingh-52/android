@@ -59,6 +59,7 @@ android {
         manifestPlaceholders = [cleverTapAccountId: "TEST-5ZZ-455-W45Z", cleverTapToken: "TEST-554-115",]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
+        buildConfigField("String", "APPS_FLYER_KEY", APPS_FLYER_KEY)
         buildConfigField("int", "VERSION_CODE_API", "${appApiVersionCode}")
         buildConfigField("int", "RN_BUNDLE_VERSION_CODE", "${rnBundleVersionCode}")
         buildConfigField("String", "RN_BUNDLE_VERSION_NAME", "\"${rnBundleVersionName}\"")
@@ -219,6 +220,9 @@ dependencies {
     implementation "com.clevertap.android:clevertap-android-sdk:${rootConfiguration.cleverTapVersion}"
     implementation "com.clevertap.android:clevertap-segment-android:${rootConfiguration.cleverTapSegmentVersion}"
     implementation "com.segment.analytics.android:analytics:${rootConfiguration.segmentVersion}"
+
+    //AppFlyer
+    implementation "com.appsflyer:af-android-sdk:${rootConfiguration.appsFlyerVersion}"
 
     // Notification SDKs
     implementation "com.clevertap.android:clevertap-xiaomi-sdk:${rootConfiguration.cleverTapXiaomiSdkVersion}"

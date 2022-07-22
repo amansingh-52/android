@@ -48,6 +48,7 @@ import com.grofers.blinkitanalytics.base.init.AnalyticsHostAppConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
+import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.branch.BranchClient
 import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
 import com.grofers.customerapp.analyticsclient.jumbo.JumboClient
@@ -413,7 +414,8 @@ class BlinkitApplication : Application(), Configuration.Provider {
                     ),
                     BranchClient(applicationContext),
                     JumboClient(),
-                    FirebaseClient(applicationContext)
+                    FirebaseClient(applicationContext),
+                    AppsFlyerClient(applicationContext)
                 )
             )
             BlinkitAnalyticsLib.analyticsModelProvider(analyticsInitModel)

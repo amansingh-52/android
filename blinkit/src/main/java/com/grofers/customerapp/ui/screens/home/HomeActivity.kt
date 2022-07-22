@@ -22,6 +22,8 @@ import androidx.core.app.ActivityCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.lifecycleScope
+import com.appsflyer.AppsFlyerLib
+import com.appsflyer.deeplink.DeepLinkResult
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
@@ -79,7 +81,10 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.Location
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
-import com.grofers.customerapp.utils.*
+import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.utils.InAppUpdateUtils
+import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
@@ -109,6 +114,7 @@ import org.json.JSONObject
 import timber.log.Timber
 import java.util.*
 import javax.inject.Inject
+
 
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
@@ -303,6 +309,38 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 "Branch sessionBuilder init onCreate ${e.message}",
                 CommonLib.Priority.HIGH
             )
+        }
+        handleAppsflyerAppLink()
+    }
+
+    private fun handleAppsflyerAppLink() {
+        AppsFlyerLib.getInstance().subscribeForDeepLink {
+            when (it.status) {
+                DeepLinkResult.Status.FOUND -> {
+                    ZCrashLogger.logMessage("Deep link found")
+                }
+                DeepLinkResult.Status.NOT_FOUND -> {
+                    ZCrashLogger.logMessage( "Deep link not found")
+                    return@subscribeForDeepLink
+                }
+                else -> {
+                    Log.e("Appsflyer Error", DeeplinkException(it.error.name), CommonLib.Priority.HIGH)
+                    return@subscribeForDeepLink
+                }
+            }
+            val deepLinkObj = it.deepLink
+
+            try {
+                val deeplink = deepLinkObj.deepLinkValue
+                ZCrashLogger.logMessage("The DeepLink data is: $deeplink")
+                saveDeeplinkFromUrl(deeplink)
+                if (isFeedShown) {
+                    handleNativeDeeplink()
+                }
+            } catch (e: java.lang.Exception) {
+                ZCrashLogger.logMessage( "Appsflyer DeepLink object parsing error")
+                return@subscribeForDeepLink
+            }
         }
     }
 
