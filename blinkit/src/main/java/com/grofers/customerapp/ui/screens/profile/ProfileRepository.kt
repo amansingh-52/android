@@ -18,21 +18,22 @@ import javax.inject.Inject
 class ProfileRepository @Inject constructor() :
     BaseRepository<ProfileResponse, ProfileApi>(ProfileApi::class.java, NetworkConstants.BLINKIT_TAG) {
 
+    override suspend fun fetchPageDataFromApi(apiParams: ApiParams?): ProfileResponse {
+        return fetchMockProfile(getEmptyProfileJsonFromAssets())
+    }
+
     suspend fun fetchMockProfile(emptyJsonString: String): ProfileResponse =
         withContext(Dispatchers.IO) {
             Gson().fromJson(emptyJsonString, ProfileResponse::class.java)
         }
-
-    override suspend fun fetchPageDataFromApi(apiParams: ApiParams?): ProfileResponse {
-        return fetchMockProfile(getEmptyProfileJsonFromAssets())
-    }
 
     override fun transformData(data: ProfileResponse): RvListHolder {
         val transformItems =
             data.sideMenuData?.let { CurateProfileData().curateData(ProfileData.create(it)) }
         return CuratedDataHolder(transformItems ?: mutableListOf())
     }
-    fun getEmptyProfileJsonFromAssets(): String {
+
+    private fun getEmptyProfileJsonFromAssets(): String {
         if (LoginSignUpUtils.isUserLoggedIn()) return BlinkitApplication.applicationContext()?.let { ctx ->
             ctx.assets.open("mocks/profile/profile-blinkit.json").bufferedReader()
                 .use { it.readText() }
