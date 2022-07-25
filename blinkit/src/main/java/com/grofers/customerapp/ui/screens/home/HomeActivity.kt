@@ -97,6 +97,7 @@ import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.commons.network.utils.NetworkUtils
+import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.lib.data.interfaces.TopLevelNavigator
@@ -311,6 +312,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             )
         }
         handleAppsflyerAppLink()
+        KarmaSdk.pushDeviceInfo()
     }
 
     private fun handleAppsflyerAppLink() {

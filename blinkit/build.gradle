@@ -246,6 +246,7 @@ dependencies {
     implementation "paymentsAndroidSDK:paymentkit-release:${rootConfiguration.paymentSDK}"
     implementation "com.zomato.mqtt:mqtt-sdk-android-gms-release:${rootConfiguration.mqttVersion}"
     implementation "com.zomato.chat:chatsdk-gms-release:${rootConfiguration.chatSdkVersion}"
+    implementation "com.zomato.karma:karma-release:$rootConfiguration.karmaVersion"
 
     // Test Libs
     testImplementation 'junit:junit:4.13.2'
