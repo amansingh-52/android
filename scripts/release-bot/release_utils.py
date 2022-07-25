@@ -166,7 +166,7 @@ def get_previous_release_tag(repository):
     response = get_response_from_github_url(latest_release_url)
     latest_release_tag='0'
     for r in response:
-        if REF_KEY in r:
+        if REF_KEY in r and r[REF_KEY] is not None and VERSION_PREFIX in r[REF_KEY]:
             v_idx=r[REF_KEY].index(VERSION_PREFIX)
             version=r[REF_KEY][v_idx+1:]
             if version_to_tuple(version)>version_to_tuple(latest_release_tag):
