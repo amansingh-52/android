@@ -11,6 +11,7 @@ import com.google.gson.reflect.TypeToken;
 import com.grofers.customerapp.base.BaseActivity;
 import com.grofers.customerapp.common.CommonLib;
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager;
+import com.zomato.commons.logging.ZCrashLogger;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
@@ -103,8 +104,11 @@ public class PermissionUtils {
 
         String[] permissions = new String[al.size()];
         permissions = al.toArray(permissions);
-
-        ActivityCompat.requestPermissions((Activity) context, permissions, requestTag);
+        try {
+            ActivityCompat.requestPermissions((Activity) context, permissions, requestTag);
+        } catch (Exception e) {
+            ZCrashLogger.logAndPrintException(e);
+        }
     }
 
     public static boolean shouldShowRPR(String[] permissions, Context context) {
