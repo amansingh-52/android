@@ -123,6 +123,7 @@ object AddressUtils {
                     addressId = it.id,
                     location = LocationDetails(it.lat, it.lon, getDisplayString(it)),
                     label = it.label,
+                    recepientName = it.name
                 )
             )
         }
@@ -147,7 +148,7 @@ object AddressUtils {
         searchAddressScreenSource: SearchAddressScreenSource? = null
     ) {
         val updatedEntrySource: MapEntrySource? = when(searchAddressScreenSource) {
-            SearchAddressScreenSource.BASE_APP_MAP -> null
+            SearchAddressScreenSource.BASE_APP_MAP_SCREEN -> null
             else -> entrySource
         }
 
@@ -169,7 +170,7 @@ object AddressUtils {
 
     fun getSearchActivityConfig(
         addressSelectionType: AddressSelectionType? = null,
-        source: SearchAddressScreenSource = SearchAddressScreenSource.QUICK_GROCERY
+        source: SearchAddressScreenSource = SearchAddressScreenSource.QUICK_GROCERY_SCREEN
     ): SearchActivityStarterConfig {
         return when (addressSelectionType) {
             AddressSelectionType.SOURCE_FEED -> {
@@ -214,7 +215,7 @@ object AddressUtils {
     fun openSearchAddressScreenFromDeeplink(
         context: Context,
         addressSelectionType: AddressSelectionType? = null,
-        source: SearchAddressScreenSource = SearchAddressScreenSource.QUICK_GROCERY
+        source: SearchAddressScreenSource = SearchAddressScreenSource.QUICK_GROCERY_SCREEN
     ) {
         DeeplinkHelper().handleDeeplinkActionData(
             context, BlinkitPageConstant.SEARCH_ADDRESS.toDeeplink(

@@ -396,7 +396,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
             AddressUtils.openSearchAddressScreenFromDeeplink(
                 it,
                 AddressSelectionType.SOURCE_MAP,
-                SearchAddressScreenSource.BASE_APP_MAP
+                SearchAddressScreenSource.BASE_APP_MAP_SCREEN
             )
         }
     }

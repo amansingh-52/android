@@ -4,14 +4,14 @@ import android.content.Intent
 import android.view.LayoutInflater
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
+import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
+import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.grofers.customerapp.databinding.ActivityUserAddressesBinding
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
 import com.grofers.quickdelivery.base.ViewBindingActivity
-import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
-import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
 import java.io.Serializable
 
 class UserAddressesActivity : ViewBindingActivity<ActivityUserAddressesBinding>() {

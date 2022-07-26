@@ -16,6 +16,10 @@ import com.blinkit.blinkitCommonsKit.base.rv.BaseRecyclerViewInitializerImpl
 import com.blinkit.blinkitCommonsKit.base.rv.interfaces.BaseRvViewInitializer
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
+import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
+import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitGenericDialogData
+import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitPopupData
+import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
 import com.blinkit.blinkitCommonsKit.ui.snippets.separator.SnippetSeparatorVR
 import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemVR
 import com.blinkit.blinkitCommonsKit.ui.spacing.SpacingHelper
@@ -49,10 +53,6 @@ import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItems
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterVR
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
-import com.grofers.quickdelivery.base.action.popup.BlinkitDialogFragment
-import com.grofers.quickdelivery.base.action.popup.BlinkitPopupData
-import com.grofers.quickdelivery.base.action.popup.BottomShowcaseData
-import com.grofers.quickdelivery.base.action.popup.deserializer.BlinkitGenericDialogData
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.ui.base.payments.BasePaymentViewModel
 import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
