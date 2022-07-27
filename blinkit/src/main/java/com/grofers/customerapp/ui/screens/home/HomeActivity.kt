@@ -81,8 +81,9 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.Location
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
+import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
+import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.customerapp.utils.AddressUtils
-import com.grofers.customerapp.utils.InAppUpdateUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
@@ -125,7 +126,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     InteractionClickHandler, Provider, FeedFragment.FeedCallback {
 
     @Inject
-    lateinit var inAppUpdateUtils: InAppUpdateUtils
+    lateinit var inAppUpdateHandler: InAppUpdateHandler
 
     private val tagHome: String = HomeActivity::class.java.simpleName
     private var _curAddress: Address? = null
@@ -286,8 +287,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         setUpViews()
         addAnimationListeners()
         registerReceivers()
-        inAppUpdateUtils.init(lifecycle, this)
-
+        inAppUpdateHandler.init(lifecycle, this)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -774,7 +774,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     fun checkForUpdates(config: PrimaryConfigData) {
         if (config.updateRequired) {
-            inAppUpdateUtils.checkForUpdates(config.forceUpdate)
+            inAppUpdateHandler.checkForUpdate(config.forceUpdate)
         }
     }
 
@@ -901,8 +901,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             ActivityLogin.CODE_FINISH -> {
                 finish()
             }
-            InAppUpdateUtils.IN_APP_UPDATE_REQUEST_CODE -> {
-                inAppUpdateUtils.handleActivityResult(resultCode)
+            InAppUpdateHandler.IN_APP_UPDATE_REQUEST_CODE -> {
+                inAppUpdateHandler.handleActivityResult(resultCode)
             }
             else -> {
                 onFeedShown()
@@ -1039,11 +1039,14 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     override fun handleClickActionEvent(actionData: ActionItemData?) {
-        if (actionData?.actionType.equals(com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common.ENABLE_PERMISSION)) {
-            detectLocation(
-                deviceLocationResultCallback,
-                LocationUpdateType.ONE_SHOT
-            )
+        when(actionData?.actionType) {
+            com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common.ENABLE_PERMISSION -> {
+                detectLocation(
+                    deviceLocationResultCallback,
+                    LocationUpdateType.ONE_SHOT
+                )
+            }
+            else -> actionData?.let { ActionManager.performAction(this, it) }
         }
     }
 

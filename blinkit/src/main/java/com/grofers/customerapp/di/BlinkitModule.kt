@@ -5,8 +5,10 @@ import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.GrofersToast
 import com.grofers.customerapp.common.deviceInfo.DeviceInfoRepo
-import com.grofers.customerapp.utils.InAppUpdateUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
+import com.grofers.customerapp.utils.appupdateutil.InAppUpdateUtils
+import com.grofers.customerapp.utils.appupdateutil.NonPlayStoreInAppUpdate
 import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
 import dagger.Module
 import dagger.Provides
@@ -30,12 +32,12 @@ object BlinkitModule {
     }
 
     @Provides
-    fun providesDeviceInfoRepo() : DeviceInfoRepo {
+    fun providesDeviceInfoRepo(): DeviceInfoRepo {
         return DeviceInfoRepo()
     }
 
     @Provides
-    fun providerPaymentRepository() : PaymentRepository {
+    fun providerPaymentRepository(): PaymentRepository {
         return PaymentRepository()
     }
 
@@ -49,6 +51,12 @@ object BlinkitModule {
     @Singleton
     fun providesInAppUpdateUtils(@ApplicationContext context: Context): InAppUpdateUtils {
         return InAppUpdateUtils(context)
+    }
+
+    @Provides
+    @Singleton
+    fun providesInAppUpdateHandler(@ApplicationContext context: Context): InAppUpdateHandler {
+        return InAppUpdateHandler(context)
     }
 
     @Provides
