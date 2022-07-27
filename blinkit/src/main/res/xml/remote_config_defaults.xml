@@ -600,4 +600,12 @@
             }
         </value>
     </entry>
+    <entry>
+        <key>device_location_failed_message</key>
+        <value>device location fetch failed</value>
+    </entry>
+    <entry>
+        <key>enable_device_location_request_message</key>
+        <value>Please enable device location for the best delivery experience</value>
+    </entry>
 </defaultsMap>

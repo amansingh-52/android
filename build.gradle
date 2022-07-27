@@ -115,4 +115,5 @@ ext {
     hiltVersion = '1.0.0'
     timberVersion = '5.0.1'
     installReferrerVersion = '2.2'
+    appsFlyerVersion = '6.3.2'
 }

@@ -87,7 +87,7 @@
         android:screenOrientation="portrait"
         android:supportsRtl="false"
         android:theme="@style/QDTheme.NoActionBar"
-        tools:replace="android:supportsRtl,android:allowBackup,android:theme"
+        tools:replace="android:supportsRtl,android:allowBackup,android:theme,android:fullBackupContent"
         tools:targetApi="S">
         <provider
             android:name="androidx.core.content.FileProvider"
@@ -189,6 +189,20 @@
 
                 <data
                     android:host="@string/host_branch_blnkt_alter_com"
+                    android:scheme="https" />
+            </intent-filter>
+
+            <!-- Appsflyer App Links -->
+            <intent-filter  android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https"
+                    android:host="blinkit.onelink.me"
+                    android:pathPrefix="/z75u" />
+                <data
+                    android:host="blinit.onelink.me"
+                    android:pathPrefix="/9ngH"
                     android:scheme="https" />
             </intent-filter>
 

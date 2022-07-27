@@ -18,26 +18,25 @@ import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.deserializer.BlinkitGenericActionData
-import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
-import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
-import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.tracking.ClientCustomAttributes
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.init.interfaces.BlinkitCommonsKitCallback
-import com.blinkit.blinkitCommonsKit.utils.hostapp.models.AppVersion
 import com.blinkit.blinkitCommonsKit.models.LocationDetails
 import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
-import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
-import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
+import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
+import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
+import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
+import com.blinkit.blinkitCommonsKit.utils.hostapp.models.AppVersion
+import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
 import com.blinkit.commonWidgetizedUiKit.ui.view.CommonWidgetizedActivity
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
@@ -49,6 +48,7 @@ import com.grofers.blinkitanalytics.base.init.AnalyticsHostAppConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
+import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.branch.BranchClient
 import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
 import com.grofers.customerapp.analyticsclient.jumbo.JumboClient
@@ -58,6 +58,7 @@ import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
 import com.grofers.customerapp.common.BlinkitDatabaseManager
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
@@ -69,7 +70,6 @@ import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
 import com.grofers.customerapp.network.BlinkitNetworkKit
-import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.ui.aerobar.AeroBar
@@ -414,7 +414,8 @@ class BlinkitApplication : Application(), Configuration.Provider {
                     ),
                     BranchClient(applicationContext),
                     JumboClient(),
-                    FirebaseClient(applicationContext)
+                    FirebaseClient(applicationContext),
+                    AppsFlyerClient(applicationContext)
                 )
             )
             BlinkitAnalyticsLib.analyticsModelProvider(analyticsInitModel)
@@ -464,6 +465,14 @@ class BlinkitApplication : Application(), Configuration.Provider {
 
             override fun getClientCustomAttributes(clientCustomAttributes: List<ClientCustomAttributes>?): HashMap<String, Any?>? {
                 return QuickDeliveryAnalyticsHelper.getClientCustomAttributes(clientCustomAttributes)
+            }
+
+            override fun openLocationChangeBottomSheet(context: Context, addressSelectionType: AddressSelectionType?) {
+                addressSelectionType?.let {
+                    QuickDeliveryLib.quickDeliverySDKCallback?.openAddressAdditionAndSelectionScreen(context, it)
+                } ?: run {
+                    QuickDeliveryLib.quickDeliverySDKCallback?.openAddressAdditionAndSelectionScreen(context)
+                }
             }
 
             override suspend fun getAccessToken(): String? {
@@ -580,7 +589,8 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 addressLineFirst = PreferencesManager.get(
                     CommonLib.SharedPrefsKeys.ADDRESS_LINE_FIRST,
                     null
-                )
+                ),
+                recepientName = LocationHelper.getRecipientsName()
             )
         )
     }

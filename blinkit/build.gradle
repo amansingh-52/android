@@ -23,9 +23,9 @@ RR  -> MINOR APP VERSION
 PP  -> PATCH VERSION
 */
 // Documentation : https://grofers.atlassian.net/wiki/spaces/PF/pages/2729017347/App+Versioning
-// eg. (280140600) -> MAJOR APP VER: 014 | PROD/BETA VERSION: 06/07 | MINOR VERSION: 0 | PATCH VERSION: 0
-def appVersionCode = 280140600 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
-def appVersionName = "14.6.0.0" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
+// eg. (280140800) -> MAJOR APP VER: 014 | PROD/BETA VERSION: 08/07 | MINOR VERSION: 0 | PATCH VERSION: 0
+def appVersionCode = 280140800 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
+def appVersionName = "14.8.0.0" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
 
 def appApiVersionCode = appVersionCode % 100000000
 
@@ -59,6 +59,7 @@ android {
         manifestPlaceholders = [cleverTapAccountId: "TEST-5ZZ-455-W45Z", cleverTapToken: "TEST-554-115",]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
+        buildConfigField("String", "APPS_FLYER_KEY", APPS_FLYER_KEY)
         buildConfigField("int", "VERSION_CODE_API", "${appApiVersionCode}")
         buildConfigField("int", "RN_BUNDLE_VERSION_CODE", "${rnBundleVersionCode}")
         buildConfigField("String", "RN_BUNDLE_VERSION_NAME", "\"${rnBundleVersionName}\"")
@@ -219,6 +220,9 @@ dependencies {
     implementation "com.clevertap.android:clevertap-android-sdk:${rootConfiguration.cleverTapVersion}"
     implementation "com.clevertap.android:clevertap-segment-android:${rootConfiguration.cleverTapSegmentVersion}"
     implementation "com.segment.analytics.android:analytics:${rootConfiguration.segmentVersion}"
+
+    //AppFlyer
+    implementation "com.appsflyer:af-android-sdk:${rootConfiguration.appsFlyerVersion}"
 
     // Notification SDKs
     implementation "com.clevertap.android:clevertap-xiaomi-sdk:${rootConfiguration.cleverTapXiaomiSdkVersion}"

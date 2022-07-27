@@ -22,14 +22,17 @@ import androidx.core.app.ActivityCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.lifecycleScope
+import com.appsflyer.AppsFlyerLib
+import com.appsflyer.deeplink.DeepLinkResult
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
-import com.blinkit.blinkitCommonsKit.base.interaction.NextActionListener
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
+import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
+import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.util.OrderUtils
 import com.grofers.blinkitanalytics.ImpressionAnalytics
@@ -43,12 +46,15 @@ import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
-import com.grofers.customerapp.common.*
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.common.isBranchAppLink
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
+import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.databinding.ActivityHomeBinding
@@ -79,9 +85,6 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.InAppUpdateUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
-import com.grofers.quickdelivery.base.action.popup.BlinkitDialogFragment
-import com.grofers.quickdelivery.base.action.popup.BottomShowcaseData
-import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
@@ -112,15 +115,13 @@ import timber.log.Timber
 import java.util.*
 import javax.inject.Inject
 
+
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
     OnTabReselectedListener, LocationSelectedListener, AeroBarObservable,
     SubTabToTabsFragmentCommunicator,
     AerobarStateListener, AerobarLayoutListener, WidgetizedCartStripRemoveActivity,
     InteractionClickHandler, Provider, FeedFragment.FeedCallback {
-
-    @Inject
-    lateinit var remoteConfigUtils: RemoteConfigUtils
 
     @Inject
     lateinit var inAppUpdateUtils: InAppUpdateUtils
@@ -183,20 +184,20 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
 
             override fun showLoader() {
-                super.showLoader()
-                when {
-                    isInResumedState() && isFeedShown -> {
-                        homeViewModel.setLoadingOverlay()
-                    }
+                if (isInResumedState() && isFeedShown) {
+                    homeViewModel.setLoadingOverlay()
+                }
+            }
+
+            override fun hideLoader() {
+                if (isInResumedState() && isFeedShown) {
+                    homeViewModel.removeOverlay()
                 }
             }
 
             override fun failed() {
-                super.failed()
-                when {
-                    isInResumedState() -> {
-                        homeViewModel.setLocationError()
-                    }
+                if (isInResumedState()) {
+                    homeViewModel.setLocationError()
                 }
             }
         }
@@ -308,6 +309,38 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 "Branch sessionBuilder init onCreate ${e.message}",
                 CommonLib.Priority.HIGH
             )
+        }
+        handleAppsflyerAppLink()
+    }
+
+    private fun handleAppsflyerAppLink() {
+        AppsFlyerLib.getInstance().subscribeForDeepLink {
+            when (it.status) {
+                DeepLinkResult.Status.FOUND -> {
+                    ZCrashLogger.logMessage("Deep link found")
+                }
+                DeepLinkResult.Status.NOT_FOUND -> {
+                    ZCrashLogger.logMessage( "Deep link not found")
+                    return@subscribeForDeepLink
+                }
+                else -> {
+                    Log.e("Appsflyer Error", DeeplinkException(it.error.name), CommonLib.Priority.HIGH)
+                    return@subscribeForDeepLink
+                }
+            }
+            val deepLinkObj = it.deepLink
+
+            try {
+                val deeplink = deepLinkObj.deepLinkValue
+                ZCrashLogger.logMessage("The DeepLink data is: $deeplink")
+                saveDeeplinkFromUrl(deeplink)
+                if (isFeedShown) {
+                    handleNativeDeeplink()
+                }
+            } catch (e: java.lang.Exception) {
+                ZCrashLogger.logMessage( "Appsflyer DeepLink object parsing error")
+                return@subscribeForDeepLink
+            }
         }
     }
 
@@ -775,11 +808,15 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun canPromptForLocationPermission(): Boolean {
+        val isPromptEnabledOnRemoteConfig = homeViewModel.canShowLocationPermission()
         val hasUserClickedOnPermissionDeny = PermissionUtils.shouldShowRPR(
             PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION],
             this
         )
-        return !canFetchDeviceLatLon() && (homeViewModel.shouldPromptWithSystemPopup() || hasUserClickedOnPermissionDeny) && homeViewModel.canShowLocationPermission()
+        val isLocationDisabled = !LocationHelper.isProviderEnabled(locationManager)
+        val isLocationPermissionMissing =
+            !PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)
+        return isPromptEnabledOnRemoteConfig && ((isLocationPermissionMissing && (hasUserClickedOnPermissionDeny || homeViewModel.shouldPromptWithSystemPopup())) || isLocationDisabled)
     }
 
     private fun promptForLocationPermission() {

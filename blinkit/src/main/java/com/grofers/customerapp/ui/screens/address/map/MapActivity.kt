@@ -13,7 +13,9 @@ import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.databinding.MapActivityBinding
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MapActivity : BaseLocationActivity<MapActivityBinding>() {
 
     private lateinit var _mapVM: MapVM

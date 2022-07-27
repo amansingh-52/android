@@ -18,7 +18,7 @@ import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
-import com.grofers.customerapp.utils.DateTimeUtil
+import com.blinkit.blinkitCommonsKit.utils.util.DateTimeUtil
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.zomato.commons.common.SingleLiveEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
