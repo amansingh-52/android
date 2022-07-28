@@ -87,9 +87,9 @@ android {
         release {
             signingConfig signingConfigs.release
             zipAlignEnabled true
-            debuggable true
-            minifyEnabled false
-            shrinkResources false
+            debuggable false
+            minifyEnabled true
+            shrinkResources true
             ext.enableCrashlytics = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             buildConfigField "String", "SEGMENT_KEY", SEGMENT_RELEASE_KEY
