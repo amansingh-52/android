@@ -22,11 +22,9 @@ class AppsflyerEventMapper : EventNameMapper<String> {
         eventNameMappingConfig[EventConstants.Name.ORDER_ACKNOWLEDGED] = AFInAppEventType.PURCHASE
 
        //  Generic Property Mapping
-        propertyMapperConfig[EventConstants.Key.TOTAL_PRICE] = AFInAppEventParameterName.REVENUE
         propertyMapperConfig[EventConstants.Key.CURRENCY] = AFInAppEventParameterName.CURRENCY
         propertyMapperConfig[EventConstants.Key.ORDER_ID] = AFInAppEventParameterName.ORDER_ID
         propertyMapperConfig[EventConstants.Key.PRODUCT_ID] = AFInAppEventParameterName.CONTENT_ID
-        propertyMapperConfig[EventConstants.Key.PRICE] = AFInAppEventParameterName.PRICE
         propertyMapperConfig[EventConstants.Key.QUANTITY] = AFInAppEventParameterName.QUANTITY
     }
 
@@ -66,19 +64,19 @@ class AppsflyerEventMapper : EventNameMapper<String> {
     private fun addPropertiesForProductAddedEvent(eventProperties: Map<String, Any?>, mappedEventProperties: HashMap<String, Any?>){
         mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] = eventProperties[Constants.PRODUCT_ID] ?: AnalyticsDefaultValue.STRING.value
         mappedEventProperties[AFInAppEventParameterName.CONTENT_TYPE] = CONTENT_TYPE_PRODUCT
+        mappedEventProperties[AFInAppEventParameterName.PRICE] = eventProperties[EventConstants.Key.PRICE] ?: 0
     }
 
     private fun addPropertiesForProductViewedEvent(eventProperties: Map<String, Any?>, mappedEventProperties: HashMap<String, Any?>){
         mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] = eventProperties[Constants.PRODUCT_ID] ?: AnalyticsDefaultValue.STRING.value
         mappedEventProperties[AFInAppEventParameterName.CONTENT_TYPE] = CONTENT_TYPE_PRODUCT
+        mappedEventProperties[AFInAppEventParameterName.PRICE] = eventProperties[EventConstants.Key.PRICE] ?: 0
     }
 
     private fun addPropertiesForOrderAcknowledgedEvent(eventProperties: Map<String, Any?>, mappedEventProperties: HashMap<String, Any?>){
         mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] = eventProperties[Constants.CART_ID] ?: AnalyticsDefaultValue.STRING.value
         if (eventProperties.contains(Constants.PRICE)) {
-            mappedEventProperties[AFInAppEventParameterName.PRICE] = eventProperties[Constants.PRICE] as Float * 3.14
-        } else {
-            mappedEventProperties[AFInAppEventParameterName.PRICE] = AnalyticsDefaultValue.STRING.value
+            mappedEventProperties[AFInAppEventParameterName.REVENUE] = eventProperties[Constants.PRICE] as Float * 3.14
         }
     }
 }
