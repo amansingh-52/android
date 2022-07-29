@@ -1,11 +1,11 @@
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-android-extensions'
 apply plugin: 'com.google.gms.google-services'
 apply plugin: 'com.google.firebase.crashlytics'
 apply plugin: 'kotlin-kapt'
 apply plugin: 'dagger.hilt.android.plugin'
 apply plugin: 'com.google.firebase.firebase-perf'
+apply plugin: 'kotlin-parcelize'
 
 // Include signing configs
 apply from: './signingconfigs.gradle'
@@ -23,9 +23,9 @@ RR  -> MINOR APP VERSION
 PP  -> PATCH VERSION
 */
 // Documentation : https://grofers.atlassian.net/wiki/spaces/PF/pages/2729017347/App+Versioning
-// eg. (280140800) -> MAJOR APP VER: 014 | PROD/BETA VERSION: 08/07 | MINOR VERSION: 0 | PATCH VERSION: 0
-def appVersionCode = 280140800 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
-def appVersionName = "14.8.0.0" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
+// eg. (280140810) -> MAJOR APP VER: 014 | PROD/BETA VERSION: 08 | MINOR VERSION: 1 | PATCH VERSION: 0
+def appVersionCode = 280140810 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
+def appVersionName = "14.8.1.0" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
 
 def appApiVersionCode = appVersionCode % 100000000
 
@@ -246,6 +246,7 @@ dependencies {
     implementation "paymentsAndroidSDK:paymentkit-release:${rootConfiguration.paymentSDK}"
     implementation "com.zomato.mqtt:mqtt-sdk-android-gms-release:${rootConfiguration.mqttVersion}"
     implementation "com.zomato.chat:chatsdk-gms-release:${rootConfiguration.chatSdkVersion}"
+    implementation "com.zomato.karma:karma-release:$rootConfiguration.karmaVersion"
 
     // Test Libs
     testImplementation 'junit:junit:4.13.2'

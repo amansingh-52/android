@@ -18,13 +18,13 @@ data class ActionItemsBarData(
 data class ActionBarItemData(
     @Expose
     @SerializedName("title")
-    val title: TextData?,
+    val title: TextData? = null,
     @Expose
     @SerializedName("click_action")
-    val clickAction: ActionItemData?,
+    val clickAction: ActionItemData? = null,
     @Expose
     @SerializedName("icon")
-    val icon: IconData?,
+    val icon: IconData? = null,
     // @Expose
 //    @SerializedName("notification_badge")
 //    val notificationBadge: NotificationBadgeData?

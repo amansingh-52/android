@@ -10,7 +10,7 @@ import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 import com.zomato.ui.atomiclib.utils.rv.helper.SpanLayoutConfig
 
 class ProfileFooterData (
-    @Expose @SerializedName("name") val nameData: TextData,
-    override var bgColor: ColorData?,
-    override var spanLayoutConfig: SpanLayoutConfig?
+    @Expose @SerializedName("name") val nameData: TextData? = null,
+    override var bgColor: ColorData? = null,
+    override var spanLayoutConfig: SpanLayoutConfig? = null
 ): UniversalRvData, GenericCollectionItem

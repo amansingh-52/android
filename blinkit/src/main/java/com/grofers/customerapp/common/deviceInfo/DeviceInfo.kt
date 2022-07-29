@@ -56,7 +56,7 @@ object DeviceInfo {
         return false
     }
 
-    fun getAdvertisingId(): String? {
+    fun getAdvertisingId(): String {
         return PreferencesManager.get(ADV_ID, DEFAULT)
     }
 
