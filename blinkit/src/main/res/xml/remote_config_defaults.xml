@@ -608,4 +608,8 @@
         <key>enable_device_location_request_message</key>
         <value>Please enable device location for the best delivery experience</value>
     </entry>
+    <entry>
+        <key>is_karma_sdk_enabled</key>
+        <value>true</value>
+    </entry>
 </defaultsMap>

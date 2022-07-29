@@ -642,7 +642,9 @@ class BlinkitApplication : Application(), Configuration.Provider {
     }
 
     private fun initKarmaSdk() {
-        KarmaSdk.initialise(KarmaSdkBridgeImpl())
+        if (remoteConfigUtils.isKarmaSdkEnabled) {
+            KarmaSdk.initialise(KarmaSdkBridgeImpl())
+        }
     }
 
     private fun initDatabaseDataPrePopulation() {

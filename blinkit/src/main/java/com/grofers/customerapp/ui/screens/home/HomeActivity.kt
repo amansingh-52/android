@@ -312,7 +312,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             )
         }
         handleAppsflyerAppLink()
-        KarmaSdk.pushDeviceInfo()
+        if (remoteConfigUtils.isKarmaSdkEnabled) {
+            KarmaSdk.pushDeviceInfo()
+        }
     }
 
     private fun handleAppsflyerAppLink() {
