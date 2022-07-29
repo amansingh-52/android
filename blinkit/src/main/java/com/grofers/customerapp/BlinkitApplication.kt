@@ -63,6 +63,7 @@ import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
+import com.grofers.customerapp.common.deviceInfo.KarmaSdkBridgeImpl
 import com.grofers.customerapp.common.helpers.DbMigrationHelper
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.logoutCall.AppLogout
@@ -103,6 +104,7 @@ import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.commons.network.HttpManager
 import com.zomato.commons.network.NetworkConfig
+import com.zomato.karma.KarmaSdk
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
@@ -431,6 +433,8 @@ class BlinkitApplication : Application(), Configuration.Provider {
 
             // Should be called at the end
             stopTraceForOnCreate()
+
+            initKarmaSdk()
         }
     }
 
@@ -635,6 +639,10 @@ class BlinkitApplication : Application(), Configuration.Provider {
             .append(KEY_PART_2.reversed())
             .append(KEY_PART_3).append(KEY_PART_4.reversed())
             .toString()
+    }
+
+    private fun initKarmaSdk() {
+        KarmaSdk.initialise(KarmaSdkBridgeImpl())
     }
 
     private fun initDatabaseDataPrePopulation() {

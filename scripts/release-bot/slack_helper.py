@@ -46,7 +46,7 @@ MESSAGE_TEMPLATE_END = """
                 "emoji": true
             }},
             "style": "primary",
-            "url": {1}
+            "url": "{1}"
         }}
     }},
     {{
@@ -70,7 +70,7 @@ MESSAGE_TEMPLATE_END = """
                     "text": "Firebase Android Crashlytics"
                 }},
                 "style": "danger",
-                "url": {0}
+                "url": "{0}"
             }}
         ]
     }},

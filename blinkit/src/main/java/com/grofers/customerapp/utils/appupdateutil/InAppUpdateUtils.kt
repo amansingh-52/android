@@ -1,4 +1,4 @@
-package com.grofers.customerapp.utils
+package com.grofers.customerapp.utils.appupdateutil
 
 import android.app.Activity.RESULT_CANCELED
 import android.app.Activity.RESULT_OK
@@ -23,14 +23,14 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.GrofersToast
 import com.grofers.customerapp.core.logger.Log
+import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.zomato.commons.helpers.ResourceUtils
 import java.lang.ref.WeakReference
 import javax.inject.Inject
 
-class InAppUpdateUtils @Inject constructor(var applicationContext: Context) {
-    companion object {
-        const val IN_APP_UPDATE_REQUEST_CODE = 352
-    }
+class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
+    AppUpdateInterface {
 
     @Inject
     lateinit var grofersToast: GrofersToast
@@ -38,35 +38,32 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) {
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
 
-    private val LOG_TAG = InAppUpdateUtils::class.java.simpleName
+    private val logTag = InAppUpdateUtils::class.java.simpleName
     private var isImmediateUpdate = false
     private var isChecked = false
-    private var appUpdateManager: AppUpdateManager
+    private var appUpdateManager: AppUpdateManager =
+        AppUpdateManagerFactory.create(applicationContext)
     private lateinit var activityContext: WeakReference<FragmentActivity>
     private var installStateUpdatedListener: InstallStateUpdatedListener? = null
 
-    init {
-        appUpdateManager = AppUpdateManagerFactory.create(applicationContext)
-    }
-
-    fun init(lifecycle: Lifecycle, activity: FragmentActivity) {
+    override fun init(lifecycle: Lifecycle, activity: FragmentActivity) {
         activityContext = WeakReference(activity)
         lifecycle.addObserver(object : LifecycleObserver {
 
             @OnLifecycleEvent(Lifecycle.Event.ON_RESUME)
             fun resume() {
                 appUpdateManager
-                        .appUpdateInfo
-                        .addOnCompleteListener {
-                            Log.d(LOG_TAG, "On inAppUpdate Completed")
-                        }
-                        .addOnFailureListener {
-                            Log.d(LOG_TAG, "On inAppUpdate Failed")
-                        }
-                        .addOnSuccessListener { appUpdateInfo ->
-                            Log.d(LOG_TAG, "On inAppUpdate Succeed")
-                            handleAppUpdateDownload(appUpdateInfo)
-                        }
+                    .appUpdateInfo
+                    .addOnCompleteListener {
+                        Log.d(logTag, "On inAppUpdate Completed")
+                    }
+                    .addOnFailureListener {
+                        Log.d(logTag, "On inAppUpdate Failed")
+                    }
+                    .addOnSuccessListener { appUpdateInfo ->
+                        Log.d(logTag, "On inAppUpdate Succeed")
+                        handleAppUpdateDownload(appUpdateInfo)
+                    }
             }
 
             @OnLifecycleEvent(Lifecycle.Event.ON_DESTROY)
@@ -81,13 +78,13 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) {
         try {
             activityContext.get()?.let {
                 appUpdateManager.startUpdateFlowForResult(
-                        info,
-                        type,
-                        it,
-                        IN_APP_UPDATE_REQUEST_CODE)
+                    info,
+                    type,
+                    it,
+                    InAppUpdateHandler.IN_APP_UPDATE_REQUEST_CODE)
             }
         } catch (ignore: IntentSender.SendIntentException) {
-            Log.d(LOG_TAG, "Starting app updates failed : ${ignore.message}")
+            Log.d(logTag, "Starting app updates failed : ${ignore.message}")
         }
     }
 
@@ -103,12 +100,8 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) {
         }
     }
 
-    private fun checkForUpdates() {
-        checkForUpdates(isImmediateUpdate)
-    }
-
-    fun checkForUpdates(isImmediateUpdate: Boolean) {
-        this.isImmediateUpdate = isImmediateUpdate
+    override fun checkForUpdate(isForceUpdate: Boolean) {
+        this.isImmediateUpdate = isForceUpdate
         // Create a listener to track request state updates.
         installStateUpdatedListener = InstallStateUpdatedListener { installState ->
             if (installState.installStatus() == InstallStatus.DOWNLOADED)
@@ -117,13 +110,13 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) {
 
         val appUpdateInfoTask = appUpdateManager.appUpdateInfo
 
-        val updateType: Int = if (isImmediateUpdate) {
+        val updateType: Int = if (isForceUpdate) {
             AppUpdateType.IMMEDIATE
         } else {
             AppUpdateType.FLEXIBLE
         }
 
-        Log.d(LOG_TAG, "Checking for in app updates : $updateType")
+        Log.d(logTag, "Checking for in app updates : $updateType")
 
         appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
             if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
@@ -137,43 +130,43 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) {
     }
 
     /* Displays the snackbar notification and call to action. */
-    fun popupSnackbarForCompleteUpdate() {
+    private fun popupSnackbarForCompleteUpdate() {
         activityContext.get()?.let {
             Snackbar.make(
-                    it.findViewById(android.R.id.content),
-                    applicationContext.getString(R.string.inapp_update_download),
-                    Snackbar.LENGTH_INDEFINITE
+                it.findViewById(android.R.id.content),
+                applicationContext.getString(R.string.inapp_update_download),
+                Snackbar.LENGTH_INDEFINITE
             ).apply {
                 setAction("RESTART") { appUpdateManager.completeUpdate() }
-                setActionTextColor(view.context.resources.getColor(R.color.grofers_green))
+                setActionTextColor(ResourceUtils.getColor(R.color.grofers_green))
                 show()
             }
         }
     }
 
-    fun handleActivityResult(resultCode: Int) {
+    override fun handleActivityResult(resultCode: Int) {
         when (resultCode) {
             RESULT_OK -> {
-                Log.d(LOG_TAG, "In app update accepted!", CommonLib.Priority.HIGH)
+                Log.d(logTag, "In app update accepted!", CommonLib.Priority.HIGH)
                 InteractionAnalytics.trackAction(hashMapOf(Pair(Constants.EVENT_NAME,
                     EventConstants.Name.IN_APP_UPDATE_DIALOG_CLICK),
                     Pair(EventConstants.Key.CLICK_SOURCE,
                         EventConstants.Value.DialogClickSource.POSITIVE_BUTTON)))
             }
             RESULT_IN_APP_UPDATE_FAILED -> {
-                Log.d(LOG_TAG, "In app update flow failed!", CommonLib.Priority.HIGH)
+                Log.d(logTag, "In app update flow failed!", CommonLib.Priority.HIGH)
                 InteractionAnalytics.trackAction(hashMapOf(Pair(Constants.EVENT_NAME,
                     EventConstants.Name.IN_APP_UPDATE_FAILED)))
-                checkForUpdates()
+                checkForUpdate(isImmediateUpdate)
             }
             RESULT_CANCELED -> {
-                Log.d(LOG_TAG, "In app update cancelled!", CommonLib.Priority.HIGH)
+                Log.d(logTag, "In app update cancelled!", CommonLib.Priority.HIGH)
                 grofersToast.showToastMessage(remoteConfigUtils.message)
                 InteractionAnalytics.trackAction(hashMapOf(Pair(Constants.EVENT_NAME,
                     EventConstants.Name.IN_APP_UPDATE_DIALOG_CLICK),
                     Pair(EventConstants.Key.CLICK_SOURCE,
                         EventConstants.Value.DialogClickSource.NEGATIVE_BUTTON)))
-                checkForUpdates()
+                checkForUpdate(isImmediateUpdate)
             }
         }
     }

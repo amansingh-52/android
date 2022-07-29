@@ -158,6 +158,9 @@
     <string name="inapp_update_download">An update has just been downloaded.</string>
     <string name="not_available">Not available</string>
     <string name="not_available_message">Sorry, Blinkit is not available at your current location yet. We will be there soon - hang on tight!</string>
+    <string name="blinkit_app_update_title">%s needs an update</string>
+    <string name="blinkit_app_force_update_desc">To use this app, download the latest version</string>
+    <string name="blinkit_app_update_desc">Blinkit recommends that you update to the latest version</string>
 
     <string name="host_branch_grfs">grfs.in</string>
     <string name="host_branch_grfs_alter">grfs-alternate.in</string>
@@ -171,6 +174,7 @@
     <string name="unknown_url">Unknown Url</string>
     <string name="login_terms">By continuing, you agree to our \n Terms of service &amp;  Privacy policy</string>
     <string name="recipients_name">Recipient\'s name</string>
+    <string name="update">Update</string>
 
     <string-array name="host_branch_app_links">
         <item>@string/host_branch_grfs</item>

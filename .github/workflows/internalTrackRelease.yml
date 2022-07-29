@@ -66,7 +66,8 @@ jobs:
           b=$(echo ${GITHUB_REF#refs/heads/} | sed 's/\//_/g' | tr '[:upper:]' '[:lower:]')
           outputs_path="blinkit/build/outputs/"
            aws_s3_path="/android/builds/blinkit-release"
-          if $IS_BETA
+           is_beta=${{ github.event.inputs.is_beta }}
+          if $is_beta
           then
             apk_file="${outputs_path}apk/beta/release/blinkit-beta-release.apk"
             aab_file="${outputs_path}bundle/betaRelease/blinkit-beta-release.aab"
@@ -74,7 +75,6 @@ jobs:
             apk_file="${outputs_path}apk/normal/release/blinkit-normal-release.apk"
             aab_file="${outputs_path}bundle/normalRelease/blinkit-normal-release.aab"
           fi
-           is_beta=${{ github.event.inputs.is_beta }}
            if ${{ github.event.inputs.bump_version }}
            then
               cd scripts;UPDATE_TYPE=${{ github.event.inputs.update_type }} python3 bump_version.py; cd ..
@@ -195,7 +195,7 @@ jobs:
             ${{ env.GH_CHANGELOG_QD }}
 
           draft: false
-          prerelease: ${{ github.event.inputs.is_beta }}
+          prerelease: ${{ env.IS_BETA }}
       - name: Publish release on github
         id: create_release
         if: success()
@@ -208,7 +208,7 @@ jobs:
           body: |
             ${{ env.GH_CHANGELOG_ANDROID }}
           draft: false
-          prerelease: ${{ github.event.inputs.is_beta }}
+          prerelease: ${{ env.IS_BETA }}
       - name: Upload AAB Release Asset
         id: upload-aab-release-asset
         if: success()

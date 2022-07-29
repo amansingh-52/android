@@ -3,11 +3,10 @@ package com.grofers.customerapp.common.models.application
 import android.os.Parcelable
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
-import com.grofers.customerapp.common.models.orderhistory.OrderCancelReason
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomNavBarConfigData
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LocationInfo
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 
 
 /**

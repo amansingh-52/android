@@ -6,7 +6,7 @@ import java.io.Serializable
 
 data class Coordinate(
     @Expose @SerializedName("latitude")
-    val latitude: Double,
+    val latitude: Double = 0.0,
     @Expose @SerializedName("longitude")
-    val longitude: Double
+    val longitude: Double = 0.0
 ): Serializable

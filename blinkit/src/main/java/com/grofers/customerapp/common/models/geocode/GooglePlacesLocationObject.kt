@@ -2,7 +2,7 @@ package com.grofers.customerapp.common.models.geocode
 
 import android.os.Parcelable
 import com.grofers.customerapp.ui.screens.address.common.models.Address
-import kotlinx.android.parcel.Parcelize
+import kotlinx.parcelize.Parcelize
 
 /**
  * Created by shubhamgupta on {28/03/22}
