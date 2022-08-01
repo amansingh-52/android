@@ -337,8 +337,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             try {
                 val deeplink = deepLinkObj.deepLinkValue
                 ZCrashLogger.logMessage("The DeepLink data is: $deeplink")
-                saveDeeplinkFromUrl(deeplink)
-                if (isFeedShown) {
+                if (isFeedShown && !TextUtils.isEmpty(deeplink)) {
+                    saveDeeplinkFromUrl(deeplink)
                     handleNativeDeeplink()
                 }
             } catch (e: java.lang.Exception) {
@@ -1012,7 +1012,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
             processedDeeplink =
                 if (TextUtils.isEmpty(parsedDeepLinkFromWeb)) updatedDeeplink else parsedDeepLinkFromWeb
-            val params = uri.queryParameterNames
 
             if (!TextUtils.isEmpty(uri.host) && TextUtils.isEmpty(
                     PreferencesManager.get(
