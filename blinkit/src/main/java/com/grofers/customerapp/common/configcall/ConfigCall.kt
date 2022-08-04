@@ -136,8 +136,11 @@ object ConfigCall {
                     }
                     PreferencesManager.putString(CommonLib.MERCHANT_ID, it.merchantId.toString())
                     it.merchantId?.let { merchantId ->
-                    QuickDeliveryLib.provideMerchantId(merchantId)
-                }
+                        QuickDeliveryLib.provideMerchantId(merchantId)
+                    }
+                    it.searchConfig?.let {
+                        QuickDeliveryLib.provideSearchBarHint(it)
+                    }
                 }
             }
         }
