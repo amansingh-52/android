@@ -236,6 +236,10 @@ public class RemoteConfigUtils {
         return firebaseRemoteConfig.getString(Parameters.SOCIETY_GROUP_TITLE);
     }
 
+    public boolean isKarmaSdkEnabled() {
+        return firebaseRemoteConfig.getBoolean(Parameters.IS_KARMA_SDK_ENABLED);
+    }
+
     public String getMFTPrefix() {
         return firebaseRemoteConfig.getString(Parameters.MFT_PREFIX);
     }
@@ -604,5 +608,6 @@ public class RemoteConfigUtils {
         public static final String MAX_ACCURATE_TIMEOUT = "max_accurate_timeout";
         private static final String ENABLE_DEVICE_LOCATION_REQUEST_MESSAGE = "enable_device_location_request_message";
         private static final String DEVICE_LOCATION_FAILED_MESSAGE = "device_location_failed_message";
+        private static final String IS_KARMA_SDK_ENABLED = "is_karma_sdk_enabled";
     }
 }
