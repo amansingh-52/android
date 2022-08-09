@@ -1,6 +1,7 @@
 package com.grofers.customerapp.common.models.application
 
 import android.os.Parcelable
+import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.SearchConfigData
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomNavBarConfigData
@@ -62,6 +63,9 @@ data class PrimaryConfigData(
 
     @Expose @SerializedName("bottom_bar_config")
     var bottomBarConfig: List<BottomNavBarConfigData>? = null,
+
+    @Expose @SerializedName("app_config")
+    var searchConfig: SearchConfigData? = null,
 
     var isServerConfigSaved: Boolean = false,
 ) : RawJsonClass(), Parcelable
