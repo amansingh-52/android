@@ -125,6 +125,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                 else -> View.GONE
             }
         binding.searchBar.setImeOptions(EditorInfo.IME_ACTION_DONE)
+        binding.searchBar.setHint(ResourceUtils.getString(R.string.search_bar_hint))
     }
 
     @SuppressLint("ClickableViewAccessibility")
