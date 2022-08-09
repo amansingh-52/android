@@ -9,8 +9,8 @@ import java.util.*
 class JumboClient() : AnalyticsClient {
 
     var anonymousId: String? = null
-    override fun key(): Destination {
-        return Destination.JUMBO
+    override fun key(): String {
+        return Destination.JUMBO.name
     }
 
     init {

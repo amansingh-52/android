@@ -216,10 +216,8 @@ dependencies {
     // TrueCaller
     implementation "com.truecaller.android.sdk:truecaller-sdk:${rootConfiguration.trueCallerSdkVersion}"
 
-    // Clevertap & Segment Analytics
+    // Clevertap
     implementation "com.clevertap.android:clevertap-android-sdk:${rootConfiguration.cleverTapVersion}"
-    implementation "com.clevertap.android:clevertap-segment-android:${rootConfiguration.cleverTapSegmentVersion}"
-    implementation "com.segment.analytics.android:analytics:${rootConfiguration.segmentVersion}"
 
     //AppFlyer
     implementation "com.appsflyer:af-android-sdk:${rootConfiguration.appsFlyerVersion}"
