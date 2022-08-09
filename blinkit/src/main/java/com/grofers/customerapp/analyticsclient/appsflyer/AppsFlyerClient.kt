@@ -14,8 +14,8 @@ class AppsFlyerClient(val context: Context) : AnalyticsClient {
     lateinit var appsFlyer: AppsFlyerLib
     lateinit var appsflyerEventCreator: AppsflyerEventMapper
 
-    override fun key(): Destination {
-        return Destination.APPS_FLYER
+    override fun key(): String {
+        return Destination.APPS_FLYER.name
     }
 
     init {

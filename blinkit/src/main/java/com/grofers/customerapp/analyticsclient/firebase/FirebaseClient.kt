@@ -13,8 +13,8 @@ class FirebaseClient(val context: Context) : AnalyticsClient {
 
     private lateinit var firebaseAnalytics: FirebaseAnalytics
 
-    override fun key(): Destination {
-        return Destination.FIREBASE
+    override fun key(): String {
+        return Destination.FIREBASE.name
     }
 
     init {
