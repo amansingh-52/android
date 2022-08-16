@@ -46,6 +46,7 @@ import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.AnalyticsHostAppConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
+import com.grofers.blinkitanalytics.base.init.AnalyticsInitConstants
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.branch.BranchClient
@@ -131,7 +132,6 @@ import javax.inject.Inject
 class BlinkitApplication : Application(), Configuration.Provider {
 
     private val TAG: String = BlinkitApplication::class.java.simpleName
-    private val DEFAULT_CONFIG_REFRESH_INTERVAL = 24 * 60 * 60.toLong()
 
     @EntryPoint
     @InstallIn(SingletonComponent::class)
@@ -164,7 +164,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
         if (::remoteConfigUtils.isInitialized) {
             expiryTime = remoteConfigUtils.analyticsConfigCacheExpiryMillis
         } else {
-            expiryTime = DEFAULT_CONFIG_REFRESH_INTERVAL
+            expiryTime = AnalyticsInitConstants.defaultConfigExpiryTime
         }
         return expiryTime
     }
