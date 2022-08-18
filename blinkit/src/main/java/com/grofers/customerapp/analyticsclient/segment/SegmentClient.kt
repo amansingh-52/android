@@ -62,7 +62,7 @@ class SegmentClient(val context: Context, val remoteConfigUtils: RemoteConfigUti
     ) {
         val properties = EventConvertorFactory.convertToSegmentProperties(screenProperties)
         // Firing .screen events as .track to overcome Segment's limitations (cannot disable screen type events at an event level - either it is all or nothing)
-        if (remoteConfigUtils.isSegmentScreenEventsEnabled) {
+        if (remoteConfigUtils.isSegmentScreenEventsEnabled == true) {
             Analytics.with(context)
                 .screen(null, screenName, properties, getDefaultOptions(pTraits))
         } else {
