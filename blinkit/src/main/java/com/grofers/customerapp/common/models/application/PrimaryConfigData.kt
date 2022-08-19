@@ -8,6 +8,9 @@ import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LocationInfo
 import java.io.Serializable
 
+/**
+ * The type Application version.
+ */
 data class PrimaryConfigData(
     @Expose @SerializedName("force")
     val forceUpdate: Boolean = false,

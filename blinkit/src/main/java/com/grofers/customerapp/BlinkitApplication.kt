@@ -37,7 +37,6 @@ import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.AppVersion
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
-import com.blinkit.commonWidgetizedUiKit.ui.view.CommonWidgetizedActivity
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -47,12 +46,13 @@ import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.AnalyticsHostAppConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
+import com.grofers.blinkitanalytics.base.init.AnalyticsInitConstants
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.branch.BranchClient
+import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
 import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
 import com.grofers.customerapp.analyticsclient.jumbo.JumboClient
-import com.grofers.customerapp.analyticsclient.segment.SegmentClient
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
@@ -125,7 +125,6 @@ import dagger.hilt.android.HiltAndroidApp
 import dagger.hilt.components.SingletonComponent
 import io.branch.referral.Branch
 import kotlinx.coroutines.*
-import kotlinx.coroutines.flow.collect
 import okhttp3.Interceptor
 import javax.inject.Inject
 
@@ -133,7 +132,6 @@ import javax.inject.Inject
 class BlinkitApplication : Application(), Configuration.Provider {
 
     private val TAG: String = BlinkitApplication::class.java.simpleName
-    private val DEFAULT_CONFIG_REFRESH_INTERVAL = 24 * 60 * 60.toLong()
 
     @EntryPoint
     @InstallIn(SingletonComponent::class)
@@ -165,7 +163,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
         val expiryTime: Long? = if (::remoteConfigUtils.isInitialized) {
             remoteConfigUtils.analyticsConfigCacheExpiryMillis
         } else {
-            DEFAULT_CONFIG_REFRESH_INTERVAL
+            AnalyticsInitConstants.defaultConfigExpiryTime
         }
         return expiryTime
     }
@@ -420,14 +418,11 @@ class BlinkitApplication : Application(), Configuration.Provider {
             fetchFirebaseInstanceId()
             BlinkitAnalyticsLib.addHostClients(
                 listOf(
-                    SegmentClient(
-                        applicationContext,
-                        remoteConfigUtils
-                    ),
                     BranchClient(applicationContext),
                     JumboClient(),
                     FirebaseClient(applicationContext),
-                    AppsFlyerClient(applicationContext)
+                    AppsFlyerClient(applicationContext),
+                    ClevertapClient(applicationContext)
                 )
             )
             analyticsInitModel?.let { BlinkitAnalyticsLib.analyticsModelProvider(it) }

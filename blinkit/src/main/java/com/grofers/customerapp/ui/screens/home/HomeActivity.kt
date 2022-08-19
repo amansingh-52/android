@@ -288,6 +288,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun trackAppLaunch() {
+        updateUserAnalyticsAttributes()
         InteractionAnalytics.trackAction(
             hashMapOf(Pair(Constants.EVENT_NAME, AnalyticsEvent.AppLaunch.event))
         )
@@ -726,7 +727,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 lifecycleScope.launchWhenResumed {
                     binding.lottieSplash.removeAllAnimatorListeners()
                     onAnimationFinished()
-                    updateUserAnalyticsAttributes()
                 }
             }
 
