@@ -17,6 +17,10 @@ import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.models.AppRefreshData
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -412,6 +416,10 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                         )
                     }
                     else -> {
+                        AppRefreshHelper.triggerAppRefresh(
+                            AppRefreshTrigger.LOCATION_CHANGE,
+                            AppRefreshData(AppRefreshState.LOADING)
+                        )
                         LocationHelper.saveAddress(data)
                         AddressUtils.updateAppLocation(address = data)
                         finishBottomSheetActivity()
