@@ -30,7 +30,7 @@ def appVersionName = "14.10.1.3" // USE "python bump_version.py" with UPDATE_TYP
 def appApiVersionCode = appVersionCode % 100000000
 
 // Hardcoded RN Versions for backward compatibility
-def rnBundleVersionCode = 1009002001g
+def rnBundleVersionCode = 1009002001
 def rnBundleVersionName = "9.2.1"
 
 android {
