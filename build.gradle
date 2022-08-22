@@ -86,7 +86,7 @@ ext {
     constraintLayoutVersion = '2.1.4'
     trueCallerSdkVersion = '2.6.0'
     browserVersion = '1.4.0'
-    exoPlayer2Version = '2.17.1'
+    exoPlayer2Version = '2.16.1'
     locationVersion = '19.0.1'
     legacySupportVersion = '1.0.0'
     mapVersion = '18.0.2'
