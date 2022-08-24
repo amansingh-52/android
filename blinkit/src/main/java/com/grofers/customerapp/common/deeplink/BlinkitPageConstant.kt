@@ -17,7 +17,6 @@ object BlinkitPageConstant {
     const val NON_SERVICEABLE = "non_serviceable"
     const val WEB_PAGE_FULL = "webpage-full"
     const val IN_APP_WEB = "inapp-web"
-    const val PROFILE = "profile"
     const val WEB_EXTERNAL = "web-external"
     const val DEEPLINK_PROVIDER = "grofers://"
 }

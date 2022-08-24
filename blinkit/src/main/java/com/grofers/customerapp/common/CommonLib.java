@@ -2276,8 +2276,8 @@ public class CommonLib {
 //            parsedData.setCompleteText(inputText.replaceAll("<b>", "").replaceAll("</b>", ""));
 //
 //        } catch (Exception e) {
-//            if (e.getInAppUpdateMessage() != null)
-//                Log.e(LOG_TAG, e.getInAppUpdateMessage(), CommonLib.Priority.MEDIUM);
+//            if (e.getMessage() != null)
+//                Log.e(LOG_TAG, e.getMessage(), CommonLib.Priority.MEDIUM);
 //        }
 //        return parsedData;
 //    }
