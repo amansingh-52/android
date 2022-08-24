@@ -26,7 +26,7 @@ object DeviceInfo {
     private const val IP_ADDRESS = "ip_address"
     private const val IS_LIMIT_ENABLED = "adv_track"
     const val REGISTRATION_ID = "registration_id"
-    const val APP_VERSION = "app_version"
+    private const val APP_VERSION = "app_version"
     private val currentDeviceInfoParams: HashMap<String, String>? = null
 
     private var isDeviceInfoToBeUpdated = false
@@ -36,8 +36,16 @@ object DeviceInfo {
         return PreferencesManager.get(REGISTRATION_ID, DEFAULT)
     }
 
-    fun getStoredAppVersion(): String {
+    fun getIsTokenSentToServer(): Boolean {
+        return PreferencesManager.getBoolean(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER, false)
+    }
+
+    private fun getStoredAppVersion(): String {
         return PreferencesManager.get(APP_VERSION, DEFAULT)
+    }
+
+    fun storeIsTokenSentToServer(isSent: Boolean) {
+        PreferencesManager.putBoolean(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER, isSent)
     }
 
     fun storeRegistrationId(regId: String): Boolean {
@@ -68,7 +76,7 @@ object DeviceInfo {
         PreferencesManager.putBoolean(IS_LIMIT_ENABLED, isLimitTrackingEnabled)
     }
 
-    fun getIsLimitTrackingEnabled() : Boolean {
+    private fun getIsLimitTrackingEnabled(): Boolean {
         return PreferencesManager.getBoolean(IS_LIMIT_ENABLED, false)
     }
 
@@ -79,7 +87,7 @@ object DeviceInfo {
     /**
      * Subscribe to any FCM topics of interest, as defined by the TOPICS constant.
      *
-     * @throws IOException if unable to reach the FCM PubSub service
+     * @throws Exception if unable to reach the FCM PubSub service
      */
     fun subscribeTopics() {
         try {
@@ -90,7 +98,7 @@ object DeviceInfo {
         }
     }
 
-    fun getDeviceIpAddress(): String {
+    private fun getDeviceIpAddress(): String {
         try {
             val interfaces: List<NetworkInterface> =
                 Collections.list(NetworkInterface.getNetworkInterfaces())
@@ -99,7 +107,7 @@ object DeviceInfo {
                 for (address in addresses) {
                     if (!address.isLoopbackAddress) {
                         val addressString = address.hostAddress
-                        val isIPv4 = addressString?.indexOf(':') ?: 0 < 0
+                        val isIPv4 = (addressString?.indexOf(':') ?: 0) < 0
                         if (isIPv4) return addressString ?: ""
                     }
                 }
@@ -110,7 +118,7 @@ object DeviceInfo {
         return ""
     }
 
-    fun getPlayStoreEmailId(): String {
+    private fun getPlayStoreEmailId(): String {
         var playStoreEmailId = PreferencesManager.get(PLAY_STORE_USER_EMAIL, DEFAULT)
         try {
             if (DEFAULT == playStoreEmailId) {
@@ -124,12 +132,13 @@ object DeviceInfo {
         return playStoreEmailId
     }
 
-    fun getAccount(): Account? {
+    private fun getAccount(): Account? {
         var account: Account? = null
         try {
-            val accounts = AccountManager.get(BlinkitApplication.applicationContext()).getAccountsByType("com.google")
+            val accounts = AccountManager.get(BlinkitApplication.applicationContext())
+                .getAccountsByType("com.google")
             if (accounts.isNotEmpty()) account = accounts[0]
-        } catch (e:Exception) {
+        } catch (e: Exception) {
             Timber.d(e)
         }
         return account
@@ -142,7 +151,9 @@ object DeviceInfo {
         )
         if (androidId == DEFAULT) {
             try {
-                androidId = Settings.Secure.getString(BlinkitApplication.applicationContext()?.contentResolver, Settings.Secure.ANDROID_ID)
+                androidId =
+                    Settings.Secure.getString(BlinkitApplication.applicationContext()?.contentResolver,
+                        Settings.Secure.ANDROID_ID)
                 if (TextUtils.isEmpty(androidId)) {
                     androidId = DEFAULT
                 }
@@ -159,16 +170,21 @@ object DeviceInfo {
 
     fun setUserAttributes(userAttributes: UserAttributes?) {
         if (userAttributes == null) return
-        PreferencesManager.putInt(CommonLib.UserAttributeConstants.CART_COUNT, userAttributes.cartCount)
-        PreferencesManager.putBoolean(CommonLib.UserAttributeConstants.IS_FIRST_ORDER_PLACED, userAttributes.isFirstOrderPlaced)
-        PreferencesManager.putBoolean(CommonLib.UserAttributeConstants.IS_FIRST_ORDER_DELIVERED, userAttributes.isFirstOrderDelivered)
-        PreferencesManager.putBoolean(CommonLib.UserAttributeConstants.IS_UNDELIVERED_ORDER_PRESENT, userAttributes.isUndeliveredOrderPresent)
+        PreferencesManager.putInt(CommonLib.UserAttributeConstants.CART_COUNT,
+            userAttributes.cartCount)
+        PreferencesManager.putBoolean(CommonLib.UserAttributeConstants.IS_FIRST_ORDER_PLACED,
+            userAttributes.isFirstOrderPlaced)
+        PreferencesManager.putBoolean(CommonLib.UserAttributeConstants.IS_FIRST_ORDER_DELIVERED,
+            userAttributes.isFirstOrderDelivered)
+        PreferencesManager.putBoolean(CommonLib.UserAttributeConstants.IS_UNDELIVERED_ORDER_PRESENT,
+            userAttributes.isUndeliveredOrderPresent)
     }
 
     fun setNewSessionFlag(deviceInfoResponse: DeviceInfoResponse) {
         if (isDeviceInfoToBeUpdated && deviceInfoResponse.userAttributes != null) {
             PreferencesManager.putBoolean(CommonLib.SharedPrefsKeys.IS_SESSION_START, false)
-            PreferencesManager.putBoolean(IS_DEVICE_ID_NEW, deviceInfoResponse.userAttributes.isDeviceIdNew)
+            PreferencesManager.putBoolean(IS_DEVICE_ID_NEW,
+                deviceInfoResponse.userAttributes.isDeviceIdNew)
             isDeviceInfoToBeUpdated = false
         }
     }
@@ -187,7 +203,7 @@ object DeviceInfo {
         if (!TextUtils.isEmpty(registrationId)) params[REGISTRATION_ID] = registrationId
         if (!TextUtils.isEmpty(androidId)) params[ANDROID_ID] = androidId
         if (!TextUtils.isEmpty(playStoreEmailId)) params[PLAY_STORE_USER_EMAIL] = playStoreEmailId
-        if (!advertisingId.isNullOrEmpty()) params[ADV_ID] =
+        if (advertisingId.isNotEmpty()) params[ADV_ID] =
             advertisingId
         if (!TextUtils.isEmpty(lat)) params[Constants.GrofersApi.QUERY_PARAM_LATITUDE] = lat
         if (!TextUtils.isEmpty(lon)) params[Constants.GrofersApi.QUERY_PARAM_LONGITUDE] = lon
