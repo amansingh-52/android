@@ -159,11 +159,12 @@ class BlinkitApplication : Application(), Configuration.Provider {
         )
     }
 
-    private fun getAnalyticsConfigExpiryTime(): Long? {
-        val expiryTime: Long? = if (::remoteConfigUtils.isInitialized) {
-            remoteConfigUtils.analyticsConfigCacheExpiryMillis
+    private fun getAnalyticsConfigExpiryTime(): Long {
+        val expiryTime: Long
+        if (::remoteConfigUtils.isInitialized) {
+            expiryTime = remoteConfigUtils.analyticsConfigCacheExpiryMillis
         } else {
-            AnalyticsInitConstants.defaultConfigExpiryTime
+            expiryTime = AnalyticsInitConstants.defaultConfigExpiryTime
         }
         return expiryTime
     }
@@ -175,13 +176,11 @@ class BlinkitApplication : Application(), Configuration.Provider {
                  it != DeviceInfo.DEFAULT -> advId = it
              }
          }
-        getAnalyticsConfigExpiryTime()?.let {
-            AnalyticsInitModel(
-                it,
-                AnalyticsHostAppConstants(BuildConfig.VERSION_NAME, BuildConfig.RN_BUNDLE_VERSION_NAME, getHostAppFlavor().flavor),
-                advId
-            )
-        }
+        AnalyticsInitModel(
+            getAnalyticsConfigExpiryTime(),
+            AnalyticsHostAppConstants(BuildConfig.VERSION_NAME, BuildConfig.RN_BUNDLE_VERSION_NAME, getHostAppFlavor().flavor),
+            advId
+        )
     }
 
     private val quickDeliveryCallback by lazy {
@@ -241,12 +240,6 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 AddressUtils.openSearchAddressScreenFromDeeplink(context, addressSelectionType)
             }
 
-            override fun onPageRenderingCompleted(renderedPage: RenderedPage) {
-                if (renderedPage === RenderedPage.FEED) {
-                    stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER)
-                }
-            }
-
             override fun requestDeviceLocation(
                 activity: Activity,
                 locationResultCallback: DeviceLocationResultCallback?,
@@ -268,6 +261,19 @@ class BlinkitApplication : Application(), Configuration.Provider {
                         locationUpdateType, null
                     )
                 }
+            }
+
+            override fun openSupportChatScreen(
+                context: Context?,
+                type: String?,
+                source: String?,
+                orderId: String?
+            ) {
+                val intent = Intent(context, CustomerSupportActivity::class.java).apply {
+                    this.putExtra(CommonLib.BundleConstants.ORDER_ID, orderId)
+                }
+                intent.addFlags(FLAG_ACTIVITY_NEW_TASK)
+                startActivity(intent)
             }
 
             override fun addAerobar(
@@ -312,15 +318,6 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 AeroBar.removeAerobars()
             }
 
-            override fun openProfileScreen(context: Context?) {
-                context?.let {
-                    DeeplinkHelper().handleDeeplinkActionData(
-                        it,
-                        BlinkitPageConstant.PROFILE.toDeeplink()
-                    )
-                }
-            }
-
             override fun openLoginScreen(context: Context?, accessTokenRefresh: Boolean) {
                 var source = LoginEntrySource.OTHERS
                 if (accessTokenRefresh) {
@@ -332,25 +329,18 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 })
             }
 
-            override fun openSupportChatScreen(
-                context: Context?,
-                type: String?,
-                source: String?,
-                orderId: String?
-            ) {
-                val intent = Intent(context, CustomerSupportActivity::class.java).apply {
-                    this.putExtra(CommonLib.BundleConstants.ORDER_ID, orderId)
-                }
-                intent.addFlags(FLAG_ACTIVITY_NEW_TASK)
-                startActivity(intent)
-            }
-
             override fun openAboutUsScreen(context: Context?) {
                 context?.let {
                     DeeplinkHelper().handleDeeplinkActionData(
                         it,
                         BlinkitPageConstant.ABOUT_US.toDeeplink()
                     )
+                }
+            }
+
+            override fun onPageRenderingCompleted(renderedPage: RenderedPage) {
+                if (renderedPage === RenderedPage.FEED) {
+                    stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER)
                 }
             }
 
@@ -425,7 +415,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                     ClevertapClient(applicationContext)
                 )
             )
-            analyticsInitModel?.let { BlinkitAnalyticsLib.analyticsModelProvider(it) }
+            BlinkitAnalyticsLib.analyticsModelProvider(analyticsInitModel)
 
             initDatabaseDataPrePopulation()
 

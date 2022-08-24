@@ -1,4 +1,4 @@
-package com.grofers.customerapp.ui.screens.profile.utils
+package com.grofers.customerapp.ui.screens.profile
 
 
 import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemRendererData
