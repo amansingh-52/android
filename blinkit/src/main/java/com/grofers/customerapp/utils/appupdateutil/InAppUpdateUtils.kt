@@ -22,6 +22,7 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.GrofersToast
+import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.tracking.Constants
@@ -161,7 +162,9 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
             }
             RESULT_CANCELED -> {
                 Log.d(logTag, "In app update cancelled!", CommonLib.Priority.HIGH)
-                grofersToast.showToastMessage(remoteConfigUtils.message)
+                ConfigCall.getAppPrimaryConfigData?.inAppUpdateMessage?.let {
+                    grofersToast.showToastMessage(it)
+                }
                 InteractionAnalytics.trackAction(hashMapOf(Pair(Constants.EVENT_NAME,
                     EventConstants.Name.IN_APP_UPDATE_DIALOG_CLICK),
                     Pair(EventConstants.Key.CLICK_SOURCE,

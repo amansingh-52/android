@@ -1,19 +1,77 @@
 package com.grofers.customerapp.ui.screens.profile.views
 
-import android.os.Bundle
-import androidx.appcompat.app.AppCompatActivity
-import androidx.fragment.app.FragmentTransaction
-import com.grofers.customerapp.R
+import android.app.Activity
+import android.content.Intent
+import android.view.LayoutInflater
+import androidx.activity.result.contract.ActivityResultContracts
+import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
+import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.databinding.ActivityProfileBinding
+import com.grofers.customerapp.ui.screens.login.ActivityLogin
+import com.grofers.customerapp.ui.screens.login.interfaces.ILoginInteractor
+import com.grofers.customerapp.ui.screens.login.interfaces.ILogoutInteractor
+import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
+import com.grofers.quickdelivery.base.ViewBindingActivity
 import dagger.hilt.android.AndroidEntryPoint
+import java.io.Serializable
 
 @AndroidEntryPoint
-class ProfileActivity : AppCompatActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_profile)
+class ProfileActivity : ViewBindingActivity<ActivityProfileBinding>(),
+    ILoginInteractor, ILogoutInteractor {
 
-        val ft: FragmentTransaction = supportFragmentManager.beginTransaction()
-        ft.replace(R.id.container, ProfileFragment.newInstance(null))
-        ft.commit()
+    override val bindingInflater: (LayoutInflater) -> ActivityProfileBinding
+        get() = ActivityProfileBinding::inflate
+
+    private val getResultForPhoneVerification =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            when (result.resultCode) {
+                Activity.RESULT_OK -> {
+                    setResult(RESULT_LOGIN_SUCCESSFUL)
+                    finish()
+                }
+                else -> {}
+            }
+        }
+
+    override fun setup() {
+        supportFragmentManager.openFragment(
+            ProfileFragment.newInstance(intent.extras),
+            binding.container.id
+        )
+    }
+
+    override fun startActivityLogin(entrySource: LoginEntrySource) {
+        getResultForPhoneVerification.launch(
+            Intent(this, ActivityLogin::class.java).apply {
+                action = intent.action
+                data = intent.data
+                putExtra(CommonLib.BundleConstants.SOURCE, entrySource)
+            }
+        )
+    }
+
+    override fun onLogoutSuccessful() {
+        setResult(RESULT_LOGOUT_SUCCESSFUL)
+        finish()
+    }
+
+    companion object {
+        const val RESULT_LOGIN_SUCCESSFUL = 10
+        const val RESULT_LOGOUT_SUCCESSFUL = 11
+        private const val REQUEST_CODE = 1880
+
+        fun getModel(params: Map<String, Any>): ProfileModel {
+            return ProfileModel(REQUEST_CODE, (params[CommonLib.BundleConstants.SHOW_TOOLBAR] as? Boolean ?: true)
+            )
+        }
+    }
+
+    data class ProfileModel(
+        override var requestCode: Int? = null,
+        val showToolbar: Boolean? = null
+    ) : Serializable, QDPageCustomModel() {
+        override val clazz: Class<*>
+            get() = ProfileActivity::class.java
     }
 }

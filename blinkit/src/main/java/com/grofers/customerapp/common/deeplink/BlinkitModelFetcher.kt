@@ -16,7 +16,9 @@ import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.grofers.customerapp.ui.screens.wallet.views.WalletActivity
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.blinkit.blinkitCommonsKit.utils.extensions.convertToNonNullableMap
+import com.grofers.customerapp.ui.screens.profile.views.ProfileActivity
 import com.grofers.quickdelivery.ui.screens.orderhistory.BlinkitOrderHistoryActivity
 import com.zomato.chatsdk.activities.ChatSDKDeepLinkRouter
 import com.zomato.commons.helpers.getSafely
@@ -35,7 +37,9 @@ object BlinkitModelFetcher {
         }.toMap().convertToNonNullableMap().toMutableMap().apply {
             extraParams?.let { putAll(it) }
         }
+
         pageToOpenPostLogIn = null
+
         return when (hostPage) {
             BlinkitPageConstant.LOGIN -> ActivityLogin.getModel(queryParameters)
             BlinkitPageConstant.USER_ADDRESS -> UserAddressesActivity.getModel()
@@ -50,6 +54,7 @@ object BlinkitModelFetcher {
             BlinkitPageConstant.WALLET -> WalletActivity.getModel().loginIfRequired(true)
             BlinkitPageConstant.SEARCH_ADDRESS -> SearchAddressActivity.getModel(queryParameters)
             BlinkitPageConstant.NON_SERVICEABLE -> NonServiceableViewActivity.getModel()
+            BlinkitPageConstant.PROFILE -> ProfileActivity.getModel(queryParameters)
             BlinkitPageConstant.WEB_PAGE_FULL -> ChromeCustomTab.getWebPageModel(queryParameters)
             BlinkitPageConstant.WEB_EXTERNAL -> ChromeCustomTab.getWebModel(queryParameters)
             else -> null
