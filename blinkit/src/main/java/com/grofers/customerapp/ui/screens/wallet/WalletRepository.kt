@@ -27,7 +27,7 @@ import com.zomato.ui.lib.organisms.snippets.imagetext.v2type10.V2ImageTextSnippe
 class WalletRepository : BaseRepository<WalletResponse, WalletApi>(WalletApi::class.java, NetworkConstants.BLINKIT_TAG) {
     private var walletId: Long = PreferencesManager.getLong(CommonLib.SharedPrefsKeys.WALLET_ID, 0)
 
-    override suspend fun fetchPageDataFromApi(apiParams: ApiParams?): WalletResponse {
+    override suspend fun fetchPageDataFromApi(apiParams: ApiParams?, forceRefresh: Boolean): WalletResponse {
         return service.loadWallet(
             walletId.toString()
         )

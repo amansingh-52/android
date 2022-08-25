@@ -18,7 +18,7 @@ import javax.inject.Inject
 class ProfileRepository @Inject constructor() :
     BaseRepository<ProfileResponse, ProfileApi>(ProfileApi::class.java, NetworkConstants.BLINKIT_TAG) {
 
-    override suspend fun fetchPageDataFromApi(apiParams: ApiParams?): ProfileResponse {
+    override suspend fun fetchPageDataFromApi(apiParams: ApiParams?, forceRefresh: Boolean): ProfileResponse {
         return fetchMockProfile(getEmptyProfileJsonFromAssets())
     }
 

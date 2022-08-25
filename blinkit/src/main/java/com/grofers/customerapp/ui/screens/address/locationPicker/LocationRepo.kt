@@ -113,7 +113,7 @@ class LocationRepo : BaseRepository<AddressList, LocalityApi>(LocalityApi::class
         }
     }
 
-    override suspend fun fetchPageDataFromApi(apiParams: ApiParams?): AddressList? {
+    override suspend fun fetchPageDataFromApi(apiParams: ApiParams?, forceRefresh: Boolean): AddressList? {
         return when (LoginSignUpUtils.isUserLoggedIn()) {
             true -> {
                 _loaderViewLd.postValue(true)
