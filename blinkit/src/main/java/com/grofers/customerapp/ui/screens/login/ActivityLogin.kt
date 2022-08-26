@@ -17,10 +17,12 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager.putLongNow
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager.putStringNow
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
-import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
-import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshTrigger
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.models.AppRefreshData
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -41,7 +43,6 @@ import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.login.models.Verification
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.FragmentTransitionUtil.getForwardAnimatedFragmentTransaction
-import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.init.ContactDetails
@@ -55,7 +56,6 @@ import com.zomato.commons.helpers.ResourceUtils
 import dagger.hilt.android.AndroidEntryPoint
 import io.branch.referral.Branch
 import java.io.Serializable
-import javax.inject.Inject
 
 /**
  * Created by Abhi1 on 09/01/15.
@@ -405,7 +405,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
                 if (loginArgumentsModel?.source == LoginEntrySource.ACCESS_TOKEN) {
                     AppRefreshHelper.triggerAppRefresh(
                         AppRefreshTrigger.ACCESS_TOKEN_REFRESH,
-                        null
+                        AppRefreshData(AppRefreshState.TRIGGERED)
                     )
                 }
                 BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()
