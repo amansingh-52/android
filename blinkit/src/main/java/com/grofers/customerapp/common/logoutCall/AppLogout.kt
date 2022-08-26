@@ -1,7 +1,9 @@
 package com.grofers.customerapp.common.logoutCall
 
-import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshTrigger
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.models.AppRefreshData
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.common.CommonLib
@@ -23,7 +25,10 @@ object AppLogout {
             isLogoutSuccessful = logoutRepo.fetchLogoutData().success ?: false
         }
         if (isLogoutSuccessful && LoginSignUpUtils.isUserLoggedIn()) {
-            AppRefreshHelper.triggerAppRefresh(AppRefreshTrigger.LOGOUT, null)
+            AppRefreshHelper.triggerAppRefresh(
+                AppRefreshTrigger.LOGOUT,
+                AppRefreshData(AppRefreshState.TRIGGERED)
+            )
             ConfigCall.invalidate()
             withContext(Dispatchers.Main) {
                 LoginSignUpUtils.logoutUser(false)
