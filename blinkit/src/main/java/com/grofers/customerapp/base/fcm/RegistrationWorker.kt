@@ -10,7 +10,9 @@ import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.deviceInfo.DeviceInfoRepo
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
 import com.grofers.customerapp.core.logger.Log
+import com.zomato.commons.logging.ZCrashLogger
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Dispatchers
@@ -27,8 +29,7 @@ class RegistrationWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result {
         return try {
-            var sentToken =
-                PreferencesManager.getBoolean(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER, false)
+            var sentToken = DeviceInfo.getIsTokenSentToServer()
             val registrationId: String = DeviceInfo.getRegistrationId()
             Log.d(TAG, "Registration Token : $registrationId", CommonLib.Priority.HIGH)
             val adInfo = getAdvertisingIdInfo()
@@ -38,15 +39,14 @@ class RegistrationWorker @AssistedInject constructor(
             }
 
             if (!sentToken) {
-                withContext(Dispatchers.IO) {
+                withContext(Dispatchers.IO + exceptionHandler) {
                     sendDeviceInfoToServer()
                 }
             }
             DeviceInfo.subscribeTopics()
             PreferencesManager.putBoolean(CommonLib.SharedPrefsKeys.IS_SESSION_START, true)
 
-            sentToken =
-                PreferencesManager.getBoolean(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER, false)
+            sentToken = DeviceInfo.getIsTokenSentToServer()
             Log.d(
                 TAG,
                 if (sentToken) "Sent gcm key to Server" else "Gcm key not sent to Server",
@@ -54,7 +54,7 @@ class RegistrationWorker @AssistedInject constructor(
             )
             Result.success()
         } catch (throwable: Throwable) {
-            PreferencesManager.putBoolean(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER, false)
+            handleDeviceInfoFailure()
             Result.failure()
         }
     }
@@ -72,11 +72,11 @@ class RegistrationWorker @AssistedInject constructor(
 
         val response = deviceInfoRepo.sendDeviceInfo(deviceParams)
         if (response.success) {
-            PreferencesManager.putBoolean(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER, true)
+            DeviceInfo.storeIsTokenSentToServer(true)
             DeviceInfo.setUserAttributes(response.userAttributes)
             DeviceInfo.setNewSessionFlag(response)
         } else {
-            PreferencesManager.putBoolean(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER, false)
+            handleDeviceInfoFailure()
         }
         DeviceInfo.setIsDeviceInfoToBeUpdated(true)
     }
@@ -96,4 +96,13 @@ class RegistrationWorker @AssistedInject constructor(
         return adInfo
     }
 
+    private fun handleDeviceInfoFailure() {
+        DeviceInfo.storeIsTokenSentToServer(false)
+    }
+
+    private val exceptionHandler =
+        ExceptionHandlerHelper.BlinkitApiCoroutineExceptionHandler { _, throwable ->
+            handleDeviceInfoFailure()
+            ZCrashLogger.logAndPrintException(throwable)
+        }
 }

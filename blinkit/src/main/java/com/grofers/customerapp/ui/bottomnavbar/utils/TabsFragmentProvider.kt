@@ -2,7 +2,6 @@ package com.grofers.customerapp.ui.bottomnavbar.utils
 
 import android.os.Bundle
 import androidx.fragment.app.Fragment
-import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
@@ -22,7 +21,6 @@ object TabsFragmentProvider {
         bundle.putBoolean(VIEW_PAGER_FRAGMENT, true)
         return when {
             tabData.tabId == BottomTabIds.HOME_TAB.route -> {
-                bundle.putBoolean(FeedFragment.SHOW_SCROLL_TO_TOP_PILL, ConfigCall.getAppPrimaryConfigData?.showBottomBar?.not() ?: false)
                 val feedFragment = FeedFragment.newInstance(bundle)
                 feedFragment
             }

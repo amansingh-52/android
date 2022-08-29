@@ -53,7 +53,7 @@ class ProfileViewModel @Inject constructor(
         viewModelScope.launch(exceptionLoggingCoroutineContext) {
             val state = AppLogout.logoutUser()
             _isUserLogoutSuccess.postValue(state)
-            _loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
+            _loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.NONE(getScreenType())
         }
     }
 }

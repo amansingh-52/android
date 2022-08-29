@@ -45,6 +45,12 @@ class DeeplinkHelper {
         }
     }
 
+    fun handleDeeplinkActionData(context: Context, deeplinkActionData: BlinkitDeeplinkActionData) {
+        deeplinkActionData.deeplink?.let {
+            handleDeeplinkActionData(context, it)
+        }
+    }
+
     fun handleDeeplinkPostLogin(context: Context) {
         BlinkitModelFetcher.pageToOpenPostLogIn?.let {
             fireDeeplink(context, it)
@@ -117,7 +123,6 @@ class DeeplinkHelper {
     }
 
     private fun ignoreDeeplink(context: Context, model: QDBaseModel?): Boolean {
-
         val intent = (model as? QDPageModel)?.let { Intent(context, it.clazz) }
 
         return intent?.let {
