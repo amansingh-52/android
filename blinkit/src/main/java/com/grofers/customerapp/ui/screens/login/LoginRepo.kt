@@ -35,7 +35,7 @@ class LoginRepo: BaseApiPageFetcher<Verification>, RetrofitRepo<LoginApi>(LoginA
         return service.verifyTruecaller(params.toMap())
     }
 
-    override suspend fun fetchPageDataFromApi(apiParams: ApiParams?): Verification? {
+    override suspend fun fetchPageDataFromApi(apiParams: ApiParams?, forceRefresh: Boolean): Verification? {
         return null
     }
 }

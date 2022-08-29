@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       quick_delivery_branch:
-        required: false
+        required: true
         description: Branch of quick delivery sdk (leave empty for pointing to commit head)
       is_beta:
         required: true
@@ -29,7 +29,6 @@ on:
 env:
   GITHUB_TOKEN: ${{ secrets.PAT_CI }}
   BLINKIT_SLACK_TOKEN: ${{ secrets.BLINKIT_SLACK_TOKEN }}
-  QD_COMMITISH_BRANCH: "dev"
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -85,8 +84,10 @@ jobs:
           if ${{ github.event.inputs.quick_delivery_branch != '' }}
           then
             bash scripts/quick_delivery_checkout.sh $GITHUB_WORKSPACE ${{ github.event.inputs.quick_delivery_branch }}
+            qd_branch=${{ github.event.inputs.quick_delivery_branch }}
           fi
 
+          echo "QD_BRANCH=$qd_branch" >> $GITHUB_ENV
           echo "AWS_APK_PATH=$aws_apk_path" >> $GITHUB_ENV
           echo "AWS_AAB_PATH=$aws_aab_path" >> $GITHUB_ENV
           echo "APK_FILE=$apk_file" >> $GITHUB_ENV
@@ -190,7 +191,7 @@ jobs:
           tag_name: ${{ env.QD_TAG }}
           release_name: ${{ env.QD_TAG }}
           repo: quick-delivery-sdk-android
-          commitish: ${{ env.QD_COMMITISH_BRANCH }}
+          commitish: ${{ env.QD_BRANCH }}
           body: |
             ${{ env.GH_CHANGELOG_QD }}
 

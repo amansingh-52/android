@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       quick_delivery_branch:
-        required: true
+        required: false
         description: Branch of quick delivery sdk (leave empty for pointing to commit head)
         default: dev
 
