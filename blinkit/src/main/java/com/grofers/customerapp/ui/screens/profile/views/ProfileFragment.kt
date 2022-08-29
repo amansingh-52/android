@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.profile.views
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -31,6 +32,7 @@ import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
+import com.grofers.customerapp.base.DEEPLINK_MODEL
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.common.CommonLib
@@ -42,21 +44,26 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
-import com.grofers.customerapp.ui.screens.home.HomeActivity
+import com.grofers.customerapp.ui.screens.login.interfaces.ILoginInteractor
+import com.grofers.customerapp.ui.screens.login.interfaces.ILogoutInteractor
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.profile.ProfileRepository
-import com.grofers.customerapp.ui.screens.profile.ProfileSpacingHelper
 import com.grofers.customerapp.ui.screens.profile.ProfileViewModel
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionBarItemData
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVH
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVR
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterVR
+import com.grofers.customerapp.ui.screens.profile.utils.ProfileSpacingHelper
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
+import com.grofers.quickdelivery.common.setToolbarTitle
 import com.grofers.quickdelivery.ui.base.payments.BasePaymentViewModel
 import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
 import com.grofers.quickdelivery.ui.base.payments.views.BasePaymentFragment
+import com.grofers.quickdelivery.common.ToolbarCallback
+import com.grofers.quickdelivery.common.setCallback
+import com.zomato.chatsdk.chatuikit.helpers.onBackPressed
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.action.ActionItemData
@@ -73,6 +80,13 @@ import com.grofers.quickdelivery.base.tracking.Constants as TrackConstants
 class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepository>(),
     InteractionClickHandler, Provider {
 
+    override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentProfileBinding
+        get() = FragmentProfileBinding::inflate
+
+    private val initialQueryParams by lazy {
+        arguments?.getSerializable(DEEPLINK_MODEL) as? ProfileActivity.ProfileModel
+    }
+
     private val baseRvView: BaseRvViewInitializer by lazy {
         BaseRecyclerViewInitializerImpl(
             recyclerView = binding.rv,
@@ -87,22 +101,18 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
     private val viewModel: ProfileViewModel by lazy {
         val supplier: Supplier<ProfileViewModel> =
             Supplier<ProfileViewModel> {
-                ProfileViewModel(
-                    apiFetcher = ProfileRepository(),
-                    paymentRepo = PaymentRepository()
-                )
+                ProfileViewModel(ProfileRepository(), PaymentRepository())
             }
         ViewModelProvider(
             this,
             ViewModelProviderFactory(ProfileViewModel::class.java, supplier)
-        ).get(
-            ProfileViewModel::class.java
-        )
+        ).get(ProfileViewModel::class.java)
     }
 
     override fun onResume() {
         super.onResume()
-        initViews()
+
+        initProfileHeader()
     }
 
     private fun getVerticalRenderers(): MutableList<Any> {
@@ -127,12 +137,22 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                             customAttributes[EventConstants.Key.CLICK_SOURCE] =
                                 "customer support"
                             InteractionAnalytics.trackClick(customAttributes)
-                            context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.CUSTOMER_SUPPORT.toDeeplink()) }
+                            context?.let {
+                                DeeplinkHelper().handleDeeplinkActionData(
+                                    it,
+                                    BlinkitPageConstant.CUSTOMER_SUPPORT.toDeeplink()
+                                )
+                            }
                         }
                         "deeplink" -> {
                             customAttributes[EventConstants.Key.CLICK_SOURCE] = "wallet"
                             InteractionAnalytics.trackClick(customAttributes)
-                            context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.WALLET.toDeeplink()) }
+                            context?.let {
+                                DeeplinkHelper().handleDeeplinkActionData(
+                                    it,
+                                    BlinkitPageConstant.WALLET.toDeeplink()
+                                )
+                            }
                         }
                     }
                 }
@@ -146,12 +166,22 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                         ITEM_ADDRESS_BOOK -> {
                             customAttributes[EventConstants.Key.CLICK_SOURCE] = "address book"
                             InteractionAnalytics.trackClick(customAttributes)
-                            context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.USER_ADDRESS.toDeeplink()) }
+                            context?.let {
+                                DeeplinkHelper().handleDeeplinkActionData(
+                                    it,
+                                    BlinkitPageConstant.USER_ADDRESS.toDeeplink()
+                                )
+                            }
                         }
                         ITEM_ORDER_HISTORY -> {
                             customAttributes[EventConstants.Key.CLICK_SOURCE] = "order history"
                             InteractionAnalytics.trackClick(customAttributes)
-                            context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.ORDER_HISTORY.toDeeplink()) }
+                            context?.let {
+                                DeeplinkHelper().handleDeeplinkActionData(
+                                    it,
+                                    BlinkitPageConstant.ORDER_HISTORY.toDeeplink()
+                                )
+                            }
                         }
                         ITEM_SHARE_APP -> {
                             context?.let { shareApp(it) }
@@ -209,7 +239,12 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                         ITEM_ABOUT -> {
                             customAttributes[EventConstants.Key.CLICK_SOURCE] = "about us"
                             InteractionAnalytics.trackClick(customAttributes)
-                            context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.ABOUT_US.toDeeplink()) }
+                            context?.let {
+                                DeeplinkHelper().handleDeeplinkActionData(
+                                    it,
+                                    BlinkitPageConstant.ABOUT_US.toDeeplink()
+                                )
+                            }
                         }
                         ITEM_RATE_US -> {
                             customAttributes[EventConstants.Key.CLICK_SOURCE] = "rate us"
@@ -233,17 +268,15 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
 
         fun newInstance(bundle: Bundle?) =
             ProfileFragment().apply {
-                arguments = bundle
+                arguments = bundle ?: Bundle()
             }
     }
-
-    override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentProfileBinding
-        get() = FragmentProfileBinding::inflate
 
     override fun setup() {
         super.setup()
         baseRvView.init()
         initViews()
+
         viewModel.universalListUpdateEvent.observe(viewLifecycleOwner) {
             it.updateAdapter(baseRvView.getAdapter())
         }
@@ -251,8 +284,10 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
         viewModel.isUserLogoutSuccess.observe(viewLifecycleOwner) {
             when (it) {
                 true -> {
-                    (activity as? HomeActivity)?.refreshFeed()
+                    (activity as? ILogoutInteractor)?.onLogoutSuccessful()
+
                     initFetchData()
+
                     context?.let { ctx -> BaseFcmService.initFcm(ctx, true) }
                 }
             }
@@ -337,11 +372,25 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
     }
 
     private fun initViews() {
+        initToolbar()
         initProfileHeader()
     }
 
     private fun initFetchData() {
         viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
+    }
+
+    private fun initToolbar() {
+        if (initialQueryParams?.showToolbar == true) {
+            binding.includeToolbarSearch.setCallback(object : ToolbarCallback {
+                override fun onLeftIconClick() { onBackPressed() }
+                override fun onRightIconClick() {}
+            })
+            binding.includeToolbarSearch.clToolbarSearch.visibility = View.VISIBLE
+            binding.includeToolbarSearch.setToolbarTitle(ResourceUtils.getString(R.string.profile))
+        } else {
+            binding.includeToolbarSearch.clToolbarSearch.visibility = View.GONE
+        }
     }
 
     private fun initProfileHeader() {
@@ -387,7 +436,7 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
     }
 
     private fun openLoginActivity() {
-        (activity as HomeActivity).startActivityLogin(LoginEntrySource.PROFILE)
+        (activity as? ILoginInteractor)?.startActivityLogin(LoginEntrySource.PROFILE)
     }
 
     override fun handleClickActionEvent(actionData: ActionItemData?) {

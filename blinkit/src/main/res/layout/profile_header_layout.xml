@@ -12,7 +12,6 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingTop="@dimen/dimen_12"
         android:paddingBottom="@dimen/sushi_spacing_nano"
         android:visibility="visible">
 
