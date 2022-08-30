@@ -37,6 +37,9 @@ import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.AppVersion
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
+import com.blinkit.commonWidgetizedUiKit.base.models.page.response.CwBasePageResponse
+import com.blinkit.commonWidgetizedUiKit.init.CWUiKitInitializer
+import com.blinkit.commonWidgetizedUiKit.init.CwKitInitCallback
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -181,6 +184,14 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 AnalyticsHostAppConstants(BuildConfig.VERSION_NAME, BuildConfig.RN_BUNDLE_VERSION_NAME, getHostAppFlavor().flavor),
                 advId
             )
+        }
+    }
+
+    private val cwKitInitCallback by lazy {
+        object : CwKitInitCallback {
+            override fun getFetchedFeedData(): CwBasePageResponse? {
+                return ConfigCall.cwFeedData
+            }
         }
     }
 
@@ -372,7 +383,9 @@ class BlinkitApplication : Application(), Configuration.Provider {
 
     override fun getWorkManagerConfiguration(): Configuration = Configuration.Builder()
         .setExecutor(Dispatchers.Default.asExecutor())
-        .setWorkerFactory(EntryPoints.get(this, HiltWorkerFactoryEntryPoint::class.java).workerFactory())
+        .setWorkerFactory(
+            EntryPoints.get(this, HiltWorkerFactoryEntryPoint::class.java).workerFactory()
+        )
         .setTaskExecutor(Dispatchers.Default.asExecutor())
         .build()
 
@@ -415,6 +428,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
             QuickDeliveryLib.init(applicationContext)
             QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
             BlinkitAnalyticsLib.init(applicationContext)
+            CWUiKitInitializer.init(applicationContext, cwKitInitCallback)
             fetchFirebaseInstanceId()
             BlinkitAnalyticsLib.addHostClients(
                 listOf(
@@ -476,11 +490,19 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 return QuickDeliveryAnalyticsHelper.getClientCustomAttributes(clientCustomAttributes)
             }
 
-            override fun openLocationChangeBottomSheet(context: Context, addressSelectionType: AddressSelectionType?) {
+            override fun openLocationChangeBottomSheet(
+                context: Context,
+                addressSelectionType: AddressSelectionType?
+            ) {
                 addressSelectionType?.let {
-                    QuickDeliveryLib.quickDeliverySDKCallback?.openAddressAdditionAndSelectionScreen(context, it)
+                    QuickDeliveryLib.quickDeliverySDKCallback?.openAddressAdditionAndSelectionScreen(
+                        context,
+                        it
+                    )
                 } ?: run {
-                    QuickDeliveryLib.quickDeliverySDKCallback?.openAddressAdditionAndSelectionScreen(context)
+                    QuickDeliveryLib.quickDeliverySDKCallback?.openAddressAdditionAndSelectionScreen(
+                        context
+                    )
                 }
             }
 
@@ -521,7 +543,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
                     }
                 }
             }
-        } catch (e:Exception) {
+        } catch (e: Exception) {
             Log.e(TAG, "isMainProcess: ${e.message}", CommonLib.Priority.HIGH)
         }
         return false
