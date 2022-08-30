@@ -204,13 +204,14 @@ abstract class BaseFcmService : FirebaseMessagingService() {
                     Log.e(FCM_TAG, "Registration ID received : $regToken", CommonLib.Priority.HIGH)
                     val isNewRegIdStored = DeviceInfo.storeRegistrationId(regToken)
                     val isUpdatedAppVersionStored = DeviceInfo.storeAppVersion(BuildConfig.VERSION_NAME)
+                    val isTokenSentToServer = DeviceInfo.getIsTokenSentToServer()
 
                     ClevertapManager.registerPushNotification(regToken)
 
-                    if (isNewRegIdStored || isUpdatedAppVersionStored) {
+                    if (isNewRegIdStored || isUpdatedAppVersionStored || !isTokenSentToServer) {
                         Log.e(FCM_TAG, "updating fcm token", CommonLib.Priority.HIGH)
                         context?.let {
-                            PreferencesManager.remove(CommonLib.SharedPrefsKeys.SENT_TOKEN_TO_SERVER)
+                            DeviceInfo.storeIsTokenSentToServer(false)
                             WorkManager.getInstance(it).beginUniqueWork(
                                 Constants.REGISTRATION_WORKER, ExistingWorkPolicy.REPLACE,
                                 builderOneTimeRequest(RegistrationWorker::class.java)
