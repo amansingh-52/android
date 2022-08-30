@@ -25,12 +25,12 @@ import androidx.lifecycle.lifecycleScope
 import com.appsflyer.AppsFlyerLib
 import com.appsflyer.deeplink.DeepLinkResult
 import com.blinkit.blinkitCommonsKit.base.Provider
+import com.blinkit.blinkitCommonsKit.base.action.interfaces.LocationPromptCallback
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
-import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
@@ -44,7 +44,6 @@ import com.grofers.blinkitanalytics.identification.model.SessionLaunchModel
 import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
-import com.grofers.customerapp.base.DEEPLINK_MODEL
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
@@ -86,11 +85,11 @@ import com.grofers.customerapp.ui.screens.login.interfaces.ILogoutInteractor
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.profile.views.ProfileActivity
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
-import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
-import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
+import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
+import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
@@ -119,7 +118,6 @@ import kotlinx.coroutines.launch
 import org.json.JSONException
 import org.json.JSONObject
 import timber.log.Timber
-import java.io.Serializable
 import java.util.*
 import javax.inject.Inject
 
@@ -128,7 +126,8 @@ import javax.inject.Inject
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
     OnTabReselectedListener, LocationSelectedListener, AeroBarObservable, ILogoutInteractor,
     SubTabToTabsFragmentCommunicator, AerobarStateListener, AerobarLayoutListener,
-    ILoginInteractor, InteractionClickHandler, Provider, FeedFragment.FeedCallback {
+    ILoginInteractor, InteractionClickHandler, Provider, FeedFragment.FeedCallback,
+    LocationPromptCallback {
 
     @Inject
     lateinit var inAppUpdateHandler: InAppUpdateHandler
@@ -191,19 +190,19 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
 
             override fun showLoader() {
-                if (isInResumedState() && isFeedShown) {
+                if (isInStartedState() && isFeedShown) {
                     homeViewModel.setLoadingOverlay()
                 }
             }
 
             override fun hideLoader() {
-                if (isInResumedState() && isFeedShown) {
+                if (isInStartedState() && isFeedShown) {
                     homeViewModel.removeOverlay()
                 }
             }
 
             override fun failed() {
-                if (isInResumedState()) {
+                if (isInStartedState()) {
                     homeViewModel.setLocationError()
                 }
             }
@@ -1090,5 +1089,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     companion object {
         private const val ANIMATION_DURATION = 150L
+    }
+
+    override fun showLocationPermissionPrompt() {
+        if (canPromptForLocationPermission()) {
+            promptForLocationPermission()
+        }
     }
 }
