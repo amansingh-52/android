@@ -24,14 +24,9 @@ import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.common.helpers.AppConfigHelper
 import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
 import com.zomato.commons.logging.ZCrashLogger
-import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.async
+import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 
 object ConfigCall {
 
@@ -110,22 +105,22 @@ object ConfigCall {
                 )
             }
             val feedCall = async {
-                when {
-                    AppConfigHelper.getRemoteConfig()
-                        .getCwFeedVisibilityFlag() -> AppFeedRepo().fetchCwFeed(
-                        ApiParams(url = CwApiConstants.PATH_CW_FEED)
-                    )
-                    else -> AppFeedRepo().fetchFeed(null)
+                if (shouldFetchFeed) {
+                    when {
+                        AppConfigHelper.getRemoteConfig()
+                            .getCwFeedVisibilityFlag() -> AppFeedRepo().fetchCwFeed(
+                            ApiParams(url = CwApiConstants.PATH_CW_FEED)
+                        )
+                        else -> AppFeedRepo().fetchFeed(null)
+                    }
+                } else {
+                    invalidateFeedData()
+                    null
                 }
             }
             PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.CONFIG_CALL_START_TO_FETCH)
             val primaryConfigData = primaryConfiCall.await()
-            val feedData = if (shouldFetchFeed) {
-                feedCall.await()
-            } else {
-                invalidateFeedData()
-                null
-            }
+            val feedData = feedCall.await()
             PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_CONFIG_RESPONSE)
             PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.CONFIG_CALL_START_TO_FETCH)
             primaryConfigData?.let {
@@ -150,7 +145,9 @@ object ConfigCall {
                         appPrimaryConfigData = it
                         if (!isMerchantChanged(it)) {
                             when {
-                                AppConfigHelper.getRemoteConfig().getCwFeedVisibilityFlag() -> cwFeed = feedData as? CwBasePageResponse
+                                AppConfigHelper.getRemoteConfig()
+                                    .getCwFeedVisibilityFlag() -> cwFeed =
+                                    feedData as? CwBasePageResponse
                                 else -> appFeed = feedData as? FeedResponse
                             }
                         }
