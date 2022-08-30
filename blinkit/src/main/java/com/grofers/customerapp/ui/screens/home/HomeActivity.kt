@@ -132,6 +132,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     @Inject
     lateinit var inAppUpdateHandler: InAppUpdateHandler
 
+    private var isFeedPrefetched = false
+
     private val tagHome: String = HomeActivity::class.java.simpleName
     private var _curAddress: Address? = null
     private var locationManager: LocationManager? = null
@@ -691,7 +693,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             if (showLoader) {
                 homeViewModel.setLoadingOverlay()
             }
-            homeViewModel.fetchFeedAndConfigs(shouldFetchNearestAddress, selectedAddress)
+            homeViewModel.fetchFeedAndConfigs(shouldFetchNearestAddress, selectedAddress, !isFeedPrefetched)
+            if (!isFeedPrefetched) {
+                isFeedPrefetched = true
+            }
         }
     }
 

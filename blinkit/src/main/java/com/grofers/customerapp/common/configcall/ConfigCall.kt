@@ -5,12 +5,9 @@ import androidx.lifecycle.MutableLiveData
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
-import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.commonWidgetizedUiKit.base.models.page.response.CwBasePageResponse
 import com.blinkit.commonWidgetizedUiKit.service.models.CwApiConstants
-import com.blinkit.commonWidgetizedUiKit.ui.model.CommonWidgetizedRepository
-import com.blinkit.commonWidgetizedUiKit.ui.view.models.CwConstants
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
@@ -25,12 +22,16 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.common.helpers.AppConfigHelper
-import com.grofers.quickdelivery.service.api.Constants
 import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
 import com.zomato.commons.logging.ZCrashLogger
-import kotlinx.coroutines.*
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 object ConfigCall {
 
@@ -73,6 +74,7 @@ object ConfigCall {
 
     fun invalidateFeedData() {
         appFeed = null
+        cwFeed = null
     }
 
     //TODO: Shubham, pass remoteConfigUtils using Inject
@@ -80,7 +82,8 @@ object ConfigCall {
         currentLatLon: LatLon?,
         shouldFetchNearestAddress: Boolean,
         selectedAddress: Address?,
-        remoteConfigUtils: RemoteConfigUtils
+        remoteConfigUtils: RemoteConfigUtils,
+        shouldFetchFeed: Boolean = false
     ) {
         val headers: MutableMap<String, String> = mutableMapOf()
         val currentLat = currentLatLon?.lat
@@ -117,7 +120,12 @@ object ConfigCall {
             }
             PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.CONFIG_CALL_START_TO_FETCH)
             val primaryConfigData = primaryConfiCall.await()
-            val feedData = feedCall.await()
+            val feedData = if (shouldFetchFeed) {
+                feedCall.await()
+            } else {
+                invalidateFeedData()
+                null
+            }
             PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_CONFIG_RESPONSE)
             PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.CONFIG_CALL_START_TO_FETCH)
             primaryConfigData?.let {

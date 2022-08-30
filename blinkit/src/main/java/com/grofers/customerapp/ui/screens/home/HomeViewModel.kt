@@ -6,10 +6,11 @@ import androidx.lifecycle.viewModelScope
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
-import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
+import com.blinkit.blinkitCommonsKit.utils.util.DateTimeUtil
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.helpers.LocationHelper
@@ -18,7 +19,6 @@ import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
 import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
-import com.blinkit.blinkitCommonsKit.utils.util.DateTimeUtil
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.zomato.commons.common.SingleLiveEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -44,7 +44,7 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
 
-    fun fetchFeedAndConfigs(shouldFetchNearestAddress: Boolean, selectedAddress: Address?) {
+    fun fetchFeedAndConfigs(shouldFetchNearestAddress: Boolean, selectedAddress: Address?, shouldFetchFeed: Boolean = false) {
         viewModelScope.launch(apiCoroutineContext) {
             val currentLocation = LatLon(
                 LocationHelper.getCurrentLat(),
@@ -55,7 +55,8 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
                     currentLocation,
                     shouldFetchNearestAddress = shouldFetchNearestAddress,
                     selectedAddress,
-                    remoteConfigUtils
+                    remoteConfigUtils,
+                    shouldFetchFeed
                 )
             }
             viewModelScope.launch(apiCoroutineContext) {
