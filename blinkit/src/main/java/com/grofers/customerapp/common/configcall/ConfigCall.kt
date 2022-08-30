@@ -131,7 +131,6 @@ object ConfigCall {
                             appFeed = feedData
                         }
                         appConfigRefreshFlow.emit(it)
-                        remoteConfigUtils.savePrimaryConfig(it)
                         addEnabledFeaturesInAnalytics(it)
                     }
                     PreferencesManager.putString(CommonLib.MERCHANT_ID, it.merchantId.toString())
