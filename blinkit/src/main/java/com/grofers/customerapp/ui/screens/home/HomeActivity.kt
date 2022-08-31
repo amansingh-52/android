@@ -34,7 +34,9 @@ import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
+import com.blinkit.blinkitCommonsKit.utils.InfoStripDataHolder
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.blinkit.blinkitCommonsKit.utils.util.OrderUtils
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -95,6 +97,7 @@ import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.common.deeplink.PageConstant.ACCOUNT
 import com.grofers.quickdelivery.common.deeplink.PageConstant.HOME
+import com.grofers.quickdelivery.common.helpers.InformationStripHelper
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
 import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
 import com.zomato.commons.helpers.ResourceUtils
@@ -104,6 +107,7 @@ import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
+import com.zomato.ui.atomiclib.utils.activity
 import com.zomato.ui.atomiclib.utils.setMargin
 import com.zomato.ui.lib.data.interfaces.TopLevelNavigator
 import com.zomato.ui.lib.data.tab.PageTypeEnum
@@ -481,6 +485,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private fun setBottomNavBarVisibility(visibility: Int) {
         binding.bottomNavBar.visibility = visibility
         binding.bottomNavBarIndicator.visibility = visibility
+        binding.navbarShadow.visibility = visibility
     }
 
     private fun openFeed() {
@@ -499,6 +504,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
                 primaryConfig.showBottomBar.takeIf { it }?.let {
                     setBottomNavBarVisibility(View.VISIBLE)
+                    InfoStripDataHolder.applicableRuleSet.observe(this@HomeActivity) {
+                        it?.let {
+                            binding.navbarShadow.visibleIf(false)
+                        }
+                    }
                     binding.cartStripContainer.setMargin(marginBottom = R.dimen.qd_margin_4)
                     ImpressionAnalytics.viewShown(
                         hashMapOf(Pair(Constants.EVENT_NAME, AnalyticsEvent.BottomBarShown.event))

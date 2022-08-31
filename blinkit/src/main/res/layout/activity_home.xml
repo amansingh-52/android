@@ -16,6 +16,7 @@
         app:layout_constraintTop_toTopOf="parent" />
 
     <View
+        android:id="@+id/navbar_shadow"
         android:layout_width="match_parent"
         android:layout_height="@dimen/sushi_spacing_mini"
         android:background="@drawable/bg_shadow"
