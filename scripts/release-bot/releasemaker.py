@@ -56,7 +56,8 @@ def main():
         if active_release_found == 'true':
             print (current_rollout_percentage, version_code, version_name)
             next_rollout_percentage = getNextValue(track, current_rollout_percentage)
-            rollout_update_check = should_update_rollout(credentials_string, track, current_rollout_percentage, version_code, version_name)
+            bigquery_credentials_string = sys.argv[4]
+            rollout_update_check = should_update_rollout(bigquery_credentials_string, track, current_rollout_percentage, version_code, version_name)
             if (rollout_update_check == 'true'):
                 print("update rollout")
                 update_rollout(credentials_json, track, PACKAGE_NAME,next_rollout_percentage/100, version_code, version_name)
