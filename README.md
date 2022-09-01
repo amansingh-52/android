@@ -4,6 +4,10 @@
 
 ⚡️ Get fresh groceries and much more delivered online instantly ⚡️
 
+![Build](https://github.com/grofers/Android/workflows/Internal%20CI/badge.svg)
+![Release](https://github.com/grofers/Android/workflows/Release%20Build%20(APK%20+%20AAB)/badge.svg)
+![Update](https://github.com/grofers/Android/workflows/Rolls/badge.svg)
+
 <a href='https://play.google.com/store/apps/details?id=com.grofers.customerapp'><img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png' height="80"/></a>
 
 [![Downloads Badge](https://img.shields.io/endpoint?logo=google-play&url=https://api-playstore.rajkumaar.co.in/downloads?id=com.grofers.customerapp&color=success)](https://play.google.com/store/apps/details?id=com.grofers.customerapp)
