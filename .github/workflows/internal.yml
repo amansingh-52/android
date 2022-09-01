@@ -7,6 +7,9 @@ on:
   pull_request:
     branches: [ dev,beta,release ]
     types: [ labeled,edited ]
+  repository_dispatch:
+    types:
+      - internal-ci
   workflow_dispatch:
     inputs:
       quick_delivery_branch:
@@ -63,6 +66,9 @@ jobs:
           if ${{ github.event.inputs.quick_delivery_branch != '' }}
           then
             bash scripts/quick_delivery_checkout.sh $GITHUB_WORKSPACE ${{ github.event.inputs.quick_delivery_branch }}
+          elif ${{ github.event.client_payload.quick_delivery_branch != '' }}
+          then
+            bash scripts/quick_delivery_checkout.sh $GITHUB_WORKSPACE ${{ github.event.client_payload.quick_delivery_branch }}
           fi
           if ${{ env.IS_AIRPORT_PUBLIC == 'true' }}; then
             apk_file="${outputs_path}apk/normal/release/blinkit-normal-release.apk"
@@ -117,10 +123,10 @@ jobs:
         run: |
           if ${{ env.IS_AIRPORT_PUBLIC == 'true' }}; then
             echo $SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
-            ./gradlew blinkit:assembleNormalRelease
+            ./gradlew assembleNormalRelease
           else
             echo $SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
-            ./gradlew blinkit:assembleDevRelease
+            ./gradlew assembleDevRelease
             
           fi
       - name: Upload to S3

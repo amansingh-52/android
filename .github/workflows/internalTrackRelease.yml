@@ -1,6 +1,9 @@
 name: Play store internal release
 
 on:
+  repository_dispatch:
+    types:
+      - internal-track-release
   workflow_dispatch:
     inputs:
       quick_delivery_branch:
@@ -85,6 +88,9 @@ jobs:
           then
             bash scripts/quick_delivery_checkout.sh $GITHUB_WORKSPACE ${{ github.event.inputs.quick_delivery_branch }}
             qd_branch=${{ github.event.inputs.quick_delivery_branch }}
+          elif ${{ github.event.client_payload.quick_delivery_branch != '' }}
+          then
+            bash scripts/quick_delivery_checkout.sh $GITHUB_WORKSPACE ${{ github.event.client_payload.quick_delivery_branch }}
           fi
 
           echo "QD_BRANCH=$qd_branch" >> $GITHUB_ENV
@@ -139,9 +145,9 @@ jobs:
         run: |
           echo $SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
           if $IS_BETA; then
-            ./gradlew blinkit:assembleBetaRelease blinkit:bundleBetaRelease
+            ./gradlew assembleBetaRelease bundleBetaRelease
           else
-            ./gradlew blinkit:assembleNormalRelease blinkit:bundleNormalRelease
+            ./gradlew assembleNormalRelease bundleNormalRelease
           fi
       - name: Upload build to play store
         if: success()
