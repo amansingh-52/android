@@ -1,6 +1,9 @@
 name: Release Build (APK + AAB)
 
 on:
+  repository_dispatch:
+    types:
+      - release-build
   workflow_dispatch:
     inputs:
       quick_delivery_branch:
@@ -53,8 +56,10 @@ jobs:
          aab_file="${outputs_path}bundle/normalRelease/blinkit-normal-release.aab"
          app_id="release_test-${b}"
          is_beta=false
-          fi
-          if ${{ github.event.inputs.quick_delivery_branch == '' }}
+          if ${{ github.event.client_payload.quick_delivery_branch != '' }}
+          then
+            bash scripts/quick_delivery_checkout.sh $GITHUB_WORKSPACE ${{ github.event.client_payload.quick_delivery_branch }}
+          elif ${{ github.event.inputs.quick_delivery_branch == '' }}
           then
             qd_branch=$QD_DEFAULT_BRANCH
           else

@@ -1,0 +1,89 @@
+name: Rolls
+
+on:
+  schedule:
+    # At 7:30(UTC) & 13:00(IST) everyday.
+    - cron:  '30 7 * * *'
+  repository_dispatch:
+    types:
+      - rolls
+  workflow_dispatch:
+
+env:
+  GITHUB_TOKEN: ${{ secrets.PAT_CI }}
+  PROD_ROLLS_ENABLE: ${{ secrets.PROD_ROLLS_ENABLE }}
+  BETA_ROLLS_ENABLE: ${{ secrets.BETA_ROLLS_ENABLE }}
+  BLINKIT_SLACK_TOKEN: ${{ secrets.BLINKIT_SLACK_TOKEN }}
+
+jobs:
+  rollout-update:
+    name: Production rollout update
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v2
+      with:
+        token: ${{ secrets.PAT_CI }}
+    - uses: actions/setup-python@v2
+      with:
+        token: ${{ secrets.PAT_CI }}
+        python-version: '3.8.6'
+        architecture: 'x64'
+    - name: Set up environment
+      run: |
+        python -m pip install --upgrade pip
+        pip install --upgrade httplib2
+        pip install --upgrade google-api-python-client
+        pip install --upgrade oauth2client
+        pip install --upgrade google-cloud-bigquery
+        pip install --upgrade pandas
+        pip install db-dtypes
+        pip install wheel
+        pip install numpy
+        pip install pyarrow
+    - name: Production rollout increment
+      id: prod-rollout-increment
+      if: ${{ env.PROD_ROLLS_ENABLE == 'true' }}
+      env:
+        PLAY_SERVICE_ACCOUNT_CREDS: ${{ secrets.PLAY_SERVICE_ACCOUNT_CREDS }}
+        BIG_QUERY_SERVICE_ACCOUNT_CREDS: ${{ secrets.BIG_QUERY_SERVICE_ACCOUNT_CREDS }}
+      run: |
+        track='production'
+        chmod +x scripts/release-bot/releasemaker.py
+        message=`python $GITHUB_WORKSPACE/scripts/release-bot/releasemaker.py $track "$PLAY_SERVICE_ACCOUNT_CREDS" "update-rollout" "$BIG_QUERY_SERVICE_ACCOUNT_CREDS"`
+        echo "message $message"
+        rollout_message=$(echo "$message" | tail -n1)
+        echo "::set-output name=slack-rollout-message::$rollout_message"
+    - name: Communication
+      if: ${{ success() && env.PROD_ROLLS_ENABLE == 'true' }}
+      run: |
+        communication_platform="slack"
+        payload_type="normal"
+        chmod +x scripts/communicators/communicator.sh
+        chmod +x $GITHUB_WORKSPACE/scripts/communicators/get-slack-message.py
+        message="Rollout updates\n${{ steps.prod-rollout-increment.outputs.slack-rollout-message }}"
+        payload=`python $GITHUB_WORKSPACE/scripts/communicators/get-slack-message.py "$payload_type" "$message"`
+        scripts/communicators/communicator.sh "$communication_platform" ${{ env.DROID_CONSUMER_ID }} ${{ env.DROID_CONSUMER_TOKEN }} ${{ env.WORKSPACE_ID }} "$payload"
+    - name: Beta rollout increment
+      id: beta-rollout-increment
+      if: ${{ env.BETA_ROLLS_ENABLE == 'true' }}
+      env:
+        PLAY_SERVICE_ACCOUNT_CREDS: ${{ secrets.PLAY_SERVICE_ACCOUNT_CREDS }}
+      run: |
+        track='beta'
+        chmod +x scripts/release-bot/releasemaker.py
+        message=`python $GITHUB_WORKSPACE/scripts/release-bot/releasemaker.py $track "$PLAY_SERVICE_ACCOUNT_CREDS" "update-rollout"`
+        echo "message $message"
+        rollout_message=$(echo "$message" | tail -n1)
+        echo "::set-output name=slack-rollout-message::$rollout_message"
+    - name: Communication
+      if: ${{ success() && env.BETA_ROLLS_ENABLE == 'true' }}
+      env:
+          FRONTEND_CHAPTER_SLACK_CHANNEL_ID: ${{ secrets.FRONTEND_CHAPTER_SLACK_CHANNEL_ID }}
+          BLINKIT_SLACK_WORKSPACE_ID: ${{ secrets.BLINKIT_SLACK_WORKSPACE_ID }}
+          BLINKIT_SLACK_TOKEN: ${{ secrets.BLINKIT_SLACK_TOKEN }}
+      run: |
+        communication_platform="slack"
+        payload_type="normal"
+        message="Rollout updates\n${{ steps.beta-rollout-increment.outputs.slack-rollout-message }}"
+        payload=`python $GITHUB_WORKSPACE/scripts/communicators/get-slack-message.py "$payload_type" "$message"`
+        scripts/communicators/communicator.sh "$communication_platform" ${{ env.FRONTEND_CHAPTER_SLACK_CHANNEL_ID }} ${{ env.BLINKIT_SLACK_TOKEN }} ${{ env.BLINKIT_SLACK_WORKSPACE_ID }} "$payload"
