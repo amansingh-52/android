@@ -145,9 +145,9 @@ jobs:
         run: |
           echo $SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
           if $IS_BETA; then
-            ./gradlew assembleBetaRelease bundleBetaRelease
+            ./gradlew blinkit:assembleBetaRelease blinkit:bundleBetaRelease
           else
-            ./gradlew assembleNormalRelease bundleNormalRelease
+            ./gradlew blinkit:assembleNormalRelease blinkit:bundleNormalRelease
           fi
       - name: Upload build to play store
         if: success()
