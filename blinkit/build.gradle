@@ -132,7 +132,10 @@ android {
 def rootConfiguration = rootProject.ext
 
 repositories {
-    flatDir { dirs 'libs' }
+    flatDir {
+        dirs 'libs'
+        dirs project(':blinkit-commons-kit').file('libs')
+    }
     mavenCentral()
     maven {
         url "https://zartifacts-406086765721.d.codeartifact.ap-southeast-1.amazonaws.com/maven/zomato-internal-android-libs"
@@ -148,6 +151,7 @@ dependencies {
     implementation project(':blinkit-analytics')
     implementation project(':blinkit-commons-kit')
     implementation project(':common-widgetized-ui-kit')
+    implementation(name:'redux-reloaded-debug', ext:'aar')
     implementation 'com.google.firebase:firebase-config-ktx:21.0.1'
 
     // Core
