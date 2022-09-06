@@ -18,6 +18,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
+import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.tracking.ClientCustomAttributes
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
@@ -399,6 +400,8 @@ class BlinkitApplication : Application(), Configuration.Provider {
             ZCrashLogger.initCrashlytics(true)
 
             startTracesForPerformanceMonitoring()
+
+            GlobalAppStore.initStore()
 
             PreferencesManager.init(this)
 
