@@ -421,7 +421,6 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
                 it.user?.let { user ->
                     UserDetailsHelper.initUserDetails(
                         UserDetails(
-                            user.id.toString(),
                             ContactDetails(
                                 user.phone ?: "",
                                 ""
@@ -464,7 +463,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
     override fun setup() {}
 
     override fun update(statusBarConfig: QdStatusBarConfig?) {
-        statusBarConfig?.let { configureStatusBar(it) }
+        statusBarConfig?.let { configureStatusBar(it, true) }
     }
 
     override fun onDestroy() {

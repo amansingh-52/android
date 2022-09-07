@@ -3,9 +3,9 @@ package com.grofers.customerapp.common.models.application
 import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.SearchConfigData
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
-import com.grofers.customerapp.ui.bottomnavbar.models.BottomNavBarConfigData
-import com.grofers.customerapp.ui.screens.address.common.models.Address
-import com.grofers.customerapp.ui.screens.address.locationPicker.models.LocationInfo
+import com.blinkit.blinkitCommonsCode.common.models.bottomnavbar.BottomNavBarConfigData
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.locationPicker.LocationInfo
 import java.io.Serializable
 
 /**

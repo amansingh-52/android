@@ -8,7 +8,7 @@ import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.common.EventConstants
-import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.utils.AddressUtils
 
 object LocationHelper {

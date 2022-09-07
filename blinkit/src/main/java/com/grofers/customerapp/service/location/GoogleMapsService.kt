@@ -23,11 +23,11 @@ import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.core.logger.Log
-import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocalityApi
 import com.grofers.customerapp.ui.screens.address.map.MapActivity.Companion.TAG
 import com.grofers.customerapp.ui.screens.address.map.MapsListener
-import com.grofers.customerapp.ui.screens.address.map.models.Polygon
+import com.blinkit.blinkitCommonsCode.common.address.map.models.Polygon
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.zomato.commons.network.retrofit.RetrofitHelper
 

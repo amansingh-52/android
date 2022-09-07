@@ -42,7 +42,7 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BFragmentLoginBinding
-import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils.RC_HINT

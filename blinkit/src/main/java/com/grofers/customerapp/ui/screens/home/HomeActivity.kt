@@ -54,7 +54,7 @@ import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
-import com.grofers.customerapp.common.models.application.PrimaryConfigData
+import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.databinding.ActivityHomeBinding
@@ -74,10 +74,10 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
-import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSearchFragment
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSelectedListener
-import com.grofers.customerapp.ui.screens.address.locationPicker.models.LocationInfo
+import com.blinkit.blinkitCommonsCode.common.address.models.locationPicker.LocationInfo
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.interfaces.ILoginInteractor
 import com.grofers.customerapp.ui.screens.login.interfaces.ILogoutInteractor
@@ -106,8 +106,8 @@ import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.utils.setMargin
 import com.zomato.ui.lib.data.interfaces.TopLevelNavigator
 import com.zomato.ui.lib.data.tab.PageTypeEnum
-import com.zomato.ui.lib.utils.AerobarStateListener
 import com.zomato.ui.lib.utils.SubTabToTabsFragmentCommunicator
+import com.zomato.ui.lib.utils.ViewStateListener
 import com.zomato.ui.lib.utils.getActivity
 import dagger.hilt.android.AndroidEntryPoint
 import io.branch.referral.Branch
@@ -124,7 +124,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
     OnTabReselectedListener, LocationSelectedListener, AeroBarObservable, ILogoutInteractor,
-    SubTabToTabsFragmentCommunicator, AerobarStateListener, AerobarLayoutListener,
+    SubTabToTabsFragmentCommunicator, ViewStateListener, AerobarLayoutListener,
     ILoginInteractor, InteractionClickHandler, Provider, FeedFragment.FeedCallback,
     LocationPromptCallback {
 
@@ -918,10 +918,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         AeroBar.removeAeroBarObservables(this)
     }
 
-    override fun getAerobarVisibilityLD(): LiveData<Boolean> {
-        return homeViewModel.aerobarVisibilityLD
-    }
-
     override fun onAeroBarAboutToBeShown() {
     }
 
@@ -1108,6 +1104,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     companion object {
         private const val ANIMATION_DURATION = 150L
+    }
+
+    override fun getViewVisibilityLD(): LiveData<Boolean> {
+        return homeViewModel.aerobarVisibilityLD
     }
 
     override fun showLocationPermissionPrompt() {

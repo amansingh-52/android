@@ -11,7 +11,7 @@ import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.service.database.cart.CartDao
 import com.grofers.customerapp.service.database.cart.CartItem
 import com.grofers.customerapp.service.database.recentSearches.RecentLocationSearchesDao
-import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue

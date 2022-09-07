@@ -16,9 +16,9 @@ import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.service.database.recentSearches.RecentLocationSearchesDao
 import com.grofers.customerapp.service.location.LocationProvider
 import com.grofers.customerapp.service.location.LocationService
-import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
-import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
+import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils

@@ -23,9 +23,9 @@ RR  -> MINOR APP VERSION
 PP  -> PATCH VERSION
 */
 // Documentation : https://grofers.atlassian.net/wiki/spaces/PF/pages/2729017347/App+Versioning
-// eg. (280141301) -> MAJOR APP VER: 014 | PROD/BETA VERSION: 12/13 | MINOR VERSION: 0 | PATCH VERSION: 1
-def appVersionCode = 280141301 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
-def appVersionName = "14.13.0.1" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
+// eg. (280141310) -> MAJOR APP VER: 014 | PROD/BETA VERSION: 12/13 | MINOR VERSION: 1 | PATCH VERSION: 0
+def appVersionCode = 280141310 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
+def appVersionName = "14.13.1.0" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
 
 def appApiVersionCode = appVersionCode % 100000000
 
@@ -104,6 +104,8 @@ android {
 
     flavorDimensions "environment"
     productFlavors {
+        production { dimension "environment" }
+        internal { dimension "environment" }
         normal { dimension "environment" }
         dev {
             getIsDefault().set(true)
@@ -150,6 +152,7 @@ dependencies {
     implementation project(':quick-delivery-sdk')
     implementation project(':blinkit-analytics')
     implementation project(':blinkit-commons-kit')
+    implementation project(':blinkit-commons-code')
     implementation project(':common-widgetized-ui-kit')
     implementation(name: 'redux-reloaded-release', ext: 'aar')
     implementation 'com.google.firebase:firebase-config-ktx:21.0.1'
@@ -160,6 +163,7 @@ dependencies {
     implementation "androidx.appcompat:appcompat:${rootConfiguration.appCompatVersion}"
     implementation "androidx.fragment:fragment-ktx:${rootConfiguration.fragmentVersion}"
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:${rootConfiguration.kotlinStdLibVersion}"
+
 
     // Material UI
     implementation "com.google.android.material:material:${rootConfiguration.materialVersion}"
@@ -189,7 +193,7 @@ dependencies {
     implementation "com.google.android.gms:play-services-maps:${rootConfiguration.mapVersion}"
 
     // Play Core
-    implementation "com.google.android.play:core:${ANDROID_PLAY_CORE_VERSION}"
+    implementation "com.google.android.play:core:${rootConfiguration.playCorelibVersion}"
 
     // Google Auth
     implementation "com.google.android.gms:play-services-auth:${ANDROID_PLAY_SERVICES_AUTH_VERSION}"
@@ -238,7 +242,7 @@ dependencies {
     implementation "com.github.Dimezis:BlurView:version-${rootConfiguration.blurviewLibVersion}"
 
     // Zomato Libs
-    implementation(name: 'androiduikit-release', ext: 'aar')
+    implementation "com.zomato.atomicuikit:snippetlib-release:${rootConfiguration.atomicUiKitVersion}"
     implementation "com.zomato.atomicuikit:atomicuikit-release:${rootConfiguration.atomicUiKitVersion}"
     implementation "com.zomato.sushilib:sushilib-android:${rootConfiguration.sushiVersion}"
     implementation "com.zomato:imageloader-release:${rootConfiguration.imageLoaderVersion}"

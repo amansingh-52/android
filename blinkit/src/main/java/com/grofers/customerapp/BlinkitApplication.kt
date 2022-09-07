@@ -9,6 +9,7 @@ import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.content.pm.PackageManager
 import android.location.LocationManager
+import android.os.Bundle
 import android.os.Process
 import android.view.View
 import androidx.appcompat.app.AppCompatDelegate
@@ -48,9 +49,9 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.AnalyticsHostAppConstants
+import com.grofers.blinkitanalytics.base.init.AnalyticsInitConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
-import com.grofers.blinkitanalytics.base.init.AnalyticsInitConstants
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.branch.BranchClient
@@ -90,6 +91,7 @@ import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.uikit.initialize
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
@@ -103,6 +105,7 @@ import com.grofers.quickdelivery.common.preferences.PreferencesManagerHelper.CAR
 import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
 import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
+import com.zomato.commons.common.NetworkCommunicator
 import com.zomato.commons.helpers.BasePreferencesManager
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.logging.ZCrashLogger
@@ -129,11 +132,13 @@ import dagger.hilt.android.HiltAndroidApp
 import dagger.hilt.components.SingletonComponent
 import io.branch.referral.Branch
 import kotlinx.coroutines.*
+import okhttp3.CookieJar
+import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import javax.inject.Inject
 
 @HiltAndroidApp
-class BlinkitApplication : Application(), Configuration.Provider {
+class BlinkitApplication : Application(), Configuration.Provider, NetworkCommunicator {
 
     private val TAG: String = BlinkitApplication::class.java.simpleName
 
@@ -148,10 +153,8 @@ class BlinkitApplication : Application(), Configuration.Provider {
 
     private val quickDeliveryInitModel by lazy {
         InitModel(
-            PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null),
             AddressAndLocationHelper.getCurrentLocation(),
             UserDetails(
-                PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).toString(),
                 ContactDetails(
                     PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_PHONE, ""),
                     ""
@@ -198,9 +201,6 @@ class BlinkitApplication : Application(), Configuration.Provider {
 
     private val quickDeliveryCallback by lazy {
         object : QuickDeliverySDKCallback {
-            override fun onFeedActivityResume(activity: FragmentActivity) {
-                TODO("Not yet implemented")
-            }
 
             override fun logApiException(apiExceptionData: ApiExceptionData) {
                 val map = hashMapOf<String, Any?>()
@@ -230,13 +230,23 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 return PreferencesManager.get(CommonLib.MERCHANT_ID, null).toIntOrNull()
             }
 
+            override fun requestSdkInitialisation(listener: SdkInitListener) {
+
+            }
+
             override suspend fun getAccessToken(): String? {
+                return PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null)
+            }
+
+            override suspend fun fetchAccessToken(): String? {
                 AppLogout.logoutUser(false)
                 withContext(Dispatchers.Main) {
                     openLoginScreen(applicationContext(), true)
                 }
                 return null
             }
+
+            override fun isUserLoggedIn(): Boolean? = LoginSignUpUtils.isUserLoggedIn()
 
             override fun fetchCurrentAddress(): UserAddress? {
                 return null
@@ -333,6 +343,29 @@ class BlinkitApplication : Application(), Configuration.Provider {
                 }
             }
 
+            override fun getView(
+                context: Context,
+                loadingErrorStateData: LoadingErrorStateData
+            ): View {
+                return NitroOverlayHelper.getLoadingErrorView(
+                    context,
+                    applicationContext,
+                    loadingErrorStateData
+                )
+            }
+
+            override fun setDataInView(view: View, loadingErrorStateData: LoadingErrorStateData) {
+                return NitroOverlayHelper.setDataInExistingView(
+                    view,
+                    applicationContext,
+                    loadingErrorStateData
+                )
+            }
+
+            override fun sendAnalyticEvents(eventName: String, properties: Map<String, Any?>?) {
+
+            }
+
             override fun openLoginScreen(context: Context?, accessTokenRefresh: Boolean) {
                 var source = LoginEntrySource.OTHERS
                 if (accessTokenRefresh) {
@@ -403,13 +436,16 @@ class BlinkitApplication : Application(), Configuration.Provider {
 
             GlobalAppStore.initStore()
 
+            initQuickDelivery()
+
+            QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
+
             PreferencesManager.init(this)
 
             BasePreferencesManager.Initialize(this)
 
             DeviceInfo.getAndroidId()
 
-            initBlinkitCommonsKit()
 
             initNetworkKit(this)
 
@@ -428,8 +464,6 @@ class BlinkitApplication : Application(), Configuration.Provider {
 
             initLocationAndAddress()
 
-            QuickDeliveryLib.init(applicationContext)
-            QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
             BlinkitAnalyticsLib.init(applicationContext)
             CWUiKitInitializer.init(applicationContext, cwKitInitCallback)
             fetchFirebaseInstanceId()
@@ -460,6 +494,11 @@ class BlinkitApplication : Application(), Configuration.Provider {
         }
     }
 
+    private fun initQuickDelivery() {
+        QuickDeliveryLib.init(applicationContext)
+        initBlinkitCommonsKit()
+    }
+
     private fun getHostAppFlavor(): HostAppFlavor {
         return HostAppFlavor.getHostAppFlavorFromValue(BuildConfig.FLAVOR)
     }
@@ -476,62 +515,6 @@ class BlinkitApplication : Application(), Configuration.Provider {
             )
         )
 
-        BlinkitCommonsKitInit.addActionDataClasses(BlinkitActionDeserializerDataClassProvider.getActionDataClasses())
-
-        BlinkitCommonsKitInit.provideApplicationContext(this.applicationContext)
-
-        val interceptors = mutableListOf<Interceptor>()
-        interceptors.add(QuickDeliveryLoggerInterceptors())
-        BlinkitCommonsKitInit.provideNetworkInterceptors(interceptors)
-
-        BlinkitCommonsKitInit.provideBlinkitCommonsKitCallback(object : BlinkitCommonsKitCallback {
-            override fun performActions(context: Context?, actions: List<ActionItemData>?) {
-                ActionManager.performActions(context, actions)
-            }
-
-            override fun getClientCustomAttributes(clientCustomAttributes: List<ClientCustomAttributes>?): HashMap<String, Any?>? {
-                return QuickDeliveryAnalyticsHelper.getClientCustomAttributes(clientCustomAttributes)
-            }
-
-            override fun openLocationChangeBottomSheet(
-                context: Context,
-                addressSelectionType: AddressSelectionType?
-            ) {
-                addressSelectionType?.let {
-                    QuickDeliveryLib.quickDeliverySDKCallback?.openAddressAdditionAndSelectionScreen(
-                        context,
-                        it
-                    )
-                } ?: run {
-                    QuickDeliveryLib.quickDeliverySDKCallback?.openAddressAdditionAndSelectionScreen(
-                        context
-                    )
-                }
-            }
-
-            override suspend fun getAccessToken(): String? {
-                return QuickDeliveryLib.quickDeliverySDKCallback?.getAccessToken()
-            }
-
-            override fun getView(
-                context: Context,
-                loadingErrorStateData: LoadingErrorStateData
-            ): View {
-                return NitroOverlayHelper.getLoadingErrorView(
-                    context,
-                    applicationContext,
-                    loadingErrorStateData
-                )
-            }
-
-            override fun setDataInView(view: View, loadingErrorStateData: LoadingErrorStateData) {
-                NitroOverlayHelper.setDataInExistingView(
-                    view,
-                    applicationContext,
-                    loadingErrorStateData
-                )
-            }
-        })
     }
 
     private fun isMainProcess(): Boolean {
@@ -734,6 +717,32 @@ class BlinkitApplication : Application(), Configuration.Provider {
         fun applicationContext(): Context? {
             return instance?.applicationContext
         }
+    }
+
+    override fun getComponentName(): String = NetworkConstants.HeaderValues.APP_CLIENT_VALUE
+
+    override fun getCountryId(): Int = 0
+
+    override fun getLatitudeForHeaders(): Double = AddressAndLocationHelper.getCurrentLocation().latitude
+
+    override fun getLoginCookieJar(): CookieJar? = null
+
+    override fun getLongitudeForHeaders(): Double = AddressAndLocationHelper.getCurrentLocation().longitude
+
+    override fun getPageName(url: HttpUrl): String = ""
+
+    override fun getRuntimeHeaders(): HashMap<String, String>? = null
+
+    override fun openLogin(context: Context, bundle: Bundle, source: String) {
+
+    }
+
+    override fun openLogin(source: String) {
+
+    }
+
+    override fun reInitNetworkKit() {
+        BlinkitNetworkKit.initialize(this, NetworkConfig(NetworkPreferences()))
     }
 
 }

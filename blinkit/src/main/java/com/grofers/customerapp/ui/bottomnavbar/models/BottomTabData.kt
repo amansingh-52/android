@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.bottomnavbar.models
 
+import com.blinkit.blinkitCommonsCode.common.models.bottomnavbar.BottomNavBarConfigData
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
 import com.zomato.ui.atomiclib.data.ColorData

@@ -5,8 +5,8 @@ import android.view.View
 import android.view.ViewGroup
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.*
-import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
-import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.ui.screens.address.common.viewHolders.*
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.zomato.commons.helpers.ResourceUtils
