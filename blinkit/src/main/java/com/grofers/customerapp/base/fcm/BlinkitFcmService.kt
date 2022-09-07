@@ -3,6 +3,7 @@ package com.grofers.customerapp.base.fcm
 import android.app.PendingIntent
 import android.content.Intent
 import androidx.core.content.ContextCompat
+import com.appsflyer.AppsFlyerLib
 import com.google.firebase.messaging.RemoteMessage
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.R
@@ -23,6 +24,13 @@ class BlinkitFcmService : BaseFcmService() {
         when {
             NotificationUtil.isPayloadEmpty(notificationPayload) -> {
                 Log.e(FCM_TAG, "fcm: isPayloadEmpty", CommonLib.Priority.HIGH)
+            }
+            NotificationUtil.isAppsflyerPayload(notificationBundle) -> {
+                Log.e(
+                    FCM_TAG,
+                    "fcm: isAppsflyerPayload $notificationBundle",
+                    CommonLib.Priority.HIGH
+                )
             }
             NotificationUtil.isCleverTapPayload(notificationBundle) -> {
                 Log.e(
@@ -110,5 +118,6 @@ class BlinkitFcmService : BaseFcmService() {
     override fun onNewToken(newToken: String) {
         super.onNewToken(newToken)
         updateFCMToken(context, newToken)
+        AppsFlyerLib.getInstance().updateServerUninstallToken(applicationContext, newToken);
     }
 }
