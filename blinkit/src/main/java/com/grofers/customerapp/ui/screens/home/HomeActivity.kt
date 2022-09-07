@@ -49,15 +49,12 @@ import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
-import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.DeeplinkException
+import com.grofers.customerapp.common.*
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
-import com.grofers.customerapp.common.isBranchAppLink
 import com.grofers.customerapp.common.models.application.PrimaryConfigData
-import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.databinding.ActivityHomeBinding
@@ -97,7 +94,6 @@ import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.common.deeplink.PageConstant.ACCOUNT
 import com.grofers.quickdelivery.common.deeplink.PageConstant.HOME
-import com.grofers.quickdelivery.common.helpers.InformationStripHelper
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
 import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
 import com.zomato.commons.helpers.ResourceUtils
@@ -107,7 +103,6 @@ import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
-import com.zomato.ui.atomiclib.utils.activity
 import com.zomato.ui.atomiclib.utils.setMargin
 import com.zomato.ui.lib.data.interfaces.TopLevelNavigator
 import com.zomato.ui.lib.data.tab.PageTypeEnum
@@ -315,7 +310,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             intentDeeplink = intent.getDeeplinkString()
         }
 
-        saveDeeplinkFromUrl(intentDeeplink)
+        if (!isThirdPartyDeeplink(intentDeeplink)) {
+            saveDeeplinkFromUrl(intentDeeplink)
+        }
 
         try {
             Branch.sessionBuilder(this).withCallback(branchReferralInitListener)
@@ -333,6 +330,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
     }
 
+    //Checks if deeplink is from AppsFlyer or Branch
+    private fun isThirdPartyDeeplink(intentDeeplink: String?): Boolean =
+        intentDeeplink.isBranchAppLink(this) || intentDeeplink.isAppFlyersLink(this)
+
     private fun handleAppsflyerAppLink() {
         AppsFlyerLib.getInstance().subscribeForDeepLink {
             when (it.status) {
@@ -340,7 +341,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     ZCrashLogger.logMessage("Deep link found")
                 }
                 DeepLinkResult.Status.NOT_FOUND -> {
-                    ZCrashLogger.logMessage( "Deep link not found")
+                    ZCrashLogger.logMessage("Deep link not found")
                     return@subscribeForDeepLink
                 }
                 else -> {
@@ -353,9 +354,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             try {
                 val deeplink = deepLinkObj.deepLinkValue
                 ZCrashLogger.logMessage("The DeepLink data is: $deeplink")
-                if (isFeedShown && !TextUtils.isEmpty(deeplink)) {
+                if (!TextUtils.isEmpty(deeplink)) {
                     saveDeeplinkFromUrl(deeplink)
-                    handleNativeDeeplink()
+                    if (isFeedShown) {
+                        handleNativeDeeplink()
+                    }
                 }
             } catch (e: java.lang.Exception) {
                 ZCrashLogger.logMessage( "Appsflyer DeepLink object parsing error")
@@ -369,7 +372,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         super.onNewIntent(newIntent)
 
         intentDeeplink = intent.getDeeplinkString()
-        if (intent.getDeeplinkString().isBranchAppLink(this).not()) {
+
+        if (!isThirdPartyDeeplink(intentDeeplink)) {
             saveDeeplinkFromUrl(intentDeeplink)
             handleNativeDeeplink()
         }
