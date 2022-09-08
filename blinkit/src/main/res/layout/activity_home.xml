@@ -60,6 +60,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/sushi_white"
+        android:elevation="@dimen/elevation_medium"
         app:layout_constraintBottom_toBottomOf="parent" />
 
     <com.grofers.customerapp.ui.nitroerroroverlay.NitroOverlay
