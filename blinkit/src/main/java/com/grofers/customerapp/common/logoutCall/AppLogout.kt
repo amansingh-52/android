@@ -1,5 +1,7 @@
 package com.grofers.customerapp.common.logoutCall
 
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger
@@ -25,6 +27,8 @@ object AppLogout {
             isLogoutSuccessful = logoutRepo.fetchLogoutData().success ?: false
         }
         if (isLogoutSuccessful && LoginSignUpUtils.isUserLoggedIn()) {
+            QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
+            PreferencesManager.remove(NetworkConstants.Headers.ACCESS_TOKEN)
             AppRefreshHelper.triggerAppRefresh(
                 AppRefreshTrigger.LOGOUT,
                 AppRefreshData(AppRefreshState.TRIGGERED)
@@ -33,7 +37,6 @@ object AppLogout {
             withContext(Dispatchers.Main) {
                 LoginSignUpUtils.logoutUser(false)
             }
-            QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
             BlinkitAnalyticsLibCommunicatorImpl.onAppLogout()
             BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
                 UserModel(
