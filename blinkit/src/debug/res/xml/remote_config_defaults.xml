@@ -185,7 +185,7 @@
     </entry>
     <entry>
         <key>web_whitelisted_domains</key>
-        <value>["https://www.surveymonkey.com", "https://docs.google.com"]</value>
+        <value>["https://www.surveymonkey.com", "https://docs.google.com", "https://blinkit.unicornstore.in"]</value>
     </entry>
     <entry>
         <key>about_this_release_url</key>
