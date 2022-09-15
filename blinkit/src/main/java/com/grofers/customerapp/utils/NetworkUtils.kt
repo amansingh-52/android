@@ -1,15 +1,18 @@
 package com.grofers.customerapp.utils
 
 import android.content.Context
+import android.content.Context.CONNECTIVITY_SERVICE
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.text.format.Formatter
+import androidx.core.content.ContextCompat.getSystemService
 import com.zomato.commons.logging.ZLogger
 import java.net.InetAddress
 import java.net.NetworkInterface
 import java.util.*
+
 
 object NetworkUtils {
     private const val NETWORK_TYPE_WIFI = "Wifi"
@@ -19,8 +22,15 @@ object NetworkUtils {
     const val UNKNOWN_SSID = "<unknown ssid>"
 
     fun getSSID(context: Context): String {
-        return (context.getSystemService(Context.WIFI_SERVICE) as WifiManager).connectionInfo.ssid
-            ?: return UNKNOWN_SSID
+        if (getNetworkType(context) == NETWORK_TYPE_WIFI) {
+            val connectivityManager =
+                context.getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+            if (!connectivityManager.isActiveNetworkMetered) {
+                return (context.getSystemService(Context.WIFI_SERVICE) as WifiManager).connectionInfo.ssid
+                    ?: return UNKNOWN_SSID
+            }
+        }
+        return UNKNOWN_SSID
     }
 
     fun getNetworkType(context: Context): String {
