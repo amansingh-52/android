@@ -164,14 +164,11 @@ object DeviceLocation : LocationListener {
                         it?.let { location ->
                             onLocationFetchSuccess(location)
                             isWifiLocationFetched = true
-                            startFetchingLocationUpdatesFromGps(context)
                         }
                     }
                 }
-            } else {
-                startFetchingLocationUpdatesFromGps(context)
             }
-
+            startFetchingLocationUpdatesFromGps(context)
         }
     }
 
@@ -304,7 +301,9 @@ object DeviceLocation : LocationListener {
 
     private fun onLocationFetchSuccess(location: Location) {
         locationResultCallback?.apply {
-            hideLoader()
+            CoroutineScope(Dispatchers.Main).launch {
+                hideLoader()
+            }
             if (!isWifiLocationFetched) {
                 gotLocation(location)
             }

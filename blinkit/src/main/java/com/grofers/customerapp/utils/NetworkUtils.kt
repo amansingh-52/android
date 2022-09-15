@@ -33,6 +33,12 @@ object NetworkUtils {
         return UNKNOWN_SSID
     }
 
+    fun isConnectionMetered(context: Context): Boolean {
+        val connectivityManager =
+            context.getSystemService(CONNECTIVITY_SERVICE) as ConnectivityManager
+        return connectivityManager.isActiveNetworkMetered
+    }
+
     fun getNetworkType(context: Context): String {
         val connectivityManager =
             context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager

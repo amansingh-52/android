@@ -34,15 +34,24 @@ object SSIDLocationUtils {
 
     private suspend fun getLocationIfPresent(context: Context): Location? {
         return withContext(Dispatchers.IO) {
-            val wifiSSID = NetworkUtils.getSSID(context)
-            if (wifiSSID != NetworkUtils.UNKNOWN_SSID) {
-                return@withContext readLocationFromPref(wifiSSID)
+            if (isUseWifiBasedLocationCaching(context)) {
+                val wifiSSID = NetworkUtils.getSSID(context)
+                if (wifiSSID != NetworkUtils.UNKNOWN_SSID) {
+                    return@withContext readLocationFromPref(wifiSSID)
+                }
             }
             null
         }
     }
 
-    suspend fun fetchCachedLocationIfPresent(context: Context, onComplete: (locationFromSSID: Location?) -> Unit) {
+    private fun isUseWifiBasedLocationCaching(context: Context): Boolean {
+        return !NetworkUtils.isConnectionMetered(context)
+    }
+
+    suspend fun fetchCachedLocationIfPresent(
+        context: Context,
+        onComplete: (locationFromSSID: Location?) -> Unit
+    ) {
         onComplete(getLocationIfPresent(context))
     }
 
@@ -71,9 +80,11 @@ object SSIDLocationUtils {
 
     fun addSSIDLocation(context: Context, latitude: Double, longitude: Double) {
         CoroutineScope(Dispatchers.IO).launch {
-            val wifiSSID = NetworkUtils.getSSID(context)
-            if (wifiSSID != NetworkUtils.UNKNOWN_SSID) {
-                saveSSIDLocationToPref(wifiSSID, latitude, longitude)
+            if (isUseWifiBasedLocationCaching(context)) {
+                val wifiSSID = NetworkUtils.getSSID(context)
+                if (wifiSSID != NetworkUtils.UNKNOWN_SSID) {
+                    saveSSIDLocationToPref(wifiSSID, latitude, longitude)
+                }
             }
         }
     }
