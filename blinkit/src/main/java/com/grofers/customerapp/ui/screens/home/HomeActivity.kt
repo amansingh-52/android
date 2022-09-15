@@ -330,6 +330,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
     }
 
+    override fun isSkipCachedLocationUsage(): Boolean = false
+
     //Checks if deeplink is from AppsFlyer or Branch
     private fun isThirdPartyDeeplink(intentDeeplink: String?): Boolean =
         intentDeeplink.isBranchAppLink(this) || intentDeeplink.isAppFlyersLink(this)
@@ -733,8 +735,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     detectLocation(
                         deviceLocationResultCallback,
                         if (remoteConfigUtils.accurateLocationEnabled() == true) LocationUpdateType.ACCURATE_LOCATION else LocationUpdateType.ONE_SHOT,
-                        remoteConfigUtils.maxAccurateDistance?.toFloatOrNull(),
-                        remoteConfigUtils.maxAccurateTimeout?.toLongOrNull()
+                        remoteConfigUtils.locationConfigData
                     )
                 } else if (LocationHelper.isPreviousLatLonPresent()) {
                     fetchFeedAndConfig(false, null)

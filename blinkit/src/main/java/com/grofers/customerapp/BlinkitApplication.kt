@@ -63,7 +63,7 @@ import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
 import com.grofers.customerapp.common.BlinkitDatabaseManager
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink

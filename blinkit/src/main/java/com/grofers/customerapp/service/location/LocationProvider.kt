@@ -1,9 +1,7 @@
 package com.grofers.customerapp.service.location
 
-import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.utils.RemoteConfigUtils
-import javax.inject.Inject
-import javax.inject.Singleton
 
 
 class LocationProvider (private val remoteConfigUtils: RemoteConfigUtils, private val deviceLocation: DeviceLocation) {

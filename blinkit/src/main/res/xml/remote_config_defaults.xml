@@ -612,4 +612,17 @@
         <key>is_karma_sdk_enabled</key>
         <value>true</value>
     </entry>
+    <entry>
+        <key>location_configs</key>
+        <value>
+            {
+            "max_accuracy_in_metes": 100,
+            "max_fetch_timeout_in_ms": 5000,
+            "max_resolution_retry_count": 5,
+            "update_interval_in_ms": 5000,
+            "fastest_update_interval_in_ms": 2000,
+            "use_location_from_cache": false
+            }
+        </value>
+    </entry>
 </defaultsMap>
