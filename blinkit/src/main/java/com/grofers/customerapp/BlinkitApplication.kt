@@ -48,9 +48,9 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.AnalyticsHostAppConstants
+import com.grofers.blinkitanalytics.base.init.AnalyticsInitConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
-import com.grofers.blinkitanalytics.base.init.AnalyticsInitConstants
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.branch.BranchClient
@@ -96,10 +96,16 @@ import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.QuickDeliveryLoggerInterceptors
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.action.blinkitaction.deserializer.BlinkitActionDeserializerDataClassProvider
-import com.grofers.quickdelivery.base.init.*
+import com.grofers.quickdelivery.base.init.ApiExceptionData
+import com.grofers.quickdelivery.base.init.ContactDetails
+import com.grofers.quickdelivery.base.init.InitModel
+import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
+import com.grofers.quickdelivery.base.init.RenderedPage
+import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.QuickDeliveryAnalyticsHelper
 import com.grofers.quickdelivery.common.preferences.PreferencesManagerHelper.CART_ID
+import com.grofers.quickdelivery.service.store.cart.reducer.CartReducer
 import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
 import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
@@ -128,7 +134,11 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.HiltAndroidApp
 import dagger.hilt.components.SingletonComponent
 import io.branch.referral.Branch
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.Interceptor
 import javax.inject.Inject
 
@@ -401,6 +411,8 @@ class BlinkitApplication : Application(), Configuration.Provider {
 
             startTracesForPerformanceMonitoring()
 
+            initBlinkitCommonsKit()
+
             GlobalAppStore.initStore()
 
             PreferencesManager.init(this)
@@ -408,8 +420,6 @@ class BlinkitApplication : Application(), Configuration.Provider {
             BasePreferencesManager.Initialize(this)
 
             DeviceInfo.getAndroidId()
-
-            initBlinkitCommonsKit()
 
             initNetworkKit(this)
 
@@ -479,6 +489,8 @@ class BlinkitApplication : Application(), Configuration.Provider {
         BlinkitCommonsKitInit.addActionDataClasses(BlinkitActionDeserializerDataClassProvider.getActionDataClasses())
 
         BlinkitCommonsKitInit.provideApplicationContext(this.applicationContext)
+
+        BlinkitCommonsKitInit.provideStaticReducers(listOf(CartReducer()))
 
         val interceptors = mutableListOf<Interceptor>()
         interceptors.add(QuickDeliveryLoggerInterceptors())

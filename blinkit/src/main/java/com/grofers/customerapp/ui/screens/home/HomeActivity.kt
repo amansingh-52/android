@@ -91,6 +91,7 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
 import com.grofers.quickdelivery.base.action.ActionManager
+import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
@@ -786,7 +787,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             )
         )
         ZCrashLogger.setUserIdentifier(userId)
-        BlinkitAnalyticsLibCommunicatorImpl.onCartAttributesChanged(com.grofers.quickdelivery.common.preferences.PreferencesManagerHelper.cartId)
+        BlinkitAnalyticsLibCommunicatorImpl.onCartAttributesChanged(CartDataProvider.getCartId())
     }
 
     private fun redirectToHome(config: PrimaryConfigData) {
