@@ -165,7 +165,6 @@ dependencies {
     implementation "androidx.fragment:fragment-ktx:${rootConfiguration.fragmentVersion}"
     implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:${rootConfiguration.kotlinStdLibVersion}"
 
-
     // Material UI
     implementation "com.google.android.material:material:${rootConfiguration.materialVersion}"
     implementation "androidx.constraintlayout:constraintlayout:${rootConfiguration.constraintLayoutVersion}"
