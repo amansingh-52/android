@@ -78,7 +78,7 @@ ext {
     kotlinStdLibVersion = '1.5.31'
     flexboxLayoutVersion = '3.0.0'
     constraintLayoutVersion = '2.1.4'
-    trueCallerSdkVersion = '2.6.0'
+    trueCallerSdkVersion = '2.7.0'
     browserVersion = '1.4.0'
     exoPlayer2Version = '2.16.1'
     locationVersion = '19.0.1'
