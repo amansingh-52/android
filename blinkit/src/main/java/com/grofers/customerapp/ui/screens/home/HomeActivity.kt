@@ -38,6 +38,7 @@ import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constant
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
 import com.blinkit.blinkitCommonsKit.utils.InfoStripDataHolder
+import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.blinkit.blinkitCommonsKit.utils.util.OrderUtils
@@ -97,8 +98,6 @@ import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.grofers.quickdelivery.common.deeplink.PageConstant.ACCOUNT
-import com.grofers.quickdelivery.common.deeplink.PageConstant.HOME
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
 import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
 import com.zomato.commons.helpers.ResourceUtils
@@ -124,7 +123,6 @@ import org.json.JSONObject
 import timber.log.Timber
 import java.util.Locale
 import javax.inject.Inject
-
 
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
@@ -155,7 +153,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         override fun onTabClicked(tabData: BottomTabData?) {
             lifecycleScope.launchWhenResumed {
                 when (tabData?.title?.toLowerCase(Locale.getDefault())) {
-                    ACCOUNT.toLowerCase(Locale.getDefault()) -> {
+                    PageConstant.ACCOUNT.toLowerCase(Locale.getDefault()) -> {
                         homeViewModel.onAeroBarHidden()
                         binding.aerobarContainer.visibility = View.GONE
                         binding.cartStripContainer.visibility = View.GONE
@@ -1016,7 +1014,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             val branchDeeplink =
                 if (referringParams.has(DeeplinkSourceManager.BRANCH_DEEPLINK_PATH)) referringParams.getString(
                     DeeplinkSourceManager.BRANCH_DEEPLINK_PATH
-                ) else HOME.toDeeplink()
+                ) else PageConstant.HOME.toDeeplink()
 
             saveDeeplinkFromUrl(branchDeeplink)
             Log.d(tagHome, "Uri Saved: $branchDeeplink")

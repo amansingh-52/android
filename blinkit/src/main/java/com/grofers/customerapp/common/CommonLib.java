@@ -12,14 +12,12 @@ import android.util.DisplayMetrics;
 
 import androidx.annotation.IntDef;
 
+import com.blinkit.blinkitCommonsKit.utils.PageConstant;
 import com.google.android.gms.common.ConnectionResult;
 import com.google.android.gms.common.GoogleApiAvailability;
 import com.grofers.customerapp.BuildConfig;
-import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData;
-import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager;
 import com.grofers.customerapp.service.api.Constants;
 import com.grofers.customerapp.ui.screens.login.models.Verification;
-import com.grofers.quickdelivery.common.deeplink.PageConstant;
 
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
