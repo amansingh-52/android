@@ -1,25 +1,27 @@
 package com.grofers.customerapp.common.deeplink
 
+import com.blinkit.blinkitCommonsKit.utils.PageConstant
+
 /**
  * Created by sachin on 09/03/22.
  */
 
 object BlinkitPageConstant {
-    const val GROCERY = "grocery"
-    const val LOGIN = "login"
-    const val WALLET = "wallet"
-    const val ORDER_HISTORY = "order-history"
+    const val GROCERY = PageConstant.GROCERY
+    const val LOGIN = PageConstant.LOGIN
+    const val WALLET = PageConstant.WALLET
+    const val ORDER_HISTORY = PageConstant.ORDER_HISTORY
     const val USER_ADDRESS = "user-address"
-    const val ABOUT_US = "about-us"
+    const val ABOUT_US = PageConstant.ABOUT_US
     const val NOTIFICATIONS = "notifications"
     const val CUSTOMER_SUPPORT = "customer-support-chat"
     const val SEARCH_ADDRESS = "search_address"
     const val NON_SERVICEABLE = "non_serviceable"
     const val WEB_PAGE_FULL = "webpage-full"
-    const val IN_APP_WEB = "inapp-web"
-    const val PROFILE = "profile"
-    const val WEB_EXTERNAL = "web-external"
-    const val DEEPLINK_PROVIDER = "grofers://"
+    const val IN_APP_WEB = PageConstant.IN_APP_WEB
+    const val PROFILE = PageConstant.PROFILE
+    const val WEB_EXTERNAL = PageConstant.WEB_EXTERNAL
+    const val DEEPLINK_PROVIDER = PageConstant.DEEPLINK_PROVIDER
 }
 
 // PageName to deeplink
