@@ -151,7 +151,7 @@ dependencies {
     implementation project(':blinkit-analytics')
     implementation project(':blinkit-commons-kit')
     implementation project(':common-widgetized-ui-kit')
-    implementation(name: 'droid-flux-release', ext: 'aar')
+    implementation(name: 'redux-reloaded-release', ext: 'aar')
     implementation 'com.google.firebase:firebase-config-ktx:21.0.1'
 
     // Core

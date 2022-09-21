@@ -105,7 +105,7 @@ import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.QuickDeliveryAnalyticsHelper
 import com.grofers.quickdelivery.common.preferences.PreferencesManagerHelper.CART_ID
-import com.grofers.quickdelivery.service.store.cart.modifier.CartStateModifier
+import com.grofers.quickdelivery.service.store.cart.reducer.CartReducer
 import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
 import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
@@ -490,7 +490,7 @@ class BlinkitApplication : Application(), Configuration.Provider {
 
         BlinkitCommonsKitInit.provideApplicationContext(this.applicationContext)
 
-        BlinkitCommonsKitInit.provideStaticStateModifiers(setOf(CartStateModifier()))
+        BlinkitCommonsKitInit.provideStaticReducers(listOf(CartReducer()))
 
         val interceptors = mutableListOf<Interceptor>()
         interceptors.add(QuickDeliveryLoggerInterceptors())
