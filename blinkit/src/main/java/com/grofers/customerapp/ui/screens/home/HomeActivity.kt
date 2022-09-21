@@ -21,12 +21,12 @@ import androidx.activity.viewModels
 import androidx.core.app.ActivityCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import com.appsflyer.AppsFlyerLib
 import com.appsflyer.deeplink.DeepLinkResult
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsCode.common.address.models.locationPicker.LocationInfo
-import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.LocationPromptCallback
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
@@ -62,6 +62,8 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.isAppFlyersLink
 import com.grofers.customerapp.common.isBranchAppLink
 import com.grofers.customerapp.common.visibleGoneIf
+import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
+import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.databinding.ActivityHomeBinding
@@ -658,13 +660,16 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         }
 
-        ConfigCall.secondaryConfigData.observe(this) { secondaryConfigData ->
-            secondaryConfigData?.backendAnalyticsAttributes?.let { backendAnalyticsAttributes ->
-                BlinkitAnalyticsLibCommunicatorImpl.onBackendAttributesChanged(
-                    backendAnalyticsAttributes
-                )
+        //Please Do not change this to lambda expression "https://stackoverflow.com/questions/47025233/android-lifecycle-library-cannot-add-the-same-observer-with-different-lifecycle"
+        ConfigCall.secondaryConfigData.observe(this, object : Observer<SecondaryConfigData?> {
+            override fun onChanged(t: SecondaryConfigData?) {
+                t?.backendAnalyticsAttributes?.let { backendAnalyticsAttributes ->
+                    BlinkitAnalyticsLibCommunicatorImpl.onBackendAttributesChanged(
+                        backendAnalyticsAttributes
+                    )
+                }
             }
-        }
+        })
     }
 
     private fun handleNonServiceableCase() {
