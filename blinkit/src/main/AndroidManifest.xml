@@ -142,14 +142,17 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data
-                    android:host="@string/host_grofers_com"
-                    android:pathPrefix="/"
-                    android:scheme="https" />
-                <data
-                    android:host="@string/host_blinkit_com"
-                    android:pathPrefix="/"
-                    android:scheme="https" />
+                <data android:scheme="https"/>
+                <data android:host="@string/host_grofers_com" />
+                <data android:host="@string/host_blinkit_com"/>
+                <data android:host="*.grofers.com"/>
+                <data android:host="*.blinkit.com"/>
+                <data android:pathPrefix="/cln"/>
+                <data android:pathPrefix="/s"/>
+                <data android:pathPrefix="/brand" />
+                <data android:pathPrefix="/prn" />
+                <data android:pathPrefix="/cn" />
+                <data android:pathPrefix="/cart" />
             </intent-filter>
 
             <!-- Branch App Links -->
