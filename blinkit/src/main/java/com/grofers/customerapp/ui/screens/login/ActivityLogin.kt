@@ -142,7 +142,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
         }
         handler = Handler()
         runnable = Runnable { makeApiCall() }
-        trueCallerSdkManger.initTruecaller(this,this,remoteConfigUtils)
+        trueCallerSdkManger.initTruecaller(this, this, remoteConfigUtils)
         setResult(CODE_UPDATE_COLORS)
     }
 
@@ -376,8 +376,11 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
     }
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && lifecycle.currentState.isAtLeast(Lifecycle.State.CREATED))
-            if (TruecallerSDK.getInstance()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && lifecycle.currentState.isAtLeast(
+                Lifecycle.State.STARTED
+            )
+        )
+            if (trueCallerSdkManger.getTruecallerSdkInstanceSafely(this, this, remoteConfigUtils)
                     .onActivityResultObtained(this, requestCode, resultCode, data)
             )
                 return
