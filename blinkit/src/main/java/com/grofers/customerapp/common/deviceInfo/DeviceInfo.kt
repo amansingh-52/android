@@ -21,7 +21,6 @@ object DeviceInfo {
     const val DEFAULT = "-NA-"
 
     private const val ANDROID_ID = "android_id"
-    private const val PLAY_STORE_USER_EMAIL = "play_store_user_email"
     private const val ADV_ID = "adv_id"
     private const val IP_ADDRESS = "ip_address"
     private const val IS_LIMIT_ENABLED = "adv_track"
@@ -118,32 +117,6 @@ object DeviceInfo {
         return ""
     }
 
-    private fun getPlayStoreEmailId(): String {
-        var playStoreEmailId = PreferencesManager.get(PLAY_STORE_USER_EMAIL, DEFAULT)
-        try {
-            if (DEFAULT == playStoreEmailId) {
-                val account: Account? = getAccount()
-                playStoreEmailId = account?.name ?: ""
-                PreferencesManager.putString(PLAY_STORE_USER_EMAIL, playStoreEmailId)
-            }
-        } catch (e: Exception) {
-            Timber.d(e)
-        }
-        return playStoreEmailId
-    }
-
-    private fun getAccount(): Account? {
-        var account: Account? = null
-        try {
-            val accounts = AccountManager.get(BlinkitApplication.applicationContext())
-                .getAccountsByType("com.google")
-            if (accounts.isNotEmpty()) account = accounts[0]
-        } catch (e: Exception) {
-            Timber.d(e)
-        }
-        return account
-    }
-
     fun getAndroidId(): String {
         var androidId = PreferencesManager.get(
             com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants.ANDROID_ID,
@@ -194,7 +167,6 @@ object DeviceInfo {
 
         val registrationId = getRegistrationId()
         val androidId: String = getAndroidId()
-        val playStoreEmailId: String = getPlayStoreEmailId()
         val advertisingId = getAdvertisingId()
         val lat: String = LocationHelper.getCurrentLat()
         val lon: String = LocationHelper.getCurrentLong()
@@ -202,7 +174,6 @@ object DeviceInfo {
 
         if (!TextUtils.isEmpty(registrationId)) params[REGISTRATION_ID] = registrationId
         if (!TextUtils.isEmpty(androidId)) params[ANDROID_ID] = androidId
-        if (!TextUtils.isEmpty(playStoreEmailId)) params[PLAY_STORE_USER_EMAIL] = playStoreEmailId
         if (advertisingId.isNotEmpty()) params[ADV_ID] =
             advertisingId
         if (!TextUtils.isEmpty(lat)) params[Constants.GrofersApi.QUERY_PARAM_LATITUDE] = lat
