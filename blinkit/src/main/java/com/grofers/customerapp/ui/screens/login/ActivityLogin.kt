@@ -205,7 +205,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
                     showGrofersToast(getString(R.string.logged_in_text))
                     finishActivityWithSuccess(verification)
                     BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()
-                    BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(UserModel(verification.user?.id.toString(), verification.user?.phone, "" ))
+                    BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(UserModel(verification.user?.id.toString()))
                     trackLoginSuccessful(EventConstants.Key.Login.OTP)
                 } else {
                     if (::runnable.isInitialized) {
@@ -411,9 +411,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
                 BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()
                 BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
                     UserModel(
-                        it.user?.id.toString(),
-                        it.user?.phone,
-                        ""
+                        it.user?.id.toString()
                     )
                 )
                 QuickDeliveryLib.getQuickDeliveryCommunicator()
