@@ -197,6 +197,7 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
     }
     
     private fun notifyProgressLayout() {
+        data?.backgroundColor?.let { bgColor -> binding.root.setBackgroundColor(bgColor) }
         binding.progressBar.visibility = if (data?.isProgressView() == true) VISIBLE else GONE
     }
     
