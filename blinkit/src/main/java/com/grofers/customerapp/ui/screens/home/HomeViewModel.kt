@@ -17,7 +17,7 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
-import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.zomato.commons.common.SingleLiveEvent

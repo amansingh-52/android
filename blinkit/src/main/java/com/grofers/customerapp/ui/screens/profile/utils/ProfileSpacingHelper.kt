@@ -16,7 +16,7 @@ class ProfileSpacingHelper(val adapter: UniversalAdapter) : SpacingHelper() {
         return when (adapter.getItem(position)) {
             is ActionItemsBarData -> true
             is SnippetConfigSeparatorType -> true
-            is TextListingData -> true
+            is TextListingData -> false
             is TextTagItemData -> true
             is ZTextViewItemRendererData -> true
             else -> super.shouldApplyOffset(position)
@@ -26,7 +26,7 @@ class ProfileSpacingHelper(val adapter: UniversalAdapter) : SpacingHelper() {
     override fun shouldApplyTopPadding(position: Int): Boolean? {
         return when (adapter.getItem(position)) {
             is SnippetConfigSeparatorType -> true
-            is TextListingData -> true
+            is TextListingData -> false
             is TextTagItemData -> true
             is ZTextViewItemRendererData -> true
             is ProfileFooterData -> true
@@ -38,7 +38,7 @@ class ProfileSpacingHelper(val adapter: UniversalAdapter) : SpacingHelper() {
     override fun shouldApplyBottomPadding(position: Int): Boolean? {
         return when (adapter.getItem(position)) {
             is SnippetConfigSeparatorType -> true
-            is TextListingData -> true
+            is TextListingData -> false
             is TextTagItemData -> true
             is ZTextViewItemRendererData -> true
             else -> super.shouldApplyBottomPadding(position)

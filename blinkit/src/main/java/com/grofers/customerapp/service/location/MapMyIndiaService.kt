@@ -9,11 +9,11 @@ import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.libraries.places.api.net.FindAutocompletePredictionsResponse
 import com.google.android.libraries.places.api.net.PlacesClient
-import com.grofers.customerapp.common.DeviceLocation
-import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.grofers.customerapp.common.location.DeviceLocation
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.address.map.MapsListener
-import com.grofers.customerapp.ui.screens.address.map.models.Polygon
+import com.blinkit.blinkitCommonsCode.common.address.map.models.Polygon
 
 class MapMyIndiaService(
     deviceLocation: DeviceLocation

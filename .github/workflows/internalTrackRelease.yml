@@ -154,7 +154,12 @@ jobs:
         env:
           PLAY_SERVICE_ACCOUNT_CREDS: ${{ secrets.PLAY_SERVICE_ACCOUNT_CREDS }}
         run: |
-          python scripts/release-bot/releasemaker.py "internal" "$PLAY_SERVICE_ACCOUNT_CREDS" "upload-aab" ${{ env.AAB_FILE }} ${{ env.VERSION_NAME }}
+          if $IS_BETA; then
+            track="beta"
+          else
+            track="internal"
+          fi
+          python scripts/release-bot/releasemaker.py $track "$PLAY_SERVICE_ACCOUNT_CREDS" "upload-aab" ${{ env.AAB_FILE }} ${{ env.VERSION_NAME }}
       - name: Upload to S3
         if: success()
         env:
