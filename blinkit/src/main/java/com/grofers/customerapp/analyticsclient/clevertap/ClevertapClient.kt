@@ -36,8 +36,6 @@ class ClevertapClient(private val context: Context) : AnalyticsClient {
         // user
         userProfile[EventConstants.Key.Global.USER_ID] =
             pTraits.getUserAttributes().getUser().userId
-        userProfile[EventConstants.Key.Global.PHONE] =
-            pTraits.getUserAttributes().getUser().phoneNumber
         // session
         userProfile[EventConstants.Key.Global.SESSION_UUID] =
             pTraits.getSessionAttributes().getSessionId()
