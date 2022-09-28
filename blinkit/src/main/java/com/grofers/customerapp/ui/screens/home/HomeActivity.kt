@@ -775,15 +775,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
         BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
             UserModel(
-                userId,
-                PreferencesManager.get(
-                    CommonLib.SharedPrefsKeys.USER_PHONE,
-                    AnalyticsDefaultValue.STRING.value
-                ),
-                PreferencesManager.get(
-                    CommonLib.SharedPrefsKeys.USER_EMAIL,
-                    AnalyticsDefaultValue.STRING.value
-                )
+                userId
             )
         )
         ZCrashLogger.setUserIdentifier(userId)

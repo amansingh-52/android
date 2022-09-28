@@ -165,7 +165,7 @@
     </entry>
     <entry>
         <key>web_internal_domains</key>
-        <value>["https://grofers.com","https://blinkit.com","https://blinkit.in",
+        <value>["https://www.grofers.com","https://grofers.com","https://www.blinkit.com","https://blinkit.com","https://blinkit.in",
             "https://grofer.io", "https://web-consumer-stage.grofer.io/", "https://grofer.io",
             "https://web2-consumer-stage.grofer.io/", "http://inappsupport-oms-stage.grofer.io",
             "https://in-app-support.grofer.io"]
