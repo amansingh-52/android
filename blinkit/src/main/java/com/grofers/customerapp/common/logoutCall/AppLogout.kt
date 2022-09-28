@@ -40,9 +40,7 @@ object AppLogout {
             BlinkitAnalyticsLibCommunicatorImpl.onAppLogout()
             BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
                 UserModel(
-                    null,
-                    AnalyticsDefaultValue.STRING.value,
-                    AnalyticsDefaultValue.STRING.value
+                    null
                 )
             )
             ZCrashLogger.setUserIdentifier("null")
