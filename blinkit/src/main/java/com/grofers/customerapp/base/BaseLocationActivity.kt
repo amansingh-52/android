@@ -8,7 +8,8 @@ import com.grofers.blinkitanalytics.PermissionAnalytics
 import com.grofers.blinkitanalytics.PermissionStatus
 import com.grofers.blinkitanalytics.PermissionType
 import com.grofers.blinkitanalytics.events.models.EventConstants
-import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.location.DeviceLocation
+import com.grofers.customerapp.common.location.models.LocationConfigs
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.PermissionUtils
@@ -38,8 +39,7 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
     private var locationPermissionState: LocationPermissionState = LocationPermissionState.RESET
     private var deviceLocationResultCallback: DeviceLocationResultCallback? = null
     private var locationUpdateType: LocationUpdateType = LocationUpdateType.ONE_SHOT
-    private var maxAccurateDistance: Float? = null
-    private var maxAccurateTimeout: Long? = null
+    private var locationConfigs: LocationConfigs? = null
     private var lastShowRprStatus: Boolean = false
 
     override fun onStart() {
@@ -91,8 +91,7 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
                             detectLocation(
                                 it,
                                 this.locationUpdateType,
-                                this.maxAccurateDistance,
-                                this.maxAccurateTimeout
+                                this.locationConfigs
                             )
                         }
                     }
@@ -104,13 +103,11 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
     fun detectLocation(
         deviceLocationResultCallback: DeviceLocationResultCallback,
         locationUpdateType: LocationUpdateType,
-        maxAccurateDistance: Float? = null,
-        maxAccurateTimeout: Long? = null
+        locationConfigs: LocationConfigs? = null
     ) {
         this.deviceLocationResultCallback = deviceLocationResultCallback
         this.locationUpdateType = locationUpdateType
-        this.maxAccurateDistance = maxAccurateDistance
-        this.maxAccurateTimeout = maxAccurateTimeout
+        this.locationConfigs = locationConfigs
         if (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)) {
             requestLocation()
         } else {
@@ -172,10 +169,12 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
             this,
             deviceLocationResultCallback,
             locationUpdateType,
-            maxAccurateDistance,
-            maxAccurateTimeout
+            locationConfigs,
+            isSkipCachedLocationUsage()
         )
     }
+
+    protected open fun isSkipCachedLocationUsage() = true
 
     fun setDeviceLocationResultCallback(deviceLocationResultCallback: DeviceLocationResultCallback) {
         this.deviceLocationResultCallback = deviceLocationResultCallback

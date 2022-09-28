@@ -2,9 +2,9 @@ package com.grofers.customerapp.ui.screens.address.locationPicker
 
 import com.grofers.customerapp.common.api.ApiConstants
 import com.grofers.customerapp.service.api.Constants
-import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
-import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
+import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
 import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.Body

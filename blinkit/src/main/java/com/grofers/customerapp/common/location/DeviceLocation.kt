@@ -1,0 +1,315 @@
+package com.grofers.customerapp.common.location
+
+import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.pm.PackageManager
+import android.location.Location
+import android.os.Looper
+import androidx.core.app.ActivityCompat
+import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
+import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.google.android.gms.common.api.ApiException
+import com.google.android.gms.common.api.ResolvableApiException
+import com.google.android.gms.location.FusedLocationProviderClient
+import com.google.android.gms.location.LocationCallback
+import com.google.android.gms.location.LocationListener
+import com.google.android.gms.location.LocationRequest
+import com.google.android.gms.location.LocationResult
+import com.google.android.gms.location.LocationServices
+import com.google.android.gms.location.LocationSettingsRequest
+import com.google.android.gms.location.LocationSettingsStatusCodes
+import com.google.android.gms.location.SettingsClient
+import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.EventConstants
+import com.grofers.customerapp.common.location.models.LocationConfigs
+import com.grofers.customerapp.common.location.utils.SSIDLocationUtils
+import com.grofers.customerapp.core.logger.Log
+import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
+import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
+import com.zomato.commons.logging.ZLogger
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import java.lang.ref.WeakReference
+
+object DeviceLocation : LocationListener {
+    private const val LOCATION_SETTINGS = 111
+
+    private var context: WeakReference<Context?>? = null
+
+    private var mFusedLocationClient: FusedLocationProviderClient? = null
+    private var mSettingsClient: SettingsClient? = null
+
+    private var mLocationRequest: LocationRequest? = null
+    private var mLocationSettingsRequest: LocationSettingsRequest? = null
+
+    private var mLocationCallback: LocationCallback? = null
+    var locationResultCallback: DeviceLocationResultCallback? = null
+
+    private var locationUpdateType: LocationUpdateType = LocationUpdateType.ONE_SHOT
+    private var locationTimer: Long = 0L
+    private var locationSettingsResolutionRetryCount = 0
+
+    private var currentLocation: Location? = null
+    private var isWifiLocationFetched = false
+
+    private var locationConfigs = LocationConfigs()
+
+    fun fetchDeviceLocation(
+        context: Context?,
+        locationResultCallback: DeviceLocationResultCallback?,
+        locationUpdateType: LocationUpdateType,
+        locationConfigs: LocationConfigs? = null,
+        isSkipCachedLocation: Boolean = true
+    ) {
+        this.context = WeakReference(context)
+        this.locationResultCallback = locationResultCallback
+        this.locationUpdateType = locationUpdateType
+        locationConfigs?.let { this.locationConfigs = it }
+        PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH)
+        startLocationTracking(isSkipCachedLocation)
+    }
+
+    fun stopDeviceLocationUpdates() {
+        locationResultCallback = null
+        mLocationCallback?.let { mFusedLocationClient?.removeLocationUpdates(it) }
+        // todo: pause location updates on pause and resume
+    }
+
+    private fun startLocationTracking(isSkipCachedLocation: Boolean) {
+        buildGoogleApiClient(context?.get())
+        createLocationRequest()
+        buildLocationSettingsRequest()
+        createLocationCallback()
+        startLocationUpdates(isSkipCachedLocation)
+    }
+
+    @Synchronized
+    private fun buildGoogleApiClient(context: Context?) {
+        if (context != null) {
+            if (mFusedLocationClient == null) {
+                mFusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
+            }
+            if (mSettingsClient == null) {
+                mSettingsClient = LocationServices.getSettingsClient(context)
+            }
+        }
+    }
+
+    private fun createLocationRequest() {
+        mLocationRequest = LocationRequest.create().apply {
+            interval = locationConfigs.updateIntervalInMs
+            fastestInterval = locationConfigs.fastestUpdateIntervalInMs
+            priority = LocationRequest.PRIORITY_HIGH_ACCURACY
+        }
+    }
+
+    private fun buildLocationSettingsRequest() {
+        val builder = LocationSettingsRequest.Builder()
+        mLocationRequest?.let { builder.addLocationRequest(it) }
+        mLocationSettingsRequest = builder.build()
+    }
+
+    /**
+     * Creates a callback for receiving location events.
+     */
+    private fun createLocationCallback() {
+        mLocationCallback = object : LocationCallback() {
+            override fun onLocationResult(locationResult: LocationResult) {
+                super.onLocationResult(locationResult)
+                locationResult.lastLocation.let {
+                    currentLocation = it
+                    trackDeviceLocationFetched()
+                    when (locationUpdateType) {
+                        LocationUpdateType.ACCURATE_LOCATION -> {
+                            if (it.accuracy < locationConfigs.maxAccuracyInMeters ||
+                                System.currentTimeMillis() > locationTimer.plus(locationConfigs.maxFetchTimeoutInMs)
+                            ) {
+                                onLocationFetchSuccess(it)
+                                stopDeviceLocationUpdates()
+                                context?.get()?.let { ctx ->
+                                    SSIDLocationUtils.addSSIDLocation(
+                                        ctx,
+                                        it.latitude,
+                                        it.longitude
+                                    )
+                                }
+                            } else {
+                                locationResultCallback?.apply { showLoader() }
+                            }
+                        }
+                        LocationUpdateType.REGULAR -> onLocationFetchSuccess(it)
+                        LocationUpdateType.ONE_SHOT -> {
+                            onLocationFetchSuccess(it)
+                            stopDeviceLocationUpdates()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Requests location updates from the FusedLocationApi. Note: we don't call this unless location
+     * runtime permission has been granted.
+     */
+    private fun startLocationUpdates(isSkipCachedLocation: Boolean) {
+        isWifiLocationFetched = false
+        context?.get()?.let { context ->
+            if (locationConfigs.useLocationFromCache && !isSkipCachedLocation) {
+                CoroutineScope(Dispatchers.IO).launch {
+                    SSIDLocationUtils.fetchCachedLocationIfPresent(context) {
+                        it?.let { location ->
+                            onLocationFetchSuccess(location)
+                            isWifiLocationFetched = true
+                        }
+                    }
+                }
+            }
+            startFetchingLocationUpdatesFromGps(context)
+        }
+    }
+
+    private fun startFetchingLocationUpdatesFromGps(context: Context) {
+        mLocationSettingsRequest?.let { locationSettingsRequest ->
+            mSettingsClient?.checkLocationSettings(locationSettingsRequest)
+                ?.addOnSuccessListener(context as Activity) {
+                    ZLogger.log(
+                        "OnSuccess",
+                        "Reached on Success on Request location"
+                    )
+                    requestForLocationIfEnabled()
+                }
+                ?.addOnFailureListener(context) { e ->
+                    val statusCode = (e as ApiException).statusCode
+                    locationResultCallback?.hideLoader()
+                    when (statusCode) {
+                        LocationSettingsStatusCodes.RESOLUTION_REQUIRED -> try {
+                            // Show the dialog by calling startResolutionForResult(), and check the
+                            // result in onActivityResult().
+                            locationSettingsResolutionRetryCount++
+                            if (locationSettingsResolutionRetryCount > locationConfigs.maxResolutionRetryCount) {
+                                Log.e(
+                                    "LocationSettingsClient",
+                                    IllegalStateException("LocationSettingsClient: Max Retries Reached").message,
+                                    CommonLib.Priority.MEDIUM
+                                )
+                                locationSettingsResolutionRetryCount = 0
+                                locationResultCallback?.apply {
+                                    failed()
+                                }
+                                return@addOnFailureListener
+                            }
+                            val rae = e as ResolvableApiException
+                            rae.startResolutionForResult(
+                                context,
+                                LOCATION_SETTINGS
+                            )
+                        } catch (ex: Exception) {
+                            Log.e(
+                                "LocationSettingsClient",
+                                ex.message,
+                                CommonLib.Priority.MEDIUM
+                            )
+                            locationResultCallback?.apply {
+                                failed()
+                            }
+                        }
+                        LocationSettingsStatusCodes.SETTINGS_CHANGE_UNAVAILABLE -> {
+                            locationResultCallback?.apply {
+                                failed()
+                            }
+                            Log.e(
+                                "LocationSettingsClient",
+                                IllegalStateException("LocationSettingsClient: Settings change unavailable").message,
+                                CommonLib.Priority.MEDIUM
+                            )
+                        }
+                    }
+                }
+        }
+    }
+
+//    Not used anymore
+    override fun onLocationChanged(location: Location) {
+        location.let {
+            currentLocation = location
+            when (locationUpdateType) {
+                LocationUpdateType.ACCURATE_LOCATION -> {
+                    if (it.accuracy < locationConfigs.maxAccuracyInMeters ||
+                        System.currentTimeMillis() > locationTimer.plus(locationConfigs.maxFetchTimeoutInMs)
+                    ) {
+                        onLocationFetchSuccess(location)
+                        stopDeviceLocationUpdates()
+                    } else {
+                        locationResultCallback?.apply { showLoader() }
+                    }
+                }
+                LocationUpdateType.REGULAR -> onLocationFetchSuccess(location)
+                LocationUpdateType.ONE_SHOT -> {
+                    onLocationFetchSuccess(location)
+                    stopDeviceLocationUpdates()
+                }
+            }
+        }
+    }
+
+    private fun requestForLocationIfEnabled() {
+        context?.get()?.let {
+            if (ActivityCompat.checkSelfPermission(
+                    it,
+                    Manifest.permission.ACCESS_FINE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
+                    it,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+                ) == PackageManager.PERMISSION_GRANTED
+            ) {
+                locationTimer = System.currentTimeMillis()
+                requestLocationUpdates()
+            }
+        }
+    }
+
+    private fun requestLocationUpdates() {
+        val looper = Looper.myLooper()
+        if (mLocationRequest != null && mLocationCallback != null && looper != null) {
+            mLocationRequest?.let { locationRequest ->
+                mLocationCallback?.let { locationCallback ->
+                    mFusedLocationClient?.requestLocationUpdates(
+                        locationRequest,
+                        locationCallback, looper
+                    )
+                }
+            }
+        }
+    }
+
+    private fun trackDeviceLocationFetched() {
+        val properties = hashMapOf<String, Any?>()
+        properties[EventConstants.Key.POST_CHANGE_LATITUDE] = currentLocation?.latitude.toString()
+        properties[EventConstants.Key.POST_CHANGE_LONGITUDE] = currentLocation?.longitude.toString()
+        properties[EventConstants.Key.LOCATION_FETCH_ACCURACY] =
+            currentLocation?.accuracy.toString()
+        properties[EventConstants.Key.LOCATION_FETCH_ALTITUDE] =
+            currentLocation?.altitude.toString()
+        properties[EventConstants.Key.LOCATION_UPDATE_TYPE] = locationUpdateType.name
+        properties["event_name"] = "Device Location Fetched"
+        InteractionAnalytics.trackAction(properties)
+    }
+
+    private fun onLocationFetchSuccess(location: Location) {
+        locationResultCallback?.apply {
+            CoroutineScope(Dispatchers.Main).launch {
+                hideLoader()
+            }
+            if (!isWifiLocationFetched) {
+                gotLocation(location)
+            }
+            PerformanceMonitoringManager.stopTrace(
+                PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH
+            )
+        }
+    }
+}

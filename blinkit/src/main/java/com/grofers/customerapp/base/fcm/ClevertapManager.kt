@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Bundle
 import com.clevertap.android.sdk.CleverTapAPI
 import com.clevertap.android.sdk.pushnotification.CTPushNotificationListener
+import com.clevertap.android.sdk.pushnotification.PushConstants
 import com.clevertap.android.sdk.pushnotification.amp.CTPushAmpListener
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -35,6 +36,7 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
     private var cleverTapAPI: CleverTapAPI? = null
 
     fun init(appContext: BlinkitApplication, remoteConfigUtils: RemoteConfigUtils) {
+        CleverTapAPI.enableXiaomiPushOn(PushConstants.XIAOMI_MIUI_DEVICES)
         cleverTapAPI = CleverTapAPI.getDefaultInstance(appContext.applicationContext)
         cleverTapAPI?.ctPushNotificationListener = this
         CleverTapAPI.setDebugLevel(if (BuildConfig.DEBUG) CleverTapAPI.LogLevel.DEBUG else CleverTapAPI.LogLevel.OFF)

@@ -17,9 +17,9 @@ import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.EventConstants
-import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
-import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
+import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.tracking.Constants

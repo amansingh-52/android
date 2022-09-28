@@ -2,7 +2,7 @@ package com.grofers.customerapp.ui.screens.address.locationPicker.models
 
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
-import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
+import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import java.io.Serializable
 

@@ -7,6 +7,7 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.common.CommonLib
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.grofers.customerapp.BuildConfig
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.zomato.commons.helpers.ResourceUtils
@@ -42,7 +43,7 @@ object UIKitBridgeProviderImpl : UIKitBridgeProvider {
     }
 
     override fun getGsonInstance(): Gson? {
-        return BaseGsonParser.getGson()
+        return BaseGsonParser.getGson(NetworkConstants.BLINKIT_TAG)
     }
 
     override fun getLanguageWithoutRegionSuffix(): String {
