@@ -31,20 +31,6 @@
             "click_action": {
               "type": "open_address_book"
             }
-          },
-          {
-            "title": {
-              "text": "Share The App"
-            },
-            "icon": {
-              "code": "e94c"
-            },
-            "click_action": {
-              "type": "deeplink",
-              "deeplink": {
-                "url": "zomato:\/\/zchat?service_type=delivery"
-              }
-            }
           }
         ]
       }
@@ -140,6 +126,20 @@
             },
             "icon": {
               "code": "e805"
+            }
+          },
+          {
+            "title": {
+              "text": "Share The App"
+            },
+            "icon": {
+              "code": "e94c"
+            },
+            "click_action": {
+              "type": "deeplink",
+              "deeplink": {
+                "url": "zomato:\/\/zchat?service_type=delivery"
+              }
             }
           },
           {
