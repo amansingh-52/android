@@ -119,17 +119,6 @@
         "items": [
           {
             "title": {
-              "text": "About"
-            },
-            "click_action": {
-              "type": "open_about"
-            },
-            "icon": {
-              "code": "e805"
-            }
-          },
-          {
-            "title": {
               "text": "Share The App"
             },
             "icon": {
@@ -140,6 +129,17 @@
               "deeplink": {
                 "url": "zomato:\/\/zchat?service_type=delivery"
               }
+            }
+          },
+          {
+            "title": {
+              "text": "About"
+            },
+            "click_action": {
+              "type": "open_about"
+            },
+            "icon": {
+              "code": "e805"
             }
           },
           {
