@@ -434,19 +434,11 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
 
             startTracesForPerformanceMonitoring()
 
-            initQuickDelivery()
-
-            GlobalAppStore.initStore()
-
-            QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
-
             PreferencesManager.init(this)
 
             BasePreferencesManager.Initialize(this)
 
             DeviceInfo.getAndroidId()
-
-            initNetworkKit(this)
 
             initFirebaseRemoteConfig()
 
@@ -462,6 +454,11 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             ResourceUtils.initialize(applicationContext)
 
             initLocationAndAddress()
+
+            initQuickDelivery()
+            GlobalAppStore.initStore()
+            QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
+            initNetworkKit(this)
 
             BlinkitAnalyticsLib.init(applicationContext)
             CWUiKitInitializer.init(applicationContext, cwKitInitCallback)
