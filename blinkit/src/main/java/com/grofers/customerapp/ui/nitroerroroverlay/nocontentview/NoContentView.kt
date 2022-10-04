@@ -9,6 +9,7 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.BlinkitNoContentViewBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.models.NoContentViewData
+import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
@@ -91,6 +92,11 @@ class NoContentView @JvmOverloads constructor(
                 ncvData.imageDrawableId = R.drawable.empty_not_found
                 ncvData.titleTextId = R.string.nothing_here
             }
+            NoContentViewType.TYPE_EMPTY_FILTER -> {
+                ncvData.imageDrawableId = R.drawable.empty_not_found
+                ncvData.titleTextId = R.string.no_results_found
+                ncvData.subtitleTextId = R.string.try_with_fewer_filters
+            }
             NoContentViewType.TYPE_NO_LOCATION -> {
                 ncvData.imageDrawableId = R.drawable.emp_location_not_found
                 ncvData.titleTextId = R.string.location_not_found
@@ -143,6 +149,10 @@ class NoContentView @JvmOverloads constructor(
                 setImageResource(it)
             }
         } ?: run { binding.ncvImage.visibility = GONE }
+
+        ncvData.bgColor.let {
+            binding.ncvLlContainer.setBackgroundColor(it ?: ResourceUtils.getColor(com.zomato.ui.lib.R.color.sushi_white))
+        }
 
         ncvData.titleText?.let {
             binding.ncvTitle.apply {
