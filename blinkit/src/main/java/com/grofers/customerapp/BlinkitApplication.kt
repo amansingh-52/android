@@ -446,8 +446,6 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
 
             Places.initialize(applicationContext, getString(R.string.maps_api_key))
 
-            WorkManager.initialize(this, workManagerConfiguration)
-
             disableNightModeAppWide()
 
             initialize(applicationContext as Application)
@@ -455,10 +453,15 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
 
             initLocationAndAddress()
 
+            /* Preferences to be initialized before quick delivery lib init, since it initialized payments sdk
+            which reads values like phone number, etc from preferences */
             initQuickDelivery()
             GlobalAppStore.initStore()
             QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
+//            Network kit init to be done after interceptors have been setup in quick delivery lib init
             initNetworkKit(this)
+//            Work manager init to be done after network kit init is done because this inits Device info which in turn required network kit
+            WorkManager.initialize(this, workManagerConfiguration)
 
             BlinkitAnalyticsLib.init(applicationContext)
             CWUiKitInitializer.init(applicationContext, cwKitInitCallback)
