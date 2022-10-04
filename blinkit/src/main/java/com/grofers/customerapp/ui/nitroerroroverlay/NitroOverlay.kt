@@ -135,6 +135,9 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
     
     private fun notifyDataChanged() {
         data?.let {
+            if (!it.isNcv()) {
+                freeNcvMemory()
+            }
             if (it.overlayType == OverlayType.NONE) {
                 visibility = GONE
                 return
@@ -148,10 +151,15 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
                 else -> notifyViews()
             }
         } ?: run {
+            freeNcvMemory()
             visibility = GONE
         }
     }
-    
+
+    private fun freeNcvMemory() {
+        noContentView?.freeMemory()
+    }
+
     private fun inflateOrNotifyShimmer() {
         if (shimmerView == null) {
             binding.viewStubShimmer.setOnInflateListener { _, inflated ->
@@ -189,6 +197,7 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
     }
     
     private fun notifyProgressLayout() {
+        data?.backgroundColor?.let { bgColor -> binding.root.setBackgroundColor(bgColor) }
         binding.progressBar.visibility = if (data?.isProgressView() == true) VISIBLE else GONE
     }
     

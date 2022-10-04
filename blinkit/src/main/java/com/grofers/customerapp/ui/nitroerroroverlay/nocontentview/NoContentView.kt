@@ -40,7 +40,6 @@ class NoContentView @JvmOverloads constructor(
 
     init {
         getStuffFromXml(attrs)
-        populateNoContentView()
     }
 
     override fun setItem(item_T: NoContentViewData) {
@@ -182,5 +181,9 @@ class NoContentView @JvmOverloads constructor(
                 })
             }
         } ?: run { binding.ncvTextButton.visibility = GONE }
+    }
+
+    fun freeMemory() {
+        binding.ncvImage.setImageBitmap(null)
     }
 }
