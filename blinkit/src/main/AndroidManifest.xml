@@ -279,6 +279,22 @@
             android:screenOrientation="portrait"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <activity
+            android:name="com.grofers.quickdelivery.ui.screens.print.BlinkitPrintActivity"
+            android:exported="true"
+            android:screenOrientation="portrait"
+            android:theme="@style/QDTheme.NoActionBar"
+            >
+            <intent-filter
+                android:label="@string/print_external_sharing_text">
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/jpeg" />
+                <data android:mimeType="image/jpg" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
+        </activity>
+
         <service
             android:name=".base.fcm.BlinkitFcmService"
             android:exported="false">
