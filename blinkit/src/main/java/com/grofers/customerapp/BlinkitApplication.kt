@@ -22,6 +22,7 @@ import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.LocationDetails
 import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
@@ -100,6 +101,9 @@ import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.common.preferences.PreferencesManagerHelper.CART_ID
+import com.grofers.quickdelivery.service.store.cart.modifiers.CartStateModifier
+import com.grofers.quickdelivery.service.store.informationStripRuleset.modifiers.InformationStripRulesStateModifier
+import com.grofers.quickdelivery.service.store.userDelight.modifiers.UserDelightStateModifier
 import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
 import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
@@ -434,9 +438,9 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
 
             startTracesForPerformanceMonitoring()
 
-            initQuickDelivery()
+            initAppStore()
 
-            GlobalAppStore.initStore()
+            initQuickDelivery()
 
             QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
 
@@ -491,6 +495,18 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
 
             initKarmaSdk()
         }
+    }
+
+    private fun initAppStore() {
+        BlinkitCommonsKitInit.provideGlobalStateModifiers(
+            setOf(
+                CartStateModifier(),
+                UserDelightStateModifier(),
+                InformationStripRulesStateModifier()
+            )
+        )
+
+        GlobalAppStore.initStore()
     }
 
     private fun initQuickDelivery() {
