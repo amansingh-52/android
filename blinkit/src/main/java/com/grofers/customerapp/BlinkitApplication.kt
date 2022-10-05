@@ -460,7 +460,6 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             /* Preferences to be initialized before quick delivery lib init, since it initialized payments sdk
             which reads values like phone number, etc from preferences */
             initQuickDelivery()
-            initAppStore()
             QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
 //            Network kit init to be done after interceptors have been setup in quick delivery lib init
             initNetworkKit(this)
@@ -495,18 +494,6 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
 
             initKarmaSdk()
         }
-    }
-
-    private fun initAppStore() {
-        BlinkitCommonsKitInit.provideGlobalStateModifiers(
-            setOf(
-                CartStateModifier(),
-                UserDelightStateModifier(),
-                InformationStripRulesStateModifier()
-            )
-        )
-
-        GlobalAppStore.initStore()
     }
 
     private fun initQuickDelivery() {
