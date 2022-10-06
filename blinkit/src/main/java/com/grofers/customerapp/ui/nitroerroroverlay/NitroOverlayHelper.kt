@@ -80,7 +80,7 @@ object NitroOverlayHelper {
                                 ncvTextButtonRefreshClickListener = OnButtonClickListener {
                                     loadingErrorStateData.refreshClickListener?.onClick(it)
                                 }
-                                ncvData.bgColor = loadingErrorStateData.bgColor ?: ResourceUtils.getColor(com.zomato.ui.lib.R.color.sushi_white)
+                                ncvData.bgColor = loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
                             })
                         }
                     }
@@ -153,6 +153,7 @@ object NitroOverlayHelper {
                                 ncvTextButtonRefreshClickListener = OnButtonClickListener {
                                     loadingErrorStateData.refreshClickListener?.onClick(it)
                                 }
+                                ncvData.bgColor = loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
                             })
                         }
                     }
@@ -233,6 +234,7 @@ object NitroOverlayHelper {
                                 ncvTextButtonRefreshClickListener = OnButtonClickListener {
                                     loadingErrorStateData.refreshClickListener?.onClick(it)
                                 }
+                                ncvData.bgColor = loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
                             })
                         }
 
@@ -300,6 +302,7 @@ object NitroOverlayHelper {
                                 ncvTextButtonRefreshClickListener = OnButtonClickListener {
                                     loadingErrorStateData.refreshClickListener?.onClick(it)
                                 }
+                                ncvData.bgColor = loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
                             })
                         }
 
