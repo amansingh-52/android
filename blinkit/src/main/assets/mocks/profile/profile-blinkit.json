@@ -6,7 +6,7 @@
       },
       "items": [{
         "title": {
-          "text": "Order History"
+          "text": "Order history"
         },
         "icon": {
           "code": "e88a"
@@ -20,7 +20,7 @@
         }
       },{
         "title": {
-          "text": "Address Book"
+          "text": "Address book"
         },
         "icon": {
           "code": "e888"
@@ -112,7 +112,7 @@
         "items": [
           {
             "title": {
-              "text": "Share The App"
+              "text": "Share the app"
             },
             "icon": {
               "code": "e94c"
@@ -126,7 +126,7 @@
           },
           {
             "title": {
-              "text": "About"
+              "text": "About us"
             },
             "click_action": {
               "type": "open_about"
@@ -148,7 +148,7 @@
           },
           {
             "title": {
-              "text": "Log Out"
+              "text": "Log out"
             },
             "click_action": {
               "type": "logout"
