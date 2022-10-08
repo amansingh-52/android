@@ -1,6 +1,5 @@
 package com.grofers.customerapp.ui.screens.profile.views
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -260,11 +259,11 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
 
     companion object {
         const val ITEM_RATE_US = "Rate us on the Play Store"
-        const val ITEM_ABOUT = "About"
-        const val ITEM_LOGOUT = "Log Out"
-        const val ITEM_SHARE_APP = "Share The App"
-        const val ITEM_ORDER_HISTORY = "Order History"
-        const val ITEM_ADDRESS_BOOK = "Address Book"
+        const val ITEM_ABOUT = "About us"
+        const val ITEM_LOGOUT = "Log out"
+        const val ITEM_SHARE_APP = "Share the app"
+        const val ITEM_ORDER_HISTORY = "Order history"
+        const val ITEM_ADDRESS_BOOK = "Address book"
 
         fun newInstance(bundle: Bundle?) =
             ProfileFragment().apply {
