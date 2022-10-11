@@ -58,6 +58,10 @@ object NotificationUtil {
         return CleverTapAPI.getNotificationInfo(notificationBundle).fromCleverTap
     }
 
+    fun isAppsflyerPayload(notificationBundle: Bundle): Boolean {
+        return notificationBundle.containsKey("af-uinstall-tracking")
+    }
+
     fun ignoreCTPayload(notificationBundle: Bundle): Boolean =
         notificationBundle.getString(BaseFcmService.CT_NOTIFICATION_TITLE, "").isEmpty() ||
                 notificationBundle.getString(BaseFcmService.CT_NOTIFICATION_BODY, "").isEmpty()

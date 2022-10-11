@@ -24,7 +24,7 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeT
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
-import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback

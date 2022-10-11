@@ -680,3 +680,5 @@
 -keepclassmembernames class kotlinx.** {
     volatile <fields>;
 }
+
+-dontwarn com.appsflyer.**

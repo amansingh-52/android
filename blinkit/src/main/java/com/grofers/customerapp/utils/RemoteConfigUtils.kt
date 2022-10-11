@@ -9,6 +9,7 @@ import com.google.gson.JsonSyntaxException
 import com.google.gson.reflect.TypeToken
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.R
+import com.grofers.customerapp.common.location.models.LocationConfigs
 import com.grofers.customerapp.common.models.cart.DialogBoxData
 import com.grofers.customerapp.common.models.notification.NotificationChannels
 import com.zomato.commons.logging.ZCrashLogger
@@ -72,8 +73,6 @@ class RemoteConfigUtils {
         get() = MapTypes.GOOGLE_MAPS
     val analyticsConfigCacheExpiryMillis: Long?
         get() = if (firebaseRemoteConfig != null) firebaseRemoteConfig?.getLong(Parameters.ANALYTICS_CONFIG_CACHE_EXPIRY_TIME_MILLIS) else null
-    val maxAccurateDistance: String?
-        get() = firebaseRemoteConfig?.getString(Parameters.MAX_ACCURATE_DISTANCE)
     val isKarmaSdkEnabled: Boolean
         get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_KARMA_SDK_ENABLED) ?: false
 
@@ -90,8 +89,6 @@ class RemoteConfigUtils {
         return firebaseRemoteConfig?.getBoolean(Parameters.ACCURATE_LOCATION_ENABLED)
     }
 
-    val maxAccurateTimeout: String?
-        get() = firebaseRemoteConfig?.getString(Parameters.MAX_ACCURATE_TIMEOUT)
     val noNotificationData: DialogBoxData
         get() {
             val value = firebaseRemoteConfig?.getString(Parameters.NO_NOTIFICATION_DATA)
@@ -118,6 +115,18 @@ class RemoteConfigUtils {
             return notificationChannels
         }
 
+    val locationConfigData: LocationConfigs
+        get() {
+            val value = firebaseRemoteConfig?.getString(Parameters.LOCATION_CONFIGS)
+            val locationConfigs: LocationConfigs = try {
+                Gson().fromJson(value, LocationConfigs::class.java)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                LocationConfigs()
+            }
+            return locationConfigs
+        }
+
     enum class MapTypes {
         GOOGLE_MAPS, MAP_MY_INDIA
     }
@@ -134,10 +143,9 @@ class RemoteConfigUtils {
         const val NOTIFICATION_CHANNELS = "notification_channels"
         const val ENABLE_DEVICE_LOCATION_REQUEST_MESSAGE = "enable_device_location_request_message"
         const val MISSING_PERMISSION_PROMPT_DATA = "missing_permission_prompt_data"
-        const val MAX_ACCURATE_DISTANCE = "max_accurate_distance"
         const val ACCURATE_LOCATION_ENABLED = "accurate_location_enabled"
-        const val MAX_ACCURATE_TIMEOUT = "max_accurate_timeout"
         const val DEVICE_LOCATION_FAILED_MESSAGE = "device_location_failed_message"
+        const val LOCATION_CONFIGS = "location_configs"
         const val IS_KARMA_SDK_ENABLED = "is_karma_sdk_enabled"
     }
 }

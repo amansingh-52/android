@@ -1,25 +1,28 @@
 package com.grofers.customerapp.utils
 
+import com.grofers.customerapp.R as BR
 import android.content.Context
 import android.location.Location
 import android.os.Bundle
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentActivity
-import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
+import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
+import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.models.LocationDetails
 import com.blinkit.blinkitCommonsKit.models.UserAddress
+import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.google.android.gms.maps.model.LatLng
-import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.views.CustomDialogBox
-import com.grofers.customerapp.common.views.clickhandler.ActionCallback
 import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
-import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
-import com.grofers.customerapp.ui.screens.address.common.models.*
+import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIconData
+import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
+import com.grofers.customerapp.ui.screens.address.common.models.SectionHeaderData
+import com.grofers.customerapp.ui.screens.address.common.models.SeeMoreData
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
@@ -35,19 +38,18 @@ import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import com.zomato.ui.lib.R
+import java.util.Locale
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
-import java.util.*
-import com.grofers.customerapp.R as BR
 
 /**
  * Created by Himanshu Yadav
  */
 
-data class AddressRefreshPayload (
+data class AddressRefreshPayload(
     val address: Address?,
     val source: MapEntrySource?
 )
@@ -106,11 +108,13 @@ object AddressUtils {
 
     fun distanceBetweenInKm(latLong1: LatLng, latLong2: LatLng): Double {
         val distInMetersArray = FloatArray(1)
-        Location.distanceBetween(latLong1.latitude,
+        Location.distanceBetween(
+            latLong1.latitude,
             latLong1.longitude,
             latLong2.latitude,
             latLong2.longitude,
-            distInMetersArray)
+            distInMetersArray
+        )
 
         val distInKM = distInMetersArray[0].times(0.001)
         return String.format("%.2f", distInKM).toDoubleOrNull() ?: 0.0
@@ -129,7 +133,7 @@ object AddressUtils {
         }
     }
 
-    fun getAddressBundle(address: Address?, entrySource: MapEntrySource?) : Bundle? {
+    fun getAddressBundle(address: Address?, entrySource: MapEntrySource?): Bundle? {
         address?.let {
             val bundle = Bundle()
             bundle.putSerializable(CommonLib.BundleConstants.ADDRESS, address)
@@ -147,14 +151,19 @@ object AddressUtils {
         screenTitle: String,
         searchAddressScreenSource: SearchAddressScreenSource? = null
     ) {
-        val updatedEntrySource: MapEntrySource? = when(searchAddressScreenSource) {
+        val updatedEntrySource: MapEntrySource? = when (searchAddressScreenSource) {
             SearchAddressScreenSource.BASE_APP_MAP_SCREEN -> null
             else -> entrySource
         }
 
         (context as? FragmentActivity)?.let {
             MapActivity.startActivity(it, Bundle().apply {
-                updatedEntrySource?.let { source -> putSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE, source) }
+                updatedEntrySource?.let { source ->
+                    putSerializable(
+                        CommonLib.BundleConstants.MAP_ENTRY_SOURCE,
+                        source
+                    )
+                }
                 putSerializable(CommonLib.BundleConstants.MAP_TITLE, screenTitle)
                 putSerializable(CommonLib.BundleConstants.ADDRESS, address)
             })
@@ -336,12 +345,15 @@ object AddressUtils {
         ),
     )
 
-    fun openLaunchLocationSettingsDialog(activity: BaseActivity<*>, actionCallback: ActionCallback?) {
+    fun openLaunchLocationSettingsDialog(
+        activity: FragmentActivity,
+        noticeDialogListener: NoticeDialogListener
+    ) {
         val dialogBox = CustomDialogBox()
         val bundle = Bundle()
         bundle.putString(
             CustomDialogBox.TITLE,
-            "Location permission denied"
+            ResourceUtils.getString(com.grofers.customerapp.R.string.location_permission_denied)
         )
         bundle.putString(
             CustomDialogBox.MESSAGE,
@@ -358,24 +370,7 @@ object AddressUtils {
         bundle.putInt(CustomDialogBox.ID, CommonLib.DialogIds.ID_DIALOG_POST_NEVER_ASK_AGAIN)
         dialogBox.arguments = bundle
         dialogBox.isCancelable = false
-        dialogBox.setNoticeDialogListener(object : NoticeDialogListener {
-            override fun onDialogPositiveClick(dialog: DialogFragment, bundle: Bundle?, id: Int) {
-                if (id == CommonLib.DialogIds.ID_DIALOG_POST_NEVER_ASK_AGAIN) {
-                    activity.launchSystemSettings(activity)
-                }
-                actionCallback?.positiveAction()
-            }
-
-            override fun onDialogNegativeClick(dialog: DialogFragment, bundle: Bundle?, id: Int) {
-                val settingsDialog =
-                    activity.supportFragmentManager.findFragmentByTag(CommonLib.DialogConstants.LAUNCH_PERM_SETTINGS) as? CustomDialogBox
-                settingsDialog?.dismiss()
-                actionCallback?.negativeAction()
-            }
-
-            override fun onDialogNeutralClick(dialog: DialogFragment, bundle: Bundle?, id: Int) {}
-            override fun onDialogDismiss(dialog: DialogFragment, bundle: Bundle?, id: Int) {}
-        })
+        dialogBox.setNoticeDialogListener(noticeDialogListener)
         dialogBox.show(
             activity.supportFragmentManager,
             CommonLib.DialogConstants.LAUNCH_PERM_SETTINGS
@@ -384,13 +379,18 @@ object AddressUtils {
 
     @DelicateCoroutinesApi
     fun updateAppLocation(address: Address?, source: MapEntrySource? = null) {
-        if(source == MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH || source == MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH) {
+        if (source == MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH || source == MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH) {
             return
         }
 
         address?.let {
             GlobalScope.launch {
-                appAddressRefreshFlow.emit(AddressRefreshPayload(address = address, source = source))
+                appAddressRefreshFlow.emit(
+                    AddressRefreshPayload(
+                        address = address,
+                        source = source
+                    )
+                )
             }
         }
     }

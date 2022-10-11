@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.text.Html;
 import android.text.TextUtils;
 import android.text.method.ScrollingMovementMethod;
+import android.util.Log;
 import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -28,8 +29,10 @@ import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.Fragment;
 
 import com.grofers.customerapp.R;
+import com.grofers.customerapp.base.BaseActivity;
 import com.grofers.customerapp.common.CommonLib;
 import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener;
+import com.grofers.customerapp.utils.AddressUtils;
 
 import java.util.ArrayList;
 

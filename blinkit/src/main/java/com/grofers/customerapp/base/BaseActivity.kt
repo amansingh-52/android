@@ -20,6 +20,7 @@ import androidx.annotation.CallSuper
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.viewbinding.ViewBinding
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.google.android.gms.appindexing.AppIndex
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.api.GoogleApiClient
@@ -27,8 +28,8 @@ import com.google.android.gms.location.LocationServices
 import com.grofers.customerapp.base.interfaces.ChangeFragment
 import com.grofers.customerapp.base.interfaces.PermissionListener
 import com.grofers.customerapp.common.CommonLib
-import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.customerapp.common.views.CustomDialogBox
+import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.base.ViewBindingActivity
 import com.zomato.commons.helpers.KeyboardVisibilityListener
@@ -37,7 +38,8 @@ import com.zomato.commons.logging.ZLogger
 /**
  * Created by Amandeep Anguralla on 3/12/15.
  */
-abstract class BaseActivity<VB: ViewBinding> : ViewBindingActivity<VB>(), ChangeFragment, PermissionListener,
+abstract class BaseActivity<VB : ViewBinding> : ViewBindingActivity<VB>(), ChangeFragment,
+    PermissionListener,
     GoogleApiClient.ConnectionCallbacks, GoogleApiClient.OnConnectionFailedListener {
     private var DEFAULT_REFRESH_TIME = 15 * 60
 
@@ -133,6 +135,7 @@ abstract class BaseActivity<VB: ViewBinding> : ViewBindingActivity<VB>(), Change
             }
         }
     }
+
     /**
      * Is activity destroyed.
      *
@@ -150,6 +153,7 @@ abstract class BaseActivity<VB: ViewBinding> : ViewBindingActivity<VB>(), Change
     protected fun setActivityDestroyed(activityDestroyed: Boolean) {
         this.activityDestroyed = activityDestroyed
     }
+
     override fun onStart() {
         super.onStart()
         isInstanceStateRestored = true
@@ -392,26 +396,6 @@ abstract class BaseActivity<VB: ViewBinding> : ViewBindingActivity<VB>(), Change
         }
     }
 
-    fun launchSystemSettings(context: Context) {
-        val parentActivity: BaseActivity<*> = context as BaseActivity<*>
-        val dialogBox: CustomDialogBox = parentActivity.supportFragmentManager
-            .findFragmentByTag(CommonLib.DialogConstants.LAUNCH_PERM_SETTINGS) as CustomDialogBox
-        dialogBox.dismiss()
-        val intent = Intent()
-        intent.action = Settings.ACTION_APPLICATION_DETAILS_SETTINGS
-        intent.flags = Intent.FLAG_ACTIVITY_NO_HISTORY
-        val uri = Uri.fromParts(
-            "package",
-            context.packageName,
-            null
-        )
-        intent.data = uri
-        parentActivity.startActivityForResult(
-            intent,
-            LOCATION_SETTINGS
-        )
-    }
-
     @CallSuper
     override fun permissionGranted(requestCode: Int) {
     }
@@ -425,7 +409,6 @@ abstract class BaseActivity<VB: ViewBinding> : ViewBindingActivity<VB>(), Change
     companion object {
         const val FROM_DEEPLINK = "fromDeepLink"
         const val ID_DEEPLINK_NOT_VALID = 199
-        const val LOCATION_SETTINGS = 111
         fun verifyPermissions(grantResults: IntArray): Boolean {
             if (grantResults.isEmpty()) {
                 return false

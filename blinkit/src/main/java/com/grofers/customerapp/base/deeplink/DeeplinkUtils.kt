@@ -2,11 +2,10 @@ package com.grofers.customerapp.base.deeplink
 
 import android.net.Uri
 import android.text.TextUtils
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
-import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
-import com.grofers.quickdelivery.common.deeplink.PageConstant
 import com.zomato.ui.atomiclib.utils.getSafely
 import timber.log.Timber
 
@@ -23,9 +22,16 @@ object DeeplinkUtils {
     const val BLINKIT_HOST = "blinkit"
     const val CLICKED_BRANCH_LINK = "+clicked_branch_link"
 
-    private const val WEB_ROUTE_COLLECTION = "cln"
-    private const val WEB_ROUTE_LISTING = "cn"
-    private const val WEB_ROUTE_PDP = "prn"
+    private val SUPPORTED_ROUTES_MAP = hashMapOf(
+        PageConstant.CART to "cart",
+        PageConstant.COLLECTION to "cln",
+        PageConstant.PRODUCT_LISTING to "cn",
+        PageConstant.BRAND to "brand",
+        PageConstant.SEARCH_LISTING to "s",
+        PageConstant.PRODUCT_DETAIL to "prn",
+        PageConstant.PAYMENT to "payment",
+        PageConstant.IN_APP_WEB to "inapp-web"
+    )
 
     //https://grofers.atlassian.net/browse/CUST-986 this story is for converting web links to grofers/blinkit schema link
     @JvmStatic
@@ -69,16 +75,23 @@ object DeeplinkUtils {
                 isInAppWeb(webUri) -> {
                     getUriForInAppWeb(webUri.buildUpon())
                 }
-                else -> {
+                isLinkSupportedForWebFull(pathList) -> {
                     getWebFullUri(webUri)
+                }
+                else -> {
+                    getUriForHome()
                 }
             }
         } ?: getUriForHome()
     }
 
+    private fun isLinkSupportedForWebFull(pathList: List<String>?): Boolean {
+        return !SUPPORTED_ROUTES_MAP.containsValue(pathList.getSafely(0))
+    }
+
     private fun isCollectionUri(webUri: Uri): Boolean =
         (webUri.pathSegments.contains(
-            WEB_ROUTE_COLLECTION
+            SUPPORTED_ROUTES_MAP[PageConstant.COLLECTION]
         ) && webUri.pathSegments.contains(
             WEB_COLLECTION_QUERY_PARAM
         ))
@@ -119,7 +132,7 @@ object DeeplinkUtils {
 
 
     private fun isInAppWeb(webUri: Uri): Boolean =
-        BlinkitPageConstant.IN_APP_WEB == (webUri.pathSegments.getSafely(0) ?: "")
+        SUPPORTED_ROUTES_MAP[PageConstant.IN_APP_WEB] == (webUri.pathSegments.getSafely(0) ?: "")
 
     private fun getUriForInAppWeb(webUri: Uri.Builder): Uri {
         webUri.scheme(GROFERS_HOST)
@@ -130,7 +143,9 @@ object DeeplinkUtils {
 
     private fun isSearchUri(webUri: Uri): Boolean {
         // https://grofers.com/s/?q=patanjali+face+wash&suggestion_type=0&t=1
-        return  "s" == (webUri.pathSegments?.getSafely(0) ?: "") && !TextUtils.isEmpty(
+        return SUPPORTED_ROUTES_MAP[PageConstant.SEARCH_LISTING] == (webUri.pathSegments?.getSafely(
+            0
+        ) ?: "") && !TextUtils.isEmpty(
             webUri.getQueryParameter(
                 WEB_GET_SEARCH_QUERY_PARAM
             )
@@ -144,18 +159,20 @@ object DeeplinkUtils {
 
     private fun isPDP(webUri: Uri): Boolean {
         // https://grofers.com/prn/patanjali-salt/prid/53708
-        return WEB_ROUTE_PDP == (webUri.pathSegments.getSafely(0) ?: "") && webUri.pathSegments.contains(
+        return SUPPORTED_ROUTES_MAP[PageConstant.PRODUCT_DETAIL] == (webUri.pathSegments.getSafely(0)
+            ?: "") && webUri.pathSegments.contains(
             WEB_PRODUCT_ID_QUERY_PARAM
         )
     }
 
     // https://grofers.com/cn/fruits-vegetables/fruits/cid/9/924 : (l0_cat/l1_cat)
     private fun isListing(webUri: Uri): Boolean =
-        webUri.pathSegments.contains(WEB_ROUTE_LISTING) && webUri.pathSegments.contains(
+        webUri.pathSegments.contains(SUPPORTED_ROUTES_MAP[PageConstant.PRODUCT_LISTING]) && webUri.pathSegments.contains(
             WEB_LISTING_QUERY_PARAM
         )
 
-    private fun isPayment(webUri: Uri): Boolean = PageConstant.PAYMENT == (webUri.pathSegments.getSafely(0) ?: "")
+    private fun isPayment(webUri: Uri): Boolean =
+        SUPPORTED_ROUTES_MAP[PageConstant.PAYMENT] == (webUri.pathSegments.getSafely(0) ?: "")
 
     private fun getUriForSearch(
         searchPhrase: String?,
@@ -182,7 +199,10 @@ object DeeplinkUtils {
             productId
         )
         builder.appendQueryParameter(CommonLib.BundleConstants.IS_WEBLINK, true.toString())
-        builder.appendQueryParameter(com.grofers.quickdelivery.service.api.Constants.GrofersApi.PDP_MERCHANT_ID, PreferencesManager.get(CommonLib.MERCHANT_ID, ""))
+        builder.appendQueryParameter(
+            com.grofers.quickdelivery.service.api.Constants.GrofersApi.PDP_MERCHANT_ID,
+            PreferencesManager.get(CommonLib.MERCHANT_ID, "")
+        )
         return builder.build()
     }
 

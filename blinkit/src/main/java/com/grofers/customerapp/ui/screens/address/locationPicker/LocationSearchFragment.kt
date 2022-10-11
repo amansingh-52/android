@@ -24,14 +24,12 @@ import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.DeviceLocation
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.LocationSearchFragmentBinding
-import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
-import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import dagger.hilt.android.AndroidEntryPoint

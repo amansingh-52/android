@@ -9,9 +9,9 @@ import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constant
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.helpers.LocationHelper
-import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
-import com.grofers.customerapp.ui.screens.address.common.models.Address
-import com.grofers.customerapp.ui.screens.address.common.models.ApiLocationInfoResponse
+import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
 import com.grofers.customerapp.ui.screens.address.common.models.LoaderItemData
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject

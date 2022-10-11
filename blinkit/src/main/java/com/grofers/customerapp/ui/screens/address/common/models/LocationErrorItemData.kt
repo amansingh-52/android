@@ -1,7 +1,7 @@
 package com.grofers.customerapp.ui.screens.address.common.models
 
 import com.grofers.customerapp.R
-import com.grofers.customerapp.ui.screens.address.common.ViewHolderType
+import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import java.io.Serializable

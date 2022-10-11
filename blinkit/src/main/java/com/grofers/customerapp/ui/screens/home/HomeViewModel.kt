@@ -17,9 +17,11 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
-import com.grofers.customerapp.ui.screens.address.common.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.service.store.informationStripRuleset.actions.UpdateAeroBarVisibilityAction
 import com.zomato.commons.common.SingleLiveEvent
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
@@ -71,10 +73,12 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
     }
 
     fun onAeroBarShown() {
+        GlobalAppStore.getStore().dispatch(UpdateAeroBarVisibilityAction(true))
         _aerobarVisibilityLD.value = true
     }
 
     fun onAeroBarHidden() {
+        GlobalAppStore.getStore().dispatch(UpdateAeroBarVisibilityAction(false))
         _aerobarVisibilityLD.value = false
     }
 

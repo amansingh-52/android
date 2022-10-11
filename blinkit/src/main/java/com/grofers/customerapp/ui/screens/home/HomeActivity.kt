@@ -21,9 +21,12 @@ import androidx.activity.viewModels
 import androidx.core.app.ActivityCompat
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import com.appsflyer.AppsFlyerLib
 import com.appsflyer.deeplink.DeepLinkResult
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.locationPicker.LocationInfo
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.LocationPromptCallback
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
@@ -34,7 +37,7 @@ import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
-import com.blinkit.blinkitCommonsKit.utils.InfoStripDataHolder
+import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.blinkit.blinkitCommonsKit.utils.util.OrderUtils
@@ -49,12 +52,18 @@ import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
-import com.grofers.customerapp.common.*
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
-import com.grofers.customerapp.common.models.application.PrimaryConfigData
+import com.grofers.customerapp.common.isAppFlyersLink
+import com.grofers.customerapp.common.isBranchAppLink
+import com.grofers.customerapp.common.visibleGoneIf
+import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
+import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
+import com.blinkit.commonWidgetizedUiKit.ui.data.utils.InfoStripDataHolder
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.databinding.ActivityHomeBinding
@@ -74,10 +83,8 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
-import com.grofers.customerapp.ui.screens.address.common.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSearchFragment
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSelectedListener
-import com.grofers.customerapp.ui.screens.address.locationPicker.models.LocationInfo
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.interfaces.ILoginInteractor
 import com.grofers.customerapp.ui.screens.login.interfaces.ILogoutInteractor
@@ -93,8 +100,6 @@ import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.grofers.quickdelivery.common.deeplink.PageConstant.ACCOUNT
-import com.grofers.quickdelivery.common.deeplink.PageConstant.HOME
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
 import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
 import com.zomato.commons.helpers.ResourceUtils
@@ -107,8 +112,8 @@ import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.utils.setMargin
 import com.zomato.ui.lib.data.interfaces.TopLevelNavigator
 import com.zomato.ui.lib.data.tab.PageTypeEnum
-import com.zomato.ui.lib.utils.AerobarStateListener
 import com.zomato.ui.lib.utils.SubTabToTabsFragmentCommunicator
+import com.zomato.ui.lib.utils.ViewStateListener
 import com.zomato.ui.lib.utils.getActivity
 import dagger.hilt.android.AndroidEntryPoint
 import io.branch.referral.Branch
@@ -118,14 +123,13 @@ import kotlinx.coroutines.launch
 import org.json.JSONException
 import org.json.JSONObject
 import timber.log.Timber
-import java.util.*
+import java.util.Locale
 import javax.inject.Inject
-
 
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
     OnTabReselectedListener, LocationSelectedListener, AeroBarObservable, ILogoutInteractor,
-    SubTabToTabsFragmentCommunicator, AerobarStateListener, AerobarLayoutListener,
+    SubTabToTabsFragmentCommunicator, ViewStateListener, AerobarLayoutListener,
     ILoginInteractor, InteractionClickHandler, Provider, FeedFragment.FeedCallback,
     LocationPromptCallback {
 
@@ -151,7 +155,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         override fun onTabClicked(tabData: BottomTabData?) {
             lifecycleScope.launchWhenResumed {
                 when (tabData?.title?.toLowerCase(Locale.getDefault())) {
-                    ACCOUNT.toLowerCase(Locale.getDefault()) -> {
+                    PageConstant.ACCOUNT.toLowerCase(Locale.getDefault()) -> {
                         homeViewModel.onAeroBarHidden()
                         binding.aerobarContainer.visibility = View.GONE
                         binding.cartStripContainer.visibility = View.GONE
@@ -330,6 +334,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             KarmaSdk.pushDeviceInfo()
         }
     }
+
+    override fun isSkipCachedLocationUsage(): Boolean = false
 
     //Checks if deeplink is from AppsFlyer or Branch
     private fun isThirdPartyDeeplink(intentDeeplink: String?): Boolean =
@@ -654,13 +660,16 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         }
 
-        ConfigCall.secondaryConfigData.observe(this) { secondaryConfigData ->
-            secondaryConfigData?.backendAnalyticsAttributes?.let { backendAnalyticsAttributes ->
-                BlinkitAnalyticsLibCommunicatorImpl.onBackendAttributesChanged(
-                    backendAnalyticsAttributes
-                )
+        //Please Do not change this to lambda expression "https://stackoverflow.com/questions/47025233/android-lifecycle-library-cannot-add-the-same-observer-with-different-lifecycle"
+        ConfigCall.secondaryConfigData.observe(this, object : Observer<SecondaryConfigData?> {
+            override fun onChanged(t: SecondaryConfigData?) {
+                t?.backendAnalyticsAttributes?.let { backendAnalyticsAttributes ->
+                    BlinkitAnalyticsLibCommunicatorImpl.onBackendAttributesChanged(
+                        backendAnalyticsAttributes
+                    )
+                }
             }
-        }
+        })
     }
 
     private fun handleNonServiceableCase() {
@@ -734,8 +743,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     detectLocation(
                         deviceLocationResultCallback,
                         if (remoteConfigUtils.accurateLocationEnabled() == true) LocationUpdateType.ACCURATE_LOCATION else LocationUpdateType.ONE_SHOT,
-                        remoteConfigUtils.maxAccurateDistance?.toFloatOrNull(),
-                        remoteConfigUtils.maxAccurateTimeout?.toLongOrNull()
+                        remoteConfigUtils.locationConfigData
                     )
                 } else if (LocationHelper.isPreviousLatLonPresent()) {
                     fetchFeedAndConfig(false, null)
@@ -911,10 +919,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         AeroBar.removeAeroBarObservables(this)
     }
 
-    override fun getAerobarVisibilityLD(): LiveData<Boolean> {
-        return homeViewModel.aerobarVisibilityLD
-    }
-
     override fun onAeroBarAboutToBeShown() {
     }
 
@@ -1007,7 +1011,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             val branchDeeplink =
                 if (referringParams.has(DeeplinkSourceManager.BRANCH_DEEPLINK_PATH)) referringParams.getString(
                     DeeplinkSourceManager.BRANCH_DEEPLINK_PATH
-                ) else HOME.toDeeplink()
+                ) else PageConstant.HOME.toDeeplink()
 
             saveDeeplinkFromUrl(branchDeeplink)
             Log.d(tagHome, "Uri Saved: $branchDeeplink")
@@ -1101,6 +1105,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     companion object {
         private const val ANIMATION_DURATION = 150L
+    }
+
+    override fun getViewVisibilityLD(): LiveData<Boolean> {
+        return homeViewModel.aerobarVisibilityLD
     }
 
     override fun showLocationPermissionPrompt() {

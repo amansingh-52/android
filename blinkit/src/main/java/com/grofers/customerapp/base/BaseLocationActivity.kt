@@ -1,6 +1,8 @@
 package com.grofers.customerapp.base
 
 import android.content.Intent
+import android.os.Bundle
+import androidx.fragment.app.DialogFragment
 import androidx.viewbinding.ViewBinding
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
@@ -8,9 +10,14 @@ import com.grofers.blinkitanalytics.PermissionAnalytics
 import com.grofers.blinkitanalytics.PermissionStatus
 import com.grofers.blinkitanalytics.PermissionType
 import com.grofers.blinkitanalytics.events.models.EventConstants
-import com.grofers.customerapp.common.DeviceLocation
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.location.DeviceLocation
+import com.grofers.customerapp.common.location.models.LocationConfigs
 import com.grofers.customerapp.common.showGrofersToast
+import com.grofers.customerapp.common.views.CustomDialogBox
+import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.utils.Utils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import javax.inject.Inject
@@ -19,7 +26,7 @@ import javax.inject.Inject
  * Created by Vishu on 14/02/22.
  */
 
-abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
+abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>(), NoticeDialogListener {
 
     enum class LocationPermissionState {
         RESET,
@@ -38,8 +45,7 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
     private var locationPermissionState: LocationPermissionState = LocationPermissionState.RESET
     private var deviceLocationResultCallback: DeviceLocationResultCallback? = null
     private var locationUpdateType: LocationUpdateType = LocationUpdateType.ONE_SHOT
-    private var maxAccurateDistance: Float? = null
-    private var maxAccurateTimeout: Long? = null
+    private var locationConfigs: LocationConfigs? = null
     private var lastShowRprStatus: Boolean = false
 
     override fun onStart() {
@@ -91,8 +97,7 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
                             detectLocation(
                                 it,
                                 this.locationUpdateType,
-                                this.maxAccurateDistance,
-                                this.maxAccurateTimeout
+                                this.locationConfigs
                             )
                         }
                     }
@@ -104,13 +109,11 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
     fun detectLocation(
         deviceLocationResultCallback: DeviceLocationResultCallback,
         locationUpdateType: LocationUpdateType,
-        maxAccurateDistance: Float? = null,
-        maxAccurateTimeout: Long? = null
+        locationConfigs: LocationConfigs? = null
     ) {
         this.deviceLocationResultCallback = deviceLocationResultCallback
         this.locationUpdateType = locationUpdateType
-        this.maxAccurateDistance = maxAccurateDistance
-        this.maxAccurateTimeout = maxAccurateTimeout
+        this.locationConfigs = locationConfigs
         if (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)) {
             requestLocation()
         } else {
@@ -163,7 +166,7 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
     }
 
     private fun showLaunchSystemSettingDialog() {
-        AddressUtils.openLaunchLocationSettingsDialog(this, null)
+        AddressUtils.openLaunchLocationSettingsDialog(this,this)
     }
 
     private fun requestLocation() {
@@ -172,14 +175,35 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>() {
             this,
             deviceLocationResultCallback,
             locationUpdateType,
-            maxAccurateDistance,
-            maxAccurateTimeout
+            locationConfigs,
+            isSkipCachedLocationUsage()
         )
     }
+
+    protected open fun isSkipCachedLocationUsage() = true
 
     fun setDeviceLocationResultCallback(deviceLocationResultCallback: DeviceLocationResultCallback) {
         this.deviceLocationResultCallback = deviceLocationResultCallback
         DeviceLocation.locationResultCallback = deviceLocationResultCallback
 
+    }
+
+    override fun onDialogPositiveClick(dialog: DialogFragment, bundle: Bundle?, id: Int) {
+        if (id == CommonLib.DialogIds.ID_DIALOG_POST_NEVER_ASK_AGAIN) {
+            Utils.launchSystemSettingsDialog(this,LOCATION_SETTINGS)
+        }
+    }
+
+    override fun onDialogNegativeClick(dialog: DialogFragment, bundle: Bundle?, id: Int) {
+        val settingsDialog =
+            supportFragmentManager.findFragmentByTag(CommonLib.DialogConstants.LAUNCH_PERM_SETTINGS) as? CustomDialogBox
+        settingsDialog?.dismiss()
+    }
+
+    override fun onDialogNeutralClick(dialog: DialogFragment, bundle: Bundle?, id: Int) {}
+    override fun onDialogDismiss(dialog: DialogFragment, bundle: Bundle?, id: Int) {}
+
+    companion object {
+        const val LOCATION_SETTINGS = 111
     }
 }

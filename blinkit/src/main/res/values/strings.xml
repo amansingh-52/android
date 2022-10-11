@@ -118,6 +118,7 @@
 
     <string name="contacts_perm_never_ask_msg">You have denied permission to access contacts. Please enable it from the \'Settings\' section of your phone.</string>
     <string name="location_perm_post_never_ask_msg">You have denied the location permission. Please enable it from the \'Settings\' section of your phone.</string>
+    <string name="location_permission_denied">Location permission denied</string>
 
     <string name="go_to_settings">Go to settings</string>
     <string name="cancel">Cancel</string>
