@@ -100,7 +100,7 @@ ext {
     chatSdkVersion = '0.10.2'
     mqttVersion = '0.3.2'
     sushiVersion = '1.1.2'
-    atomicUiKitVersion = '0.11.2.1'
+    atomicUiKitVersion = '0.11.2.4'
     commonsKitVersion = '0.11.0'
     zcommonsVersion = '0.1.4'
     kotlinxCoroutineVersion = '1.6.0' // latest version is 1.6.0 but due to kotlin_version being 1.4.0 cant be more than this

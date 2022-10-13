@@ -352,6 +352,7 @@ object NitroOverlayHelper {
                 LoadingErrorOverlaySizeType.MINI -> OverlaySizeType.MINI
                 LoadingErrorOverlaySizeType.RECYCLER_VIEW_ITEM_FILL -> OverlaySizeType.RECYCLER_VIEW_ITEM_FILL
                 LoadingErrorOverlaySizeType.RECYCLER_VIEW_ITEM -> OverlaySizeType.RECYCLER_VIEW_ITEM
+                LoadingErrorOverlaySizeType.FULL_SCREEN_WITH_PADDING -> OverlaySizeType.FULL_SCREEN_WITH_PADDING
             }
         }
         return defaultValue
