@@ -416,6 +416,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private fun handleNativeDeeplink() {
         DeeplinkHelper().openNativeDeeplink(this, processedDeeplink, remoteConfigUtils)
+        processedDeeplink = null
+        intentDeeplink = null
     }
 
     override fun showBottomNavBar() {
@@ -956,12 +958,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 onFeedShown()
             }
         }
-    }
-
-    override fun onStop() {
-        super.onStop()
-        intentDeeplink = null
-        processedDeeplink = null
     }
 
     // do stuff with deep link data (nav to page, display content, etc)
