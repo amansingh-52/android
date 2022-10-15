@@ -1,6 +1,5 @@
 package com.grofers.customerapp.ui.screens.profile.views
 
-import android.content.Intent
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -16,11 +15,14 @@ import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.base.rv.BaseRecyclerViewInitializerImpl
 import com.blinkit.blinkitCommonsKit.base.rv.interfaces.BaseRvViewInitializer
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.ui.ToolbarCallback
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitGenericDialogData
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitPopupData
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
+import com.blinkit.blinkitCommonsKit.ui.setCallback
+import com.blinkit.blinkitCommonsKit.ui.setToolbarTitle
 import com.blinkit.blinkitCommonsKit.ui.snippets.separator.SnippetSeparatorVR
 import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemVR
 import com.blinkit.blinkitCommonsKit.ui.spacing.SpacingHelper
@@ -57,12 +59,9 @@ import com.grofers.customerapp.ui.screens.profile.utils.ProfileSpacingHelper
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
-import com.grofers.quickdelivery.common.setToolbarTitle
 import com.grofers.quickdelivery.ui.base.payments.BasePaymentViewModel
 import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
 import com.grofers.quickdelivery.ui.base.payments.views.BasePaymentFragment
-import com.grofers.quickdelivery.common.ToolbarCallback
-import com.grofers.quickdelivery.common.setCallback
 import com.zomato.chatsdk.chatuikit.helpers.onBackPressed
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
@@ -260,11 +259,11 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
 
     companion object {
         const val ITEM_RATE_US = "Rate us on the Play Store"
-        const val ITEM_ABOUT = "About"
-        const val ITEM_LOGOUT = "Log Out"
-        const val ITEM_SHARE_APP = "Share The App"
-        const val ITEM_ORDER_HISTORY = "Order History"
-        const val ITEM_ADDRESS_BOOK = "Address Book"
+        const val ITEM_ABOUT = "About us"
+        const val ITEM_LOGOUT = "Log out"
+        const val ITEM_SHARE_APP = "Share the app"
+        const val ITEM_ORDER_HISTORY = "Order history"
+        const val ITEM_ADDRESS_BOOK = "Address book"
 
         fun newInstance(bundle: Bundle?) =
             ProfileFragment().apply {

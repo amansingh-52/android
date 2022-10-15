@@ -105,6 +105,8 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
             when (overlaySizeType) {
                 OverlaySizeType.FULL_SCREEN ->
                     rootLayoutParams.height = viewHeight
+                OverlaySizeType.FULL_SCREEN_WITH_PADDING ->
+                    rootLayoutParams.height = viewHeight + ResourceUtils.getDimensionPixelOffset(R.dimen.size_60)
                 OverlaySizeType.FULL_SCREEN_NO_BOUNDS ->
                     rootLayoutParams.height = SCREEN_HEIGHT
                 OverlaySizeType.RECYCLER_VIEW_ITEM, OverlaySizeType.RECYCLER_VIEW_ITEM_FILL ->

@@ -75,6 +75,8 @@ class RemoteConfigUtils {
         get() = if (firebaseRemoteConfig != null) firebaseRemoteConfig?.getLong(Parameters.ANALYTICS_CONFIG_CACHE_EXPIRY_TIME_MILLIS) else null
     val isKarmaSdkEnabled: Boolean
         get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_KARMA_SDK_ENABLED) ?: false
+    val isSplashVideoEnabled: Boolean
+        get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_SPLASH_VIDEO_ENABLED) ?: true
 
     fun fetchEnableDeviceLocationRequestMessage(): String? {
         return firebaseRemoteConfig?.getString(Parameters.ENABLE_DEVICE_LOCATION_REQUEST_MESSAGE)
@@ -147,5 +149,6 @@ class RemoteConfigUtils {
         const val DEVICE_LOCATION_FAILED_MESSAGE = "device_location_failed_message"
         const val LOCATION_CONFIGS = "location_configs"
         const val IS_KARMA_SDK_ENABLED = "is_karma_sdk_enabled"
+        const val IS_SPLASH_VIDEO_ENABLED = "is_splash_video_enabled"
     }
 }

@@ -69,11 +69,13 @@
     <string name="hello_blank_fragment">Hello blank fragment</string>
 
     <string name="profile">Profile</string>
-    <string name="profile_header_title">My Account</string>
+    <string name="profile_header_title">My account</string>
     <string name="profile_header_subtitle">Log in or sign up to view your complete profile</string>
 
     <string name="iconfont_my_location_precise" translatable="false">&#xe894;</string>
     <string name="nothing_here">Nothing here yet</string>
+    <string name="no_results_found">Sorry, no results found</string>
+    <string name="try_with_fewer_filters">Try again with fewer filters</string>
     <string name="no_balance">No balance</string>
     <string name="empty_order">Oops, you haven’t placed an order yet</string>
     <string name="no_saved_address">You have no saved addresses</string>

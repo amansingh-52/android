@@ -162,8 +162,10 @@ object DeviceLocation : LocationListener {
                 CoroutineScope(Dispatchers.IO).launch {
                     SSIDLocationUtils.fetchCachedLocationIfPresent(context) {
                         it?.let { location ->
-                            onLocationFetchSuccess(location)
-                            isWifiLocationFetched = true
+                            CoroutineScope(Dispatchers.Main).launch {
+                                onLocationFetchSuccess(location)
+                                isWifiLocationFetched = true
+                            }
                         }
                     }
                 }
@@ -232,7 +234,7 @@ object DeviceLocation : LocationListener {
         }
     }
 
-//    Not used anymore
+    //    Not used anymore
     override fun onLocationChanged(location: Location) {
         location.let {
             currentLocation = location
@@ -301,9 +303,7 @@ object DeviceLocation : LocationListener {
 
     private fun onLocationFetchSuccess(location: Location) {
         locationResultCallback?.apply {
-            CoroutineScope(Dispatchers.Main).launch {
-                hideLoader()
-            }
+            hideLoader()
             if (!isWifiLocationFetched) {
                 gotLocation(location)
             }

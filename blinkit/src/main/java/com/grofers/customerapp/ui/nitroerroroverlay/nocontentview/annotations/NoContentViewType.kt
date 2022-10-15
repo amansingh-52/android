@@ -15,6 +15,7 @@ import androidx.annotation.IntDef
     NoContentViewType.TYPE_NON_SERVICEABLE,
     NoContentViewType.TYPE_CUSTOM,
     NoContentViewType.TYPE_EMPTY_ADDRESS,
+    NoContentViewType.TYPE_EMPTY_FILTER,
 )
 @kotlin.annotation.Retention(AnnotationRetention.SOURCE)
 annotation class NoContentViewType {
@@ -29,5 +30,6 @@ annotation class NoContentViewType {
         const val TYPE_EMPTY_ADDRESS = 6
         const val TYPE_EMPTY_ORDER = 7
         const val TYPE_EMPTY_WALLET = 8
+        const val TYPE_EMPTY_FILTER = 9
     }
 }

@@ -22,6 +22,7 @@ import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.LocationDetails
 import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
@@ -100,6 +101,9 @@ import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.common.preferences.PreferencesManagerHelper.CART_ID
+import com.grofers.quickdelivery.service.store.cart.modifiers.CartStateModifier
+import com.grofers.quickdelivery.service.store.informationStripRuleset.modifiers.InformationStripRulesStateModifier
+import com.grofers.quickdelivery.service.store.userDelight.modifiers.UserDelightStateModifier
 import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
 import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
@@ -456,7 +460,6 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             /* Preferences to be initialized before quick delivery lib init, since it initialized payments sdk
             which reads values like phone number, etc from preferences */
             initQuickDelivery()
-            GlobalAppStore.initStore()
             QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
 //            Network kit init to be done after interceptors have been setup in quick delivery lib init
             initNetworkKit(this)
