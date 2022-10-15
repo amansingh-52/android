@@ -466,7 +466,6 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
 //            Work manager init to be done after network kit init is done because this inits Device info which in turn required network kit
             WorkManager.initialize(this, workManagerConfiguration)
 
-            BlinkitAnalyticsLib.init(applicationContext)
             CWUiKitInitializer.init(applicationContext, cwKitInitCallback)
             fetchFirebaseInstanceId()
             BlinkitAnalyticsLib.addHostClients(
