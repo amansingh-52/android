@@ -11,6 +11,8 @@ import com.google.android.exoplayer2.PlaybackException
 import com.google.android.exoplayer2.Player
 import com.grofers.customerapp.databinding.ActivityHomeBinding
 import com.grofers.quickdelivery.base.ViewBindingActivity
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
@@ -23,7 +25,8 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 
     private var player: ExoPlayer? = null
     private var splashListener: SplashListener? = null
-
+    private var isAnimationStarted : Boolean = false
+    private var isAnimationEnded : Boolean = false
     fun setSplashListener(splashListener: SplashListener) {
         this.splashListener = splashListener
     }
@@ -32,40 +35,58 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
         if (remoteConfigUtils.isSplashVideoEnabled) {
             player = initializePlayer(binding, activity) {
                 if (activity.isInResumedState()) {
-                    splashListener?.onAnimationEnd()
+                    animationEnded(activity, binding)
                 }
             }
-            splashListener?.onAnimationStart()
+            animationStarted()
         } else {
             binding.lottieSplash.visibility = View.VISIBLE
             binding.playerView.visibility = View.GONE
             addLottieListener(binding, activity)
+        }
+        activity.lifecycleScope.launch {
+            delay(100)
+            animationStarted()
+
+            delay(3500)
+            animationEnded(activity, binding)
         }
     }
 
     private fun addLottieListener(binding: ActivityHomeBinding, activity: ViewBindingActivity<*>) {
         binding.lottieSplash.addAnimatorListener(object : Animator.AnimatorListener {
             override fun onAnimationStart(p0: Animator?) {
-                splashListener?.onAnimationStart()
+                animationStarted()
             }
 
             override fun onAnimationEnd(p0: Animator?) {
-                activity.lifecycleScope.launchWhenResumed {
-                    binding.lottieSplash.removeAllAnimatorListeners()
-                    splashListener?.onAnimationEnd()
-                }
+                animationEnded(activity,binding)
             }
 
             override fun onAnimationCancel(p0: Animator?) {
-                activity.lifecycleScope.launchWhenResumed {
-                    binding.lottieSplash.removeAllAnimatorListeners()
-                    splashListener?.onAnimationEnd()
-                }
+                animationEnded(activity,binding)
             }
 
             override fun onAnimationRepeat(p0: Animator?) {
             }
         })
+    }
+
+    private fun animationStarted() {
+        if (!isAnimationStarted) {
+            splashListener?.onAnimationStart()
+            isAnimationStarted = true
+        }
+    }
+
+    private fun animationEnded(activity: ViewBindingActivity<*>, binding: ActivityHomeBinding) {
+        if (!isAnimationEnded) {
+            activity.lifecycleScope.launchWhenResumed {
+                binding.lottieSplash.removeAllAnimatorListeners()
+                splashListener?.onAnimationEnd()
+                isAnimationEnded = true
+            }
+        }
     }
 
     fun stopSplash(binding: ActivityHomeBinding, isFeedShown: Boolean) {

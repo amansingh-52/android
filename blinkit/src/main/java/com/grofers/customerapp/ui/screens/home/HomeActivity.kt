@@ -153,7 +153,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private var isAerobarAvailable = false
     private var shouldShowCartStripAndAerobar = true
     private var isFeedShown = false
-
     private var intentDeeplink: String? = null
     private var processedDeeplink: String? = null
     private val listener = object : OnTabClickedListener {
