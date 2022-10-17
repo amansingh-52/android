@@ -415,9 +415,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun handleNativeDeeplink() {
-        DeeplinkHelper().openNativeDeeplink(this, processedDeeplink, remoteConfigUtils)
-        processedDeeplink = null
-        intentDeeplink = null
+        if(isInResumedState()) {
+            DeeplinkHelper().openNativeDeeplink(this, processedDeeplink, remoteConfigUtils)
+            processedDeeplink = null
+            intentDeeplink = null
+        }
     }
 
     override fun showBottomNavBar() {
