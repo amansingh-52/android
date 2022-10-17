@@ -1118,6 +1118,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     override fun onAnimationEnd() {
-        onAnimationFinished()
+        if (isInResumedState()) {
+            onAnimationFinished()
+        }
     }
 }
