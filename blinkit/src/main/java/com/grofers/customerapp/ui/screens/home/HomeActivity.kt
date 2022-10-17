@@ -1118,7 +1118,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     override fun onAnimationEnd() {
-        if (isInResumedState()) {
+        lifecycleScope.launchWhenResumed {
             onAnimationFinished()
         }
     }
