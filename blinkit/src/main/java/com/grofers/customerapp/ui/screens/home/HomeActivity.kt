@@ -27,6 +27,8 @@ import com.appsflyer.AppsFlyerLib
 import com.appsflyer.deeplink.DeepLinkResult
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsCode.common.address.models.locationPicker.LocationInfo
+import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
+import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.LocationPromptCallback
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
@@ -41,6 +43,7 @@ import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.blinkit.blinkitCommonsKit.utils.util.OrderUtils
+import com.blinkit.commonWidgetizedUiKit.ui.data.utils.InfoStripDataHolder
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
@@ -61,9 +64,6 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.isAppFlyersLink
 import com.grofers.customerapp.common.isBranchAppLink
 import com.grofers.customerapp.common.visibleGoneIf
-import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
-import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
-import com.blinkit.commonWidgetizedUiKit.ui.data.utils.InfoStripDataHolder
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.databinding.ActivityHomeBinding
@@ -94,10 +94,11 @@ import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
+import com.grofers.customerapp.utils.SplashListener
+import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
-import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
@@ -126,15 +127,19 @@ import timber.log.Timber
 import java.util.Locale
 import javax.inject.Inject
 
+
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
     OnTabReselectedListener, LocationSelectedListener, AeroBarObservable, ILogoutInteractor,
     SubTabToTabsFragmentCommunicator, ViewStateListener, AerobarLayoutListener,
     ILoginInteractor, InteractionClickHandler, Provider, FeedFragment.FeedCallback,
-    LocationPromptCallback {
+    LocationPromptCallback, SplashListener {
 
     @Inject
     lateinit var inAppUpdateHandler: InAppUpdateHandler
+
+    @Inject
+    lateinit var splashUtils: SplashUtils
 
     private var isFeedPrefetched = false
 
@@ -228,7 +233,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
         }
 
-    private fun onLoginSuccess()  {
+    private fun onLoginSuccess() {
         when {
             LocationHelper.isPreviousLatLonPresent() -> {
                 fetchFeedAndConfig(true, null)
@@ -288,8 +293,15 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
     }
 
+
+    override fun onRestart() {
+        super.onRestart()
+        splashUtils.stopSplash(binding, isFeedShown)
+    }
+
     private fun registerReceivers() {
         AeroBar.addAeroBarObservable(this)
+        splashUtils.setSplashListener(this)
     }
 
     private fun trackAppLaunch() {
@@ -300,9 +312,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     override fun setup() {
-        setUpViews()
-        addAnimationListeners()
         registerReceivers()
+        setUpViews()
         inAppUpdateHandler.init(lifecycle, this)
     }
 
@@ -352,7 +363,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     return@subscribeForDeepLink
                 }
                 else -> {
-                    Log.e("Appsflyer Error", DeeplinkException(it.error.name), CommonLib.Priority.HIGH)
+                    Log.e(
+                        "Appsflyer Error",
+                        DeeplinkException(it.error.name),
+                        CommonLib.Priority.HIGH
+                    )
                     return@subscribeForDeepLink
                 }
             }
@@ -368,7 +383,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     }
                 }
             } catch (e: java.lang.Exception) {
-                ZCrashLogger.logMessage( "Appsflyer DeepLink object parsing error")
+                ZCrashLogger.logMessage("Appsflyer DeepLink object parsing error")
                 return@subscribeForDeepLink
             }
         }
@@ -400,7 +415,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun handleNativeDeeplink() {
-        DeeplinkHelper().openNativeDeeplink(this, processedDeeplink, remoteConfigUtils)
+        if(isInResumedState()) {
+            DeeplinkHelper().openNativeDeeplink(this, processedDeeplink, remoteConfigUtils)
+            processedDeeplink = null
+            intentDeeplink = null
+        }
     }
 
     override fun showBottomNavBar() {
@@ -529,7 +548,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     binding.cartStripContainer.setMargin(marginBottom = R.dimen.dimen_0)
                 }
 
-                if(primaryConfig.bottomBarConfig?.size == 1) {
+                if (primaryConfig.bottomBarConfig?.size == 1) {
                     setBottomNavBarVisibility(View.GONE)
                 }
             }
@@ -554,6 +573,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         defaultNavigationBarColor = window.navigationBarColor
         window.navigationBarColor = ResourceUtils.getColor(R.color.splash_color)
         setUpViewPager()
+        splashUtils.startSplash(binding, this)
     }
 
     private fun setUpViewPager() {
@@ -717,7 +737,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             if (showLoader) {
                 homeViewModel.setLoadingOverlay()
             }
-            homeViewModel.fetchFeedAndConfigs(shouldFetchNearestAddress, selectedAddress, !isFeedPrefetched)
+            homeViewModel.fetchFeedAndConfigs(
+                shouldFetchNearestAddress,
+                selectedAddress,
+                !isFeedPrefetched
+            )
             if (!isFeedPrefetched) {
                 isFeedPrefetched = true
             }
@@ -736,37 +760,16 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         )
     }
 
-    private fun addAnimationListeners() {
-        binding.lottieSplash.addAnimatorListener(object : Animator.AnimatorListener {
-            override fun onAnimationStart(p0: Animator?) {
-                if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
-                    detectLocation(
-                        deviceLocationResultCallback,
-                        if (remoteConfigUtils.accurateLocationEnabled() == true) LocationUpdateType.ACCURATE_LOCATION else LocationUpdateType.ONE_SHOT,
-                        remoteConfigUtils.locationConfigData
-                    )
-                } else if (LocationHelper.isPreviousLatLonPresent()) {
-                    fetchFeedAndConfig(false, null)
-                }
-            }
-
-            override fun onAnimationEnd(p0: Animator?) {
-                lifecycleScope.launchWhenResumed {
-                    binding.lottieSplash.removeAllAnimatorListeners()
-                    onAnimationFinished()
-                }
-            }
-
-            override fun onAnimationCancel(p0: Animator?) {
-                lifecycleScope.launchWhenResumed {
-                    binding.lottieSplash.removeAllAnimatorListeners()
-                    onAnimationFinished()
-                }
-            }
-
-            override fun onAnimationRepeat(p0: Animator?) {
-            }
-        })
+    private fun performLocationOrFeedFetch() {
+        if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
+            detectLocation(
+                deviceLocationResultCallback,
+                if (remoteConfigUtils.accurateLocationEnabled() == true) LocationUpdateType.ACCURATE_LOCATION else LocationUpdateType.ONE_SHOT,
+                remoteConfigUtils.locationConfigData
+            )
+        } else if (LocationHelper.isPreviousLatLonPresent()) {
+            fetchFeedAndConfig(false, null)
+        }
     }
 
     private fun updateUserAnalyticsAttributes() {
@@ -837,8 +840,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private fun onFeedShown() {
         isFeedShown = true
-        binding.lottieSplash.cancelAnimation()
-        binding.lottieSplash.visibility = View.GONE
+        splashUtils.stopSplash(binding, isFeedShown)
         configureStatusBar(
             QdStatusBarConfig(
                 QdStatusBarConfig.StatusBarColorType.LIGHT,
@@ -914,6 +916,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     override fun onDestroy() {
+        splashUtils.stopSplash(binding, isFeedShown)
         super.onDestroy()
         BlinkitAnalyticsLibCommunicatorImpl.onDestroy()
         AeroBar.removeAeroBarObservables(this)
@@ -957,12 +960,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 onFeedShown()
             }
         }
-    }
-
-    override fun onStop() {
-        super.onStop()
-        intentDeeplink = null
-        processedDeeplink = null
     }
 
     // do stuff with deep link data (nav to page, display content, etc)
@@ -1080,7 +1077,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     override fun handleClickActionEvent(actionData: ActionItemData?) {
-        when(actionData?.actionType) {
+        when (actionData?.actionType) {
             com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common.ENABLE_PERMISSION -> {
                 detectLocation(
                     deviceLocationResultCallback,
@@ -1114,6 +1111,16 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     override fun showLocationPermissionPrompt() {
         if (canPromptForLocationPermission()) {
             promptForLocationPermission()
+        }
+    }
+
+    override fun onAnimationStart() {
+        performLocationOrFeedFetch()
+    }
+
+    override fun onAnimationEnd() {
+        lifecycleScope.launchWhenResumed {
+            onAnimationFinished()
         }
     }
 }

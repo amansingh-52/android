@@ -24,7 +24,10 @@ data class NoContentViewData(
     var solidButtonText: String? = null,
     
     var textButtonText: String? = null,
-) {
+
+    var bgColor : Int? = null,
+
+    ) {
     @StringRes
     var titleTextId: Int? = null
         set(value) {

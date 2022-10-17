@@ -73,13 +73,14 @@ object NitroOverlayHelper {
                                     loadingErrorStateData.loadingErrorOverlaySizeType,
                                     OverlaySizeType.MINI
                                 )
-                                ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
+                                ncvType = getEmptyNcvType(loadingErrorStateData)
                                 ncvSolidButtonRefreshClickListener = OnButtonClickListener {
                                     loadingErrorStateData.refreshClickListener?.onClick(it)
                                 }
                                 ncvTextButtonRefreshClickListener = OnButtonClickListener {
                                     loadingErrorStateData.refreshClickListener?.onClick(it)
                                 }
+                                ncvData.bgColor = loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
                             })
                         }
                     }
@@ -152,6 +153,7 @@ object NitroOverlayHelper {
                                 ncvTextButtonRefreshClickListener = OnButtonClickListener {
                                     loadingErrorStateData.refreshClickListener?.onClick(it)
                                 }
+                                ncvData.bgColor = loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
                             })
                         }
                     }
@@ -232,6 +234,7 @@ object NitroOverlayHelper {
                                 ncvTextButtonRefreshClickListener = OnButtonClickListener {
                                     loadingErrorStateData.refreshClickListener?.onClick(it)
                                 }
+                                ncvData.bgColor = loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
                             })
                         }
 
@@ -299,6 +302,7 @@ object NitroOverlayHelper {
                                 ncvTextButtonRefreshClickListener = OnButtonClickListener {
                                     loadingErrorStateData.refreshClickListener?.onClick(it)
                                 }
+                                ncvData.bgColor = loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
                             })
                         }
 
@@ -332,6 +336,7 @@ object NitroOverlayHelper {
         return when (loadingErrorStateData.screenType) {
             ScreenType.ORDER_HISTORY -> NoContentViewType.TYPE_EMPTY_ORDER
             ScreenType.WALLET -> NoContentViewType.TYPE_EMPTY_WALLET
+            ScreenType.FILTERS -> NoContentViewType.TYPE_EMPTY_FILTER
             else -> NoContentViewType.TYPE_EMPTY_CONTENT
         }
     }
@@ -345,6 +350,9 @@ object NitroOverlayHelper {
                 LoadingErrorOverlaySizeType.FULL_SCREEN -> OverlaySizeType.FULL_SCREEN
                 LoadingErrorOverlaySizeType.FULL_SCREEN_NO_BOUNDS -> OverlaySizeType.FULL_SCREEN_NO_BOUNDS
                 LoadingErrorOverlaySizeType.MINI -> OverlaySizeType.MINI
+                LoadingErrorOverlaySizeType.RECYCLER_VIEW_ITEM_FILL -> OverlaySizeType.RECYCLER_VIEW_ITEM_FILL
+                LoadingErrorOverlaySizeType.RECYCLER_VIEW_ITEM -> OverlaySizeType.RECYCLER_VIEW_ITEM
+                LoadingErrorOverlaySizeType.FULL_SCREEN_WITH_PADDING -> OverlaySizeType.FULL_SCREEN_WITH_PADDING
             }
         }
         return defaultValue

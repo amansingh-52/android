@@ -625,4 +625,8 @@
             }
         </value>
     </entry>
+    <entry>
+        <key>is_splash_video_enabled</key>
+        <value>true</value>
+    </entry>
 </defaultsMap>

@@ -5,6 +5,9 @@ import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
+import com.blinkit.blinkitCommonsKit.ui.ToolbarCallback
+import com.blinkit.blinkitCommonsKit.ui.setCallback
+import com.blinkit.blinkitCommonsKit.ui.setToolbarTitle
 import com.clevertap.android.sdk.CTInboxListener
 import com.clevertap.android.sdk.CTInboxStyleConfig
 import com.clevertap.android.sdk.CleverTapAPI
@@ -18,9 +21,6 @@ import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.models.NoContentViewData
 import com.grofers.customerapp.utils.RemoteConfigUtils
-import com.grofers.quickdelivery.common.ToolbarCallback
-import com.grofers.quickdelivery.common.setCallback
-import com.grofers.quickdelivery.common.setToolbarTitle
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
