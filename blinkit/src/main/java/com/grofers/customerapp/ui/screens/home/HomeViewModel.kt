@@ -46,7 +46,7 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
 
-    fun fetchFeedAndConfigs(shouldFetchNearestAddress: Boolean, selectedAddress: Address?, shouldFetchFeed: Boolean = false) {
+    fun fetchFeedAndConfigs(shouldFetchNearestAddress: Boolean, selectedAddress: Address?, fetchParallelFeed: Boolean = false, refreshFeedOnConfig: Boolean) {
         viewModelScope.launch(apiCoroutineContext) {
             val currentLocation = LatLon(
                 LocationHelper.getCurrentLat(),
@@ -58,7 +58,8 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
                     shouldFetchNearestAddress = shouldFetchNearestAddress,
                     selectedAddress,
                     remoteConfigUtils,
-                    shouldFetchFeed
+                    fetchParallelFeed,
+                    refreshFeedOnConfig
                 )
             }
             viewModelScope.launch(apiCoroutineContext) {

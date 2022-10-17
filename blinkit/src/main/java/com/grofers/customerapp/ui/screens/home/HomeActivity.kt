@@ -55,15 +55,12 @@ import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
-import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.DeeplinkException
+import com.grofers.customerapp.common.*
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
-import com.grofers.customerapp.common.isAppFlyersLink
-import com.grofers.customerapp.common.isBranchAppLink
-import com.grofers.customerapp.common.visibleGoneIf
+import com.grofers.customerapp.common.models.application.RefreshConfigPayload
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.databinding.ActivityHomeBinding
@@ -91,11 +88,7 @@ import com.grofers.customerapp.ui.screens.login.interfaces.ILogoutInteractor
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.profile.views.ProfileActivity
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
-import com.grofers.customerapp.utils.AddressUtils
-import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.grofers.customerapp.utils.PermissionUtils
-import com.grofers.customerapp.utils.SplashListener
-import com.grofers.customerapp.utils.SplashUtils
+import com.grofers.customerapp.utils.*
 import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
@@ -124,7 +117,7 @@ import kotlinx.coroutines.launch
 import org.json.JSONException
 import org.json.JSONObject
 import timber.log.Timber
-import java.util.Locale
+import java.util.*
 import javax.inject.Inject
 
 
@@ -195,7 +188,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     )
                     shouldFetchNearestAddress = true
                 }
-                fetchFeedAndConfig(shouldFetchNearestAddress, selectedAddress)
+                fetchFeedAndConfig(shouldFetchNearestAddress, selectedAddress, refreshFeedOnConfig = false)
 
             }
 
@@ -489,10 +482,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     override fun onLogoutSuccessful() {
-        refreshFeed()
+        refreshConfig()
     }
 
-    private fun refreshFeed() {
+    private fun refreshConfig() {
         homeViewModel.setLoadingOverlay()
         intentDeeplink = null
         processedDeeplink = null
@@ -603,7 +596,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
         OrderUtils.getNewOrderPlacedNotifyLD().observe(this) {
             if (it.isNotEmpty()) {
-                refreshFeed()
+                refreshConfig()
             }
         }
 
@@ -611,7 +604,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             ConfigCall.getAppConfigRefreshFlow().collectLatest {
                 it?.let {
                     homeViewModel.removeOverlay()
-                    when (it.isServiceArea) {
+                    when (it.configData.isServiceArea) {
                         false -> handleNonServiceableCase()
                         else -> redirectToHome(it)
                     }
@@ -671,7 +664,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                                 if (NetworkUtils.isNetworkAvailable(context)) NoContentViewType.TYPE_SOMETHING_WRONG
                                 else NoContentViewType.TYPE_NO_INTERNET
                             ncvTextButtonRefreshClickListener = OnButtonClickListener {
-                                refreshFeed()
+                                refreshConfig()
                             }
                         })
                     }
@@ -698,16 +691,16 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         )
     }
 
-    private fun updateCurrentAddress(config: PrimaryConfigData) {
-        val nearestAddresses: List<Address>? = config.nearestAddresses
-        val locationInfo: LocationInfo? = config.locationInfo
+    private fun updateCurrentAddress(refreshConfigPayload: RefreshConfigPayload) {
+        val nearestAddresses: List<Address>? = refreshConfigPayload.configData.nearestAddresses
+        val locationInfo: LocationInfo? = refreshConfigPayload.configData.locationInfo
 
-        // Case when nearby address is autoselected
         when {
+            // Case when nearby address is autoselected
             nearestAddresses?.isNotEmpty() == true -> {
                 val nearestAddress: Address = nearestAddresses[0]
                 LocationHelper.trackLocationSelected(nearestAddress)
-                LocationHelper.onLocationChanged(nearestAddress)
+                LocationHelper.onLocationChanged(nearestAddress,refreshConfigPayload.refreshFeedOnConfig)
             }
             // Case when current location is autoselected
             locationInfo != null -> {
@@ -718,7 +711,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     displayLineFirst = geocodeAddressResult?.formattedAddress ?: ""
                 )
                 LocationHelper.trackLocationSelected(address)
-                LocationHelper.onLocationChanged(address)
+                LocationHelper.onLocationChanged(address,refreshConfigPayload.refreshFeedOnConfig)
             }
             // Case when manual location is selected
             else -> {
@@ -731,6 +724,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         shouldFetchNearestAddress: Boolean,
         selectedAddress: Address?,
         showLoader: Boolean = true,
+        refreshFeedOnConfig: Boolean = true
     ) {
         if (canFetchConfig()) {
             if (showLoader) {
@@ -739,7 +733,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             homeViewModel.fetchFeedAndConfigs(
                 shouldFetchNearestAddress,
                 selectedAddress,
-                !isFeedPrefetched
+                !isFeedPrefetched,
+                refreshFeedOnConfig
             )
             if (!isFeedPrefetched) {
                 isFeedPrefetched = true
@@ -767,7 +762,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 remoteConfigUtils.locationConfigData
             )
         } else if (LocationHelper.isPreviousLatLonPresent()) {
-            fetchFeedAndConfig(false, null)
+            fetchFeedAndConfig(false, null, refreshFeedOnConfig = false)
         }
     }
 
@@ -787,11 +782,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         BlinkitAnalyticsLibCommunicatorImpl.onCartAttributesChanged(CartDataProvider.getCartId())
     }
 
-    private fun redirectToHome(config: PrimaryConfigData) {
-        updateCurrentAddress(config)
+    private fun redirectToHome(refreshConfigPayload: RefreshConfigPayload) {
+        updateCurrentAddress(refreshConfigPayload)
         openFeed()
         handleNativeDeeplink()
-        checkForUpdates(config)
+        checkForUpdates(refreshConfigPayload.configData)
     }
 
     private fun onAnimationFinished() {
@@ -818,7 +813,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
     }
 
-    fun checkForUpdates(config: PrimaryConfigData) {
+    private fun checkForUpdates(config: PrimaryConfigData) {
         if (config.updateRequired) {
             inAppUpdateHandler.checkForUpdate(config.forceUpdate)
         }
@@ -884,7 +879,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         shouldFetchNearestAddress: Boolean,
         selectedAddress: Address?,
     ) {
-        fetchFeedAndConfig(shouldFetchNearestAddress, selectedAddress)
+        fetchFeedAndConfig(shouldFetchNearestAddress, selectedAddress, refreshFeedOnConfig = false)
     }
 
     override fun notifyObservable() {

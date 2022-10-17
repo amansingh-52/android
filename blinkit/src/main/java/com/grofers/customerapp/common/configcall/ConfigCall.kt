@@ -2,6 +2,7 @@ package com.grofers.customerapp.common.configcall
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsCode.common.configCall.ConfigRepo
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
@@ -16,9 +17,9 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.feedCall.AppFeedRepo
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.common.models.application.RefreshConfigPayload
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
@@ -47,9 +48,9 @@ object ConfigCall {
     val getAppPrimaryConfigData: PrimaryConfigData?
         get() = appPrimaryConfigData
 
-    private val appConfigRefreshFlow = MutableStateFlow<PrimaryConfigData?>(null)
+    private val appConfigRefreshFlow = MutableStateFlow<RefreshConfigPayload?>(null)
 
-    fun getAppConfigRefreshFlow(): StateFlow<PrimaryConfigData?> {
+    fun getAppConfigRefreshFlow(): StateFlow<RefreshConfigPayload?> {
         return appConfigRefreshFlow
     }
 
@@ -74,12 +75,17 @@ object ConfigCall {
     }
 
     //TODO: Shubham, pass remoteConfigUtils using Inject
+    /*
+    fetchParallelFeed - Describes whether feed to be fetched in parallel with config
+    refreshFeedOnConfig - Describes whether feed should be refreshed on config success
+     */
     suspend fun fetchPrimaryConfigAndFeed(
         currentLatLon: LatLon?,
         shouldFetchNearestAddress: Boolean,
         selectedAddress: Address?,
         remoteConfigUtils: RemoteConfigUtils,
-        shouldFetchFeed: Boolean = false
+        fetchParallelFeed: Boolean,
+        refreshFeedOnConfig: Boolean,
     ) {
         val headers: MutableMap<String, String> = mutableMapOf()
         val currentLat = currentLatLon?.lat
@@ -106,7 +112,7 @@ object ConfigCall {
                 )
             }
             val feedCall = async {
-                if (shouldFetchFeed) {
+                if (fetchParallelFeed) {
                     when {
                         AppConfigHelper.getRemoteConfig()
                             .getCwFeedVisibilityFlag() -> AppFeedRepo().fetchCwFeed(
@@ -128,12 +134,14 @@ object ConfigCall {
                 if (it.isSuccess) {
                     if (it.shouldRefetchConfig && refetchLocationChangeConfigCount < MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT) {
                         // Update previously selected address back into app
-                        LocationHelper.onLocationChanged(selectedAddress)
+                        LocationHelper.onLocationChanged(selectedAddress, false)
                         fetchPrimaryConfigAndFeed(
                             LatLon(previousLat, previousLon),
                             false,
                             null,
-                            remoteConfigUtils
+                            remoteConfigUtils,
+                            true,
+                            false
                         )
                         fetchSecondaryConfig(
                             PreferencesManager.get(
@@ -152,7 +160,7 @@ object ConfigCall {
                                 else -> appFeed = feedData as? FeedResponse
                             }
                         }
-                        appConfigRefreshFlow.emit(it)
+                        appConfigRefreshFlow.emit(RefreshConfigPayload(it, refreshFeedOnConfig))
                         addEnabledFeaturesInAnalytics(it)
                     }
                     PreferencesManager.putString(CommonLib.MERCHANT_ID, it.merchantId.toString())

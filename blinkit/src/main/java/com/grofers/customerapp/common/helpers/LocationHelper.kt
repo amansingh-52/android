@@ -21,9 +21,9 @@ object LocationHelper {
     private const val ADDRESS_LABEL = "address_label"
     private const val RECIPIENTS_NAME = "recipients_name"
 
-    fun onLocationChanged(address: Address?) {
+    fun onLocationChanged(address: Address?,triggerRefresh: Boolean) {
         trackLocationChanged(address)
-        saveAddress(address, true)
+        saveAddress(address, triggerRefresh)
     }
 
 
