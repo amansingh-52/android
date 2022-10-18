@@ -20,6 +20,7 @@ import javax.inject.Inject
  */
 
 const val SPLASH_URL = "asset:///splash.mp4"
+const val SPLASH_ASPECT_RATIO = 0.449F
 
 class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfigUtils) {
 
@@ -108,6 +109,7 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
     ): ExoPlayer? {
         player = ExoPlayer.Builder(context).build()
         binding.playerView.player = player
+        binding.aspectRatioLayout.setAspectRatio(SPLASH_ASPECT_RATIO)
         val videoUri = Uri.parse(SPLASH_URL)
         val mediaItem: MediaItem = MediaItem.fromUri(videoUri)
         // Set the media item to be played.
