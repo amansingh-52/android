@@ -26,9 +26,14 @@ import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.common.helpers.AppConfigHelper
 import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
 import com.zomato.commons.logging.ZCrashLogger
-import kotlinx.coroutines.*
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 object ConfigCall {
 

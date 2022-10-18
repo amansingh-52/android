@@ -344,6 +344,14 @@ public class CommonLib {
 
     public static final int PHONE_NUMBER_LENGTH = 10;
 
+
+    public static final String CUSTOM_HANDLING ="custom_handling";
+    public static final String COLLECT_REWARDS = "collect_rewards";
+    public static final String NU_REFERRAL = "nu_referral";
+    public static final String REQUIRES_LOGIN = "requires_login";
+    public static final String USECASE = "use_case";
+
+
     /**
      * Is valid email.
      *
@@ -440,7 +448,6 @@ public class CommonLib {
             return null;
         }
     }
-
     /**
      * In App Support Flow Names
      */
@@ -1420,6 +1427,7 @@ public class CommonLib {
 
         public static final String FETCH_NOTIFICATIONS_SINCE = "fetch _notifications_since";
         public static final String SHOW_ONBOARDING = "show_onboarding";
+        public static final String GAME_IDENTIFIER = "game_identifier";
         public static final String API_AUTHORITY = "api_authority";
         public static final String API_SCHEME = "api_scheme";
         public static final String API_TUNNEL_HOST = "api_tunnel_host";
