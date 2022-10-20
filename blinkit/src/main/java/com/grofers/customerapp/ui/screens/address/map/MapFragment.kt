@@ -471,6 +471,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
                 }
             }
             false -> {
+                binding.serviceableView.visibleGoneIf(false)
                 binding.nsaLayout.nonServiceableView.visibleGoneIf(true)
                 trackNSAShown(data)
             }

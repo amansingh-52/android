@@ -3,9 +3,9 @@ package com.grofers.customerapp.ui.bottomnavbar.utils
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
-import com.grofers.customerapp.common.configcall.ConfigCall
 import com.blinkit.commonWidgetizedUiKit.ui.view.CommonWidgetizedFragment
 import com.blinkit.commonWidgetizedUiKit.ui.view.models.CwConstants
+import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
