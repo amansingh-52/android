@@ -6,7 +6,7 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <ImageView
-        android:id="@+id/iv_toolbar_back"
+        android:id="@+id/iv_toolbar_left"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:contentDescription="@null"
@@ -31,7 +31,7 @@
         android:textSize="@dimen/font_icon_size_15"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toStartOf="@+id/iv_toolbar_right"
-        app:layout_constraintStart_toEndOf="@+id/iv_toolbar_back"
+        app:layout_constraintStart_toEndOf="@+id/iv_toolbar_left"
         app:layout_constraintTop_toTopOf="parent" />
 
     <ImageView

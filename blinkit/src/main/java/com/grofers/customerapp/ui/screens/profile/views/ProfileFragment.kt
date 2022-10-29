@@ -14,6 +14,7 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.base.rv.BaseRecyclerViewInitializerImpl
 import com.blinkit.blinkitCommonsKit.base.rv.interfaces.BaseRvViewInitializer
+import com.blinkit.blinkitCommonsKit.base.tracking.helpers.AnalyticsHelper
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.ui.ToolbarCallback
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
@@ -38,6 +39,7 @@ import com.grofers.customerapp.base.DEEPLINK_MODEL
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.databinding.FragmentProfileBinding
@@ -55,9 +57,11 @@ import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionBarIt
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVH
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarVR
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterVR
+import com.grofers.customerapp.ui.screens.profile.utils.ProfileBanner
 import com.grofers.customerapp.ui.screens.profile.utils.ProfileSpacingHelper
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
+import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.ui.base.payments.BasePaymentViewModel
 import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
@@ -70,6 +74,9 @@ import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import com.zomato.ui.atomiclib.utils.rv.viewrenderer.ZTextVR
 import com.zomato.ui.lib.data.listing.TextListingData
+import com.zomato.ui.lib.organisms.snippets.imagetext.type13.ImageTextSnippetDataType13
+import com.zomato.ui.lib.organisms.snippets.imagetext.type13.ZImageTextSnippetType13
+import com.zomato.ui.lib.utils.rv.viewrenderer.ImageTextViewRendererType13
 import com.zomato.ui.lib.utils.rv.viewrenderer.TextIconItemViewRenderer
 import com.zomato.ui.lib.utils.rv.viewrenderer.TextTagItemViewRenderer
 import dagger.hilt.android.AndroidEntryPoint
@@ -159,6 +166,15 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
             ZTextVR(),
             ZTextViewItemVR(),
             ProfileFooterVR(),
+            ImageTextViewRendererType13(object :
+                ZImageTextSnippetType13.ImageTextSnippetInteractionType13 {
+                override fun OnImageTextSnippetClicked13(data: ImageTextSnippetDataType13) {
+                    data.clickAction?.let {
+                        AnalyticsHelper.trackWidgetClick(data)
+                        ActionManager.performAction(requireActivity(), it)
+                    }
+                }
+            }),
             TextIconItemViewRenderer(object : TextIconItemViewRenderer.TextIconItemInteraction {
                 override fun onItemClicked(data: TextListingData) {
                     when (data.title?.text) {
@@ -286,6 +302,8 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                     (activity as? ILogoutInteractor)?.onLogoutSuccessful()
 
                     initFetchData()
+
+                    ProfileBanner.referralProperties = null
 
                     context?.let { ctx -> BaseFcmService.initFcm(ctx, true) }
                 }
