@@ -1242,7 +1242,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                                 }
                             }
                         }
-                        CommonWidgetizedBottomSheetFragment.newInstance(data.heightFactor).show(
+                        CommonWidgetizedBottomSheetFragment.newInstance(data.height).show(
                             supportFragmentManager,
                             CommonWidgetizedFragment.BOTTOM_TAG
                         )
