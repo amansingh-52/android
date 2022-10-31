@@ -19,7 +19,7 @@ import javax.inject.Inject
  * Created by shubhamgupta on 07/10/22
  */
 
-const val SPLASH_URL = "asset:///splash.mp4"
+const val SPLASH_URL = "asset:///default_splash.mp4"
 const val SPLASH_ASPECT_RATIO = 0.449F
 
 class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfigUtils) {
