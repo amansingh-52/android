@@ -1,18 +1,23 @@
 package com.grofers.customerapp.ui.screens.address.searchAddress.view
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.location.Location
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
+import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
@@ -42,9 +47,7 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
-import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
@@ -137,6 +140,21 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
         searchAdapter = LocationSearchAdapter(this)
         binding.rvSearchAddress.layoutManager = DisabledAnimationLinearLayoutManager(context)
         binding.rvSearchAddress.adapter = searchAdapter
+        binding.rvSearchAddress.addOnItemTouchListener(object : RecyclerView.OnItemTouchListener {
+            override fun onInterceptTouchEvent(rv: RecyclerView, e: MotionEvent): Boolean {
+                (activity?.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.hideSoftInputFromWindow(
+                    rv.windowToken,
+                    0
+                )
+                return false
+            }
+
+            override fun onTouchEvent(rv: RecyclerView, e: MotionEvent) {
+            }
+
+            override fun onRequestDisallowInterceptTouchEvent(disallowIntercept: Boolean) {
+            }
+        })
     }
 
     override fun getPeekHeight(): Int = (CommonLib.getScreenHeight(context) * heightFactor).toInt()
