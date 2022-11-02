@@ -188,7 +188,7 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                                 )
                             }
                         }
-                        ITEM_ORDER_HISTORY -> {
+                        ITEM_YOUR_ORDERS -> {
                             customAttributes[EventConstants.Key.CLICK_SOURCE] = "order history"
                             InteractionAnalytics.trackClick(customAttributes)
                             context?.let {
@@ -278,7 +278,7 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
         const val ITEM_ABOUT = "About us"
         const val ITEM_LOGOUT = "Log out"
         const val ITEM_SHARE_APP = "Share the app"
-        const val ITEM_ORDER_HISTORY = "Order history"
+        const val ITEM_YOUR_ORDERS = "Your orders"
         const val ITEM_ADDRESS_BOOK = "Address book"
 
         fun newInstance(bundle: Bundle?) =
