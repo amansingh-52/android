@@ -16,19 +16,19 @@ import android.text.TextWatcher
 import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
 import android.view.LayoutInflater
-import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.TextView
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.Provider
-import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.google.android.gms.auth.api.credentials.Credential
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -42,7 +42,6 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BFragmentLoginBinding
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils.RC_HINT
@@ -138,7 +137,10 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                     onContinueClicked()
                 }
                 R.id.truecaller_button -> {
-                    getTruecallerSdkManager()?.onTrueCallerClicked(requireActivity())
+                    if (isTrueCallerPresent()) {
+                        getTruecallerSdkManager()?.onTrueCallerClicked(requireActivity())
+                    }
+                    return
                 }
                 R.id.skip_login -> {
                     PreferencesManager.putBooleanNow(
