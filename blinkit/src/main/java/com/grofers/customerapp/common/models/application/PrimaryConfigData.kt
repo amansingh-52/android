@@ -6,6 +6,7 @@ import com.google.gson.annotations.SerializedName
 import com.blinkit.blinkitCommonsCode.common.models.bottomnavbar.BottomNavBarConfigData
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsCode.common.address.models.locationPicker.LocationInfo
+import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import java.io.Serializable
 
 /**
@@ -57,3 +58,8 @@ data class PrimaryConfigData(
     @Expose @SerializedName("app_config")
     var searchConfig: SearchConfigData? = null,
 ) : Serializable
+
+data class RefreshConfigPayload(
+    val configData: PrimaryConfigData,
+    val refreshFeedOnConfig: Boolean = false
+): Serializable

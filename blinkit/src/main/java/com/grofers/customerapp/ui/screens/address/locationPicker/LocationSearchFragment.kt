@@ -133,19 +133,19 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
 
     private fun setObservers() {
         viewModel.addressSelectionEventLd.observe(viewLifecycleOwner) {
-            LocationHelper.onLocationChanged(it)
+            LocationHelper.onLocationChanged(it, false)
             dismiss()
             locationSelectedListener?.startFetchingConfig(false, null)
         }
 
         viewModel.suggestionSelectionEventLd.observe(viewLifecycleOwner) {
-            LocationHelper.onLocationChanged(it)
+            LocationHelper.onLocationChanged(it, false)
             dismiss()
             locationSelectedListener?.startFetchingConfig(false, null)
         }
 
         viewModel.deviceLocationInfoLd.observe(viewLifecycleOwner) {
-            LocationHelper.onLocationChanged(it)
+            LocationHelper.onLocationChanged(it, false)
             dismiss()
             locationSelectedListener?.startFetchingConfig(false, null)
         }

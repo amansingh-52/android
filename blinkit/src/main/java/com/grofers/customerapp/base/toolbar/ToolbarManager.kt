@@ -41,7 +41,7 @@ class ToolbarManager(
             }
 
             if (this.fragmentToolbar.homeDefaultAction) {
-                container.toolbarLayout.ivToolbarBack.setOnClickListener {
+                container.toolbarLayout.ivToolbarLeft.setOnClickListener {
                     ((container.root.context as? ContextWrapper)?.baseContext as? ViewBindingActivity<*>)?.onBackPressed()
                 }
             }

@@ -8,6 +8,7 @@ import android.location.Location
 import android.os.Looper
 import androidx.core.app.ActivityCompat
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
+import com.blinkit.blinkitCommonsKit.common.models.LocationFetchType
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.ResolvableApiException
@@ -121,7 +122,6 @@ object DeviceLocation : LocationListener {
                 super.onLocationResult(locationResult)
                 locationResult.lastLocation.let {
                     currentLocation = it
-                    trackDeviceLocationFetched()
                     when (locationUpdateType) {
                         LocationUpdateType.ACCURATE_LOCATION -> {
                             if (it.accuracy < locationConfigs.maxAccuracyInMeters ||
@@ -163,7 +163,7 @@ object DeviceLocation : LocationListener {
                     SSIDLocationUtils.fetchCachedLocationIfPresent(context) {
                         it?.let { location ->
                             CoroutineScope(Dispatchers.Main).launch {
-                                onLocationFetchSuccess(location)
+                                onLocationFetchSuccess(location, LocationFetchType.WIFI)
                                 isWifiLocationFetched = true
                             }
                         }
@@ -288,7 +288,7 @@ object DeviceLocation : LocationListener {
         }
     }
 
-    private fun trackDeviceLocationFetched() {
+    private fun trackDeviceLocationFetched(locationFetchType: LocationFetchType) {
         val properties = hashMapOf<String, Any?>()
         properties[EventConstants.Key.POST_CHANGE_LATITUDE] = currentLocation?.latitude.toString()
         properties[EventConstants.Key.POST_CHANGE_LONGITUDE] = currentLocation?.longitude.toString()
@@ -297,11 +297,13 @@ object DeviceLocation : LocationListener {
         properties[EventConstants.Key.LOCATION_FETCH_ALTITUDE] =
             currentLocation?.altitude.toString()
         properties[EventConstants.Key.LOCATION_UPDATE_TYPE] = locationUpdateType.name
+        properties[EventConstants.Key.TYPE] = locationFetchType
         properties["event_name"] = "Device Location Fetched"
         InteractionAnalytics.trackAction(properties)
     }
 
-    private fun onLocationFetchSuccess(location: Location) {
+    private fun onLocationFetchSuccess(location: Location, locationFetchType: LocationFetchType = LocationFetchType.GPS) {
+        trackDeviceLocationFetched(locationFetchType)
         locationResultCallback?.apply {
             hideLoader()
             if (!isWifiLocationFetched) {

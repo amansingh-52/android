@@ -25,6 +25,7 @@ object LoginSignUpUtils {
     const val ZERO_ZERO = "00"
     const val PLUS = "+"
     const val INDIA_TELEPHONY_CODE = "91"
+    var requiresLogin: Boolean = false
 
     @JvmStatic
     fun fetchLoginHints(fragment: Fragment) {

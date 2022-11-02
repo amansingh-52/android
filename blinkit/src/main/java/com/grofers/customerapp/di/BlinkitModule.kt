@@ -5,10 +5,10 @@ import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.GrofersToast
 import com.grofers.customerapp.common.deviceInfo.DeviceInfoRepo
+import com.grofers.customerapp.ui.screens.home.HomeRepository
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
 import com.grofers.customerapp.utils.appupdateutil.InAppUpdateUtils
-import com.grofers.customerapp.utils.appupdateutil.NonPlayStoreInAppUpdate
 import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
 import dagger.Module
 import dagger.Provides
@@ -39,6 +39,11 @@ object BlinkitModule {
     @Provides
     fun providerPaymentRepository(): PaymentRepository {
         return PaymentRepository()
+    }
+
+    @Provides
+    fun providerHomeRepository(): HomeRepository {
+        return HomeRepository()
     }
 
     @Provides

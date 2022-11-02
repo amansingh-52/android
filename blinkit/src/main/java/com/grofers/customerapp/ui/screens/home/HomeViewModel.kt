@@ -3,7 +3,9 @@ package com.grofers.customerapp.ui.screens.home
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
+import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
@@ -11,19 +13,20 @@ import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionProm
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
 import com.blinkit.blinkitCommonsKit.utils.util.DateTimeUtil
+import com.google.gson.Gson
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
-import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.service.store.informationStripRuleset.actions.UpdateAeroBarVisibilityAction
 import com.zomato.commons.common.SingleLiveEvent
+import com.zomato.ui.atomiclib.data.action.ActionItemData
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -39,14 +42,20 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
     val aerobarVisibilityLD: LiveData<Boolean>
         get() = _aerobarVisibilityLD
 
-    private var missingLocationPermissionPromptData: MissingLocationPermissionPromptData? = null
-    private var isLocationRequestedInThisSession = false
-
+    private val _referralAction = MutableLiveData<List<ActionItemData>?>()
+    val referralActionLD: LiveData<List<ActionItemData>?>
+        get() = _referralAction
 
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
 
-    fun fetchFeedAndConfigs(shouldFetchNearestAddress: Boolean, selectedAddress: Address?, shouldFetchFeed: Boolean = false) {
+    @Inject
+    lateinit var homeRepository: HomeRepository
+
+    private var missingLocationPermissionPromptData: MissingLocationPermissionPromptData? = null
+    private var isLocationRequestedInThisSession = false
+
+    fun fetchFeedAndConfigs(shouldFetchNearestAddress: Boolean, selectedAddress: Address?, fetchParallelFeed: Boolean = false, refreshFeedOnConfig: Boolean) {
         viewModelScope.launch(apiCoroutineContext) {
             val currentLocation = LatLon(
                 LocationHelper.getCurrentLat(),
@@ -58,7 +67,8 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
                     shouldFetchNearestAddress = shouldFetchNearestAddress,
                     selectedAddress,
                     remoteConfigUtils,
-                    shouldFetchFeed
+                    fetchParallelFeed,
+                    refreshFeedOnConfig
                 )
             }
             viewModelScope.launch(apiCoroutineContext) {
@@ -67,6 +77,30 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
                         CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS,
                         "0"
                     )
+                )
+            }
+        }
+    }
+
+
+    fun fetchReferralPopup() {
+        val gameId = PreferencesManager.get(
+            CommonLib.SharedPrefsKeys.GAME_IDENTIFIER,
+            ""
+        )
+        if (gameId.isNotEmpty()) {
+            viewModelScope.launch(Dispatchers.IO + exceptionHandlerForLogger) {
+                val params = Gson().toJsonTree(
+                    hashMapOf(
+                        Pair(
+                            CommonLib.SharedPrefsKeys.GAME_IDENTIFIER,
+                            gameId
+                        )
+                    )
+                ).asJsonObject
+                _referralAction.postValue(homeRepository.fetchReferralAction(params).actions)
+                PreferencesManager.deleteStringNow(
+                    CommonLib.SharedPrefsKeys.GAME_IDENTIFIER
                 )
             }
         }
@@ -125,7 +159,8 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
         setLocationPromptViewCount(getLocationPromptViewCount() + 1)
     }
 
-    fun shouldPromptWithSystemPopup() = getMissingLocationPromptInfo()?.promptWithSystemDialog ?: false
+    fun shouldPromptWithSystemPopup() =
+        getMissingLocationPromptInfo()?.promptWithSystemDialog ?: false
 
     fun canShowLocationPermission(): Boolean {
         if (getLocationPromptRefreshTimestamp() == 0L) {

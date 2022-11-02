@@ -20,7 +20,7 @@ import com.zomato.ui.lib.data.listing.TextTagItemData
 
 class CurateProfileData {
 
-    fun curateData(profileData: ProfileData): List<out UniversalRvData> {
+    fun curateData(profileData: ProfileData): MutableList<UniversalRvData> {
         val result = ArrayList<UniversalRvData>()
         profileData ?: return result
         profileData.sections?.forEachIndexed { index, sections ->

@@ -1,9 +1,9 @@
-name: GithubAction | Merge release to dev
+name: GithubAction | Merge beta_release to beta_dev
 
 on:
   push:
     branches:
-      - release
+      - beta_release
 
 jobs:
   sync-branch:
@@ -12,10 +12,10 @@ jobs:
     steps:
       - uses: actions/checkout@master
 
-      - name: Merge release to dev
+      - name: Merge beta_release to beta_dev
         uses: devmasx/merge-branch@v1.3.1
         with:
           type: now
-          from_branch: release
-          target_branch: dev
+          from_branch: beta_release
+          target_branch: beta_dev
           github_token: ${{ secrets.MERGE_TOKEN }}
