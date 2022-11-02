@@ -160,7 +160,7 @@ dependencies {
     implementation project(':blinkit-commons-kit')
     implementation project(':blinkit-commons-code')
     implementation project(':common-widgetized-ui-kit')
-    implementation(name: 'droid-flux-release', ext: 'aar')
+    implementation(name: 'droid-flux', ext: 'aar')
     implementation(name: 'MiPush_SDK_Client_5_1_1-G_3rd', ext: 'aar')
     implementation 'com.google.firebase:firebase-config-ktx:21.0.1'
 
