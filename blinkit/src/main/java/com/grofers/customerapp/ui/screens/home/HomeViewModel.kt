@@ -22,7 +22,7 @@ import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.RemoteConfigUtils
-import com.grofers.quickdelivery.service.store.informationStripRuleset.actions.UpdateAeroBarVisibilityAction
+import com.grofers.quickdelivery.service.store.informationStripRuleset.actions.InformationStripRulesAction
 import com.zomato.commons.common.SingleLiveEvent
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -107,12 +107,12 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
     }
 
     fun onAeroBarShown() {
-        GlobalAppStore.getStore().dispatch(UpdateAeroBarVisibilityAction(true))
+        GlobalAppStore.getStore().dispatch(InformationStripRulesAction.UpdateAeroBarVisibility(true))
         _aerobarVisibilityLD.value = true
     }
 
     fun onAeroBarHidden() {
-        GlobalAppStore.getStore().dispatch(UpdateAeroBarVisibilityAction(false))
+        GlobalAppStore.getStore().dispatch(InformationStripRulesAction.UpdateAeroBarVisibility(false))
         _aerobarVisibilityLD.value = false
     }
 

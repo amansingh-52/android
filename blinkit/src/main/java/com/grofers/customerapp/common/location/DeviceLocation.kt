@@ -53,7 +53,6 @@ object DeviceLocation : LocationListener {
     private var locationTimer: Long = 0L
     private var locationSettingsResolutionRetryCount = 0
 
-    private var currentLocation: Location? = null
     private var isWifiLocationFetched = false
 
     private var locationConfigs = LocationConfigs()
@@ -121,7 +120,6 @@ object DeviceLocation : LocationListener {
             override fun onLocationResult(locationResult: LocationResult) {
                 super.onLocationResult(locationResult)
                 locationResult.lastLocation.let {
-                    currentLocation = it
                     when (locationUpdateType) {
                         LocationUpdateType.ACCURATE_LOCATION -> {
                             if (it.accuracy < locationConfigs.maxAccuracyInMeters ||
@@ -236,24 +234,21 @@ object DeviceLocation : LocationListener {
 
     //    Not used anymore
     override fun onLocationChanged(location: Location) {
-        location.let {
-            currentLocation = location
-            when (locationUpdateType) {
-                LocationUpdateType.ACCURATE_LOCATION -> {
-                    if (it.accuracy < locationConfigs.maxAccuracyInMeters ||
-                        System.currentTimeMillis() > locationTimer.plus(locationConfigs.maxFetchTimeoutInMs)
-                    ) {
-                        onLocationFetchSuccess(location)
-                        stopDeviceLocationUpdates()
-                    } else {
-                        locationResultCallback?.apply { showLoader() }
-                    }
-                }
-                LocationUpdateType.REGULAR -> onLocationFetchSuccess(location)
-                LocationUpdateType.ONE_SHOT -> {
+        when (locationUpdateType) {
+            LocationUpdateType.ACCURATE_LOCATION -> {
+                if (location.accuracy < locationConfigs.maxAccuracyInMeters ||
+                    System.currentTimeMillis() > locationTimer.plus(locationConfigs.maxFetchTimeoutInMs)
+                ) {
                     onLocationFetchSuccess(location)
                     stopDeviceLocationUpdates()
+                } else {
+                    locationResultCallback?.apply { showLoader() }
                 }
+            }
+            LocationUpdateType.REGULAR -> onLocationFetchSuccess(location)
+            LocationUpdateType.ONE_SHOT -> {
+                onLocationFetchSuccess(location)
+                stopDeviceLocationUpdates()
             }
         }
     }
@@ -288,22 +283,28 @@ object DeviceLocation : LocationListener {
         }
     }
 
-    private fun trackDeviceLocationFetched(locationFetchType: LocationFetchType) {
+    private fun trackDeviceLocationFetched(
+        location: Location,
+        locationFetchType: LocationFetchType
+    ) {
         val properties = hashMapOf<String, Any?>()
-        properties[EventConstants.Key.POST_CHANGE_LATITUDE] = currentLocation?.latitude.toString()
-        properties[EventConstants.Key.POST_CHANGE_LONGITUDE] = currentLocation?.longitude.toString()
+        properties[EventConstants.Key.POST_CHANGE_LATITUDE] = location.latitude.toString()
+        properties[EventConstants.Key.POST_CHANGE_LONGITUDE] = location.longitude.toString()
         properties[EventConstants.Key.LOCATION_FETCH_ACCURACY] =
-            currentLocation?.accuracy.toString()
+            location.accuracy.toString()
         properties[EventConstants.Key.LOCATION_FETCH_ALTITUDE] =
-            currentLocation?.altitude.toString()
+            location.altitude.toString()
         properties[EventConstants.Key.LOCATION_UPDATE_TYPE] = locationUpdateType.name
         properties[EventConstants.Key.TYPE] = locationFetchType
         properties["event_name"] = "Device Location Fetched"
         InteractionAnalytics.trackAction(properties)
     }
 
-    private fun onLocationFetchSuccess(location: Location, locationFetchType: LocationFetchType = LocationFetchType.GPS) {
-        trackDeviceLocationFetched(locationFetchType)
+    private fun onLocationFetchSuccess(
+        location: Location,
+        locationFetchType: LocationFetchType = LocationFetchType.GPS
+    ) {
+        trackDeviceLocationFetched(location, locationFetchType)
         locationResultCallback?.apply {
             hideLoader()
             if (!isWifiLocationFetched) {
