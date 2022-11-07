@@ -841,7 +841,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun updateUserAnalyticsAttributes() {
-        val userId = PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }.toString()
+        val userId = PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }?.toString()
         ZCrashLogger.setUserIdentifier(userId)
         BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
             UserModel(
