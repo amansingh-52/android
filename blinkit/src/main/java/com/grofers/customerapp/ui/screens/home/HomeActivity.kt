@@ -65,12 +65,16 @@ import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
-import com.grofers.customerapp.common.*
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.common.isAppFlyersLink
+import com.grofers.customerapp.common.isBranchAppLink
 import com.grofers.customerapp.common.models.application.RefreshConfigPayload
+import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.databinding.ActivityHomeBinding
@@ -99,7 +103,11 @@ import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.profile.utils.ProfileBanner
 import com.grofers.customerapp.ui.screens.profile.views.ProfileActivity
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
-import com.grofers.customerapp.utils.*
+import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.grofers.customerapp.utils.PermissionUtils
+import com.grofers.customerapp.utils.SplashListener
+import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
@@ -1183,10 +1191,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     ) {
         when (queryParameters[CommonLib.USECASE]) {
             CommonLib.NU_REFERRAL -> {
-                val gameId = deeplinkValue.AFInAppEventParameterName["gi"]
+                val gameId = deeplinkValue.getStringValue(CommonLib.DEEPLINK_SUB_1)
                 PreferencesManager.putStringNow(
                     CommonLib.SharedPrefsKeys.GAME_IDENTIFIER,
-                    gameId as String?
+                    gameId
                 )
                 if (!LoginSignUpUtils.isUserLoggedIn() && queryParameters[CommonLib.REQUIRES_LOGIN] == "1") {
                     LoginSignUpUtils.requiresLogin = true
