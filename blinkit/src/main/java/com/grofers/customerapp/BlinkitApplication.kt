@@ -84,6 +84,7 @@ import com.grofers.customerapp.ui.screens.support.utils.JumboAppCommunicatorImpl
 import com.grofers.customerapp.ui.screens.support.utils.ZomatoChatSdkImpl
 import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
+import com.grofers.customerapp.uikit.PaymentSdkCommunicatorImpl
 import com.grofers.customerapp.uikit.initialize
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
@@ -134,6 +135,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
+import payments.zomato.paymentkit.common.PaymentsGlobalStore
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -232,6 +234,8 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             override fun requestSdkInitialisation(listener: SdkInitListener) {
 
             }
+
+            override fun getCompanyId(): String = "7"
 
             override suspend fun getAccessToken(): String? {
                 return PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null)
@@ -460,6 +464,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             initNetworkKit(this)
 //            Work manager init to be done after network kit init is done because this inits Device info which in turn required network kit
             WorkManager.initialize(this, workManagerConfiguration)
+            PaymentsGlobalStore.initCommunicator(PaymentSdkCommunicatorImpl())
 
             CWUiKitInitializer.init(applicationContext, cwKitInitCallback)
             fetchFirebaseInstanceId()
@@ -709,6 +714,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
     override fun getComponentName(): String = NetworkConstants.HeaderValues.APP_CLIENT_VALUE
 
     override fun getCountryId(): Int = 0
+    override fun getIsCharlesProxyEnabled(): Boolean = BuildConfig.DEBUG
 
     override fun getLatitudeForHeaders(): Double = AddressAndLocationHelper.getCurrentLocation().latitude
 

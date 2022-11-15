@@ -35,7 +35,7 @@ import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
-import com.zomato.commons.helpers.KeyboardVisibilityListener
+import com.zomato.android.zcommons.baseinterface.KeyboardVisibilityListener
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.atoms.drawables.SushiIconDrawable
 import com.zomato.ui.atomiclib.annotations.FontName
