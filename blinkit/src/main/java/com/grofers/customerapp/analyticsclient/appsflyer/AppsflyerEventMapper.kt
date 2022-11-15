@@ -2,10 +2,13 @@ package com.grofers.customerapp.analyticsclient.appsflyer
 
 import com.appsflyer.AFInAppEventParameterName
 import com.appsflyer.AFInAppEventType
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.blinkitanalytics.base.mapper.EventNameMapper
 import com.grofers.blinkitanalytics.events.models.EventConstants
+import com.grofers.customerapp.common.CommonLib
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.zomato.commons.logging.ZCrashLogger
 
 const val CONTENT_TYPE_PRODUCT = "product,local_service_business"
 
@@ -62,13 +65,13 @@ class AppsflyerEventMapper : EventNameMapper<String> {
     }
 
     private fun addPropertiesForProductAddedEvent(eventProperties: Map<String, Any?>, mappedEventProperties: HashMap<String, Any?>){
-        mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] = eventProperties[Constants.PRODUCT_ID] ?: AnalyticsDefaultValue.STRING.value
+        mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] = getContentId(eventProperties[Constants.PRODUCT_ID])
         mappedEventProperties[AFInAppEventParameterName.CONTENT_TYPE] = CONTENT_TYPE_PRODUCT
         mappedEventProperties[AFInAppEventParameterName.PRICE] = eventProperties[EventConstants.Key.PRICE] ?: 0
     }
 
     private fun addPropertiesForProductViewedEvent(eventProperties: Map<String, Any?>, mappedEventProperties: HashMap<String, Any?>){
-        mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] = eventProperties[Constants.PRODUCT_ID] ?: AnalyticsDefaultValue.STRING.value
+        mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] = getContentId(eventProperties[Constants.PRODUCT_ID])
         mappedEventProperties[AFInAppEventParameterName.CONTENT_TYPE] = CONTENT_TYPE_PRODUCT
         mappedEventProperties[AFInAppEventParameterName.PRICE] = eventProperties[EventConstants.Key.PRICE] ?: 0
     }
@@ -78,5 +81,19 @@ class AppsflyerEventMapper : EventNameMapper<String> {
         if (eventProperties.contains(Constants.PRICE)) {
             mappedEventProperties[AFInAppEventParameterName.REVENUE] = eventProperties[Constants.PRICE] as Float * 3.14
         }
+    }
+
+    private fun getContentId(productId: Any?): Any {
+        val merchantId = PreferencesManager.get(CommonLib.MERCHANT_ID, "")
+        if (productId != null && merchantId.isNotEmpty()) {
+            return merchantId + "_" + productId
+        }
+        if (productId == null) {
+            ZCrashLogger.logAndPrintException(Throwable("Product Id not Found"))
+        }
+        if (merchantId.isEmpty()) {
+            ZCrashLogger.logAndPrintException(Throwable("Merchant Id not Found"))
+        }
+        return AnalyticsDefaultValue.STRING.value
     }
 }
