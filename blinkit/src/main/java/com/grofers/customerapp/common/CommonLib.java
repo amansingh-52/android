@@ -50,6 +50,8 @@ public class CommonLib {
 
     public static final String DEEPLINK_BRAND_SUGGESTION_TYPE = "5";
 
+    public static final String DEEPLINK_SUB_1 ="deep_link_sub1";
+
     public static final String SUPPORT = "support";
 
     public static final int KILOBYTE = 1024;
