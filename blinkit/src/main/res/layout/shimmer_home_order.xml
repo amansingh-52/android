@@ -10,7 +10,7 @@
     tools:ignore="MissingDefaultResource">
 
     <!--It generates a random string text and place it-->
-    <com.zomato.ui.lib.molecules.ShimmerChildTextView
+    <com.zomato.ui.atomiclib.molecules.ShimmerChildTextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingStart="@dimen/sushi_spacing_loose"

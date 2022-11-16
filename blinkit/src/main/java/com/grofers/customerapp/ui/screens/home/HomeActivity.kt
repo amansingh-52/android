@@ -738,9 +738,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                         backendAnalyticsAttributes
                     )
                 }
-                t?.referralProperties?.let {
-                    ProfileBanner.referralProperties = it
-                }
+                ProfileBanner.referralProperties = t?.referralProperties
             }
         })
     }
