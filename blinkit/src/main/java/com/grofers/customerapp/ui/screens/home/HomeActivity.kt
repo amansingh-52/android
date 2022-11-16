@@ -1194,10 +1194,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     ) {
         when (queryParameters[CommonLib.USECASE]) {
             CommonLib.NU_REFERRAL -> {
-                val gameId = deeplinkValue.AFInAppEventParameterName["gi"]
+                val gameId = deeplinkValue.getStringValue(CommonLib.DEEPLINK_SUB_1)
                 PreferencesManager.putStringNow(
                     CommonLib.SharedPrefsKeys.GAME_IDENTIFIER,
-                    gameId as String?
+                    gameId
                 )
                 if (!LoginSignUpUtils.isUserLoggedIn() && queryParameters[CommonLib.REQUIRES_LOGIN] == "1") {
                     LoginSignUpUtils.requiresLogin = true

@@ -120,6 +120,7 @@ object LoginSignUpUtils {
         PreferencesManager.remove(CommonLib.SharedPrefsKeys.WALLET_ID)
         PreferencesManager.remove(CommonLib.SharedPrefsKeys.REORDER_ELIGIBLE)
         PreferencesManager.remove(CommonLib.SharedPrefsKeys.AUTH_KEY)
+        PreferencesManager.remove(CommonLib.SharedPrefsKeys.GAME_IDENTIFIER)
         AeroBar.removeAerobarAndNotify()
 
         Branch.getInstance().logout()
