@@ -48,6 +48,7 @@ import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
+import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.util.OrderUtils
 import com.blinkit.commonWidgetizedUiKit.ui.data.WidgetizedBottomSheetData
 import com.blinkit.commonWidgetizedUiKit.ui.data.utils.InfoStripDataHolder
@@ -57,6 +58,7 @@ import com.blinkit.commonWidgetizedUiKit.ui.viewmodel.CommonWidgetizedSharedView
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
+import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.identification.model.AcquisitionModel
 import com.grofers.blinkitanalytics.identification.model.SessionLaunchModel
 import com.grofers.blinkitanalytics.identification.model.UserModel
@@ -847,18 +849,21 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun updateUserAnalyticsAttributes() {
-        var userId: String? = null
-        PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).let {
-            if (it != 0L) {
-                userId = it.toString()
-            }
-        }
+        val userId = PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }?.toString()
+        ZCrashLogger.setUserIdentifier(userId)
         BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
             UserModel(
-                userId
+                userId,
+                PreferencesManager.getInt(com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys.EXTERNAL_USER_ID,0).takeIf { it>0 }?.toString()
             )
         )
-        ZCrashLogger.setUserIdentifier(userId)
+        BlinkitAnalyticsLibCommunicatorImpl.onFrontendAttributesChanged(
+            hashMapOf(
+                EventConstants.Key.Global.CHANNEL to HostAppHelper.getHostAppType(),
+                Constants.APPSFLYER_INSTANCE_ID to PreferencesManager.get(com.grofers.customerapp.ui.screens.support.utils.Constants.APPSFLYER_APP_INSTANCE_ID, null),
+                EventConstants.Key.Global.FIREBASE_APP_INSTANCE_ID to PreferencesManager.get(com.grofers.customerapp.ui.screens.support.utils.Constants.FIREBASE_APP_INSTANCE_ID, null)
+            )
+        )
         BlinkitAnalyticsLibCommunicatorImpl.onCartAttributesChanged(CartDataProvider.getCartId())
     }
 

@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.blinkit.blinkitCommonsKit.models.base.QDBaseModel
+import com.blinkit.blinkitCommonsKit.utils.extensions.convertToNonNullableMap
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.NotificationActivity
 import com.grofers.customerapp.ui.screens.aboutUs.AboutUsActivity
@@ -12,13 +13,11 @@ import com.grofers.customerapp.ui.screens.address.userAddresses.views.UserAddres
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.nonServiceableView.NonServiceableViewActivity
+import com.grofers.customerapp.ui.screens.profile.views.ProfileActivity
 import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.grofers.customerapp.ui.screens.wallet.views.WalletActivity
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.grofers.customerapp.ui.screens.home.HomeActivity
-import com.blinkit.blinkitCommonsKit.utils.extensions.convertToNonNullableMap
-import com.grofers.customerapp.ui.screens.profile.views.ProfileActivity
 import com.grofers.quickdelivery.ui.screens.orderhistory.BlinkitOrderHistoryActivity
 import com.zomato.chatsdk.activities.ChatSDKDeepLinkRouter
 import com.zomato.commons.helpers.getSafely
@@ -41,7 +40,7 @@ object BlinkitModelFetcher {
         pageToOpenPostLogIn = null
 
         return when (hostPage) {
-            BlinkitPageConstant.LOGIN -> ActivityLogin.getModel(queryParameters)
+            BlinkitPageConstant.LOGIN -> if(!LoginSignUpUtils.isUserLoggedIn()) ActivityLogin.getModel(queryParameters) else null
             BlinkitPageConstant.USER_ADDRESS -> UserAddressesActivity.getModel()
                 .loginIfRequired(true)
             BlinkitPageConstant.ORDER_HISTORY -> BlinkitOrderHistoryActivity.getModel()

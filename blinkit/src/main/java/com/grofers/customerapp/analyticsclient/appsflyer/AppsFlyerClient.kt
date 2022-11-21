@@ -2,6 +2,7 @@ package com.grofers.customerapp.analyticsclient.appsflyer
 
 import android.content.Context
 import com.appsflyer.AppsFlyerLib
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.blinkitanalytics.base.AnalyticsClient
 import com.grofers.blinkitanalytics.base.Destination
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
@@ -28,14 +29,7 @@ class AppsFlyerClient(val context: Context) : AnalyticsClient {
         if (BuildConfig.DEBUG) {
             appsFlyer.setDebugLog(true)
         }
-        BlinkitAnalyticsLibCommunicatorImpl.onFrontendAttributesChanged(
-            hashMapOf(
-                Pair(
-                    Constants.APPSFLYER_APP_INSTANCE_ID,
-                    appsFlyer.getAppsFlyerUID(context)
-                )
-            )
-        )
+        PreferencesManager.putStringNow(Constants.APPSFLYER_APP_INSTANCE_ID, appsFlyer.getAppsFlyerUID(context))
         appsflyerEventCreator = AppsflyerEventMapper()
     }
 

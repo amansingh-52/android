@@ -571,14 +571,6 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
                 } ?: run {
                     ZCrashLogger.logAndPrintException(Throwable("userPsuedoId is null"))
                 }
-                BlinkitAnalyticsLibCommunicatorImpl.onFrontendAttributesChanged(
-                    hashMapOf(
-                        Pair(
-                            Constants.FIREBASE_APP_INSTANCE_ID,
-                            firebaseAppInstanceId
-                        )
-                    )
-                )
             }
         }
     }
