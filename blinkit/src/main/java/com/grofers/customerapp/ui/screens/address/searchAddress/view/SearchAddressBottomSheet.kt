@@ -40,6 +40,7 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BottomSheetSearchAddressBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
@@ -434,12 +435,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
                         )
                     }
                     else -> {
-                        AppRefreshHelper.triggerAppRefresh(
-                            AppRefreshTrigger.LOCATION_CHANGE,
-                            AppRefreshData(AppRefreshState.LOADING)
-                        )
-                        LocationHelper.saveAddress(data)
-                        AddressUtils.updateAppLocation(address = data)
+                        AddressUtils.updateAppLocation(address = data, fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE)
                         finishBottomSheetActivity()
                     }
                 }

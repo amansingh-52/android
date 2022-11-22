@@ -41,6 +41,7 @@ import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.models.PinDrawableType
 import com.blinkit.blinkitCommonsCode.common.address.map.models.Polygon
+import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
@@ -318,7 +319,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
                 }
                 else -> {
                     trackMapClick(MapClickSource.CONFIRM_LOCATION)
-                    LocationHelper.saveAddress(_curAddress)
+                    LocationHelper.onLocationChanged(_curAddress)
                     onAddressSelectionCompleted()
                 }
             }
@@ -347,7 +348,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         if (_mapEntrySource == MapEntrySource.SEARCH_SUGGESTION) {
             _mapVM?.storeSuggestedAddress(_curAddress)
         }
-        AddressUtils.updateAppLocation(address = _curAddress, source = _mapEntrySource)
+        AddressUtils.updateAppLocation(address = _curAddress, source = _mapEntrySource, FetchConfigState.MANUAL_LOCATION_UPDATE)
         (activity as? AppCompatActivity)?.setResult(MapActivity.ADDRESS_CHANGED)
         (activity as? AppCompatActivity)?.finish()
     }
