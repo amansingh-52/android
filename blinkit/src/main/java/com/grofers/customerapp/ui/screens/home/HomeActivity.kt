@@ -59,6 +59,7 @@ import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.identification.model.AcquisitionModel
+import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.identification.model.SessionLaunchModel
 import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.R
@@ -66,7 +67,8 @@ import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
-import com.grofers.blinkitanalytics.events.models.EventConstants
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.*
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
@@ -137,6 +139,7 @@ import org.json.JSONObject
 import timber.log.Timber
 import java.util.*
 import javax.inject.Inject
+import kotlin.collections.HashMap
 
 
 @AndroidEntryPoint
@@ -347,7 +350,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             intentDeeplink = intent.getDeeplinkString()
         }
 
-
+        if (DeeplinkSourceManager.isFromNotification(intent)) {
+            handleNotificationAnalytics(intentDeeplink)
+        }
         if (!isThirdPartyDeeplink(intentDeeplink)) {
             saveDeeplinkFromUrl(intentDeeplink)
         }
@@ -366,6 +371,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         if (remoteConfigUtils.isKarmaSdkEnabled) {
             KarmaSdk.pushDeviceInfo()
         }
+    }
+
+    private fun handleNotificationAnalytics(deeplink: String?) {
+        DeeplinkSourceManager.notificationClicked(deeplink)
     }
 
     override fun isSkipCachedLocationUsage(): Boolean = false
@@ -425,12 +434,16 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         return false
     }
 
+
     override fun onNewIntent(newIntent: Intent?) {
         this.intent = newIntent
         super.onNewIntent(newIntent)
 
         intentDeeplink = intent.getDeeplinkString()
 
+        if (DeeplinkSourceManager.isFromNotification(intent)) {
+            handleNotificationAnalytics(intentDeeplink)
+        }
         if (!isThirdPartyDeeplink(intentDeeplink)) {
             saveDeeplinkFromUrl(intentDeeplink)
             handleNativeDeeplink()
@@ -1090,7 +1103,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private fun saveDeeplinkFromUrl(deeplink: String?) {
         processedDeeplink = deeplink
-
         if (deeplink?.isNotEmpty() == true) {
             val updatedDeeplink =
                 if (deeplink.contains(getString(R.string.filter_blinkit_full_scheme))) {

@@ -24,6 +24,10 @@ class SplashActivity : AppCompatActivity() {
             CommonLib.BundleConstants.DEEPLINK_URI,
             oldIntent.getStringExtra(CommonLib.BundleConstants.DEEPLINK_URI)
         )
+        newIntent.putExtra(
+            CommonLib.Firebase.TAG_SOURCE,
+            oldIntent.getStringExtra(CommonLib.Firebase.TAG_SOURCE)
+        )
         newIntent.putExtra(CommonLib.BundleConstants.SOURCE, "Splash")
         startActivity(newIntent)
         finish()
