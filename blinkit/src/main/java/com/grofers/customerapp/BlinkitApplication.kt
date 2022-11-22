@@ -195,7 +195,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
     private val cwKitInitCallback by lazy {
         object : CwKitInitCallback {
             override fun getFetchedFeedData(): CwBasePageResponse? {
-                return ConfigCall.cwFeedData
+                return ConfigCall.mFeedData as? CwBasePageResponse
             }
         }
     }
@@ -220,7 +220,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             }
 
             override fun getFetchedFeedData(): FeedResponse? {
-                return ConfigCall.mFeedData
+                return ConfigCall.mFeedData as? FeedResponse
             }
 
             override fun invalidateFeedData() {

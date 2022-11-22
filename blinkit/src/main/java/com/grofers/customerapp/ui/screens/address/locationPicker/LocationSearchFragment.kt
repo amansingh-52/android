@@ -10,10 +10,11 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.recyclerview.widget.RecyclerView
-import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
-import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.rv.BaseRecyclerViewInitializerImpl
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
+import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemVR
 import com.blinkit.blinkitCommonsKit.ui.spacing.SpacingHelper
 import com.google.android.libraries.places.api.net.PlacesClient
@@ -26,9 +27,9 @@ import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.LocationSearchFragmentBinding
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
@@ -91,7 +92,6 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
         super.afterViewCreated()
         setupLayoutHeight()
         binding.locationRecyclerView.setHasFixedSize(true)
-        setupLocationIntentText()
 
         baseRvView = BaseRecyclerViewInitializerImpl(
             recyclerView = binding.locationRecyclerView,
@@ -109,16 +109,6 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
         baseRvView?.init()
     }
 
-    private fun setupLocationIntentText() {
-//        if ((activity as? HomeActivity)?.hasLocationPermission() == false){
-//            binding.tv1.text = PERMISSION_OFF_TEXT
-//        } else if ((activity as? HomeActivity)?.isGpsTurnedOn == false) {
-//            binding.tv1.text = LOCATION_OFF_TEXT
-//        } else {
-//            setVisibility(binding.deviceLocationView, false)
-//        }
-    }
-
     private fun setCrossButtonVisibility(view: View, query : String){
         if (query.isNotEmpty()) {
             setVisibility(view, true)
@@ -133,21 +123,21 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
 
     private fun setObservers() {
         viewModel.addressSelectionEventLd.observe(viewLifecycleOwner) {
-            LocationHelper.onLocationChanged(it, false)
+            LocationHelper.onLocationChanged(it)
             dismiss()
-            locationSelectedListener?.startFetchingConfig(false, null)
+            locationSelectedListener?.startFetchingConfig(fetchConfigState = FetchConfigState.ONBOARDING_LOCATION)
         }
 
         viewModel.suggestionSelectionEventLd.observe(viewLifecycleOwner) {
-            LocationHelper.onLocationChanged(it, false)
+            LocationHelper.onLocationChanged(it)
             dismiss()
-            locationSelectedListener?.startFetchingConfig(false, null)
+            locationSelectedListener?.startFetchingConfig(fetchConfigState = FetchConfigState.ONBOARDING_LOCATION)
         }
 
         viewModel.deviceLocationInfoLd.observe(viewLifecycleOwner) {
-            LocationHelper.onLocationChanged(it, false)
+            LocationHelper.onLocationChanged(it)
             dismiss()
-            locationSelectedListener?.startFetchingConfig(false, null)
+            locationSelectedListener?.startFetchingConfig(fetchConfigState = FetchConfigState.ONBOARDING_LOCATION)
         }
 
         viewModel.progressViewLd.observe(viewLifecycleOwner) {
@@ -284,5 +274,5 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
 }
 
 interface LocationSelectedListener {
-    fun startFetchingConfig(shouldFetchNearestAddress: Boolean, selectAddress: Address?)
+    fun startFetchingConfig(selectedAddress: Address? = null, fetchConfigState: FetchConfigState)
 }

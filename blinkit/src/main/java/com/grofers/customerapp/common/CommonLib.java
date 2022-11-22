@@ -2492,6 +2492,8 @@ public class CommonLib {
 
         public static final String MAP_TITLE = "map_title";
 
+        public static final String FETCH_CONFIG_STATE = "fetch_config_state";
+
 
         /**
          * url of the webview

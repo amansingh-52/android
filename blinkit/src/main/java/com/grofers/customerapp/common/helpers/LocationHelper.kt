@@ -1,15 +1,20 @@
 package com.grofers.customerapp.common.helpers
 
 import android.location.LocationManager
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.models.LocationDetails
 import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppRefresh
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.common.EventConstants
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.quickdelivery.QuickDeliveryLibCommunicatorImpl
 
 object LocationHelper {
     val defaultLocation = LatLng(0.0, 0.0)
@@ -21,11 +26,27 @@ object LocationHelper {
     private const val ADDRESS_LABEL = "address_label"
     private const val RECIPIENTS_NAME = "recipients_name"
 
-    fun onLocationChanged(address: Address?,triggerRefresh: Boolean) {
+    fun onLocationChanged(address: Address?) {
         trackLocationChanged(address)
-        saveAddress(address, triggerRefresh)
+        saveAddress(address)
     }
 
+    private fun sendAddressToQd(address: Address?) {
+        address?.let {
+            QuickDeliveryLibCommunicatorImpl.setNewAddress(
+                UserAddress(
+                    addressId = it.id ?: -1,
+                    label = it.label,
+                    addressLineSecond = it.displayLineSecond,
+                    addressLineFirst = it.displayLineFirst,
+                    location = LocationDetails(
+                        it.lat, it.lon, AddressUtils.getDisplayString(it)
+                    ),
+                    recepientName = getRecipientsName()
+                ),
+            )
+        }
+    }
 
     private fun trackLocationChanged(address: Address?) {
         val properties = hashMapOf<String, Any?>()
@@ -62,7 +83,7 @@ object LocationHelper {
         )
     }
 
-    fun saveAddress(address: Address?, triggerRefresh: Boolean = false) {
+    fun saveAddress(address: Address?) {
         if (address != null && address.id != -1) {
             PreferencesManager.putIntNow(
                 CURRENT_ADDRESS_ID,
@@ -85,21 +106,7 @@ object LocationHelper {
         }
         PreferencesManager.putStringNow(LATITUDE, address?.lat.toString())
         PreferencesManager.putStringNow(LONGITUDE, address?.lon.toString())
-        address?.let {
-            AddressAndLocationHelper.updateUserAddress(
-                UserAddress(
-                    addressId = it.id ?: -1,
-                    label = it.label,
-                    addressLineSecond = it.displayLineSecond,
-                    addressLineFirst = it.displayLineFirst,
-                    location = LocationDetails(
-                        it.lat, it.lon, AddressUtils.getDisplayString(it)
-                    ),
-                    recepientName = getRecipientsName()
-                ),
-                triggerRefresh
-            )
-        }
+        sendAddressToQd(address)
     }
 
     fun isProviderEnabled(locationManager: LocationManager?): Boolean {

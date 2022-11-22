@@ -5,6 +5,8 @@ import android.content.Context
 import android.location.Location
 import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.ProcessLifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
@@ -17,6 +19,7 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
 import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIconData
@@ -51,7 +54,8 @@ import kotlinx.coroutines.launch
 
 data class AddressRefreshPayload(
     val address: Address?,
-    val source: MapEntrySource?
+    val source: MapEntrySource?,
+    val fetchConfigState: FetchConfigState
 )
 
 object AddressUtils {
@@ -118,19 +122,6 @@ object AddressUtils {
 
         val distInKM = distInMetersArray[0].times(0.001)
         return String.format("%.2f", distInKM).toDoubleOrNull() ?: 0.0
-    }
-
-    fun sendAddressToQdSdk(address: Address?) {
-        address?.let {
-            QuickDeliveryLib.getQuickDeliveryCommunicator().setNewAddress(
-                UserAddress(
-                    addressId = it.id,
-                    location = LocationDetails(it.lat, it.lon, getDisplayString(it)),
-                    label = it.label,
-                    recepientName = it.name
-                )
-            )
-        }
     }
 
     fun getAddressBundle(address: Address?, entrySource: MapEntrySource?): Bundle? {
@@ -377,18 +368,18 @@ object AddressUtils {
         )
     }
 
-    @DelicateCoroutinesApi
-    fun updateAppLocation(address: Address?, source: MapEntrySource? = null) {
+    fun updateAppLocation(address: Address?, source: MapEntrySource? = null, fetchConfigState: FetchConfigState) {
         if (source == MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH || source == MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH) {
             return
         }
-
+        LocationHelper.onLocationChanged(address)
         address?.let {
-            GlobalScope.launch {
+            ProcessLifecycleOwner.get().lifecycleScope.launch {
                 appAddressRefreshFlow.emit(
                     AddressRefreshPayload(
                         address = address,
-                        source = source
+                        source = source,
+                        fetchConfigState = fetchConfigState
                     )
                 )
             }

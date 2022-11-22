@@ -29,10 +29,6 @@ object AppLogout {
         if (isLogoutSuccessful && LoginSignUpUtils.isUserLoggedIn()) {
             QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
             PreferencesManager.remove(NetworkConstants.Headers.ACCESS_TOKEN)
-            AppRefreshHelper.triggerAppRefresh(
-                AppRefreshTrigger.LOGOUT,
-                AppRefreshData(AppRefreshState.TRIGGERED)
-            )
             ConfigCall.invalidate()
             withContext(Dispatchers.Main) {
                 LoginSignUpUtils.logoutUser(false)
