@@ -109,6 +109,7 @@ import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.SplashListener
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
+import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
@@ -619,6 +620,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun setUpViews() {
+        QuickDeliveryLib.getStackManager().startStack(QuickDeliveryLib.SDK_ROOT_STACK)
         defaultNavigationBarColor = window.navigationBarColor
         window.navigationBarColor = ResourceUtils.getColor(R.color.splash_color)
         setUpViewPager()
