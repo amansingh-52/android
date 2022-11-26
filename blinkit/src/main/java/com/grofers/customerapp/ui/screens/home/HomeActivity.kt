@@ -36,6 +36,7 @@ import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.BlinkitActionKey
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.LocationPromptCallback
+import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
@@ -115,6 +116,8 @@ import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
+import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
+import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
 import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.commons.helpers.ResourceUtils
@@ -345,6 +348,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         trackAppLaunch()
+        GlobalAppStore.getStore()
+            .dispatch(PaymentFlowActions.RequestPaymentClientCreation(PaymentServiceType.BLINKIT.value))
         savedInstanceState?.let {
             intentDeeplink = it.getString(CommonLib.BundleConstants.HOME_INTENT_DEEPLINK)
         } ?: run {
