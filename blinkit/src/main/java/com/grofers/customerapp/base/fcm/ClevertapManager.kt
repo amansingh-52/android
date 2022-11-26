@@ -157,6 +157,7 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
                             BlinkitApplication.applicationContext(),
                             payloadBundle
                         )
+                        notificationViewed(getEventProperties(payloadBundle.toHashMap()))
                     }
                 }
             }
