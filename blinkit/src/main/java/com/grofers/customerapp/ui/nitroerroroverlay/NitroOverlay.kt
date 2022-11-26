@@ -24,8 +24,8 @@ import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.NoContentView
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.getColorFromAttr
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModelInterface
-import com.zomato.ui.lib.molecules.ShimmerChildView
-import com.zomato.ui.lib.molecules.ShimmerView
+import com.zomato.ui.atomiclib.molecules.ShimmerChildView
+import com.zomato.ui.atomiclib.molecules.ShimmerView
 
 /**
  * Created by Karan Gourisaria on 11/04/22

@@ -30,12 +30,13 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.AddEditAddressBottomSheetBinding
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.ui.screens.address.common.models.AddressLabel
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
-import com.zomato.commons.helpers.KeyboardVisibilityListener
+import com.zomato.android.zcommons.baseinterface.KeyboardVisibilityListener
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.atoms.drawables.SushiIconDrawable
 import com.zomato.ui.atomiclib.annotations.FontName
@@ -359,14 +360,14 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
                         }
                         when (_mapEntrySource) {
                             MapEntrySource.ADD_ADDRESS_WITH_REFRESH -> {
-                                LocationHelper.saveAddress(this)
+                                LocationHelper.onLocationChanged(this)
                                 _mapVM?.saveUserAddress(this)
                             }
                             MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH -> {
                                 _mapVM?.saveUserAddress(this)
                             }
                             MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
-                                LocationHelper.saveAddress(this)
+                                LocationHelper.onLocationChanged(this)
                                 _mapVM?.editUserAddress(this)
                             }
                             MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH -> {
@@ -470,7 +471,7 @@ class AddEditAddressBottomSheet : BaseBottomSheetFragment<AddEditAddressBottomSh
     }
 
     private fun onAddressSelectionCompleted(address: Address) {
-        AddressUtils.updateAppLocation(address, _mapEntrySource)
+        AddressUtils.updateAppLocation(address, _mapEntrySource, FetchConfigState.MANUAL_LOCATION_UPDATE)
         (activity as? AppCompatActivity)?.setResult(MapActivity.ADDRESS_CHANGED, Intent().apply {
             putExtras(Bundle().apply {
                 putSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE, _mapEntrySource)

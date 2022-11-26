@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.databinding.ActivityProfileBinding
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.interfaces.ILoginInteractor
@@ -27,7 +28,7 @@ class ProfileActivity : ViewBindingActivity<ActivityProfileBinding>(),
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             when (result.resultCode) {
                 Activity.RESULT_OK -> {
-                    setResult(RESULT_LOGIN_SUCCESSFUL)
+                    setResult(RESULT_LOGIN_SUCCESSFUL, result.data)
                     finish()
                 }
                 else -> {}
@@ -51,8 +52,8 @@ class ProfileActivity : ViewBindingActivity<ActivityProfileBinding>(),
         )
     }
 
-    override fun onLogoutSuccessful() {
-        setResult(RESULT_LOGOUT_SUCCESSFUL)
+    override fun onLogoutSuccessful(fetchConfigState: FetchConfigState) {
+        setResult(RESULT_LOGOUT_SUCCESSFUL, Intent().putExtra(CommonLib.BundleConstants.FETCH_CONFIG_STATE, FetchConfigState.LOGOUT))
         finish()
     }
 

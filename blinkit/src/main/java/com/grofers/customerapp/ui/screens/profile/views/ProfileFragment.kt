@@ -42,6 +42,7 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
+import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.databinding.FragmentProfileBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
@@ -299,7 +300,7 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
         viewModel.isUserLogoutSuccess.observe(viewLifecycleOwner) {
             when (it) {
                 true -> {
-                    (activity as? ILogoutInteractor)?.onLogoutSuccessful()
+                    (activity as? ILogoutInteractor)?.onLogoutSuccessful(FetchConfigState.LOGOUT)
 
                     initFetchData()
 
