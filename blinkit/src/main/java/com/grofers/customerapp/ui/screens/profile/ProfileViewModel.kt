@@ -3,13 +3,12 @@ package com.grofers.customerapp.ui.screens.profile
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseRvDataHolderImpl
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
 import com.blinkit.blinkitCommonsKit.models.LocationAndAddress
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.grofers.customerapp.common.logoutCall.AppLogout
 import com.grofers.customerapp.ui.screens.profile.models.ProfileResponse
-import com.grofers.quickdelivery.ui.base.payments.BasePaymentViewModel
-import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -17,13 +16,8 @@ import javax.inject.Inject
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
     private val apiFetcher: ProfileRepository,
-    paymentRepo: PaymentRepository,
-) :
-    BasePaymentViewModel<ProfileResponse>(apiFetcher, apiFetcher, paymentRepo) {
+) : BaseRvDataHolderImpl<ProfileResponse>(apiFetcher, apiFetcher) {
 
-    private val _userLogoutEvent: MutableLiveData<Boolean> = MutableLiveData()
-    val userLogoutEvent: LiveData<Boolean>
-        get() = _userLogoutEvent
     private val _isUserLogoutSuccess: MutableLiveData<Boolean> = MutableLiveData()
     val isUserLogoutSuccess: LiveData<Boolean>
         get() = _isUserLogoutSuccess
@@ -37,15 +31,13 @@ class ProfileViewModel @Inject constructor(
         }
     }
 
+
     override fun onUserAccessTokenRefresh() {
-        createPaymentsClient()
         _isUserLoginSuccess.value = true
         super.onUserAccessTokenRefresh()
     }
 
-    override fun onUserLogout() {
-        _userLogoutEvent.value = true
-    }
+    override fun onUserLogout() {}
 
     override fun onAddressChange(locationAndAddress: LocationAndAddress) {}
 
