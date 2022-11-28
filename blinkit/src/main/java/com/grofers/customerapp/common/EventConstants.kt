@@ -70,6 +70,8 @@ class EventConstants {
         const val FILTERS_CTA_VIEWED = "Filters Cta$VIEWED_SUFFIX"
         const val CLEVERTAP_NOTIFICATION_VIEWED = "Clevertap Notification"
         const val CLEVERTAP_NOTIFICATION_CLICKED = "Clevertap Notification$CLICKED_SUFFIX"
+        const val NOTIFICATION_VIEWED = "Notification$VIEWED_SUFFIX"
+        const val NOTIFICATION_CLICKED = "Notification$CLICKED_SUFFIX"
 
         // InApp updates Dialog
         const val IN_APP_UPDATE_DIALOG_CLICK = "In App Update Click"

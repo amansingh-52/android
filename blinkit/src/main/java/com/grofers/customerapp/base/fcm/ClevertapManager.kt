@@ -4,6 +4,11 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
+import androidx.work.CoroutineWorker
+import androidx.work.Data
+import androidx.work.OneTimeWorkRequest
+import androidx.work.WorkManager
+import androidx.work.WorkerParameters
 import com.clevertap.android.sdk.CleverTapAPI
 import com.clevertap.android.sdk.pushnotification.CTPushNotificationListener
 import com.clevertap.android.sdk.pushnotification.PushConstants
@@ -19,7 +24,9 @@ import com.grofers.customerapp.common.toHashMap
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.tracking.Constants
-import timber.log.Timber
+import java.util.concurrent.TimeUnit
+import kotlin.math.ceil
+import kotlin.math.pow
 
 private const val DEFAULT_GROUP_ID = "default"
 private const val DEFAULT_GROUP_NAME = "Grofers"
@@ -35,7 +42,10 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
     @SuppressLint("StaticFieldLeak")
     private var cleverTapAPI: CleverTapAPI? = null
 
+    private lateinit var remoteConfigUtils: RemoteConfigUtils
+
     fun init(appContext: BlinkitApplication, remoteConfigUtils: RemoteConfigUtils) {
+        this.remoteConfigUtils = remoteConfigUtils
         CleverTapAPI.enableXiaomiPushOn(PushConstants.XIAOMI_MIUI_DEVICES)
         cleverTapAPI = CleverTapAPI.getDefaultInstance(appContext.applicationContext)
         cleverTapAPI?.ctPushNotificationListener = this
@@ -56,11 +66,6 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
     private fun notificationClicked(properties: HashMap<String, Any?>) {
         properties[Constants.EVENT_NAME] = EventConstants.Name.CLEVERTAP_NOTIFICATION_CLICKED
         InteractionAnalytics.trackClick(properties)
-    }
-
-    private fun notificationViewed(properties: HashMap<String, Any?>) {
-        properties[Constants.EVENT_NAME] = EventConstants.Name.CLEVERTAP_NOTIFICATION_VIEWED
-        ImpressionAnalytics.viewShown(properties)
     }
 
     private fun initNotificationChannels(
@@ -115,11 +120,9 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
         }
     }
 
-    private fun getEventProperties(payload: HashMap<String, Any?>): HashMap<String, Any?> {
-        val properties = HashMap<String, Any?>()
-        properties[CAMPAIGN_ID] = payload[WZRK_ID].toString().split("_").toTypedArray()[0]
-        properties[NOTIFICATION_TYPE] = EventConstants.Value.NotificationType.PUSH
-        return properties
+    // Slowly increasing time function up to 5 mins with an interval of 30 secs
+    private fun getDelayIntervalForPNs(): Long {
+        return ceil((0..1000).random().toDouble().pow(1/3.toDouble())).toInt() * 30L
     }
 
     fun handleNotification(payloadBundle: Bundle?) {
@@ -138,11 +141,24 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
                         BaseFcmService.CT_NOTIFICATION_DEEPLINK,
                         NotificationUtil.getUpdatedDeeplink(payloadBundle.toHashMap())
                     )
-                    CleverTapAPI.createNotification(
-                        BlinkitApplication.applicationContext(),
-                        payloadBundle
-                    )
-                    notificationViewed(getEventProperties(payloadBundle.toHashMap()))
+                    if (remoteConfigUtils.isNotificationDeferEnabled) {
+                        BlinkitApplication.applicationContext()?.let {
+                            val data = Data.Builder()
+                            data.putAll(payloadBundle.toHashMap())
+                            val notificationDeferWork =
+                                OneTimeWorkRequest.Builder(NotificationDeferWorker::class.java)
+                                    .setInitialDelay(getDelayIntervalForPNs(), TimeUnit.SECONDS)
+                                    .setInputData(data.build())
+                                    .build()
+                            WorkManager.getInstance(it).enqueue(notificationDeferWork)
+                        }
+                    } else {
+                        CleverTapAPI.createNotification(
+                            BlinkitApplication.applicationContext(),
+                            payloadBundle
+                        )
+                        notificationViewed(getEventProperties(payloadBundle.toHashMap()))
+                    }
                 }
             }
         } catch (e: Exception) {
@@ -155,5 +171,43 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
             handleNotification(it)
             Log.e(TAG, "onPushAmpPayloadReceived: $extras", CommonLib.Priority.HIGH)
         }
+    }
+}
+
+private fun getEventProperties(payload: HashMap<String, Any?>): HashMap<String, Any?> {
+    val properties = HashMap<String, Any?>()
+    properties[CAMPAIGN_ID] = payload[WZRK_ID].toString().split("_").toTypedArray()[0]
+    properties[NOTIFICATION_TYPE] = EventConstants.Value.NotificationType.PUSH
+    return properties
+}
+
+private fun notificationViewed(properties: HashMap<String, Any?>) {
+    properties[Constants.EVENT_NAME] = EventConstants.Name.CLEVERTAP_NOTIFICATION_VIEWED
+    ImpressionAnalytics.viewShown(properties)
+}
+
+class NotificationDeferWorker constructor(
+    private val ctx: Context,
+    params: WorkerParameters,
+): CoroutineWorker(ctx, params) {
+    override suspend fun doWork(): Result {
+        val payloadBundle = Bundle()
+        inputData.keyValueMap.forEach { entry ->
+            (entry.value as? String)?.let {
+                payloadBundle.putString(entry.key, it)
+            } ?: kotlin.run {
+                Log.e(
+                    "NOTIF_PROP_DROPPED",
+                    "The value was not string for the key - " + entry.key,
+                    CommonLib.Priority.VERY_HIGH
+                )
+            }
+        }
+        CleverTapAPI.createNotification(
+            ctx,
+            payloadBundle
+        )
+        notificationViewed(getEventProperties(payloadBundle.toHashMap()))
+        return Result.success()
     }
 }

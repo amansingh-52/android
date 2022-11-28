@@ -35,6 +35,7 @@ import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.interfaces.StatusBarCallback
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
+import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.ActivityLoginBinding
 import com.grofers.customerapp.ui.screens.login.interfaces.ButtonClickListener
@@ -121,7 +122,10 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
                 redirectUrl = intent.getStringExtra(CommonLib.BundleConstants.REDIRECT_DEEPLINK)
                 bundle?.putString(CommonLib.BundleConstants.REFERRAL_CODE, referralCode)
                 bundle?.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
-                bundle?.putString(CommonLib.BundleConstants.SOURCE, loginArgumentsModel?.source?.toString())
+                bundle?.putString(
+                    CommonLib.BundleConstants.SOURCE,
+                    loginArgumentsModel?.source?.toString()
+                )
                 bundle?.putBoolean(CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, oneTapOtpRequest)
                 var isReferralFlowEnabled = false
                 isReferralFlowEnabled = isReferralFlowEnabled || !TextUtils.isEmpty(referralCode)
@@ -206,7 +210,11 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
                     showGrofersToast(getString(R.string.logged_in_text))
                     finishActivityWithSuccess(verification)
                     BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()
-                    BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(UserModel(verification.user?.id.toString()))
+                    BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
+                        UserModel(
+                            verification.user?.id.toString()
+                        )
+                    )
                     trackLoginSuccessful(EventConstants.Key.Login.OTP)
                 } else {
                     if (::runnable.isInitialized) {
@@ -250,6 +258,13 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
                     CommonLib.BundleConstants.LOGIN_TYPE_KEY, -1
                 )
             )
+            intent.putExtra(
+                CommonLib.BundleConstants.FETCH_CONFIG_STATE,
+                when (loginArgumentsModel.source) {
+                    LoginEntrySource.APP_LAUNCH -> FetchConfigState.ONBOARDING_LOGIN
+                    else -> FetchConfigState.PROFILE_LOGIN
+                }
+            )
             setResult(RESULT_OK, intent)
         }
         finish()
@@ -290,7 +305,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
             ID_NU_LOGIN -> {
                 if (!isActivityDestroyed() && !isFinishing && isInstanceStateRestored) {
                     val fragment = FragmentLogin()
-                    phone?.let {  bundle?.putString(CommonLib.BundleConstants.PHONE, it) }
+                    phone?.let { bundle?.putString(CommonLib.BundleConstants.PHONE, it) }
                     fragment.arguments = bundle
                     supportFragmentManager.beginTransaction()
                         .replace(R.id.login_container, fragment, tag).commit()
@@ -359,8 +374,8 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
             } else if (trueError.errorType == TrueError.ERROR_TYPE_CONTINUE_WITH_DIFFERENT_NUMBER) {
                 supportFragmentManager.findFragmentByTag(FragmentLogin.TAG)
                     ?.takeIf { it.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) }?.let {
-                    (it as? FragmentLogin)?.showKeyboardAndFocusInputPhone()
-                }
+                        (it as? FragmentLogin)?.showKeyboardAndFocusInputPhone()
+                    }
             } else if (trueError.errorType == TrueError.ERROR_TYPE_TRUESDK_TOO_OLD) {
                 showGrofersToast(getString(R.string.truecaller_not_updated))
             } else if (trueError.errorType != TrueError.ERROR_TYPE_USER_DENIED && trueError.errorType != TrueError.ERROR_TYPE_UNAUTHORIZED_USER) {
@@ -427,7 +442,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
                                 user.phone ?: "",
                                 ""
                             ),
-                            user.name?:""
+                            user.name ?: ""
                         )
                     )
                 }
@@ -435,11 +450,25 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
                     showGrofersToast(it.message)
                 }
                 LoginSignUpUtils.requiresLogin = false
-                setResult(RESULT_OK)
+                setResult(
+                    RESULT_OK,
+                    Intent().putExtra(
+                        CommonLib.BundleConstants.FETCH_CONFIG_STATE,
+                        when (loginArgumentsModel.source) {
+                            LoginEntrySource.APP_LAUNCH -> FetchConfigState.ONBOARDING_LOGIN
+                            else -> FetchConfigState.PROFILE_LOGIN
+                        }
+                    )
+                )
                 finish()
                 DeeplinkHelper().handleDeeplinkPostLogin(this)
-            }else{
-                showGrofersToast(ResourceUtils.getString(R.string.verification_failed,Toast.LENGTH_SHORT))
+            } else {
+                showGrofersToast(
+                    ResourceUtils.getString(
+                        R.string.verification_failed,
+                        Toast.LENGTH_SHORT
+                    )
+                )
             }
         }
     }
@@ -455,7 +484,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
         const val CODE_UPDATE_COLORS = 1001
         const val CODE_FINISH = 1002
 
-        fun getModel(params: Map<String, Any>) : LoginModel {
+        fun getModel(params: Map<String, Any>): LoginModel {
             return LoginModel(params[CommonLib.BundleConstants.SOURCE] as? LoginEntrySource)
         }
     }
@@ -478,7 +507,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
 
     override fun <T> get(clazz: Class<T>): T? {
         return when {
-            clazz==TruecallerSdkManager::class.java ->  trueCallerSdkManger as? T?
+            clazz == TruecallerSdkManager::class.java -> trueCallerSdkManger as? T?
             else -> null
         }
     }

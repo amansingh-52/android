@@ -32,7 +32,7 @@ import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.base.ViewBindingActivity
-import com.zomato.commons.helpers.KeyboardVisibilityListener
+import com.zomato.android.zcommons.baseinterface.KeyboardVisibilityListener
 import com.zomato.commons.logging.ZLogger
 
 /**

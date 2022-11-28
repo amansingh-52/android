@@ -24,7 +24,7 @@ class NonServiceableViewActivity : ViewBindingActivity<ActivityNonServiceViewBin
 
         lifecycleScope.launch {
             ConfigCall.getAppConfigRefreshFlow().collectLatest {
-                if (it?.configData?.isServiceArea == true) finish()
+                if (it?.isServiceArea == true) finish()
             }
         }
     }

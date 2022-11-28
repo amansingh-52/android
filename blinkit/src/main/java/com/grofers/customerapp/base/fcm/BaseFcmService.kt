@@ -26,6 +26,8 @@ import com.grofers.customerapp.common.builderOneTimeRequest
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.models.notification.NotificationActions
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
+import com.grofers.customerapp.common.toHashMap
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.ui.screens.support.utils.Constants
 import com.zomato.commons.helpers.ResourceUtils
@@ -71,9 +73,9 @@ abstract class BaseFcmService : FirebaseMessagingService() {
             null
         }
 
-        when (uploadedImageBitmap) {
-            null -> {
-                context?.let { ctx ->
+        context?.let { ctx ->
+            when (uploadedImageBitmap) {
+                null -> {
                     val mBuilder: NotificationCompat.Builder = NotificationCompat.Builder(
                         ctx,
                         notificationChannelId
@@ -110,12 +112,9 @@ abstract class BaseFcmService : FirebaseMessagingService() {
                             }
                         }
                     }
-
                     notificationManager?.notify(notificationType, mBuilder.build())
                 }
-            }
-            else -> {
-                context?.let { ctx ->
+                else -> {
                     val mBuilder: Notification =
                         NotificationCompat.Builder(ctx, notificationChannelId)
                             .setLargeIcon(
@@ -146,6 +145,7 @@ abstract class BaseFcmService : FirebaseMessagingService() {
                     notificationManager?.notify(notificationType, mBuilder)
                 }
             }
+            DeeplinkSourceManager.notificationViewed(notificationBundle.toHashMap())
         }
     }
 

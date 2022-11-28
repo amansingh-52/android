@@ -16,11 +16,10 @@ import com.blinkit.blinkitCommonsKit.utils.util.DateTimeUtil
 import com.google.gson.Gson
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.configcall.ConfigCall
-import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
-import com.grofers.customerapp.ui.screens.address.locationPicker.models.LatLon
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.service.store.informationStripRuleset.actions.InformationStripRulesAction
 import com.zomato.commons.common.SingleLiveEvent
@@ -55,20 +54,15 @@ class HomeViewModel @Inject constructor() : BaseViewModel(),
     private var missingLocationPermissionPromptData: MissingLocationPermissionPromptData? = null
     private var isLocationRequestedInThisSession = false
 
-    fun fetchFeedAndConfigs(shouldFetchNearestAddress: Boolean, selectedAddress: Address?, fetchParallelFeed: Boolean = false, refreshFeedOnConfig: Boolean) {
+    fun fetchFeedAndConfigs(
+        fetchConfigState: FetchConfigState,
+        selectedAddress: Address?,
+    ) {
         viewModelScope.launch(apiCoroutineContext) {
-            val currentLocation = LatLon(
-                LocationHelper.getCurrentLat(),
-                LocationHelper.getCurrentLong()
-            )
             viewModelScope.launch(apiCoroutineContext) {
                 ConfigCall.fetchPrimaryConfigAndFeed(
-                    currentLocation,
-                    shouldFetchNearestAddress = shouldFetchNearestAddress,
-                    selectedAddress,
-                    remoteConfigUtils,
-                    fetchParallelFeed,
-                    refreshFeedOnConfig
+                    fetchConfigState,
+                    selectedAddress
                 )
             }
             viewModelScope.launch(apiCoroutineContext) {
