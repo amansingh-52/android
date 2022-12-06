@@ -168,7 +168,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
             .add(R.id.login_container, fragmentLogin, FragmentLogin.TAG).commit()
     }
 
-    fun trackLoginSuccessful(loginMode: String) {
+    override fun trackLoginSuccessful(loginMode: String) {
         val analyticMap = hashMapOf<String, Any?>()
         analyticMap["login_method"] = loginMode
         analyticMap["user_phone"] = PreferencesManager.get(
@@ -390,6 +390,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
             onFailureProfileShared(error)
         }
     }
+
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && lifecycle.currentState.isAtLeast(

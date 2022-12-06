@@ -28,6 +28,7 @@
         <package android:name="com.google.android.apps.messaging" />
         <package android:name="com.android.mms" />
         <package android:name="com.Slack" />
+        <package android:name="com.application.zomato" />
     </queries>
 
     <uses-feature android:name="android.hardware.camera" /> <!-- Dangerous permissions -->

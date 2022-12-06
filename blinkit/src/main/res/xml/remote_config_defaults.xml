@@ -635,4 +635,8 @@
         <key>is_notif_defer_enabled</key>
         <value>false</value>
     </entry>
+    <entry>
+        <key>is_login_with_z_enabled</key>
+        <value>false</value>
+    </entry>
 </defaultsMap>

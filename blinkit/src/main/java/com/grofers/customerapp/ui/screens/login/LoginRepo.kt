@@ -35,7 +35,16 @@ class LoginRepo: BaseApiPageFetcher<Verification>, RetrofitRepo<LoginApi>(LoginA
         return service.verifyTruecaller(params.toMap())
     }
 
-    override suspend fun fetchPageDataFromApi(apiParams: ApiParams?, forceRefresh: Boolean): Verification? {
+    suspend fun verifyZlogin(ztoken: String): Verification {
+        val params: HashMap<String, String> = HashMap()
+        params[ApiConstants.Params.ZTOKEN] = ztoken
+        return service.verifyZlogin(params.toMap())
+    }
+
+    override suspend fun fetchPageDataFromApi(
+        apiParams: ApiParams?,
+        forceRefresh: Boolean
+    ): Verification? {
         return null
     }
 }
