@@ -723,7 +723,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                                 if (NetworkUtils.isNetworkAvailable(context)) NoContentViewType.TYPE_SOMETHING_WRONG
                                 else NoContentViewType.TYPE_NO_INTERNET
                             ncvTextButtonRefreshClickListener = OnButtonClickListener {
-                                refreshConfig(FetchConfigState.ERRORED_RETRY)
+                                performLocationOrFeedFetch()
                             }
                         })
                     }
