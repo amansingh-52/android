@@ -74,8 +74,6 @@
 
     <string name="iconfont_my_location_precise" translatable="false">&#xe894;</string>
     <string name="nothing_here">Nothing here yet</string>
-    <string name="no_results_found">Sorry, no results found</string>
-    <string name="try_with_fewer_filters">Try again with fewer filters</string>
     <string name="no_balance">No balance</string>
     <string name="empty_order">Oops, you haven’t placed an order yet</string>
     <string name="no_saved_address">You have no saved addresses</string>
@@ -117,6 +115,8 @@
 
     <string name="about_us_url">https://grofers.com/aboutus</string>
     <string name="about_us_v">v%1$s</string>
+
+    <string name="search">Search</string>
 
     <string name="contacts_perm_never_ask_msg">You have denied permission to access contacts. Please enable it from the \'Settings\' section of your phone.</string>
     <string name="location_perm_post_never_ask_msg">You have denied the location permission. Please enable it from the \'Settings\' section of your phone.</string>
