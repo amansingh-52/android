@@ -36,6 +36,7 @@ import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.BlinkitActionKey
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.LocationPromptCallback
+import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
@@ -46,6 +47,7 @@ import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
@@ -109,11 +111,14 @@ import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.SplashListener
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
+import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
+import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
+import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
 import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.commons.helpers.ResourceUtils
@@ -122,6 +127,7 @@ import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
+import com.zomato.ui.atomiclib.utils.activity
 import com.zomato.ui.atomiclib.utils.runSafely
 import com.zomato.ui.atomiclib.utils.setMargin
 import com.zomato.ui.lib.data.interfaces.TopLevelNavigator
@@ -225,20 +231,20 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
 
             override fun showLoader() {
-                if (isInStartedState() && isFeedShown) {
+                if (CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
                     homeViewModel.setLoadingOverlay()
                 }
             }
 
             override fun hideLoader() {
-                if (isInStartedState() && isFeedShown) {
+                if (CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
                     homeViewModel.removeOverlay()
                 }
             }
 
             override fun failed() {
-                if (isInStartedState()) {
-                    homeViewModel.setLocationError()
+                if (CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
+                    openAddressBottomSheet()
                 }
             }
         }
@@ -344,6 +350,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         trackAppLaunch()
+        GlobalAppStore.getStore()
+            .dispatch(PaymentFlowActions.RequestPaymentClientCreation(PaymentServiceType.BLINKIT.value))
         savedInstanceState?.let {
             intentDeeplink = it.getString(CommonLib.BundleConstants.HOME_INTENT_DEEPLINK)
         } ?: run {
@@ -619,6 +627,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun setUpViews() {
+        QuickDeliveryLib.getStackManager().startStack(QuickDeliveryLib.SDK_ROOT_STACK)
         defaultNavigationBarColor = window.navigationBarColor
         window.navigationBarColor = ResourceUtils.getColor(R.color.splash_color)
         setUpViewPager()
