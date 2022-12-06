@@ -32,10 +32,13 @@ import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsCode.common.address.models.locationPicker.LocationInfo
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.BlinkitActionKey
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.LocationPromptCallback
+import com.blinkit.blinkitCommonsKit.base.constants.RenderedPage
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
@@ -56,12 +59,13 @@ import com.blinkit.commonWidgetizedUiKit.ui.data.WidgetizedBottomSheetData
 import com.blinkit.commonWidgetizedUiKit.ui.data.utils.InfoStripDataHolder
 import com.blinkit.commonWidgetizedUiKit.ui.view.CommonWidgetizedBottomSheetFragment
 import com.blinkit.commonWidgetizedUiKit.ui.view.CommonWidgetizedFragment
+import com.blinkit.blinkitCommonsKit.base.interaction.PageRenderingLifecycleCallback
 import com.blinkit.commonWidgetizedUiKit.ui.viewmodel.CommonWidgetizedSharedViewModel
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
-import com.grofers.blinkitanalytics.identification.model.AcquisitionModel
 import com.grofers.blinkitanalytics.events.models.EventConstants
+import com.grofers.blinkitanalytics.identification.model.AcquisitionModel
 import com.grofers.blinkitanalytics.identification.model.SessionLaunchModel
 import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.R
@@ -71,16 +75,16 @@ import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeeplinkException
-import com.grofers.customerapp.common.*
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.common.isAppFlyersLink
+import com.grofers.customerapp.common.isBranchAppLink
 import com.grofers.customerapp.common.models.application.FetchConfigState
+import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.core.logger.Log
-import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.databinding.ActivityHomeBinding
-import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarHelper
 import com.grofers.customerapp.ui.aerobar.AeroBarObservable
@@ -127,7 +131,6 @@ import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
-import com.zomato.ui.atomiclib.utils.activity
 import com.zomato.ui.atomiclib.utils.runSafely
 import com.zomato.ui.atomiclib.utils.setMargin
 import com.zomato.ui.lib.data.interfaces.TopLevelNavigator
@@ -153,7 +156,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     OnTabReselectedListener, LocationSelectedListener, AeroBarObservable, ILogoutInteractor,
     SubTabToTabsFragmentCommunicator, ViewStateListener, AerobarLayoutListener,
     ILoginInteractor, InteractionClickHandler, Provider, FeedFragment.FeedCallback,
-    LocationPromptCallback, GenericActionsCallback, SplashListener {
+    LocationPromptCallback, GenericActionsCallback, SplashListener,
+    PageRenderingLifecycleCallback {
 
     @Inject
     lateinit var inAppUpdateHandler: InAppUpdateHandler
@@ -1269,6 +1273,15 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     override fun onAnimationEnd() {
         lifecycleScope.launchWhenResumed {
             onAnimationFinished()
+        }
+    }
+
+    override fun onPageRenderingCompleted(pageName: String?) {
+        pageName.let { url ->
+            if (url == RenderedPage.FEED.pageName) {
+                PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.FEED_PAGE_LAUNCH_TO_RENDER)
+                PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER)
+            }
         }
     }
 }
