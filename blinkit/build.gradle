@@ -23,9 +23,9 @@ RR  -> MINOR APP VERSION
 PP  -> PATCH VERSION
 */
 // Documentation : https://grofers.atlassian.net/wiki/spaces/PF/pages/2729017347/App+Versioning
-// eg. (280142510) -> MAJOR APP VER: 014 | PROD/BETA VERSION: 24/25 | MINOR VERSION: 1 | PATCH VERSION: 0
-def appVersionCode = 280142510 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
-def appVersionName = "14.25.1.0" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
+// eg. (280142600) -> MAJOR APP VER: 014 | PROD/BETA VERSION: 26/27 | MINOR VERSION: 0 | PATCH VERSION: 0
+def appVersionCode = 280142600 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
+def appVersionName = "14.26.0.0" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
 
 def appApiVersionCode = appVersionCode % 100000000
 
