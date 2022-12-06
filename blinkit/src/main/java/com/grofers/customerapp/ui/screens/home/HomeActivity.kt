@@ -231,19 +231,19 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
 
             override fun showLoader() {
-                if (CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
+                if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
                     homeViewModel.setLoadingOverlay()
                 }
             }
 
             override fun hideLoader() {
-                if (CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
+                if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
                     homeViewModel.removeOverlay()
                 }
             }
 
             override fun failed() {
-                if (CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
+                if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
                     openAddressBottomSheet()
                 }
             }
