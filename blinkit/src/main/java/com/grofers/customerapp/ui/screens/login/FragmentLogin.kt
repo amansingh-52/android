@@ -290,7 +290,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     }
 
     private fun setupZButton() {
-        if((activity as? ActivityLogin)?.remoteConfigUtils?.isLoginWithZEnabled == true && !BuildConfig.DEBUG) {
+        if (!BuildConfig.DEBUG && (activity as? ActivityLogin)?.remoteConfigUtils?.isLoginWithZEnabled == true) {
             val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
             val canZomatoAppHandleLoginConsent =
                 activity?.packageManager?.let { intent.resolveActivity(it) } != null
@@ -312,6 +312,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
             }
             if (canZomatoAppHandleLoginConsent && isUserLoggedInOnZomato) {
                 binding.zButton.visibility = View.VISIBLE
+                binding.zGroup.visibility = View.VISIBLE
                 return
             }
         }
@@ -319,14 +320,8 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     }
 
     private fun setDefaultScreen() {
-        binding.zGroup.visibility = View.INVISIBLE
-        binding.zButton.visibility = View.GONE
-        binding.fillSheet.setPadding(
-            binding.fillSheet.paddingLeft,
-            binding.fillSheet.paddingTop,
-            binding.fillSheet.paddingRight,
-            ResourceUtils.getDimensionAsInt(R.dimen.dimen_40)
-        )
+        binding.zGroup.visibility = View.GONE
+        binding.zButton.visibility = View.INVISIBLE
         setupTrueCaller()
     }
 
