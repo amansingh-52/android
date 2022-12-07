@@ -32,12 +32,12 @@ import com.grofers.customerapp.common.location.models.LocationConfigs
 import com.grofers.customerapp.common.location.utils.SSIDLocationUtils
 import com.grofers.customerapp.core.logger.Log
 import com.zomato.commons.logging.ZLogger
+import java.lang.ref.WeakReference
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.lang.ref.WeakReference
 
 object DeviceLocation : LocationListener {
     private const val LOCATION_SETTINGS = 111
