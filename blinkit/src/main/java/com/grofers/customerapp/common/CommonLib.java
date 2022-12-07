@@ -1593,7 +1593,7 @@ public class CommonLib {
 
         public static final String HAS_USER_RATED_ON_PLAYSTORE = "has_user_rated_on_playstore";
 
-        public static final String APP_LAUNCH_COUNT = "app_launch_count";
+        public static final String APP_LAUNCH_TO_FEED_RENDER_COUNT = "app_launch_to_feed_render_count";
 
         public static final String SHOW_RATE_US_ON_HOME_PAGE = "show_rate_us_on_home_page";
 

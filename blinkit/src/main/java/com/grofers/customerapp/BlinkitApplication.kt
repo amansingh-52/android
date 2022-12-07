@@ -270,7 +270,8 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
                 locationUpdateType: LocationUpdateType
             ) {
                 val locationManager = getSystemService(LOCATION_SERVICE) as? LocationManager?
-                if ((PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, activity)
+                if ((PermissionUtils.hasPermission(
+                        PermissionUtils.REQUEST_LOCATION, activity)
                             && LocationHelper.isProviderEnabled(locationManager)
                             && ActivityCompat.checkSelfPermission(
                         activity,

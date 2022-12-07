@@ -33,6 +33,8 @@ def appApiVersionCode = appVersionCode % 100000000
 def rnBundleVersionCode = 1009002001
 def rnBundleVersionName = "9.2.1"
 
+def rootConfiguration = rootProject.ext
+
 android {
     lintOptions {
         checkReleaseBuilds false
@@ -44,10 +46,10 @@ android {
         viewBinding true
     }
 
-    compileSdk 31
+    compileSdk rootConfiguration.compileSdkVersion
     defaultConfig {
         minSdk 21
-        targetSdk 31
+        targetSdk rootConfiguration.targetSdkVersion
 
         applicationId defaultApplicationId
 
@@ -137,7 +139,6 @@ android {
     kotlinOptions { jvmTarget = "11" }
 }
 
-def rootConfiguration = rootProject.ext
 
 repositories {
     flatDir {

@@ -639,4 +639,8 @@
         <key>is_login_with_z_enabled</key>
         <value>false</value>
     </entry>
+    <entry>
+        <key>min_app_launch_count_for_notification_prompt</key>
+        <value>3</value>
+    </entry>
 </defaultsMap>
