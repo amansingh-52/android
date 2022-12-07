@@ -167,6 +167,11 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        setupZButton()
+    }
+
     private fun setupEditTextView() {
         if (mPhone != "") {
             binding.inputPhone.setText(mPhone)
@@ -524,7 +529,6 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         setupViewModel()
         setupListener()
         initListeners()
-        setupZButton()
         setupEditTextView()
     }
 
