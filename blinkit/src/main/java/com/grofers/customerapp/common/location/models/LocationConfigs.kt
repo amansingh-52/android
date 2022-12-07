@@ -13,20 +13,17 @@ data class LocationConfigs(
     var useLocationFromCache: Boolean = false,
 
     @Expose @SerializedName("max_accuracy_in_metes")
-    var maxAccuracyInMeters: Double = 100.0,
+    var maxAccuracyInMeters: Double = 50.0,
 
     @Expose @SerializedName("max_fetch_timeout_in_ms")
-    var maxFetchTimeoutInMs: Long = 5000,
+    var maxFetchTimeoutInMs: Long = 500,
 
     @Expose @SerializedName("max_resolution_retry_count")
-    var maxResolutionRetryCount: Long = 5,
+    var maxResolutionRetryCount: Long = 50,
 
     @Expose @SerializedName("update_interval_in_ms")
-    var updateIntervalInMs: Long = 5000,
+    var updateIntervalInMs: Long = 500,
 
     @Expose @SerializedName("fastest_update_interval_in_ms")
-    var fastestUpdateIntervalInMs: Long = 2000,
-
-    @Expose @SerializedName("cancel_location_fetch_timeout")
-    var cancelLocationFetchTimeout: Long = 10000,
+    var fastestUpdateIntervalInMs: Long = 200,
 ) : Serializable

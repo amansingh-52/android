@@ -47,7 +47,6 @@ import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
-import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
@@ -127,7 +126,6 @@ import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
-import com.zomato.ui.atomiclib.utils.activity
 import com.zomato.ui.atomiclib.utils.runSafely
 import com.zomato.ui.atomiclib.utils.setMargin
 import com.zomato.ui.lib.data.interfaces.TopLevelNavigator
@@ -231,20 +229,20 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
 
             override fun showLoader() {
-                if (CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
+                if (isInStartedState() && isFeedShown) {
                     homeViewModel.setLoadingOverlay()
                 }
             }
 
             override fun hideLoader() {
-                if (CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
+                if (isInStartedState() && isFeedShown) {
                     homeViewModel.removeOverlay()
                 }
             }
 
             override fun failed() {
-                if (CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
-                    openAddressBottomSheet()
+                if (isInStartedState()) {
+                    homeViewModel.setLocationError()
                 }
             }
         }
