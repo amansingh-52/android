@@ -98,6 +98,9 @@ class NotificationActivity : BaseActivity<ActivityNotificationBinding>(), CTInbo
 
         override fun onRightIconClick() {
         }
+
+        override fun onRightTitleClick() {
+        }
     }
 
     companion object {

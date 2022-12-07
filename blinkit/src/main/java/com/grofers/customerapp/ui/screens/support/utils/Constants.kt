@@ -22,5 +22,11 @@ object Constants {
     const val FIREBASE_APP_INSTANCE_ID = "firebase_app_instance_id"
     const val FAILED_API_RESPONSE_CODE = -1
     const val APPSFLYER_APP_INSTANCE_ID = "appsflyer_app_instance_id"
+    const val ZOMATO_LOGIN_CONSENT_SCREEN = "com.application.zomato.loginConsent"
+    const val CLIENT_ID = "client_id"
+
+    const val ZOMATO_CONTENT_PROVIDER_LOGIN_BUTTON = "content://com.application.zomato.ZomatoDataContentProvider/show_login_button"
+    const val ZOMATO_SHOW_LOGIN_BUTTON = "show_login_button"
+    const val TOKEN = "token"
 
 }

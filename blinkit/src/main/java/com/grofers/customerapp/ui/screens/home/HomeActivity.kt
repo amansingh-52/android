@@ -35,22 +35,32 @@ import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.BlinkitActionKey
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
-import com.blinkit.blinkitCommonsKit.base.action.interfaces.LocationPromptCallback
+import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHandler
+import com.blinkit.blinkitCommonsKit.base.constants.RenderedPage
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
+import com.blinkit.blinkitCommonsKit.base.interaction.PageRenderingLifecycleCallback
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys.NOTIFICATION_PERMISSION_STATE
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
+import com.blinkit.blinkitCommonsKit.models.PromptType
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
+import com.blinkit.blinkitCommonsKit.utils.NotificationPermissionState
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
+import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
+import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
 import com.blinkit.commonWidgetizedUiKit.ui.data.WidgetizedBottomSheetData
 import com.blinkit.commonWidgetizedUiKit.ui.data.utils.InfoStripDataHolder
 import com.blinkit.commonWidgetizedUiKit.ui.view.CommonWidgetizedBottomSheetFragment
@@ -59,8 +69,8 @@ import com.blinkit.commonWidgetizedUiKit.ui.viewmodel.CommonWidgetizedSharedView
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
-import com.grofers.blinkitanalytics.identification.model.AcquisitionModel
 import com.grofers.blinkitanalytics.events.models.EventConstants
+import com.grofers.blinkitanalytics.identification.model.AcquisitionModel
 import com.grofers.blinkitanalytics.identification.model.SessionLaunchModel
 import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.R
@@ -69,17 +79,18 @@ import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.CommonLib.SharedPrefsKeys.APP_LAUNCH_TO_FEED_RENDER_COUNT
 import com.grofers.customerapp.common.DeeplinkException
-import com.grofers.customerapp.common.*
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.common.isAppFlyersLink
+import com.grofers.customerapp.common.isBranchAppLink
 import com.grofers.customerapp.common.models.application.FetchConfigState
+import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.core.logger.Log
-import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
 import com.grofers.customerapp.databinding.ActivityHomeBinding
-import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarHelper
 import com.grofers.customerapp.ui.aerobar.AeroBarObservable
@@ -119,10 +130,10 @@ import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerob
 import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
 import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
 import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
-import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.logging.ZCrashLogger
+import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
@@ -143,7 +154,6 @@ import org.json.JSONObject
 import timber.log.Timber
 import java.util.*
 import javax.inject.Inject
-import kotlin.collections.HashMap
 
 
 @AndroidEntryPoint
@@ -151,7 +161,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     OnTabReselectedListener, LocationSelectedListener, AeroBarObservable, ILogoutInteractor,
     SubTabToTabsFragmentCommunicator, ViewStateListener, AerobarLayoutListener,
     ILoginInteractor, InteractionClickHandler, Provider, FeedFragment.FeedCallback,
-    LocationPromptCallback, GenericActionsCallback, SplashListener {
+    GenericActionsCallback, SplashListener, IPermissionRequestHandler,
+    PageRenderingLifecycleCallback {
 
     @Inject
     lateinit var inAppUpdateHandler: InAppUpdateHandler
@@ -168,7 +179,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private var isAerobarAvailable = false
     private var shouldShowCartStripAndAerobar = true
     private var isFeedShown = false
+    private var isFeedRendered = false
     private val localPageId = UUID.randomUUID().toString().hashCode()
+    override val permissionRequester = BasePermissionRequester(this, {}, {})
 
     private var intentDeeplink: String? = null
     private var processedDeeplink: String? = null
@@ -229,20 +242,20 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
 
             override fun showLoader() {
-                if (isInStartedState() && isFeedShown) {
+                if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
                     homeViewModel.setLoadingOverlay()
                 }
             }
 
             override fun hideLoader() {
-                if (isInStartedState() && isFeedShown) {
+                if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
                     homeViewModel.removeOverlay()
                 }
             }
 
             override fun failed() {
-                if (isInStartedState()) {
-                    homeViewModel.setLocationError()
+                if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
+                    openAddressBottomSheet()
                 }
             }
         }
@@ -485,15 +498,15 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     .setInterpolator(FastOutSlowInInterpolator())
                     .translationY(0F)
                     .setListener(object : Animator.AnimatorListener {
-                        override fun onAnimationStart(animation: Animator?) {
+                        override fun onAnimationStart(animation: Animator) {
                             binding.bottomNavBar.visibility = View.VISIBLE
                         }
 
-                        override fun onAnimationEnd(animation: Animator?) {}
+                        override fun onAnimationEnd(animation: Animator) {}
 
-                        override fun onAnimationCancel(animation: Animator?) {}
+                        override fun onAnimationCancel(animation: Animator) {}
 
-                        override fun onAnimationRepeat(animation: Animator?) {}
+                        override fun onAnimationRepeat(animation: Animator) {}
                     })
             }
         }
@@ -507,15 +520,15 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     .setDuration(ANIMATION_DURATION)
                     .translationY(this.height.toFloat())
                     .setListener(object : Animator.AnimatorListener {
-                        override fun onAnimationStart(animation: Animator?) {}
+                        override fun onAnimationStart(animation: Animator) {}
 
-                        override fun onAnimationEnd(animation: Animator?) {
+                        override fun onAnimationEnd(animation: Animator) {
                             binding.bottomNavBar.visibility = View.GONE
                         }
 
-                        override fun onAnimationCancel(animation: Animator?) {}
+                        override fun onAnimationCancel(animation: Animator) {}
 
-                        override fun onAnimationRepeat(animation: Animator?) {}
+                        override fun onAnimationRepeat(animation: Animator) {}
                     })
             }
         }
@@ -721,7 +734,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                                 if (NetworkUtils.isNetworkAvailable(context)) NoContentViewType.TYPE_SOMETHING_WRONG
                                 else NoContentViewType.TYPE_NO_INTERNET
                             ncvTextButtonRefreshClickListener = OnButtonClickListener {
-                                refreshConfig(FetchConfigState.ERRORED_RETRY)
+                                performLocationOrFeedFetch()
                             }
                         })
                     }
@@ -933,6 +946,21 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         if (LoginSignUpUtils.isUserLoggedIn()) {
             homeViewModel.fetchReferralPopup()
         }
+    }
+
+    private fun shouldShowNotificationPermission(): Boolean {
+        if (!AppPermissionHelper.isPermissionGranted(Manifest.permission.POST_NOTIFICATIONS, this)
+            && PreferencesManager.getInt(
+                APP_LAUNCH_TO_FEED_RENDER_COUNT,
+                0
+            ) >= remoteConfigUtils.getMinAppLaunchCountForNotificationPrompt
+        ) {
+            return PreferencesManager.get(
+                NOTIFICATION_PERMISSION_STATE,
+                NotificationPermissionState.PERMISSION_PROMPT_NOT_SHOWN.name
+            ) == NotificationPermissionState.PERMISSION_PROMPT_NOT_SHOWN.name
+        }
+        return false
     }
 
     private fun canPromptForLocationPermission(): Boolean {
@@ -1225,9 +1253,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         return homeViewModel.aerobarVisibilityLD
     }
 
-    override fun showLocationPermissionPrompt() {
+    private fun showPermissionPrompt() {
         if (canPromptForLocationPermission()) {
             promptForLocationPermission()
+        } else if (shouldShowNotificationPermission()) {
+            AppPermissionHelper.getPromptActionData(PromptType.PROMPT_TYPE_NOTIFICATION)
+                ?.let { ActionManager.performAction(this, it) }
         }
     }
 
@@ -1267,6 +1298,24 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     override fun onAnimationEnd() {
         lifecycleScope.launchWhenResumed {
             onAnimationFinished()
+        }
+    }
+
+    override fun onPageRenderingCompleted(pageName: String?) {
+        pageName.let { url ->
+            if (url == RenderedPage.FEED.pageName) {
+                PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.FEED_PAGE_LAUNCH_TO_RENDER)
+                PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER)
+                if (!isFeedRendered) {
+                    // It should be IntNow and not Int as we need to put real time count in Preferences
+                    PreferencesManager.putIntNow(
+                        APP_LAUNCH_TO_FEED_RENDER_COUNT,
+                        PreferencesManager.getInt(APP_LAUNCH_TO_FEED_RENDER_COUNT, 0) + 1
+                    )
+                    isFeedRendered = true
+                }
+                showPermissionPrompt()
+            }
         }
     }
 }

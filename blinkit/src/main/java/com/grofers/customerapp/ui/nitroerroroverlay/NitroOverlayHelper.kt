@@ -85,6 +85,32 @@ object NitroOverlayHelper {
                         }
                     }
 
+                    LoadingErrorState.CUSTOM -> {
+                        NitroOverlay<NitroOverlayData>(context).apply {
+                            setItem(NitroOverlayData().apply {
+                                overlayType = OverlayType.NO_CONTENT_VIEW
+                                overlaySizeType = getOverlaySizeType(
+                                    loadingErrorStateData.loadingErrorOverlaySizeType,
+                                    OverlaySizeType.MINI
+                                )
+                                ncvType = getEmptyNcvType(loadingErrorStateData)
+                                ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                    loadingErrorStateData.refreshClickListener?.onClick(it)
+                                }
+                                ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                    loadingErrorStateData.refreshClickListener?.onClick(it)
+                                }
+                                ncvData.bgColor = loadingErrorStateData.bgColor
+                                    ?: ResourceUtils.getColor(R.color.sushi_white)
+                                ncvData.imageUrl = loadingErrorStateData.imageUrl
+                                ncvData.titleText = loadingErrorStateData.heading?.text
+                                ncvData.subtitleText = loadingErrorStateData.subHeading?.text
+                                ncvData.textButtonData= loadingErrorStateData.textButtonData
+
+                            })
+                        }
+                    }
+
                     LoadingErrorState.NONE -> {
                         NitroOverlay<NitroOverlayData>(context).apply {
                             setItem(NitroOverlayData().apply {
@@ -247,7 +273,28 @@ object NitroOverlayHelper {
                                 overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
                             })
                         }
-
+                        LoadingErrorState.CUSTOM -> {
+                                setItem(NitroOverlayData().apply {
+                                    overlayType = OverlayType.NO_CONTENT_VIEW
+                                    overlaySizeType = getOverlaySizeType(
+                                        loadingErrorStateData.loadingErrorOverlaySizeType,
+                                        OverlaySizeType.MINI
+                                    )
+                                    ncvType = getEmptyNcvType(loadingErrorStateData)
+                                    ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+                                        loadingErrorStateData.refreshClickListener?.onClick(it)
+                                    }
+                                    ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                        loadingErrorStateData.refreshClickListener?.onClick(it)
+                                    }
+                                    ncvData.bgColor = loadingErrorStateData.bgColor
+                                        ?: ResourceUtils.getColor(R.color.sushi_white)
+                                    ncvData.imageUrl = loadingErrorStateData.imageUrl
+                                    ncvData.titleText = loadingErrorStateData.heading?.text
+                                    ncvData.subtitleText = loadingErrorStateData.subHeading?.text
+                                    ncvData.textButtonData= loadingErrorStateData.textButtonData
+                                })
+                        }
                         else -> {
                         }
                     }
@@ -337,7 +384,7 @@ object NitroOverlayHelper {
             ScreenType.ORDER_HISTORY -> NoContentViewType.TYPE_EMPTY_ORDER
             ScreenType.WALLET -> NoContentViewType.TYPE_EMPTY_WALLET
             ScreenType.FILTERS -> NoContentViewType.TYPE_EMPTY_FILTER
-            else -> NoContentViewType.TYPE_EMPTY_CONTENT
+            else -> NoContentViewType.TYPE_CUSTOM
         }
     }
 
@@ -353,6 +400,7 @@ object NitroOverlayHelper {
                 LoadingErrorOverlaySizeType.RECYCLER_VIEW_ITEM_FILL -> OverlaySizeType.RECYCLER_VIEW_ITEM_FILL
                 LoadingErrorOverlaySizeType.RECYCLER_VIEW_ITEM -> OverlaySizeType.RECYCLER_VIEW_ITEM
                 LoadingErrorOverlaySizeType.FULL_SCREEN_WITH_PADDING -> OverlaySizeType.FULL_SCREEN_WITH_PADDING
+                LoadingErrorOverlaySizeType.NO_CHANGE -> OverlaySizeType.NO_CHANGE
             }
         }
         return defaultValue

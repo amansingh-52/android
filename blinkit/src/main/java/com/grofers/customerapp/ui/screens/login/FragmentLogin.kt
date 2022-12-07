@@ -4,6 +4,8 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.location.Location
+import android.net.Network
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.Editable
@@ -22,6 +24,9 @@ import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
 import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.util.Supplier
+import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
@@ -29,6 +34,7 @@ import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
+import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
 import com.google.android.gms.auth.api.credentials.Credential
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -42,7 +48,14 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BFragmentLoginBinding
+import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
+import com.grofers.customerapp.ui.screens.login.models.Verification
+import com.grofers.customerapp.ui.screens.support.utils.Constants.CLIENT_ID
+import com.grofers.customerapp.ui.screens.support.utils.Constants.TOKEN
+import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_CONTENT_PROVIDER_LOGIN_BUTTON
+import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_LOGIN_CONSENT_SCREEN
+import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_SHOW_LOGIN_BUTTON
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils.RC_HINT
 import com.grofers.customerapp.utils.LoginSignUpUtils.fetchLoginHints
@@ -50,11 +63,19 @@ import com.grofers.customerapp.utils.LoginSignUpUtils.getIndianMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isSimCardPresent
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidIndiaMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidMobile
+import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.logging.ZCrashLogger
+import com.zomato.commons.network.utils.NetworkUtils
+import com.zomato.sushilib.annotations.ColorName
 import com.zomato.sushilib.atoms.drawables.SushiIconDrawable
+import com.zomato.ui.atomiclib.annotations.ButtonSize
+import com.zomato.ui.atomiclib.annotations.ButtonType
+import com.zomato.ui.atomiclib.annotations.VariationType
+import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.IconData
+import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.utils.setIconData
 import payments.zomato.paymentkit.nativeotp.view.DottedUnderlineSpan
@@ -63,6 +84,7 @@ import payments.zomato.paymentkit.nativeotp.view.DottedUnderlineSpan
 class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListener {
     private var isPhoneInputFocused = false
     private var mPhone = CommonLib.EMPTY_STRING
+    private var loginVM: LoginVM? = null
 
     private val source by lazy {
         arguments?.getString(CommonLib.BundleConstants.SOURCE)
@@ -79,6 +101,20 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
             ?: CommonLib.EMPTY_STRING
     }
 
+    private val zomatoConsentScreenLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                result.data?.getStringExtra(TOKEN)?.takeIf { it.isNotBlank() }?.let {
+                    loginVM?.verifyZlogin(it)
+                } ?: run {
+                    loginVM?.setButtonLoader(false)
+                    activity.showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
+                }
+            } else if (result.resultCode == Activity.RESULT_CANCELED) {
+                loginVM?.setButtonLoader(false)
+            }
+        }
+
     private fun setupView() {
         val screenWidth = CommonLib.getScreenWidth(context)
         binding.imageViewLogin.layoutParams.width = screenWidth
@@ -87,6 +123,13 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
             binding.textMainTermsContainer,
             ResourceUtils.getString(R.string.login_terms)
         )
+        binding.zButton.setButtonData(ButtonData().apply {
+            text = ResourceUtils.getString(R.string.z_login_text)
+            type = ButtonType.SOLID
+            size = ButtonSize.LARGE
+            bgColor = ColorData(type = ColorName.RED, tint = VariationType.VARIATION_500)
+        })
+        binding.zButton.showLoader(false)
         source?.let {
             when (it) {
                 LoginEntrySource.PROFILE.name -> {
@@ -124,6 +167,11 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        setupZButton()
+    }
+
     private fun setupEditTextView() {
         if (mPhone != "") {
             binding.inputPhone.setText(mPhone)
@@ -135,6 +183,10 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
             when (it.id) {
                 R.id.continue_button -> {
                     onContinueClicked()
+                }
+                R.id.z_button -> {
+                    onZButtonClicked()
+                    return
                 }
                 R.id.truecaller_button -> {
                     if (isTrueCallerPresent()) {
@@ -166,6 +218,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     private fun initListeners() {
         binding.continueButton.setOnClickListener(this)
         binding.truecallerButton.setOnClickListener(this)
+        binding.zButton.setOnClickListener(this)
         binding.skipLogin.setOnClickListener(this)
         binding.backButton.setOnClickListener(this)
         binding.inputPhone.setOnFocusChangeListener { v, event ->
@@ -241,6 +294,42 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         )
     }
 
+    private fun setupZButton() {
+        if (!BuildConfig.DEBUG && (activity as? ActivityLogin)?.remoteConfigUtils?.isLoginWithZEnabled == true) {
+            val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
+            val canZomatoAppHandleLoginConsent =
+                activity?.packageManager?.let { intent.resolveActivity(it) } != null
+            var isUserLoggedInOnZomato = false
+            val cursor = activity?.contentResolver?.query(
+                Uri.parse(ZOMATO_CONTENT_PROVIDER_LOGIN_BUTTON),
+                arrayOf(ZOMATO_SHOW_LOGIN_BUTTON),
+                null,
+                null,
+                null
+            )
+
+            cursor?.let {
+                if (it.moveToFirst()) {
+                    // A MatrixCursor is returned by ZomatoDataContentProvider
+                    isUserLoggedInOnZomato = it.getString(0).toBooleanStrictOrNull() ?: false
+                }
+                it.close()
+            }
+            if (canZomatoAppHandleLoginConsent && isUserLoggedInOnZomato) {
+                binding.zButton.visibility = View.VISIBLE
+                binding.zGroup.visibility = View.VISIBLE
+                return
+            }
+        }
+        setDefaultScreen()
+    }
+
+    private fun setDefaultScreen() {
+        binding.zGroup.visibility = View.GONE
+        binding.zButton.visibility = View.INVISIBLE
+        setupTrueCaller()
+    }
+
     private fun setupTrueCaller() {
         if (isTrueCallerPresent() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && BuildConfig.FLAVOR != HostAppFlavor.LIT.flavor) {
             binding.truecallerSection.visibility = View.VISIBLE
@@ -263,6 +352,17 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
 
     private fun onContinueClicked() {
         onGetOtpAction(null)
+    }
+
+    private fun onZButtonClicked() {
+        if (NetworkUtils.isNetworkAvailable(activity)) {
+            val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
+            intent.putExtra(CLIENT_ID, HostAppType.BLINKIT.type)
+            binding.zButton.showLoader(true)
+            zomatoConsentScreenLauncher.launch(intent)
+        } else {
+            activity.showGrofersToast(ResourceUtils.getString(R.string.emptycases_no_internet))
+        }
     }
 
     private fun onGetOtpAction(actionType: String?) {
@@ -296,6 +396,18 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
             )
         } else {
             context?.showGrofersToast("Please enter a valid phone number of 10 digits")
+        }
+    }
+
+    private fun setupViewModel() {
+        val supplier = Supplier { LoginVM(LoginRepo()) }
+        if (activity != null) {
+            loginVM = ViewModelProvider(
+                requireActivity(),
+                ViewModelProviderFactory(LoginVM::class.java, supplier)
+            ).get(
+                LoginVM::class.java
+            )
         }
     }
 
@@ -414,9 +526,34 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
 
     override fun setup() {
         setupView()
+        setupViewModel()
+        setupListener()
         initListeners()
-        setupTrueCaller()
         setupEditTextView()
+    }
+
+    private fun setupListener() {
+        loginVM?.showLoader?.observe(this) {
+            binding.zButton.showLoader(it)
+        }
+        loginVM?.verifyZloginLd?.observe(this) { verification: Verification? ->
+            if (verification?.isVerified == true) {
+                (activity as? VerifyPhoneCallback)?.let {
+                    it.onSuccessResponse(
+                        verification
+                    )
+                    it.trackLoginSuccessful(EventConstants.Key.Login.ZOMATO)
+                }
+            } else {
+                loginVM?.setButtonLoader(false)
+                activity.showGrofersToast(verification?.message)
+            }
+        }
+        loginVM?.isErrorLd?.observe(this) {
+            if (it) {
+                activity.showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
+            }
+        }
     }
 
     override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> BFragmentLoginBinding

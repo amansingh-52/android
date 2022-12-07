@@ -4,8 +4,12 @@ import com.grofers.customerapp.ui.screens.login.models.LogoutResponse
 import com.grofers.customerapp.ui.screens.login.models.NumberVerification
 import com.grofers.customerapp.ui.screens.login.models.Verification
 import okhttp3.ResponseBody
-import retrofit2.Response
-import retrofit2.http.*
+import retrofit2.http.FieldMap
+import retrofit2.http.FormUrlEncoded
+import retrofit2.http.GET
+import retrofit2.http.HeaderMap
+import retrofit2.http.POST
+import retrofit2.http.Query
 
 interface LoginApi {
     @FormUrlEncoded
@@ -22,6 +26,10 @@ interface LoginApi {
     @FormUrlEncoded
     @POST("v2/accounts/verify/phone/truecaller/")
     suspend fun verifyTruecaller(@FieldMap params: Map<String?, String?>?): Verification
+
+    @FormUrlEncoded
+    @POST("v2/accounts/verify/phone/zomato/")
+    suspend fun verifyZlogin(@FieldMap params: Map<String?, String?>?): Verification
 
     @GET("v2/accounts/user")
     suspend fun getAccountInfo(): Verification

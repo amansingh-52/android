@@ -1,8 +1,6 @@
 package com.grofers.customerapp.base
 
 import android.R
-import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Rect
 import android.net.ParseException
@@ -10,7 +8,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
-import android.provider.Settings
 import android.text.TextUtils
 import android.view.View
 import android.view.ViewTreeObserver.OnGlobalLayoutListener
@@ -28,8 +25,6 @@ import com.google.android.gms.location.LocationServices
 import com.grofers.customerapp.base.interfaces.ChangeFragment
 import com.grofers.customerapp.base.interfaces.PermissionListener
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.views.CustomDialogBox
-import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.base.ViewBindingActivity
 import com.zomato.android.zcommons.baseinterface.KeyboardVisibilityListener
@@ -353,7 +348,7 @@ abstract class BaseActivity<VB : ViewBinding> : ViewBindingActivity<VB>(), Chang
         val hasAskedBefore: MutableMap<Int, Boolean> = PermissionUtils.getHasAskedBeforeMap()
         when (requestCode) {
             PermissionUtils.REQUEST_CAMERA, PermissionUtils.REQUEST_STORAGE, PermissionUtils.REQUEST_LOCATION, PermissionUtils.REQUEST_EMAIL, PermissionUtils.REQUEST_CONTACT -> {
-                hasAskedBefore[requestCode] = true
+                 hasAskedBefore[requestCode] = true
                  PreferencesManager.putObject(CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE, hasAskedBefore);
                 if (verifyPermissions(grantResults)) {
                     permissionGranted(requestCode)
