@@ -163,6 +163,7 @@ object DeviceLocation : LocationListener {
      */
     private fun startLocationUpdates(isSkipCachedLocation: Boolean) {
         isWifiLocationFetched = false
+        isFallbackLocationJobCompleted = false
         context?.get()?.let { context ->
             if (locationConfigs.useLocationFromCache && !isSkipCachedLocation) {
                 CoroutineScope(Dispatchers.IO).launch {
