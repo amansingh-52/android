@@ -18,6 +18,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.viewbinding.ViewBinding
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.google.android.gms.appindexing.AppIndex
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.api.GoogleApiClient
@@ -292,7 +293,7 @@ abstract class BaseActivity<VB : ViewBinding> : ViewBindingActivity<VB>(), Chang
     }
 
     fun showDialog(dialogFragment: DialogFragment, tag: String?) {
-        if (!isActivityDestroyed() && !isFinishing && isInstanceStateRestored && !dialogFragment.isAdded) dialogFragment.show(
+        if (canHandleFragmentTransaction() && !dialogFragment.isAdded) dialogFragment.show(
             supportFragmentManager, tag
         )
     }
@@ -348,8 +349,11 @@ abstract class BaseActivity<VB : ViewBinding> : ViewBindingActivity<VB>(), Chang
         val hasAskedBefore: MutableMap<Int, Boolean> = PermissionUtils.getHasAskedBeforeMap()
         when (requestCode) {
             PermissionUtils.REQUEST_CAMERA, PermissionUtils.REQUEST_STORAGE, PermissionUtils.REQUEST_LOCATION, PermissionUtils.REQUEST_EMAIL, PermissionUtils.REQUEST_CONTACT -> {
-                 hasAskedBefore[requestCode] = true
-                 PreferencesManager.putObject(CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE, hasAskedBefore);
+                hasAskedBefore[requestCode] = true
+                PreferencesManager.putObject(
+                    CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE,
+                    hasAskedBefore
+                );
                 if (verifyPermissions(grantResults)) {
                     permissionGranted(requestCode)
                 } else {
@@ -369,7 +373,10 @@ abstract class BaseActivity<VB : ViewBinding> : ViewBindingActivity<VB>(), Chang
                 permsCodes[0] = PermissionUtils.REQUEST_STORAGE
                 permsCodes[1] = PermissionUtils.REQUEST_CAMERA
                 for (code in permsCodes) hasAskedBefore[code] = true
-                PreferencesManager.putObject(CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE, hasAskedBefore)
+                PreferencesManager.putObject(
+                    CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE,
+                    hasAskedBefore
+                )
                 if (verifyPermissions(grantResults)) {
                     permissionGranted(requestCode)
                 } else {
@@ -400,6 +407,10 @@ abstract class BaseActivity<VB : ViewBinding> : ViewBindingActivity<VB>(), Chang
     override fun onConnected(bundle: Bundle?) {}
     override fun onConnectionSuspended(i: Int) {}
     override fun onConnectionFailed(connectionResult: ConnectionResult) {}
+
+    protected fun canHandleFragmentTransaction(): Boolean {
+        return !CommonUtils.checkIfActivityIsDestroyed(this) && isInstanceStateRestored
+    }
 
     companion object {
         const val FROM_DEEPLINK = "fromDeepLink"

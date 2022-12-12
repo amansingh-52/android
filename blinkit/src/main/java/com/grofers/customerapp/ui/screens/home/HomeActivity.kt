@@ -254,7 +254,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
 
             override fun failed() {
-                if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
+                if (canHandleFragmentTransaction()) {
                     openAddressBottomSheet()
                 }
             }
