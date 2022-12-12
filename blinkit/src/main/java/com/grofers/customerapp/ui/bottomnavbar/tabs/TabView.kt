@@ -74,7 +74,7 @@ class TabView constructor(
             binding.lottie.setAnimationFromUrl(data.animation?.url)
             binding.lottie.repeatCount = data.animation?.repeatCount ?: 0
             binding.lottie.addAnimatorListener(object : Animator.AnimatorListener {
-                override fun onAnimationStart(animation: Animator?) {
+                override fun onAnimationStart(animation: Animator) {
                     /**
                      * Doing this instead of directly assigning in shouldAnimate as
                      * loading from url is slow sometimes and lottie is coming empty
@@ -83,13 +83,13 @@ class TabView constructor(
                     binding.icon.visibility = View.GONE
                 }
 
-                override fun onAnimationEnd(animation: Animator?) {
+                override fun onAnimationEnd(animation: Animator) {
                 }
 
-                override fun onAnimationCancel(animation: Animator?) {
+                override fun onAnimationCancel(animation: Animator) {
                 }
 
-                override fun onAnimationRepeat(animation: Animator?) {}
+                override fun onAnimationRepeat(animation: Animator) {}
             })
             post { binding.lottie.playAnimation() }
         }

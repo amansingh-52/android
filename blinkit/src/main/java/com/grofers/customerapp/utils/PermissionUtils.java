@@ -45,7 +45,9 @@ public class PermissionUtils {
     static {
         requestCodeMap.put(REQUEST_CAMERA, new String[]{Manifest.permission.CAMERA});
         requestCodeMap.put(REQUEST_LOCATION, new String[]{Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.ACCESS_FINE_LOCATION});
-        requestCodeMap.put(REQUEST_STORAGE, new String[]{Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE});
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
+            requestCodeMap.put(REQUEST_STORAGE, new String[]{Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE});
+        }
         requestCodeMap.put(REQUEST_EMAIL, new String[]{Manifest.permission.GET_ACCOUNTS});
         requestCodeMap.put(REQUEST_CONTACT, new String[]{Manifest.permission.READ_CONTACTS, Manifest.permission.GET_ACCOUNTS});
     }
@@ -63,10 +65,14 @@ public class PermissionUtils {
                 permissions = new String[] {Manifest.permission.CAMERA};
                 break;
             case REQUEST_CAM_STORAGE:
-                permissions = new String[] {Manifest.permission.CAMERA, Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE};
+                if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
+                    permissions = new String[] {Manifest.permission.CAMERA, Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE};
+                } else {
+                    permissions = new String[]{Manifest.permission.CAMERA, Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_AUDIO, Manifest.permission.READ_MEDIA_VIDEO};
+                }
                 break;
             case REQUEST_STORAGE:
-                permissions = new String[] {Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE};
+                permissions = new String[]{Manifest.permission.WRITE_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE};
                 break;
             case REQUEST_EMAIL:
                 permissions = new String[] {Manifest.permission.GET_ACCOUNTS};

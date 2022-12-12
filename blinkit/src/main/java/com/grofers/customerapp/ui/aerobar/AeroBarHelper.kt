@@ -84,7 +84,7 @@ object AeroBarHelper {
                             )
                         }
 
-                        override fun onAnimationEnd(animation: Animator?) {
+                        override fun onAnimationEnd(animation: Animator) {
                             val view = rootView.getChildAt(0)
                             if (view != null) {
                                 val layoutParams = view.layoutParams as FrameLayout.LayoutParams

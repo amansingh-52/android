@@ -5,6 +5,7 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.LinearLayout
 import androidx.annotation.StyleRes
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.BlinkitNoContentViewBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
@@ -17,13 +18,18 @@ import com.zomato.ui.atomiclib.annotations.ButtonType
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.ColorData
+import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.button.ButtonData
+import com.zomato.ui.atomiclib.data.image.ImageData
+import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.INVALID_INT
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModelInterface
+import com.zomato.ui.atomiclib.utils.setImageData
 import com.zomato.ui.atomiclib.utils.setTextData
+import com.zomato.ui.lib.utils.getActivity
 
 /**
  * Created by Karan Gourisaria on 11/04/22
@@ -92,11 +98,6 @@ class NoContentView @JvmOverloads constructor(
                 ncvData.imageDrawableId = R.drawable.empty_not_found
                 ncvData.titleTextId = R.string.nothing_here
             }
-            NoContentViewType.TYPE_EMPTY_FILTER -> {
-                ncvData.imageDrawableId = R.drawable.empty_not_found
-                ncvData.titleTextId = R.string.no_results_found
-                ncvData.subtitleTextId = R.string.try_with_fewer_filters
-            }
             NoContentViewType.TYPE_NO_LOCATION -> {
                 ncvData.imageDrawableId = R.drawable.emp_location_not_found
                 ncvData.titleTextId = R.string.location_not_found
@@ -115,9 +116,23 @@ class NoContentView @JvmOverloads constructor(
                 ncvData.imageDrawableId = R.drawable.no_orders
                 ncvData.titleTextId = R.string.empty_order
             }
+            NoContentViewType.TYPE_EMPTY_FILTER -> {
+                ncvData.imageDrawableId = R.drawable.empty_not_found
+                ncvData.titleTextId = R.string.no_results_found
+                ncvData.subtitleTextId = R.string.try_with_fewer_filters
+            }
             NoContentViewType.TYPE_EMPTY_WALLET -> {
                 ncvData.imageDrawableId = R.drawable.no_balance
                 ncvData.titleTextId = R.string.no_balance
+            }
+            NoContentViewType.TYPE_CUSTOM -> {
+                ncvData.imageUrl ?: run {
+                    ncvData.imageDrawableId = R.drawable.empty_not_found
+                }
+
+                ncvData.titleText ?: run {
+                    ncvData.titleTextId = R.string.nothing_here
+                }
             }
             else -> {
             }
@@ -136,8 +151,16 @@ class NoContentView @JvmOverloads constructor(
 
     fun setTextButtonClickListener(onButtonClickListener: OnButtonClickListener?) {
         binding.ncvTextButton.setOnClickListener {
-            if (NetworkUtils.isNetworkAvailable(context)) {
-                onButtonClickListener?.onClick(it)
+            if (ncvData.textButtonData != null) {
+                BlinkitCommonsKitInit.blinkitCommonsKitCallback.performActions(
+                    context.getActivity(), listOf(
+                        ncvData.textButtonData?.clickAction ?: ActionItemData()
+                    )
+                )
+            } else {
+                if (NetworkUtils.isNetworkAvailable(context)) {
+                    onButtonClickListener?.onClick(it)
+                }
             }
         }
     }
@@ -148,10 +171,16 @@ class NoContentView @JvmOverloads constructor(
                 visibility = VISIBLE
                 setImageResource(it)
             }
+        } ?: ncvData.imageUrl?.let { imageUrl ->
+            binding.ncvImage.apply {
+                visibility = VISIBLE
+                setImageData(ZImageData.create(ImageData(imageUrl)))
+            }
         } ?: run { binding.ncvImage.visibility = GONE }
 
         ncvData.bgColor.let {
-            binding.ncvLlContainer.setBackgroundColor(it ?: ResourceUtils.getColor(com.zomato.ui.lib.R.color.sushi_white))
+            binding.ncvLlContainer.setBackgroundColor(it
+                ?: ResourceUtils.getColor(com.zomato.ui.lib.R.color.sushi_white))
         }
 
         ncvData.titleText?.let {
@@ -180,17 +209,21 @@ class NoContentView @JvmOverloads constructor(
             }
         } ?: run { binding.ncvSolidButton.visibility = GONE }
 
-        ncvData.textButtonText?.let {
-            binding.ncvTextButton.apply {
-                visibility = VISIBLE
-                setButtonData(ButtonData().apply {
-                    text = it
-                    type = ButtonType.TEXT
-                    size = ButtonSize.LARGE
-                    color = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
-                })
-            }
-        } ?: run { binding.ncvTextButton.visibility = GONE }
+        ncvData.textButtonData?.let {
+            binding.ncvTextButton.setButtonDataWithVisibility(it)
+        } ?: run {
+            ncvData.textButtonText?.let {
+                binding.ncvTextButton.apply {
+                    visibility = VISIBLE
+                    setButtonData(ButtonData().apply {
+                        text = it
+                        type = ButtonType.TEXT
+                        size = ButtonSize.LARGE
+                        color = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
+                    })
+                }
+            } ?: run { binding.ncvTextButton.visibility = GONE }
+        }
     }
 
     fun freeMemory() {

@@ -10,6 +10,9 @@ import com.grofers.customerapp.ui.screens.login.models.Verification
 import kotlinx.coroutines.launch
 
 class LoginVM (private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
+
+    val showLoader: LiveData<Boolean>
+        get() = _showLoader
     val requestOtpLd: LiveData<NumberVerification>
         get() = _requestOtpLd
     val verifyOtpLd: LiveData<Verification>
@@ -18,11 +21,19 @@ class LoginVM (private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
         get() = _verifyUserLd
     val verifyTruecallerLd: LiveData<Verification>
         get() = _verifyTruecallerLd
+    val verifyZloginLd: LiveData<Verification>
+        get() = _verifyZloginLd
+    val isErrorLd: LiveData<Boolean>
+        get() = _isErrorLd
+
+    private val _showLoader = MutableLiveData<Boolean>()
 
     private val _requestOtpLd = MutableLiveData<NumberVerification>()
     private val _verifyOtpLd = MutableLiveData<Verification>()
     private val _verifyUserLd = MutableLiveData<Verification>()
     private val _verifyTruecallerLd = MutableLiveData<Verification>()
+    private val _verifyZloginLd = MutableLiveData<Verification>()
+    private val _isErrorLd = MutableLiveData<Boolean>(false)
 
 
     fun requestOtp(phone: String) {
@@ -51,6 +62,24 @@ class LoginVM (private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
             val verifyTrueCallerResponse = repo.verifyTruecaller(payload, signature)
             _verifyTruecallerLd.postValue(verifyTrueCallerResponse)
         }
+    }
+
+    fun verifyZlogin(ztoken: String) {
+        _showLoader.postValue(true)
+        viewModelScope.launch(apiCoroutineContext) {
+            val verifyZloginResponse = repo.verifyZlogin(ztoken)
+            _verifyZloginLd.postValue(verifyZloginResponse)
+        }
+    }
+
+    override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
+        super.onErrorMain(apiRequestType, throwable)
+        _isErrorLd.postValue(true)
+        _showLoader.postValue(false)
+    }
+
+    fun setButtonLoader(showLoader: Boolean) {
+        _showLoader.postValue(showLoader)
     }
 
     override suspend fun handleResult(responseData: Verification, apiRequestType: ApiRequestType) {

@@ -21,6 +21,7 @@ object ApiConstants {
         const val SESSION_TOKEN = "sessiontoken"
         const val LOCATION = "location"
         const val INPUT = "input"
+        const val ZTOKEN = "zomato_token"
         const val QUERY_PARAM_PLACE_ID = "place_id"
         const val QUERY_PARAM_LATITUDE = "lat"
         const val QUERY_PARAM_LONGITUDE = "lon"

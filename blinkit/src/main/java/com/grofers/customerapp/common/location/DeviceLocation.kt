@@ -7,6 +7,10 @@ import android.content.pm.PackageManager
 import android.location.Location
 import android.os.Looper
 import androidx.core.app.ActivityCompat
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationFetchType
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
@@ -27,13 +31,13 @@ import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.location.models.LocationConfigs
 import com.grofers.customerapp.common.location.utils.SSIDLocationUtils
 import com.grofers.customerapp.core.logger.Log
-import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager
-import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.zomato.commons.logging.ZLogger
+import java.lang.ref.WeakReference
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.lang.ref.WeakReference
 
 object DeviceLocation : LocationListener {
     private const val LOCATION_SETTINGS = 111
@@ -54,6 +58,9 @@ object DeviceLocation : LocationListener {
     private var locationSettingsResolutionRetryCount = 0
 
     private var isWifiLocationFetched = false
+    private var isFallbackLocationJobCompleted = false
+    private var lastLocation: Location? = null
+    private var locationFetchingFallbackJob: Job? = null
 
     private var locationConfigs = LocationConfigs()
 
@@ -118,6 +125,7 @@ object DeviceLocation : LocationListener {
     private fun createLocationCallback() {
         mLocationCallback = object : LocationCallback() {
             override fun onLocationResult(locationResult: LocationResult) {
+                locationFetchingFallbackJob?.cancel()
                 super.onLocationResult(locationResult)
                 locationResult.lastLocation.let {
                     when (locationUpdateType) {
@@ -155,6 +163,7 @@ object DeviceLocation : LocationListener {
      */
     private fun startLocationUpdates(isSkipCachedLocation: Boolean) {
         isWifiLocationFetched = false
+        isFallbackLocationJobCompleted = false
         context?.get()?.let { context ->
             if (locationConfigs.useLocationFromCache && !isSkipCachedLocation) {
                 CoroutineScope(Dispatchers.IO).launch {
@@ -254,6 +263,9 @@ object DeviceLocation : LocationListener {
     }
 
     private fun requestForLocationIfEnabled() {
+        mFusedLocationClient?.lastLocation?.addOnSuccessListener {
+            lastLocation = it
+        }
         context?.get()?.let {
             if (ActivityCompat.checkSelfPermission(
                     it,
@@ -264,6 +276,20 @@ object DeviceLocation : LocationListener {
                 ) == PackageManager.PERMISSION_GRANTED
             ) {
                 locationTimer = System.currentTimeMillis()
+                locationFetchingFallbackJob = (it as? LifecycleOwner)?.lifecycleScope?.launch {
+                    delay(locationConfigs.cancelLocationFetchTimeout)
+                    lastLocation?.let {
+                        locationResultCallback?.apply {
+                            onLocationFetchSuccess(it)
+                        }
+                    } ?: kotlin.run {
+                        locationResultCallback?.apply {
+                            hideLoader()
+                            failed()
+                        }
+                    }
+                    isFallbackLocationJobCompleted = true
+                }
                 requestLocationUpdates()
             }
         }
@@ -307,12 +333,16 @@ object DeviceLocation : LocationListener {
         trackDeviceLocationFetched(location, locationFetchType)
         locationResultCallback?.apply {
             hideLoader()
-            if (!isWifiLocationFetched) {
+            if (shouldReturnFetchedLocation()) {
                 gotLocation(location)
             }
             PerformanceMonitoringManager.stopTrace(
                 PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH
             )
         }
+    }
+
+    private fun shouldReturnFetchedLocation(): Boolean {
+        return !isWifiLocationFetched && !isFallbackLocationJobCompleted
     }
 }

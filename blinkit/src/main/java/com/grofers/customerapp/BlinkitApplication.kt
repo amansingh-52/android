@@ -18,6 +18,9 @@ import androidx.core.net.toUri
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
@@ -47,7 +50,6 @@ import com.grofers.blinkitanalytics.base.init.AnalyticsHostAppConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
-import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.branch.BranchClient
 import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
@@ -68,10 +70,7 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.common.logoutCall.AppLogout
 import com.grofers.customerapp.core.logger.Log
-import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
-import com.grofers.customerapp.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
 import com.grofers.customerapp.network.BlinkitNetworkKit
-import com.grofers.customerapp.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarApiData
@@ -95,7 +94,6 @@ import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.InitModel
 import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
-import com.grofers.quickdelivery.base.init.RenderedPage
 import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
@@ -266,19 +264,14 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
                 AddressUtils.openSearchAddressScreenFromDeeplink(context, addressSelectionType)
             }
 
-            override fun onPageRenderingCompleted(renderedPage: RenderedPage) {
-                if (renderedPage === RenderedPage.FEED) {
-                    stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER)
-                }
-            }
-
             override fun requestDeviceLocation(
                 activity: Activity,
                 locationResultCallback: DeviceLocationResultCallback?,
                 locationUpdateType: LocationUpdateType
             ) {
                 val locationManager = getSystemService(LOCATION_SERVICE) as? LocationManager?
-                if ((PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, activity)
+                if ((PermissionUtils.hasPermission(
+                        PermissionUtils.REQUEST_LOCATION, activity)
                             && LocationHelper.isProviderEnabled(locationManager)
                             && ActivityCompat.checkSelfPermission(
                         activity,

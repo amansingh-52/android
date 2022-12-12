@@ -395,6 +395,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
             binding.includeToolbarSearch.setCallback(object : ToolbarCallback {
                 override fun onLeftIconClick() { onBackPressed() }
                 override fun onRightIconClick() {}
+                override fun onRightTitleClick() {}
             })
             binding.includeToolbarSearch.clToolbarSearch.visibility = View.VISIBLE
             binding.includeToolbarSearch.setToolbarTitle(ResourceUtils.getString(R.string.profile))
