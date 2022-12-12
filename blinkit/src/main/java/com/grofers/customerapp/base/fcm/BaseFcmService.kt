@@ -83,7 +83,7 @@ abstract class BaseFcmService : FirebaseMessagingService() {
                         .setLargeIcon(
                             BitmapFactory.decodeResource(
                                 ctx.resources,
-                                R.mipmap.ic_launcher
+                                R.drawable.ic_large_notif_icon,
                             )
                         )
                         .setSmallIcon(R.drawable.app_logo)
