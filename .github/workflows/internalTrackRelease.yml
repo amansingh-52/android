@@ -53,10 +53,10 @@ jobs:
           aws-region: ${{ secrets.AWS_REGION }}
       - name: Setup python
         if: success()
-        uses: actions/setup-python@v2
+        uses: actions/setup-python@v4
         with:
           token: ${{ secrets.PAT_CI }}
-          python-version: "3.8.6"
+          python-version: "3.9"
           architecture: "x64"
       - name: Setup pip
         if: success()
