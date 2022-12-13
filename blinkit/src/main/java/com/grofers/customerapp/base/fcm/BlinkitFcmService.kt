@@ -78,16 +78,23 @@ class BlinkitFcmService : BaseFcmService() {
                 ChatSdkNotificationUtil.generateNotification(
                     notificationPayload,
                     intent,
-                    R.drawable.ic_logo_blinkit_white,
-                    R.mipmap.ic_launcher,
+                    R.drawable.app_logo,
+                    R.drawable.ic_large_notif_icon,
                     ContextCompat.getColor(
-                        applicationContext, R.color.GRO3
+                        applicationContext, getAccentColorRes()
                     )
                 )
             }
         } catch (e: Exception) {
             Log.e(FCM_TAG, "ZomatoChatNotification ${e.message}", CommonLib.Priority.HIGH)
         }
+    }
+
+    private fun getAccentColorRes(): Int {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
+            return R.color.GRO3
+        }
+        return R.color.sushi_grey_700
     }
 
     private fun showDefaultNotification(payload: HashMap<String, String>) {
