@@ -394,7 +394,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun handleNotificationAnalytics(deeplink: String?) {
-        DeeplinkSourceManager.notificationClicked(deeplink)
+        val notificationBundle =
+            intent.getBundleExtra(CommonLib.BundleConstants.NOTIFICATION_BUNDLE)
+        val notificationTypeId =
+            intent.getIntExtra(CommonLib.BundleConstants.NOTIFICATION_TYPE_ID, -1)
+        DeeplinkSourceManager.notificationClicked(deeplink, notificationTypeId, notificationBundle)
     }
 
     override fun isSkipCachedLocationUsage(): Boolean = false

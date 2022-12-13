@@ -145,7 +145,10 @@ abstract class BaseFcmService : FirebaseMessagingService() {
                     notificationManager?.notify(notificationType, mBuilder)
                 }
             }
-            DeeplinkSourceManager.notificationViewed(notificationBundle.toHashMap())
+            DeeplinkSourceManager.notificationViewed(
+                notificationType,
+                notificationBundle.toHashMap()
+            )
         }
     }
 
