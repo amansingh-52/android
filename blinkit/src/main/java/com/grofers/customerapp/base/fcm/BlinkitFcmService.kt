@@ -100,11 +100,11 @@ class BlinkitFcmService : BaseFcmService() {
     private fun showDefaultNotification(payload: HashMap<String, String>) {
         val context = BlinkitApplication.applicationContext()
 
-        val notificationType = payload[TYPE_ID]?.toIntOrNull() ?: 0
+        val notificationTypeId = payload[TYPE_ID]?.toIntOrNull() ?: 0
 
         val pendingIntent = NotificationUtil.getPendingIntentForUri(
             payloadBundle = payload.toBundle(),
-            notificationType = notificationType,
+            notificationTypeId = notificationTypeId,
             isMainAction = true
         )
 
