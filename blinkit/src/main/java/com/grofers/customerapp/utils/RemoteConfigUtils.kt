@@ -79,6 +79,10 @@ class RemoteConfigUtils {
         get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_SPLASH_VIDEO_ENABLED) ?: true
     val isNotificationDeferEnabled: Boolean
         get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_NOTIFICATION_DEFER_ENABLED) ?: false
+    val isLoginWithZEnabled: Boolean
+        get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_LOGIN_WITH_Z_ENABLED) ?: false
+    val getMinAppLaunchCountForNotificationPrompt : Long
+        get() = firebaseRemoteConfig?.getLong(Parameters.MIN_APP_LAUNCH_COUNT_FOR_NOTIFICATION_PROMPT)?.takeIf { it > 0 } ?: 3
 
     fun fetchEnableDeviceLocationRequestMessage(): String? {
         return firebaseRemoteConfig?.getString(Parameters.ENABLE_DEVICE_LOCATION_REQUEST_MESSAGE)
@@ -153,5 +157,7 @@ class RemoteConfigUtils {
         const val IS_KARMA_SDK_ENABLED = "is_karma_sdk_enabled"
         const val IS_SPLASH_VIDEO_ENABLED = "is_splash_video_enabled"
         const val IS_NOTIFICATION_DEFER_ENABLED = "is_notif_defer_enabled"
+        const val IS_LOGIN_WITH_Z_ENABLED = "is_login_with_z_enabled"
+        const val MIN_APP_LAUNCH_COUNT_FOR_NOTIFICATION_PROMPT = "min_app_launch_count_for_notification_prompt"
     }
 }

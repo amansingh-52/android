@@ -186,7 +186,14 @@
     <entry>
         <key>web_whitelisted_domains</key>
         <value>["https://www.surveymonkey.com",
-            "https://docs.google.com","https://www.instagram.com/letsblinkit/","https://form.typeform.com/to/bIvDbm9l","https://link.zomato.com/","https://blinkit.unicornstore.in","https://www.feedingindia.org/","https://play.google.com/store/apps/uservoting/Apps"]
+            "https://docs.google.com",
+            "https://www.instagram.com/letsblinkit/",
+            "https://form.typeform.com/to/bIvDbm9l",
+            "https://link.zomato.com/",
+            "https://blinkit.unicornstore.in",
+            "https://www.feedingindia.org/",
+            "https://play.google.com/store/apps/uservoting/Apps",
+            "https://go.onelink.me/"]
         </value>
     </entry>
     <entry>
@@ -675,5 +682,9 @@
     <entry>
         <key>is_notif_defer_enabled</key>
         <value>true</value>
+    </entry>
+    <entry>
+        <key>min_app_launch_count_for_notification_prompt</key>
+        <value>3</value>
     </entry>
 </defaultsMap>

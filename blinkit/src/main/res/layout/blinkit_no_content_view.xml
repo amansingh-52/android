@@ -2,20 +2,20 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/ncv_ll_container"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:gravity="center"
     android:layout_gravity="center"
+    android:gravity="center"
     android:orientation="vertical"
-    android:id="@+id/ncv_ll_container"
     android:paddingHorizontal="@dimen/qd_padding_20">
 
-    <ImageView
+    <com.zomato.ui.atomiclib.atom.ZRoundedImageView
         android:id="@+id/ncv_image"
         android:layout_width="@dimen/size_244"
         android:layout_height="@dimen/size_244"
         android:visibility="gone"
-        tools:src="@drawable/no_internet" />
+        tools:layout_height="400dp" />
 
     <com.zomato.ui.atomiclib.atom.ZTextView
         android:id="@+id/ncv_title"
@@ -47,12 +47,12 @@
         android:id="@+id/ncv_solid_button"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/qd_margin_24"
         android:layout_marginVertical="@dimen/margin_32"
+        android:layout_marginTop="@dimen/qd_margin_24"
         android:visibility="gone"
-        app:cornerRadius="@dimen/margin_6"
         app:buttonColor="@color/sushi_green_700"
         app:buttonType="solid"
+        app:cornerRadius="@dimen/margin_6"
         tools:text="First Button Me" />
 
     <com.zomato.ui.atomiclib.atom.ZButton

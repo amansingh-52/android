@@ -1,8 +1,6 @@
 package com.grofers.customerapp.base
 
 import android.R
-import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Rect
 import android.net.ParseException
@@ -10,7 +8,6 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
-import android.provider.Settings
 import android.text.TextUtils
 import android.view.View
 import android.view.ViewTreeObserver.OnGlobalLayoutListener
@@ -21,6 +18,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.viewbinding.ViewBinding
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.google.android.gms.appindexing.AppIndex
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.api.GoogleApiClient
@@ -28,8 +26,6 @@ import com.google.android.gms.location.LocationServices
 import com.grofers.customerapp.base.interfaces.ChangeFragment
 import com.grofers.customerapp.base.interfaces.PermissionListener
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.views.CustomDialogBox
-import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.base.ViewBindingActivity
 import com.zomato.android.zcommons.baseinterface.KeyboardVisibilityListener
@@ -297,7 +293,7 @@ abstract class BaseActivity<VB : ViewBinding> : ViewBindingActivity<VB>(), Chang
     }
 
     fun showDialog(dialogFragment: DialogFragment, tag: String?) {
-        if (!isActivityDestroyed() && !isFinishing && isInstanceStateRestored && !dialogFragment.isAdded) dialogFragment.show(
+        if (canHandleFragmentTransaction() && !dialogFragment.isAdded) dialogFragment.show(
             supportFragmentManager, tag
         )
     }
@@ -354,7 +350,10 @@ abstract class BaseActivity<VB : ViewBinding> : ViewBindingActivity<VB>(), Chang
         when (requestCode) {
             PermissionUtils.REQUEST_CAMERA, PermissionUtils.REQUEST_STORAGE, PermissionUtils.REQUEST_LOCATION, PermissionUtils.REQUEST_EMAIL, PermissionUtils.REQUEST_CONTACT -> {
                 hasAskedBefore[requestCode] = true
-                 PreferencesManager.putObject(CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE, hasAskedBefore);
+                PreferencesManager.putObject(
+                    CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE,
+                    hasAskedBefore
+                );
                 if (verifyPermissions(grantResults)) {
                     permissionGranted(requestCode)
                 } else {
@@ -374,7 +373,10 @@ abstract class BaseActivity<VB : ViewBinding> : ViewBindingActivity<VB>(), Chang
                 permsCodes[0] = PermissionUtils.REQUEST_STORAGE
                 permsCodes[1] = PermissionUtils.REQUEST_CAMERA
                 for (code in permsCodes) hasAskedBefore[code] = true
-                PreferencesManager.putObject(CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE, hasAskedBefore)
+                PreferencesManager.putObject(
+                    CommonLib.SharedPrefsKeys.HAS_ASKED_BEFORE,
+                    hasAskedBefore
+                )
                 if (verifyPermissions(grantResults)) {
                     permissionGranted(requestCode)
                 } else {
@@ -405,6 +407,10 @@ abstract class BaseActivity<VB : ViewBinding> : ViewBindingActivity<VB>(), Chang
     override fun onConnected(bundle: Bundle?) {}
     override fun onConnectionSuspended(i: Int) {}
     override fun onConnectionFailed(connectionResult: ConnectionResult) {}
+
+    protected fun canHandleFragmentTransaction(): Boolean {
+        return !CommonUtils.checkIfActivityIsDestroyed(this) && isInstanceStateRestored
+    }
 
     companion object {
         const val FROM_DEEPLINK = "fromDeepLink"

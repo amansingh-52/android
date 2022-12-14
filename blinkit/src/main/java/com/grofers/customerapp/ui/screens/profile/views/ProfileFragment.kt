@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.profile.views
 
+import android.content.Context
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -15,6 +16,7 @@ import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.base.rv.BaseRecyclerViewInitializerImpl
 import com.blinkit.blinkitCommonsKit.base.rv.interfaces.BaseRvViewInitializer
 import com.blinkit.blinkitCommonsKit.base.tracking.helpers.AnalyticsHelper
+import com.blinkit.blinkitCommonsKit.base.ui.fragment.ViewBindingFragment
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.ui.ToolbarCallback
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
@@ -39,7 +41,6 @@ import com.grofers.customerapp.base.DEEPLINK_MODEL
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.models.application.FetchConfigState
@@ -64,9 +65,11 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
-import com.grofers.quickdelivery.ui.base.payments.BasePaymentViewModel
-import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
-import com.grofers.quickdelivery.ui.base.payments.views.BasePaymentFragment
+import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandler
+import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandlerForResult
+import com.grofers.quickdelivery.common.payments.ManageInstrumentInteractions
+import com.grofers.quickdelivery.common.payments.PaymentActionMapper
+import com.grofers.quickdelivery.common.payments.PaymentIntentResultHandler
 import com.zomato.chatsdk.chatuikit.helpers.onBackPressed
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
@@ -81,11 +84,15 @@ import com.zomato.ui.lib.utils.rv.viewrenderer.ImageTextViewRendererType13
 import com.zomato.ui.lib.utils.rv.viewrenderer.TextIconItemViewRenderer
 import com.zomato.ui.lib.utils.rv.viewrenderer.TextTagItemViewRenderer
 import dagger.hilt.android.AndroidEntryPoint
+import java.lang.ref.WeakReference
 import com.grofers.quickdelivery.base.tracking.Constants as TrackConstants
 
 @AndroidEntryPoint
-class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepository>(),
-    InteractionClickHandler, Provider {
+class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
+    InteractionClickHandler, Provider, ManageInstrumentInteractions by PaymentActionMapper,
+    IntentHandler {
+
+    override lateinit var intentHandlerForResult: IntentHandlerForResult
 
     override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentProfileBinding
         get() = FragmentProfileBinding::inflate
@@ -108,17 +115,16 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
     private val viewModel: ProfileViewModel by lazy {
         val supplier: Supplier<ProfileViewModel> =
             Supplier<ProfileViewModel> {
-                ProfileViewModel(ProfileRepository(), PaymentRepository())
+                ProfileViewModel(ProfileRepository())
             }
         ViewModelProvider(
             this,
             ViewModelProviderFactory(ProfileViewModel::class.java, supplier)
-        ).get(ProfileViewModel::class.java)
+        )[ProfileViewModel::class.java]
     }
 
     override fun onResume() {
         super.onResume()
-
         initProfileHeader()
     }
 
@@ -135,7 +141,7 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                             customAttributes[EventConstants.Key.CLICK_SOURCE] = "manage payments"
                             InteractionAnalytics.trackClick(customAttributes)
                             if (LoginSignUpUtils.isUserLoggedIn()) {
-                                openManagePayments()
+                                requestManagePayments(activity, this@ProfileFragment)
                             } else {
                                 openLoginActivity()
                             }
@@ -225,7 +231,7 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                                                     null,
                                                     "horizontal",
                                                     gravity = Gravity.END,
-                                                    mutableListOf<BlinkitPopupData.PopupButton>(
+                                                    mutableListOf(
                                                         BlinkitPopupData.PopupButton(
                                                             action = null,
                                                             text = "Cancel"
@@ -243,8 +249,8 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
                                                         )
                                                     )
                                                 ),
-                                                false,
-                                                false,
+                                                cancelable = false,
+                                                showCloseIcon = false,
                                             )
                                         )
                                     ),
@@ -289,7 +295,6 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
     }
 
     override fun setup() {
-        super.setup()
         baseRvView.init()
         initViews()
 
@@ -298,24 +303,11 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
         }
 
         viewModel.isUserLogoutSuccess.observe(viewLifecycleOwner) {
-            when (it) {
-                true -> {
-                    (activity as? ILogoutInteractor)?.onLogoutSuccessful(FetchConfigState.LOGOUT)
-
-                    initFetchData()
-
-                    ProfileBanner.referralProperties = null
-
-                    context?.let { ctx -> BaseFcmService.initFcm(ctx, true) }
-                }
-            }
-        }
-
-        viewModel.userLogoutEvent.observe(viewLifecycleOwner) {
-            when (it) {
-                true -> {
-                    clearClient()
-                }
+            if (it) {
+                (activity as? ILogoutInteractor)?.onLogoutSuccessful(FetchConfigState.LOGOUT)
+                initFetchData()
+                ProfileBanner.referralProperties = null
+                context?.let { ctx -> BaseFcmService.initFcm(ctx, true) }
             }
         }
 
@@ -403,6 +395,7 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
             binding.includeToolbarSearch.setCallback(object : ToolbarCallback {
                 override fun onLeftIconClick() { onBackPressed() }
                 override fun onRightIconClick() {}
+                override fun onRightTitleClick() {}
             })
             binding.includeToolbarSearch.clToolbarSearch.visibility = View.VISIBLE
             binding.includeToolbarSearch.setToolbarTitle(ResourceUtils.getString(R.string.profile))
@@ -469,9 +462,6 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
         return null
     }
 
-    override fun getBaseVM(): BasePaymentViewModel<ProfileRepository> =
-        viewModel as BasePaymentViewModel<ProfileRepository>
-
     override fun getBaseViewModel(): BaseViewModel? {
         return null
     }
@@ -491,4 +481,20 @@ class ProfileFragment : BasePaymentFragment<FragmentProfileBinding, ProfileRepos
     override fun getScreenType(): ScreenType {
         return ScreenType.ProfileScreen
     }
+
+    override fun onAttach(context: Context) {
+        super.onAttach(context)
+        intentHandlerForResult = IntentHandlerForResult(
+            key = this@ProfileFragment::class.simpleName,
+            registry = activity?.activityResultRegistry,
+            lifecycle = lifecycle,
+            resultHandlers = listOf(
+                PaymentIntentResultHandler(
+                    WeakReference(activity),
+                    WeakReference(this@ProfileFragment)
+                )
+            )
+        )
+    }
+
 }

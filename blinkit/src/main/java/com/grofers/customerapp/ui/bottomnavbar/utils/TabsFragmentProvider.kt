@@ -2,6 +2,8 @@ package com.grofers.customerapp.ui.bottomnavbar.utils
 
 import android.os.Bundle
 import androidx.fragment.app.Fragment
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.commonWidgetizedUiKit.ui.view.CommonWidgetizedFragment
 import com.blinkit.commonWidgetizedUiKit.ui.view.models.CwConstants
@@ -29,10 +31,13 @@ object TabsFragmentProvider {
                 bundle.putBoolean(FeedFragment.SHOW_SCROLL_TO_TOP_PILL, ConfigCall.getAppPrimaryConfigData?.showBottomBar?.not() ?: false)
                 when {
                     AppConfigHelper.getRemoteConfig()
-                        .getCwFeedVisibilityFlag() -> CommonWidgetizedFragment.newInstance(
-                        CwConstants.CW_FEED_DEEPLINK,
-                        bundle
-                    )
+                        .getCwFeedVisibilityFlag() -> {
+                        PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.FEED_PAGE_LAUNCH_TO_RENDER)
+                        CommonWidgetizedFragment.newInstance(
+                            CwConstants.CW_FEED_DEEPLINK,
+                            bundle
+                        )
+                    }
                     else -> FeedFragment.newInstance(bundle)
                 }
             }

@@ -1,9 +1,8 @@
 package com.grofers.customerapp.ui.screens.support.utils
 
+import android.os.Bundle
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.grofers.customerapp.BuildConfig
-import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common.DEFAULT_VALUE
-import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.customerapp.ui.screens.support.CustomerSupportRepo
 import com.zomato.chatsdk.chatcorekit.init.ChatSdkFetchPayloadTokenData
 import com.zomato.chatsdk.chatcorekit.init.ChatSdkFetchTokenData
@@ -40,7 +39,10 @@ class ZomatoChatSdkImpl : ChatSdkInitInterface, ChatSdkUiCommunicator by ChatSdk
         }
     }
 
-    override suspend fun fetchPayloadToken(payloadArgs: Serializable?): ChatSdkFetchPayloadTokenData {
+    override suspend fun fetchPayloadToken(
+        payloadArgs: Serializable?,
+        payloadBundle: Bundle?
+    ): ChatSdkFetchPayloadTokenData {
         val payloadVars = convertToStringHashMap(payloadArgs as? HashMap<*, *>)
         return when (val apiResponseWrapper =
             CustomerSupportRepo.getZomatoChatSdkPayloadToken(payloadVars)) {

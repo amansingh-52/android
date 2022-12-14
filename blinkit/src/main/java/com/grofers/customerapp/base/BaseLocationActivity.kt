@@ -17,9 +17,9 @@ import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
 import com.grofers.customerapp.utils.AddressUtils
-import com.grofers.customerapp.utils.Utils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.customerapp.utils.Utils
 import javax.inject.Inject
 
 /**
@@ -114,7 +114,8 @@ abstract class BaseLocationActivity<VB : ViewBinding>: BaseActivity<VB>(), Notic
         this.deviceLocationResultCallback = deviceLocationResultCallback
         this.locationUpdateType = locationUpdateType
         this.locationConfigs = locationConfigs
-        if (PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)) {
+        if (PermissionUtils.hasPermission(
+                PermissionUtils.REQUEST_LOCATION, this)) {
             requestLocation()
         } else {
             val properties = HashMap<String, String?>()

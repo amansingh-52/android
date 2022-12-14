@@ -56,19 +56,19 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 
     private fun addLottieListener(binding: ActivityHomeBinding, activity: ViewBindingActivity<*>) {
         binding.lottieSplash.addAnimatorListener(object : Animator.AnimatorListener {
-            override fun onAnimationStart(p0: Animator?) {
+            override fun onAnimationStart(p0: Animator) {
                 animationStarted()
             }
 
-            override fun onAnimationEnd(p0: Animator?) {
+            override fun onAnimationEnd(p0: Animator) {
                 animationEnded(activity,binding)
             }
 
-            override fun onAnimationCancel(p0: Animator?) {
+            override fun onAnimationCancel(p0: Animator) {
                 animationEnded(activity,binding)
             }
 
-            override fun onAnimationRepeat(p0: Animator?) {
+            override fun onAnimationRepeat(p0: Animator) {
             }
         })
     }
@@ -95,8 +95,9 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
         player = null
         binding.playerView.visibility = View.GONE
         binding.playerView.removeAllViews()
-        if (!isFeedShown) {
+        if (!isFeedShown && !isAnimationEnded) {
             splashListener?.onAnimationEnd()
+            isAnimationEnded = true
         }
         binding.lottieSplash.cancelAnimation()
         binding.lottieSplash.visibility = View.GONE
