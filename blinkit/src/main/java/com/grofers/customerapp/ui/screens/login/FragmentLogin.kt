@@ -36,6 +36,7 @@ import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
 import com.google.android.gms.auth.api.credentials.Credential
+import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.screen.ScreenEventName
@@ -64,6 +65,7 @@ import com.grofers.customerapp.utils.LoginSignUpUtils.isSimCardPresent
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidIndiaMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidMobile
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
+import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.logging.ZCrashLogger
@@ -356,6 +358,18 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
 
     private fun onZButtonClicked() {
         if (NetworkUtils.isNetworkAvailable(activity)) {
+            InteractionAnalytics.trackClick(
+                hashMapOf(
+                    Pair(
+                        Constants.EVENT_NAME,
+                        EventConstants.Key.Login.ZOMATO_LOGIN_CLICKED
+                    ),
+                    Pair(
+                        EventConstants.Key.CTA_TEXT,
+                        binding.zButton.button?.text
+                    )
+                )
+            )
             val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
             intent.putExtra(CLIENT_ID, HostAppType.BLINKIT.type)
             binding.zButton.showLoader(true)
