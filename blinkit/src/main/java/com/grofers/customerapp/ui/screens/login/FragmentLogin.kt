@@ -318,6 +318,19 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                 it.close()
             }
             if (canZomatoAppHandleLoginConsent && isUserLoggedInOnZomato) {
+                // Visibility of button is checked as not visible here because at the time of rendering,
+                // the button is in gone state and we change the visibility here, when this method is called again
+                // from onResume this code will not execute since the button is in Visible state now
+                if (binding.zButton.visibility != View.VISIBLE) {
+                    ImpressionAnalytics.viewShown(
+                        hashMapOf(
+                            Pair(
+                                Constants.EVENT_NAME,
+                                EventConstants.Key.Login.ZOMATO_LOGIN_SHOWN
+                            )
+                        )
+                    )
+                }
                 binding.zButton.visibility = View.VISIBLE
                 binding.zGroup.visibility = View.VISIBLE
                 return
