@@ -829,6 +829,13 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
         val loginIntent = Intent(this, ActivityLogin::class.java)
 
+        if (isLoginScreenDeeplink()) {
+            processedDeeplink = null
+            intentDeeplink = null
+            intent.action = null
+            intent.data = null
+        }
+
         when (entrySource) {
             LoginEntrySource.APP_LAUNCH -> {
                 loginIntent.apply {
@@ -897,7 +904,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             (!LoginSignUpUtils.isUserLoggedIn() && ((PreferencesManager.getBoolean(
                 CommonLib.SharedPrefsKeys.SHOW_ONBOARDING,
                 true
-            ) && intentDeeplink.isNullOrEmpty()) || LoginSignUpUtils.requiresLogin))
+            ) && (intentDeeplink.isNullOrEmpty() || isLoginScreenDeeplink())) || LoginSignUpUtils.requiresLogin))
             -> {
                 startActivityLogin(LoginEntrySource.APP_LAUNCH)
             }
@@ -915,6 +922,17 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         if (config.updateRequired) {
             inAppUpdateHandler.checkForUpdate(config.forceUpdate)
         }
+    }
+
+    private fun isLoginScreenDeeplink(): Boolean {
+        if (!processedDeeplink.isNullOrEmpty()) {
+            val uri = Uri.parse(processedDeeplink)
+            val hostPage: String? = uri.host
+            if (hostPage == BlinkitPageConstant.LOGIN) {
+                return true
+            }
+        }
+        return false
     }
 
     override fun getContainerIdForAeroBar(): Int {
