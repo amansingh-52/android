@@ -51,7 +51,10 @@ jobs:
           role-to-assume: ${{ secrets.ARN_AWS }}
           role-session-name: AirportSession
           aws-region: ${{ secrets.AWS_REGION }}
-
+      - name: Setup pip
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ./scripts/terminal-setup/py-requirements.txt
       - name: Set up environment
         run: |
           [ -z "$GITHUB_HEAD_REF" ] && b=$(echo ${GITHUB_REF#refs/heads/}) || b=$(echo $GITHUB_HEAD_REF | sed 's/\//_/g')
