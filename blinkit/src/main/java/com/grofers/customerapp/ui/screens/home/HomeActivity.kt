@@ -147,15 +147,14 @@ import com.zomato.ui.lib.utils.getActivity
 import dagger.hilt.android.AndroidEntryPoint
 import io.branch.referral.Branch
 import io.branch.referral.Branch.BranchReferralInitListener
+import kotlinx.coroutines.flow.collectLatest
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.json.JSONException
 import org.json.JSONObject
 import timber.log.Timber
-
 
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
@@ -336,6 +335,15 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
 
+    private fun handleAppsFlyerDeferredDeeplink(deepLinkObj: DeepLink): String? {
+        val deeplinkValue1 = deepLinkObj.getStringValue(CommonLib.DEEPLINK_SUB_1)
+        if (deeplinkValue1 != null) {
+            return deepLinkObj.deepLinkValue?.replace(CommonLib.DEEPLINK_SUB_1, deeplinkValue1)
+        }
+        return deepLinkObj.deepLinkValue
+    }
+
+
     override fun onRestart() {
         super.onRestart()
         splashUtils.stopSplash(binding, isFeedShown)
@@ -429,7 +437,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             val deepLinkObj = it.deepLink
 
             try {
-                val deeplink = deepLinkObj.deepLinkValue
+                val deeplink = handleAppsFlyerDeferredDeeplink(deepLinkObj)
                 ZCrashLogger.logMessage("The DeepLink data is: $deeplink")
                 if (!TextUtils.isEmpty(deeplink)) {
                     saveDeeplinkFromUrl(deeplink)
