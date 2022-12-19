@@ -11,6 +11,7 @@ import timber.log.Timber
 
 private const val WEB_GET_SEARCH_QUERY_PARAM = "q"
 private const val WEB_BAND_ID_QUERY_PARAM = "brand"
+private const val WEB_STORE_ID_QUERY_PARAM = "store"
 private const val WEB_PRODUCT_ID_QUERY_PARAM = "prid"
 private const val WEB_LISTING_QUERY_PARAM = "cid"
 private const val WEB_COLLECTION_QUERY_PARAM = "clid"
@@ -62,6 +63,9 @@ object DeeplinkUtils {
                 isPDP(webUri) -> {
                     val pridPosition = pathList.indexOf(WEB_PRODUCT_ID_QUERY_PARAM)
                     getUriForPDP(pathList[pridPosition + 1])
+                }
+                isStore(webUri) -> {
+                    getStoreUri(webUri)
                 }
                 isListing(webUri) -> {
                     getUriForListing(pathList) ?: getWebFullUri(webUri)
@@ -130,6 +134,12 @@ object DeeplinkUtils {
         return builder.build()
     }
 
+    private fun getStoreUri(url: Uri): Uri {
+        val builder = Uri.Builder()
+        builder.scheme(GROFERS_HOST).authority(PageConstant.STORE).appendPath(url.lastPathSegment)
+        return builder.build()
+    }
+
 
     private fun isInAppWeb(webUri: Uri): Boolean =
         SUPPORTED_ROUTES_MAP[PageConstant.IN_APP_WEB] == (webUri.pathSegments.getSafely(0) ?: "")
@@ -155,6 +165,11 @@ object DeeplinkUtils {
     private fun isBrand(webUri: Uri): Boolean {
         // https://grofers.com/brand/patanjali
         return webUri.pathSegments?.size ?: 0 >= 2 && WEB_BAND_ID_QUERY_PARAM == webUri.pathSegments[0]
+    }
+
+    private fun isStore(webUri: Uri): Boolean {
+        // https://grofers.com/store/patanjali
+        return webUri.pathSegments?.size ?: 0 >= 2 && WEB_STORE_ID_QUERY_PARAM == webUri.pathSegments[0]
     }
 
     private fun isPDP(webUri: Uri): Boolean {
