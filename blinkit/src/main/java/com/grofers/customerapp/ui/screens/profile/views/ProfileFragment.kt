@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.util.Supplier
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.deserializer.BlinkitGenericActionData
@@ -45,6 +46,7 @@ import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.databinding.FragmentProfileBinding
+import com.grofers.customerapp.devoptions.DevOptionsHelper
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
@@ -75,6 +77,7 @@ import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
+import com.zomato.ui.atomiclib.utils.activity
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import com.zomato.ui.atomiclib.utils.rv.viewrenderer.ZTextVR
 import com.zomato.ui.lib.data.listing.TextListingData
@@ -273,6 +276,11 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
                             InteractionAnalytics.trackClick(customAttributes)
                             context?.let { openPlayStoreForBlinkit(it) }
                         }
+                        ITEM_DEV_OPTIONS -> {
+                            (context.activity() as? FragmentActivity)?.let {
+                                DevOptionsHelper.showFragment(it.supportFragmentManager)
+                            }
+                        }
                     }
                 }
             }),
@@ -287,6 +295,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
         const val ITEM_SHARE_APP = "Share the app"
         const val ITEM_YOUR_ORDERS = "Your orders"
         const val ITEM_ADDRESS_BOOK = "Address book"
+        const val ITEM_DEV_OPTIONS = "Dev options"
 
         fun newInstance(bundle: Bundle?) =
             ProfileFragment().apply {
@@ -433,11 +442,11 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
 
     private fun getEmptyProfileJsonFromAssets(): String {
         if (LoginSignUpUtils.isUserLoggedIn()) return context?.let { ctx ->
-            ctx.assets.open("mocks/profile/profile-blinkit.json").bufferedReader()
+            ctx.assets.open("profile/profile-blinkit.json").bufferedReader()
                 .use { it.readText() }
         } ?: ""
         return context?.let { ctx ->
-            ctx.assets.open("mocks/profile/profile-logout.json").bufferedReader()
+            ctx.assets.open("profile/profile-logout.json").bufferedReader()
                 .use { it.readText() }
         } ?: ""
     }

@@ -590,7 +590,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
     }
 
     private fun initNetworkKit(appContext: Context) {
-        BlinkitNetworkKit.initialize(appContext, NetworkConfig(NetworkPreferences()))
+        BlinkitNetworkKit.initialize(appContext, NetworkConfig(NetworkPreferences.create()))
     }
 
     /**
@@ -711,7 +711,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
     }
 
     override fun reInitNetworkKit() {
-        BlinkitNetworkKit.initialize(this, NetworkConfig(NetworkPreferences()))
+        BlinkitNetworkKit.initialize(this, NetworkConfig(NetworkPreferences.create()))
     }
 
 }

@@ -62,11 +62,11 @@ class ProfileRepository @Inject constructor() :
     private fun getEmptyProfileJsonFromAssets(): String {
         if (LoginSignUpUtils.isUserLoggedIn()) return BlinkitApplication.applicationContext()
             ?.let { ctx ->
-                ctx.assets.open("mocks/profile/profile-blinkit.json").bufferedReader()
+                ctx.assets.open("profile/profile-blinkit.json").bufferedReader()
                     .use { it.readText() }
             } ?: ""
         return BlinkitApplication.applicationContext()?.let { ctx ->
-            ctx.assets.open("mocks/profile/profile-logout.json").bufferedReader()
+            ctx.assets.open("profile/profile-logout.json").bufferedReader()
                 .use { it.readText() }
         } ?: ""
     }

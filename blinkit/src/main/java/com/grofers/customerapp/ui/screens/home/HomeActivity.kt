@@ -496,7 +496,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun handleNativeDeeplink() {
-        if (isInStartedState()) {
+        if(isInStartedState()) {
             DeeplinkHelper().openNativeDeeplink(this, processedDeeplink, remoteConfigUtils)
             processedDeeplink = null
             intentDeeplink = null

@@ -1,36 +1,40 @@
 {
   "side_menu_data": {
-    "sections": [{
-      "title": {
-        "text": "YOUR INFORMATION"
-      },
-      "items": [{
+    "sections": [
+      {
         "title": {
-          "text": "Your orders"
+          "text": "YOUR INFORMATION"
         },
-        "icon": {
-          "code": "e88a"
-        },
-        "deeplink": "grofers:\/\/search-products",
-        "click_action": {
-          "type": "deeplink",
-          "deeplink": {
-            "url": "grofers:\/\/order_history"
+        "items": [
+          {
+            "title": {
+              "text": "Your orders"
+            },
+            "icon": {
+              "code": "e88a"
+            },
+            "deeplink": "grofers:\/\/search-products",
+            "click_action": {
+              "type": "deeplink",
+              "deeplink": {
+                "url": "grofers:\/\/order_history"
+              }
+            }
+          },
+          {
+            "title": {
+              "text": "Address book"
+            },
+            "icon": {
+              "code": "e888"
+            },
+            "click_action": {
+              "type": "open_address_book"
+            }
           }
-        }
-      },{
-        "title": {
-          "text": "Address book"
-        },
-        "icon": {
-          "code": "e888"
-        },
-        "click_action": {
-          "type": "open_address_book"
-        }
+        ]
       }
-      ]
-    }],
+    ],
     "header_data": {
       "title": {
         "text": "Saket"
@@ -64,45 +68,48 @@
         "alignment": "left"
       }
     },
-    "action_bar_items": [{
-      "title": {
-        "text": "Wallet"
-      },
-      "click_action": {
-        "type": "deeplink",
-        "deeplink": {
-          "url": "zomato:\/\/bookmarks\/mycollection?collection_id=0"
+    "action_bar_items": [
+      {
+        "title": {
+          "text": "Wallet"
+        },
+        "click_action": {
+          "type": "deeplink",
+          "deeplink": {
+            "url": "zomato:\/\/bookmarks\/mycollection?collection_id=0"
+          }
+        },
+        "icon": {
+          "code": "e96e"
+        },
+        "notification_badge": {
+          "key": "bookmarks",
+          "version": "2.0.1",
+          "type": "dot"
         }
       },
-      "icon": {
-        "code": "e96e"
+      {
+        "title": {
+          "text": "Support"
+        },
+        "click_action": {
+          "type": "open_support"
+        },
+        "icon": {
+          "code": "e88c"
+        }
       },
-      "notification_badge": {
-        "key": "bookmarks",
-        "version": "2.0.1",
-        "type": "dot"
+      {
+        "title": {
+          "text": "Payments"
+        },
+        "click_action": {
+          "type": "open_payments_settings"
+        },
+        "icon": {
+          "code": "e8c4"
+        }
       }
-    }, {
-      "title": {
-        "text": "Support"
-      },
-      "click_action": {
-        "type": "open_support"
-      },
-      "icon": {
-        "code": "e88c"
-      }
-    }, {
-      "title": {
-        "text": "Payments"
-      },
-      "click_action": {
-        "type": "open_payments_settings"
-      },
-      "icon": {
-        "code": "e8c4"
-      }
-    }
     ],
     "bottom_sections": [
       {
@@ -158,7 +165,8 @@
             }
           }
         ]
-    }],
+      }
+    ],
     "postback_params": ""
   },
   "api_time_ms": 0
