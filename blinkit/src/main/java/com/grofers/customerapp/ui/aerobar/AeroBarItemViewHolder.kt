@@ -1,23 +1,28 @@
 package com.grofers.customerapp.ui.aerobar
 
 import android.view.View
-import android.widget.FrameLayout
-import com.grofers.blinkitanalytics.ImpressionAnalytics
+import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsEvent
+import com.blinkit.blinkitCommonsKit.tracking.Constants.CLICK_SOURCE
+import com.blinkit.blinkitCommonsKit.tracking.Constants.POSITION
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.R
-import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.customerapp.common.EventConstants.Key.Global.CART_ID
+import com.grofers.customerapp.common.EventConstants.Key.Global.ORDER_STATE
+import com.grofers.customerapp.common.EventConstants.Key.ORDER_ID
+import com.grofers.customerapp.common.EventConstants.Value.BODY
+import com.grofers.customerapp.common.EventConstants.Value.CTA1
+import com.grofers.customerapp.common.EventConstants.Value.CTA2
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
-import com.zomato.commons.helpers.ResourceUtils
+import com.grofers.quickdelivery.base.tracking.Constants
 import com.zomato.ui.atomiclib.animation.ZLottieAnimationView
 import com.zomato.ui.atomiclib.atom.ZButton
-import com.zomato.ui.atomiclib.atom.ZCircularImageView
 import com.zomato.ui.atomiclib.atom.ZIconFontTextView
+import com.zomato.ui.atomiclib.atom.ZRoundedImageView
 import com.zomato.ui.atomiclib.atom.ZTextView
 import com.zomato.ui.atomiclib.utils.setIconData
 import com.zomato.ui.atomiclib.utils.setImageDataWithVisibility
 import com.zomato.ui.atomiclib.utils.setTextData
 import com.zomato.ui.lib.organisms.snippets.ratingBar.ZStarRatingBar
-import com.zomato.ui.lib.utils.ViewModelBindings
 
 
 class AeroBarItemViewHolder internal constructor(
@@ -28,7 +33,7 @@ class AeroBarItemViewHolder internal constructor(
     private val title: ZTextView
     private val subtitle: ZTextView
     private val actionContainer: View
-    private val imageView: ZCircularImageView
+    private val imageView: ZRoundedImageView
     private val rightButton: ZButton
     private val rightIcon: ZIconFontTextView
 
@@ -46,39 +51,38 @@ class AeroBarItemViewHolder internal constructor(
         textContainer = root.findViewById(R.id.container_tv_aerobar)
         animatedImage = root.findViewById(R.id.animatedImage)
         ratingBar = root.findViewById(R.id.ratingBar)
-        val radiusContainer = root.findViewById<FrameLayout>(R.id.imageRadiusContainer)
-        ViewModelBindings.clipView(radiusContainer, (ResourceUtils.getDimensionPixelOffset(R.dimen.size_36) / 2).toFloat())
     }
 
     init {
         root.setOnClickListener {
-            aeroBarClickListener?.onAeroBarClick(currentData,null)
-            trackAerobarClicked("Track")
+            aeroBarClickListener?.onAeroBarClick(currentData, null)
+            trackAerobarClicked(BODY)
         }
         rightButton.setOnClickListener {
-            trackAerobarClicked("Track")
+            trackAerobarClicked(CTA2)
             currentData?.button?.clickAction?.let {
-                aeroBarClickListener?.onAeroBarClick(currentData!!,it)
+                aeroBarClickListener?.onAeroBarClick(currentData!!, it)
             } ?: kotlin.run {
                 root.callOnClick()
             }
         }
         rightIcon.setOnClickListener {
-            trackAerobarClicked("Cross")
-//            currentData?.rightIcon?.clickAction?.let {
-//                aeroBarClickListener?.onAeroBarClick(currentData!!,it)
-//            }
-            aeroBarClickListener?.onAeroBarRightIconClick(currentData,null)
+            trackAerobarClicked(CTA1)
+            aeroBarClickListener?.onAeroBarRightIconClick(currentData, null)
         }
     }
 
     private fun trackAerobarClicked(clickSource: String? = null) {
-        InteractionAnalytics.trackClick(hashMapOf(
-            Pair(Constants.EVENT_NAME, "Live Order Status Widget V2 Clicked"),
-            Pair("event_source_identifier", clickSource ?: AnalyticsDefaultValue.STRING.value),
-            Pair("order_id", currentData?.orderId ?: AnalyticsDefaultValue.STRING.value),
-            Pair("cart_id", currentData?.cartId?: AnalyticsDefaultValue.STRING.value),
-        ))
+        InteractionAnalytics.trackClick(
+            hashMapOf(
+                Pair(Constants.EVENT_NAME, AnalyticsEvent.AerobarClicked.event),
+                Pair(CLICK_SOURCE, clickSource ?: AnalyticsDefaultValue.STRING.value),
+                Pair(ORDER_ID, currentData?.orderId ?: AnalyticsDefaultValue.STRING.value),
+                Pair(CART_ID, currentData?.cartId ?: AnalyticsDefaultValue.STRING.value),
+                Pair(ORDER_STATE, currentData?.orderState ?: AnalyticsDefaultValue.STRING.value),
+                Pair(POSITION, currentData?.position)
+            )
+        )
     }
 
     fun bind(data: AeroBarData) {
