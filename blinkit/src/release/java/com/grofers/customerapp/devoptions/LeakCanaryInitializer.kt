@@ -2,7 +2,7 @@ package com.grofers.customerapp.devoptions
 
 internal object LeakCanaryInitializer {
 
-    fun initialiseLibrary() {
+    fun configureLeakCanary() {
     }
 
     fun getLeakCanaryEnabledStatus(): Boolean {
