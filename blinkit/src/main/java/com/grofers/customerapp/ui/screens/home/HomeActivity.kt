@@ -126,7 +126,7 @@ import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.grofers.quickdelivery.ui.screens.aerobar.CrystalAerobarProvider
+import com.grofers.quickdelivery.ui.customViews.aerobar.CrystalAerobarProvider
 import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
 import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
 import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
@@ -330,7 +330,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         super.onResume()
         homeViewModel.showAerobarIfPossible(binding.viewPager.currentItem)
         if (viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment) {
-            CrystalAerobarProvider.refreshCrystal(this)
+            CrystalAerobarProvider.updateAerobars(this)
         }
     }
 
