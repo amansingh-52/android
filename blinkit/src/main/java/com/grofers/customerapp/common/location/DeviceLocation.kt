@@ -332,8 +332,8 @@ object DeviceLocation : LocationListener {
     ) {
         trackDeviceLocationFetched(location, locationFetchType)
         locationResultCallback?.apply {
-            hideLoader()
             if (shouldReturnFetchedLocation()) {
+                hideLoader()
                 gotLocation(location)
             }
             PerformanceMonitoringManager.stopTrace(
