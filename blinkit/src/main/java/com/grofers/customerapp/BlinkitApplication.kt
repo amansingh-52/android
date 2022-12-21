@@ -14,13 +14,12 @@ import android.os.Process
 import android.view.View
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.ActivityCompat
-import androidx.core.net.toUri
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
-import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
@@ -97,28 +96,22 @@ import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
 import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
-import com.grofers.quickdelivery.common.preferences.PreferencesManagerHelper.CART_ID
+import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
 import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
 import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.commons.common.NetworkCommunicator
 import com.zomato.commons.helpers.BasePreferencesManager
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.commons.network.HttpManager
 import com.zomato.commons.network.NetworkConfig
 import com.zomato.karma.KarmaSdk
-import com.zomato.sushilib.annotations.ColorName
-import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
-import com.zomato.ui.atomiclib.data.ColorData
-import com.zomato.ui.atomiclib.data.IconData
-import com.zomato.ui.atomiclib.data.button.ButtonData
-import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
-import com.zomato.ui.atomiclib.init.AtomicUiKit
 import com.zomato.zimageloader.ZImageLoader
 import dagger.hilt.EntryPoint
 import dagger.hilt.EntryPoints
@@ -176,15 +169,19 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
 
     private val analyticsInitModel by lazy {
         var advId: String? = null
-         DeviceInfo.getAdvertisingId()?.let {
-             when {
-                 it != DeviceInfo.DEFAULT -> advId = it
-             }
-         }
+        DeviceInfo.getAdvertisingId()?.let {
+            when {
+                it != DeviceInfo.DEFAULT -> advId = it
+            }
+        }
         getAnalyticsConfigExpiryTime()?.let {
             AnalyticsInitModel(
                 it,
-                AnalyticsHostAppConstants(BuildConfig.VERSION_NAME, BuildConfig.RN_BUNDLE_VERSION_NAME, getHostAppFlavor().flavor),
+                AnalyticsHostAppConstants(
+                    BuildConfig.VERSION_NAME,
+                    BuildConfig.RN_BUNDLE_VERSION_NAME,
+                    getHostAppFlavor().flavor
+                ),
                 advId
             )
         }
@@ -271,7 +268,8 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             ) {
                 val locationManager = getSystemService(LOCATION_SERVICE) as? LocationManager?
                 if ((PermissionUtils.hasPermission(
-                        PermissionUtils.REQUEST_LOCATION, activity)
+                        PermissionUtils.REQUEST_LOCATION, activity
+                    )
                             && LocationHelper.isProviderEnabled(locationManager)
                             && ActivityCompat.checkSelfPermission(
                         activity,
@@ -288,41 +286,24 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
                 }
             }
 
-            override fun addAerobar(
-                aerobartitle: String,
-                deeplink: String,
-                aerobarId: String,
-                shouldShowCrossIcon: Boolean,
-                orderId: String?,
-                extOrderId: String?,
-            ) {
-                val cartId = deeplink.toUri().getQueryParameter(CART_ID)
+            override fun addAerobar(aerobarData: AerobarData?) {
                 val aeroBarData = AeroBarData(AeroBarApiData())
-                aeroBarData.title =
-                    ZTextData.create(
-                        ZTextViewType.MEDIUM_300,
-                        text = AtomicUiKit.getString(R.string.your_order) + extOrderId
-                    )
-                aeroBarData.subtitle =
-                    ZTextData.create(ZTextViewType.REGULAR_200, text = aerobartitle)
-                aeroBarData.aerobarId = aerobarId
-                aeroBarData.image = ZImageData.create(
-                    ImageData(
-                        text = "http://cdn.grofers.com/assets/ui/live_order/order_summary_blinkit.png"
-                    )
-                )
-                if (shouldShowCrossIcon) {
-                    aeroBarData.rightIcon = ZIconData.create(
-                        IconData(
-                            _code = ResourceUtils.getString(com.grofers.quickdelivery.R.string.qd_close_icon),
-                            size = com.zomato.ui.lib.R.dimen.size14,
-                            color = ColorData(ColorName.GREY, VariationType.VARIATION_800)
-                        )
-                    )
+                aerobarData?.aerobar?.getSafely(0)?.let { aerobar ->
+                    aeroBarData.apply {
+                        image = ZImageData.create(aerobar.image)
+                        title = ZTextData.create(ZTextViewType.SEMIBOLD_500, aerobar.title)
+                        subtitle = ZTextData.create(ZTextViewType.SEMIBOLD_500, aerobar.subtitle)
+                        aerobarId = aerobar.aerobarId
+                        button = aerobar.button
+                        rightIcon = ZIconData.create(aerobar.rightIcon)
+                        clickAction = aerobar.clickAction
+                        lottieUrl = aerobar.lottie?.animationData?.url
+                        cartId = aerobar.cartId
+                        orderId = aerobar.orderId
+                        orderState = aerobar.orderState
+                        position = aerobar.position
+                    }
                 }
-                aeroBarData.button = ButtonData().apply { text = "view" }
-                aeroBarData.cartId = cartId
-                aeroBarData.orderId = orderId
                 AeroBar.pushAeroBarDataToList(mutableListOf(aeroBarData))
             }
 
@@ -609,7 +590,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
     }
 
     private fun initNetworkKit(appContext: Context) {
-        BlinkitNetworkKit.initialize(appContext, NetworkConfig(NetworkPreferences()))
+        BlinkitNetworkKit.initialize(appContext, NetworkConfig(NetworkPreferences.create()))
     }
 
     /**
@@ -709,11 +690,13 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
     override fun getCountryId(): Int = 0
     override fun getIsCharlesProxyEnabled(): Boolean = BuildConfig.DEBUG
 
-    override fun getLatitudeForHeaders(): Double = AddressAndLocationHelper.getCurrentLocation().latitude
+    override fun getLatitudeForHeaders(): Double =
+        AddressAndLocationHelper.getCurrentLocation().latitude
 
     override fun getLoginCookieJar(): CookieJar? = null
 
-    override fun getLongitudeForHeaders(): Double = AddressAndLocationHelper.getCurrentLocation().longitude
+    override fun getLongitudeForHeaders(): Double =
+        AddressAndLocationHelper.getCurrentLocation().longitude
 
     override fun getPageName(url: HttpUrl): String = ""
 
@@ -728,7 +711,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
     }
 
     override fun reInitNetworkKit() {
-        BlinkitNetworkKit.initialize(this, NetworkConfig(NetworkPreferences()))
+        BlinkitNetworkKit.initialize(this, NetworkConfig(NetworkPreferences.create()))
     }
 
 }

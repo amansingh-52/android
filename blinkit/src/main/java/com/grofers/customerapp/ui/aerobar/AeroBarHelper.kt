@@ -1,20 +1,15 @@
 package com.grofers.customerapp.ui.aerobar
 
 import android.animation.Animator
-import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.FrameLayout
 import androidx.lifecycle.LifecycleOwner
-import com.grofers.customerapp.base.BaseActivity
-import com.grofers.customerapp.common.CommonLib.BundleConstants.ORDER_ID
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils.checkIfActivityIsDestroyed
-import com.grofers.customerapp.common.CommonLib.BundleConstants.SOURCE
-import com.grofers.quickdelivery.common.preferences.PreferencesManagerHelper.CART_ID
-import com.grofers.quickdelivery.quickDeliveryCrystalPage.view.CrystalActivityV2
-import com.grofers.quickdelivery.service.api.Constants
+import com.grofers.customerapp.base.BaseActivity
+import com.grofers.quickdelivery.base.action.ActionManager
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 
 
@@ -57,57 +52,48 @@ object AeroBarHelper {
                         aeroBarData: AeroBarData?,
                         actionItemData: ActionItemData?
                     ) {
-                        //TODO: Remove hard coded action use apiDataAction
-                        val intent = Intent(
-                            activity,
-                            CrystalActivityV2::class.java
-                        )
-                        intent.putExtra(CART_ID, aeroBarData?.cartId)
-                        intent.putExtra(ORDER_ID, aeroBarData?.orderId)
-                        intent.putExtra(SOURCE, Constants.GrofersApi.SOURCE_AEROBAR)
-                        activity.startActivity(intent)
-                        //   actionItemData?.let { apiDataAction(aeroBarData, it) }
+                        aeroBarData?.clickAction?.let { ActionManager.performAction(activity, it) }
                     }
 
                     override fun onAeroBarRightIconClick(aeroBarData: AeroBarData?, rating: Int?) {
                         AeroBar.popAeroDataFromAeroBarStack(aeroBarData)
                     }
                 })
-                aeroBarViewHolder.bind(
-                    activity,
-                    activity.notShownYet,
-                    object : Animator.AnimatorListener {
-                        override fun onAnimationStart(animation: Animator) {
-                            fireAeroBarAboutToBeShownCallback(
-                                activity,
-                                DEFAULT_DELAY
-                            )
-                        }
+            aeroBarViewHolder.bind(
+                activity,
+                activity.notShownYet,
+                object : Animator.AnimatorListener {
+                    override fun onAnimationStart(animation: Animator) {
+                        fireAeroBarAboutToBeShownCallback(
+                            activity,
+                            DEFAULT_DELAY
+                        )
+                    }
 
-                        override fun onAnimationEnd(animation: Animator) {
-                            val view = rootView.getChildAt(0)
-                            if (view != null) {
-                                val layoutParams = view.layoutParams as FrameLayout.LayoutParams
-                                layoutParams.setMargins(
-                                    0,
-                                    0,
-                                    0,
-                                    AeroBar.aeroBarHeight
-                                )
-                                view.layoutParams = layoutParams
-                            }
-                            fireAeroBarCallback(
-                                activity,
-                                true,
-                                50
+                    override fun onAnimationEnd(animation: Animator) {
+                        val view = rootView.getChildAt(0)
+                        if (view != null) {
+                            val layoutParams = view.layoutParams as FrameLayout.LayoutParams
+                            layoutParams.setMargins(
+                                0,
+                                0,
+                                0,
+                                AeroBar.aeroBarHeight
                             )
+                            view.layoutParams = layoutParams
                         }
+                        fireAeroBarCallback(
+                            activity,
+                            true,
+                            50
+                        )
+                    }
 
-                        override fun onAnimationCancel(animation: Animator) {}
-                        override fun onAnimationRepeat(animation: Animator) {}
-                    },
-                    notified
-                )
+                    override fun onAnimationCancel(animation: Animator) {}
+                    override fun onAnimationRepeat(animation: Animator) {}
+                },
+                notified
+            )
             if (activity.notShownYet) {
                 activity.notShownYet = false
             }

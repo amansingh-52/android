@@ -396,18 +396,8 @@ public class CommonLib {
     }
 
     public static class OrderStates {
-
-        public static final String PROCESSING = "Placed";
-
-        public static final String PROCESSED = "Placed";
-
-        public static final String PROCURING = "Packed";
-
-        public static final String PROCURED = "Packed";
-
-        public static final String ENROUTE = "On the way";
-
-        public static final String DELIVERED = "Delivered";
+        public static final String DELIVERED = "DELIVERED";
+        public static final String CANCELLED = "CANCELLED";
     }
 
     /**

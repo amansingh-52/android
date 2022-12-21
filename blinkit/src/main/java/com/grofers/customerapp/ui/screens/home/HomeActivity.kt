@@ -126,7 +126,7 @@ import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
+import com.grofers.quickdelivery.ui.customViews.aerobar.CrystalAerobarProvider
 import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
 import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
 import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
@@ -147,15 +147,14 @@ import com.zomato.ui.lib.utils.getActivity
 import dagger.hilt.android.AndroidEntryPoint
 import io.branch.referral.Branch
 import io.branch.referral.Branch.BranchReferralInitListener
+import kotlinx.coroutines.flow.collectLatest
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.json.JSONException
 import org.json.JSONObject
 import timber.log.Timber
-
 
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
@@ -331,8 +330,17 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         super.onResume()
         homeViewModel.showAerobarIfPossible(binding.viewPager.currentItem)
         if (viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment) {
-            CrystalAerobarProvider.refreshCrystal(this)
+            CrystalAerobarProvider.updateAerobars(this)
         }
+    }
+
+
+    private fun handleAppsFlyerDeferredDeeplink(deepLinkObj: DeepLink): String? {
+        val deeplinkValue1 = deepLinkObj.getStringValue(CommonLib.DEEPLINK_SUB_1)
+        if (deeplinkValue1 != null) {
+            return deepLinkObj.deepLinkValue?.replace(CommonLib.DEEPLINK_SUB_1, deeplinkValue1)
+        }
+        return deepLinkObj.deepLinkValue
     }
 
 
@@ -429,7 +437,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             val deepLinkObj = it.deepLink
 
             try {
-                val deeplink = deepLinkObj.deepLinkValue
+                val deeplink = handleAppsFlyerDeferredDeeplink(deepLinkObj)
                 ZCrashLogger.logMessage("The DeepLink data is: $deeplink")
                 if (!TextUtils.isEmpty(deeplink)) {
                     saveDeeplinkFromUrl(deeplink)
@@ -488,7 +496,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun handleNativeDeeplink() {
-        if (isInStartedState()) {
+        if(isInStartedState()) {
             DeeplinkHelper().openNativeDeeplink(this, processedDeeplink, remoteConfigUtils)
             processedDeeplink = null
             intentDeeplink = null
