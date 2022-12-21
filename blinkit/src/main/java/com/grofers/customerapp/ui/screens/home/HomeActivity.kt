@@ -147,13 +147,14 @@ import com.zomato.ui.lib.utils.getActivity
 import dagger.hilt.android.AndroidEntryPoint
 import io.branch.referral.Branch
 import io.branch.referral.Branch.BranchReferralInitListener
+import java.util.Locale
+import java.util.UUID
+import javax.inject.Inject
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.json.JSONException
 import org.json.JSONObject
 import timber.log.Timber
-import java.util.*
-import javax.inject.Inject
 
 
 @AndroidEntryPoint
@@ -393,7 +394,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun handleNotificationAnalytics(deeplink: String?) {
-        DeeplinkSourceManager.notificationClicked(deeplink)
+        val notificationBundle =
+            intent.getBundleExtra(CommonLib.BundleConstants.NOTIFICATION_BUNDLE)
+        val notificationTypeId =
+            intent.getIntExtra(CommonLib.BundleConstants.NOTIFICATION_TYPE_ID, -1)
+        DeeplinkSourceManager.notificationClicked(deeplink, notificationTypeId, notificationBundle)
     }
 
     override fun isSkipCachedLocationUsage(): Boolean = false

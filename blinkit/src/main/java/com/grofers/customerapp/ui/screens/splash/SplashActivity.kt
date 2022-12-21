@@ -8,6 +8,9 @@ import com.grofers.customerapp.ui.screens.home.HomeActivity
 import io.branch.referral.Branch
 
 class SplashActivity : AppCompatActivity() {
+
+     private val splashSource = "Splash"
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Branch.expectDelayedSessionInitialization(true)
@@ -19,16 +22,10 @@ class SplashActivity : AppCompatActivity() {
         val newIntent = Intent(
             oldIntent.action, oldIntent.data,
             this, HomeActivity::class.java
-        )
-        newIntent.putExtra(
-            CommonLib.BundleConstants.DEEPLINK_URI,
-            oldIntent.getStringExtra(CommonLib.BundleConstants.DEEPLINK_URI)
-        )
-        newIntent.putExtra(
-            CommonLib.Firebase.TAG_SOURCE,
-            oldIntent.getStringExtra(CommonLib.Firebase.TAG_SOURCE)
-        )
-        newIntent.putExtra(CommonLib.BundleConstants.SOURCE, "Splash")
+        ).apply {
+            putExtras(oldIntent)
+            putExtra(CommonLib.BundleConstants.SOURCE, splashSource)
+        }
         startActivity(newIntent)
         finish()
     }

@@ -2,12 +2,14 @@ package com.grofers.customerapp.base.deeplink
 
 import android.content.Intent
 import android.net.Uri
+import android.os.Bundle
 import com.grofers.customerapp.common.CommonLib
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import org.json.JSONObject
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
+import com.grofers.customerapp.common.toHashMap
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.customerapp.common.EventConstants as AppEventConstants
 
@@ -26,9 +28,13 @@ object DeeplinkSourceManager {
     private const val UTM_CAMPAIGN = "utm_campaign"
     private const val UTM_MEDIUM = "utm_medium"
 
+    const val TYPE = "type"
+    const val PAYLOAD = "payload"
+    const val NOTIFICATION_SENT_TS = "notification_sent_ts"
+    const val SENT_TIMESTAMP = "sent_ts"
+    const val NOTIFICATION_ID = "notification_id"
     const val NOTIFICATION_TYPE = "notification_type"
-    const val URI = "uri"
-
+    const val URL = "url"
 
     fun handleDeeplink(deeplinkUrl: String) {
         val properties = HashMap<String, String>()
@@ -67,23 +73,28 @@ object DeeplinkSourceManager {
         InteractionAnalytics.trackAction(properties as HashMap<String, Any?>)
     }
 
-    fun notificationViewed(properties: HashMap<String, Any?>) {
-        properties[NOTIFICATION_TYPE] = AppEventConstants.Value.NotificationType.PUSH
+    fun notificationViewed(notificationTypeId: Int, properties: HashMap<String, Any?>) {
+        properties[NOTIFICATION_TYPE] = notificationTypeId
         properties[Constants.EVENT_NAME] = AppEventConstants.Name.NOTIFICATION_VIEWED
         ImpressionAnalytics.viewShown(properties)
     }
 
-    fun notificationClicked(intentDeeplink: String?) {
-        val properties = hashMapOf<String, Any?>(
-            URI to intentDeeplink,
-            NOTIFICATION_TYPE to AppEventConstants.Value.NotificationType.PUSH,
+    fun notificationClicked(intentDeeplink: String?, notificationTypeId: Int, bundle: Bundle?) {
+        val notificationPayload = bundle?.toHashMap() ?: hashMapOf()
+        val properties = hashMapOf(
+            URL to intentDeeplink,
+            PAYLOAD to notificationPayload.toString(),
+            TYPE to notificationPayload[TYPE],
+            SENT_TIMESTAMP to notificationPayload[NOTIFICATION_SENT_TS],
+            NOTIFICATION_TYPE to notificationTypeId,
+            NOTIFICATION_ID to notificationPayload[NOTIFICATION_ID],
             Constants.EVENT_NAME to AppEventConstants.Name.NOTIFICATION_CLICKED
         )
         InteractionAnalytics.trackClick(properties)
     }
 
     fun isFromNotification(intent: Intent) =
-        intent.getStringExtra(CommonLib.Firebase.TAG_SOURCE) == CommonLib.Firebase.SOURCE_NOTIFICATION
+        intent.getBooleanExtra(CommonLib.BundleConstants.FROM_NOTIFICATION, false)
 
 
 }
