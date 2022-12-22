@@ -40,7 +40,9 @@ object BlinkitModelFetcher {
         pageToOpenPostLogIn = null
 
         return when (hostPage) {
-            BlinkitPageConstant.LOGIN -> if(!LoginSignUpUtils.isUserLoggedIn()) ActivityLogin.getModel(queryParameters) else null
+            BlinkitPageConstant.LOGIN -> if (!LoginSignUpUtils.isUserLoggedIn()) ActivityLogin.getModel(
+                queryParameters
+            ) else null
             BlinkitPageConstant.USER_ADDRESS -> UserAddressesActivity.getModel()
                 .loginIfRequired(true)
             BlinkitPageConstant.ORDER_HISTORY -> BlinkitOrderHistoryActivity.getModel()

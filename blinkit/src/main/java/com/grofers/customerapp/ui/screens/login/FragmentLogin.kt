@@ -4,19 +4,12 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.Intent
 import android.location.Location
-import android.net.Network
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.Editable
-import android.text.SpannableString
-import android.text.SpannableStringBuilder
-import android.text.Spanned
-import android.text.TextPaint
 import android.text.TextUtils
 import android.text.TextWatcher
-import android.text.method.LinkMovementMethod
-import android.text.style.ClickableSpan
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -27,12 +20,16 @@ import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.Provider
+import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
+import com.blinkit.blinkitCommonsKit.utils.extensions.getQueryParams
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
 import com.google.android.gms.auth.api.credentials.Credential
@@ -46,17 +43,21 @@ import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseFragment
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BFragmentLoginBinding
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.login.models.Verification
+import com.grofers.customerapp.ui.screens.support.utils.Constants.B_IN_Z
 import com.grofers.customerapp.ui.screens.support.utils.Constants.CLIENT_ID
+import com.grofers.customerapp.ui.screens.support.utils.Constants.DEEPLINK_SOURCE
 import com.grofers.customerapp.ui.screens.support.utils.Constants.TOKEN
 import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_CONTENT_PROVIDER_LOGIN_BUTTON
 import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_LOGIN_CONSENT_SCREEN
 import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_SHOW_LOGIN_BUTTON
+import com.grofers.customerapp.ui.screens.support.utils.Constants.ZTOKEN
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils.RC_HINT
 import com.grofers.customerapp.utils.LoginSignUpUtils.fetchLoginHints
@@ -65,10 +66,10 @@ import com.grofers.customerapp.utils.LoginSignUpUtils.isSimCardPresent
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidIndiaMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidMobile
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
-import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
+import com.grofers.quickdelivery.service.store.appsFlyer.selectors.getAppsFlyerDeeplinkState
 import com.zomato.commons.helpers.ResourceUtils
-import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.sushilib.atoms.drawables.SushiIconDrawable
@@ -80,7 +81,7 @@ import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.utils.setIconData
-import payments.zomato.paymentkit.nativeotp.view.DottedUnderlineSpan
+import kotlinx.coroutines.flow.collectLatest
 
 
 class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListener {
@@ -92,22 +93,22 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         arguments?.getString(CommonLib.BundleConstants.SOURCE)
     }
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        unpackBundle(arguments)
-        (activity as? ActivityLogin)?.window?.statusBarColor = resources.getColor(R.color.GRO9)
+    private val queryParams by lazy {
+        arguments?.getSerializable(CommonLib.BundleConstants.QUERY_PARAMS) as? HashMap<*, *>
     }
 
-    private fun unpackBundle(bundle: Bundle?) {
-        mPhone = bundle?.getString(CommonLib.BundleConstants.PHONE, CommonLib.EMPTY_STRING)
-            ?: CommonLib.EMPTY_STRING
-    }
+    private var clientId: String? = null
 
     private val zomatoConsentScreenLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
                 result.data?.getStringExtra(TOKEN)?.takeIf { it.isNotBlank() }?.let {
-                    loginVM?.verifyZlogin(it)
+                    if (queryParams?.get(DEEPLINK_SOURCE) == B_IN_Z) {
+                        detectLocation()
+                        setupLoginBottomSheet(it)
+                    } else {
+                        loginVM?.verifyZlogin(it, null)
+                    }
                 } ?: run {
                     loginVM?.setButtonLoader(false)
                     activity.showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
@@ -117,13 +118,28 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
             }
         }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        unpackBundle(arguments)
+        (activity as? ActivityLogin)?.window?.statusBarColor = resources.getColor(R.color.GRO9)
+        clientId = queryParams?.get(CLIENT_ID) as? String
+        getZToken(queryParams?.get(DEEPLINK_SOURCE) as? String)
+    }
+
+    private fun unpackBundle(bundle: Bundle?) {
+        mPhone = bundle?.getString(CommonLib.BundleConstants.PHONE, CommonLib.EMPTY_STRING)
+            ?: CommonLib.EMPTY_STRING
+    }
+
     private fun setupView() {
         val screenWidth = CommonLib.getScreenWidth(context)
         binding.imageViewLogin.layoutParams.width = screenWidth
         binding.imageViewLogin.layoutParams.height = screenWidth
-        setClickableTermsOnTextView(
+        LoginSignUpUtils.setClickableTermsOnTextView(
+            requireContext(),
             binding.textMainTermsContainer,
-            ResourceUtils.getString(R.string.login_terms)
+            ResourceUtils.getString(R.string.login_terms),
+            (context as? ActivityLogin)?.remoteConfigUtils
         )
         binding.zButton.setButtonData(ButtonData().apply {
             text = ResourceUtils.getString(R.string.z_login_text)
@@ -144,19 +160,9 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                 LoginEntrySource.APP_LAUNCH.name -> {
                     binding.backButton.visibility = View.GONE
                     binding.skipLogin.visibility = View.VISIBLE
-                    (activity as? ActivityLogin)?.detectLocation(object :
-                        DeviceLocationResultCallback {
-                        override fun gotLocation(location: Location?) {
-                            location?.let {
-                                LocationHelper.saveAddress(
-                                    Address(
-                                        lat = location.latitude,
-                                        lon = location.longitude
-                                    )
-                                )
-                            }
-                        }
-                    }, LocationUpdateType.ONE_SHOT)
+                    if (queryParams?.get(DEEPLINK_SOURCE) != B_IN_Z) {
+                        detectLocation()
+                    }
                 }
                 else -> {
                     binding.backButton.visibility = View.VISIBLE
@@ -172,6 +178,24 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     override fun onResume() {
         super.onResume()
         setupZButton()
+    }
+
+    private fun detectLocation() {
+        if (source == LoginEntrySource.APP_LAUNCH.name ) {
+            (activity as? ActivityLogin)?.detectLocation(object :
+                DeviceLocationResultCallback {
+                override fun gotLocation(location: Location?) {
+                    location?.let {
+                        LocationHelper.saveAddress(
+                            Address(
+                                lat = location.latitude,
+                                lon = location.longitude
+                            )
+                        )
+                    }
+                }
+            }, LocationUpdateType.ONE_SHOT)
+        }
     }
 
     private fun setupEditTextView() {
@@ -279,8 +303,8 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                         .build(),
                     null,
                 )
-                setOnClickListener{
-                   text.clear()
+                setOnClickListener {
+                    text.clear()
                 }
             } else {
                 requestFocus()
@@ -346,7 +370,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     }
 
     private fun setupTrueCaller() {
-        if (isTrueCallerPresent() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && BuildConfig.FLAVOR != HostAppFlavor.LIT.flavor) {
+        if ((activity as? ActivityLogin)?.remoteConfigUtils?.isTrueCallerEnabled == true && isTrueCallerPresent() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && BuildConfig.FLAVOR != HostAppFlavor.LIT.flavor) {
             binding.truecallerSection.visibility = View.VISIBLE
         }
     }
@@ -380,6 +404,10 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                     Pair(
                         EventConstants.Key.CTA_TEXT,
                         binding.zButton.button?.text
+                    ),
+                    Pair(
+                        EventConstants.Key.ENTRY_SOURCE_ID,
+                        HostAppType.BLINKIT.type
                     )
                 )
             )
@@ -464,86 +492,9 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         }
     }
 
-    private fun setClickableTermsOnTextView(
-        textView: TextView,
-        terms: String,
-    ) {
-        val termsOfService = ResourceUtils.getString(R.string.terms)
-        val privacyPolicy = ResourceUtils.getString(R.string.privacy_policy)
-        val finalSpanBuilderStr = SpannableStringBuilder(terms)
-        val cs1: ClickableSpan = getClickableSpan(
-            (activity as? ActivityLogin)?.remoteConfigUtils?.privacyPolicyUrl
-        )
-        val cs2: ClickableSpan = getClickableSpan(
-            (activity as? ActivityLogin)?.remoteConfigUtils?.termsAndConditionsUrl
-        )
-        val dottedUnderlineSpan1 =
-            DottedUnderlineSpan(
-                ResourceUtils.getColor(R.color.sushi_grey_400),
-                privacyPolicy,
-                context
-            )
-        val dottedUnderlineSpan2 =
-            DottedUnderlineSpan(
-                ResourceUtils.getColor(R.color.sushi_grey_400),
-                termsOfService,
-                context
-            )
-        try {
-            finalSpanBuilderStr.setSpan(
-                cs1,
-                terms.indexOf(privacyPolicy),
-                terms.indexOf(privacyPolicy) + privacyPolicy.length,
-                SpannableString.SPAN_INCLUSIVE_EXCLUSIVE
-            )
-            finalSpanBuilderStr.setSpan(
-                dottedUnderlineSpan1,
-                terms.indexOf(privacyPolicy),
-                terms.indexOf(privacyPolicy) + privacyPolicy.length,
-                Spanned.SPAN_INCLUSIVE_EXCLUSIVE
-            )
-            finalSpanBuilderStr.setSpan(
-                cs2,
-                terms.indexOf(termsOfService),
-                terms.indexOf(termsOfService) + termsOfService.length,
-                SpannableString.SPAN_INCLUSIVE_EXCLUSIVE
-            )
-            finalSpanBuilderStr.setSpan(
-                dottedUnderlineSpan2,
-                terms.indexOf(termsOfService),
-                terms.indexOf(termsOfService) + termsOfService.length,
-                Spanned.SPAN_INCLUSIVE_EXCLUSIVE
-            )
-        } catch (e: Exception) {
-            ZCrashLogger.logAndPrintException(e)
-        }
-        textView.setText(finalSpanBuilderStr, TextView.BufferType.SPANNABLE)
-        textView.movementMethod = LinkMovementMethod.getInstance()
-    }
 
     fun showKeyboardAndFocusInputPhone() {
         showKeyboard(binding.inputPhone)
-    }
-
-    private fun getClickableSpan(
-        url: String?,
-    ): ClickableSpan {
-        return object : ClickableSpan() {
-            override fun onClick(widget: View) {
-                val bundle = Bundle()
-                bundle.putString(CommonLib.BundleConstants.URL, url)
-                (activity as? ActivityLogin)?.loadFragment(
-                    bundle,
-                    ID_ABOUT_US_DETAIL, null
-                )
-            }
-
-            override fun updateDrawState(ds: TextPaint) {
-                super.updateDrawState(ds)
-                ds.color = ResourceUtils.getColor(R.color.color_transparent)
-                ds.bgColor = ResourceUtils.getColor(R.color.color_transparent)
-            }
-        }
     }
 
     companion object {
@@ -557,6 +508,29 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         setupListener()
         initListeners()
         setupEditTextView()
+    }
+
+    private fun getZToken(deeplinkEntrySource: String?) {
+        if ((activity as? ActivityLogin)?.remoteConfigUtils?.isLoginWithZEnabled == true && deeplinkEntrySource == B_IN_Z) {
+            val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
+            intent.putExtra(CLIENT_ID, clientId)
+            zomatoConsentScreenLauncher.launch(intent)
+        }
+    }
+
+
+    private fun setupLoginBottomSheet(ztoken : String) {
+        val bundle = Bundle()
+        val extraParams: HashMap<String, Any?> = HashMap()
+        extraParams[CLIENT_ID] = clientId
+        extraParams[ZTOKEN] = ztoken
+        bundle.putSerializable(
+            CommonLib.BundleConstants.QUERY_PARAMS, extraParams
+        )
+        ZUserDetailsLoginBottomSheetFragment.newInstance(bundle).show(
+            childFragmentManager,
+            ZUserDetailsLoginBottomSheetFragment.Z_LOGIN_BOTTOM_SHEET_TAG
+        )
     }
 
     private fun setupListener() {
@@ -579,6 +553,21 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         loginVM?.isErrorLd?.observe(this) {
             if (it) {
                 activity.showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
+            }
+        }
+        val deeplinkFlow = GlobalAppStore.getStore().subscribe(requireActivity()) {
+            it.getAppsFlyerDeeplinkState().deeplink
+        }.second
+        lifecycleScope.launchWhenStarted {
+            deeplinkFlow.collectLatest {
+                it?.let { deeplink ->
+                    if (deeplink.getDeeplinkHostPage() == BlinkitPageConstant.LOGIN) {
+                        clientId = deeplink.getQueryParams()[CLIENT_ID]
+                        val deeplinkSource = deeplink.getQueryParams()[DEEPLINK_SOURCE]
+                        getZToken(deeplinkSource)
+                        GlobalAppStore.getStore().dispatch(AppsFlyerDeeplinkAction.ClearState)
+                    }
+                }
             }
         }
     }
@@ -605,6 +594,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     override fun getCustomScreenProperties(): HashMap<String, Any?>? {
         return null
     }
+
     private fun getTruecallerSdkManager(): TruecallerSdkManager? {
         return (activity as? Provider)?.get(TruecallerSdkManager::class.java)
     }

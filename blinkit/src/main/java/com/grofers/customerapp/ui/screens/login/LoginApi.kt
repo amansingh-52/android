@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.login
 
+import com.grofers.customerapp.ui.screens.login.models.UserDetailResponse
 import com.grofers.customerapp.ui.screens.login.models.LogoutResponse
 import com.grofers.customerapp.ui.screens.login.models.NumberVerification
 import com.grofers.customerapp.ui.screens.login.models.Verification
@@ -10,6 +11,7 @@ import retrofit2.http.GET
 import retrofit2.http.HeaderMap
 import retrofit2.http.POST
 import retrofit2.http.Query
+import retrofit2.http.QueryMap
 
 interface LoginApi {
     @FormUrlEncoded
@@ -37,6 +39,9 @@ interface LoginApi {
     @FormUrlEncoded
     @POST("v2/accounts/")
     suspend fun requestVerificationCode(@FieldMap params: Map<String?, String?>?): NumberVerification
+
+    @GET("/v2/accounts/user_details/zomato")
+    suspend fun fetchUserDetails(@QueryMap params: Map<String?, String?>?): UserDetailResponse
 
     @GET("v2/accounts/auth_key/")
     suspend fun requestAuth(@HeaderMap headerMap: Map<String?, String?>?): ResponseBody

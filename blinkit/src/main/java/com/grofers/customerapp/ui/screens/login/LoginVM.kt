@@ -64,10 +64,10 @@ class LoginVM (private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
         }
     }
 
-    fun verifyZlogin(ztoken: String) {
+    fun verifyZlogin(ztoken: String, clientId: String?) {
         _showLoader.postValue(true)
         viewModelScope.launch(apiCoroutineContext) {
-            val verifyZloginResponse = repo.verifyZlogin(ztoken)
+            val verifyZloginResponse = repo.verifyZlogin(ztoken, clientId)
             _verifyZloginLd.postValue(verifyZloginResponse)
         }
     }
