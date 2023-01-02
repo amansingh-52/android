@@ -687,4 +687,8 @@
         <key>min_app_launch_count_for_notification_prompt</key>
         <value>3</value>
     </entry>
+    <entry>
+        <key>is_truecaller_enabled</key>
+        <value>false</value>
+    </entry>
 </defaultsMap>

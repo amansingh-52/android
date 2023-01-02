@@ -133,7 +133,7 @@ object NotificationUtil {
 
     fun getPendingIntentForUri(
         payloadBundle: Bundle,
-        notificationType: Int,
+        notificationTypeId: Int,
         isMainAction: Boolean,
     ): PendingIntent? {
         val intentToOpen = launchIntent(payloadBundle.getString(DEEPLINK_URI))?.apply {
@@ -141,7 +141,7 @@ object NotificationUtil {
                 (Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
             putExtra(CommonLib.BundleConstants.FROM_NOTIFICATION, true)
             putExtra(CommonLib.BundleConstants.NOTIFICATION_BUNDLE, payloadBundle)
-            putExtra(CommonLib.BundleConstants.NOTIFICATION_TYPE_ID, notificationType)
+            putExtra(CommonLib.BundleConstants.NOTIFICATION_TYPE_ID, notificationTypeId)
             putExtra(CommonLib.BundleConstants.NOTIFICATION_ACTION_MAIN, isMainAction)
             putExtra(CommonLib.Firebase.TAG_SOURCE, CommonLib.Firebase.SOURCE_NOTIFICATION)
             putExtra(

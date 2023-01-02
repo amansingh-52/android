@@ -83,7 +83,7 @@ abstract class BaseFcmService : FirebaseMessagingService() {
                         .setLargeIcon(
                             BitmapFactory.decodeResource(
                                 ctx.resources,
-                                R.mipmap.ic_launcher
+                                R.drawable.ic_large_notif_icon,
                             )
                         )
                         .setSmallIcon(R.drawable.app_logo)
@@ -145,7 +145,10 @@ abstract class BaseFcmService : FirebaseMessagingService() {
                     notificationManager?.notify(notificationType, mBuilder)
                 }
             }
-            DeeplinkSourceManager.notificationViewed(notificationBundle.toHashMap())
+            DeeplinkSourceManager.notificationViewed(
+                notificationType,
+                notificationBundle.toHashMap()
+            )
         }
     }
 

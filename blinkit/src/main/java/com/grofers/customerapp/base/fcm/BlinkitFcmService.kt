@@ -78,10 +78,10 @@ class BlinkitFcmService : BaseFcmService() {
                 ChatSdkNotificationUtil.generateNotification(
                     notificationPayload,
                     intent,
-                    R.drawable.ic_logo_blinkit_white,
-                    R.mipmap.ic_launcher,
+                    R.drawable.app_logo,
+                    R.drawable.ic_large_notif_icon,
                     ContextCompat.getColor(
-                        applicationContext, R.color.GRO3
+                        applicationContext, getAccentColorRes()
                     )
                 )
             }
@@ -90,14 +90,21 @@ class BlinkitFcmService : BaseFcmService() {
         }
     }
 
+    private fun getAccentColorRes(): Int {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
+            return R.color.GRO3
+        }
+        return R.color.sushi_grey_700
+    }
+
     private fun showDefaultNotification(payload: HashMap<String, String>) {
         val context = BlinkitApplication.applicationContext()
 
-        val notificationType = payload[TYPE_ID]?.toIntOrNull() ?: 0
+        val notificationTypeId = payload[TYPE_ID]?.toIntOrNull() ?: 0
 
         val pendingIntent = NotificationUtil.getPendingIntentForUri(
             payloadBundle = payload.toBundle(),
-            notificationType = notificationType,
+            notificationTypeId = notificationTypeId,
             isMainAction = true
         )
 

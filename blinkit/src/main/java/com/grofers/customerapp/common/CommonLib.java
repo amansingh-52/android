@@ -2703,7 +2703,7 @@ public class CommonLib {
          */
         public static final String FROM_NOTIFICATION = "from_notification";
 
-        public static final String NOTIFICATION_TYPE_ID = "notification_id";
+        public static final String NOTIFICATION_TYPE_ID = "notification_type_id";
 
         /**
          * The constant denoted whether notification action button was clicked
