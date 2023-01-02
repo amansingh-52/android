@@ -42,7 +42,9 @@ class ProfileActivity : ViewBindingActivity<ActivityProfileBinding>(),
         )
     }
 
-    override fun startActivityLogin(entrySource: LoginEntrySource) {
+    override fun startActivityLogin(
+        entrySource: LoginEntrySource
+    ) {
         getResultForPhoneVerification.launch(
             Intent(this, ActivityLogin::class.java).apply {
                 action = intent.action

@@ -26,6 +26,7 @@ object ApiConstants {
         const val QUERY_PARAM_LATITUDE = "lat"
         const val QUERY_PARAM_LONGITUDE = "lon"
         const val QUERY_PARAM_POI = "poi"
+        const val CLIENT_ID = "client_id"
     }
 
     /**

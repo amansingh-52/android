@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.login
 
+import com.grofers.customerapp.ui.screens.login.models.UserDetailResponse
 import com.blinkit.blinkitCommonsKit.base.api.interfaces.BaseApiPageFetcher
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
@@ -35,10 +36,20 @@ class LoginRepo: BaseApiPageFetcher<Verification>, RetrofitRepo<LoginApi>(LoginA
         return service.verifyTruecaller(params.toMap())
     }
 
-    suspend fun verifyZlogin(ztoken: String): Verification {
+    suspend fun verifyZlogin(ztoken: String, clientId: String?): Verification {
         val params: HashMap<String, String> = HashMap()
         params[ApiConstants.Params.ZTOKEN] = ztoken
+        clientId?.let {
+            params[ApiConstants.Params.CLIENT_ID] = it
+        }
         return service.verifyZlogin(params.toMap())
+    }
+
+    suspend fun fetchUserDetails(ztoken: String, clientId: String): UserDetailResponse {
+        val params: HashMap<String, String> = HashMap()
+        params[ApiConstants.Params.ZTOKEN] = ztoken
+        params[ApiConstants.Params.CLIENT_ID] = clientId
+        return service.fetchUserDetails(params.toMap())
     }
 
     override suspend fun fetchPageDataFromApi(
