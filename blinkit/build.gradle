@@ -256,7 +256,6 @@ dependencies {
     implementation "com.zomato.commons:commonskit-android-gms-release:${rootConfiguration.commonsKitVersion}"
     implementation "com.zomato.android:zcommons-release:${rootConfiguration.zcommonsVersion}"
     implementation "com.zomato.jumbo:jumbo2:${rootConfiguration.jumbo2Version}"
-
     implementation "paymentsAndroidSDK:paymentkit-release:${rootConfiguration.paymentSDK}"
     implementation "com.zomato.mqtt:mqtt-sdk-android-gms-release:${rootConfiguration.mqttVersion}"
     implementation "com.zomato.chat:chatsdk-gms-release:${rootConfiguration.chatSdkVersion}"
