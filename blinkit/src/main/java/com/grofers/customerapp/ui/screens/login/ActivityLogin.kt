@@ -13,17 +13,19 @@ import androidx.core.util.Supplier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.Provider
+import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager.putLongNow
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager.putStringNow
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
-import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
+import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
-import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.models.AppRefreshData
+import com.blinkit.blinkitCommonsKit.utils.enumValueOrNull
+import com.blinkit.blinkitCommonsKit.utils.extensions.getQueryParams
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -43,6 +45,10 @@ import com.grofers.customerapp.ui.screens.login.interfaces.ButtonClickListener
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.login.models.Verification
+import com.grofers.customerapp.ui.screens.support.utils.Constants.B_IN_Z
+import com.grofers.customerapp.ui.screens.support.utils.Constants.CLIENT_ID
+import com.grofers.customerapp.ui.screens.support.utils.Constants.DEEPLINK_SOURCE
+import com.grofers.customerapp.ui.screens.support.utils.Constants.INTENT_DEEPLINK
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.FragmentTransitionUtil.getForwardAnimatedFragmentTransaction
 import com.grofers.customerapp.utils.LoginSignUpUtils
@@ -51,6 +57,7 @@ import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
+import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
 import com.truecaller.android.sdk.ITrueCallback
 import com.truecaller.android.sdk.TrueError
 import com.truecaller.android.sdk.TrueProfile
@@ -103,7 +110,12 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
 
     private val loginArgumentsModel by lazy {
         (intent.extras?.getSerializable(DEEPLINK_MODEL) as? LoginModel)
-            ?: LoginModel(source = intent.extras?.get(CommonLib.BundleConstants.SOURCE) as? LoginEntrySource)
+            ?: LoginModel(
+                source = intent.extras?.get(CommonLib.BundleConstants.SOURCE) as? LoginEntrySource,
+                clientId = intent.extras?.get(CLIENT_ID) as? String,
+                deeplinkSource = intent.extras?.get(DEEPLINK_SOURCE) as? String,
+                intentDeeplink = intent.extras?.get(INTENT_DEEPLINK) as? String
+            )
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -133,6 +145,22 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
                 bundle?.putBoolean(
                     CommonLib.BundleConstants.IS_REFERRAL_FLOW_ENABLED,
                     isReferralFlowEnabled
+                )
+                val extraParams: HashMap<String, Any?> = HashMap()
+                loginArgumentsModel.intentDeeplink?.let{
+                    val deeplinkParams = it.getQueryParams()
+                    if (deeplinkParams[DEEPLINK_SOURCE] == B_IN_Z) {
+                        GlobalAppStore.getStore().dispatch(AppsFlyerDeeplinkAction.ClearState)
+                        extraParams[CLIENT_ID] = deeplinkParams[CLIENT_ID]
+                        extraParams[DEEPLINK_SOURCE] = deeplinkParams[DEEPLINK_SOURCE]
+                    }
+                } ?: run {
+                    extraParams[CLIENT_ID] = loginArgumentsModel.clientId
+                    extraParams[DEEPLINK_SOURCE] = loginArgumentsModel.deeplinkSource
+                }
+                bundle?.putSerializable(
+                    CommonLib.BundleConstants.QUERY_PARAMS,
+                    extraParams
                 )
             }
             openLoginFragment(bundle)
@@ -485,9 +513,20 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
         const val VERIFICATION_CODE = "CODE"
         const val CODE_UPDATE_COLORS = 1001
         const val CODE_FINISH = 1002
+        const val RESULT_LOGIN_SUCCESS = 1101
+        private const val LOGIN_REQUEST_CODE = 1100
 
         fun getModel(params: Map<String, Any>): LoginModel {
-            return LoginModel(params[CommonLib.BundleConstants.SOURCE] as? LoginEntrySource)
+            return LoginModel(
+                LOGIN_REQUEST_CODE,
+                (params[CommonLib.BundleConstants.SOURCE] as? String)?.let {
+                    enumValueOrNull<LoginEntrySource>(
+                        it
+                    )
+                },
+                params[CLIENT_ID] as? String,
+                params[DEEPLINK_SOURCE] as? String
+            )
         }
     }
 
@@ -516,7 +555,13 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
 
 }
 
-data class LoginModel(val source: LoginEntrySource?) : Serializable, QDPageModel {
+data class LoginModel(
+    override var requestCode: Int? = null,
+    val source: LoginEntrySource?,
+    val clientId: String? = null,
+    val deeplinkSource: String? = null,
+    val intentDeeplink: String? = null
+) : Serializable, QDPageCustomModel() {
     override val clazz: Class<*>
         get() = ActivityLogin::class.java
 }

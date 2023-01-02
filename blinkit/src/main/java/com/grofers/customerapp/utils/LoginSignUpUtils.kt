@@ -1,9 +1,18 @@
 package com.grofers.customerapp.utils
 
 import android.content.Context
+import android.os.Bundle
 import android.telephony.TelephonyManager
+import android.text.SpannableString
+import android.text.SpannableStringBuilder
+import android.text.Spanned
+import android.text.TextPaint
 import android.text.TextUtils
+import android.text.method.LinkMovementMethod
+import android.text.style.ClickableSpan
 import android.util.Patterns
+import android.view.View
+import android.widget.TextView
 import androidx.fragment.app.Fragment
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.product.ProductUtils
@@ -12,10 +21,16 @@ import com.google.android.gms.auth.api.credentials.Credentials
 import com.google.android.gms.auth.api.credentials.HintRequest
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
+import com.grofers.customerapp.R
+import com.grofers.customerapp.base.interfaces.ChangeFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.aerobar.AeroBar
+import com.grofers.customerapp.ui.screens.login.FragmentLogin
 import com.zomato.chatsdk.init.ChatSdk
+import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.commons.logging.ZCrashLogger
 import io.branch.referral.Branch
+import payments.zomato.paymentkit.nativeotp.view.DottedUnderlineSpan
 
 object LoginSignUpUtils {
 
@@ -107,6 +122,89 @@ object LoginSignUpUtils {
     fun isUserLoggedIn(): Boolean {
         val userPhone = PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_PHONE, "")
         return userPhone.isNotEmpty()
+    }
+
+    private fun getClickableSpan(
+        context: Context,
+        url: String?,
+    ): ClickableSpan {
+        return object : ClickableSpan() {
+            override fun onClick(widget: View) {
+                val bundle = Bundle()
+                bundle.putString(CommonLib.BundleConstants.URL, url)
+                (context as? ChangeFragment)?.loadFragment(
+                    bundle,
+                    FragmentLogin.ID_ABOUT_US_DETAIL, null
+                )
+            }
+
+            override fun updateDrawState(ds: TextPaint) {
+                super.updateDrawState(ds)
+                ds.color = ResourceUtils.getColor(R.color.color_transparent)
+                ds.bgColor = ResourceUtils.getColor(R.color.color_transparent)
+            }
+        }
+    }
+
+    fun setClickableTermsOnTextView(
+        context: Context,
+        textView: TextView,
+        terms: String,
+        remoteConfigUtils: RemoteConfigUtils?
+    ) {
+        val termsOfService = ResourceUtils.getString(R.string.terms)
+        val privacyPolicy = ResourceUtils.getString(R.string.privacy_policy)
+        val finalSpanBuilderStr = SpannableStringBuilder(terms)
+        val cs1: ClickableSpan = getClickableSpan(
+            context,
+            remoteConfigUtils?.privacyPolicyUrl
+        )
+        val cs2: ClickableSpan = getClickableSpan(
+            context,
+            remoteConfigUtils?.termsAndConditionsUrl
+        )
+        val dottedUnderlineSpan1 =
+            DottedUnderlineSpan(
+                ResourceUtils.getColor(R.color.sushi_grey_400),
+                privacyPolicy,
+                context
+            )
+        val dottedUnderlineSpan2 =
+            DottedUnderlineSpan(
+                ResourceUtils.getColor(R.color.sushi_grey_400),
+                termsOfService,
+                context
+            )
+        try {
+            finalSpanBuilderStr.setSpan(
+                cs1,
+                terms.indexOf(privacyPolicy),
+                terms.indexOf(privacyPolicy) + privacyPolicy.length,
+                SpannableString.SPAN_INCLUSIVE_EXCLUSIVE
+            )
+            finalSpanBuilderStr.setSpan(
+                dottedUnderlineSpan1,
+                terms.indexOf(privacyPolicy),
+                terms.indexOf(privacyPolicy) + privacyPolicy.length,
+                Spanned.SPAN_INCLUSIVE_EXCLUSIVE
+            )
+            finalSpanBuilderStr.setSpan(
+                cs2,
+                terms.indexOf(termsOfService),
+                terms.indexOf(termsOfService) + termsOfService.length,
+                SpannableString.SPAN_INCLUSIVE_EXCLUSIVE
+            )
+            finalSpanBuilderStr.setSpan(
+                dottedUnderlineSpan2,
+                terms.indexOf(termsOfService),
+                terms.indexOf(termsOfService) + termsOfService.length,
+                Spanned.SPAN_INCLUSIVE_EXCLUSIVE
+            )
+        } catch (e: Exception) {
+            ZCrashLogger.logAndPrintException(e)
+        }
+        textView.setText(finalSpanBuilderStr, TextView.BufferType.SPANNABLE)
+        textView.movementMethod = LinkMovementMethod.getInstance()
     }
 
     fun logoutUser(deleteCart: Boolean) {

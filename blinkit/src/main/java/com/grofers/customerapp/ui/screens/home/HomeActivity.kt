@@ -57,6 +57,7 @@ import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.NotificationPermissionState
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
@@ -115,6 +116,7 @@ import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.profile.utils.ProfileBanner
 import com.grofers.customerapp.ui.screens.profile.views.ProfileActivity
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
+import com.grofers.customerapp.ui.screens.support.utils.Constants.INTENT_DEEPLINK
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
@@ -126,6 +128,7 @@ import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
 import com.grofers.quickdelivery.ui.customViews.aerobar.CrystalAerobarProvider
 import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
 import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
@@ -343,7 +346,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         return deepLinkObj.deepLinkValue
     }
 
-
     override fun onRestart() {
         super.onRestart()
         splashUtils.stopSplash(binding, isFeedShown)
@@ -422,7 +424,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     ZCrashLogger.logMessage("Deep link found")
                 }
                 DeepLinkResult.Status.NOT_FOUND -> {
-                    ZCrashLogger.logMessage("Deep link not found")
+                    ZCrashLogger.logAndPrintException(Throwable("Deep link not found : $it + $intentDeeplink"))
                     return@subscribeForDeepLink
                 }
                 else -> {
@@ -431,11 +433,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                         DeeplinkException(it.error.name),
                         CommonLib.Priority.HIGH
                     )
+                    ZCrashLogger.logAndPrintException(Throwable(DeeplinkException("Appsflyer Error ${it.error.name}")))
                     return@subscribeForDeepLink
                 }
             }
             val deepLinkObj = it.deepLink
-
             try {
                 val deeplink = handleAppsFlyerDeferredDeeplink(deepLinkObj)
                 ZCrashLogger.logMessage("The DeepLink data is: $deeplink")
@@ -445,10 +447,13 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                         handleCustomDeeplink(deepLinkObj)
                     } else if (isFeedShown) {
                         handleNativeDeeplink()
+                    } else {
+                        GlobalAppStore.getStore()
+                            .dispatch(AppsFlyerDeeplinkAction.SetDeeplink(deeplink ?: ""))
                     }
                 }
             } catch (e: java.lang.Exception) {
-                ZCrashLogger.logMessage("Appsflyer DeepLink object parsing error")
+                ZCrashLogger.logAndPrintException(Throwable("Appsflyer DeepLink object parsing error : ${e.message}"))
                 return@subscribeForDeepLink
             }
         }
@@ -496,7 +501,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun handleNativeDeeplink() {
-        if(isInStartedState()) {
+        if (isInStartedState()) {
+            GlobalAppStore.getStore().dispatch(AppsFlyerDeeplinkAction.ClearState)
             DeeplinkHelper().openNativeDeeplink(this, processedDeeplink, remoteConfigUtils)
             processedDeeplink = null
             intentDeeplink = null
@@ -832,12 +838,15 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
     }
 
-    override fun startActivityLogin(entrySource: LoginEntrySource) {
+    override fun startActivityLogin(
+        entrySource: LoginEntrySource
+    ) {
         this.entrySource = entrySource
-
+        var paramsDeeplink : String? = null
         val loginIntent = Intent(this, ActivityLogin::class.java)
 
         if (isLoginScreenDeeplink()) {
+            paramsDeeplink = processedDeeplink
             processedDeeplink = null
             intentDeeplink = null
             intent.action = null
@@ -850,11 +859,13 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     action = intent.action
                     data = intent.data
                     putExtra(CommonLib.BundleConstants.SOURCE, entrySource)
+                    putExtra(INTENT_DEEPLINK, paramsDeeplink)
                 }
             }
             else -> {
                 loginIntent.apply {
                     putExtra(CommonLib.BundleConstants.SOURCE, entrySource)
+                    putExtra(INTENT_DEEPLINK, paramsDeeplink)
                 }
             }
         }
@@ -934,11 +945,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private fun isLoginScreenDeeplink(): Boolean {
         if (!processedDeeplink.isNullOrEmpty()) {
-            val uri = Uri.parse(processedDeeplink)
-            val hostPage: String? = uri.host
-            if (hostPage == BlinkitPageConstant.LOGIN) {
+            if (processedDeeplink?.getDeeplinkHostPage() == BlinkitPageConstant.LOGIN)
                 return true
-            }
         }
         return false
     }
@@ -1085,6 +1093,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         when (resultCode) {
             ActivityLogin.CODE_FINISH -> {
                 finish()
+            }
+            ActivityLogin.RESULT_LOGIN_SUCCESS -> {
+                onLoginSuccess(
+                    intent?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
+                        ?: FetchConfigState.ONBOARDING_LOGIN
+                )
             }
             InAppUpdateHandler.IN_APP_UPDATE_REQUEST_CODE -> {
                 inAppUpdateHandler.handleActivityResult(resultCode)
