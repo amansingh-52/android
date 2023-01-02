@@ -11,6 +11,7 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.customerapp.R
+import com.grofers.customerapp.common.CommonLib
 import com.grofers.quickdelivery.common.preferences.Constants.SharedPrefsKeys.REMOVED_AEROBAR_IDS
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.action.ActionItemData
@@ -88,16 +89,19 @@ object AeroBar {
                     }
                 }
                 aerobarData?.let {
-                    val position =  aeroBarDataList.indexOf(it)
+                    val position = aeroBarDataList.indexOf(it)
                     aeroBarDataList.remove(aerobarData)
-                    data.subtitle?.text?.let{ subtitle->
-                        if(subtitle.contains("Cancelled") || subtitle.contains("Deliver")){
+                    data.orderState?.let { subtitle ->
+                        if (data.orderState.equals(CommonLib.OrderStates.CANCELLED) || data.orderState.equals(
+                                CommonLib.OrderStates.DELIVERED
+                            )
+                        ) {
                             aeroBarDataList.add(data)
-                        }else{
+                        } else {
                             aeroBarDataList.add(position, data)
                         }
                     }
-                }?:aeroBarDataList.add(data)
+                } ?: aeroBarDataList.add(data)
             }
         }
         if (isStackNullOrEmpty) return

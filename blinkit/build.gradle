@@ -23,9 +23,9 @@ RR  -> MINOR APP VERSION
 PP  -> PATCH VERSION
 */
 
-// eg. (280143400) -> MAJOR APP VER: 014 | PROD/BETA VERSION: 33/34 | MINOR VERSION: 0 | PATCH VERSION: 0
-def appVersionCode = 280143400 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
-def appVersionName = "14.34.0.0" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
+// eg. (280143500) -> MAJOR APP VER: 014 | PROD/BETA VERSION: 34/35 | MINOR VERSION: 0 | PATCH VERSION: 0
+def appVersionCode = 280143500 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
+def appVersionName = "14.35.0.0" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
 
 def appApiVersionCode = appVersionCode % 100000000
 
@@ -260,6 +260,7 @@ dependencies {
     implementation "com.zomato.mqtt:mqtt-sdk-android-gms-release:${rootConfiguration.mqttVersion}"
     implementation "com.zomato.chat:chatsdk-gms-release:${rootConfiguration.chatSdkVersion}"
     implementation "com.zomato.karma:karma-release:$rootConfiguration.karmaVersion"
+    debugImplementation "com.squareup.leakcanary:leakcanary-android:$rootConfiguration.leakCanaryVersion"
 
     // Test Libs
     testImplementation 'junit:junit:4.13.2'

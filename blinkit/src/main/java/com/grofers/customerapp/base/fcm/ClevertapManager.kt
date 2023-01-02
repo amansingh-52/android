@@ -24,6 +24,7 @@ import com.grofers.customerapp.common.toHashMap
 import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.zomato.commons.logging.ZCrashLogger
 import java.util.concurrent.TimeUnit
 import kotlin.math.ceil
 import kotlin.math.pow
@@ -35,6 +36,10 @@ private const val CAMPAIGN_ID = "campaign_id"
 private const val NOTIFICATION_TYPE = "notification_type"
 private const val WZRK_ID = "wzrk_id"
 const val CHANNEL_ID_OTHERS = "others"
+
+// TODO: Remove this after notif defer testing is done
+private const val NOTIF_DEFER_ENABLED_MSG = "NOTIF_DEFER_ENABLED"
+private const val NOTIF_DEFER_DISABLED_MSG = "NOTIF_DEFER_DISABLED"
 
 object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
 
@@ -142,17 +147,27 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
                         NotificationUtil.getUpdatedDeeplink(payloadBundle.toHashMap())
                     )
                     if (remoteConfigUtils.isNotificationDeferEnabled) {
+//                    TODO: Remove this once testing is done
+                        val delayForPNs = getDelayIntervalForPNs()
+                        ZCrashLogger.logAndPrintException(NotifDeferLogException(
+                            "$NOTIF_DEFER_ENABLED_MSG - $delayForPNs"
+                        ))
                         BlinkitApplication.applicationContext()?.let {
                             val data = Data.Builder()
                             data.putAll(payloadBundle.toHashMap())
+
                             val notificationDeferWork =
                                 OneTimeWorkRequest.Builder(NotificationDeferWorker::class.java)
-                                    .setInitialDelay(getDelayIntervalForPNs(), TimeUnit.SECONDS)
+                                    .setInitialDelay(delayForPNs, TimeUnit.SECONDS)
                                     .setInputData(data.build())
                                     .build()
                             WorkManager.getInstance(it).enqueue(notificationDeferWork)
                         }
                     } else {
+//                    TODO: Remove this once testing is done
+                        ZCrashLogger.logAndPrintException(NotifDeferLogException(
+                            NOTIF_DEFER_DISABLED_MSG
+                        ))
                         CleverTapAPI.createNotification(
                             BlinkitApplication.applicationContext(),
                             payloadBundle
@@ -211,3 +226,6 @@ class NotificationDeferWorker constructor(
         return Result.success()
     }
 }
+
+// TODO: Remove this after notif defer testing is done
+class NotifDeferLogException(override val message: String) : Exception(message)

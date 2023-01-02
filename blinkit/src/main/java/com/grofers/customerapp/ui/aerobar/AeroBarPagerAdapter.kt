@@ -5,10 +5,15 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.viewpager.widget.PagerAdapter
+import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsEvent
+import com.blinkit.blinkitCommonsKit.tracking.Constants.POSITION
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.customerapp.R
-import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.customerapp.common.EventConstants.Key.Global.CART_ID
+import com.grofers.customerapp.common.EventConstants.Key.Global.ORDER_STATE
+import com.grofers.customerapp.common.EventConstants.Key.ORDER_ID
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
+import com.grofers.quickdelivery.base.tracking.Constants
 
 /**
  * Created by ekansh on 17/03/17.
@@ -45,7 +50,7 @@ class AeroBarPagerAdapter(
         } else {
             view = container.findViewWithTag(position)
         }
-        viewHolder = AeroBarItemViewHolder(view,aeroBarClickListener)
+        viewHolder = AeroBarItemViewHolder(view, aeroBarClickListener)
         viewHolder.bind(data)
         if (!trackedAerobarList.contains(data.aerobarId)) {
             trackAerobarShown(data)
@@ -55,11 +60,15 @@ class AeroBarPagerAdapter(
     }
 
     private fun trackAerobarShown(data: AeroBarData) {
-        ImpressionAnalytics.viewShown(hashMapOf(
-            Pair(Constants.EVENT_NAME, "Live Order Status Widget V2 Shown"),
-            Pair("order_id", data.orderId ?: AnalyticsDefaultValue.STRING.value),
-            Pair("cart_id", data.cartId?: AnalyticsDefaultValue.STRING.value),
-        ))
+        ImpressionAnalytics.viewShown(
+            hashMapOf(
+                Pair(Constants.EVENT_NAME, AnalyticsEvent.AerobarShown.event),
+                Pair(ORDER_ID, data.orderId ?: AnalyticsDefaultValue.STRING.value),
+                Pair(CART_ID, data.cartId ?: AnalyticsDefaultValue.STRING.value),
+                Pair(ORDER_STATE, data.orderState ?: AnalyticsDefaultValue.STRING.value),
+                Pair(POSITION,data.position)
+            )
+        )
     }
 
 

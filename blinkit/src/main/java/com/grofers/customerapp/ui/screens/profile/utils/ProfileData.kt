@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.profile.utils
 
+
 import com.grofers.customerapp.ui.screens.profile.models.ProfileBottomSection
 import com.grofers.customerapp.ui.screens.profile.models.ProfileBottomSectionItem
 import com.grofers.customerapp.ui.screens.profile.models.ProfileListingItem
@@ -17,7 +18,6 @@ import com.zomato.ui.atomiclib.utils.notNull
 
 class ProfileData(val sections: List<ProfileSections>?) {
     companion object {
-
         const val ACTION_ITEMS = "action_items"
 
         fun create(data: SideMenuData): ProfileData {
@@ -41,7 +41,7 @@ class ProfileData(val sections: List<ProfileSections>?) {
                     ActionItemsBarData(data, bgColor = "#EDF4FF")
                 )
             }
-            return return ProfileSections(
+            return ProfileSections(
                 ACTION_ITEMS,
                 ActionItemsBarData(data, bgColor = null)
             )

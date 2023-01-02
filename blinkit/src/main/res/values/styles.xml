@@ -327,5 +327,8 @@
         <item name="android:colorControlActivated">@color/sushi_avacado_700</item>
         <item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
     </style>
+    <style name="QdAlertDialogTheme" parent="Theme.MaterialComponents.Light.Dialog.Alert">
+        <item name="colorPrimary">?attr/accentColor</item>
+    </style>
 
 </resources>
