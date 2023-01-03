@@ -77,7 +77,6 @@ import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
-import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.utils.activity
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import com.zomato.ui.atomiclib.utils.rv.viewrenderer.ZTextVR
@@ -224,12 +223,12 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
                                         BlinkitGenericDialogData(
                                             null, null, BlinkitPopupData(
                                                 null,
-                                                heading = TextData(
+                                                heading = BlinkitPopupData.PopupTextObject(
                                                     text = "LOG OUT"
                                                 ),
-                                                body = TextData(
+                                                body = BlinkitPopupData.PopupTextObject(
                                                     text = "Are you sure you want to logout?",
-                                                    alignment = "center"
+                                                    textAlign = "center"
                                                 ),
                                                 buttons = BlinkitPopupData.PopupButtonListHolder(
                                                     null,
