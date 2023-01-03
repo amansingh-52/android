@@ -46,30 +46,31 @@ class NonPlayStoreInAppUpdate @Inject constructor(private val redirectionUrl: St
     private fun showForceUpdateDialog() {
         activityContext.get()?.supportFragmentManager?.let {
             InAppForceUpdateDialog.showDialog(BottomShowcaseData(
-                ZTextData.create(
+                title = ZTextData.create(
                     ZTextViewType.SEMIBOLD_500,
                     text = ResourceUtils.getString(R.string.blinkit_app_update_title,
                         ResourceUtils.getString(R.string.app_name)),
                 ),
-                ZTextData.create(
+                subtitle = ZTextData.create(
                     ZTextViewType.REGULAR_300,
                     text = ""
                 ),
-                ZTextData.create(
+                description = ZTextData.create(
                     ZTextViewType.REGULAR_300,
                     text = ResourceUtils.getString(R.string.blinkit_app_force_update_desc)
                 ),
-                null,
-                arrayListOf(ButtonData().apply {
+                image = null,
+                separator = null,
+                buttons = arrayListOf(ButtonData().apply {
                     text = ResourceUtils.getString(R.string.update)
                     clickAction =
                         ActionItemData(actionData = BlinkitDeeplinkActionData(
                             redirectionUrl))
                 }),
-                emptyList(),
-                Gravity.CENTER,
-                ORIENTATION_HORIZONTAL,
-                true,
+                buttonWeight = emptyList(),
+                buttonsGravity = Gravity.CENTER,
+                orientation = ORIENTATION_HORIZONTAL,
+                isBlocker = true,
                 closeIconVisibility = View.GONE
             ), it)
         }
@@ -78,20 +79,21 @@ class NonPlayStoreInAppUpdate @Inject constructor(private val redirectionUrl: St
     private fun showUpdateDialog() {
         activityContext.get()?.supportFragmentManager?.let {
             BlinkitDialogFragment.showFragment(BottomShowcaseData(
-                ZTextData.create(
+                title = ZTextData.create(
                     ZTextViewType.SEMIBOLD_500,
                     text = "Update ${ResourceUtils.getString(R.string.app_name)} ?",
                 ),
-                ZTextData.create(
+                subtitle = ZTextData.create(
                     ZTextViewType.REGULAR_300,
                     text = ""
                 ),
-                ZTextData.create(
+                description = ZTextData.create(
                     ZTextViewType.REGULAR_300,
                     text = ResourceUtils.getString(R.string.blinkit_app_update_desc)
                 ),
-                null,
-                buttons.buttons?.map {
+                image = null,
+                separator = null,
+                buttons = buttons.buttons?.map {
                     ButtonData(
                     ).apply {
                         text = it.text
@@ -101,10 +103,10 @@ class NonPlayStoreInAppUpdate @Inject constructor(private val redirectionUrl: St
                         )
                     }
                 } ?: emptyList(),
-                emptyList(),
-                Gravity.CENTER,
-                ORIENTATION_HORIZONTAL,
-                false,
+                buttonWeight = emptyList(),
+                buttonsGravity = Gravity.CENTER,
+                orientation = ORIENTATION_HORIZONTAL,
+                isBlocker = false,
                 closeIconVisibility = View.GONE
             ), it)
         }
