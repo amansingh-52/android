@@ -65,7 +65,7 @@ class InAppForceUpdateDialog : DialogFragment() {
     private fun initView() {
         binding.title.setTextData(bottomShowcaseData?.title)
         binding.description.setTextData(bottomShowcaseData?.description)
-        bottomShowcaseData?.buttons?.getSafely(0)?.let { buttonData ->
+        bottomShowcaseData?.button?.getSafely(0)?.let { buttonData ->
             binding.updateAppButton.text = buttonData.text
             binding.updateAppButton.setOnClickListener {
                 buttonData.clickAction?.let { it1 -> ActionManager.performAction(context, it1) }
