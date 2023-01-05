@@ -77,6 +77,7 @@ import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
+import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.utils.activity
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import com.zomato.ui.atomiclib.utils.rv.viewrenderer.ZTextVR
@@ -223,12 +224,12 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
                                         BlinkitGenericDialogData(
                                             null, null, BlinkitPopupData(
                                                 null,
-                                                heading = BlinkitPopupData.PopupTextObject(
+                                                heading = TextData(
                                                     text = "LOG OUT"
                                                 ),
-                                                body = BlinkitPopupData.PopupTextObject(
+                                                body = TextData(
                                                     text = "Are you sure you want to logout?",
-                                                    textAlign = "center"
+                                                    alignment = "center"
                                                 ),
                                                 buttons = BlinkitPopupData.PopupButtonListHolder(
                                                     null,
@@ -245,10 +246,6 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
                                                                 "Logout"
                                                             ),
                                                             "Logout"
-                                                        ),
-                                                        BlinkitPopupData.PopupButton(
-                                                            action = null,
-                                                            text = null
                                                         )
                                                     )
                                                 ),
