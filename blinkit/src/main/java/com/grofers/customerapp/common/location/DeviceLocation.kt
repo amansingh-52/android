@@ -9,8 +9,9 @@ import android.os.Looper
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTraceAttributes
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationFetchType
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
@@ -280,7 +281,7 @@ object DeviceLocation : LocationListener {
                     delay(locationConfigs.cancelLocationFetchTimeout)
                     lastLocation?.let {
                         locationResultCallback?.apply {
-                            onLocationFetchSuccess(it)
+                            onLocationFetchSuccess(it, LocationFetchType.DEVICE_LAST_LOCATION)
                         }
                     } ?: kotlin.run {
                         locationResultCallback?.apply {
@@ -336,6 +337,13 @@ object DeviceLocation : LocationListener {
                 hideLoader()
                 gotLocation(location)
             }
+
+            PerformanceMonitoringManager.putAttribute(
+                PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH,
+                PerformanceTraceAttributes.LOCATION_FETCH_TYPE,
+                locationFetchType.name
+            )
+
             PerformanceMonitoringManager.stopTrace(
                 PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH
             )
