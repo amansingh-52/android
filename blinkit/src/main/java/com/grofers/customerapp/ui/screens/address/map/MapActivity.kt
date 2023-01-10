@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
+import android.view.View
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.google.android.libraries.places.api.Places
@@ -50,6 +51,13 @@ class MapActivity : BaseLocationActivity<MapActivityBinding>() {
 
     private fun initializePlacesApi() {
         Places.initialize(this, getString(R.string.maps_api_key))
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (_mapVM.searchBarVisibility.value != View.VISIBLE) {
+            _mapVM.searchBarVisibility.postValue(View.VISIBLE)
+        }
     }
 
     private fun setupViewModel() {

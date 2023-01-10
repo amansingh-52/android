@@ -12,17 +12,29 @@ import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.doOnLayout
 import androidx.lifecycle.ViewModelProvider
+import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
+import com.blinkit.blinkitCommonsCode.common.address.map.models.Polygon
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsCode.common.models.geocode.Coordinate
+import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBar
+import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBarData
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
-import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.MapView
 import com.google.android.gms.maps.OnMapReadyCallback
-import com.google.android.gms.maps.model.*
+import com.google.android.gms.maps.model.BitmapDescriptor
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
+import com.google.android.gms.maps.model.CameraPosition
+import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MarkerOptions
+import com.google.android.gms.maps.model.PolygonOptions
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.screen.ScreenEventName
@@ -30,23 +42,24 @@ import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
-import com.grofers.customerapp.common.*
+import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.helpers.LocationHelper.isAddressEquator
-import com.blinkit.blinkitCommonsCode.common.models.geocode.Coordinate
+import com.grofers.customerapp.common.models.application.FetchConfigState
+import com.grofers.customerapp.common.showGrofersToast
+import com.grofers.customerapp.common.toLatLng
+import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.MapFragmentBinding
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
-import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.models.PinDrawableType
-import com.blinkit.blinkitCommonsCode.common.address.map.models.Polygon
-import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.grofers.quickdelivery.base.ViewModelProviderFactory
+import com.zomato.android.zmediakit.utils.fadeVisibility
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.text.TextData
@@ -60,7 +73,8 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         USE_MY_LOCATION,
         CHANGE_LOCATION,
         CONFIRM_LOCATION,
-        ENTER_ADDRESS_DETAILS
+        ENTER_ADDRESS_DETAILS,
+        SEARCH_BAR
     }
 
     private var _mapEntrySource: MapEntrySource? = null
@@ -143,7 +157,6 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         return OnMapReadyCallback { googleMap ->
             _googleMap = googleMap
             afterMapReady()
-
         }
     }
 
@@ -151,6 +164,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         setMapStartingLocation(0)
         _googleMap?.let { map ->
             map.uiSettings.isRotateGesturesEnabled = false
+            map.uiSettings.isCompassEnabled = false
             map.uiSettings.isMyLocationButtonEnabled = false
             map.mapType = GoogleMap.MAP_TYPE_NORMAL
             map.setOnCameraMoveStartedListener {
@@ -275,6 +289,16 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
     }
 
     private fun setupViews() {
+        binding.searchBar.findViewById<ConstraintLayout>(R.id.container).background =
+            ResourceUtils.getDrawable(R.color.qd_color_transparent)
+        binding.searchBar.setHint(ResourceUtils.getString(R.string.search_bar_hint))
+        binding.searchBar.setInteraction(object : QdSearchBar.SearchBarInteraction {
+            override fun onSearchBarClicked(item: QdSearchBarData?) {
+                trackMapClick(MapClickSource.SEARCH_BAR)
+                goToSearchActivity()
+                _mapVM?.searchBarVisibility?.postValue(View.INVISIBLE)
+            }
+        })
         when (_mapEntrySource) {
             MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
                 binding.enterAddress.text = getString(R.string.enter_complete_address)
@@ -328,11 +352,6 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         binding.useMyLocation.setOnClickListener {
             trackMapClick(MapClickSource.USE_MY_LOCATION)
             goToCurrentLocation()
-        }
-
-        binding.mapLocalityView.changeCta.setOnClickListener {
-            trackMapClick(MapClickSource.CHANGE_LOCATION)
-            goToSearchActivity()
         }
 
         binding.nsaLayout.useGps.setOnClickListener {
@@ -416,6 +435,12 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         _mapVM?.mapLocationChange?.observe(viewLifecycleOwner) {
             onMapLocationChange(it)
         }
+
+        _mapVM?.searchBarVisibility?.observe(viewLifecycleOwner) {
+            it?.let {
+                binding.searchBar.fadeVisibility(it)
+            }
+        }
     }
 
     private fun updateCurrentAddress(
@@ -454,7 +479,8 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
                         true -> {
                             updatePinMarkerVisibility(PinDrawableType.EXPANDED_MARKER, it.name)
                             setUpPolygonOverlay(it)
-                            updateLocalityData(data, it.name, it.heuristics)
+                            updateDisplayLocality(it.name, it.heuristics)
+                            updateCurrentAddress(data, it.name, it.heuristics)
                             _currentPolygon = it
                         }
                         false -> {
@@ -464,11 +490,11 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
                     }
                 }
                 if (_currentPolygon == null) {
-                    updateLocalityData(
-                        data,
-                        data.displayAddress.addressLine,
-                        data.displayAddress.description
+                    updateDisplayLocality(
+                        data.displayAddress.title,
+                        data.displayAddress.description,
                     )
+                    updateCurrentAddress(data,  data.displayAddress.addressLine,  data.displayAddress.description)
                 }
             }
             false -> {
@@ -526,12 +552,10 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         }
     }
 
-    private fun updateLocalityData(
-        apiLocationInfoResponse: ApiLocationInfoResponse,
+    private fun updateDisplayLocality(
         title: String,
         subTitle: String
     ) {
-        updateCurrentAddress(apiLocationInfoResponse, title, subTitle)
         binding.mapLocalityView.title.apply {
             setTextData(
                 ZTextData.create(
