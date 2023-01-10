@@ -13,6 +13,17 @@
         android:layout_width="match_parent"
         app:layout_constraintStart_toStartOf="parent"
         android:layout_height="match_parent" />
+
+    <com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBar
+        android:id="@+id/search_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/sushi_spacing_macro"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:vsb_hint="@string/search_bar_hint" />
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/pin_message_layout"
         android:layout_width="wrap_content"
