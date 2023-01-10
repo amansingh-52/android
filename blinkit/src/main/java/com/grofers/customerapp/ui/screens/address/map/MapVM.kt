@@ -27,6 +27,8 @@ class MapVM(private val repo: LocationRepo): BaseViewModel() {
         return keyboardVisibilityLD
     }
 
+    val searchBarVisibility = MutableLiveData<Int>()
+
     val mapLocationChange: LiveData<Bundle?>
         get() = _mapLocationChange
     private val _mapLocationChange = MutableLiveData<Bundle?>()
