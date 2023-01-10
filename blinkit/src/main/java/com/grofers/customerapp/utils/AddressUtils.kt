@@ -193,7 +193,8 @@ object AddressUtils {
                         showSavedAddress = false,
                         showAddressSuggestions = true,
                         showRecentSearches = true,
-                        showAddNewAddress = false
+                        showAddNewAddress = false,
+                        focusKeyboardOnLaunch = true
                     )
                 )
             }
