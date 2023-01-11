@@ -142,12 +142,14 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
                         NotificationUtil.getUpdatedDeeplink(payloadBundle.toHashMap())
                     )
                     if (remoteConfigUtils.isNotificationDeferEnabled) {
+                        val delayForPNs = getDelayIntervalForPNs()
                         BlinkitApplication.applicationContext()?.let {
                             val data = Data.Builder()
                             data.putAll(payloadBundle.toHashMap())
+
                             val notificationDeferWork =
                                 OneTimeWorkRequest.Builder(NotificationDeferWorker::class.java)
-                                    .setInitialDelay(getDelayIntervalForPNs(), TimeUnit.SECONDS)
+                                    .setInitialDelay(delayForPNs, TimeUnit.SECONDS)
                                     .setInputData(data.build())
                                     .build()
                             WorkManager.getInstance(it).enqueue(notificationDeferWork)

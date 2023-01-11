@@ -26,7 +26,7 @@
         android:ellipsize="end"
         android:layout_marginEnd="@dimen/sushi_spacing_macro"
         app:layout_constraintLeft_toRightOf="@+id/title_icon"
-        app:layout_constraintRight_toLeftOf="@id/change_cta"
+        app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="@id/title_icon"/>
 
 
@@ -40,19 +40,5 @@
         app:layout_constraintTop_toBottomOf="@+id/title"
         app:layout_constraintLeft_toLeftOf="@+id/title"
         app:layout_constraintRight_toRightOf="@id/title"/>
-
-    <com.zomato.ui.atomiclib.atom.ZTextView
-        android:id="@+id/change_cta"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:textColor="@color/GRG1"
-        android:text="change"
-        app:textFontWeight="semibold"
-        android:paddingVertical="@dimen/sushi_spacing_nano"
-        android:textSize="@dimen/font_size_tiny"
-        android:layout_marginEnd="@dimen/sushi_spacing_nano"
-        android:textAllCaps="true"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="@id/title"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -128,9 +128,8 @@ import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.grofers.quickdelivery.quickDeliveryCrystalPage.viewmodel.CrystalAerobarProvider
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
-import com.grofers.quickdelivery.service.store.appsFlyer.selectors.getAppsFlyerDeeplinkState
+import com.grofers.quickdelivery.ui.customViews.aerobar.CrystalAerobarProvider
 import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
 import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
 import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
@@ -155,12 +154,10 @@ import kotlinx.coroutines.flow.collectLatest
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.json.JSONException
 import org.json.JSONObject
 import timber.log.Timber
-
 
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
@@ -336,7 +333,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         super.onResume()
         homeViewModel.showAerobarIfPossible(binding.viewPager.currentItem)
         if (viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment) {
-            CrystalAerobarProvider.refreshCrystal(this)
+            CrystalAerobarProvider.updateAerobars(this)
         }
     }
 
@@ -348,7 +345,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
         return deepLinkObj.deepLinkValue
     }
-
 
     override fun onRestart() {
         super.onRestart()

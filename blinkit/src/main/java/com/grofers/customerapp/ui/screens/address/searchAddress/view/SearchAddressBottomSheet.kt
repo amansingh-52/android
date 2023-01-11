@@ -134,6 +134,7 @@ class SearchAddressBottomSheet : BaseBottomSheetFragment<BottomSheetSearchAddres
             }
         binding.searchBar.setImeOptions(EditorInfo.IME_ACTION_DONE)
         binding.searchBar.setHint(ResourceUtils.getString(R.string.search_bar_hint))
+        binding.searchBar.setEditTextFocus(starterConfig?.sectionsConfig?.focusKeyboardOnLaunch ?: false)
     }
 
     @SuppressLint("ClickableViewAccessibility")

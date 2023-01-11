@@ -15,4 +15,5 @@ data class BaseAddressSectionConfig (
     val showAddressSuggestions: Boolean = false,
     val showSavedAddress: Boolean = true,
     val title: String? = null,
+    val focusKeyboardOnLaunch: Boolean = false
 ) : Serializable

@@ -174,6 +174,7 @@ class EventConstants {
             const val CART_ID = "cart_id"
             const val RN_BUNDLE_VERSION = "rn_bundle_version"
             const val APP_VERSION = "app_version"
+            const val ORDER_STATE = "order_state"
 
             // Backend Properties
             const val CITY_NAME = "city_name"
@@ -648,6 +649,9 @@ class EventConstants {
         const val YES = "YES"
         const val NO = "NO"
 
+        const val BODY = "body"
+        const val CTA1 = "cta1"
+        const val CTA2 = "cta2"
         const val SEARCH_RESULT = "search_result"
         const val DETECT_MY_LOCATION = "detect_my_location"
         const val RECENT_SEARCH = "recent_search"

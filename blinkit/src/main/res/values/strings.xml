@@ -174,6 +174,26 @@
     <string name="host_apps_flyer_blinkit">blinkit.onelink.me</string>
     <string name="host_apps_flyer_blinit">blinit.onelink.me</string>
 
+    <!--Dev Options-->
+    <string name="hint_server">"Set sever name"</string>
+    <string name="kong_server">"kong-mft-*.stage-ore-k8s.grofer.io/"</string>
+    <string name="environment">Environment</string>
+    <string name="mft_server">MFT server</string>
+    <string name="mft_server_name">MFT server name</string>
+    <string name="preprod">Pre-Prod</string>
+    <string name="canary">Canary</string>
+    <string name="show_snippet">Show snippet type</string>
+    <string name="network">Network</string>
+    <string name="app_version">App version</string>
+    <string name="dev_options">Dev options</string>
+    <string name="user_id">User id</string>
+    <string name="access_token">Access Token</string>
+    <string name="leak_canary">Leak canary</string>
+    <string name="submit">Submit</string>
+    <string name="deeplink">Deeplink</string>
+    <string name="reset">Reset</string>
+    <string name="dev_desc">On Submit all the selected settings will be applied and application will restart in logged out state. In case you mess up the settings, clear App Data and restart the App.</string>
+
 
     <string-array name="host_branch_app_links">
         <item>@string/host_branch_grfs</item>
