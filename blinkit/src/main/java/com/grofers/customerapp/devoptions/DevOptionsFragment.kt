@@ -382,7 +382,7 @@ class DevOptionsFragment : DialogFragment() {
             PreferencesManager.putBooleanNow(Constants.Common.STAGING_SERVER_CHECKED, false)
             PreferencesManager.deleteStringNow(Constants.Common.STAGING_SERVER_NAME)
         }
-        PreferencesManager.putBoolean(Constants.Common.PREF_KEY_IS_LEAK_CANARY_ENABLED, binding.leakCanarySwitch.isChecked)
+        PreferencesManager.putBooleanNow(Constants.Common.PREF_KEY_IS_LEAK_CANARY_ENABLED, binding.leakCanarySwitch.isChecked)
     }
 
     private fun getChangedAppVersion(): Int {

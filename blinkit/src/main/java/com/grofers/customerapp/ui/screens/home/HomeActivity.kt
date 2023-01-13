@@ -38,6 +38,7 @@ import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallba
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHandler
 import com.blinkit.blinkitCommonsKit.base.constants.RenderedPage
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTraceAttributes
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
@@ -129,9 +130,9 @@ import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
-import com.grofers.quickdelivery.ui.customViews.aerobar.CrystalAerobarProvider
 import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
 import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
+import com.grofers.quickdelivery.ui.customViews.aerobar.CrystalAerobarProvider
 import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
@@ -150,10 +151,10 @@ import com.zomato.ui.lib.utils.getActivity
 import dagger.hilt.android.AndroidEntryPoint
 import io.branch.referral.Branch
 import io.branch.referral.Branch.BranchReferralInitListener
-import kotlinx.coroutines.flow.collectLatest
 import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.json.JSONException
 import org.json.JSONObject
@@ -270,7 +271,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         registerForActivityResult(StartActivityForResult()) { result ->
             when (result.resultCode) {
                 Activity.RESULT_OK -> {
-                    onLoginSuccess(intent?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState ?: FetchConfigState.ONBOARDING_LOGIN)
+                    putSessionTypeInPerfTrace(AppLaunchType.LOGIN)
+                    onLoginSuccess(
+                        intent?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
+                            ?: FetchConfigState.ONBOARDING_LOGIN
+                    )
                 }
 
                 else -> {}
@@ -292,6 +297,13 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
     }
 
+    private fun putSessionTypeInPerfTrace(appLaunchType: AppLaunchType) {
+        PerformanceMonitoringManager.putAttribute(
+            PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER,
+            PerformanceTraceAttributes.APP_LAUNCH_TYPE,
+            appLaunchType.name
+        )
+    }
 
     override fun onBackPressed() {
         val currentSelectedTabData = binding.bottomNavBar.getSelectedTabData()
@@ -379,6 +391,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         } ?: run {
             intentDeeplink = intent.getDeeplinkString()
         }
+
+        intentDeeplink?.let {
+            putSessionTypeInPerfTrace(AppLaunchType.DEEPLINK)
+        } ?: putSessionTypeInPerfTrace(AppLaunchType.DEFAULT)
 
         if (DeeplinkSourceManager.isFromNotification(intent)) {
             handleNotificationAnalytics(intentDeeplink)
@@ -842,7 +858,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         entrySource: LoginEntrySource
     ) {
         this.entrySource = entrySource
-        var paramsDeeplink : String? = null
+        var paramsDeeplink: String? = null
         val loginIntent = Intent(this, ActivityLogin::class.java)
 
         if (isLoginScreenDeeplink()) {
@@ -886,19 +902,30 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun updateUserAnalyticsAttributes() {
-        val userId = PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }?.toString()
+        val userId =
+            PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }
+                ?.toString()
         ZCrashLogger.setUserIdentifier(userId)
         BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
             UserModel(
                 userId,
-                PreferencesManager.getInt(com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys.EXTERNAL_USER_ID,0).takeIf { it>0 }?.toString()
+                PreferencesManager.getInt(
+                    com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys.EXTERNAL_USER_ID,
+                    0
+                ).takeIf { it > 0 }?.toString()
             )
         )
         BlinkitAnalyticsLibCommunicatorImpl.onFrontendAttributesChanged(
             hashMapOf(
                 EventConstants.Key.Global.CHANNEL to HostAppHelper.getHostAppType(),
-                Constants.APPSFLYER_INSTANCE_ID to PreferencesManager.get(com.grofers.customerapp.ui.screens.support.utils.Constants.APPSFLYER_APP_INSTANCE_ID, null),
-                EventConstants.Key.Global.FIREBASE_APP_INSTANCE_ID to PreferencesManager.get(com.grofers.customerapp.ui.screens.support.utils.Constants.FIREBASE_APP_INSTANCE_ID, null)
+                Constants.APPSFLYER_INSTANCE_ID to PreferencesManager.get(
+                    com.grofers.customerapp.ui.screens.support.utils.Constants.APPSFLYER_APP_INSTANCE_ID,
+                    null
+                ),
+                EventConstants.Key.Global.FIREBASE_APP_INSTANCE_ID to PreferencesManager.get(
+                    com.grofers.customerapp.ui.screens.support.utils.Constants.FIREBASE_APP_INSTANCE_ID,
+                    null
+                )
             )
         )
         BlinkitAnalyticsLibCommunicatorImpl.onCartAttributesChanged(CartDataProvider.getCartId())
@@ -1104,10 +1131,16 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 inAppUpdateHandler.handleActivityResult(resultCode)
             }
             ProfileActivity.RESULT_LOGIN_SUCCESSFUL -> {
-                onLoginSuccess(data?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState ?: FetchConfigState.PROFILE_LOGIN)
+                onLoginSuccess(
+                    data?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
+                        ?: FetchConfigState.PROFILE_LOGIN
+                )
             }
             ProfileActivity.RESULT_LOGOUT_SUCCESSFUL -> {
-                onLogoutSuccessful(intent?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState ?: FetchConfigState.LOGOUT)
+                onLogoutSuccessful(
+                    intent?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
+                        ?: FetchConfigState.LOGOUT
+                )
             }
             else -> {
                 onFeedShown()

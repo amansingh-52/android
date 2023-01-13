@@ -7,14 +7,17 @@ import leakcanary.LeakCanary
 internal object LeakCanaryInitializer {
 
     fun configureLeakCanary() {
-        val enableStatus = getLeakCanaryEnabledStatus()
+        setConfig(getLeakCanaryEnabledStatus())
+    }
+
+    private fun setConfig(shouldDump: Boolean) {
         LeakCanary.config = LeakCanary.config.run {
             copy(
                 eventListeners = eventListeners,
-                dumpHeap = enableStatus
+                dumpHeap = shouldDump
             )
         }
-        LeakCanary.showLeakDisplayActivityLauncherIcon(enableStatus)
+        LeakCanary.showLeakDisplayActivityLauncherIcon(shouldDump)
     }
 
     fun getLeakCanaryEnabledStatus(): Boolean {

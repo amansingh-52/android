@@ -69,6 +69,7 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.common.logoutCall.AppLogout
 import com.grofers.customerapp.core.logger.Log
+import com.grofers.customerapp.devoptions.LeakCanaryInitializer
 import com.grofers.customerapp.network.BlinkitNetworkKit
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.ui.aerobar.AeroBar
@@ -466,6 +467,14 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             stopTraceForOnCreate()
 
             initKarmaSdk()
+
+            initLeakCanary()
+        }
+    }
+
+    private fun initLeakCanary() {
+        if (BuildConfig.DEBUG) {
+            LeakCanaryInitializer.configureLeakCanary()
         }
     }
 
