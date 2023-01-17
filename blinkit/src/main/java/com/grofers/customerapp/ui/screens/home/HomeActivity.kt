@@ -735,6 +735,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
 
         homeViewModel.loadingErrorOverlayDataType.observe(this) {
+
             when (it.state) {
                 LoadingErrorState.LOADING -> {
                     binding.nitroOverlay.apply {
@@ -753,12 +754,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                         visibility = View.GONE
                         setItem(NitroOverlayData().apply {
                             overlayType = OverlayType.NONE
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
                         })
                     }
                 }
-                LoadingErrorState.EMPTY -> {
-                }
+                LoadingErrorState.EMPTY -> {}
                 LoadingErrorState.ERROR -> {
                     binding.nitroOverlay.apply {
                         visibility = View.VISIBLE
@@ -774,6 +774,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                         })
                     }
                 }
+                else -> {}
             }
         }
 
@@ -1338,35 +1339,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             AppPermissionHelper.getPromptActionData(PromptType.PROMPT_TYPE_NOTIFICATION)
                 ?.let { ActionManager.performAction(this, it) }
         }
-    }
-
-    override fun handleAction(actionItem: ActionItemData?): Boolean {
-        actionItem?.let {
-            if (actionItem.actionIdentifier != localPageId) return false
-            return when (it.actionType) {
-                BlinkitActionKey.OPEN_BOTTOM_SHEET -> {
-                    (it.actionData as? WidgetizedBottomSheetData)?.let { data ->
-                        data.data?.let {
-                            commonWidgetizedSharedViewModel.commonWidgetizedResponse.value = it
-                        }
-                        this.supportFragmentManager.let { manager ->
-                            manager.fragments.forEach { fragment ->
-                                if (fragment is CommonWidgetizedBottomSheetFragment) {
-                                    fragment.dismiss()
-                                }
-                            }
-                        }
-                        CommonWidgetizedBottomSheetFragment.newInstance(data.height).show(
-                            supportFragmentManager,
-                            CommonWidgetizedFragment.BOTTOM_TAG
-                        )
-                    }
-                    true
-                }
-                else -> false
-            }
-        }
-        return super.handleAction(actionItem)
     }
 
     override fun onAnimationStart() {

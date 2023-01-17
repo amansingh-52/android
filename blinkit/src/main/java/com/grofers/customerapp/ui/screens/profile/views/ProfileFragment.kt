@@ -16,6 +16,7 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.base.rv.BaseRecyclerViewInitializerImpl
 import com.blinkit.blinkitCommonsKit.base.rv.interfaces.BaseRvViewInitializer
+import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants.FAVOURITES_ITEMS
 import com.blinkit.blinkitCommonsKit.base.tracking.helpers.AnalyticsHelper
 import com.blinkit.blinkitCommonsKit.base.ui.fragment.ViewBindingFragment
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
@@ -199,6 +200,15 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
                                 )
                             }
                         }
+                        ITEM_YOUR_FAVOURITE -> {
+                            customAttributes[EventConstants.Key.CLICK_SOURCE] = FAVOURITES_ITEMS
+                            InteractionAnalytics.trackClick(customAttributes)
+                            context?.let { ctx ->
+                                data.actionItemData?.let { clickAction ->
+                                    ActionManager.performAction(ctx, clickAction)
+                                }
+                            }
+                        }
                         ITEM_YOUR_ORDERS -> {
                             customAttributes[EventConstants.Key.CLICK_SOURCE] = "order history"
                             InteractionAnalytics.trackClick(customAttributes)
@@ -292,6 +302,8 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
         const val ITEM_SHARE_APP = "Share the app"
         const val ITEM_YOUR_ORDERS = "Your orders"
         const val ITEM_ADDRESS_BOOK = "Address book"
+        const val ITEM_YOUR_FAVOURITE = "Your favourite items"
+        const val TITLE_YOUR_INFORMATION = "YOUR INFORMATION"
         const val ITEM_DEV_OPTIONS = "Dev options"
 
         fun newInstance(bundle: Bundle?) =

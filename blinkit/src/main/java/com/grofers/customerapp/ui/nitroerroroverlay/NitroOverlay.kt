@@ -26,6 +26,7 @@ import com.zomato.ui.atomiclib.utils.getColorFromAttr
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModelInterface
 import com.zomato.ui.atomiclib.molecules.ShimmerChildView
 import com.zomato.ui.atomiclib.molecules.ShimmerView
+import com.zomato.ui.atomiclib.utils.getScreenHeight
 
 /**
  * Created by Karan Gourisaria on 11/04/22
@@ -94,19 +95,20 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
             })
         }
     }
-    
+
     private fun continueViewResizing() {
         val viewRect = Rect()
         getGlobalVisibleRect(viewRect)
         val viewHeight: Int = SCREEN_HEIGHT - viewRect.top
-        
+
         val rootLayoutParams = layoutParams
         if (rootLayoutParams != null) {
             when (overlaySizeType) {
                 OverlaySizeType.FULL_SCREEN ->
                     rootLayoutParams.height = viewHeight
                 OverlaySizeType.FULL_SCREEN_WITH_PADDING ->
-                    rootLayoutParams.height = viewHeight + ResourceUtils.getDimensionPixelOffset(R.dimen.size_60)
+                    rootLayoutParams.height =
+                        viewHeight + ResourceUtils.getDimensionPixelOffset(R.dimen.size_60)
                 OverlaySizeType.FULL_SCREEN_NO_BOUNDS ->
                     rootLayoutParams.height = SCREEN_HEIGHT
                 OverlaySizeType.RECYCLER_VIEW_ITEM, OverlaySizeType.RECYCLER_VIEW_ITEM_FILL ->
@@ -116,7 +118,7 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
             }
         }
         layoutParams = rootLayoutParams
-        
+
         var progressBarSize =
             ResourceUtils.getDimensionPixelOffset(R.dimen.b_progressview_size_mini)
         when (data?.progressBarSizeType) {
@@ -125,7 +127,7 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
             ProgressBarSizeType.DEFAULT -> progressBarSize =
                 ResourceUtils.getDimensionPixelOffset(R.dimen.b_progressview_size_default)
         }
-        
+
         val progressBarParams = binding.progressBar.layoutParams as LayoutParams
         progressBarParams.width = progressBarSize
         progressBarParams.height = progressBarSize
