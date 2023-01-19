@@ -215,7 +215,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
                             context?.let {
                                 DeeplinkHelper().handleDeeplinkActionData(
                                     it,
-                                    BlinkitPageConstant.ORDER_HISTORY.toDeeplink()
+                                    BlinkitPageConstant.ORDER_HISTORY.toDeeplink(hashMapOf(CommonLib.REQUIRES_LOGIN to "true"))
                                 )
                             }
                         }

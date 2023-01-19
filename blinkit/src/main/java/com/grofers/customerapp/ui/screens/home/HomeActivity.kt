@@ -436,6 +436,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         intentDeeplink.isBranchAppLink(this) || intentDeeplink.isAppFlyersLink(this)
 
     private fun handleAppsflyerAppLink() {
+        AppsFlyerLib.getInstance().performOnDeepLinking(intent, this)
         AppsFlyerLib.getInstance().subscribeForDeepLink {
             when (it.status) {
                 DeepLinkResult.Status.FOUND -> {
