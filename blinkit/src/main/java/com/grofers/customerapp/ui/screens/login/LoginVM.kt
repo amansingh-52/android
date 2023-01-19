@@ -28,13 +28,19 @@ class LoginVM (private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
 
     private val _showLoader = MutableLiveData<Boolean>()
 
-    private val _requestOtpLd = MutableLiveData<NumberVerification>()
+    private var _requestOtpLd = MutableLiveData<NumberVerification>()
     private val _verifyOtpLd = MutableLiveData<Verification>()
     private val _verifyUserLd = MutableLiveData<Verification>()
     private val _verifyTruecallerLd = MutableLiveData<Verification>()
     private val _verifyZloginLd = MutableLiveData<Verification>()
     private val _isErrorLd = MutableLiveData<Boolean>(false)
 
+    fun resetRequestOtp(){
+        _requestOtpLd = MutableLiveData<NumberVerification>()
+    }
+    fun setShowLoaderValue(showLoader: Boolean){
+        _showLoader.value = showLoader
+    }
 
     fun requestOtp(phone: String) {
         viewModelScope.launch(apiCoroutineContext) {

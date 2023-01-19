@@ -4,26 +4,34 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/yellow_FEF18F">
+    android:animateLayoutChanges="true"
+    android:background="@color/sushi_white">
 
-    <ImageView
-        android:id="@+id/image_view_login"
-        android:layout_width="@dimen/qd_padding_0"
-        android:layout_height="@dimen/qd_padding_0"
-        android:src="@drawable/login_onboarding"
-        app:layout_constraintLeft_toLeftOf="parent"
-        app:layout_constraintRight_toRightOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    <com.zomato.ui.atomiclib.animation.ZLottieAnimationView
+        android:id="@+id/lottie"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:visibility="visible"
+        android:scaleType = "fitXY"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0"
+        app:lottie_autoPlay="false"
+        app:lottie_fileName="animations/lottie/login_lottie.json"
+        app:lottie_loop="true"
+        tools:visibility="visible" />
 
     <com.zomato.ui.atomiclib.atom.ZIconFontTextView
         android:id="@+id/back_button"
-        android:background="@drawable/white_circle"
         android:layout_width="@dimen/margin_48"
         android:layout_height="@dimen/margin_48"
+        android:layout_marginStart="@dimen/qd_margin_14"
+        android:layout_marginTop="@dimen/qd_margin_24"
+        android:background="@drawable/white_circle"
+        android:elevation="@dimen/dimen_4"
         android:gravity="center"
         android:visibility="gone"
-        android:layout_marginTop="@dimen/qd_margin_12"
-        android:layout_marginStart="@dimen/qd_margin_12"
         app:layout_constraintLeft_toLeftOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
@@ -31,227 +39,271 @@
         android:id="@+id/skip_login"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="@string/skip_login"
-        android:textSize="@dimen/font_size_small"
+        android:layout_marginTop="@dimen/qd_margin_24"
+        android:layout_marginEnd="@dimen/qd_margin_14"
         android:background="@drawable/ic_back_skip_login"
-        android:fontFamily="@font/okra_medium"
-        android:textColor="@color/white"
-        android:paddingVertical="@dimen/qd_padding_6"
+        android:elevation="@dimen/dimen_4"
         android:paddingHorizontal="@dimen/qd_padding_12"
-        android:layout_marginTop="@dimen/qd_margin_32"
-        android:layout_marginEnd="@dimen/qd_margin_16"
+        android:paddingVertical="@dimen/qd_padding_6"
+        android:text="@string/skip_login"
+        android:textColor="@color/black"
+        app:layout_constraintRight_toRightOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintRight_toRightOf="parent"/>
+        app:textViewType="MEDIUM_200" />
 
-    <View
-        android:id="@+id/gr1"
-        android:layout_height="@dimen/size_48"
-        android:layout_width="match_parent"
-        android:background="@drawable/ic_gradient"
-        app:layout_constraintBottom_toTopOf="@+id/fill_sheet"
-        app:layout_constraintLeft_toLeftOf="parent"/>
 
     <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/fill_sheet"
-        android:layout_width="match_parent"
+        android:id="@+id/bg_view"
+        android:layout_width="0dp"
         android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="parent"
-        android:background="@color/white">
+        app:layout_constraintBottom_toTopOf="@id/text_main_terms_container"
+        app:layout_constraintLeft_toLeftOf="parent"
+        app:layout_constraintRight_toRightOf="parent">
 
-        <com.zomato.ui.atomiclib.atom.ZTextView
-            android:id="@+id/tv1l"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:textColor="@color/black"
-            android:fontFamily="@font/okra_bold"
-            android:layout_marginTop="@dimen/sushi_spacing_extra"
-            android:textSize="@dimen/font_size_xxxxlarge"
-            app:layout_constraintTop_toTopOf="parent"
+        <View
+            android:id="@+id/gr1"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/size_48"
+            android:background="@drawable/ic_gradient"
+            android:elevation="@dimen/dimen_4"
+            android:visibility="visible"
+            android:layout_marginBottom="@dimen/dimen_24"
+            app:layout_constraintBottom_toTopOf="@id/tv_header"
+            app:layout_constraintLeft_toLeftOf="parent" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:background="@color/white"
             app:layout_constraintLeft_toLeftOf="parent"
             app:layout_constraintRight_toRightOf="parent"
-            android:text="@string/login_intent"/>
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/gr1" />
+
+        <com.zomato.ui.atomiclib.atom.ZTextView
+            android:id="@+id/tv_header"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/qd_margin_24"
+            android:layout_marginTop="@dimen/sushi_spacing_extra"
+            android:gravity="center_horizontal"
+            android:text="@string/login_intent"
+            android:textColor="@color/black"
+            app:layout_constraintBottom_toTopOf="@id/login_signup"
+            app:layout_constraintLeft_toLeftOf="@id/bg_view"
+            app:layout_constraintRight_toRightOf="@id/bg_view" />
 
         <com.zomato.ui.atomiclib.atom.ZTextView
             android:id="@+id/login_signup"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:text="@string/login_signup_heading"
-            android:textSize="@dimen/font_size_mini"
+            android:layout_marginHorizontal="@dimen/qd_margin_24"
             android:layout_marginTop="@dimen/sushi_spacing_mini"
-            android:fontFamily="@font/okra_semibold"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/tv1l"
-            android:textColor="@color/sushi_grey_700"/>
+            android:layout_marginBottom="@dimen/qd_margin_24"
+            android:gravity="center"
+            android:text="@string/login_signup_heading"
+            android:textColor="@color/sushi_grey_900"
+            android:textSize="@dimen/font_size_mini"
+            app:layout_constraintBottom_toTopOf="@id/phone_number_holder"
+            app:layout_constraintLeft_toLeftOf="@id/bg_view"
+            app:layout_constraintRight_toRightOf="@id/bg_view"
+            app:textViewType="SEMIBOLD_400" />
 
-        <LinearLayout
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:id="@+id/phone_number_holder"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_width="match_parent"
             android:layout_marginHorizontal="@dimen/qd_margin_24"
             android:layout_marginTop="@dimen/qd_margin_24"
-            android:padding="@dimen/qd_padding_14"
-            android:elevation="@dimen/size_4"
-            android:background="@drawable/all_rounded_white_grey_border"
-            app:layout_constraintTop_toBottomOf="@+id/login_signup"
-            android:orientation="horizontal">
+            android:layout_marginBottom="@dimen/qd_margin_12"
+            android:background="@drawable/all_rounded_white_grey_border_stroke"
+            android:orientation="horizontal"
+            android:paddingLeft="@dimen/qd_padding_16"
+            app:layout_constraintBottom_toTopOf="@id/continue_button"
+            app:layout_constraintLeft_toLeftOf="@id/bg_view"
+            app:layout_constraintRight_toRightOf="@id/bg_view">
 
             <com.zomato.ui.atomiclib.atom.ZTextView
+                android:id= "@+id/tv_isd_ind"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="@font/okra_bold"
                 android:letterSpacing="0.075"
+                android:text="@string/isd_ind"
                 android:textColor="@color/GRC1"
                 android:textSize="@dimen/font_size_mini"
-                android:text="@string/isd_ind"/>
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintRight_toLeftOf="@id/input_phone"/>
 
             <EditText
                 android:id="@+id/input_phone"
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="@dimen/qd_margin_8"
                 android:background="@null"
                 android:digits="0123456789"
                 android:hint="@string/enter_mobile_num"
-                android:inputType="phone"
                 android:imeOptions="actionDone"
+                android:inputType="number"
                 android:letterSpacing="0.075"
-                android:fontFamily="@font/okra_bold"
-                android:textColorHighlight="@color/sushi_green_200"
-                android:textColor="@color/black"
-                android:textColorHint="@color/grey_D6D6D6"
                 android:maxLength="11"
                 android:maxLines="1"
+                android:paddingVertical="@dimen/qd_padding_16"
+                android:paddingRight="@dimen/qd_padding_16"
+                android:textColor="@color/black"
+                android:textColorHighlight="@color/sushi_green_200"
+                android:textColorHint="@color/grey_D6D6D6"
                 android:textCursorDrawable="@drawable/cursor_black"
-                android:textSize="@dimen/font_size_mini" />
-        </LinearLayout>
+                android:textSize="@dimen/font_size_mini"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintRight_toLeftOf="@id/ic_cross"
+                app:layout_constraintLeft_toRightOf="@id/tv_isd_ind"/>
 
-        <com.zomato.ui.atomiclib.atom.ZButton
+            <com.zomato.ui.atomiclib.atom.ZIconFontTextView
+                android:id="@+id/ic_cross"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity = "center"
+                android:textSize="14dp"
+                android:text="@string/icon_cross_filled"
+                android:padding="16dp"
+                android:visibility="gone"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintBottom_toBottomOf="parent"/>
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+        <com.zomato.ui.atomiclib.atom.ZTextView
             android:id="@+id/continue_button"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="@dimen/qd_margin_24"
             android:layout_marginTop="@dimen/sushi_spacing_base"
-            android:background="@drawable/all_rounded_green_8dp"
+            android:layout_marginBottom="@dimen/qd_margin_24"
+            android:background="@drawable/all_rounded_grey_500_12dp"
+            android:gravity="center"
+            android:padding="@dimen/qd_padding_16"
             android:text="@string/continue_text"
-            android:fontFamily="@font/okra"
-            android:textAllCaps="false"
-            app:layout_constraintTop_toBottomOf="@+id/phone_number_holder"
-            app:buttonColor="@color/grofers_green"/>
-
-        <LinearLayout
-            android:id="@+id/truecaller_section"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:visibility="invisible"
-            android:orientation="horizontal"
-            android:layout_marginTop="@dimen/qd_margin_24"
-            android:layout_marginBottom="@dimen/sushi_spacing_alone"
-            android:gravity="center_horizontal"
-            app:layout_constraintBottom_toTopOf="@id/text_main_terms_container"
-            app:layout_constraintTop_toBottomOf="@id/continue_button"
-            tools:visibility="visible">
-
-            <com.zomato.ui.atomiclib.atom.ZTextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/truecaller_choice_text"
-                android:textSize="@dimen/font_size_mini"
-                android:fontFamily="@font/okra_semibold"
-                android:textColor="@color/sushi_grey_700"/>
-
-            <ImageView
-                android:id="@+id/truecaller_button"
-                android:layout_width="@dimen/size_50"
-                android:layout_height="@dimen/size18"
-                android:layout_gravity="center_vertical"
-                android:layout_marginStart="@dimen/qd_margin_4"
-                android:src="@drawable/truecaller" />
-
-        </LinearLayout>
-
-        <androidx.constraintlayout.widget.Group
-            android:id="@+id/z_group"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:constraint_referenced_ids="middle_text,z_help_text" />
+            android:textColor="@color/white"
+            android:visibility="visible"
+            app:layout_constraintBottom_toTopOf="@id/middle_text"
+            app:layout_constraintLeft_toLeftOf="@id/bg_view"
+            app:layout_constraintRight_toRightOf="@id/bg_view"
+            app:textViewType="SEMIBOLD_400" />
 
         <com.zomato.ui.atomiclib.atom.ZTextView
             android:id="@+id/middle_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/sushi_spacing_extra"
-            android:fontFamily="@font/okra_semibold"
+            android:layout_marginBottom="@dimen/qd_margin_12"
+            android:fontFamily="@font/okra_regular"
             android:text="@string/or_text"
             android:textColor="@color/sushi_grey_700"
-            android:textSize="@dimen/font_size_mini"
-            android:visibility="visible"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/continue_button" />
-
-        <com.zomato.ui.atomiclib.atom.ZButtonWithLoader
-            android:id="@+id/z_button"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginHorizontal="@dimen/sushi_spacing_loose"
-            android:layout_marginTop="@dimen/sushi_spacing_extra"
-            android:layout_marginBottom="@dimen/sushi_spacing_base"
-            android:background="@drawable/all_rounded_green_8dp"
-            android:fontFamily="@font/okra"
-            android:text="@string/z_login_text"
-            android:textAllCaps="false"
+            android:textSize="@dimen/font_size_tiny"
             android:visibility="gone"
-            app:layout_constraintBottom_toTopOf="@+id/z_help_text"
-            app:layout_constraintTop_toBottomOf="@+id/middle_text" />
+            app:layout_constraintBottom_toTopOf="@id/login_button"
+            app:layout_constraintLeft_toLeftOf="@id/bg_view"
+            app:layout_constraintRight_toRightOf="@id/bg_view" />
 
+
+        <ProgressBar
+            android:id="@+id/pb_login_button"
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="wrap_content"
+            android:layout_height="@dimen/size_20"
+            android:elevation="4dp"
+            android:indeterminateTint="@color/sushi_white"
+            android:indeterminateTintMode="src_atop"
+            android:progressTint="@color/sushi_white"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@id/login_button"
+            app:layout_constraintLeft_toLeftOf="@id/login_button"
+            app:layout_constraintRight_toRightOf="@id/login_button"
+            app:layout_constraintTop_toTopOf="@id/login_button" />
+
+        <androidx.constraintlayout.widget.ConstraintLayout
+            android:id="@+id/login_button"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="@dimen/qd_margin_24"
+            android:layout_marginBottom="@dimen/qd_margin_6"
+            android:background="@drawable/all_rounded_green_8dp"
+            android:padding="@dimen/dimen_16"
+            android:visibility="visible"
+            app:layout_constraintBottom_toTopOf="@+id/z_help_text"
+            app:layout_constraintLeft_toLeftOf="@id/bg_view"
+            app:layout_constraintRight_toRightOf="@id/bg_view">
+
+
+            <com.zomato.ui.atomiclib.atom.ZTextView
+                android:id="@+id/login_button_text"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:fontFamily="@font/okra_semibold"
+                android:text="@string/login_text"
+                android:textColor="@color/white"
+                android:textSize="14dp"
+                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintHorizontal_chainStyle="packed"
+                app:layout_constraintLeft_toLeftOf="parent"
+                app:layout_constraintRight_toLeftOf="@id/login_button_image"
+                app:layout_constraintTop_toTopOf="parent" />
+
+            <ImageView
+                android:id="@+id/login_button_image"
+                android:layout_width="wrap_content"
+                android:layout_height="@dimen/dimen_12"
+                android:layout_marginLeft="@dimen/size_6"
+                android:layout_marginBottom="@dimen/dimen_2"
+                android:src="@drawable/zomato"
+                app:layout_constraintBottom_toBottomOf="@id/login_button_text"
+                app:layout_constraintLeft_toRightOf="@id/login_button_text"
+                app:layout_constraintRight_toRightOf="parent"
+                app:layout_constraintTop_toTopOf="@id/login_button_text" />
+
+        </androidx.constraintlayout.widget.ConstraintLayout>
 
         <com.zomato.ui.atomiclib.atom.ZTextView
             android:id="@+id/z_help_text"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/sushi_rating_tag_medium_minwidth"
+            android:layout_marginHorizontal="@dimen/sushi_spacing_loose"
+            android:layout_marginBottom="@dimen/qd_margin_24"
             android:background="@color/color_transparent"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
-            android:lineSpacingExtra="@dimen/sushi_spacing_micro"
-            android:paddingLeft="@dimen/sushi_spacing_loose"
-            android:paddingRight="@dimen/sushi_spacing_loose"
-            android:paddingBottom="@dimen/sushi_spacing_micro"
             android:text="@string/z_login_info_text"
-            android:textColor="@color/sushi_grey_800"
-            app:layout_constraintBottom_toTopOf="@id/text_main_terms_container"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/z_button"
-            app:layout_constraintVertical_chainStyle="packed"
+            android:textColor="@color/sushi_grey_600"
+            android:textSize="@dimen/font_size_femto"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@id/bg_view"
+            app:layout_constraintEnd_toEndOf="@id/bg_view"
+            app:layout_constraintStart_toStartOf="@id/bg_view"
             app:textViewType="REGULAR_100" />
-
-
-        <com.zomato.ui.atomiclib.atom.ZTextView
-            android:id="@+id/text_main_terms_container"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/sushi_spacing_loose"
-            android:layout_marginBottom="@dimen/sushi_spacing_base"
-            android:background="@color/color_transparent"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:lineSpacingExtra="@dimen/sushi_spacing_micro"
-            android:paddingLeft="@dimen/sushi_spacing_loose"
-            android:paddingRight="@dimen/sushi_spacing_loose"
-            android:paddingBottom="@dimen/sushi_spacing_micro"
-            android:textColor="@color/sushi_grey_800"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintVertical_bias="1.0"
-            app:textViewType="REGULAR_100"
-            tools:text="Some Text For Terms and Conditions" />
 
     </androidx.constraintlayout.widget.ConstraintLayout>
 
+    <com.zomato.ui.atomiclib.atom.ZTextView
+        android:id="@+id/text_main_terms_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/sushi_grey_100"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center"
+        android:lineSpacingExtra="@dimen/sushi_spacing_micro"
+        android:padding="@dimen/size_8"
+        android:textColor="@color/sushi_grey_600"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintVertical_bias="1.0"
+        app:textViewType="REGULAR_50"
+        tools:text="Some Text For Terms and Conditions" />
 </androidx.constraintlayout.widget.ConstraintLayout>
