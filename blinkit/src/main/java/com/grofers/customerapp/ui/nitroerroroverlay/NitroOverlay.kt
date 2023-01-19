@@ -12,7 +12,8 @@ import android.widget.FrameLayout
 import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
 import androidx.core.view.ViewCompat
-import com.blinkit.blinkitCommonsKit.ui.snippets.type6.ViewUtils
+import com.blinkit.blinkitCommonsKit.utils.ViewUtils
+import com.blinkit.blinkitCommonsKit.utils.ViewUtils.getFullScreenHeight
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.NitroOverlayBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
@@ -22,11 +23,10 @@ import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData.Companion.UNSET_VALUE
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.NoContentView
 import com.zomato.commons.helpers.ResourceUtils
-import com.zomato.ui.atomiclib.utils.getColorFromAttr
-import com.zomato.ui.atomiclib.utils.rv.ItemViewModelInterface
 import com.zomato.ui.atomiclib.molecules.ShimmerChildView
 import com.zomato.ui.atomiclib.molecules.ShimmerView
-import com.zomato.ui.atomiclib.utils.getScreenHeight
+import com.zomato.ui.atomiclib.utils.getColorFromAttr
+import com.zomato.ui.atomiclib.utils.rv.ItemViewModelInterface
 
 /**
  * Created by Karan Gourisaria on 11/04/22
@@ -38,34 +38,34 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
     @AttrRes defStyleAttr: Int = UNSET_VALUE,
     @StyleRes defStyleRes: Int = UNSET_VALUE,
 ) : FrameLayout(context, attrs, defStyleAttr, defStyleRes), ItemViewModelInterface<T> {
-    
+
     private var shimmerView: ShimmerView? = null
-    
+
     private var noContentView: NoContentView? = null
-    
+
     var data: T? = null
-    
+
     @OverlaySizeType
     private var overlaySizeType: Int = UNSET_VALUE
-    
+
     constructor(context: Context, @OverlaySizeType overlaySizeType: Int) : this(context) {
         this.overlaySizeType = overlaySizeType
         setupViewSize()
     }
-    
+
     init {
         setOnClickListener { }
         attrs?.let { getAttributesFromXml(it) }
         setupViewSize()
     }
-    
+
     private val binding = NitroOverlayBinding.inflate(LayoutInflater.from(context), this)
-    
+
     override fun setItem(item_T: T) {
         this.data = item_T
         notifyDataChanged()
     }
-    
+
     private fun getAttributesFromXml(attrs: AttributeSet) {
         val styleAttrs = context.obtainStyledAttributes(attrs, R.styleable.NitroOverlay)
         overlaySizeType = styleAttrs.getInt(
@@ -80,7 +80,7 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
         )
         styleAttrs.recycle()
     }
-    
+
     private fun setupViewSize() {
         if (ViewCompat.isLaidOut(this)) {
             continueViewResizing()
@@ -110,11 +110,13 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
                     rootLayoutParams.height =
                         viewHeight + ResourceUtils.getDimensionPixelOffset(R.dimen.size_60)
                 OverlaySizeType.FULL_SCREEN_NO_BOUNDS ->
-                    rootLayoutParams.height = SCREEN_HEIGHT
+                    rootLayoutParams.height = ViewGroup.LayoutParams.MATCH_PARENT
                 OverlaySizeType.RECYCLER_VIEW_ITEM, OverlaySizeType.RECYCLER_VIEW_ITEM_FILL ->
                     rootLayoutParams.height = ViewGroup.LayoutParams.WRAP_CONTENT
                 OverlaySizeType.MINI ->
                     rootLayoutParams.height = DEFAULT_SMALL_HEIGHT
+                OverlaySizeType.FULL_SCREEN_WITH_STATUS_BAR -> rootLayoutParams.height =
+                    getFullScreenHeight(context)
             }
         }
         layoutParams = rootLayoutParams
@@ -136,7 +138,7 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
         progressBarParams.bottomMargin = DEFAULT_PADDING
         binding.progressBar.layoutParams = progressBarParams
     }
-    
+
     private fun notifyDataChanged() {
         data?.let {
             if (!it.isNcv()) {
@@ -148,7 +150,7 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
             }
             visibility = VISIBLE
             data?.backgroundColor?.let { bgColor -> setBackgroundColor(bgColor) }
-            
+
             when {
                 it.isNcv() -> inflateOrNotifyNCV()
                 it.isShimmerView() -> inflateOrNotifyShimmer()
@@ -175,7 +177,7 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
             notifyViews()
         }
     }
-    
+
     private fun inflateOrNotifyNCV() {
         if (noContentView == null) {
             binding.viewStubNcv.setOnInflateListener { _, inflated ->
@@ -187,24 +189,24 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
             notifyViews()
         }
     }
-    
+
     private fun notifyViews() {
         data?.overlaySizeType?.let { overlaySizeType = it }
         setupViews()
         setupViewSize()
     }
-    
+
     private fun setupViews() {
         notifyProgressLayout()
         notifyShimmerLayout()
         notifyNcvLayout()
     }
-    
+
     private fun notifyProgressLayout() {
         data?.backgroundColor?.let { bgColor -> binding.root.setBackgroundColor(bgColor) }
         binding.progressBar.visibility = if (data?.isProgressView() == true) VISIBLE else GONE
     }
-    
+
     private fun notifyShimmerLayout() {
         shimmerView?.let {
             data?.let { data ->
@@ -212,8 +214,7 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
                     if (data.forceStopShimmer) {
                         it.setAutoStart(false)
                         it.stopShimmerAnimation()
-                    }
-                    else {
+                    } else {
                         it.setAutoStart(true)
                     }
                     it.visibility = VISIBLE
@@ -249,7 +250,7 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
             }
         }
     }
-    
+
     private fun setShimmerChildViewBgColor(viewGroup: ViewGroup?, bgColor: Int) {
         if (viewGroup != null) {
             for (i in 0 until viewGroup.childCount) {
@@ -264,7 +265,7 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
             }
         }
     }
-    
+
     private fun notifyNcvLayout() {
         noContentView?.let {
             data?.let { data ->
@@ -282,13 +283,13 @@ class NitroOverlay<T : NitroOverlayData> @JvmOverloads constructor(
             }
         }
     }
-    
+
     companion object {
         private val DEFAULT_SMALL_HEIGHT =
             2 * ResourceUtils.getDimensionPixelOffset(R.dimen.nitro_dummy_bottom_space)
-        
+
         private val DEFAULT_PADDING = ResourceUtils.getDimensionPixelOffset(R.dimen.size_48)
-        
+
         private val SCREEN_HEIGHT = ViewUtils.screenHeight
     }
 }

@@ -33,7 +33,6 @@ import com.blinkit.blinkitCommonsCode.common.address.models.locationPicker.Locat
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
 import com.blinkit.blinkitCommonsKit.base.Provider
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.BlinkitActionKey
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHandler
 import com.blinkit.blinkitCommonsKit.base.constants.RenderedPage
@@ -63,10 +62,11 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
-import com.blinkit.commonWidgetizedUiKit.ui.data.WidgetizedBottomSheetData
+import com.blinkit.commonWidgetizedUiKit.base.models.page.response.success.pagelevel.CwPageLevelToolBarConfig
+import com.blinkit.commonWidgetizedUiKit.ui.data.FULL_SCREEN
 import com.blinkit.commonWidgetizedUiKit.ui.data.utils.InfoStripDataHolder
-import com.blinkit.commonWidgetizedUiKit.ui.view.CommonWidgetizedBottomSheetFragment
-import com.blinkit.commonWidgetizedUiKit.ui.view.CommonWidgetizedFragment
+import com.blinkit.commonWidgetizedUiKit.ui.updateStatusBarColor
+import com.blinkit.commonWidgetizedUiKit.ui.view.models.ToolBarconfigListener
 import com.blinkit.commonWidgetizedUiKit.ui.viewmodel.CommonWidgetizedSharedViewModel
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -151,14 +151,15 @@ import com.zomato.ui.lib.utils.getActivity
 import dagger.hilt.android.AndroidEntryPoint
 import io.branch.referral.Branch
 import io.branch.referral.Branch.BranchReferralInitListener
-import java.util.Locale
-import java.util.UUID
-import javax.inject.Inject
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.json.JSONException
 import org.json.JSONObject
 import timber.log.Timber
+import java.util.Locale
+import java.util.UUID
+import javax.inject.Inject
+import kotlin.collections.HashMap
 
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
@@ -166,7 +167,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     SubTabToTabsFragmentCommunicator, ViewStateListener, AerobarLayoutListener,
     ILoginInteractor, InteractionClickHandler, Provider, FeedFragment.FeedCallback,
     GenericActionsCallback, SplashListener, IPermissionRequestHandler,
-    PageRenderingLifecycleCallback {
+    PageRenderingLifecycleCallback, ToolBarconfigListener {
 
     @Inject
     lateinit var inAppUpdateHandler: InAppUpdateHandler
@@ -185,6 +186,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private var isFeedShown = false
     private var isFeedRendered = false
     private val localPageId = UUID.randomUUID().toString().hashCode()
+    private var currentStatusBarConfig: QdStatusBarConfig? = null
     override val permissionRequester = BasePermissionRequester(this, {}, {})
 
     private var intentDeeplink: String? = null
@@ -317,7 +319,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     override fun customStatusBar(): QdStatusBarConfig {
-        return QdStatusBarConfig(
+        return currentStatusBarConfig ?: QdStatusBarConfig(
             QdStatusBarConfig.StatusBarColorType.LIGHT,
             ResourceUtils.getColor(R.color.splash_color)
         )
@@ -735,6 +737,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
 
         homeViewModel.loadingErrorOverlayDataType.observe(this) {
+            val updatedOverlaySizeType =
+                when (currentStatusBarConfig?.statusBarColorType == QdStatusBarConfig.StatusBarColorType.TRANSPARENT) {
+                    true -> OverlaySizeType.FULL_SCREEN_WITH_STATUS_BAR
+                    else -> OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                }
 
             when (it.state) {
                 LoadingErrorState.LOADING -> {
@@ -742,7 +749,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                         visibility = View.VISIBLE
                         setItem(NitroOverlayData().apply {
                             overlayType = OverlayType.SHIMMER_VIEW
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            overlaySizeType = updatedOverlaySizeType
                             progressBarSizeType = ProgressBarSizeType.DEFAULT
                             shimmerLayoutID = R.layout.shimmer_home_order
                             shimmerPhrasesResourceId = R.array.qd_shimmer_phrases_array
@@ -754,7 +761,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                         visibility = View.GONE
                         setItem(NitroOverlayData().apply {
                             overlayType = OverlayType.NONE
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            overlaySizeType = updatedOverlaySizeType
                         })
                     }
                 }
@@ -764,7 +771,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                         visibility = View.VISIBLE
                         setItem(NitroOverlayData().apply {
                             overlayType = OverlayType.NO_CONTENT_VIEW
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            overlaySizeType = updatedOverlaySizeType
                             ncvType =
                                 if (NetworkUtils.isNetworkAvailable(context)) NoContentViewType.TYPE_SOMETHING_WRONG
                                 else NoContentViewType.TYPE_NO_INTERNET
@@ -842,7 +849,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private fun fetchFeedAndConfigs(
         fetchConfigState: FetchConfigState,
         selectedAddress: Address?,
-        showLoader: Boolean = true
+        showLoader: Boolean = true,
     ) {
         if (canFetchConfig()) {
             if (showLoader) {
@@ -941,6 +948,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun onAnimationFinished() {
+        currentStatusBarConfig = QdStatusBarConfig(
+            QdStatusBarConfig.StatusBarColorType.LIGHT,
+            ResourceUtils.getColor(R.color.GRC9)
+        )
         PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE)
         startNextActivity()
         setUpObservers()
@@ -993,14 +1004,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun onFeedShown() {
+        currentStatusBarConfig?.takeIf { !isFeedShown }?.let { configureStatusBar(it) }
         isFeedShown = true
         splashUtils.stopSplash(binding, isFeedShown)
-        configureStatusBar(
-            QdStatusBarConfig(
-                QdStatusBarConfig.StatusBarColorType.LIGHT,
-                ResourceUtils.getColor(R.color.GRC9)
-            )
-        )
         window.navigationBarColor = Color.parseColor(
             String.format(
                 "#%06X",
@@ -1058,7 +1064,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     override fun startFetchingConfig(
         selectedAddress: Address?,
-        fetchConfigState: FetchConfigState
+        fetchConfigState: FetchConfigState,
     ) {
         fetchFeedAndConfigs(fetchConfigState, selectedAddress)
     }
@@ -1291,7 +1297,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     private fun handleReferralDeeplink(
         deeplinkValue: DeepLink,
-        queryParameters: Map<String, Any?>
+        queryParameters: Map<String, Any?>,
     ) {
         when (queryParameters[CommonLib.USECASE]) {
             CommonLib.NU_REFERRAL -> {
@@ -1326,6 +1332,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     companion object {
         private const val ANIMATION_DURATION = 150L
+        private const val INITIAL_SCROLL_Y = 0
     }
 
     override fun getViewVisibilityLD(): LiveData<Boolean> {
@@ -1366,6 +1373,21 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 }
                 showPermissionPrompt()
             }
+        }
+    }
+
+    override fun setToolBar(config: CwPageLevelToolBarConfig?) {
+        when (config?.styleData?.type) {
+            FULL_SCREEN -> {
+                currentStatusBarConfig = QdStatusBarConfig.TRANSPARENT_STATUS_BAR
+                currentStatusBarConfig?.let { configureStatusBar(it, true) }
+                this.updateStatusBarColor(
+                    ResourceUtils.getDimensionPixelOffset(R.dimen.status_bar_height),
+                    INITIAL_SCROLL_Y,
+                    config
+                )
+            }
+            else -> {}
         }
     }
 }
