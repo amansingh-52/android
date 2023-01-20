@@ -21,6 +21,7 @@ import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.core.TrackPayload
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.events.models.EventConstants.Name.BOTTOM_SHEET_DISMISSED
+import com.grofers.blinkitanalytics.events.models.EventConstants.Name.CROSS_BUTTON_CLICKED
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
@@ -37,6 +38,8 @@ import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.No
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.UserDetails
 import com.grofers.customerapp.ui.screens.support.utils.Constants.CLIENT_ID
+import com.grofers.customerapp.ui.screens.support.utils.Constants.LOGIN_WITH_OTHER_METHODS
+import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_CONTENT_PROVIDER_LOGIN_BUTTON
 import com.grofers.customerapp.ui.screens.support.utils.Constants.ZTOKEN
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
@@ -144,7 +147,12 @@ class ZUserDetailsLoginBottomSheetFragment :
             )
         }
         binding.phonenumberLogin.setOnClickListener {
-            InteractionAnalytics.trackClick(hashMapOf((Constants.EVENT_NAME to BOTTOM_SHEET_DISMISSED)))
+            InteractionAnalytics.trackClick(
+                hashMapOf(
+                    (Constants.EVENT_NAME to BOTTOM_SHEET_DISMISSED),
+                    (Constants.CLICK_SOURCE to LOGIN_WITH_OTHER_METHODS)
+                )
+            )
             dismiss()
         }
     }
@@ -152,7 +160,12 @@ class ZUserDetailsLoginBottomSheetFragment :
     private fun setupCrossIcon() {
         binding.topButtonContainer?.root?.visibility = View.VISIBLE
         binding.topButtonContainer?.root?.setOnClickListener {
-            InteractionAnalytics.trackClick(hashMapOf((Constants.EVENT_NAME to BOTTOM_SHEET_DISMISSED)))
+            InteractionAnalytics.trackClick(
+                hashMapOf(
+                    (Constants.EVENT_NAME to BOTTOM_SHEET_DISMISSED),
+                    (Constants.CLICK_SOURCE to CROSS_BUTTON_CLICKED)
+                )
+            )
             dismiss()
         }
     }

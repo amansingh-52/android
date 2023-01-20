@@ -28,6 +28,7 @@ object Constants {
     const val B_IN_Z = "B_IN_Z"
     const val ZTOKEN = "z_token"
     const val INTENT_DEEPLINK = "intent_deeplink"
+    const val LOGIN_WITH_OTHER_METHODS = "login_with_other_methods"
 
     const val ZOMATO_CONTENT_PROVIDER_LOGIN_BUTTON = "content://com.application.zomato.ZomatoDataContentProvider/show_login_button"
     const val ZOMATO_SHOW_LOGIN_BUTTON = "show_login_button"
