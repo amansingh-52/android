@@ -633,6 +633,8 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                         )
                         showKeyboard(binding.inputPhone)
                     }
+                } else {
+                    showKeyboard(binding.inputPhone)
                 }
             }
             else -> {
