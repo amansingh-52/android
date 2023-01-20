@@ -10,7 +10,6 @@ import androidx.core.util.Supplier
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.Provider
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.deserializer.BlinkitGenericActionData
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
@@ -33,6 +32,8 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemVR
 import com.blinkit.blinkitCommonsKit.ui.spacing.SpacingHelper
 import com.blinkit.blinkitCommonsKit.utils.ShareUtils.PlayStore.openPlayStoreForBlinkit
 import com.blinkit.blinkitCommonsKit.utils.ShareUtils.PlayStore.shareApp
+import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandler
+import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandlerForResult
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.screen.ScreenEventName
@@ -68,8 +69,6 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
-import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandler
-import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandlerForResult
 import com.grofers.quickdelivery.common.payments.ManageInstrumentInteractions
 import com.grofers.quickdelivery.common.payments.PaymentActionMapper
 import com.grofers.quickdelivery.common.payments.PaymentIntentResultHandler
@@ -77,6 +76,7 @@ import com.zomato.chatsdk.chatuikit.helpers.onBackPressed
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.action.ActionItemData
+import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.utils.activity
@@ -246,17 +246,16 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
                                                     "horizontal",
                                                     gravity = Gravity.END,
                                                     mutableListOf(
-                                                        BlinkitPopupData.PopupButton(
-                                                            action = null,
+                                                        ButtonData().apply {
                                                             text = "Cancel"
-                                                        ),
-                                                        BlinkitPopupData.PopupButton(
-                                                            action = BlinkitGenericActionData(
+                                                        },
+                                                        ButtonData().apply {
+                                                            clickAction = ActionItemData(
                                                                 "Logout",
                                                                 "Logout"
-                                                            ),
-                                                            "Logout"
-                                                        )
+                                                            )
+                                                            text = "Logout"
+                                                        }
                                                     )
                                                 ),
                                                 cancelable = false,
@@ -411,7 +410,10 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
     private fun initToolbar() {
         if (initialQueryParams?.showToolbar == true) {
             binding.includeToolbarSearch.setCallback(object : ToolbarCallback {
-                override fun onLeftIconClick() { onBackPressed() }
+                override fun onLeftIconClick() {
+                    onBackPressed()
+                }
+
                 override fun onRightIconClick() {}
                 override fun onRightTitleClick() {}
             })
