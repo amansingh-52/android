@@ -53,6 +53,7 @@ import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
+import com.blinkit.blinkitCommonsKit.utils.ActivityWindowUtil.resetStatusBar
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.NotificationPermissionState
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
@@ -1388,7 +1389,14 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     config
                 )
             }
-            else -> {}
+            else -> {
+                resetStatusBar()
+                currentStatusBarConfig = QdStatusBarConfig(
+                    QdStatusBarConfig.StatusBarColorType.LIGHT,
+                    ResourceUtils.getColor(R.color.GRC9)
+                )
+                currentStatusBarConfig?.let { configureStatusBar(it) }
+            }
         }
     }
 }
