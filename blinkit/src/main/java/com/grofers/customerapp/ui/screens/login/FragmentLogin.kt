@@ -66,6 +66,7 @@ import com.grofers.customerapp.ui.screens.login.models.Verification
 import com.grofers.customerapp.ui.screens.login.utils.ControlFocusInsetsAnimationCallback
 import com.grofers.customerapp.ui.screens.login.utils.RootViewDeferringInsetsCallback
 import com.grofers.customerapp.ui.screens.login.utils.TranslateDeferringInsetsAnimationCallback
+import com.grofers.customerapp.ui.screens.support.utils.Constants.BLINKIT_IN_ZOMATO
 import com.grofers.customerapp.ui.screens.support.utils.Constants.B_IN_Z
 import com.grofers.customerapp.ui.screens.support.utils.Constants.CLIENT_ID
 import com.grofers.customerapp.ui.screens.support.utils.Constants.DEEPLINK_SOURCE
@@ -123,22 +124,34 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
 
     private var clientId: String? = null
 
+    private val isLoginWithZEnabled by lazy {
+        !BuildConfig.DEBUG && (activity as? ActivityLogin)?.remoteConfigUtils?.isLoginWithZEnabled == true
+    }
+
     private val zomatoConsentScreenLauncher =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
             if (result.resultCode == Activity.RESULT_OK) {
                 result.data?.getStringExtra(TOKEN)?.takeIf { it.isNotBlank() }?.let {
-                    if (queryParams?.get(DEEPLINK_SOURCE) == B_IN_Z) {
-                        detectLocation()
-                        setupLoginBottomSheet(it)
-                    } else {
-                        loginVM?.verifyZlogin(it, null)
-                    }
+                    loginVM?.verifyZlogin(it, null)
                 } ?: run {
                     loginVM?.setButtonLoader(false)
                     activity.showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
                 }
             } else if (result.resultCode == Activity.RESULT_CANCELED) {
                 loginVM?.setButtonLoader(false)
+            }
+        }
+
+
+    private val zomatoLoginBottomSheetLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            if (result.resultCode == Activity.RESULT_OK) {
+                result.data?.getStringExtra(TOKEN)?.takeIf { it.isNotBlank() }?.let {
+                    detectLocation()
+                    setupLoginBottomSheet(it)
+                } ?: run {
+                    activity.showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
+                }
             }
         }
 
@@ -157,8 +170,8 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     }
 
     private fun setupView() {
-        clipView(binding.continueButton, ResourceUtils.getDimension(R.dimen.dimen_12), 0)
-        clipView(binding.loginButton, ResourceUtils.getDimension(R.dimen.dimen_12), 0)
+        clipView(binding.continueButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base), 0)
+        clipView(binding.loginButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base), 0)
         setInactiveContinueButtonStyle()
         binding.lottie.layoutParams = ViewGroup.LayoutParams(
             getScreenWidth(), (getScreenWidth() / LOTTIE_ASPECT_RATIO).toInt()
@@ -211,7 +224,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                 LoginEntrySource.APP_LAUNCH.name -> {
                     binding.backButton.visibility = View.GONE
                     binding.skipLogin.visibility = View.VISIBLE
-                    if (queryParams?.get(DEEPLINK_SOURCE) != B_IN_Z) {
+                    if (!(canFetchZToken() && shouldShowLoginBottomSheet(queryParams?.get(DEEPLINK_SOURCE) as? String))) {
                         detectLocation()
                     }
                 }
@@ -225,6 +238,9 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
             }
         }
     }
+
+    private fun shouldShowLoginBottomSheet(deeplinkEntrySource: String?) =
+        deeplinkEntrySource == B_IN_Z || source == LoginEntrySource.APP_LAUNCH.name
 
     override fun onResume() {
         super.onResume()
@@ -395,7 +411,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     private fun setActiveContinueButtonStyle() {
         binding.continueButton.roundedRectBgDrawableWithStrokeAndFeedback(
             backgroundColor = ResourceUtils.getColor(R.color.sushi_green_700),
-            cornerRadius = ResourceUtils.getDimension(R.dimen.dimen_12),
+            cornerRadius = ResourceUtils.getDimension(R.dimen.sushi_spacing_base),
             strokeColor = ResourceUtils.getColor(R.color.sushi_green_700),
             rippleColor = ResourceUtils.getColor(R.color.sushi_green_800)
         )
@@ -404,7 +420,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     private fun setInactiveContinueButtonStyle() {
         binding.continueButton.roundedRectBgDrawableWithStrokeAndFeedback(
             backgroundColor = ResourceUtils.getColor(R.color.sushi_grey_500),
-            cornerRadius = ResourceUtils.getDimension(R.dimen.dimen_12),
+            cornerRadius = ResourceUtils.getDimension(R.dimen.sushi_spacing_base),
             strokeColor = ResourceUtils.getColor(R.color.sushi_grey_500),
             rippleColor = ResourceUtils.getColor(R.color.sushi_grey_600)
         )
@@ -416,62 +432,80 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         )
     }
 
-    private fun setupZButton() {
-        if (!BuildConfig.DEBUG && (activity as? ActivityLogin)?.remoteConfigUtils?.isLoginWithZEnabled == true) {
-            val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
-            val canZomatoAppHandleLoginConsent =
-                activity?.packageManager?.let { intent.resolveActivity(it) } != null
-            var isUserLoggedInOnZomato = false
-            val cursor = activity?.contentResolver?.query(
-                Uri.parse(ZOMATO_CONTENT_PROVIDER_LOGIN_BUTTON),
-                arrayOf(ZOMATO_SHOW_LOGIN_BUTTON),
-                null,
-                null,
-                null
-            )
+    private fun canLoginWithZomato(): Boolean {
+        val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
+        val canZomatoAppHandleLoginConsent =
+            activity?.packageManager?.let { intent.resolveActivity(it) } != null
+        var isUserLoggedInOnZomato = false
+        val cursor = activity?.contentResolver?.query(
+            Uri.parse(ZOMATO_CONTENT_PROVIDER_LOGIN_BUTTON),
+            arrayOf(ZOMATO_SHOW_LOGIN_BUTTON),
+            null,
+            null,
+            null
+        )
 
-            cursor?.let {
-                if (it.moveToFirst()) {
-                    // A MatrixCursor is returned by ZomatoDataContentProvider
-                    isUserLoggedInOnZomato =
-                        it.getString(0).toBooleanStrictOrNull() ?: false
-                }
-                it.close()
+        cursor?.let {
+            if (it.moveToFirst()) {
+                // A MatrixCursor is returned by ZomatoDataContentProvider
+                isUserLoggedInOnZomato =
+                    it.getString(0).toBooleanStrictOrNull() ?: false
             }
-            if (canZomatoAppHandleLoginConsent && isUserLoggedInOnZomato) {
-                // Visibility of button is checked as not visible here because at the time of rendering,
-                // the button is in gone state and we change the visibility here, when this method is called again
-                // from onResume this code will not execute since the button is in Visible state now
-                if (binding.loginButton.visibility != View.VISIBLE) {
-                    ImpressionAnalytics.viewShown(
-                        hashMapOf(
-                            Pair(
-                                Constants.EVENT_NAME,
-                                EventConstants.Key.Login.ZOMATO_LOGIN_SHOWN
-                            )
+            it.close()
+        }
+
+        return canZomatoAppHandleLoginConsent && isUserLoggedInOnZomato
+    }
+
+    private fun canFetchZToken(): Boolean {
+        return isLoginWithZEnabled && canLoginWithZomato()
+    }
+
+    private fun getZToken(deeplinkEntrySource: String?) {
+        if (canFetchZToken() && shouldShowLoginBottomSheet(deeplinkEntrySource)) {
+            if (clientId == null) {
+                clientId = BLINKIT_IN_ZOMATO
+            }
+            val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
+            intent.putExtra(CLIENT_ID, clientId)
+            zomatoLoginBottomSheetLauncher.launch(intent)
+        }
+    }
+
+    private fun setupZButton() {
+        if (canFetchZToken()) {
+            // Visibility of button is checked as not visible here because at the time of rendering,
+            // the button is in gone state and we change the visibility here, when this method is called again
+            // from onResume this code will not execute since the button is in Visible state now
+            if (binding.loginButton.visibility != View.VISIBLE) {
+                ImpressionAnalytics.viewShown(
+                    hashMapOf(
+                        Pair(
+                            Constants.EVENT_NAME,
+                            EventConstants.Key.Login.ZOMATO_LOGIN_SHOWN
                         )
                     )
-                }
-
-                binding.loginButton.setOnClickListener {
-                    onZButtonClicked()
-                }
-                binding.loginButton.visibility = View.VISIBLE
-                binding.middleText.visibility = View.VISIBLE
-                binding.zHelpText.visibility = View.VISIBLE
-                setBottomMargin(
-                    binding.continueButton,
-                    ResourceUtils.getDimension(R.dimen.dimen_12)
                 )
-                binding.loginButton.roundedRectBgDrawableWithStrokeAndFeedback(
-                    backgroundColor = ResourceUtils.getColor(R.color.sushi_red_500),
-                    cornerRadius = ResourceUtils.getDimension(R.dimen.dimen_12),
-                    strokeColor = ResourceUtils.getColor(R.color.sushi_red_500),
-                    rippleColor = ResourceUtils.getColor(R.color.sushi_red_600)
-                )
-                binding.loginButtonImage.setImageDrawable(ResourceUtils.getDrawable(R.drawable.zomato))
-                return
             }
+
+            binding.loginButton.setOnClickListener {
+                onZButtonClicked()
+            }
+            binding.loginButton.visibility = View.VISIBLE
+            binding.middleText.visibility = View.VISIBLE
+            binding.zHelpText.visibility = View.VISIBLE
+            setBottomMargin(
+                binding.continueButton,
+                ResourceUtils.getDimension(R.dimen.sushi_spacing_base)
+            )
+            binding.loginButton.roundedRectBgDrawableWithStrokeAndFeedback(
+                backgroundColor = ResourceUtils.getColor(R.color.sushi_red_500),
+                cornerRadius = ResourceUtils.getDimension(R.dimen.sushi_spacing_base),
+                strokeColor = ResourceUtils.getColor(R.color.sushi_red_500),
+                rippleColor = ResourceUtils.getColor(R.color.sushi_red_600)
+            )
+            binding.loginButtonImage.setImageDrawable(ResourceUtils.getDrawable(R.drawable.zomato))
+            return
         }
         setDefaultScreen()
     }
@@ -501,11 +535,11 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
             binding.middleText.visibility = View.VISIBLE
             binding.loginButton.roundedRectBgDrawableWithStrokeAndFeedback(
                 backgroundColor = ResourceUtils.getColor(R.color.sushi_blue_500),
-                cornerRadius = ResourceUtils.getDimension(R.dimen.dimen_12),
+                cornerRadius = ResourceUtils.getDimension(R.dimen.sushi_spacing_base),
                 strokeColor = ResourceUtils.getColor(R.color.sushi_blue_500),
                 rippleColor = ResourceUtils.getColor(R.color.sushi_blue_600)
             )
-            setBottomMargin(binding.continueButton, ResourceUtils.getDimension(R.dimen.dimen_12))
+            setBottomMargin(binding.continueButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base))
             setBottomMargin(binding.loginButton, ResourceUtils.getDimension(R.dimen.dimen_24))
             binding.loginButtonImage.setImageDrawable(ResourceUtils.getDrawable(R.drawable.truecaller))
             binding.loginButton.setOnClickListener {
@@ -663,15 +697,6 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         setupEditTextView()
         addInsetsListener()
     }
-
-    private fun getZToken(deeplinkEntrySource: String?) {
-        if ((activity as? ActivityLogin)?.remoteConfigUtils?.isLoginWithZEnabled == true && deeplinkEntrySource == B_IN_Z) {
-            val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
-            intent.putExtra(CLIENT_ID, clientId)
-            zomatoConsentScreenLauncher.launch(intent)
-        }
-    }
-
 
     private fun setupLoginBottomSheet(ztoken: String) {
         val bundle = Bundle()
@@ -838,7 +863,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                             )
                             setBottomMargin(
                                 continueButton,
-                                ResourceUtils.getDimension(if (binding.loginButton.isVisible) R.dimen.dimen_12 else R.dimen.dimen_24)
+                                ResourceUtils.getDimension(if (binding.loginButton.isVisible) R.dimen.sushi_spacing_base else R.dimen.dimen_24)
                             )
                             middleText.updatePadding(bottom = animation.animatedValue as Int)
                             zHelpText.updatePadding(bottom = animation.animatedValue as Int)
