@@ -8,7 +8,4 @@ internal object LeakCanaryInitializer {
     fun getLeakCanaryEnabledStatus(): Boolean {
         return false
     }
-
-    fun updateLeakCanaryStatus(status: Boolean) {
-    }
 }
