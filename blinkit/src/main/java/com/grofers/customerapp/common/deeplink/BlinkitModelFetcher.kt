@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import com.blinkit.blinkitCommonsKit.models.base.QDBaseModel
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.extensions.convertToNonNullableMap
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.NotificationActivity
@@ -27,8 +28,6 @@ import com.zomato.commons.helpers.getSafely
  * Created by sachin on 09/03/22.
  */
 object BlinkitModelFetcher {
-    var pageToOpenPostLogIn: QDBaseModel? = null
-
     fun getModel(uriString: String, extraParams: Map<String, Any>? = null): QDBaseModel? {
         val uri = Uri.parse(uriString)
         val hostPage: String? = if (uri.host!=BlinkitPageConstant.GROCERY) uri.host else uri.pathSegments.getSafely(0)
@@ -38,7 +37,7 @@ object BlinkitModelFetcher {
             extraParams?.let { putAll(it) }
         }
 
-        pageToOpenPostLogIn = null
+        CommonUtils.setPageToOpenPostLogin(null)
 
         return getResolvedModel(hostPage, queryParameters, uriString, extraParams)
     }
@@ -69,7 +68,7 @@ object BlinkitModelFetcher {
     }
 
     fun getCustomIntent(context: Context, uriString: String) : Intent? {
-        pageToOpenPostLogIn = null
+        CommonUtils.setPageToOpenPostLogin(null)
 
         val uri = Uri.parse(uriString)
 
@@ -82,8 +81,9 @@ object BlinkitModelFetcher {
     }
 
     private fun QDBaseModel?.loginIfRequired(openPagePostLogin: Boolean = false): QDBaseModel? {
-        pageToOpenPostLogIn =
-            if (LoginSignUpUtils.isUserLoggedIn().not() && openPagePostLogin) this else null
+        CommonUtils.setPageToOpenPostLogin(if (LoginSignUpUtils.isUserLoggedIn()
+                .not() && openPagePostLogin
+        ) this else null)
 
         return if (LoginSignUpUtils.isUserLoggedIn()) this else ActivityLogin.getModel(
             hashMapOf(

@@ -27,15 +27,13 @@ import com.zomato.ui.lib.data.listing.TextTagItemData
 class CurateProfileData {
     companion object {
         private val featureListToCheck = listOf(SHOW_FAVOURITES)
-        private const val FAVOURITE_DEEPLINK = "grofers://collection-products?collection_id=my_list&my_list_variation=favourites"
+        private const val FAVOURITE_DEEPLINK = "grofers://collection-products?collection_id=my_list&my_list_variation=favourites&requires_login=true"
     }
 
     fun curateData(profileData: ProfileData): MutableList<UniversalRvData> {
         val result = ArrayList<UniversalRvData>()
-        profileData ?: return result
-        profileData.sections?.forEachIndexed { index, sections ->
-            val data = sections.data
-            when (data) {
+        profileData.sections?.forEachIndexed { _, sections ->
+            when (val data = sections.data) {
                 is ActionItemsBarData -> {
                     result.add(data)
                 }

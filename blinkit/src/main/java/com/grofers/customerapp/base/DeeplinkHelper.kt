@@ -9,6 +9,7 @@ import androidx.fragment.app.FragmentActivity
 import com.blinkit.blinkitCommonsKit.models.base.QDBaseModel
 import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.grofers.customerapp.common.deeplink.BlinkitModelFetcher
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
@@ -39,7 +40,7 @@ class DeeplinkHelper {
     }
 
     fun handleDeeplinkPostLogin(context: Context) {
-        BlinkitModelFetcher.pageToOpenPostLogIn?.let {
+        CommonUtils.getPageToOpenPostLogin()?.let {
             fireDeeplink(context, it)
         }
     }
