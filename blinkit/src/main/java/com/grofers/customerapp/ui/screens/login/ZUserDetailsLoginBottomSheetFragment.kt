@@ -21,12 +21,15 @@ import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.core.TrackPayload
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.events.models.EventConstants.Name.BOTTOM_SHEET_DISMISSED
+import com.grofers.blinkitanalytics.events.models.EventConstants.Name.CROSS_BUTTON_CLICKED
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseBottomSheetFragment
+import com.grofers.customerapp.base.roundedRectBgDrawableWithStrokeAndFeedback
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.EventConstants.Value.LOGIN_WITH_ZOMATO
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.FragmentZUserDetailsLoginBottomSheetBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
@@ -37,6 +40,8 @@ import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.No
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.UserDetails
 import com.grofers.customerapp.ui.screens.support.utils.Constants.CLIENT_ID
+import com.grofers.customerapp.ui.screens.support.utils.Constants.LOGIN_WITH_OTHER_METHODS
+import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_CONTENT_PROVIDER_LOGIN_BUTTON
 import com.grofers.customerapp.ui.screens.support.utils.Constants.ZTOKEN
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
@@ -90,6 +95,7 @@ class ZUserDetailsLoginBottomSheetFragment :
             ),
             requireContext().getDimensionPixelOffset(com.blinkit.blinkitCommonsKit.R.dimen.sushi_spacing_pico)
         )
+        clipView(binding.loginButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base), 0)
         LoginSignUpUtils.setClickableTermsOnTextView(
             requireContext(),
             binding.textMainTermsContainer,
@@ -113,13 +119,15 @@ class ZUserDetailsLoginBottomSheetFragment :
         )
 
         binding.phonenumberLogin.setText(finalSpanBuilderStr, TextView.BufferType.SPANNABLE)
-        binding.bottomButton.setButtonData(ButtonData().apply {
-            text = ResourceUtils.getString(R.string.z_login_text)
-            type = ButtonType.SOLID
-            size = ButtonSize.LARGE
-            bgColor = ColorData(type = ColorName.RED, tint = VariationType.VARIATION_500)
-        })
-        binding.bottomButton.setOnClickListener {
+        binding.loginButton.visibility = View.VISIBLE
+        binding.loginButton.roundedRectBgDrawableWithStrokeAndFeedback(
+            backgroundColor = ResourceUtils.getColor(R.color.sushi_red_500),
+            cornerRadius = ResourceUtils.getDimension(R.dimen.sushi_spacing_base),
+            strokeColor = ResourceUtils.getColor(R.color.sushi_red_500),
+            rippleColor = ResourceUtils.getColor(R.color.sushi_red_600)
+        )
+        binding.loginButtonImage.setImageDrawable(ResourceUtils.getDrawable(R.drawable.zomato))
+        binding.loginButton.setOnClickListener {
             safeLet(
                 queryParams?.get(ZTOKEN) as? String,
                 queryParams?.get(CLIENT_ID) as? String
@@ -134,7 +142,7 @@ class ZUserDetailsLoginBottomSheetFragment :
                     ),
                     Pair(
                         EventConstants.Key.CTA_TEXT,
-                        binding.bottomButton.button?.text
+                        LOGIN_WITH_ZOMATO
                     ),
                     Pair(
                         EventConstants.Key.ENTRY_SOURCE_ID,
@@ -144,7 +152,12 @@ class ZUserDetailsLoginBottomSheetFragment :
             )
         }
         binding.phonenumberLogin.setOnClickListener {
-            InteractionAnalytics.trackClick(hashMapOf((Constants.EVENT_NAME to BOTTOM_SHEET_DISMISSED)))
+            InteractionAnalytics.trackClick(
+                hashMapOf(
+                    (Constants.EVENT_NAME to BOTTOM_SHEET_DISMISSED),
+                    (Constants.CLICK_SOURCE to LOGIN_WITH_OTHER_METHODS)
+                )
+            )
             dismiss()
         }
     }
@@ -152,7 +165,12 @@ class ZUserDetailsLoginBottomSheetFragment :
     private fun setupCrossIcon() {
         binding.topButtonContainer?.root?.visibility = View.VISIBLE
         binding.topButtonContainer?.root?.setOnClickListener {
-            InteractionAnalytics.trackClick(hashMapOf((Constants.EVENT_NAME to BOTTOM_SHEET_DISMISSED)))
+            InteractionAnalytics.trackClick(
+                hashMapOf(
+                    (Constants.EVENT_NAME to BOTTOM_SHEET_DISMISSED),
+                    (Constants.CLICK_SOURCE to CROSS_BUTTON_CLICKED)
+                )
+            )
             dismiss()
         }
     }
@@ -183,7 +201,19 @@ class ZUserDetailsLoginBottomSheetFragment :
         }
 
         loginBottomSheetVM?.showLoader?.observe(this) {
-            binding.bottomButton.showLoader(it)
+            if (it) {
+                binding.apply {
+                    loginButtonImage.visibility = View.INVISIBLE
+                    loginButtonText.visibility = View.INVISIBLE
+                    pbLoginButton.visibility = View.VISIBLE
+                }
+            } else {
+                binding.apply {
+                    loginButtonImage.visibility = View.VISIBLE
+                    loginButtonText.visibility = View.VISIBLE
+                    pbLoginButton.visibility = View.GONE
+                }
+            }
         }
 
         loginBottomSheetVM?.verifyZloginLd?.observe(this) { verification ->

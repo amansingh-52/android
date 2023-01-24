@@ -642,6 +642,8 @@ class EventConstants {
     }
 
     object Value {
+        const val LOGIN_WITH_ZOMATO = "Login with Zomato"
+
         const val Smart_Bachat_Club_Membership = "Smart Bachat Club Membership"
         const val DEFAULT_PRODUCT_QUANTITY = 1
         const val DUMMY_STRING = "#-NA"

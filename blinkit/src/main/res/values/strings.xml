@@ -45,8 +45,9 @@
     <string name="continue_text">Continue</string>
     <string name="z_login_text">Login with Zomato</string>
     <string name="terms_and_privacy">By continuing, you agree to our terms of service &amp; privacy policy</string>
-    <string name="terms">terms of service</string>
-    <string name="privacy_policy">privacy policy</string>
+    <string name="terms">Terms of service</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="login_text">Login with</string>
 
     <!-- Choose Location Screen-->
     <string name="where_do_you_want_your_delivery">Where do you want your delivery?</string>
@@ -60,7 +61,7 @@
     <!--onboarding-->
     <string name="skip_login">Skip login</string>
     <string name="login_intent">India’s last minute app</string>
-    <string name="login_signup_heading"> log in or sign up </string>
+    <string name="login_signup_heading"> Log in or Sign up </string>
     <string name="or_text">OR</string>
     <string name="enter_mobile_num"><b> Enter mobile number </b></string>
     <string name="truecaller_choice_text"> or Log in via </string>
@@ -168,7 +169,7 @@
     <string name="host_branch_blnkt_alter_com">blnkt-alternate.com</string>
     <string name="confirm_location">Confirm Location</string>
     <string name="unknown_url">Unknown Url</string>
-    <string name="login_terms">  By continuing, you agree to our \nterms of service    privacy policy</string>
+    <string name="login_terms"> By continuing, you agree to our Terms of service &amp; Privacy policy</string>
     <string name="recipients_name">Recipient\'s name</string>
     <string name="update">Update</string>
     <string name="host_apps_flyer_blinkit">blinkit.onelink.me</string>

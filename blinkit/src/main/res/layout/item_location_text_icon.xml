@@ -61,7 +61,7 @@
         app:layout_constraintTop_toBottomOf="@+id/location_item"
         app:textViewType="MEDIUM_300" />
 
-    <com.grofers.customerapp.base.BNitroSeparator
+    <com.blinkit.blinkitCommonsKit.base.BNitroSeparator
         android:id="@+id/bottom_separator"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

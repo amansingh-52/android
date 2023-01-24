@@ -6,10 +6,10 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.BlinkitDeeplinkActionData
 import com.blinkit.blinkitCommonsKit.models.base.QDBaseModel
 import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.grofers.customerapp.common.deeplink.BlinkitModelFetcher
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
@@ -32,21 +32,15 @@ class DeeplinkHelper {
         deeplink: String,
         extraParams: Map<String, Any>? = null
     ) {
-        val isDeeplinkHandled =
-            QuickDeliveryLib.getQuickDeliveryCommunicator().handleDeeplink(context, deeplink)
-        if (isDeeplinkHandled) {
-            return
-        }
-
         BlinkitModelFetcher.getCustomIntent(context, deeplink)?.let {
             fireDeeplink(context, customIntent = it)
         } ?: BlinkitModelFetcher.getModel(deeplink, extraParams)?.let {
             fireDeeplink(context, model = it)
-        }
+        } ?: QuickDeliveryLib.getQuickDeliveryCommunicator().handleDeeplink(context, deeplink)
     }
 
     fun handleDeeplinkPostLogin(context: Context) {
-        BlinkitModelFetcher.pageToOpenPostLogIn?.let {
+        CommonUtils.getPageToOpenPostLogin()?.let {
             fireDeeplink(context, it)
         }
     }
