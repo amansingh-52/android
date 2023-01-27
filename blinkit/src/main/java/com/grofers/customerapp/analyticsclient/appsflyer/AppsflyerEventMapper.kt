@@ -9,6 +9,8 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.zomato.commons.logging.ZCrashLogger
+import org.json.JSONArray
+import org.json.JSONObject
 
 const val CONTENT_TYPE_PRODUCT = "product,local_service_business"
 
@@ -24,7 +26,7 @@ class AppsflyerEventMapper : EventNameMapper<String> {
         eventNameMappingConfig[EventConstants.Name.PRODUCT_VIEWED] = AFInAppEventType.CONTENT_VIEW
         eventNameMappingConfig[EventConstants.Name.ORDER_ACKNOWLEDGED] = AFInAppEventType.PURCHASE
 
-       //  Generic Property Mapping
+        //  Generic Property Mapping
         propertyMapperConfig[EventConstants.Key.CURRENCY] = AFInAppEventParameterName.CURRENCY
         propertyMapperConfig[EventConstants.Key.ORDER_ID] = AFInAppEventParameterName.ORDER_ID
         propertyMapperConfig[EventConstants.Key.PRODUCT_ID] = AFInAppEventParameterName.CONTENT_ID
@@ -35,7 +37,10 @@ class AppsflyerEventMapper : EventNameMapper<String> {
         return eventNameMappingConfig[key]
     }
 
-    fun getModifiedPropertyMap(eventName: String, eventProperties: Map<String, Any?>?): Map<String, Any?> {
+    fun getModifiedPropertyMap(
+        eventName: String,
+        eventProperties: Map<String, Any?>?
+    ): Map<String, Any?> {
         val mappedEventProperties = HashMap<String, Any?>()
 
         eventProperties?.let {
@@ -56,30 +61,87 @@ class AppsflyerEventMapper : EventNameMapper<String> {
         return eventNameMappingConfig.contains(key)
     }
 
-    private fun addEventSpecificProperties(eventName: String, eventProperties: Map<String, Any?>, mappedEventProperties: HashMap<String, Any?>){
+    private fun addEventSpecificProperties(
+        eventName: String,
+        eventProperties: Map<String, Any?>,
+        mappedEventProperties: HashMap<String, Any?>
+    ) {
         when (eventName) {
-            EventConstants.Name.PRODUCT_ADDED -> addPropertiesForProductAddedEvent(eventProperties, mappedEventProperties)
-            EventConstants.Name.PRODUCT_VIEWED -> addPropertiesForProductViewedEvent(eventProperties, mappedEventProperties)
-            EventConstants.Name.ORDER_ACKNOWLEDGED -> addPropertiesForOrderAcknowledgedEvent(eventProperties, mappedEventProperties)
+            EventConstants.Name.PRODUCT_ADDED -> addPropertiesForProductAddedEvent(
+                eventProperties,
+                mappedEventProperties
+            )
+            EventConstants.Name.PRODUCT_VIEWED -> addPropertiesForProductViewedEvent(
+                eventProperties,
+                mappedEventProperties
+            )
+            EventConstants.Name.ORDER_ACKNOWLEDGED -> addPropertiesForOrderAcknowledgedEvent(
+                eventProperties,
+                mappedEventProperties
+            )
         }
     }
 
-    private fun addPropertiesForProductAddedEvent(eventProperties: Map<String, Any?>, mappedEventProperties: HashMap<String, Any?>){
-        mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] = getContentId(eventProperties[Constants.PRODUCT_ID])
+    private fun addPropertiesForProductAddedEvent(
+        eventProperties: Map<String, Any?>,
+        mappedEventProperties: HashMap<String, Any?>
+    ) {
+        val contentId = getContentId(eventProperties[Constants.PRODUCT_ID])
+        val price = eventProperties[EventConstants.Key.PRICE] ?: 0
+        mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] = contentId
         mappedEventProperties[AFInAppEventParameterName.CONTENT_TYPE] = CONTENT_TYPE_PRODUCT
-        mappedEventProperties[AFInAppEventParameterName.PRICE] = eventProperties[EventConstants.Key.PRICE] ?: 0
+        mappedEventProperties[AFInAppEventParameterName.CONTENT] = getAfProductContent(
+            contentId,
+            price,
+             1
+        )
+        mappedEventProperties[AFInAppEventParameterName.PRICE] = price
     }
 
-    private fun addPropertiesForProductViewedEvent(eventProperties: Map<String, Any?>, mappedEventProperties: HashMap<String, Any?>){
-        mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] = getContentId(eventProperties[Constants.PRODUCT_ID])
-        mappedEventProperties[AFInAppEventParameterName.CONTENT_TYPE] = CONTENT_TYPE_PRODUCT
-        mappedEventProperties[AFInAppEventParameterName.PRICE] = eventProperties[EventConstants.Key.PRICE] ?: 0
+    private fun getAfProductContent(contentId: Any, price: Any?, quantity: Any?): String {
+        val contentObj = JSONObject()
+        val jsonArray = JSONArray()
+        try {
+            contentObj.put("id", contentId)
+            quantity?.let {
+                contentObj.put("quantity", it)
+            }
+            price?.let {
+                contentObj.put("item_price", it)
+            }
+            jsonArray.put(contentObj)
+        } catch (e: Exception) {
+            ZCrashLogger.logAndPrintException(e)
+        }
+        return jsonArray.toString()
     }
 
-    private fun addPropertiesForOrderAcknowledgedEvent(eventProperties: Map<String, Any?>, mappedEventProperties: HashMap<String, Any?>){
-        mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] = eventProperties[Constants.CART_ID] ?: AnalyticsDefaultValue.STRING.value
+    private fun addPropertiesForProductViewedEvent(
+        eventProperties: Map<String, Any?>,
+        mappedEventProperties: HashMap<String, Any?>
+    ) {
+        val contentId = getContentId(eventProperties[Constants.PRODUCT_ID])
+        val price = eventProperties[EventConstants.Key.PRICE]
+        mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] = contentId
+        mappedEventProperties[AFInAppEventParameterName.CONTENT_TYPE] = CONTENT_TYPE_PRODUCT
+        mappedEventProperties[AFInAppEventParameterName.CONTENT] = getAfProductContent(
+            contentId,
+            price,
+            eventProperties[EventConstants.Key.QUANTITY]
+        )
+        mappedEventProperties[AFInAppEventParameterName.PRICE] = price
+    }
+
+    private fun addPropertiesForOrderAcknowledgedEvent(
+        eventProperties: Map<String, Any?>,
+        mappedEventProperties: HashMap<String, Any?>
+    ) {
+        mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] =
+            eventProperties[Constants.CART_ID] ?: AnalyticsDefaultValue.STRING.value
+        mappedEventProperties[AFInAppEventParameterName.CONTENT_TYPE] = CONTENT_TYPE_PRODUCT
         if (eventProperties.contains(Constants.PRICE)) {
-            mappedEventProperties[AFInAppEventParameterName.REVENUE] = eventProperties[Constants.PRICE] as Float * 3.14
+            mappedEventProperties[AFInAppEventParameterName.REVENUE] =
+                eventProperties[Constants.PRICE] as Float * 3.14
         }
     }
 
