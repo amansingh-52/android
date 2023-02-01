@@ -50,7 +50,6 @@ import com.grofers.blinkitanalytics.base.init.AnalyticsInitConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
-import com.grofers.customerapp.analyticsclient.branch.BranchClient
 import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
 import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
 import com.grofers.customerapp.analyticsclient.jumbo.JumboClient
@@ -119,7 +118,6 @@ import dagger.hilt.EntryPoints
 import dagger.hilt.InstallIn
 import dagger.hilt.android.HiltAndroidApp
 import dagger.hilt.components.SingletonComponent
-import io.branch.referral.Branch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
@@ -445,7 +443,6 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             fetchFirebaseInstanceId()
             BlinkitAnalyticsLib.addHostClients(
                 listOf(
-                    BranchClient(applicationContext),
                     JumboClient(),
                     FirebaseClient(applicationContext),
                     AppsFlyerClient(applicationContext),
@@ -521,14 +518,6 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
     private fun initialiseThirdPartyLibs() {
         BaseFcmService.initFcm(this)
         ClevertapManager.init(this, remoteConfigUtils)
-        initBranch()
-    }
-
-    private fun initBranch() {
-        // Branch logging for debugging
-        Branch.enableLogging()
-        // Branch object initialization
-        Branch.getAutoInstance(this)
     }
 
     private fun initialiseZomatoChatSDK() {

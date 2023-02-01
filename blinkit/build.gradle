@@ -240,7 +240,6 @@ dependencies {
     // Notification SDKs
     implementation "com.clevertap.android:clevertap-xiaomi-sdk:${rootConfiguration.cleverTapXiaomiSdkVersion}"
     implementation "com.clevertap.android:push-templates:${rootConfiguration.cleverTapPushTemplates}"
-    implementation "io.branch.sdk.android:library:${rootConfiguration.branchVersion}"
 
     // Chrome Custom Tabs
     implementation "androidx.browser:browser:${rootConfiguration.browserVersion}"
