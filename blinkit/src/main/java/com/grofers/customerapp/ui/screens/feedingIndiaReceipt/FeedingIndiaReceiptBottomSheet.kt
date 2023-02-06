@@ -7,6 +7,7 @@ import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.base.ui.bottomsheet.ViewBindingBottomSheetFragment
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.utils.ViewUtils
+import com.blinkit.blinkitCommonsKit.utils.extensions.removeStartPadding
 import com.blinkit.blinkitCommonsKit.utils.extensions.validateRegex
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.google.android.material.bottomsheet.BottomSheetDialog
