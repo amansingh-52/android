@@ -64,6 +64,7 @@ import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
 import com.blinkit.commonWidgetizedUiKit.base.models.page.response.success.pagelevel.CwPageLevelToolBarConfig
+import com.blinkit.commonWidgetizedUiKit.ui.data.DEFAULT
 import com.blinkit.commonWidgetizedUiKit.ui.data.FULL_SCREEN
 import com.blinkit.commonWidgetizedUiKit.ui.data.utils.InfoStripDataHolder
 import com.blinkit.commonWidgetizedUiKit.ui.updateStatusBarColor
@@ -1389,7 +1390,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     config
                 )
             }
-            else -> {
+            DEFAULT -> {
                 resetStatusBar()
                 currentStatusBarConfig = QdStatusBarConfig(
                     QdStatusBarConfig.StatusBarColorType.LIGHT,
