@@ -194,6 +194,7 @@
     <string name="deeplink">Deeplink</string>
     <string name="reset">Reset</string>
     <string name="dev_desc">On Submit all the selected settings will be applied and application will restart in logged out state. In case you mess up the settings, clear App Data and restart the App.</string>
+    <string name="feeding_india_donation_receipt">Feeding India Donation Receipt</string>
 
 
     <string-array name="host_apps_flyer_app_links">

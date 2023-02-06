@@ -144,6 +144,17 @@
           },
           {
             "title": {
+              "text": "Get Feeding India receipt"
+            },
+            "click_action": {
+              "type": "open_feeding_india_receipt_bottom_sheet"
+            },
+            "icon": {
+              "code": "ea3a"
+            }
+          },
+          {
+            "title": {
               "text": "Rate us on the Play Store"
             },
             "click_action": {
