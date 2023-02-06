@@ -10,12 +10,15 @@ import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
+import android.widget.ArrayAdapter
 import android.widget.FrameLayout
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues.PREPROD_DEFAULT_ID
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
@@ -45,6 +48,7 @@ class DevOptionsFragment : DialogFragment() {
     private lateinit var binding: LayoutDevOptionsBinding
     private var version: String? = null
     private var stagingServer: String? = null
+    private var preprodId : Int = 1
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -192,6 +196,38 @@ class DevOptionsFragment : DialogFragment() {
 
 
     private fun setPreprodSwitch() {
+        binding.preprodDropDown.adapter = ArrayAdapter(
+            requireContext(),
+            android.R.layout.simple_spinner_item,
+            mutableListOf(1, 2, 3, 4, 5)
+        )
+
+        preprodId = PreferencesManager.getInt(
+            NetworkConstants.Headers.PREPROD_API_ENV_ID,
+            PREPROD_DEFAULT_ID
+        )
+
+        binding.preprodDropDown.setSelection(
+             preprodId - 1
+        )
+
+        binding.preprodDropDown.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                parent: AdapterView<*>?,
+                view: View?,
+                position: Int,
+                id: Long
+            ) {
+                preprodId = (binding.preprodDropDown.adapter.getItem(position) as? Int) ?: 1
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {
+                //no-op
+            }
+
+        }
+
+
         binding.preprodSwitch.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
                 PreferencesManager.putStringNow(
@@ -356,6 +392,10 @@ class DevOptionsFragment : DialogFragment() {
             PreferencesManager.putBooleanNow(Constants.Common.STAGING_SERVER_CHECKED, false)
             PreferencesManager.putBooleanNow(Constants.Common.PREPROD_CHECKED, true)
             PreferencesManager.putBooleanNow(Constants.Common.CANARY_CHECKED, false)
+            PreferencesManager.putIntNow(
+                NetworkConstants.Headers.PREPROD_API_ENV_ID,
+                preprodId
+            )
         } else if (binding.canarySwitch.isChecked) {
             PreferencesManager.putBooleanNow(Constants.Common.STAGING_SERVER_CHECKED, false)
             PreferencesManager.putBooleanNow(Constants.Common.PREPROD_CHECKED, false)
@@ -366,6 +406,13 @@ class DevOptionsFragment : DialogFragment() {
             PreferencesManager.putBooleanNow(Constants.Common.CANARY_CHECKED, false)
             PreferencesManager.deleteStringNow(NetworkConstants.Headers.API_ENV)
         }
+
+        if (!binding.preprodSwitch.isChecked) {
+            PreferencesManager.remove(
+                NetworkConstants.Headers.PREPROD_API_ENV_ID
+            )
+        }
+
         PreferencesManager.putBooleanNow(
             Constants.Common.SHOW_SNIPPET_TYPE,
             binding.snippetTypeSwitch.isChecked
