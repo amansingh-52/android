@@ -263,6 +263,11 @@ class FeedingIndiaReceiptBottomSheet :
             binding.scrollView.setMargin(marginBottom = R.dimen.qd_margin_54)
         } else {
             binding.scrollView.setMargin(marginBottom = R.dimen.sushi_spacing_femto)
+            if (responseData.submittedData != null) {
+                binding.subHeader.setMargin(marginTop = R.dimen.sushi_spacing_femto)
+            } else {
+                binding.subHeader.setMargin(marginTop = R.dimen.sushi_spacing_extra)
+            }
             setEtDataOnDataSummitedToServer(
                 responseData.userDetails?.emailId,
                 binding.etEmail,
@@ -328,9 +333,8 @@ class FeedingIndiaReceiptBottomSheet :
     private fun onServerError(errorMessage: String) {
 
         binding.submitButton.showLoader(false)
-        binding.progressBar.visibleIf(false)
 
-        if (viewModel.result.value?.detailsSubmitted == true) {
+        if (viewModel.result.value?.detailsSubmitted == true || viewModel.result.value == null) {
             setSubHeader(TextData(text = errorMessage))
             binding.submitButton.visibleIf(false)
             binding.header.visibleIf(false)
@@ -347,6 +351,8 @@ class FeedingIndiaReceiptBottomSheet :
         } else {
             ResourceUtils.showShortToast(errorMessage)
         }
+
+        binding.progressBar.visibleIf(false)
     }
 
     private fun setPageHeader() {
