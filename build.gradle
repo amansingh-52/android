@@ -100,7 +100,7 @@ ext {
     chatSdkVersion = '0.12.0'
     mqttVersion = '0.3.2'
     sushiVersion = '1.1.5'
-    atomicUiKitVersion = '0.16.4.2'
+    atomicUiKitVersion = '0.16.4.3'
     commonsKitVersion = '0.11.8'
     leakCanaryVersion = '2.9.1'
     zcommonsVersion = '0.1.4'
