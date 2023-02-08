@@ -87,25 +87,22 @@ class AppsflyerEventMapper : EventNameMapper<String> {
         mappedEventProperties: HashMap<String, Any?>
     ) {
         val contentId = getContentId(eventProperties[Constants.PRODUCT_ID])
-        val price = eventProperties[EventConstants.Key.PRICE] ?: 0
+        val price = eventProperties[EventConstants.Key.PRICE]
         mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] = contentId
         mappedEventProperties[AFInAppEventParameterName.CONTENT_TYPE] = CONTENT_TYPE_PRODUCT
         mappedEventProperties[AFInAppEventParameterName.CONTENT] = getAfProductContent(
             contentId,
-            price,
-             1
+            price
         )
         mappedEventProperties[AFInAppEventParameterName.PRICE] = price
     }
 
-    private fun getAfProductContent(contentId: Any, price: Any?, quantity: Any?): String {
+    private fun getAfProductContent(contentId: String, price: Any?): String {
         val contentObj = JSONObject()
         val jsonArray = JSONArray()
         try {
             contentObj.put("id", contentId)
-            quantity?.let {
-                contentObj.put("quantity", it)
-            }
+            contentObj.put("quantity", 1)
             price?.let {
                 contentObj.put("item_price", it)
             }
@@ -126,9 +123,9 @@ class AppsflyerEventMapper : EventNameMapper<String> {
         mappedEventProperties[AFInAppEventParameterName.CONTENT_TYPE] = CONTENT_TYPE_PRODUCT
         mappedEventProperties[AFInAppEventParameterName.CONTENT] = getAfProductContent(
             contentId,
-            price,
-            eventProperties[EventConstants.Key.QUANTITY]
+            price
         )
+        mappedEventProperties[AFInAppEventParameterName.QUANTITY] = 1
         mappedEventProperties[AFInAppEventParameterName.PRICE] = price
     }
 
@@ -145,10 +142,10 @@ class AppsflyerEventMapper : EventNameMapper<String> {
         }
     }
 
-    private fun getContentId(productId: Any?): Any {
+    private fun getContentId(productId: Any?): String {
         val merchantId = PreferencesManager.get(CommonLib.MERCHANT_ID, "")
-        if (productId != null && merchantId.isNotEmpty()) {
-            return merchantId + "_" + productId
+        if (productId != null && merchantId.isNotEmpty() ) {
+            return "${merchantId}_${productId.toString().substringBefore('.')}"
         }
         if (productId == null) {
             ZCrashLogger.logAndPrintException(Throwable("Product Id not Found"))
