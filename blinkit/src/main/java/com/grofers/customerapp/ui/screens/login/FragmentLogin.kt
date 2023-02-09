@@ -339,8 +339,11 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                     mContext
                 ) && !LoginSignUpUtils.isPhoneHintShown
             ) {
+                binding.inputPhone.showSoftInputOnFocus = false
                 LoginSignUpUtils.isPhoneHintShown = true
                 fetchLoginHints(this)
+            } else {
+                binding.inputPhone.showSoftInputOnFocus = true
             }
         }
         binding.inputPhone.setOnEditorActionListener(TextView.OnEditorActionListener { v, actionId, _ ->
