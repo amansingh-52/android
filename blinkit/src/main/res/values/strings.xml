@@ -61,7 +61,7 @@
     <!--onboarding-->
     <string name="skip_login">Skip login</string>
     <string name="login_intent">India’s last minute app</string>
-    <string name="login_signup_heading"> Log in or Sign up </string>
+    <string name="login_signup_heading"> Log in or sign up </string>
     <string name="or_text">OR</string>
     <string name="enter_mobile_num"><b> Enter mobile number </b></string>
     <string name="truecaller_choice_text"> or Log in via </string>
