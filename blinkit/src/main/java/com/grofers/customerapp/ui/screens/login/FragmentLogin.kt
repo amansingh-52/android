@@ -749,6 +749,13 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
                 activity.showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
             }
         }
+        loginVM?.getZBottomSheetLoginAction?.observe(this) {
+            when (it) {
+                 ZBottomSheetLoginAction.LOGIN_WITH_PHONE_NUMBER -> {
+                    binding.inputPhone.requestFocus()
+                }
+            }
+        }
         val deeplinkFlow = GlobalAppStore.getStore().subscribe(requireActivity()) {
             it.getAppsFlyerDeeplinkState().deeplink
         }.second

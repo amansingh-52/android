@@ -8,6 +8,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.annotation.StringDef
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsEvent
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
@@ -41,18 +42,11 @@ import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.UserDetails
 import com.grofers.customerapp.ui.screens.support.utils.Constants.CLIENT_ID
 import com.grofers.customerapp.ui.screens.support.utils.Constants.LOGIN_WITH_OTHER_METHODS
-import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_CONTENT_PROVIDER_LOGIN_BUTTON
 import com.grofers.customerapp.ui.screens.support.utils.Constants.ZTOKEN
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
-import com.zomato.sushilib.annotations.ColorName
-import com.zomato.ui.atomiclib.annotations.ButtonSize
-import com.zomato.ui.atomiclib.annotations.ButtonType
-import com.zomato.ui.atomiclib.annotations.VariationType
-import com.zomato.ui.atomiclib.data.ColorData
-import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.image.ImageType
 import com.zomato.ui.atomiclib.data.image.ZImageData
@@ -68,6 +62,8 @@ class ZUserDetailsLoginBottomSheetFragment :
         get() = FragmentZUserDetailsLoginBottomSheetBinding::inflate
 
     private var loginBottomSheetVM: ZUserDetailsLoginBottomSheetVM? = null
+
+    private var loginSharedVM: LoginVM? = null
 
     private val queryParams by lazy {
         arguments?.getSerializable(CommonLib.BundleConstants.QUERY_PARAMS) as? HashMap<*, *>
@@ -159,6 +155,7 @@ class ZUserDetailsLoginBottomSheetFragment :
                 )
             )
             dismiss()
+            loginSharedVM?.setZBottomSheetLoginIntent(ZBottomSheetLoginAction.LOGIN_WITH_PHONE_NUMBER)
         }
     }
 
@@ -299,6 +296,14 @@ class ZUserDetailsLoginBottomSheetFragment :
                     )
                 }
             )[ZUserDetailsLoginBottomSheetVM::class.java]
+            loginSharedVM = ViewModelProvider(
+                requireActivity(),
+                ViewModelProviderFactory(LoginVM::class.java) {
+                    LoginVM(
+                        LoginRepo()
+                    )
+                }
+            )[LoginVM::class.java]
         }
     }
 
@@ -337,4 +342,14 @@ class ZUserDetailsLoginBottomSheetFragment :
             }
     }
 
+}
+
+@StringDef(
+    ZBottomSheetLoginAction.LOGIN_WITH_PHONE_NUMBER
+)
+@kotlin.annotation.Retention(AnnotationRetention.SOURCE)
+annotation class ZBottomSheetLoginAction {
+    companion object {
+        const val LOGIN_WITH_PHONE_NUMBER = "login_with_phone_number"
+    }
 }

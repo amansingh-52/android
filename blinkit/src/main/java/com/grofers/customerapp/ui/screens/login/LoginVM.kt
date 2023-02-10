@@ -25,6 +25,8 @@ class LoginVM (private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
         get() = _verifyZloginLd
     val isErrorLd: LiveData<Boolean>
         get() = _isErrorLd
+    val getZBottomSheetLoginAction: LiveData<String>
+        get() = _zBottomSheetLoginAction
 
     private val _showLoader = MutableLiveData<Boolean>()
 
@@ -34,6 +36,8 @@ class LoginVM (private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
     private val _verifyTruecallerLd = MutableLiveData<Verification>()
     private val _verifyZloginLd = MutableLiveData<Verification>()
     private val _isErrorLd = MutableLiveData<Boolean>(false)
+
+    private val _zBottomSheetLoginAction = MutableLiveData<String>()
 
     fun resetRequestOtp(){
         _requestOtpLd = MutableLiveData<NumberVerification>()
@@ -86,6 +90,10 @@ class LoginVM (private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
 
     fun setButtonLoader(showLoader: Boolean) {
         _showLoader.postValue(showLoader)
+    }
+
+    fun setZBottomSheetLoginIntent(@ZBottomSheetLoginAction zBottomSheetLoginAction: String) {
+        _zBottomSheetLoginAction.postValue(zBottomSheetLoginAction)
     }
 
     override suspend fun handleResult(responseData: Verification, apiRequestType: ApiRequestType) {
