@@ -9,8 +9,12 @@ import android.content.IntentFilter
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.telephony.TelephonyManager
-import android.text.*
+import android.text.Editable
+import android.text.Html
+import android.text.InputFilter
 import android.text.InputFilter.LengthFilter
+import android.text.TextUtils
+import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -18,10 +22,14 @@ import android.view.WindowManager
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.util.Supplier
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
+import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.google.android.gms.auth.api.phone.SmsRetriever
 import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Status
@@ -34,13 +42,11 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.interfaces.StatusBarCallback
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.common.CommonLib
-import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.grofers.customerapp.databinding.FragmentCompleteregBinding
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.Verification
-import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
+import com.grofers.quickdelivery.base.tracking.Constants
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.utils.theme.ResourceThemeResolver
 import java.util.regex.Pattern
@@ -86,7 +92,7 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
         setObserver()
     }
 
-    fun setObserver(){
+    fun setObserver() {
         loginVM?.verifyOtpLd?.observe(viewLifecycleOwner) { responseBody: Verification ->
             verifyPhoneCallback?.setReferralCode(referralCode)
             verifyPhoneCallback?.onSuccessResponse(responseBody)
@@ -95,6 +101,20 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
                 binding.tvToastMessage.visibility = View.VISIBLE
                 binding.tvToastMessage.text = responseBody.message
             }
+        }
+        loginVM?.requestOtpLd?.observe(viewLifecycleOwner) { (_, _, message1, isSuccess, isSmsSent, _) ->
+            if (isSuccess) {
+                message1?.let {
+                    context?.showToast(it)
+                }
+                smsSent = true
+                updateOtpTextLength()
+            }
+            if (!isSuccess || !isSmsSent) {
+                context?.showToast(getString(R.string.unable_to_request_otp))
+            }
+            binding.progress.visibility = View.GONE
+
         }
     }
 
@@ -139,13 +159,23 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
     }
 
     fun trackResendOtpClicked() {
-        InteractionAnalytics.trackClick(hashMapOf(Pair(EventConstants.Key.PHONE_NUMBER, mPhoneNumber ?: EventConstants.Value.DEFAULT_STRING)))
+        mPhoneNumber?.let {
+            InteractionAnalytics.trackClick(
+                hashMapOf(
+                    Pair(
+                        EventConstants.Key.PHONE_NUMBER,
+                        it
+                    )
+                )
+            )
+        }
     }
 
     private fun setupView() {
         parentActivity?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
         setHasOptionsMenu(true)
-        binding.verificationMsgText.text = Html.fromHtml(resources.getString(R.string.otp_sent, mPhoneNumber))
+        binding.verificationMsgText.text =
+            Html.fromHtml(resources.getString(R.string.otp_sent, mPhoneNumber))
         showKeyboard(binding.otpEditText)
         binding.otpEditText.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(charSequence: CharSequence, i: Int, i2: Int, i3: Int) {}
@@ -189,6 +219,7 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
 
     override fun onResume() {
         super.onResume()
+        activity?.window?.let { WindowCompat.setDecorFitsSystemWindows(it, true) }
         binding.otpEditText.setNumItems(4)
         val text = binding.otpEditText.text.toString()
         if (text.length in 1 until VERIFICATION_CODE_LENGTH) {
@@ -228,6 +259,7 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
             receiver = null
         }
     }
+
     override fun onDestroy() {
         super.onDestroy()
         if (timer != null) timer?.cancel()
@@ -256,7 +288,8 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
         task.addOnSuccessListener {
             if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
                 initiateOtpRequest()
-            }}
+            }
+        }
         task.addOnFailureListener { }
     }
 
@@ -267,19 +300,6 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
     private fun requestNormalOtp() {
         if (loginVM == null) return
         mPhoneNumber?.let { loginVM?.requestOtp(it) }
-        loginVM?.requestOtpLd?.observe(viewLifecycleOwner) { (_, _, message1, isSuccess, isSmsSent, _) ->
-            if (isSuccess) {
-                showAToast(message1)
-                smsSent = true
-                updateOtpTextLength()
-            }
-            if (!isSuccess || !isSmsSent) {
-                binding.progress.visibility = View.GONE
-                showAToast(getString(R.string.unable_to_request_otp))
-            } else {
-                binding.progress.visibility = View.GONE
-            }
-        }
     }
 
     private fun verifyOtp() {
@@ -288,7 +308,14 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
 
     private fun verifyNormalOtp() {
         if (loginVM == null) return
-        requestCode?.let { mPhoneNumber?.let { phoneNumber -> loginVM?.verifyOtp(it, phoneNumber) } }
+        requestCode?.let {
+            mPhoneNumber?.let { phoneNumber ->
+                loginVM?.verifyOtp(
+                    it,
+                    phoneNumber
+                )
+            }
+        }
     }
 
     private fun verifyOtp(otp: String?) {
@@ -328,12 +355,13 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
                 if (isResumed) {
                     if (millisLeft / 1000 == 0L) {
                         binding.resendText.text = resources.getString(R.string.resend_sms)
-                        context?.let{
-                        binding.resendText.setTextColor(
-                            ResourceThemeResolver.getThemedColorFromAttr(
-                                it, R.attr.themeColor500)
-                        )
-                    }
+                        context?.let {
+                            binding.resendText.setTextColor(
+                                ResourceThemeResolver.getThemedColorFromAttr(
+                                    it, R.attr.themeColor500
+                                )
+                            )
+                        }
                     } else {
                         binding.resendText.text =
                             resources.getString(R.string.resend_sms_in, millisLeft / 1000)
@@ -383,14 +411,14 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
                             isOTPAutoDetect = true
                         } else {
                             binding.progress.visibility = View.GONE
-                            showAToast(getString(R.string.cant_read_otp))
+                            context?.showToast(getString(R.string.cant_read_otp))
                         }
                     }
                 }
                 CommonStatusCodes.TIMEOUT -> {
                     // Waiting for SMS timed out (5 minutes)
                     binding.progress.visibility = View.GONE
-                    showAToast(getString(R.string.request_timed_out))
+                    context?.showToast(getString(R.string.request_timed_out))
                 }
             }
         }

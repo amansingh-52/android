@@ -6,25 +6,6 @@
         <attr name="indicatorPadding" format="dimension" />
     </declare-styleable>
 
-    <!--New Separator-->
-    <declare-styleable name="BNitroSeparator">
-        <attr name="new_bseparator_type" format="enum">
-            <enum name="STRAIGHT" value="0" />
-            <enum name="DOTTED" value="1" />
-            <enum name="PINK" value="2" />
-            <enum name="VERTICAL_DOTTED" value="3" />
-            <enum name="DASHED" value="4" />
-            <enum name="STRAIGHT_THICK" value="5" />
-            <enum name="VERTICAL" value="6" />
-            <enum name="MENU" value="7" />
-        </attr>
-        <attr name="is_left_intended" format="boolean" />
-        <attr name="is_right_intended" format="boolean" />
-        <attr name="left_right_intended" format="boolean" />
-        <attr name="separator_color" format="color|reference" />
-    </declare-styleable>
-
-
     <!--NitroOverlay View-->
     <declare-styleable name="NitroOverlay">
         <attr name="overlay_size_type" format="enum">

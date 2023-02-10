@@ -13,7 +13,9 @@ import androidx.annotation.IntDef
     OverlaySizeType.MINI,
     OverlaySizeType.FULL_SCREEN_NO_BOUNDS,
     OverlaySizeType.FULL_SCREEN_WITH_PADDING,
-    OverlaySizeType.NO_CHANGE
+    OverlaySizeType.NO_CHANGE,
+    OverlaySizeType.FULL_SCREEN_WITH_STATUS_BAR
+
 )
 @kotlin.annotation.Retention(AnnotationRetention.SOURCE)
 annotation class OverlaySizeType {
@@ -25,5 +27,6 @@ annotation class OverlaySizeType {
         const val FULL_SCREEN_NO_BOUNDS = 5
         const val FULL_SCREEN_WITH_PADDING = 6
         const val NO_CHANGE = 7
+        const val FULL_SCREEN_WITH_STATUS_BAR = 8
     }
 }

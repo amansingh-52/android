@@ -51,10 +51,6 @@ abstract class BaseFragment<VB : ViewBinding> : ViewBindingFragment<VB>() {
         }, 50)
     }
 
-    protected fun showAToast(toastText: String?) {
-        grofersToast?.showToastMessage(toastText)
-    }
-
     fun onBackPressed(): Boolean {
         return true
     }

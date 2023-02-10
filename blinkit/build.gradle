@@ -23,9 +23,9 @@ RR  -> MINOR APP VERSION
 PP  -> PATCH VERSION
 */
 
-// eg. (280143804) -> MAJOR APP VER: 014 | PROD/BETA VERSION: 38/39 | MINOR VERSION: 0 | PATCH VERSION: 4
-def appVersionCode = 280143804 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
-def appVersionName = "14.38.0.4" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
+// eg. (280150012) -> MAJOR APP VER: 015 | MINOR(PROD/BETA) VERSION: 000/001 | PATCH VERSION: 2
+def appVersionCode = 280150012 // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS
+def appVersionName = "15.1.2" // USE "python bump_version.py" with UPDATE_TYPE and BRANCH_NAME
 
 def appApiVersionCode = appVersionCode % 100000000
 

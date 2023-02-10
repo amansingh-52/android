@@ -99,7 +99,7 @@ ext {
     jumbo2Version = '2.2.3'
     chatSdkVersion = '0.12.0'
     mqttVersion = '0.3.2'
-    sushiVersion = '1.1.2'
+    sushiVersion = '1.1.5'
     atomicUiKitVersion = '0.16.4.2'
     commonsKitVersion = '0.11.8'
     leakCanaryVersion = '2.9.1'

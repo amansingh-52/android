@@ -22,6 +22,7 @@ import com.blinkit.blinkitCommonsCode.common.models.geocode.Coordinate
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.MicData
 import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBar
 import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBarData
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
@@ -297,6 +298,9 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
                 trackMapClick(MapClickSource.SEARCH_BAR)
                 goToSearchActivity()
                 _mapVM?.searchBarVisibility?.postValue(View.INVISIBLE)
+            }
+
+            override fun onSearchMicClicked(item: MicData?) {
             }
         })
         when (_mapEntrySource) {
