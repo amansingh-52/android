@@ -33,8 +33,10 @@ import com.blinkit.blinkitCommonsCode.common.address.models.locationPicker.Locat
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
 import com.blinkit.blinkitCommonsKit.base.Provider
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.BlinkitActionKey
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHandler
+import com.blinkit.blinkitCommonsKit.base.action.interfaces.PageRefreshCallback
 import com.blinkit.blinkitCommonsKit.base.constants.RenderedPage
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTraceAttributes
@@ -43,6 +45,7 @@ import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.interaction.PageRenderingLifecycleCallback
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys.NOTIFICATION_PERMISSION_STATE
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
@@ -60,6 +63,7 @@ import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
+import com.blinkit.blinkitCommonsKit.utils.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
@@ -74,7 +78,6 @@ import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
-import com.grofers.blinkitanalytics.identification.model.AcquisitionModel
 import com.grofers.blinkitanalytics.identification.model.SessionLaunchModel
 import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.R
@@ -152,13 +155,9 @@ import com.zomato.ui.lib.utils.getActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import org.json.JSONException
-import org.json.JSONObject
 import timber.log.Timber
-import java.util.Locale
-import java.util.UUID
+import java.util.*
 import javax.inject.Inject
-import kotlin.collections.HashMap
 
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
@@ -494,6 +493,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             handleNativeDeeplink()
         }
 
+        newIntent?.getSerializable(CommonLib.BundleConstants.QUERY_PARAMS, HashMap::class.java)
+            ?.let {
+                if (it[BlinkitActionKey.PAGE_REFRESH].toString().toBoolean()) {
+                    (viewPagerAdapter.getFragmentAt(0) as? PageRefreshCallback)?.refreshPage()
+                }
+            }
     }
 
     private fun handleNativeDeeplink() {
@@ -1182,7 +1187,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     override fun handleClickActionEvent(actionData: ActionItemData?) {
         when (actionData?.actionType) {
-            com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common.ENABLE_PERMISSION -> {
+            Common.ENABLE_PERMISSION -> {
                 detectLocation(
                     deviceLocationResultCallback,
                     LocationUpdateType.ONE_SHOT
