@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Todo: Need Refactor to remove nesting @umesh -->
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_transparent">
+
+    <com.zomato.ui.atomiclib.atom.ZIconFontTextView
+        android:id="@+id/cross_icon"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="@dimen/sushi_spacing_extra"
+        android:background="@drawable/grey_circle"
+        android:backgroundTint="@color/sushi_black"
+        android:gravity="center"
+        android:padding="@dimen/sushi_spacing_macro"
+        android:text="@string/icon_font_cross"
+        android:textColor="@color/color_white"
+        android:textSize="@dimen/sushi_textsize_800"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
+    <LinearLayout
+        android:id="@+id/layout_body"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/sushi_spacing_extra"
+        android:background="@drawable/qd_bottom_sheet_circular"
+        android:orientation="vertical"
+        android:paddingBottom="@dimen/sushi_spacing_extra"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@+id/cross_icon">
+
+        <LinearLayout
+            android:id="@+id/details_submitted_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="@dimen/sushi_spacing_alone"
+            android:paddingBottom="@dimen/sushi_spacing_alone"
+            android:visibility="gone"
+            tools:visibility="gone">
+
+            <com.zomato.ui.atomiclib.atom.ZIconFontTextView
+                android:id="@+id/details_submitted_icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:textSize="@dimen/font_icon_size_64" />
+
+            <com.zomato.ui.atomiclib.atom.ZTextView
+                android:id="@+id/details_submitted_header"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/sushi_spacing_base"
+                android:gravity="center" />
+
+        </LinearLayout>
+
+        <com.zomato.ui.atomiclib.atom.ZTextView
+            android:id="@+id/page_header"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center|left"
+            android:paddingStart="@dimen/sushi_spacing_extra"
+            android:paddingTop="@dimen/sushi_spacing_extra"
+            android:paddingEnd="@dimen/sushi_spacing_extra"
+            android:paddingBottom="@dimen/sushi_spacing_extra"
+            tools:text="Feeding India Donation Receipt" />
+
+        <com.blinkit.blinkitCommonsKit.base.BNitroSeparator
+            android:id="@+id/header_separator"
+            android:layout_width="match_parent"
+            android:layout_height="@dimen/sushi_spacing_pico" />
+
+        <com.zomato.ui.atomiclib.atom.progress.progressView.ZProgressView
+            android:id="@+id/progress_bar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:layout_marginTop="@dimen/qd_margin_54"
+            android:layout_marginBottom="@dimen/qd_margin_54"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@+id/header_separator"
+            app:zprogressview_custom_color="@color/sushi_green_700"
+            tools:visibility="visible" />
+
+        <com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.NoContentView
+            android:id="@+id/no_content_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:paddingTop="@dimen/sushi_spacing_extra"
+            android:visibility="gone"
+            app:ncv_type="NO_INTERNET" />
+
+        <androidx.core.widget.NestedScrollView
+            android:id="@+id/scroll_view"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingStart="@dimen/sushi_spacing_extra"
+                android:paddingEnd="@dimen/sushi_spacing_extra">
+
+                <com.zomato.ui.atomiclib.atom.ZTextView
+                    android:id="@+id/header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/sushi_spacing_extra"
+                    android:visibility="gone"
+                    tools:visibility="visible" />
+
+                <com.zomato.ui.atomiclib.atom.ZTextView
+                    android:id="@+id/sub_header"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/sushi_spacing_macro" />
+
+                <com.zomato.ui.atomiclib.molecules.ZTextInputField
+                    android:id="@+id/et_pan_no"
+                    style="@style/Widget.Sushi.TextInputField.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/sushi_spacing_extra"
+                    android:imeOptions="actionNext"
+                    android:inputType="textCapCharacters"
+                    android:textColor="@color/sushi_black"
+                    android:visibility="gone"
+                    app:errorIconDrawable="@null"
+                    app:boxCornerRadiusBottomEnd="@dimen/sushi_spacing_macro"
+                    app:boxCornerRadiusBottomStart="@dimen/sushi_spacing_macro"
+                    app:boxCornerRadiusTopEnd="@dimen/sushi_spacing_macro"
+                    app:boxCornerRadiusTopStart="@dimen/sushi_spacing_macro"
+                    app:editTextType="MEDIUM_300"
+                    tools:visibility="visible" />
+
+                <com.zomato.ui.atomiclib.molecules.ZTextInputField
+                    android:id="@+id/et_email"
+                    style="@style/Widget.Sushi.TextInputField.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/sushi_spacing_mini"
+                    android:paddingBottom="@dimen/sushi_spacing_extra"
+                    app:errorIconDrawable="@null"
+                    android:inputType="textEmailAddress"
+                    android:textColor="@color/sushi_black"
+                    android:visibility="gone"
+                    app:boxCornerRadiusBottomEnd="@dimen/sushi_spacing_macro"
+                    app:boxCornerRadiusBottomStart="@dimen/sushi_spacing_macro"
+                    app:boxCornerRadiusTopEnd="@dimen/sushi_spacing_macro"
+                    app:boxCornerRadiusTopStart="@dimen/sushi_spacing_macro"
+                    app:editTextType="MEDIUM_300"
+                    tools:visibility="visible" />
+
+            </LinearLayout>
+        </androidx.core.widget.NestedScrollView>
+    </LinearLayout>
+
+    <com.zomato.ui.atomiclib.atom.ZButtonWithLoader
+        android:id="@+id/submit_button"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@color/color_white"
+        android:gravity="center"
+        android:paddingStart="@dimen/sushi_spacing_extra"
+        android:paddingTop="@dimen/sushi_spacing_macro"
+        android:paddingEnd="@dimen/sushi_spacing_extra"
+        android:paddingBottom="@dimen/qd_margin_24"
+        android:text="@string/submit"
+        android:visibility="gone"
+        app:cornerRadius="@dimen/sushi_spacing_macro"
+        app:layout_constraintBottom_toBottomOf="@id/layout_body"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        tools:visibility="visible" />
+</androidx.constraintlayout.widget.ConstraintLayout>
