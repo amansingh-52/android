@@ -18,9 +18,9 @@ updates:
     labels:
       - "Platform"
     reviewers:
-      - "sachin-bijalwan"
       - "anirudhagarwal1"
       - "gauravaggarwal93"
+      - "gupta-shubham93"
   # Gradle
   - package-ecosystem: gradle
     directory: "Android"
@@ -33,7 +33,6 @@ updates:
     registries:
       - maven-github
     reviewers:
-      - "sachin-bijalwan"
       - "anirudhagarwal1"
       - "gauravaggarwal93"
       - "gupta-shubham93"

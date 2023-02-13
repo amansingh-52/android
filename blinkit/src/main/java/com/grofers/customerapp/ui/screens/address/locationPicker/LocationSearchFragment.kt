@@ -32,6 +32,7 @@ import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.LocationSearchFragmentBinding
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.home.HomeActivity
+import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.IOException
@@ -183,13 +184,13 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
                         if (location != null) {
                             viewModel.onDeviceLocationFetched(location)
                         } else {
-                            (activity as? HomeActivity)?.showGrofersToast("Device location fetching failed, retry or search fro a location")
+                            (activity as? HomeActivity)?.showGrofersToast(ResourceUtils.getString(R.string.location_fetch_failed))
                         }
                     }
                 }
                 override fun failed() {
                     if (isInResumedState()) {
-                        (activity as? HomeActivity)?.showGrofersToast("Device location fetching failed, retry or search fro a location")
+                        (activity as? HomeActivity)?.showGrofersToast(ResourceUtils.getString(R.string.location_fetch_failed))
                     }
                 }
                 override fun showLoader() {
@@ -234,7 +235,6 @@ class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBin
                 super.onScrollStateChanged(recyclerView, newState)
                 if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
                     (activity as? HomeActivity)?.hideKeyboard(binding.searchEdittext)
-//                    hideKeyboard(binding.searchEdittext)
                 }
             }
         })

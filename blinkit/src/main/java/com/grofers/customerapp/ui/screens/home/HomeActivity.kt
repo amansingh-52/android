@@ -138,6 +138,7 @@ import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowAction
 import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
 import com.grofers.quickdelivery.ui.customViews.aerobar.CrystalAerobarProvider
 import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
+import com.zomato.android.zmediakit.utils.showToast
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.logging.ZCrashLogger
@@ -259,6 +260,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
             override fun failed() {
                 if (canHandleFragmentTransaction()) {
+                    showToast(ResourceUtils.getString(R.string.location_fetch_failed))
                     openAddressBottomSheet()
                 }
             }

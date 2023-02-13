@@ -1,7 +1,13 @@
 APPLICATION_ID = com.grofers.customerapp
 APPLICATION_ID_STAGING = com.grofers.customerapp.staging
-RUN_COMMAND = adb shell am start -n $(APPLICATION_ID)/$(APPLICATION_ID).ui.screens.splash.SplashActivity
-RUN_COMMAND_STAGING = adb shell am start -n $(APPLICATION_ID_STAGING)/$(APPLICATION_ID).ui.screens.splash.SplashActivity
+LIT_APPLICATION_ID = com.grofers.customerapp.lit
+LIT_APPLICATION_ID_STAGING = com.grofers.customerapp.lit.staging
+
+RUN_COMMAND = adb shell am start -n $(APPLICATION_ID)/com.grofers.customerapp.ui.screens.home.HomeActivity
+RUN_COMMAND_STAGING = adb shell am start -n $(APPLICATION_ID_STAGING)/com.grofers.customerapp.ui.screens.home.HomeActivity
+
+CODEARTIFACT_COMMAND = aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --duration-seconds 43200 --query authorizationToken --output text
+CODEARTIFACT_EXPORT_COMMAND = echo "export CODEARTIFACT_AUTH_TOKEN=`$(CODEARTIFACT_COMMAND)`" >> ~/.zshrc
 
 offline?=true
 variant?=iDD
@@ -10,8 +16,16 @@ ifeq ($(offline), true)
 	OFFLINE_TOKEN= --offline
 endif
 
+ifeq ($(variant), iLR)
+	APPLICATION_ID=$(LIT_APPLICATION_ID)
+else ifeq ($(variant), iLD)
+    APPLICATION_ID_STAGING=$(LIT_APPLICATION_ID_STAGING)
+endif
+
 ifeq ($(variant), iNR)
 	run_command=$(RUN_COMMAND)
+else ifeq ($(variant), iLR)
+    run_command=$(RUN_COMMAND)
 else ifeq ($(variant), iDR)
     run_command=$(RUN_COMMAND)
 else ifeq ($(variant), iIR)

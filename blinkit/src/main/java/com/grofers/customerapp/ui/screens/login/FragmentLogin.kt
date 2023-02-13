@@ -335,6 +335,9 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         binding.backButton.setOnClickListener(this)
         binding.icCross.setOnClickListener(this)
         binding.inputPhone.setOnFocusChangeListener { v, event ->
+            if (!isInResumedState()) {
+                return@setOnFocusChangeListener
+            }
             if (activity != null && TextUtils.isEmpty(binding.inputPhone.text) && isSimCardPresent(
                     mContext
                 ) && !LoginSignUpUtils.isPhoneHintShown
