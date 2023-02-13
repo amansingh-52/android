@@ -1,0 +1,144 @@
+name: Airport Release
+
+on:
+  pull_request:
+    branches: [ beta_dev, beta_release, release ]
+    types: [ labeled, unlabeled, edited ]
+
+permissions: write-all
+
+env:
+  PR_NUMBER: ${{ github.event.number }}
+  GITHUB_TOKEN: ${{ secrets.GH_ARGO_TRACK }}
+  REPOSITORY: ${{ vars.REPOSITORY }}
+  SUB_REPOSITORY: ${{ vars.SUB_REPOSITORY }}
+  SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
+  GRADLE_FILE: ${{ vars.GRADLE_FILE }}
+  IS_RELEASE_REQUIRED: ${{ contains(github.event.pull_request.labels.*.name, 'Airport-Public') || contains(github.event.pull_request.labels.*.name, 'Airport') }}
+  IS_AIRPORT_PUBLIC: ${{ contains(github.event.pull_request.labels.*.name, 'Airport-Public') }}
+
+jobs:
+  fail_fast:
+    name: Fail if no Airport label
+
+    runs-on: self-hosted
+
+    steps:
+      - name: Fail Job is PR does not have Airport-Public or Airport label
+        if: ${{ env.IS_RELEASE_REQUIRED == 'false' }}
+        run: exit 1
+
+  build:
+    name: Build APK and Upload on Airport
+
+    needs: fail_fast
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Cancel previous job
+        uses: styfle/cancel-workflow-action@0.8.0
+        with:
+          ignore_sha: true
+
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Setup python
+        uses: actions/setup-python@v3
+        with:
+          python-version: '3.9'
+
+      - name: Setup pip
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ci-cd/py_requirements.txt
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          role-to-assume: ${{ secrets.ARN_AWS }}
+          role-session-name: BuildSession
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Set up environment
+        run: |
+          git config --global user.name "cigrofers"
+          git config --global user.email "cigrofers@grofers.com"
+          git config --global url."https://$GITHUB_TOKEN:x-oauth-basic@github.com/".insteadOf "https://github.com/"
+
+          find $GITHUB_WORKSPACE -type f -name "*.pro" -exec sed -i 's/optimizationpasses 5/optimizationpasses 1/' {} \;
+          
+          [ -z "$GITHUB_HEAD_REF" ] && branch=$(echo ${GITHUB_REF#refs/heads/}) || branch=$(echo $GITHUB_HEAD_REF | sed 's/\//_/g')
+          branch=$(echo "$branch" | tr '[:upper:]' '[:lower:]')
+          echo "BRANCH=$branch" >> $GITHUB_ENV
+
+          app_id="${branch}-${{ env.PR_NUMBER }}"
+          echo "APP_ID=$app_id" >> $GITHUB_ENV
+
+          app_link="http://zoma.to/blinkit/${app_id}"
+          echo "APP_LINK=$app_link" >> $GITHUB_ENV
+
+          CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --query authorizationToken --output text)"
+          echo "::add-mask::$CODEARTIFACT_AUTH_TOKEN"
+          echo "CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN" >> $GITHUB_ENV
+
+      - name: Copy CI gradle.properties
+        run: mkdir -p ~/.gradle ; cp ci-cd/gradle.properties ~/.gradle/gradle.properties
+
+      - name: Set up JDK 11
+        uses: actions/setup-java@v2.4.0
+        with:
+          java-version: 11
+          distribution: "adopt"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v2
+
+      - name: Build Releases with Gradle
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          echo $RELEASE_SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
+
+          if [[ "${{ env.IS_AIRPORT_PUBLIC }}" == "true" ]]; then
+            ./gradlew blinkit:assembleNormalRelease
+          else
+            ./gradlew blinkit:assembleDevRelease
+          fi
+
+      - name: Add APK meta to Env
+        run: |
+          release_apk_file_path="$(find */build/outputs/apk/*/release -type f -name "*.apk")"
+          echo "RELEASE_APK_FILE_PATH=$release_apk_file_path" >> $GITHUB_ENV
+
+          release_apk_file_name="$(basename ${release_apk_file_path})"
+          echo "RELEASE_APK_FILE_NAME=$release_apk_file_name" >> $GITHUB_ENV
+
+      - name: Upload to S3
+        run: |
+          aws s3 cp ${{ env.RELEASE_APK_FILE_PATH }} s3://${{ secrets.AIRPORT_AWS_S3_BUCKET }}${{ format('/blinkit-{0}.apk', env.APP_ID) }} --acl bucket-owner-full-control
+
+      - name: Update on Airport
+        id: airport-update
+        env:
+          FIRESTORE_CREDS: ${{ secrets.FIRESTORE_CREDS }}
+          FCM_TOKEN: ${{ secrets.AIRPORT_FCM_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
+        run: |
+          if [[ "${{ env.IS_AIRPORT_PUBLIC }}" == "true" ]]; then
+            is_release="true"
+          else
+            is_release="false"
+          fi
+          is_recurring_build="false"
+          bash ci-cd/scripts/airport_update.sh "$FIRESTORE_CREDS" "$FCM_TOKEN" "$is_recurring_build" "${{ env.APP_LINK }}" "${{ env.APP_ID }}" "$is_release" "${{ env.PR_NUMBER }}" "$GITHUB_TOKEN"
+
+      - name: Comment on PR
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
+        run: |
+          bash ci-cd/scripts/single_comment.sh $GITHUB_TOKEN "${{ env.PR_NUMBER }}" "${{ steps.airport-update.outputs.comment }}" "airport"

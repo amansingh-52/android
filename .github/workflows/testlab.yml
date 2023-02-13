@@ -1,121 +1,99 @@
-name: Weekly Testlab Run
+name: Testlab Run
 
 on:
   schedule:
-    # At 3:30(UTC) & 9:00(IST) on Friday.
-    - cron:  '30 3 * * 5'
-  repository_dispatch:
-    types:
-      - weekly-testlab-run
-  workflow_dispatch:
-    inputs:
-      quick_delivery_branch:
-        required: false
-        description: Branch of quick delivery sdk (leave empty for pointing to commit head)
-        default: dev
+    - cron: '30 3 * * 5' # At 3:30(UTC) & 9:00(IST) on Friday.
+
+permissions: write-all
 
 env:
-  TESTLAB_ENABLE: ${{ secrets.TESTLAB_ENABLE }}
-  GITHUB_ACTIONS_TOKEN: ${{ secrets.PAT_CI }}
-  GCLOUD_AUTH: ${{ secrets.BIG_QUERY_SERVICE_ACCOUNT_CREDS }}
-  FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
-  ARN_AWS: ${{ secrets.ARN_AWS }}
-  AWS_REGION: ${{ secrets.AWS_REGION }}
+  GITHUB_TOKEN: ${{ secrets.GH_ARGO_TRACK }}
 
 jobs:
   build:
     runs-on: ubuntu-latest
 
-    permissions:
-      id-token: write
-      contents: read
-      actions: write
+    steps:
+      - name: Cancel previous job
+        uses: styfle/cancel-workflow-action@0.8.0
+        with:
+          ignore_sha: true
 
-    steps:    
-    - name: checkout
-      if: ${{ env.TESTLAB_ENABLE == 'true' }}
-      uses: actions/checkout@v2
-      with:
-        token: ${{ env.GITHUB_ACTIONS_TOKEN }}
-        submodules: true
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          submodules: recursive
 
-    - name: Configure AWS credentials
-      uses: aws-actions/configure-aws-credentials@v1
-      with:
-        role-to-assume: ${{ env.ARN_AWS }}
-        role-session-name: AirportSession
-        aws-region: ${{ env.AWS_REGION }}
-    - name: Set up environment
-      run: |
-        [ -z "$GITHUB_HEAD_REF" ] && b=$(echo ${GITHUB_REF#refs/heads/}) || b=$(echo $GITHUB_HEAD_REF | sed 's/\//_/g')
-        b=$(echo "$b" | tr '[:upper:]' '[:lower:]')
-        app_id="${b}_${{ env.PR_NUMBER }}"
-        echo "BRANCH=$b" >> $GITHUB_ENV
-        echo "APP_ID=$app_id" >> $GITHUB_ENV
-        find $GITHUB_WORKSPACE -type f -name "*.pro" -exec sed -i 's/optimizationpasses 5/optimizationpasses 1/' {} \;
-        outputs_path="blinkit/build/outputs/"
-        echo "branch: ${{ github.event.client_payload.quick_delivery_branch }}"
-        if ${{ github.event.inputs.quick_delivery_branch != '' }}
-        then
-          bash scripts/quick_delivery_checkout.sh $GITHUB_WORKSPACE ${{ github.event.inputs.quick_delivery_branch }}
-        elif ${{ github.event.client_payload.quick_delivery_branch != '' }}
-        then
-          bash scripts/quick_delivery_checkout.sh $GITHUB_WORKSPACE ${{ github.event.client_payload.quick_delivery_branch }}
-        fi
-        apk_file="${outputs_path}apk/normal/release/blinkit-normal-release.apk"
-        app_link="http://zoma.to/blinkit/${b}"
-        echo "APK_FILE=$apk_file" >> $GITHUB_ENV
-        echo "APP_LINK=$app_link" >> $GITHUB_ENV
-        CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --query authorizationToken --output text)"
-        echo "::add-mask::$CODEARTIFACT_AUTH_TOKEN"
-        echo "CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN" >> $GITHUB_ENV
-        echo "y" | sudo ${ANDROID_HOME}/tools/bin/sdkmanager --install
-    - name: Copy CI gradle.properties
-      run: |
-        mkdir -p ~/.gradle ; cp .github/ci-gradle.properties ~/.gradle/gradle.properties
-    - uses: actions/cache@v2.1.7
-      if: ${{ env.IS_PLATFORM_ONLY == 'false' }}
-      with:
-        path: ~/.gradle/caches
-        key: ${{ runner.os }}-gradle-${{ hashFiles('checksum.txt') }}
-        restore-keys: |
-          ${{ runner.os }}-gradle-
-    - name: Set up JDK 11
-      uses: actions/setup-java@v2.4.0
-      with:
-        java-version: 11
-        cache: 'gradle'
-        distribution: 'adopt'
-    - name: Build with Gradle
-      if: success()
-      env:
-        SIGNING_PASS: ${{ secrets.SIGNING_PASS }}
-        SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-      run: |
-        echo $SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
-        ./gradlew blinkit:assembleNormalRelease
-    - name: Login to Google Cloud
-      id: 'auth'
-      if: success()
-      uses: google-github-actions/auth@v0
-      with:
-        credentials_json: '${{ env.GCLOUD_AUTH }}'
-    - name: Set up Cloud SDK
-      if: success()
-      uses: google-github-actions/setup-gcloud@v0
-    - name: Set current project
-      if: success()
-      run: |
-        gcloud config set project ${{ env.FIREBASE_PROJECT_ID }}
-        gcloud info
-    - name: Run Robo Tests in Firebase Test Lab
-      if: success()
-      env:
-        APK_PATH: ${{ env.APK_FILE }}
-      run: |
-        gcloud firebase test android run \
-          --type robo \
-          --app ${{ env.APK_PATH }} \
-          --device model=Pixel2,version=28,locale=en,orientation=portrait \
-          --device model=Nexus7,version=21,locale=en,orientation=portrait \
-          --timeout 90s
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          role-to-assume: ${{ secrets.ARN_AWS }}
+          role-session-name: BuildSession
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Set up environment
+        run: |
+          git config --global user.name "cigrofers"
+          git config --global user.email "cigrofers@grofers.com"
+          git config --global url."https://$GITHUB_TOKEN:x-oauth-basic@github.com/".insteadOf "https://github.com/"
+
+          find $GITHUB_WORKSPACE -type f -name "*.pro" -exec sed -i 's/optimizationpasses 5/optimizationpasses 1/' {} \;
+
+          CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --query authorizationToken --output text)"
+          echo "::add-mask::$CODEARTIFACT_AUTH_TOKEN"
+          echo "CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN" >> $GITHUB_ENV
+
+          [ -z "$GITHUB_HEAD_REF" ] && branch=$(echo ${GITHUB_REF#refs/heads/}) || branch=$(echo $GITHUB_HEAD_REF | sed 's/\//_/g')
+          branch=$(echo "$branch" | tr '[:upper:]' '[:lower:]')
+          echo "BRANCH=$branch" >> $GITHUB_ENV
+
+      - name: Copy CI gradle.properties
+        run: mkdir -p ~/.gradle ; cp ci-cd/gradle.properties ~/.gradle/gradle.properties
+
+      - name: Set up JDK 11
+        uses: actions/setup-java@v2.4.0
+        with:
+          java-version: 11
+          distribution: "adopt"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v2
+
+      - name: Build Releases with Gradle
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          echo $RELEASE_SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
+
+          ./gradlew blinkit:assembleNormalRelease
+
+      - name: Add APK meta to Env
+        run: |
+          release_apk_file_path="$(find */build/outputs/apk/*/release -type f -name "*.apk")"
+          echo "RELEASE_APK_FILE_PATH=$release_apk_file_path" >> $GITHUB_ENV
+
+          release_apk_file_name="$(basename ${release_apk_file_path})"
+          echo "RELEASE_APK_FILE_NAME=$release_apk_file_name" >> $GITHUB_ENV
+
+      - name: Login to Google Cloud
+        id: 'auth'
+        uses: google-github-actions/auth@v0
+        with:
+          credentials_json: '${{ secrets.BIG_QUERY_SERVICE_ACCOUNT_CREDS }}'
+
+      - name: Set up Cloud SDK
+        uses: google-github-actions/setup-gcloud@v0
+
+      - name: Set current project
+        run: |
+          gcloud config set project ${{ secrets.FIREBASE_PROJECT_ID }}
+          gcloud info
+
+      - name: Run Robo Tests in Firebase Test Lab
+        run: |
+          gcloud firebase test android run \
+            --type robo \
+            --app ${{ env.RELEASE_APK_FILE_PATH }} \
+            --device model=Pixel2,version=28,locale=en,orientation=portrait \
+            --device model=Nexus7,version=21,locale=en,orientation=portrait \
+            --timeout 90s
