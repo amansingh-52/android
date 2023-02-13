@@ -310,7 +310,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             }
 
             override fun removeAllAerobar() {
-                AeroBar.removeAerobars()
+                AeroBar.removeAerobarAndNotify()
             }
 
             override fun openHomeScreen(context: Context?, params: Map<String, Any>) {
