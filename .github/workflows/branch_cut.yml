@@ -1,0 +1,146 @@
+name: Branch Cut
+
+on:
+  repository_dispatch:
+    types: [ branch-cut ]
+
+  workflow_dispatch:
+    inputs:
+      branch_cut_type:
+        required: true
+        description: Type of Branch Cut
+        type: choice
+        default: beta_dev_to_beta_release
+        options:
+          - release_to_master
+          - beta_release_to_release
+          - beta_dev_to_beta_release
+
+      update_type:
+        description: Type of Version Bump Required
+        type: choice
+        default: none
+        options:
+          - none
+          - patch
+          - minor-beta
+          - minor-prod
+          - major
+
+permissions: write-all
+
+env:
+  GITHUB_TOKEN: ${{ secrets.GH_ARGO_TRACK }}
+  REPOSITORY: ${{ vars.REPOSITORY }}
+  SUB_REPOSITORY: ${{ vars.SUB_REPOSITORY }}
+  SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
+  GRADLE_FILE: ${{ vars.GRADLE_FILE }}
+
+jobs:
+  branch_cut:
+    name: Branch Cut
+
+    runs-on: self-hosted
+
+    steps:
+      - name: Cancel previous job
+        uses: styfle/cancel-workflow-action@0.8.0
+        with:
+          ignore_sha: true
+
+      - name: Set inputs to ENV
+        run: |
+          if [[ "${{ github.event.inputs.branch_cut_type }}" != "" ]]; then
+            branch_cut_type=${{ github.event.inputs.branch_cut_type }}
+            update_type=${{ github.event.inputs.update_type }}
+          else
+            branch_cut_type=${{ github.event.client_payload.branch_cut_type }}
+            update_type=${{ github.event.client_payload.update_type }}
+          fi
+
+          echo "BRANCH_CUT_TYPE=$branch_cut_type" >> $GITHUB_ENV
+          echo "UPDATE_TYPE=$update_type" >> $GITHUB_ENV
+
+          if [[ "$branch_cut_type" == "beta_dev_to_beta_release" ]]; then
+            current_branch_name='beta_dev'
+            target_branch_name='beta_release'
+          elif [[ "$branch_cut_type" == "beta_release_to_release" ]]; then
+            current_branch_name='beta_release'
+            target_branch_name='release'
+          else
+            current_branch_name='release'
+            target_branch_name='master'
+          fi
+
+          echo "CURRENT_BRANCH_NAME=$current_branch_name" >> $GITHUB_ENV
+          echo "TARGET_BRANCH_NAME=$target_branch_name" >> $GITHUB_ENV
+
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          ref: ${{ env.CURRENT_BRANCH_NAME }}
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Checkout QD Branch
+        run: |
+          git submodule set-branch -b ${{ env.CURRENT_BRANCH_NAME }} ${{ env.SUB_REPOSITORY_NAME }}
+          git submodule sync
+          git submodule update --init --recursive --remote
+
+      - name: Setup python
+        uses: actions/setup-python@v3
+        with:
+          python-version: '3.9'
+
+      - name: Setup pip
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ci-cd/py_requirements.txt
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          role-to-assume: ${{ secrets.ARN_AWS }}
+          role-session-name: BuildSession
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Import GPG key
+        uses: crazy-max/ghaction-import-gpg@v5
+        with:
+          gpg_private_key: ${{ secrets.GA_GPG_PRIVATE }}
+          git_config_global: true
+          git_user_signingkey: true
+          git_commit_gpgsign: true
+          git_tag_gpgsign: true
+
+      - name: Set up environment
+        run: |
+          find $GITHUB_WORKSPACE -type f -name "*.pro" -exec sed -i 's/optimizationpasses 5/optimizationpasses 1/' {} \;
+
+          CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --query authorizationToken --output text)"
+          echo "::add-mask::$CODEARTIFACT_AUTH_TOKEN"
+          echo "CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN" >> $GITHUB_ENV
+
+      - name: Copy CI gradle.properties
+        run: mkdir -p ~/.gradle ; cp ci-cd/gradle.properties ~/.gradle/gradle.properties
+
+      - name: Set up JDK 11
+        uses: actions/setup-java@v2.4.0
+        with:
+          java-version: 11
+          distribution: "adopt"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v2
+
+      - name: Bump Version if Required
+        if: ${{ success() && env.UPDATE_TYPE != 'none' }}
+        run: |
+          BRANCH=${{ env.CURRENT_BRANCH_NAME }} python ci-cd/scripts/bump_version.py
+
+      - name: Run Branch Cut Script
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
+        run: |
+          python ci-cd/scripts/branch_cut.py
