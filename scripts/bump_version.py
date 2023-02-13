@@ -15,6 +15,10 @@ VERSION_NAME_REPLACEMENT_PATTERN = 'def appVersionName = "{0}" // USE "python bu
 VERSION_CODE_REPLACEMENT_PATTERN = 'def appVersionCode = {0} // WARNING: ALWAYS USE SCRIPT TO UPDATE THE VERSIONS'
 VERSION_EXAMPLE_REPLACEMENT_PATTERN = '// eg. ({0}) -> MAJOR/BETA APP VER: {1} | MINOR VERSION: {2} | PATCH VERSION: {3}'
 
+MAJOR_VERSION_PATTERN = 'def final versionMajor *= *(\\d+)'
+MINOR_VERSION_PATTERN = 'def final versionMinor *= *(\\d+)'
+PATCH_VERSION_PATTERN = 'def final versionPatch *= *(\\d+)'
+
 VERSION_CODE_PREFIX = '28'
 
 UPDATE_TYPE_MAJOR = 'major'
@@ -154,8 +158,10 @@ def bump_version():
 def get_version_code_external():
     with open(GRADLE_FILE) as f:
         file_data = f.read()
-        current_version_name = re.findall(VERSION_NAME_PATTERN, file_data)[0]
-        return current_version_name
+        major_version = int(re.findall(MAJOR_VERSION_PATTERN, file_data)[0])
+        minor_version = int(re.findall(MINOR_VERSION_PATTERN, file_data)[0])
+        patch_version = int(re.findall(PATCH_VERSION_PATTERN, file_data)[0])
+        return '%d.%d.%d' % (major_version, minor_version, patch_version)
     print("Not able to open file")
     exit(1)
 
