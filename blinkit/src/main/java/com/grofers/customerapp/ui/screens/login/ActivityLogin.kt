@@ -62,6 +62,7 @@ import com.truecaller.android.sdk.ITrueCallback
 import com.truecaller.android.sdk.TrueError
 import com.truecaller.android.sdk.TrueProfile
 import com.truecaller.android.sdk.TruecallerSDK
+import com.zomato.chatsdk.chatuikit.helpers.hideKeyboard
 import com.zomato.commons.helpers.ResourceUtils
 import dagger.hilt.android.AndroidEntryPoint
 import io.branch.referral.Branch
@@ -315,6 +316,7 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
         when {
             currentId == ID_COMPLETE_REGISTRATION -> {
                 isOpenedFromBackPress = true
+                hideKeyboard(this)
                 loadFragment(verificationBundle, ID_NU_LOGIN, TAG_TAKE_PHONE_NUMBER)
             }
             loginArgumentsModel?.source == LoginEntrySource.APP_LAUNCH -> {
@@ -533,7 +535,9 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
     override val bindingInflater: (LayoutInflater) -> ActivityLoginBinding
         get() = ActivityLoginBinding::inflate
 
-    override fun setup() {}
+    override fun setup() {
+        // no implementation required
+    }
 
     override fun update(statusBarConfig: QdStatusBarConfig?) {
         statusBarConfig?.let { configureStatusBar(it, true) }

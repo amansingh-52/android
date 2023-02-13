@@ -11,11 +11,13 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.deserializer.BlinkitGenericActionData
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.BlinkitDeeplinkActionData
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.base.rv.BaseRecyclerViewInitializerImpl
 import com.blinkit.blinkitCommonsKit.base.rv.interfaces.BaseRvViewInitializer
+import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants.FAVOURITES_ITEMS
 import com.blinkit.blinkitCommonsKit.base.tracking.helpers.AnalyticsHelper
 import com.blinkit.blinkitCommonsKit.base.ui.fragment.ViewBindingFragment
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
@@ -32,6 +34,8 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemVR
 import com.blinkit.blinkitCommonsKit.ui.spacing.SpacingHelper
 import com.blinkit.blinkitCommonsKit.utils.ShareUtils.PlayStore.openPlayStoreForBlinkit
 import com.blinkit.blinkitCommonsKit.utils.ShareUtils.PlayStore.shareApp
+import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandler
+import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandlerForResult
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.screen.ScreenEventName
@@ -67,8 +71,6 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
-import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandler
-import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandlerForResult
 import com.grofers.quickdelivery.common.payments.ManageInstrumentInteractions
 import com.grofers.quickdelivery.common.payments.PaymentActionMapper
 import com.grofers.quickdelivery.common.payments.PaymentIntentResultHandler
@@ -199,13 +201,25 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
                                 )
                             }
                         }
+                        ITEM_YOUR_FAVOURITE -> {
+                            customAttributes[EventConstants.Key.CLICK_SOURCE] = FAVOURITES_ITEMS
+                            InteractionAnalytics.trackClick(customAttributes)
+                            context?.let { ctx ->
+                                (data.actionItemData?.actionData as? BlinkitDeeplinkActionData)?.deeplink?.let { deeplink ->
+                                    DeeplinkHelper().handleDeeplinkActionData(
+                                        ctx,
+                                        deeplink
+                                    )
+                                }
+                            }
+                        }
                         ITEM_YOUR_ORDERS -> {
                             customAttributes[EventConstants.Key.CLICK_SOURCE] = "order history"
                             InteractionAnalytics.trackClick(customAttributes)
                             context?.let {
                                 DeeplinkHelper().handleDeeplinkActionData(
                                     it,
-                                    BlinkitPageConstant.ORDER_HISTORY.toDeeplink()
+                                    BlinkitPageConstant.ORDER_HISTORY.toDeeplink(hashMapOf(CommonLib.REQUIRES_LOGIN to "true"))
                                 )
                             }
                         }
@@ -292,6 +306,8 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
         const val ITEM_SHARE_APP = "Share the app"
         const val ITEM_YOUR_ORDERS = "Your orders"
         const val ITEM_ADDRESS_BOOK = "Address book"
+        const val ITEM_YOUR_FAVOURITE = "Your favourite items"
+        const val TITLE_YOUR_INFORMATION = "YOUR INFORMATION"
         const val ITEM_DEV_OPTIONS = "Dev options"
 
         fun newInstance(bundle: Bundle?) =

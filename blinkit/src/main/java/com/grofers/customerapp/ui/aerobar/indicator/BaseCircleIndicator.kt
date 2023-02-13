@@ -10,7 +10,7 @@ import android.view.View
 import android.view.animation.Interpolator
 import android.widget.LinearLayout
 import androidx.annotation.DrawableRes
-import com.blinkit.blinkitCommonsKit.ui.snippets.type6.ViewUtils
+import com.blinkit.blinkitCommonsKit.utils.ViewUtils
 import com.grofers.customerapp.R
 import kotlin.math.abs
 

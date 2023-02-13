@@ -19,7 +19,7 @@
         app:textViewType="MEDIUM_500"
         tools:text="Current location" />
 
-    <com.grofers.customerapp.base.BNitroSeparator
+    <com.blinkit.blinkitCommonsKit.base.BNitroSeparator
         android:id="@+id/location_item_separator"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
