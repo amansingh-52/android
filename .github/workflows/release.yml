@@ -1,194 +1,272 @@
-name: Release Build (APK + AAB)
+name: PlayStore Release
 
 on:
-  repository_dispatch:
-    types:
-      - release-build
   workflow_dispatch:
     inputs:
-      quick_delivery_branch:
+      release_type:
         required: true
-        description: Branch of quick delivery sdk
-        default: release
+        description: Type of Release
+        type: choice
+        options:
+          - beta
+          - release
+
+      current_branch:
+        description: Android Branch Name(Use with Caution)
+
+      qd_current_branch:
+        description: QD Branch Name(Use with Caution)
+
+permissions: write-all
+
 env:
-  FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
-  FIREBASE_TOKEN: ${{ secrets.FIREBASE_APP_TOKEN }}
-  AWS_S3_BUCKET: ${{ secrets.AWS_S3_BUCKET }}
-  QD_DEFAULT_BRANCH: "release"
+  GITHUB_TOKEN: ${{ secrets.GH_ARGO_TRACK }}
+  REPOSITORY: ${{ vars.REPOSITORY }}
+  SUB_REPOSITORY: ${{ vars.SUB_REPOSITORY }}
+  SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
+  GRADLE_FILE: ${{ vars.GRADLE_FILE }}
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    permissions:
-      id-token: write
-      contents: read
-      actions: write
+  check-actor:
+    name: Fail if Github Actor is not in approved list
+
+    runs-on: self-hosted
 
     steps:
-    - uses: actions/checkout@v2
-      with:
-        token: ${{ secrets.PAT_CI }}
-        submodules: true
-    - name: Configure AWS credentials
-      uses: aws-actions/configure-aws-credentials@v1
-      with:
-        role-to-assume: ${{ secrets.ARN_AWS }}
-        role-session-name: AirportSession
-        aws-region: ${{ secrets.AWS_REGION }}
-#        if [[ $b =~ ^release ]]
-#        then
-#        else
-#          b=${b#beta_}
-#          aws_s3_path="/android/builds/"
-#          apk_file="${outputs_path}apk/beta/release/blinkit-beta-release.apk"
-#          aab_file="${outputs_path}bundle/betaRelease/blinkit-beta-release.aab"
-#          app_id="beta_test-${b}"
-#          is_beta=true
-#        fi
-    - name: Set up environment
-      run: |
-        b=$(echo ${GITHUB_REF#refs/heads/} | sed 's/\//_/g' | tr '[:upper:]' '[:lower:]')
-        outputs_path="blinkit/build/outputs/"
-        branch=$(echo "$b" | sed 's/_/\//g')
-         b=${b#release_}
-         aws_s3_path="/android/builds/blinkit-release"
-         apk_file="${outputs_path}apk/normal/release/blinkit-normal-release.apk"
-         aab_file="${outputs_path}bundle/normalRelease/blinkit-normal-release.aab"
-         app_id="release_test-${b}"
-         is_beta=false
-          if ${{ github.event.client_payload.quick_delivery_branch != '' }}
-          then
-            bash scripts/quick_delivery_checkout.sh $GITHUB_WORKSPACE ${{ github.event.client_payload.quick_delivery_branch }}
-          elif ${{ github.event.inputs.quick_delivery_branch == '' }}
-          then
-            qd_branch=$QD_DEFAULT_BRANCH
-          else
-            qd_branch=${{ github.event.inputs.quick_delivery_branch }}
-          fi
-          bash scripts/quick_delivery_checkout.sh $GITHUB_WORKSPACE $qd_branch
-          aws_apk_path="${aws_s3_path}.apk"
-          aws_aab_path="${aws_s3_path}.aab"
-          echo "branch is $qd_branch"
+      - name: Fail if Github Actor is not in approved list
+        if: ${{ !contains(fromJson('["anirudhagarwal1", "gupta-shubham93", "gauravaggarwal93"]'), github.triggering_actor) }}
+        run: exit 1
 
-          echo "AWS_APK_PATH=$aws_apk_path" >> $GITHUB_ENV
-          echo "AWS_AAB_PATH=$aws_aab_path" >> $GITHUB_ENV
-          echo "APK_FILE=$apk_file" >> $GITHUB_ENV
-          echo "AAB_FILE=$aab_file" >> $GITHUB_ENV
-          echo "IS_BETA=$is_beta" >> $GITHUB_ENV
+  build:
+    name: Build APK and Upload on PlayStore
+
+    needs: check-actor
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Cancel previous job
+        uses: styfle/cancel-workflow-action@0.8.0
+        with:
+          ignore_sha: true
+
+      - name: Set inputs to ENV
+        run: |
+          if [[ "${{ github.event.inputs.release_type }}" == "beta" ]]; then
+            release_track='beta'
+            branch='beta_release'
+            qd_branch='beta_release'
+            is_beta='true'
+          else
+            release_track='internal'
+            branch='release'
+            qd_branch='release'
+            is_beta='false'
+          fi
+          
+          if [[ "${{ github.event.inputs.current_branch }}" != "" ]]; then
+            branch=${{ github.event.inputs.current_branch }}
+          fi
+          
+          if [[ "${{ github.event.inputs.qd_current_branch }}" != "" ]]; then
+            qd_branch=${{ github.event.inputs.qd_current_branch }}
+          fi
+
+          echo "PACKAGE_NAME=${{ vars.CONSUMER_APP_PACKAGE_NAME }}" >> $GITHUB_ENV
+
+          echo "SERVICE_ACCOUNT_JSON_PATH=${{ vars.SERVICE_ACCOUNT_JSON_PATH }}" >> $GITHUB_ENV
+
+          echo "RELEASE_TRACK=$release_track" >> $GITHUB_ENV
           echo "BRANCH=$branch" >> $GITHUB_ENV
-          echo "VERSION_NAME=$b" >> $GITHUB_ENV
+          echo "QD_BRANCH=$qd_branch" >> $GITHUB_ENV
+          echo "IS_BETA=$is_beta" >> $GITHUB_ENV
+
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          ref: ${{ env.BRANCH }}
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Checkout QD Branch
+        run: |
+          git submodule set-branch -b ${{ env.QD_BRANCH }} ${{ env.SUB_REPOSITORY_NAME }}
+          git submodule sync
+          git submodule update --init --recursive --remote
+
+      - name: Check Branch Synced from Target
+        run: |
+          if $IS_BETA; then
+            bash ci-cd/scripts/checkBranchSync.sh ${{ env.BRANCH }} release
+          else
+            bash ci-cd/scripts/checkBranchSync.sh ${{ env.BRANCH }} master
+          fi
+
+      - name: Check Branch Synced from Target for QD
+        run: |
+          cd ${{ env.SUB_REPOSITORY_NAME }}
+          if $IS_BETA; then
+            bash ci-cd/scripts/checkBranchSync.sh ${{ env.QD_BRANCH }} release
+          else
+            bash ci-cd/scripts/checkBranchSync.sh ${{ env.QD_BRANCH }} master
+          fi
+          cd ..
+
+      - name: Setup python
+        uses: actions/setup-python@v3
+        with:
+          python-version: '3.9'
+
+      - name: Setup pip
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ci-cd/py_requirements.txt
+
+      - name: Fail if release is not required
+        run: |
+          python ci-cd/scripts/is_release_required.py
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          role-to-assume: ${{ secrets.ARN_AWS }}
+          role-session-name: BuildSession
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Create Service Account JSON
+        uses: jsdaniell/create-json@v1.2.2
+        with:
+          name: ${{ env.SERVICE_ACCOUNT_JSON_PATH }}
+          json: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+
+      - name: Check if release is possible
+        run: |
+          python ci-cd/scripts/check_playstore_release_validity.py
+
+      - name: Set up environment
+        run: |
+          git config --global user.name "cigrofers"
+          git config --global user.email "cigrofers@grofers.com"
+          git config --global url."https://$GITHUB_TOKEN:x-oauth-basic@github.com/".insteadOf "https://github.com/"
+
+          find $GITHUB_WORKSPACE -type f -name "*.pro" -exec sed -i 's/optimizationpasses 5/optimizationpasses 1/' {} \;
 
           CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --query authorizationToken --output text)"
           echo "::add-mask::$CODEARTIFACT_AUTH_TOKEN"
           echo "CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN" >> $GITHUB_ENV
 
-          echo "y" | sudo ${ANDROID_HOME}/tools/bin/sdkmanager --install
-          echo "APP_ID=$app_id" >> $GITHUB_ENV
+          python ci-cd/scripts/gradle_utils.py
+
+      - name: Copy CI gradle.properties
+        run: mkdir -p ~/.gradle ; cp ci-cd/gradle.properties ~/.gradle/gradle.properties
+
       - name: Set up JDK 11
         uses: actions/setup-java@v2.4.0
         with:
           java-version: 11
           distribution: "adopt"
-      - name: Copy CI gradle.properties
-        run: mkdir -p ~/.gradle ; cp .github/ci-gradle.properties ~/.gradle/gradle.properties
-      - name: Build with Gradle
-        if: success()
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v2
+
+      - name: Build Releases with Gradle
         env:
-          SIGNING_PASS: ${{ secrets.SIGNING_PASS }}
-          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
         run: |
-          echo $SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
+          echo $RELEASE_SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
 
-        aws_apk_path="${aws_s3_path}.apk"
-        aws_aab_path="${aws_s3_path}.aab"
+          if $IS_BETA; then
+            ./gradlew blinkit:assembleBetaRelease blinkit:bundleBetaRelease
+          else
+            ./gradlew blinkit:assembleNormalRelease blinkit:bundleNormalRelease
+          fi
 
-        echo "AWS_APK_PATH=$aws_apk_path" >> $GITHUB_ENV
-        echo "AWS_AAB_PATH=$aws_aab_path" >> $GITHUB_ENV
-        echo "APK_FILE=$apk_file" >> $GITHUB_ENV
-        echo "AAB_FILE=$aab_file" >> $GITHUB_ENV
-        echo "IS_BETA=$is_beta" >> $GITHUB_ENV
-        echo "BRANCH=$branch" >> $GITHUB_ENV
-        echo "VERSION_NAME=$b" >> $GITHUB_ENV
+      - name: Add APK meta to Env
+        run: |
+          release_aab_file_path="$(find */build/outputs/bundle/* -type f -name "*.aab")"
+          echo "RELEASE_AAB_FILE_PATH=$release_aab_file_path" >> $GITHUB_ENV
 
-        CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --query authorizationToken --output text)"
-        echo "::add-mask::$CODEARTIFACT_AUTH_TOKEN"
-        echo "CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN" >> $GITHUB_ENV
+          release_aab_file_name="$(basename ${release_aab_file_path})"
+          echo "RELEASE_AAB_FILE_NAME=$release_aab_file_name" >> $GITHUB_ENV
 
-        echo "y" | sudo ${ANDROID_HOME}/tools/bin/sdkmanager --install
-        echo "APP_ID=$app_id" >> $GITHUB_ENV
-    - name: Set up JDK 11
-      uses: actions/setup-java@v2.4.0
-      with:
-        java-version: 11
-        distribution: 'adopt'
-    - name: Copy CI gradle.properties
-      run: mkdir -p ~/.gradle ; cp .github/ci-gradle.properties ~/.gradle/gradle.properties
-    - name: Build with Gradle
-      if: success()
-      env:
-        SIGNING_PASS: ${{ secrets.SIGNING_PASS }}
-        SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
-      run: |
-        echo $SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
+          release_apk_file_path="$(find */build/outputs/apk/*/release -type f -name "*.apk")"
+          echo "RELEASE_APK_FILE_PATH=$release_apk_file_path" >> $GITHUB_ENV
 
-        if $IS_BETA; then
-          ./gradlew assembleBetaGmsRelease bundleBetaGmsRelease
-        else
-          ./gradlew assembleNormalRelease bundleNormalRelease
-        fi
-# - name: Get changelog
-#   id: treeware_changelog
-#   env:
-#     GITHUB_TOKEN: ${{ secrets.GITHUB_ACTIONS_TOKEN }}
-#   uses: Zomato/treeware@master
-#   with:
-#     prod_branch: ${{ env.BRANCH }}
-#     beta_branch: ${{ env.BRANCH }}
-#     is_beta: ${{ env.IS_BETA }}
-#     drafter_path: .github/release-template.yml
-    - name: Upload aab to S3
-      if: success()
-      run: aws s3 cp ${{ env.AAB_FILE }} s3://${{ env.AWS_S3_BUCKET }}${{ env.AWS_AAB_PATH }} --acl bucket-owner-full-control
-    - name: Upload apk to S3
-      if: success()
-      run: aws s3 cp ${{ env.APK_FILE }} s3://${{ env.AWS_S3_BUCKET }}${{ env.AWS_APK_PATH }} --acl bucket-owner-full-control
+          release_apk_file_name="$(basename ${release_apk_file_path})"
+          echo "RELEASE_APK_FILE_NAME=$release_apk_file_name" >> $GITHUB_ENV
 
-    - name: Upload APK to Firebase App Distribution
-      if: success()
-      run: |
-        bash $GITHUB_WORKSPACE/DevTools/firebase/firebase-install.sh
-        bash $GITHUB_WORKSPACE/DevTools/firebase/firebase-app-distribution.sh ${{ env.FIREBASE_APP_ID }} ${{ env.FIREBASE_TOKEN }} "test-group" ${{ env.APK_FILE }}
-# - name: Communication
-#   if: success()
-#   env:
-#     WORKSPACE_ID: ${{ secrets.BLINKIT_SLACK_WORKSPACE_ID }}
-#     DROID_CONSUMER_ID: ${{ secrets.CONSUMER_SLACK_ID }}
-#     DROID_CONSUMER_TOKEN: ${{ secrets.CONSUMER_BLINKIT_SLACK_TOKEN }}
-#     FIREBASE_FILE_PATH: ${{ secrets.FIREBASE_FILE_PATH }}
-#   run: |
-#     communication_platform="slack"
-#     payload_type="normal"
-#     message="New release available\n$FIREBASE_FILE_PATH"
-#     chmod +x DevTools/communicators/communicator.sh
-#     chmod +x $GITHUB_WORKSPACE/DevTools/communicators/get-slack-message.py
-#     payload=`python $GITHUB_WORKSPACE/DevTools/communicators/get-slack-message.py "$payload_type" "$message"`
-#     DevTools/communicators/communicator.sh "$communication_platform" "$DROID_CONSUMER_ID" "$DROID_CONSUMER_TOKEN" "$WORKSPACE_ID" "$payload"
+      - name: Upload on PlayStore
+        uses: r0adkll/upload-google-play@v1.0.15
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ env.PACKAGE_NAME }}
+          releaseFiles: ${{ env.RELEASE_AAB_FILE_PATH }}
+          userFraction: 0.01
+          track: ${{ env.RELEASE_TRACK }}
 
-    - name: Update on Airport
-      id: airport-update
-      if: success()
-      env:
-        FIRESTORE_CREDS: ${{ secrets.FIRESTORE_CREDS }}
-        FCM_TOKEN: ${{ secrets.AIRPORT_FCM_TOKEN }}
-      run: |
-        if $IS_BETA; then
-          app_link="http://zoma.to/consumerbeta/${{ env.VERSION_NAME }}"
-          build_name="Beta Test - ${{ env.VERSION_NAME }}"
-        else
-          app_link="http://zoma.to/consumerprod/${{ env.VERSION_NAME }}"
-          build_name="Release Test - ${{ env.VERSION_NAME }}"
-        fi
+      - name: Build Others with Gradle
+        run: |
+          ./gradlew blinkit:assembleDevRelease
+          ./gradlew blinkit:assembleDevDebug
 
-        is_release="false"
-        is_recurring_build="true"
-        bash $GITHUB_WORKSPACE/scripts/Airport/airport_update.sh "$FIRESTORE_CREDS" "$FCM_TOKEN" "$is_recurring_build" "$app_link" "${{ env.APP_ID }}" "$is_release" "$build_name" "${{ steps.treeware_changelog.outputs.changelogs }}"
+      - name: Create Github Release
+        run: |
+          python ci-cd/scripts/draft_github_release.py
+
+      - name: Upload to S3
+        run: |
+          if $IS_BETA; then
+            aws s3 cp ${{ env.RELEASE_APK_FILE_PATH }} s3://${{ secrets.AIRPORT_AWS_S3_BUCKET }}${{ format('/blinkit-beta-{0}.apk', env.VERSION_TAG) }} --acl bucket-owner-full-control
+          else
+            aws s3 cp ${{ env.RELEASE_APK_FILE_PATH }} s3://${{ secrets.AIRPORT_AWS_S3_BUCKET }}${{ format('/blinkit-release-{0}.apk', env.VERSION_TAG) }} --acl bucket-owner-full-control
+          fi
+
+      - name: Update on Airport
+        env:
+          FIRESTORE_CREDS: ${{ secrets.FIRESTORE_CREDS }}
+          FCM_TOKEN: ${{ secrets.AIRPORT_FCM_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GH_ADMIN_TOKEN }}
+        run: |
+          if $IS_BETA; then
+            app_id="beta-${{ env.VERSION_TAG }}"
+            app_link="http://zoma.to/blinkit/beta-${{ env.VERSION_TAG }}"
+            build_name="Beta ${{ env.VERSION_TAG }}"
+          else
+            app_id="release-${{ env.VERSION_TAG }}"
+            app_link="http://zoma.to/blinkit/release-${{ env.VERSION_TAG }}"
+            build_name="Release ${{ env.VERSION_TAG }}"
+          fi
+
+          is_release="true"
+          is_recurring_build="true"
+          bash ci-cd/scripts/airport_update.sh "$FIRESTORE_CREDS" "$FCM_TOKEN" "$is_recurring_build" "$app_link" "$app_id" "$is_release" "$build_name" ""
+
+      - name: Send Slack Updates
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.CI_JENKINS_SLACK_TOKEN }}
+        run: |
+          python ci-cd/scripts/send_slack_release.py
+
+      - name: Branch Cut
+        run: |
+          if $IS_BETA; then
+            branch_cut_type="beta_release_to_release"
+          else
+            branch_cut_type="release_to_master"
+          fi
+          echo "BRANCH_CUT_TYPE=$branch_cut_type" >> $GITHUB_ENV
+
+      - name: Dispatch Branch Cut to Repositories
+        uses: peter-evans/repository-dispatch@v2
+        with:
+          token: ${{ secrets.GH_ADMIN_TOKEN }}
+          event-type: branch-cut
+          client-payload: '{"branch_cut_type": "${{ env.BRANCH_CUT_TYPE }}", "update_type": "none"}'
+
+      - name: Archive Build Artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: Releases
+          path: |
+            blinkit/build/outputs/apk/**/**/*.apk
+            blinkit/build/outputs/bundle/**/*.aab
