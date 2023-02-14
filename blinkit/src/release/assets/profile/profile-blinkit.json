@@ -144,7 +144,7 @@
           },
           {
             "title": {
-              "text": "Get feeding india receipt"
+              "text": "Get Feeding India receipt"
             },
             "click_action": {
               "type": "open_feeding_india_receipt_bottom_sheet"

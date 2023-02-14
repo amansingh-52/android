@@ -18,7 +18,7 @@ def final debugAppSuffix = ".staging"
 def final versionPrefix = 28
 def final versionMajor = 15
 def final versionMinor = 4
-def final versionPatch = 0
+def final versionPatch = 1
 
 def appVersionCode = versionPrefix * 10000000 + versionMajor * 10000 + versionMinor * 10 + versionPatch
 def appVersionName = "${versionMajor}.${versionMinor}.${versionPatch}"
