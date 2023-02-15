@@ -1,0 +1,109 @@
+name: Build APKs & AABs
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_flavor:
+        required: true
+        description: Flavor of Build to be Used
+        type: choice
+        default: Normal
+        options:
+          - Normal
+          - Beta
+          - Lit
+          - Dev
+
+      build_type:
+        required: true
+        description: Type of Build to be Used
+        type: choice
+        default: Release
+        options:
+          - Release
+          - Debug
+
+      branch:
+        default: master
+        description: Android Branch Name
+
+      qd_branch:
+        default: master
+        description: QD Branch Name
+
+permissions: write-all
+
+env:
+  GITHUB_TOKEN: ${{ secrets.GH_ARGO_TRACK }}
+  REPOSITORY: ${{ vars.REPOSITORY }}
+  SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
+
+jobs:
+  build:
+    name: Build APKs & AABs
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Set inputs to ENV
+        run: |
+          echo "BUILD_FLAVOR=${{ github.event.inputs.build_flavor }}" >> $GITHUB_ENV
+          echo "BUILD_TYPE=${{ github.event.inputs.build_type }}" >> $GITHUB_ENV
+          echo "BRANCH=${{ github.event.inputs.branch }}" >> $GITHUB_ENV
+          echo "QD_BRANCH=${{ github.event.inputs.qd_branch }}" >> $GITHUB_ENV
+
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          ref: ${{ env.BRANCH }}
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Checkout QD Branch
+        run: |
+          git submodule set-branch -b ${{ env.QD_BRANCH }} ${{ env.SUB_REPOSITORY_NAME }}
+          git submodule sync
+          git submodule update --init --recursive --remote
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          role-to-assume: ${{ secrets.ARN_AWS }}
+          role-session-name: BuildSession
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      - name: Set up environment
+        run: |
+          find $GITHUB_WORKSPACE -type f -name "*.pro" -exec sed -i 's/optimizationpasses 5/optimizationpasses 1/' {} \;
+
+          CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --query authorizationToken --output text)"
+          echo "::add-mask::$CODEARTIFACT_AUTH_TOKEN"
+          echo "CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN" >> $GITHUB_ENV
+
+      - name: Copy CI gradle.properties
+        run: mkdir -p ~/.gradle ; cp ci-cd/gradle.properties ~/.gradle/gradle.properties
+
+      - name: Set up JDK 11
+        uses: actions/setup-java@v2.4.0
+        with:
+          java-version: 11
+          distribution: "adopt"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v2
+
+      - name: Build with Gradle
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          echo $RELEASE_SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
+
+          ./gradlew blinkit:assemble${{ env.BUILD_FLAVOR }}${{ env.BUILD_TYPE }} blinkit:bundle${{ env.BUILD_FLAVOR }}${{ env.BUILD_TYPE }}
+
+      - name: Archive Build Artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: Releases
+          path: |
+            blinkit/build/outputs/apk/**/**/*.apk
+            blinkit/build/outputs/bundle/**/*.aab
