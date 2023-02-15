@@ -84,6 +84,16 @@ MESSAGE_TEMPLATE_END = """
     }},
     {{
         "type": "divider"
+    }},
+    {{
+        "type": "section",
+        "text": {{
+            "type": "mrkdwn",
+            "text": "*Please find the builds attached in the thread*"
+        }}
+    }},
+    {{
+        "type": "divider"
     }}
 ]
 """
