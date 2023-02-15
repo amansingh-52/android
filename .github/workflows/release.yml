@@ -1,4 +1,4 @@
-name: PlayStore Release
+name: Play Store Release
 
 on:
   workflow_dispatch:
@@ -209,6 +209,12 @@ jobs:
           ./gradlew blinkit:assembleDevRelease
           ./gradlew blinkit:assembleDevDebug
 
+      - name: Send Slack Updates
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.CI_JENKINS_SLACK_TOKEN }}
+        run: |
+          python ci-cd/scripts/send_slack_release.py
+
       - name: Create Github Release
         run: |
           python ci-cd/scripts/draft_github_release.py
@@ -240,12 +246,6 @@ jobs:
           is_release="true"
           is_recurring_build="true"
           bash ci-cd/scripts/airport_update.sh "$FIRESTORE_CREDS" "$FCM_TOKEN" "$is_recurring_build" "$app_link" "$app_id" "$is_release" "$build_name" ""
-
-      - name: Send Slack Updates
-        env:
-          SLACK_BOT_TOKEN: ${{ secrets.CI_JENKINS_SLACK_TOKEN }}
-        run: |
-          python ci-cd/scripts/send_slack_release.py
 
       - name: Branch Cut
         run: |

@@ -2,8 +2,8 @@ name: Airport Release
 
 on:
   pull_request:
-    branches: [ beta_dev, beta_release, release ]
-    types: [ labeled, unlabeled, edited ]
+    branches: [ beta_dev, beta_release, release, master ]
+    types: [ labeled ]
 
 permissions: write-all
 
