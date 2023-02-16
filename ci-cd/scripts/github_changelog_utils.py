@@ -1,3 +1,4 @@
+import json
 from os import environ
 from re import sub, findall
 
@@ -40,9 +41,14 @@ def get_github_changelog(repository, diff_commits_from_previous_release):
 
             changelog += str(changelog_counter) + '. ' + short_message.strip()
 
-            author = commit['author']['login']
-            if author is not None:
-                changelog += ' by @{0}'.format(author)
+            try:
+                author = commit['author']
+                if author is not None:
+                    author_login = author['login']
+                    if author_login is not None:
+                        changelog += ' by @{0}'.format(author_login)
+            except Exception as e:
+                print(json.dumps(e, indent=4))
 
             changelog += '\n'
 
