@@ -841,6 +841,9 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     }
 
     private fun valueAnimate() {
+        if (!isInResumedState()) {
+            return
+        }
         binding.apply {
             val r = Rect()
             root.getWindowVisibleDisplayFrame(r)
