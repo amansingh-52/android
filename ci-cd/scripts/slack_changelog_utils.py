@@ -1,3 +1,4 @@
+import json
 from os import environ
 from re import sub, findall
 
@@ -55,11 +56,16 @@ def get_slack_changelog(repository, diff_commits_from_previous_release):
 
             changelog += str(changelog_counter) + '. ' + short_message.strip()
 
-            email = commit['commit']['author']['email']
-            if email is not None:
-                user_id = get_user_id_from_email(email)
-                if user_id is not None:
-                    changelog += ' by <@{0}>'.format(user_id)
+            try:
+                author = commit['commit']['author']
+                if author is not None:
+                    email = author['email']
+                    if email is not None:
+                        user_id = get_user_id_from_email(email)
+                        if user_id is not None:
+                            changelog += ' by <@{0}>'.format(user_id)
+            except Exception as e:
+                print(json.dumps(e, indent=4))
 
             changelog += '\n'
 

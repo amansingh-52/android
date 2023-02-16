@@ -9,7 +9,9 @@ def get_user_id_from_email(email):
     slack_client = WebClient(token=environ['SLACK_BOT_TOKEN'])
 
     try:
-        return slack_client.users_lookupByEmail(email=email)['user']['id']
+        user = slack_client.users_lookupByEmail(email=email)['user']
+        if user is not None:
+            return user['id']
 
     except SlackApiError as e:
         print(json.dumps(e.response['error'], indent=4))
