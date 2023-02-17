@@ -95,7 +95,6 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.isAppFlyersLink
 import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.common.visibleGoneIf
-import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.databinding.ActivityHomeBinding
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarHelper
@@ -157,7 +156,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import java.util.*
+import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -430,26 +430,21 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         AppsFlyerLib.getInstance().subscribeForDeepLink {
             when (it.status) {
                 DeepLinkResult.Status.FOUND -> {
-                    ZCrashLogger.logMessage("Deep link found")
+                    Timber.i("Deep link found")
                 }
                 DeepLinkResult.Status.NOT_FOUND -> {
-                    ZCrashLogger.logAndPrintException(Throwable("Deep link not found : $it + $intentDeeplink"))
+                    Timber.e(Throwable("Deep link not found : $it + $intentDeeplink"))
                     return@subscribeForDeepLink
                 }
                 else -> {
-                    Log.e(
-                        "Appsflyer Error",
-                        DeeplinkException(it.error.name),
-                        CommonLib.Priority.HIGH
-                    )
-                    ZCrashLogger.logAndPrintException(Throwable(DeeplinkException("Appsflyer Error ${it.error.name}")))
+                    Timber.tag("Appsflyer Error").e(DeeplinkException(it.error.name))
                     return@subscribeForDeepLink
                 }
             }
             val deepLinkObj = it.deepLink
             try {
                 val deeplink = handleAppsFlyerDeferredDeeplink(deepLinkObj)
-                ZCrashLogger.logMessage("The DeepLink data is: $deeplink")
+                Timber.i("The DeepLink data is: $deeplink")
                 if (!TextUtils.isEmpty(deeplink)) {
                     saveDeeplinkFromUrl(deeplink)
                     if (requiresCustomHandling(deeplink)) {
@@ -462,7 +457,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     }
                 }
             } catch (e: java.lang.Exception) {
-                ZCrashLogger.logAndPrintException(Throwable("Appsflyer DeepLink object parsing error : ${e.message}"))
+                Timber.e(Throwable("Appsflyer DeepLink object parsing error : ${e.message}"))
                 return@subscribeForDeepLink
             }
         }

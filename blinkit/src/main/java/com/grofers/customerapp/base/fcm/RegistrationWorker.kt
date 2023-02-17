@@ -4,19 +4,18 @@ import android.content.Context
 import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
 import com.google.android.gms.ads.identifier.AdvertisingIdClient
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.deviceInfo.DeviceInfoRepo
-import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
-import com.grofers.customerapp.core.logger.Log
-import com.zomato.commons.logging.ZCrashLogger
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 
 @HiltWorker
 class RegistrationWorker @AssistedInject constructor(
@@ -25,13 +24,11 @@ class RegistrationWorker @AssistedInject constructor(
     private val deviceInfoRepo: DeviceInfoRepo
 ) : CoroutineWorker(ctx, params) {
 
-    private val TAG = RegistrationWorker::class.java.simpleName
-
     override suspend fun doWork(): Result {
         return try {
             var sentToken = DeviceInfo.getIsTokenSentToServer()
             val registrationId: String = DeviceInfo.getRegistrationId()
-            Log.d(TAG, "Registration Token : $registrationId", CommonLib.Priority.HIGH)
+            Timber.i( "Registration Token : $registrationId")
             val adInfo = getAdvertisingIdInfo()
             if (adInfo != null) {
                 DeviceInfo.setAdvertisingId(adInfo.id)
@@ -47,11 +44,7 @@ class RegistrationWorker @AssistedInject constructor(
             PreferencesManager.putBoolean(CommonLib.SharedPrefsKeys.IS_SESSION_START, true)
 
             sentToken = DeviceInfo.getIsTokenSentToServer()
-            Log.d(
-                TAG,
-                if (sentToken) "Sent gcm key to Server" else "Gcm key not sent to Server",
-                CommonLib.Priority.HIGH
-            )
+            Timber.i(if (sentToken) "Sent gcm key to Server" else "Gcm key not sent to Server")
             Result.success()
         } catch (throwable: Throwable) {
             handleDeviceInfoFailure()
@@ -86,11 +79,7 @@ class RegistrationWorker @AssistedInject constructor(
         try {
             adInfo = AdvertisingIdClient.getAdvertisingIdInfo(applicationContext)
         } catch (e: Exception) {
-            Log.e(
-                TAG,
-                DeeplinkException(e.message),
-                CommonLib.Priority.HIGH
-            )
+            Timber.e(DeeplinkException(e.message))
         }
 
         return adInfo
@@ -103,6 +92,6 @@ class RegistrationWorker @AssistedInject constructor(
     private val exceptionHandler =
         ExceptionHandlerHelper.BlinkitApiCoroutineExceptionHandler { _, throwable ->
             handleDeviceInfoFailure()
-            ZCrashLogger.logAndPrintException(throwable)
+            Timber.e(throwable)
         }
 }

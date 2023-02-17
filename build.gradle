@@ -117,4 +117,5 @@ ext {
     liveDataVersion = '2.4.1'
     karmaVersion = '0.0.3'
     droidFluxVersion = '0.2.0'
+    lintVersion = '30.4.1'
 }

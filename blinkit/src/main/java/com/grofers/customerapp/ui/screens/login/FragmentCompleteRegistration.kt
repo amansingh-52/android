@@ -52,7 +52,6 @@ import com.zomato.sushilib.utils.theme.ResourceThemeResolver
 import java.util.regex.Pattern
 
 class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBinding>() {
-    private val LOG_TAG = FragmentCompleteRegistration::class.java.simpleName
     private val GROFERS_LOGIN_REGEX = "[0-9]{4}"
     private val ONE_TAP_LOGIN_REGEX = "[0-9]{6}"
     private val ARG_PHONE_NUMBER = "phone_number"

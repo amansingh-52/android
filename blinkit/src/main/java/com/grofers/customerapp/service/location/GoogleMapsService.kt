@@ -7,6 +7,9 @@ import android.location.Location
 import android.os.Bundle
 import android.view.View
 import android.widget.FrameLayout
+import com.blinkit.blinkitCommonsCode.common.address.map.models.Polygon
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -22,14 +25,10 @@ import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRe
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.location.DeviceLocation
-import com.grofers.customerapp.core.logger.Log
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocalityApi
-import com.grofers.customerapp.ui.screens.address.map.MapActivity.Companion.TAG
 import com.grofers.customerapp.ui.screens.address.map.MapsListener
-import com.blinkit.blinkitCommonsCode.common.address.map.models.Polygon
-import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.zomato.commons.network.retrofit.RetrofitHelper
+import timber.log.Timber
 
 
 class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(deviceLocation) {
@@ -150,7 +149,7 @@ class GoogleMapsService(deviceLocation: DeviceLocation) : LocationService(device
             findAutocompletePredictions(request)
                 .addOnSuccessListener(onSuccessListener).addOnFailureListener { exception: Exception? ->
                     if (exception is ApiException) {
-                        Log.e(TAG, "Place not found: " + exception.statusCode, CommonLib.Priority.HIGH)
+                        Timber.e(Throwable("Place not found: " + exception.statusCode))
                     }
                 }
         }
