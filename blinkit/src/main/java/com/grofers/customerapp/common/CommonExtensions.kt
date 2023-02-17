@@ -83,15 +83,6 @@ private fun requiresInternet(): Constraints {
         .build()
 }
 
-fun String?.isBranchAppLink(context: Context?): Boolean {
-    if (this == null) return false
-
-    val uri = Uri.parse(this)
-    val host = uri.host
-    val branchHostArray = context?.resources?.getStringArray(R.array.host_branch_app_links)
-    return branchHostArray?.contains(host) ?: false
-}
-
 
 fun String?.isAppFlyersLink(context: Context?): Boolean {
     if (this == null) return false

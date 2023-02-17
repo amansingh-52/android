@@ -198,17 +198,6 @@
     <string name="feeding_india_donation_receipt">Feeding India Donation Receipt</string>
 
 
-    <string-array name="host_branch_app_links">
-        <item>@string/host_branch_grfs</item>
-        <item>@string/host_branch_grfs_alter</item>
-        <item>@string/host_branch_blint</item>
-        <item>@string/host_branch_blinkt_alter_in</item>
-        <item>@string/host_branch_blint_com</item>
-        <item>@string/host_branch_blinkt_alter_com</item>
-        <item>@string/host_branch_link_blinkit_com</item>
-        <item>@string/host_branch_blnkt_alter_com</item>
-    </string-array>
-
     <string-array name="host_apps_flyer_app_links">
         <item>@string/host_apps_flyer_blinkit</item>
         <item>@string/host_apps_flyer_blinit</item>

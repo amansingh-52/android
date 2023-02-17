@@ -65,7 +65,6 @@ import com.truecaller.android.sdk.TruecallerSDK
 import com.zomato.chatsdk.chatuikit.helpers.hideKeyboard
 import com.zomato.commons.helpers.ResourceUtils
 import dagger.hilt.android.AndroidEntryPoint
-import io.branch.referral.Branch
 import java.io.Serializable
 
 /**
@@ -451,7 +450,6 @@ class ActivityLogin : BaseLocationActivity<ActivityLoginBinding>(),
             if (CommonLib.isUserVerifiedByServer(it)) {
                 DeviceInfo.setUserAttributes(it.userAttributes)
                 BaseFcmService.initFcm(this, true)
-                Branch.getInstance().setIdentity(it.user?.id.toString())
                 saveUserDataInSharedPreferences(it)
                 if (loginArgumentsModel?.source == LoginEntrySource.ACCESS_TOKEN) {
                     AppRefreshHelper.triggerAppRefresh(

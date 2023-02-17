@@ -21,6 +21,7 @@ import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.Performance
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.models.LocationDetails
@@ -50,7 +51,6 @@ import com.grofers.blinkitanalytics.base.init.AnalyticsInitConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
-import com.grofers.customerapp.analyticsclient.branch.BranchClient
 import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
 import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
 import com.grofers.customerapp.analyticsclient.jumbo.JumboClient
@@ -76,6 +76,7 @@ import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarApiData
 import com.grofers.customerapp.ui.aerobar.AeroBarData
 import com.grofers.customerapp.ui.nitroerroroverlay.NitroOverlayHelper
+import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.support.utils.Constants
@@ -90,6 +91,7 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
+import com.grofers.quickdelivery.base.action.blinkitaction.deserializer.BlinkitActionKey
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.InitModel
@@ -119,7 +121,6 @@ import dagger.hilt.EntryPoints
 import dagger.hilt.InstallIn
 import dagger.hilt.android.HiltAndroidApp
 import dagger.hilt.components.SingletonComponent
-import io.branch.referral.Branch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
@@ -309,7 +310,14 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             }
 
             override fun removeAllAerobar() {
-                AeroBar.removeAerobars()
+                AeroBar.removeAerobarAndNotify()
+            }
+
+            override fun openHomeScreen(context: Context?, params: Map<String, Any>) {
+                context?.startActivity(Intent(context, HomeActivity::class.java).apply {
+                    flags = FLAG_ACTIVITY_NEW_TASK
+                    putExtra(CommonLib.BundleConstants.QUERY_PARAMS, HashMap(params))
+                })
             }
 
             override fun openProfileScreen(context: Context?) {
@@ -445,7 +453,6 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             fetchFirebaseInstanceId()
             BlinkitAnalyticsLib.addHostClients(
                 listOf(
-                    BranchClient(applicationContext),
                     JumboClient(),
                     FirebaseClient(applicationContext),
                     AppsFlyerClient(applicationContext),
@@ -521,14 +528,6 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
     private fun initialiseThirdPartyLibs() {
         BaseFcmService.initFcm(this)
         ClevertapManager.init(this, remoteConfigUtils)
-        initBranch()
-    }
-
-    private fun initBranch() {
-        // Branch logging for debugging
-        Branch.enableLogging()
-        // Branch object initialization
-        Branch.getAutoInstance(this)
     }
 
     private fun initialiseZomatoChatSDK() {

@@ -29,7 +29,6 @@ import com.grofers.customerapp.ui.screens.login.FragmentLogin
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.logging.ZCrashLogger
-import io.branch.referral.Branch
 import payments.zomato.paymentkit.nativeotp.view.DottedUnderlineSpan
 
 object LoginSignUpUtils {
@@ -221,7 +220,6 @@ object LoginSignUpUtils {
         PreferencesManager.remove(CommonLib.SharedPrefsKeys.GAME_IDENTIFIER)
         AeroBar.removeAerobarAndNotify()
 
-        Branch.getInstance().logout()
         ProductUtils.clearNotifyMeData()
         ChatSdk.resetChatSdk()
     }
