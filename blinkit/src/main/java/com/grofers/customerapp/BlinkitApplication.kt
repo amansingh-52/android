@@ -177,15 +177,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             }
         }
         getAnalyticsConfigExpiryTime()?.let {
-            AnalyticsInitModel(
-                it,
-                AnalyticsHostAppConstants(
-                    BuildConfig.VERSION_NAME,
-                    BuildConfig.RN_BUNDLE_VERSION_NAME,
-                    getHostAppFlavor().flavor
-                ),
-                advId
-            )
+            AnalyticsInitModel(it, advId)
         }
     }
 
