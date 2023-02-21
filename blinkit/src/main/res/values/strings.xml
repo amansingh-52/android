@@ -32,6 +32,8 @@
     <!--GPS Prompt constants-->
     <string name="permission_off_title">Location permission is off</string>
     <string name="permission_off_cta_text">Enable</string>
+    <string name="retry_text">Retry</string>
+    <string name="location_fetching_failed">Sorry, we were not able to detect your location</string>
     <string name="location_off_description">Please enable device location for faster and hassle-free delivery</string>
     <string name="continue_text">Continue</string>
     <string name="terms">Terms of service</string>

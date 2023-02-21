@@ -198,6 +198,21 @@ object AddressUtils {
                     )
                 )
             }
+            AddressSelectionType.SOURCE_LOCATION_FETCHING_FAILURE -> {
+                SearchActivityStarterConfig(
+                    source = source,
+                    sectionsConfig = BaseAddressSectionConfig(
+                        showCurrentLocation = false,
+                        showSavedAddress = true,
+                        showAddressSuggestions = true,
+                        showRecentSearches = true,
+                        showAddNewAddress = false,
+                        focusKeyboardOnLaunch = false,
+                        showErrorView = true,
+                        heightFactor = 0.75f
+                    )
+                )
+            }
             else -> {
                 SearchActivityStarterConfig(
                     source = source,
@@ -254,8 +269,8 @@ object AddressUtils {
             textData = TextData(
                 text = ResourceUtils.getString(BR.string.saved_address),
                 font = TextSizeData(
-                    weight = FontName.BOLD,
-                    size = VariationType.VARIATION_500
+                    weight = FontName.MEDIUM,
+                    size = VariationType.VARIATION_400
                 ),
             ),
             textColorRes = R.color.sushi_black,
