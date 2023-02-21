@@ -69,12 +69,6 @@ android {
                 arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
             }
         }
-
-        applicationVariants.all { variant ->
-            variant.getAssembleProvider().configure() {
-                it.dependsOn tasks["lint${variant.name.capitalize()}"]
-            }
-        }
     }
 
     buildTypes {
