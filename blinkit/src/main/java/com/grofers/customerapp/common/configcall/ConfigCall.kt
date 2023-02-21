@@ -6,8 +6,10 @@ import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsCode.common.configCall.ConfigRepo
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
+import com.blinkit.blinkitCommonsKit.base.api.Constants
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
+import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
@@ -18,6 +20,7 @@ import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.models.AppRefreshData
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
+import com.blinkit.commonWidgetizedUiKit.base.globalAppStore.pageContainer.PageContainerActions
 import com.blinkit.commonWidgetizedUiKit.service.models.CwApiConstants
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.customerapp.common.CommonLib
@@ -26,6 +29,7 @@ import com.grofers.customerapp.common.feedCall.AppFeedRepo
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.quickdelivery.QuickDeliveryLib
+import com.grofers.quickdelivery.base.cart.appinformation.AppInformationRepository
 import com.grofers.quickdelivery.common.helpers.AppConfigHelper
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.helpers.isNullOrEmpty
@@ -208,6 +212,17 @@ object ConfigCall {
         configData.searchConfig?.let {
             QuickDeliveryLib.provideSearchBarHint(it)
         }
+
+        fetchEmptySearch()
+    }
+
+    private suspend fun fetchEmptySearch() {
+        val responseData =
+            AppInformationRepository().fetchApiData(Constants.EMPTY_SEARCH_PAGE_URL)
+
+        GlobalAppStore.getStore()
+            .dispatch(PageContainerActions.Update(identifier = Constants.EMPTY_SEARCH_PAGE_URL,
+                payload = responseData))
     }
 
     private fun triggerAppRefresh(fetchConfigState: FetchConfigState) {

@@ -9,7 +9,7 @@ on:
         type: choice
         options:
           - beta
-          - release
+          - prod
 
       current_branch:
         description: Android Branch Name(Use with Caution)

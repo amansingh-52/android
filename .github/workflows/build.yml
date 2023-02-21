@@ -23,6 +23,12 @@ on:
           - Release
           - Debug
 
+      create_aab:
+        required: true
+        description: Is Bundle also required?
+        type: boolean
+        default: false
+
       branch:
         default: master
         description: Android Branch Name
@@ -83,6 +89,22 @@ jobs:
       - name: Copy CI gradle.properties
         run: mkdir -p ~/.gradle ; cp ci-cd/gradle.properties ~/.gradle/gradle.properties
 
+      - name: Setup Gradle Cache
+        uses: actions/cache@v2
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: ${{ runner.os }}-${{ hashFiles('*.gradle*') }}-${{ hashFiles('**/*.gradle*') }}-${{ hashFiles('**/**/*.gradle*') }}-${{ hashFiles('**/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ hashFiles('*.gradle*') }}-${{ hashFiles('**/*.gradle*') }}-${{ hashFiles('**/**/*.gradle*') }}
+            ${{ runner.os }}-${{ hashFiles('*.gradle*') }}-${{ hashFiles('**/*.gradle*') }}
+            ${{ runner.os }}-${{ hashFiles('*.gradle*') }}
+            ${{ runner.os }}
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
       - name: Set up JDK 11
         uses: actions/setup-java@v2.4.0
         with:
@@ -92,13 +114,18 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v2
 
-      - name: Build with Gradle
+      - name: Build APK with Gradle
         env:
           RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
         run: |
           echo $RELEASE_SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
 
-          ./gradlew blinkit:assemble${{ env.BUILD_FLAVOR }}${{ env.BUILD_TYPE }} blinkit:bundle${{ env.BUILD_FLAVOR }}${{ env.BUILD_TYPE }}
+          ./gradlew blinkit:assemble${{ env.BUILD_FLAVOR }}${{ env.BUILD_TYPE }}
+
+      - name: Build Bundle with Gradle
+        if: ${{ success() && github.event.inputs.create_aab == 'true' }}
+        run: |
+          ./gradlew blinkit:bundle${{ env.BUILD_FLAVOR }}${{ env.BUILD_TYPE }}
 
       - name: Archive Build Artifacts
         uses: actions/upload-artifact@v3
