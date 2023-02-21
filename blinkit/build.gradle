@@ -59,6 +59,11 @@ android {
         buildConfigField("int", "RN_BUNDLE_VERSION_CODE", "${rnBundleVersionCode}")
         buildConfigField("String", "RN_BUNDLE_VERSION_NAME", "\"${rnBundleVersionName}\"")
 
+        applicationVariants.all { variant ->
+            def fileName = "blinkit" + "-" + variant.productFlavors[0].name + "-" + variant.buildType.name + "-v" + variant.versionName + "-" + variant.versionCode + ".apk"
+            variant.outputs.each { it.outputFileName = fileName }
+        }
+
         javaCompileOptions {
             annotationProcessorOptions {
                 arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
