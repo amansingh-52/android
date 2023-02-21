@@ -6,7 +6,6 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.base.ui.bottomsheet.ViewBindingBottomSheetFragment
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
-import com.blinkit.blinkitCommonsKit.utils.ViewUtils
 import com.blinkit.blinkitCommonsKit.utils.extensions.removeStartPadding
 import com.blinkit.blinkitCommonsKit.utils.extensions.validateRegex
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
@@ -35,14 +34,17 @@ import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.button.ButtonData
+import com.zomato.ui.atomiclib.data.config.LayoutConfigData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.molecules.ZTextInputField
+import com.zomato.ui.atomiclib.utils.dpToPX
 import com.zomato.ui.atomiclib.utils.getColorFromData
 import com.zomato.ui.atomiclib.utils.setCollapsibleRoundedCorners
 import com.zomato.ui.atomiclib.utils.setIconData
 import com.zomato.ui.atomiclib.utils.setMargin
+import com.zomato.ui.atomiclib.utils.setMarginFromLayoutConfigData
 import com.zomato.ui.atomiclib.utils.setTextData
 import com.zomato.ui.atomiclib.utils.setTextDataWithMarkdown
 import com.zomato.ui.lib.organisms.snippets.inputtext.InputTextDataType3
@@ -57,11 +59,14 @@ class FeedingIndiaReceiptBottomSheet :
 
     private val viewModel by viewModels<FeedingIndiaReceiptViewModel>()
 
+    private val submittedLayoutHeight = 340
+    private val notSubmittedLayoutHeight = 520
+
     private fun updateLayoutHeight() {
         (dialog as? BottomSheetDialog)?.behavior?.apply {
             isDraggable = false
-            isFitToContents = true
-            peekHeight = (ViewUtils.screenHeight * 0.9).toInt()
+            peekHeight =
+                if (viewModel.isSubmittedFromPref) submittedLayoutHeight.dpToPX() else notSubmittedLayoutHeight.dpToPX()
         }
     }
 
@@ -70,7 +75,7 @@ class FeedingIndiaReceiptBottomSheet :
     }
 
     override fun getScreenEventName(): String {
-        return ScreenEventName.FeedingIndiaReceiptBottomSheet.event
+        return ScreenEventName.FeedingIndiaBottomSheet.event
     }
 
     override fun getTheme(): Int {
@@ -86,7 +91,7 @@ class FeedingIndiaReceiptBottomSheet :
     }
 
     override fun getScreenType(): ScreenType {
-        return ScreenType.FeedbackRatingBottomSheet
+        return ScreenType.FeedingIndiaBottomSheet
     }
 
     override fun setup() {
@@ -105,8 +110,27 @@ class FeedingIndiaReceiptBottomSheet :
 
     private fun getDataFromServer() {
         binding.progressBar.visibleIf(true)
+        setProgressBarHeight()
         binding.noContentView.visibleIf(false)
         viewModel.fetchReceiptData()
+    }
+
+    private fun setProgressBarHeight() {
+        if (viewModel.isSubmittedFromPref) {
+            binding.progressBar.setMarginFromLayoutConfigData(
+                LayoutConfigData(
+                    marginTop = R.dimen.size_88,
+                    marginBottom = R.dimen.size_88
+                )
+            )
+        } else {
+            binding.progressBar.setMarginFromLayoutConfigData(
+                LayoutConfigData(
+                    marginTop = R.dimen.size_180,
+                    marginBottom = R.dimen.size_180
+                )
+            )
+        }
     }
 
     private fun setSubmitButtonData() {
@@ -141,6 +165,7 @@ class FeedingIndiaReceiptBottomSheet :
             binding.progressBar.visibleIf(false)
             binding.pageHeader.visibleIf(true)
             binding.headerSeparator.visibleIf(true)
+            updateLayoutHeight()
             updateVisibilityWithDataOnUpdateFromServer(
                 responseData,
                 responseData.detailsSubmitted != true
