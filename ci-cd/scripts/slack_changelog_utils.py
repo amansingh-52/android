@@ -7,7 +7,7 @@ from github_api_utils import get_commits_since_previous_release
 from slack_api_utils import get_user_id_from_email
 
 PULL_REQUEST_URL_PATTERN = "<https://github.com/grofers/{0}/pull/{1}|({2})>"
-PULL_REQUEST_PATTERN = "\((#\d\d\d\d)\)"
+PULL_REQUEST_PATTERN = "\((#\d+)\)"
 
 JIRA_ID_URL_PATTERN = "<https://grofers.atlassian.net/browse/{0}|{0}>"
 JIRA_ID_PATTERN = "\w+-\d+"
