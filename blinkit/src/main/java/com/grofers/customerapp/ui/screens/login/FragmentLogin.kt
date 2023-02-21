@@ -87,6 +87,7 @@ import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
 import com.grofers.quickdelivery.service.store.appsFlyer.selectors.getAppsFlyerDeeplinkState
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.sushilib.utils.theme.ResourceThemeResolver
@@ -335,6 +336,9 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         binding.backButton.setOnClickListener(this)
         binding.icCross.setOnClickListener(this)
         binding.inputPhone.setOnFocusChangeListener { v, event ->
+            if (!isInResumedState()) {
+                return@setOnFocusChangeListener
+            }
             if (activity != null && TextUtils.isEmpty(binding.inputPhone.text) && isSimCardPresent(
                     mContext
                 ) && !LoginSignUpUtils.isPhoneHintShown
@@ -436,28 +440,32 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     }
 
     private fun canLoginWithZomato(): Boolean {
-        val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
-        val canZomatoAppHandleLoginConsent =
-            activity?.packageManager?.let { intent.resolveActivity(it) } != null
-        var isUserLoggedInOnZomato = false
-        val cursor = activity?.contentResolver?.query(
-            Uri.parse(ZOMATO_CONTENT_PROVIDER_LOGIN_BUTTON),
-            arrayOf(ZOMATO_SHOW_LOGIN_BUTTON),
-            null,
-            null,
-            null
-        )
+        try {
+            val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
+            val canZomatoAppHandleLoginConsent =
+                activity?.packageManager?.let { intent.resolveActivity(it) } != null
+            var isUserLoggedInOnZomato = false
+            val cursor = activity?.contentResolver?.query(
+                Uri.parse(ZOMATO_CONTENT_PROVIDER_LOGIN_BUTTON),
+                arrayOf(ZOMATO_SHOW_LOGIN_BUTTON),
+                null,
+                null,
+                null
+            )
 
-        cursor?.let {
-            if (it.moveToFirst()) {
-                // A MatrixCursor is returned by ZomatoDataContentProvider
-                isUserLoggedInOnZomato =
-                    it.getString(0).toBooleanStrictOrNull() ?: false
+            cursor?.let {
+                if (it.moveToFirst()) {
+                    // A MatrixCursor is returned by ZomatoDataContentProvider
+                    isUserLoggedInOnZomato =
+                        it.getString(0).toBooleanStrictOrNull() ?: false
+                }
+                it.close()
             }
-            it.close()
+            return canZomatoAppHandleLoginConsent && isUserLoggedInOnZomato
+        } catch (e: Exception) {
+            ZCrashLogger.logAndPrintException(e)
         }
-
-        return canZomatoAppHandleLoginConsent && isUserLoggedInOnZomato
+        return false
     }
 
     private fun canFetchZToken(): Boolean {
@@ -833,6 +841,9 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     }
 
     private fun valueAnimate() {
+        if (!isInResumedState()) {
+            return
+        }
         binding.apply {
             val r = Rect()
             root.getWindowVisibleDisplayFrame(r)

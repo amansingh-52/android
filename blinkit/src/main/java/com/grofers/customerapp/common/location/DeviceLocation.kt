@@ -264,8 +264,17 @@ object DeviceLocation : LocationListener {
     }
 
     private fun requestForLocationIfEnabled() {
-        mFusedLocationClient?.lastLocation?.addOnSuccessListener {
-            lastLocation = it
+        mFusedLocationClient?.lastLocation?.apply {
+            addOnSuccessListener {
+                lastLocation = it
+            }
+            addOnFailureListener {
+                Log.e(
+                    "LastLocationFetchingFailure",
+                    it.message,
+                    CommonLib.Priority.HIGH
+                )
+            }
         }
         context?.get()?.let {
             if (ActivityCompat.checkSelfPermission(
@@ -287,6 +296,11 @@ object DeviceLocation : LocationListener {
                         locationResultCallback?.apply {
                             hideLoader()
                             failed()
+                            Log.e(
+                                "LastLocationJobFailure",
+                                IllegalStateException("Fetching last location failed").message,
+                                CommonLib.Priority.HIGH
+                            )
                         }
                     }
                     isFallbackLocationJobCompleted = true

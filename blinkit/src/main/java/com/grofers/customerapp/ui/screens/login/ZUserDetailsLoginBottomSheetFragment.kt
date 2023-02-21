@@ -160,15 +160,17 @@ class ZUserDetailsLoginBottomSheetFragment :
     }
 
     private fun setupCrossIcon() {
-        binding.topButtonContainer?.root?.visibility = View.VISIBLE
-        binding.topButtonContainer?.root?.setOnClickListener {
+        binding.topButtonContainer.root.visibility = View.VISIBLE
+        binding.topButtonContainer.root.setOnClickListener {
             InteractionAnalytics.trackClick(
                 hashMapOf(
                     (Constants.EVENT_NAME to BOTTOM_SHEET_DISMISSED),
                     (Constants.CLICK_SOURCE to CROSS_BUTTON_CLICKED)
                 )
             )
-            dismiss()
+            if (isInResumedState()) {
+                dismiss()
+            }
         }
     }
 
