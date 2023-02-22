@@ -191,7 +191,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private var isFeedRendered = false
     private val localPageId = UUID.randomUUID().toString().hashCode()
     private var currentStatusBarConfig: QdStatusBarConfig? = null
-    override val permissionRequester = BasePermissionRequester(this, {}, {})
+    override val permissionRequester = BasePermissionRequester(this, { _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
     private var intentDeeplink: String? = null
     private var processedDeeplink: String? = null
