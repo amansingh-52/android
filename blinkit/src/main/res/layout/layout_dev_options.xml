@@ -101,6 +101,15 @@
                 android:text="@string/preprod"
                 />
 
+            <Spinner
+                android:id="@+id/preprod_drop_down"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/preprod"
+                />
+
+
             <Switch
                 android:id="@+id/preprod_switch"
                 android:layout_width="match_parent"

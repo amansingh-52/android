@@ -14,11 +14,11 @@ def final defaultApplicationId = "com.grofers.customerapp"
 def final litApplicationId = "com.grofers.customerapp.lit"
 def final debugAppSuffix = ".staging"
 
-// Ex: (280150032) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 002/003 | PATCH VERSION: 2
+// Ex: (280150060) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 006/007 | PATCH VERSION: 0
 def final versionPrefix = 28
 def final versionMajor = 15
-def final versionMinor = 3
-def final versionPatch = 2
+def final versionMinor = 6
+def final versionPatch = 0
 
 def appVersionCode = versionPrefix * 10000000 + versionMajor * 10000 + versionMinor * 10 + versionPatch
 def appVersionName = "${versionMajor}.${versionMinor}.${versionPatch}"
@@ -241,7 +241,6 @@ dependencies {
     // Notification SDKs
     implementation "com.clevertap.android:clevertap-xiaomi-sdk:${rootConfiguration.cleverTapXiaomiSdkVersion}"
     implementation "com.clevertap.android:push-templates:${rootConfiguration.cleverTapPushTemplates}"
-    implementation "io.branch.sdk.android:library:${rootConfiguration.branchVersion}"
 
     // Chrome Custom Tabs
     implementation "androidx.browser:browser:${rootConfiguration.browserVersion}"

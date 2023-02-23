@@ -166,46 +166,6 @@
                 <data android:pathPrefix="/cart" />
             </intent-filter>
 
-            <!-- Branch App Links -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-
-                <data
-                    android:host="@string/host_branch_grfs"
-                    android:scheme="https" />
-
-                <data
-                    android:host="@string/host_branch_grfs_alter"
-                    android:scheme="https" />
-
-                <data
-                    android:host="@string/host_branch_blint"
-                    android:scheme="https" />
-
-                <data
-                    android:host="@string/host_branch_blinkt_alter_in"
-                    android:scheme="https" />
-
-                <data
-                    android:host="@string/host_branch_blint_com"
-                    android:scheme="https" />
-
-                <data
-                    android:host="@string/host_branch_blinkt_alter_com"
-                    android:scheme="https" />
-
-                <data
-                    android:host="@string/host_branch_link_blinkit_com"
-                    android:scheme="https" />
-
-                <data
-                    android:host="@string/host_branch_blnkt_alter_com"
-                    android:scheme="https" />
-            </intent-filter>
-
             <!-- Appsflyer App Links -->
             <intent-filter  android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
@@ -298,7 +258,7 @@
             >
             <intent-filter
                 android:label="@string/print_external_sharing_text">
-                <action android:name="android.intent.action.SEND" />
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/jpeg" />
                 <data android:mimeType="image/jpg" />
@@ -347,21 +307,6 @@
         <meta-data
             android:name="CLEVERTAP_BACKGROUND_SYNC"
             android:value="1" />
-
-        <!-- Branch io key -->
-        <meta-data
-            android:name="io.branch.sdk.BranchKey"
-            android:value="key_live_gdr8TUFND3WJ6mMpZHEG2nnozzm9616s" />
-
-        <!-- For your test app, if you have one; Again, use your actual test Branch key -->
-        <meta-data
-            android:name="io.branch.sdk.BranchKey.test"
-            android:value="key_test_ceE1LLCOC34LXdQiYVTuemccqyn871ZO" />
-
-        <!-- Branch testing (TestMode "true" to simulate fresh installs on dev environment) -->
-        <meta-data
-            android:name="io.branch.sdk.TestMode"
-            android:value="false" />
 
         <!-- Otherwise, the default initializer will still run, wiping out your custom initialization and its HiltWorkerFactory -->
         <provider
