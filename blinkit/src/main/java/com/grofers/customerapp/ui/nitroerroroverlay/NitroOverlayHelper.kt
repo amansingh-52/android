@@ -4,8 +4,10 @@ import android.content.Context
 import android.view.View
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.views.loadingErrorOverlay.LoadingErrorOverlaySizeType
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.LoadingErrorOverlay
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
 import com.grofers.customerapp.R
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
@@ -26,7 +28,7 @@ object NitroOverlayHelper {
     ): View {
         return when (loadingErrorStateData.apiRequestType) {
 
-            ApiRequestType.DEFAULT -> {
+            ApiRequestType.DEFAULT , ApiRequestType.PARTIAL  -> {
                 when (loadingErrorStateData.state) {
 
                     LoadingErrorState.LOADING -> {
@@ -134,11 +136,12 @@ object NitroOverlayHelper {
                     LoadingErrorState.LOADING -> {
                         NitroOverlay<NitroOverlayData>(context).apply {
                             setItem(NitroOverlayData().apply {
-                                overlayType = OverlayType.PROGRESS_VIEW
+                                overlayType = getOverlayType( loadingErrorOverlayType = loadingErrorStateData.loadingErrorOverlayType, defaultValue = OverlayType.PROGRESS_VIEW)
                                 overlaySizeType = getOverlaySizeType(
                                     loadingErrorStateData.loadingErrorOverlaySizeType,
                                     OverlaySizeType.RECYCLER_VIEW_ITEM
                                 )
+                                shimmerLayoutID = getShimmerLayoutId(loadingErrorStateData)
                                 progressBarSizeType = ProgressBarSizeType.MINI
                             })
                         }
@@ -213,7 +216,7 @@ object NitroOverlayHelper {
         (view as? NitroOverlay<NitroOverlayData>)?.apply {
             when (loadingErrorStateData.apiRequestType) {
 
-                ApiRequestType.DEFAULT -> {
+                ApiRequestType.DEFAULT, ApiRequestType.PARTIAL  -> {
                     when (loadingErrorStateData.state) {
 
                         LoadingErrorState.LOADING -> {
@@ -308,14 +311,15 @@ object NitroOverlayHelper {
 
                         LoadingErrorState.LOADING -> {
                             setItem(NitroOverlayData().apply {
-                                overlayType = OverlayType.PROGRESS_VIEW
+                                overlayType = getOverlayType( loadingErrorOverlayType = loadingErrorStateData.loadingErrorOverlayType, defaultValue = OverlayType.PROGRESS_VIEW)
                                 overlaySizeType = getOverlaySizeType(
                                     loadingErrorStateData.loadingErrorOverlaySizeType,
                                     OverlaySizeType.RECYCLER_VIEW_ITEM
                                 )
-                                progressBarSizeType = ProgressBarSizeType.MINI
                                 backgroundColor = loadingErrorStateData.bgColor
                                     ?: ResourceUtils.getColor(R.color.sushi_white)
+                                shimmerLayoutID = getShimmerLayoutId(loadingErrorStateData)
+                                progressBarSizeType = ProgressBarSizeType.MINI
                             })
                         }
 
@@ -410,4 +414,18 @@ object NitroOverlayHelper {
         return defaultValue
     }
 
+    private fun getOverlayType(
+        loadingErrorOverlayType: LoadingErrorOverlayType?,
+        defaultValue: Int
+    ): Int {
+        loadingErrorOverlayType?.let {
+            return when (it) {
+                LoadingErrorOverlayType.NONE-> OverlayType.NONE
+                LoadingErrorOverlayType.NO_CONTENT_VIEW -> OverlayType.NO_CONTENT_VIEW
+                LoadingErrorOverlayType.PROGRESS_VIEW -> OverlayType.PROGRESS_VIEW
+                LoadingErrorOverlayType.SHIMMER_VIEW -> OverlayType.SHIMMER_VIEW
+            }
+        }
+        return defaultValue
+    }
 }
