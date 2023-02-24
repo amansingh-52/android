@@ -14,16 +14,11 @@ import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.customerapp.common.EventConstants as AppEventConstants
 
 object DeeplinkSourceManager {
-    const val BRANCH_DEEPLINK_PATH = "\$deeplink_path"
     const val DEEPLINK = "deeplink"
-    const val BRANCH_FORCE_NEW_SESSION = "branch_force_new_session"
 
     const val SOURCE = "source"
     const val CAMPAIGN = "campaign"
     const val MEDIUM = "medium"
-    private const val BRANCH_SOURCE = "~channel"
-    private const val BRANCH_CAMPAIGN = "~campaign"
-    private const val BRANCH_FEATURE = "~feature"
     private const val UTM_SOURCE = "utm_source"
     private const val UTM_CAMPAIGN = "utm_campaign"
     private const val UTM_MEDIUM = "utm_medium"
@@ -42,15 +37,6 @@ object DeeplinkSourceManager {
         properties[DEEPLINK] = deeplinkUrl
         saveSourceParams(properties)
         sendDeeplinkFiredEvent(properties)
-    }
-
-    fun addBranchDeeplinkSourceParams(
-        referringParams: JSONObject,
-        properties: HashMap<String, String>
-    ) {
-        properties[CAMPAIGN] = referringParams.optString(BRANCH_CAMPAIGN)
-        properties[MEDIUM] = referringParams.optString(BRANCH_FEATURE)
-        properties[SOURCE] = referringParams.optString(BRANCH_SOURCE)
     }
 
     fun addDeeplinkSourceParams(deeplinkUri: Uri, properties: HashMap<String, String>) {

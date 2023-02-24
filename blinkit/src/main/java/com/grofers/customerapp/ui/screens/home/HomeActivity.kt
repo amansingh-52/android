@@ -33,8 +33,10 @@ import com.blinkit.blinkitCommonsCode.common.address.models.locationPicker.Locat
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
 import com.blinkit.blinkitCommonsKit.base.Provider
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.BlinkitActionKey
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHandler
+import com.blinkit.blinkitCommonsKit.base.action.interfaces.PageRefreshCallback
 import com.blinkit.blinkitCommonsKit.base.constants.RenderedPage
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTraceAttributes
@@ -43,6 +45,7 @@ import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.interaction.PageRenderingLifecycleCallback
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys.NOTIFICATION_PERMISSION_STATE
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
@@ -60,6 +63,7 @@ import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
+import com.blinkit.blinkitCommonsKit.utils.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
@@ -74,7 +78,6 @@ import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
-import com.grofers.blinkitanalytics.identification.model.AcquisitionModel
 import com.grofers.blinkitanalytics.identification.model.SessionLaunchModel
 import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.R
@@ -90,7 +93,6 @@ import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.isAppFlyersLink
-import com.grofers.customerapp.common.isBranchAppLink
 import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.core.logger.Log
@@ -152,17 +154,11 @@ import com.zomato.ui.lib.utils.SubTabToTabsFragmentCommunicator
 import com.zomato.ui.lib.utils.ViewStateListener
 import com.zomato.ui.lib.utils.getActivity
 import dagger.hilt.android.AndroidEntryPoint
-import io.branch.referral.Branch
-import io.branch.referral.Branch.BranchReferralInitListener
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
-import org.json.JSONException
-import org.json.JSONObject
 import timber.log.Timber
-import java.util.Locale
-import java.util.UUID
+import java.util.*
 import javax.inject.Inject
-import kotlin.collections.HashMap
 
 @AndroidEntryPoint
 class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor,
@@ -409,16 +405,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             saveDeeplinkFromUrl(intentDeeplink)
         }
 
-        try {
-            Branch.sessionBuilder(this).withCallback(branchReferralInitListener)
-                .withData(intent?.data).init()
-        } catch (e: Exception) {
-            Log.e(
-                tagHome,
-                "Branch sessionBuilder init onCreate ${e.message}",
-                CommonLib.Priority.HIGH
-            )
-        }
         handleAppsflyerAppLink()
         if (remoteConfigUtils.isKarmaSdkEnabled) {
             KarmaSdk.pushDeviceInfo()
@@ -435,9 +421,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     override fun isSkipCachedLocationUsage(): Boolean = false
 
-    //Checks if deeplink is from AppsFlyer or Branch
+    //Checks if deeplink is from AppsFlyer
     private fun isThirdPartyDeeplink(intentDeeplink: String?): Boolean =
-        intentDeeplink.isBranchAppLink(this) || intentDeeplink.isAppFlyersLink(this)
+        intentDeeplink.isAppFlyersLink(this)
 
     private fun handleAppsflyerAppLink() {
         AppsFlyerLib.getInstance().performOnDeepLinking(intent, this)
@@ -509,18 +495,12 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             handleNativeDeeplink()
         }
 
-        // if activity is in foreground (or in backstack but partially visible) launching the same
-        // activity will skip onStart, handle this case with reInitSession
-        try {
-            intent?.putExtra(DeeplinkSourceManager.BRANCH_FORCE_NEW_SESSION, true)
-            Branch.sessionBuilder(this).withCallback(branchReferralInitListener).reInit()
-        } catch (e: Exception) {
-            Log.e(
-                tagHome,
-                "Branch sessionBuilder reInit onNewIntent ${e.message}",
-                CommonLib.Priority.HIGH
-            )
-        }
+        newIntent?.getSerializable(CommonLib.BundleConstants.QUERY_PARAMS, HashMap::class.java)
+            ?.let {
+                if (it[BlinkitActionKey.PAGE_REFRESH].toString().toBoolean()) {
+                    (viewPagerAdapter.getFragmentAt(0) as? PageRefreshCallback)?.refreshPage()
+                }
+            }
     }
 
     private fun handleNativeDeeplink() {
@@ -1160,72 +1140,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
     }
 
-    // do stuff with deep link data (nav to page, display content, etc)
-    private val branchReferralInitListener = BranchReferralInitListener { linkProperties, error ->
-        Log.d(tagHome, "Branch Session Init: $linkProperties", CommonLib.Priority.HIGH)
-        error?.let {
-            Log.e("Branch Error", DeeplinkException(it.message), CommonLib.Priority.HIGH)
-        } ?: run {
-            try {
-                if (linkProperties?.getBoolean(DeeplinkUtils.CLICKED_BRANCH_LINK) == true) {
-                    handleBranchDeeplinkParam(linkProperties)
-                    if (isFeedShown) {
-                        handleNativeDeeplink()
-                    }
-                }
-            } catch (e: JSONException) {
-                e.printStackTrace()
-                Log.e("Branch Error", DeeplinkException(e.message), CommonLib.Priority.HIGH)
-            }
-        }
-    }
-
-    /**
-     * use this function to save deep link params received via branch.io
-     */
-    private fun handleBranchDeeplinkParam(referringParams: JSONObject?) {
-        if (referringParams == null) return
-
-        try {
-            val properties = HashMap<String, String>()
-            Log.d(tagHome, "Branch Link Received: $referringParams", CommonLib.Priority.HIGH)
-            DeeplinkSourceManager.addBranchDeeplinkSourceParams(referringParams, properties)
-            BlinkitAnalyticsLibCommunicatorImpl.onAcquisitionAttributesChanged(
-                AcquisitionModel(
-                    properties[DeeplinkSourceManager.SOURCE],
-                    properties[DeeplinkSourceManager.CAMPAIGN],
-                    properties[DeeplinkSourceManager.MEDIUM]
-                )
-            )
-            properties[DeeplinkSourceManager.DEEPLINK] = referringParams.getString(
-                DeeplinkSourceManager.BRANCH_DEEPLINK_PATH
-            )
-            DeeplinkSourceManager.saveSourceParams(properties)
-            DeeplinkSourceManager.sendDeeplinkFiredEvent(properties)
-
-            val branchDeeplink =
-                if (referringParams.has(DeeplinkSourceManager.BRANCH_DEEPLINK_PATH)) referringParams.getString(
-                    DeeplinkSourceManager.BRANCH_DEEPLINK_PATH
-                ) else PageConstant.HOME.toDeeplink()
-
-            saveDeeplinkFromUrl(branchDeeplink)
-            Log.d(tagHome, "Uri Saved: $branchDeeplink")
-            referringParams.remove(DeeplinkSourceManager.BRANCH_DEEPLINK_PATH)
-        } catch (e: JSONException) {
-            Log.e("Branch Error", DeeplinkException(e.message), CommonLib.Priority.HIGH)
-        }
-
-        val keys: Iterator<*> = referringParams.keys()
-        while (keys.hasNext()) {
-            val key = keys.next() as String
-            try {
-                PreferencesManager.putStringNow(key, referringParams.get(key).toString())
-            } catch (e: JSONException) {
-                Log.e("Branch Error", DeeplinkException(e.message), CommonLib.Priority.HIGH)
-            }
-        }
-    }
-
     private fun saveDeeplinkFromUrl(deeplink: String?) {
         processedDeeplink = deeplink
         if (deeplink?.isNotEmpty() == true) {
@@ -1275,7 +1189,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     override fun handleClickActionEvent(actionData: ActionItemData?) {
         when (actionData?.actionType) {
-            com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common.ENABLE_PERMISSION -> {
+            Common.ENABLE_PERMISSION -> {
                 detectLocation(
                     deviceLocationResultCallback,
                     LocationUpdateType.ONE_SHOT

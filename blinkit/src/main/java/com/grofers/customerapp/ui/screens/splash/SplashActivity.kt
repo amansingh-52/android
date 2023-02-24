@@ -5,7 +5,6 @@ import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.home.HomeActivity
-import io.branch.referral.Branch
 
 class SplashActivity : AppCompatActivity() {
 
@@ -13,7 +12,6 @@ class SplashActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Branch.expectDelayedSessionInitialization(true)
         onSplashCompleted()
     }
 

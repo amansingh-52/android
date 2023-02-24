@@ -71,6 +71,7 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
+import com.grofers.customerapp.ui.screens.feedingIndiaReceipt.FeedingIndiaReceiptBottomSheet
 import com.grofers.quickdelivery.common.payments.ManageInstrumentInteractions
 import com.grofers.quickdelivery.common.payments.PaymentActionMapper
 import com.grofers.quickdelivery.common.payments.PaymentIntentResultHandler
@@ -226,6 +227,11 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
                         ITEM_SHARE_APP -> {
                             context?.let { shareApp(it) }
                         }
+                        ITEM_FEEDING_INDIA_RECEIPT -> {
+                            FeedingIndiaReceiptBottomSheet.getInstance().show(parentFragmentManager,
+                                FeedingIndiaReceiptBottomSheet.TAG)
+
+                        }
                         ITEM_LOGOUT -> {
                             customAttributes[EventConstants.Key.CLICK_SOURCE] = "share the app"
                             InteractionAnalytics.trackClick(customAttributes)
@@ -303,6 +309,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
         const val ITEM_RATE_US = "Rate us on the Play Store"
         const val ITEM_ABOUT = "About us"
         const val ITEM_LOGOUT = "Log out"
+        const val ITEM_FEEDING_INDIA_RECEIPT = "Get Feeding India receipt"
         const val ITEM_SHARE_APP = "Share the app"
         const val ITEM_YOUR_ORDERS = "Your orders"
         const val ITEM_ADDRESS_BOOK = "Address book"
