@@ -76,7 +76,7 @@ class RemoteConfigUtils {
     val isKarmaSdkEnabled: Boolean
         get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_KARMA_SDK_ENABLED) ?: false
     val isSplashVideoEnabled: Boolean
-        get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_SPLASH_VIDEO_ENABLED) ?: true
+        get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_SPLASH_VIDEO_ENABLED) ?: false
     val isNotificationDeferEnabled: Boolean
         get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_NOTIFICATION_DEFER_ENABLED) ?: false
     val isLoginWithZEnabled: Boolean
