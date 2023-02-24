@@ -26,6 +26,7 @@ import com.blinkit.blinkitCommonsKit.base.timber.DebugTree
 import com.blinkit.blinkitCommonsKit.base.timber.LoggerTree
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.LocationDetails
 import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
@@ -47,6 +48,7 @@ import com.google.android.libraries.places.api.Places
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
+import com.google.gson.JsonElement
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.AnalyticsHostAppConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitConstants
@@ -100,7 +102,9 @@ import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
+import com.grofers.quickdelivery.ui.pagetransformer.UniversalPageTransformer
 import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
+import com.grofers.quickdelivery.ui.screens.pdp.models.PdpResponse
 import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.commons.common.NetworkCommunicator
@@ -128,6 +132,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
+import org.json.JSONObject
 import payments.zomato.paymentkit.common.PaymentsGlobalStore
 import timber.log.Timber
 import javax.inject.Inject
@@ -184,6 +189,13 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
         object : CwKitInitCallback {
             override fun getFetchedFeedData(): CwBasePageResponse? {
                 return ConfigCall.mFeedData as? CwBasePageResponse
+            }
+
+            override suspend fun getTransformedPage(
+                response: JsonElement,
+                apiParams: ApiParams
+            ): CwBasePageResponse? {
+                return UniversalPageTransformer().transformPage(response, apiParams)
             }
         }
     }

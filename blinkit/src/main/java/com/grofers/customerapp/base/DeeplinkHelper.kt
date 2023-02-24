@@ -16,7 +16,7 @@ import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.ui.webviews.QDCustomTabModel
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
-import com.grofers.quickdelivery.common.deeplink.QDBottomSheetModal
+import com.blinkit.blinkitCommonsKit.models.base.QDBottomSheetModel
 
 
 /**
@@ -87,7 +87,7 @@ class DeeplinkHelper {
                 intent.putExtras(bundle)
                 context.startActivity(intent)
             }
-            is QDBottomSheetModal -> {
+            is QDBottomSheetModel -> {
                 (context as? FragmentActivity)?.let { fragmentActivity ->
                     model.bottomSheetDialogFragment.show(
                         fragmentActivity.supportFragmentManager,
