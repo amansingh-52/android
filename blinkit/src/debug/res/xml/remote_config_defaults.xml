@@ -678,7 +678,7 @@
     </entry>
     <entry>
         <key>is_splash_video_enabled</key>
-        <value>true</value>
+        <value>false</value>
     </entry>
     <entry>
         <key>is_notif_defer_enabled</key>
