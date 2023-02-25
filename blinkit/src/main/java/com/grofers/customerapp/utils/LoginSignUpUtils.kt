@@ -28,7 +28,7 @@ import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.screens.login.FragmentLogin
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.commons.helpers.ResourceUtils
-import com.zomato.commons.logging.ZCrashLogger
+import timber.log.Timber
 import payments.zomato.paymentkit.nativeotp.view.DottedUnderlineSpan
 
 object LoginSignUpUtils {
@@ -200,7 +200,7 @@ object LoginSignUpUtils {
                 Spanned.SPAN_INCLUSIVE_EXCLUSIVE
             )
         } catch (e: Exception) {
-            ZCrashLogger.logAndPrintException(e)
+            Timber.e(e)
         }
         textView.setText(finalSpanBuilderStr, TextView.BufferType.SPANNABLE)
         textView.movementMethod = LinkMovementMethod.getInstance()

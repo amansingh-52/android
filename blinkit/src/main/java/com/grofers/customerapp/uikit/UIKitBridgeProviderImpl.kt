@@ -2,23 +2,21 @@ package com.grofers.customerapp.uikit
 
 import android.content.Context
 import android.view.View
-import com.google.gson.Gson
-import com.grofers.customerapp.R
-import com.grofers.customerapp.base.DeeplinkHelper
-import com.grofers.customerapp.common.CommonLib
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
+import com.google.gson.Gson
 import com.grofers.customerapp.BuildConfig
+import com.grofers.customerapp.R
+import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.zomato.commons.helpers.ResourceUtils
-import com.zomato.commons.logging.ZCrashLogger
-import com.zomato.commons.logging.ZLogger
 import com.zomato.commons.network.BaseGsonParser
-import java.lang.reflect.Type
-import com.zomato.ui.lib.init.providers.UIKitBridgeProvider
 import com.zomato.ui.atomiclib.data.interfaces.DimensionInterface
 import com.zomato.ui.atomiclib.init.providers.UiDataTrackerProvider
 import com.zomato.ui.atomiclib.utils.rv.viewrenderer.base.PerformanceAnalysisTrackerConfig
+import com.zomato.ui.lib.init.providers.UIKitBridgeProvider
+import timber.log.Timber
+import java.lang.reflect.Type
 
 object UIKitBridgeProviderImpl : UIKitBridgeProvider {
 
@@ -103,15 +101,15 @@ object UIKitBridgeProviderImpl : UIKitBridgeProvider {
     }
 
     override fun log(Message: String) {
-        ZLogger.log(Message)
+        Timber.d(Message)
     }
 
     override fun log(Tag: String, Message: String) {
-        ZCrashLogger.logMessageToCrashlytics(CommonLib.Priority.MEDIUM,Tag,Message)
+        Timber.tag(Tag).i(Message)
     }
 
     override fun logException(e: Throwable) {
-        ZCrashLogger.logAndPrintException(e)
+        Timber.e(e)
     }
 
     override fun logJEvent(ename: String, vars: List<String?>) {

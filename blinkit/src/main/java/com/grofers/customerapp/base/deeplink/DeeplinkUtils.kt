@@ -15,7 +15,6 @@ private const val WEB_STORE_ID_QUERY_PARAM = "store"
 private const val WEB_PRODUCT_ID_QUERY_PARAM = "prid"
 private const val WEB_LISTING_QUERY_PARAM = "cid"
 private const val WEB_COLLECTION_QUERY_PARAM = "clid"
-private var LOG_TAG = DeeplinkUtils::class.java.simpleName
 
 object DeeplinkUtils {
 
@@ -283,8 +282,7 @@ object DeeplinkUtils {
                 sanitizedUrl = url.replace("\$deeplink_path", "deeplink_path")
             }
         } catch (e: Exception) {
-            e.printStackTrace()
-            Timber.tag(LOG_TAG).d(e)
+            Timber.e(e)
         }
         return sanitizedUrl
     }

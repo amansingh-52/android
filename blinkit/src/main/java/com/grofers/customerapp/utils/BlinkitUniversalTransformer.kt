@@ -2,15 +2,14 @@ package com.grofers.customerapp.utils
 
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.BlinkitDeeplinkActionData
 import com.blinkit.blinkitCommonsKit.models.BaseWidgetData
+import com.blinkit.blinkitCommonsKit.utils.ColorUtil
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.grofers.customerapp.transformers.BType213TypeWalletDetailTransformer
 import com.grofers.quickdelivery.BuildConfig
 import com.grofers.quickdelivery.R
-import com.blinkit.blinkitCommonsKit.utils.ColorUtil
-import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.grofers.quickdelivery.ui.BaseItemTransformer
 import com.grofers.quickdelivery.ui.WidgetConstants
 import com.grofers.quickdelivery.ui.widgets.common.models.WidgetModel
-import com.zomato.commons.logging.ZLogger
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
@@ -23,6 +22,7 @@ import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 import com.zomato.ui.lib.organisms.snippets.imagetext.v2type10.V2ImageTextSnippetDataType10
+import timber.log.Timber
 
 object BlinkitUniversalTransformer {
     private val map = mutableMapOf<Int, BaseItemTransformer<BaseWidgetData>>()
@@ -45,7 +45,7 @@ object BlinkitUniversalTransformer {
         if (BuildConfig.DEBUG) {
             throw RuntimeException(errorMessage)
         } else {
-            ZLogger.eLog("UniversalTransformer", errorMessage)
+            Timber.e(Throwable(errorMessage))
         }
     }
 

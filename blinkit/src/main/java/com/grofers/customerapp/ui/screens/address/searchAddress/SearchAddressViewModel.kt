@@ -12,7 +12,6 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
-import com.grofers.customerapp.ui.screens.address.common.models.LoaderItemData
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.utils.AddressUtils
@@ -20,17 +19,15 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.isValidList
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.launch
 
 class SearchAddressViewModel(private val apiRepo: LocationRepo,
                              private val placesClient: PlacesClient
 ) : BaseViewModel() {
 
-    private val _curatedAddressMapLiveData: MutableLiveData<HashMap<Int, ArrayList<RecyclerViewDataInterface>>> =
+    val curatedAddressMapLiveData: MutableLiveData<HashMap<Int, ArrayList<RecyclerViewDataInterface>>> =
         MutableLiveData()
-    val curatedAddressMapLiveData: LiveData<HashMap<Int, ArrayList<RecyclerViewDataInterface>>>
-        get() = _curatedAddressMapLiveData
+    val loaderVisibilityLd = MutableLiveData<Boolean>()
 
     private val _locationInfoLiveData: MutableLiveData<ApiLocationInfoResponse> =
         MutableLiveData()
@@ -66,7 +63,7 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo,
                 }
                 addressHashMap[ViewHolderType.SAVED_LOCATION_ITEM] = ArrayList(userAddresses.addresses ?: listOf())
                 _loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
-                _curatedAddressMapLiveData.postValue(addressHashMap)
+                curatedAddressMapLiveData.postValue(addressHashMap)
                 noDataFound = false
             }
 
@@ -78,15 +75,15 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo,
                         recentSearches.addAll(list)
                         addressHashMap[ViewHolderType.RECENT_LOCATION_ITEM] = ArrayList(recentSearches)
                         _loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
-                        _curatedAddressMapLiveData.postValue(addressHashMap)
+                        curatedAddressMapLiveData.postValue(addressHashMap)
                     } else if(noDataFound) {
                         _loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.EMPTY(getScreenType()))
-                        _curatedAddressMapLiveData.postValue(hashMapOf())
+                        curatedAddressMapLiveData.postValue(hashMapOf())
                     }
                 }
             } else if(noDataFound) {
                 _loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.EMPTY(getScreenType()))
-                _curatedAddressMapLiveData.postValue(hashMapOf())
+                curatedAddressMapLiveData.postValue(hashMapOf())
             }
         }
     }
@@ -96,7 +93,7 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo,
             addressData?.id?.let { id ->
                 val deleteAddressResponse = apiRepo.deleteUserAddress(id.toString())
                 if (deleteAddressResponse.isSuccessful) {
-                    _curatedAddressMapLiveData.postValue(_curatedAddressMapLiveData.value.apply {
+                    curatedAddressMapLiveData.postValue(curatedAddressMapLiveData.value.apply {
                         this?.get(ViewHolderType.SAVED_LOCATION_ITEM)?.remove(addressData)
                     })
                 }
@@ -117,7 +114,7 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo,
     }
 
     fun onClearSearchResults() {
-        _curatedAddressMapLiveData.postValue(_curatedAddressMapLiveData.value?.apply {
+        curatedAddressMapLiveData.postValue(curatedAddressMapLiveData.value?.apply {
             remove(ViewHolderType.SUGGESTION_ITEM)
         })
     }
@@ -145,7 +142,7 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo,
                     predictionList.add(GooglePlacesLocationObject(null, prediction.placeId, prediction.getFullText(null).toString()))
                 }
                 if(predictionList.isValidList()) {
-                    _curatedAddressMapLiveData.postValue(_curatedAddressMapLiveData.value?.apply {
+                    curatedAddressMapLiveData.postValue(curatedAddressMapLiveData.value?.apply {
                         put(ViewHolderType.SUGGESTION_ITEM, ArrayList(predictionList))
                     })
                 }
@@ -154,19 +151,8 @@ class SearchAddressViewModel(private val apiRepo: LocationRepo,
         }
     }
 
-    fun showLoader(show: Boolean?) {
-        when (show) {
-            true -> {
-                _curatedAddressMapLiveData.postValue(_curatedAddressMapLiveData.value?.apply {
-                    put(ViewHolderType.LOADER, arrayListOf(LoaderItemData(true)))
-                })
-            }
-            else -> {
-                _curatedAddressMapLiveData.postValue(_curatedAddressMapLiveData.value?.apply {
-                    remove(ViewHolderType.LOADER)
-                })
-            }
-        }
+    fun showLoader(show: Boolean) {
+        loaderVisibilityLd.postValue(show)
     }
 
     fun getCuratedItems(addressMap: HashMap<Int, ArrayList<RecyclerViewDataInterface>>): List<RecyclerViewDataInterface> {

@@ -29,7 +29,6 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.base.ViewBindingActivity
 import com.zomato.android.zcommons.baseinterface.KeyboardVisibilityListener
-import com.zomato.commons.logging.ZLogger
 
 /**
  * Created by Amandeep Anguralla on 3/12/15.
@@ -200,7 +199,6 @@ abstract class BaseActivity<VB : ViewBinding> : ViewBindingActivity<VB>(), Chang
             val diff = height - r.height()
 
             //if it could be a ke1yboard add the padding to the view
-            ZLogger.log("test_key", "diff = $diff")
             if (diff > 0.15 * height) {
                 // if the use-able screen height differs from the total screen height we assume that it shows a keyboard
                 keyboardListener.onKeyboardShown()

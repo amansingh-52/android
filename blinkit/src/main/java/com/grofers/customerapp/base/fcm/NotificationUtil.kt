@@ -17,11 +17,11 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants.DEEPLINK_URI
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant.DEEPLINK_PROVIDER
 import com.grofers.customerapp.common.models.notification.DiscountCoupon
-import com.grofers.customerapp.core.logger.Log
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.zomato.chatsdk.activities.ChatSDKDeepLinkRouter
 import com.zomato.commons.helpers.toBundle
-import java.util.*
+import timber.log.Timber
+import java.util.Locale
 
 object NotificationUtil {
 
@@ -35,15 +35,15 @@ object NotificationUtil {
 
         return when {
             notificationPayload.containsKey(BaseFcmService.TYPE_ID).not() -> {
-                Log.d(FCM_TAG, "fcm: type id is empty/null", CommonLib.Priority.HIGH)
+                Timber.i("Type id is empty/null")
                 true
             }
             notificationPayload[BaseFcmService.TITLE].isNullOrEmpty() || notificationPayload[BaseFcmService.MESSAGE].isNullOrEmpty() -> {
-                Log.d(FCM_TAG, "fcm: title or message is nullOrEmpty", CommonLib.Priority.HIGH)
+                Timber.i("Title or message is nullOrEmpty")
                 true
             }
             isExpired -> {
-                Log.d(FCM_TAG, "fcm: exceeds expiry timestamp", CommonLib.Priority.HIGH)
+                Timber.i("Exceeds expiry timestamp")
                 true
             }
             else -> false

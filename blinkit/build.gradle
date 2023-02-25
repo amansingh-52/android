@@ -14,11 +14,11 @@ def final defaultApplicationId = "com.grofers.customerapp"
 def final litApplicationId = "com.grofers.customerapp.lit"
 def final debugAppSuffix = ".staging"
 
-// Ex: (280150071) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 006/007 | PATCH VERSION: 1
+// Ex: (280150080) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 008/007 | PATCH VERSION: 0
 def final versionPrefix = 28
 def final versionMajor = 15
-def final versionMinor = 7
-def final versionPatch = 1
+def final versionMinor = 8
+def final versionPatch = 0
 
 def appVersionCode = versionPrefix * 10000000 + versionMajor * 10000 + versionMinor * 10 + versionPatch
 def appVersionName = "${versionMajor}.${versionMinor}.${versionPatch}"
@@ -32,10 +32,7 @@ def rnBundleVersionName = "9.2.1"
 def rootConfiguration = rootProject.ext
 
 android {
-    lintOptions {
-        checkReleaseBuilds false
-        abortOnError false
-    }
+    lintOptions { baseline file("lint-baseline.xml") }
 
     buildFeatures {
         dataBinding true
@@ -157,6 +154,9 @@ repositories {
 }
 
 dependencies {
+    // Lint
+    lintChecks project(':lint-rules')
+
     implementation project(':quick-delivery-sdk')
     implementation project(':blinkit-analytics')
     implementation project(':blinkit-commons-kit')

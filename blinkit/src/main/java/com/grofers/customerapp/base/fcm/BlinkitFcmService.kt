@@ -9,10 +9,10 @@ import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants.DEEPLINK
-import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.zomato.chatsdk.notification.ChatSdkNotificationUtil
 import com.zomato.commons.helpers.toBundle
+import timber.log.Timber
 
 class BlinkitFcmService : BaseFcmService() {
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
@@ -23,44 +23,24 @@ class BlinkitFcmService : BaseFcmService() {
 
         when {
             NotificationUtil.isPayloadEmpty(notificationPayload) -> {
-                Log.e(FCM_TAG, "fcm: isPayloadEmpty", CommonLib.Priority.HIGH)
+                Timber.e(Throwable("fcm: isPayloadEmpty"))
             }
             NotificationUtil.isAppsflyerPayload(notificationBundle) -> {
-                Log.e(
-                    FCM_TAG,
-                    "fcm: isAppsflyerPayload $notificationBundle",
-                    CommonLib.Priority.HIGH
-                )
+                Timber.e(Throwable("fcm: isAppsflyerPayload $notificationBundle"))
             }
             NotificationUtil.isCleverTapPayload(notificationBundle) -> {
-                Log.e(
-                    FCM_TAG,
-                    "fcm: isCleverTapPayload $notificationBundle",
-                    CommonLib.Priority.HIGH
-                )
+                Timber.e(Throwable("fcm: isCleverTapPayload $notificationBundle"))
                 ClevertapManager.handleNotification(notificationBundle)
             }
             NotificationUtil.isZomatoChatNotification(notificationPayload) -> {
-                Log.e(
-                    FCM_TAG,
-                    "fcm: isZomatoChatNotification $notificationBundle",
-                    CommonLib.Priority.HIGH
-                )
+                Timber.e(Throwable("fcm: isZomatoChatNotification $notificationBundle"))
                 showZomatoChatNotification(notificationPayload)
             }
             NotificationUtil.isNotValidPayload(notificationPayload) -> {
-                Log.e(
-                    FCM_TAG,
-                    "fcm: isNotValidPayload $notificationBundle",
-                    CommonLib.Priority.HIGH
-                )
+                Timber.e(Throwable("fcm: isNotValidPayload $notificationBundle"))
             }
             NotificationUtil.shouldShowNotification(notificationPayload) -> {
-                Log.e(
-                    FCM_TAG,
-                    "fcm: shouldShowNotification $notificationBundle",
-                    CommonLib.Priority.HIGH
-                )
+                Timber.e(Throwable("fcm: shouldShowNotification $notificationBundle"))
                 showDefaultNotification(notificationPayload)
             }
             else -> {
@@ -86,7 +66,7 @@ class BlinkitFcmService : BaseFcmService() {
                 )
             }
         } catch (e: Exception) {
-            Log.e(FCM_TAG, "ZomatoChatNotification ${e.message}", CommonLib.Priority.HIGH)
+            Timber.e(Throwable("ZomatoChatNotification ${e.message}"))
         }
     }
 

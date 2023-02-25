@@ -117,4 +117,5 @@ ext {
     liveDataVersion = '2.4.1'
     karmaVersion = '0.0.3'
     droidFluxVersion = '0.2.0'
+    lintVersion = '30.0.3' //  Lint Version is dependent of Gradle Plugin Version. If Gradle Plugin Version = X.Y.Z, then Lint Version = X+23.Y.Z.
 }
