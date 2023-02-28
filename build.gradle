@@ -13,8 +13,8 @@ buildscript {
             providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().get().split(",") :
             null
     repositories {
-        mavenCentral()
         google()
+        mavenCentral()
         jcenter()
     }
     dependencies {
@@ -26,14 +26,22 @@ buildscript {
         classpath "com.google.firebase:perf-plugin:$firebasePerfGradlePlugin"
     }
 }
+
 allprojects {
+    configurations { all { resolutionStrategy { force 'org.xerial:sqlite-jdbc:3.34.0' } } }
     repositories {
-        mavenCentral()
         google()
-        flatDir {
-            dirs 'libs'
-            dirs project(':quick-delivery-sdk').file('libs')
-            dirs project(':blinkit-commons-kit').file('libs')
+        mavenCentral()
+        maven {
+            url "https://maven.pkg.github.com/Zomato/*"
+            credentials {
+                username = "Zomato"
+                password = System.getenv("READ_ARTIFACTS_TOKEN")
+            }
+            content {
+                includeGroup "paymentsAndroidSDK"
+                includeGroupByRegex "com\\.zomato.*"
+            }
         }
         maven {
             url "https://zartifacts-406086765721.d.codeartifact.ap-southeast-1.amazonaws.com/maven/zomato-internal-android-libs"
@@ -43,12 +51,12 @@ allprojects {
             }
         }
         maven { url 'https://developer.huawei.com/repo/' }
-        configurations.all {
-            resolutionStrategy {
-                force 'org.xerial:sqlite-jdbc:3.34.0'
-            }
-        }
         maven { url 'https://jitpack.io' }
+        flatDir {
+            dirs 'libs'
+            dirs project(':blinkit-commons-kit').file('libs')
+            dirs project(':quick-delivery-sdk').file('libs')
+        }
         jcenter()
     }
 }
