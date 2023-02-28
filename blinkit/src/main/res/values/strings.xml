@@ -143,7 +143,7 @@
 
     <!--Dev Options-->
     <string name="hint_server">"Set sever name"</string>
-    <string name="kong_server">"kong-mft-*.stage-ore-k8s.grofer.io/"</string>
+    <string name="kong_server">"kong-mft-*.public-stage-ore-k8s.grofer.io/"</string>
     <string name="environment">Environment</string>
     <string name="mft_server">MFT server</string>
     <string name="mft_server_name">MFT server name</string>
