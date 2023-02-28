@@ -12,6 +12,8 @@ RELEASES_URL_PATTERN = 'https://api.github.com/repos/grofers/{0}/releases'
 LATEST_RELEASE_URL_PATTERN = 'https://api.github.com/repos/grofers/{0}/releases/latest'
 COMPARE_BRANCHES_URL_PATTERN = 'https://api.github.com/repos/grofers/{0}/compare/{1}...{2}'
 
+FILE_URL_PATTERN = 'https://raw.githubusercontent.com/grofers/{0}/{1}/{2}'
+
 PULLS_URL_PATTERN = 'https://api.github.com/repos/grofers/{0}/pulls'
 
 ACCEPT = 'Accept'
@@ -112,12 +114,22 @@ def get_commits_between_branches(repository, target_branch, current_branch=None)
     return response['commits']
 
 
+def get_file_data(repository, branch, file_path):
+    file_url = FILE_URL_PATTERN.format(repository, branch, file_path)
+
+    response = get_response_from_github_url(file_url)
+
+    return response
+
+
 def create_pull_request(repository, target_branch, current_branch, title, body):
     data = {'head': current_branch, 'base': target_branch, 'title': title, 'body': body}
 
     pulls_url = PULLS_URL_PATTERN.format(repository)
 
-    return post_response_to_github_url(pulls_url, data=json.dumps(data))
+    response = post_response_to_github_url(pulls_url, data=json.dumps(data))
+
+    return response['html_url']
 
 
 def create_github_release(repository, body):

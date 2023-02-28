@@ -1,6 +1,11 @@
 from os import environ
 
-INVALID_MESSAGE_LIST = ['merge', 'merging', 'version bump', 'bump version', 'conflict']
+INVALID_MESSAGE_LIST = [
+    'merge', 'merging', 'conflict', 'sync',
+    'version bump', 'bump version',
+    'branch cut',
+    'ci cd', 'ci-cd'
+]
 
 
 def is_message_valid(short_message, custom_message_list=None):

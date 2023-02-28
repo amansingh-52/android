@@ -54,11 +54,13 @@ jobs:
         run: |
           if [[ "${{ github.event.inputs.release_type }}" == "beta" ]]; then
             release_track='beta'
+            playstore_release_track='beta'
             branch='beta_release'
             qd_branch='beta_release'
             is_beta='true'
           else
-            release_track='internal'
+            release_track='production'
+            playstore_release_track='internal'
             branch='release'
             qd_branch='release'
             is_beta='false'
@@ -77,6 +79,7 @@ jobs:
           echo "SERVICE_ACCOUNT_JSON_PATH=${{ vars.SERVICE_ACCOUNT_JSON_PATH }}" >> $GITHUB_ENV
 
           echo "RELEASE_TRACK=$release_track" >> $GITHUB_ENV
+          echo "PLAYSTORE_RELEASE_TRACK=$playstore_release_track" >> $GITHUB_ENV
           echo "BRANCH=$branch" >> $GITHUB_ENV
           echo "QD_BRANCH=$qd_branch" >> $GITHUB_ENV
           echo "IS_BETA=$is_beta" >> $GITHUB_ENV
@@ -151,7 +154,7 @@ jobs:
 
           find $GITHUB_WORKSPACE -type f -name "*.pro" -exec sed -i 's/optimizationpasses 5/optimizationpasses 1/' {} \;
 
-          CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --query authorizationToken --output text)"
+          CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --duration-seconds 43200 --query authorizationToken --output text)"
           echo "::add-mask::$CODEARTIFACT_AUTH_TOKEN"
           echo "CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN" >> $GITHUB_ENV
 
@@ -202,7 +205,7 @@ jobs:
           packageName: ${{ env.PACKAGE_NAME }}
           releaseFiles: ${{ env.RELEASE_AAB_FILE_PATH }}
           userFraction: 0.01
-          track: ${{ env.RELEASE_TRACK }}
+          track: ${{ env.PLAYSTORE_RELEASE_TRACK }}
 
       - name: Build Others with Gradle
         run: |
@@ -247,21 +250,22 @@ jobs:
           is_recurring_build="true"
           bash ci-cd/scripts/airport_update.sh "$FIRESTORE_CREDS" "$FCM_TOKEN" "$is_recurring_build" "$app_link" "$app_id" "$is_release" "$build_name" ""
 
-      - name: Branch Cut
-        run: |
-          if $IS_BETA; then
-            branch_cut_type="beta_release_to_release"
-          else
-            branch_cut_type="release_to_master"
-          fi
-          echo "BRANCH_CUT_TYPE=$branch_cut_type" >> $GITHUB_ENV
+      - name: Merge release to master
+        if: ${{ env.IS_BETA == 'false' }}
+        uses: devmasx/merge-branch@v1.3.1
+        with:
+          type: now
+          from_branch: release
+          target_branch: master
+          github_token: ${{ env.GITHUB_TOKEN }}
 
-      - name: Dispatch Branch Cut to Repositories
+      - name: Dispatch merge release to master to sub repositories
+        if: ${{ env.IS_BETA == 'false' }}
         uses: peter-evans/repository-dispatch@v2
         with:
           token: ${{ secrets.GH_ADMIN_TOKEN }}
-          event-type: branch-cut
-          client-payload: '{"branch_cut_type": "${{ env.BRANCH_CUT_TYPE }}", "update_type": "none"}'
+          event-type: release-to-master
+          repository: ${{ env.SUB_REPOSITORY }}
 
       - name: Archive Build Artifacts
         uses: actions/upload-artifact@v3

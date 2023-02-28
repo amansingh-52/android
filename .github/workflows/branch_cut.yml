@@ -1,9 +1,6 @@
 name: Branch Cut
 
 on:
-  repository_dispatch:
-    types: [ branch-cut ]
-
   workflow_dispatch:
     inputs:
       branch_cut_type:
@@ -50,13 +47,8 @@ jobs:
 
       - name: Set inputs to ENV
         run: |
-          if [[ "${{ github.event.inputs.branch_cut_type }}" != "" ]]; then
-            branch_cut_type=${{ github.event.inputs.branch_cut_type }}
-            update_type=${{ github.event.inputs.update_type }}
-          else
-            branch_cut_type=${{ github.event.client_payload.branch_cut_type }}
-            update_type=${{ github.event.client_payload.update_type }}
-          fi
+          branch_cut_type=${{ github.event.inputs.branch_cut_type }}
+          update_type=${{ github.event.inputs.update_type }}
 
           echo "BRANCH_CUT_TYPE=$branch_cut_type" >> $GITHUB_ENV
           echo "UPDATE_TYPE=$update_type" >> $GITHUB_ENV
@@ -118,7 +110,7 @@ jobs:
         run: |
           find $GITHUB_WORKSPACE -type f -name "*.pro" -exec sed -i 's/optimizationpasses 5/optimizationpasses 1/' {} \;
 
-          CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --query authorizationToken --output text)"
+          CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --duration-seconds 43200 --query authorizationToken --output text)"
           echo "::add-mask::$CODEARTIFACT_AUTH_TOKEN"
           echo "CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN" >> $GITHUB_ENV
 
@@ -137,7 +129,7 @@ jobs:
       - name: Bump Version if Required
         if: ${{ success() && env.UPDATE_TYPE != 'none' }}
         run: |
-          BRANCH=${{ env.CURRENT_BRANCH_NAME }} python ci-cd/scripts/bump_version.py
+          BRANCH=${{ env.TARGET_BRANCH_NAME }} python ci-cd/scripts/bump_version.py
 
       - name: Run Branch Cut Script
         env:
