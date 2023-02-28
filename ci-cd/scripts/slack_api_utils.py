@@ -14,8 +14,10 @@ def get_user_id_from_email(email):
             return user['id']
 
     except SlackApiError as e:
+        print(email)
         print(json.dumps(e.response['error'], indent=4))
     except Exception as e:
+        print(email)
         print(json.dumps(e, indent=4))
 
     return None
