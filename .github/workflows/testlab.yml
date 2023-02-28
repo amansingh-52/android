@@ -8,6 +8,7 @@ permissions: write-all
 
 env:
   GITHUB_TOKEN: ${{ secrets.GH_ARGO_TRACK }}
+  SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
 
 jobs:
   build:
@@ -23,6 +24,7 @@ jobs:
         with:
           token: ${{ env.GITHUB_TOKEN }}
           submodules: recursive
+          fetch-depth: 0
 
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@v1
@@ -39,13 +41,19 @@ jobs:
 
           find $GITHUB_WORKSPACE -type f -name "*.pro" -exec sed -i 's/optimizationpasses 5/optimizationpasses 1/' {} \;
 
-          CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --query authorizationToken --output text)"
+          CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --duration-seconds 43200 --query authorizationToken --output text)"
           echo "::add-mask::$CODEARTIFACT_AUTH_TOKEN"
           echo "CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN" >> $GITHUB_ENV
 
           [ -z "$GITHUB_HEAD_REF" ] && branch=$(echo ${GITHUB_REF#refs/heads/}) || branch=$(echo $GITHUB_HEAD_REF | sed 's/\//_/g')
           branch=$(echo "$branch" | tr '[:upper:]' '[:lower:]')
           echo "BRANCH=$branch" >> $GITHUB_ENV
+
+      - name: Checkout QD Branch
+        run: |
+          git submodule set-branch -b ${{ env.BRANCH }} ${{ env.SUB_REPOSITORY_NAME }}
+          git submodule sync
+          git submodule update --init --recursive --remote
 
       - name: Copy CI gradle.properties
         run: mkdir -p ~/.gradle ; cp ci-cd/gradle.properties ~/.gradle/gradle.properties
