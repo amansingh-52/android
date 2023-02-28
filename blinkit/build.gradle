@@ -140,22 +140,6 @@ android {
     kotlinOptions { jvmTarget = "11" }
 }
 
-
-repositories {
-    flatDir {
-        dirs 'libs'
-        dirs project(':blinkit-commons-kit').file('libs')
-    }
-    mavenCentral()
-    maven {
-        url "https://zartifacts-406086765721.d.codeartifact.ap-southeast-1.amazonaws.com/maven/zomato-internal-android-libs"
-        credentials {
-            username = "aws"
-            password = System.getenv("CODEARTIFACT_AUTH_TOKEN")
-        }
-    }
-}
-
 dependencies {
     implementation project(':quick-delivery-sdk')
     implementation project(':blinkit-analytics')
