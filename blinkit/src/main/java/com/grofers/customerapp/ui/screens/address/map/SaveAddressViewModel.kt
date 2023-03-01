@@ -87,10 +87,6 @@ class SaveAddressViewModel(
         }
     }
 
-    fun setDefaultAddressTemplate() {
-        repo.setDefaultAddressTemplate()
-    }
-
     fun storeSuggestedAddress(address: Address?) {
         viewModelScope.launch(apiCoroutineContext) {
             val locationExists = repo.checkIfLocationExistsInDB(address)
