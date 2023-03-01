@@ -14,10 +14,10 @@ def final defaultApplicationId = "com.grofers.customerapp"
 def final litApplicationId = "com.grofers.customerapp.lit"
 def final debugAppSuffix = ".staging"
 
-// Ex: (280150080) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 008/007 | PATCH VERSION: 0
+// Ex: (280150100) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 010/011 | PATCH VERSION: 0
 def final versionPrefix = 28
 def final versionMajor = 15
-def final versionMinor = 8
+def final versionMinor = 10
 def final versionPatch = 0
 
 def appVersionCode = versionPrefix * 10000000 + versionMajor * 10000 + versionMinor * 10 + versionPatch
