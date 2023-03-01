@@ -58,27 +58,6 @@
         <item name="android:popupBackground">@drawable/bg_popup_menu</item>
     </style>
 
-    <style name="BktOrderTextInputLayout" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense">
-        <item name="boxStrokeColor">@color/sushi_grey_900</item>
-        <item name="hintTextColor">@color/sushi_grey_900</item>
-        <item name="errorTextColor">@color/GRR2</item>
-        <item name="boxStrokeErrorColor">@color/GRR2</item>
-        <item name="boxStrokeWidth">@dimen/sushi_spacing_pico</item>
-        <item name="boxStrokeWidthFocused">@dimen/dimen_one_point_five</item>
-        <item name="errorIconDrawable">@null</item>
-        <item name="android:textColorHint">@color/sushi_grey_400</item>
-        <item name="android:theme">@style/ThemeOverlay.Sushi.EditText.Cursor</item>
-        <item name="errorTextAppearance">@style/TextAppearance.Blinkit.OrderTextField.Error</item>
-        <item name="hintTextAppearance">@style/TextAppearance.Sushi.OrderTextField.Hint</item>
-        <item name="drawableTint">@color/sushi_grey_400</item>
-    </style>
-
-    <style name="TextAppearance.Blinkit.OrderTextField.Error" parent="@android:style/TextAppearance">
-        <item name="android:fontFamily">?fontFamilyMedium</item>
-        <item name="android:textColor">@color/GRR2</item>
-        <item name="android:textSize">@dimen/sushi_textsize_100</item>
-    </style>
-
     <style name="ChatSdkTheme">
         <item name="colorAccent">@color/sushi_avacado_700</item>
         <item name="android:colorControlActivated">@color/sushi_avacado_700</item>

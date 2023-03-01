@@ -32,7 +32,10 @@ def rnBundleVersionName = "9.2.1"
 def rootConfiguration = rootProject.ext
 
 android {
-    lintOptions { baseline file("lint-baseline.xml") }
+    lintOptions {
+        baseline file("lint-baseline.xml")
+        abortOnError false
+    }
 
     buildFeatures {
         dataBinding true

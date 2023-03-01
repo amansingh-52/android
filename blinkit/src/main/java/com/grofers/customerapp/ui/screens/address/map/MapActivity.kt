@@ -6,7 +6,9 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
+import com.blinkit.blinkitCommonsKit.base.interaction.constants.BlinkitInteractionSources
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.google.android.libraries.places.api.Places
 import com.grofers.customerapp.R
@@ -14,12 +16,11 @@ import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.databinding.MapActivityBinding
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
+import com.blinkit.blinkitCommonsKit.ui.interaction.BlinkitSnippetInteractionProvider
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
 class MapActivity : BaseLocationActivity<MapActivityBinding>() {
-
-    private lateinit var _mapVM: MapVM
 
     private fun openMapFragment() {
         val mapFragment = MapFragment()
@@ -30,9 +31,26 @@ class MapActivity : BaseLocationActivity<MapActivityBinding>() {
         )
     }
 
+    private val viewModel: SaveAddressViewModel by lazy {
+        val supplier: Supplier<SaveAddressViewModel> = Supplier<SaveAddressViewModel> {
+            SaveAddressViewModel(
+                repo = LocationRepo(),
+                snippetInteractionProvider = BlinkitSnippetInteractionProvider(
+                    BlinkitInteractionSources.CONFIRM_LOCATION
+                )
+            )
+        }
+        ViewModelProvider(
+            this,
+            ViewModelProviderFactory(
+                SaveAddressViewModel::class.java, supplier
+            )
+        )[SaveAddressViewModel::class.java]
+    }
+
     override fun onNewIntent(intent: Intent?) {
         super.onNewIntent(intent)
-        _mapVM.updateMapLocation(intent?.extras)
+        viewModel.updateMapLocation(intent?.extras)
     }
 
     override fun onBackPressed() {
@@ -45,7 +63,6 @@ class MapActivity : BaseLocationActivity<MapActivityBinding>() {
 
     override fun setup() {
         initializePlacesApi()
-        setupViewModel()
         openMapFragment()
     }
 
@@ -55,15 +72,9 @@ class MapActivity : BaseLocationActivity<MapActivityBinding>() {
 
     override fun onResume() {
         super.onResume()
-        if (_mapVM.searchBarVisibility.value != View.VISIBLE) {
-            _mapVM.searchBarVisibility.postValue(View.VISIBLE)
+        if (viewModel.searchBarVisibilityLd.value != View.VISIBLE) {
+            viewModel.searchBarVisibilityLd.postValue(View.VISIBLE)
         }
-    }
-
-    private fun setupViewModel() {
-        _mapVM = ViewModelProvider(this, ViewModelProviderFactory(MapVM::class.java) {
-            MapVM(LocationRepo())
-        }).get(MapVM::class.java)
     }
 
     companion object {
