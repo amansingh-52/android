@@ -83,7 +83,6 @@ private fun requiresInternet(): Constraints {
         .build()
 }
 
-
 fun String?.isAppFlyersLink(context: Context?): Boolean {
     if (this == null) return false
 

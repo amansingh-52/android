@@ -91,6 +91,7 @@
     <string name="otp_verification_title">OTP verification</string>
     <string name="confirm_location_title">Confirm location</string>
     <string name="edit_address_title">Edit Address</string>
+    <string name="save_address">Save address</string>
     <string name="try_again">Try again</string>
 
     <string name="title_aboutUs">About Us</string>
@@ -122,6 +123,7 @@
     <string name="my_inbox">My notifications</string>
     <string name="verification_failed">Verification failed</string>
     <string name="enter_complete_address">Enter complete address</string>
+    <string name="edit_address_details">Edit address details</string>
     <string-array name="qd_shimmer_phrases_array">
         <item>Everything you need, delivered in minutes</item>
     </string-array>
@@ -143,7 +145,7 @@
 
     <!--Dev Options-->
     <string name="hint_server">"Set sever name"</string>
-    <string name="kong_server">"kong-mft-*.stage-ore-k8s.grofer.io/"</string>
+    <string name="kong_server">"kong-mft-*.public-stage-ore-k8s.grofer.io/"</string>
     <string name="environment">Environment</string>
     <string name="mft_server">MFT server</string>
     <string name="mft_server_name">MFT server name</string>
