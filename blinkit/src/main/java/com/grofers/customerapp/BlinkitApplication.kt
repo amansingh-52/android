@@ -397,6 +397,14 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
                     )
                 }
             }
+
+            override fun getNonSupportedBlinkitDeeplinks(): Map<*, *>? {
+                return remoteConfigUtils.nonSupportedBlinkitDeeplinks
+            }
+
+            override fun getDisableDeeplinkSupportCheck(): Boolean {
+                return remoteConfigUtils.disableDeeplinkSupportCheck
+            }
         }
     }
 

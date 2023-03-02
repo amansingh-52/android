@@ -137,6 +137,22 @@ class RemoteConfigUtils {
             return locationConfigs
         }
 
+    val disableDeeplinkSupportCheck: Boolean
+        get() {
+            return firebaseRemoteConfig?.getBoolean(Parameters.DISABLE_DEEPLINK_SUPPORT_CHECK) ?: true
+        }
+
+    val nonSupportedBlinkitDeeplinks: Map<*, *>?
+        get() {
+            val value = firebaseRemoteConfig?.getString(Parameters.NON_SUPPORTED_BLINKIT_DEEPLINKS)
+            return try {
+                Gson().fromJson(value, Map::class.java)
+            } catch (e: java.lang.Exception) {
+                e.printStackTrace()
+                null
+            }
+        }
+
     enum class MapTypes {
         GOOGLE_MAPS, MAP_MY_INDIA
     }
@@ -162,5 +178,7 @@ class RemoteConfigUtils {
         const val IS_LOGIN_WITH_Z_ENABLED = "is_login_with_z_enabled"
         const val IS_TRUECALLER_ENABLED = "is_truecaller_enabled"
         const val MIN_APP_LAUNCH_COUNT_FOR_NOTIFICATION_PROMPT = "min_app_launch_count_for_notification_prompt"
+        const val NON_SUPPORTED_BLINKIT_DEEPLINKS = "non_supported_blinkit_deeplinks"
+        const val DISABLE_DEEPLINK_SUPPORT_CHECK = "disable_deeplink_support_check"
     }
 }
