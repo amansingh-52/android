@@ -3,16 +3,39 @@ package com.grofers.customerapp.ui.screens.splash
 import android.content.Intent
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.ProcessLifecycleOwner
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.home.HomeActivity
+import com.grofers.customerapp.utils.Utils
 
 class SplashActivity : AppCompatActivity() {
 
      private val splashSource = "Splash"
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        addAppBackgroundObserver()
         super.onCreate(savedInstanceState)
+        startAppLaunchTraces()
         onSplashCompleted()
+    }
+
+    private fun startAppLaunchTraces() {
+        PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE)
+        PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER)
+        PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_CONFIG_RESPONSE)
+    }
+
+    private fun addAppBackgroundObserver() {
+        ProcessLifecycleOwner.get().lifecycle.addObserver(object: DefaultLifecycleObserver {
+            override fun onStop(owner: LifecycleOwner) {
+                super.onStop(owner)
+                Utils.putAttributeInAppLaunchTraces(APP_BACKGROUND)
+            }
+        })
     }
 
     private fun onSplashCompleted() {
@@ -26,5 +49,9 @@ class SplashActivity : AppCompatActivity() {
         }
         startActivity(newIntent)
         finish()
+    }
+
+    companion object {
+        private const val APP_BACKGROUND = "APP_BACKGROUND"
     }
 }
