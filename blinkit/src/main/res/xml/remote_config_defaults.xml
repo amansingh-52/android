@@ -659,38 +659,4 @@
         <key>disable_deeplink_support_check</key>
         <value>false</value>
     </entry>
-    <entry>
-        <key>non_supported_blinkit_deeplinks</key>
-        <value>{"share-cart": {
-            "query_params": {
-            "shared_cart_id": {
-            "max_android":280150099,
-            "fallback": "app_update_shared_cart_id"
-            },
-            "layout_id": {
-            "max_android":280150101,
-            "fallback": "app_update_shared_layout"
-            }
-            },
-            "max_android":280150100,
-            "fallback": "app_update_shared"
-            },
-            "layout": {
-            "query_params": {
-            "widget_layout_id": {
-            "chocolate_cakes_hpv3": {
-            "max_android":280150101,
-            "fallback": "app_update_choco"
-            },
-            "homepage_v30": {
-            "max_android":280150101,
-            "fallback": "app_update_homepage"
-            }
-            }
-            },
-            "max_android":280150101,
-            "fallback": "app_update_layout"
-            }
-            }</value>
-    </entry>
 </defaultsMap>
