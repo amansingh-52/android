@@ -50,7 +50,6 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.google.gson.JsonElement
 import com.grofers.blinkitanalytics.InteractionAnalytics
-import com.grofers.blinkitanalytics.base.init.AnalyticsHostAppConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
@@ -104,7 +103,6 @@ import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
 import com.grofers.quickdelivery.ui.pagetransformer.UniversalPageTransformer
 import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
-import com.grofers.quickdelivery.ui.screens.pdp.models.PdpResponse
 import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.commons.common.NetworkCommunicator
@@ -132,7 +130,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
-import org.json.JSONObject
 import payments.zomato.paymentkit.common.PaymentsGlobalStore
 import timber.log.Timber
 import javax.inject.Inject
@@ -398,13 +395,11 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
                 }
             }
 
-            override fun getNonSupportedBlinkitDeeplinks(): Map<*, *>? {
-                return remoteConfigUtils.nonSupportedBlinkitDeeplinks
-            }
+            override fun getNonSupportedBlinkitDeeplinks() =
+                remoteConfigUtils.nonSupportedBlinkitDeeplinks
 
-            override fun getDisableDeeplinkSupportCheck(): Boolean {
-                return remoteConfigUtils.disableDeeplinkSupportCheck
-            }
+            override fun getDisableDeeplinkSupportCheck() =
+                remoteConfigUtils.disableDeeplinkSupportCheck
         }
     }
 
