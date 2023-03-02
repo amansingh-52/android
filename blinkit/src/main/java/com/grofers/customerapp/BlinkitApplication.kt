@@ -405,12 +405,11 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
         if (isMainProcess()) {
             ActivityLifecycleCallback.register(this)
             super.onCreate()
+            startTracesForPerformanceMonitoring()
 
             remoteConfigUtils.init()
 
             ZCrashLogger.initCrashlytics(true)
-
-            startTracesForPerformanceMonitoring()
 
             PreferencesManager.init(this)
 
@@ -462,12 +461,15 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             initialiseThirdPartyLibs()
             initialiseZomatoChatSDK()
 
-            // Should be called at the end
-            stopTraceForOnCreate()
-
             initKarmaSdk()
 
             initLeakCanary()
+
+
+
+
+            // Should be last method of oncreate
+            stopTraceForOnCreate()
         }
     }
 
@@ -580,9 +582,6 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
 
     private fun startTracesForPerformanceMonitoring() {
         startTrace(PerformanceTracesConstants.APPLICATION_ON_CREATE)
-        startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE)
-        startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER)
-        startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_CONFIG_RESPONSE)
     }
 
     private fun stopTraceForOnCreate() {
