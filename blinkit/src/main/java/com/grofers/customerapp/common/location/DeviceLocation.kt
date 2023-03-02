@@ -9,9 +9,9 @@ import android.os.Looper
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTraceAttributes
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
-import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationFetchType
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
@@ -27,11 +27,10 @@ import com.google.android.gms.location.LocationSettingsRequest
 import com.google.android.gms.location.LocationSettingsStatusCodes
 import com.google.android.gms.location.SettingsClient
 import com.grofers.blinkitanalytics.InteractionAnalytics
-import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.location.models.LocationConfigs
 import com.grofers.customerapp.common.location.utils.SSIDLocationUtils
-import com.grofers.customerapp.core.logger.Log
+import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.commons.logging.ZLogger
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.CoroutineScope
@@ -201,11 +200,7 @@ object DeviceLocation : LocationListener {
                             // result in onActivityResult().
                             locationSettingsResolutionRetryCount++
                             if (locationSettingsResolutionRetryCount > locationConfigs.maxResolutionRetryCount) {
-                                Log.e(
-                                    "LocationSettingsClient",
-                                    IllegalStateException("LocationSettingsClient: Max Retries Reached").message,
-                                    CommonLib.Priority.MEDIUM
-                                )
+                                ZCrashLogger.logAndPrintException(Throwable("LocationSettingsClient: Max Retries Reached"))
                                 locationSettingsResolutionRetryCount = 0
                                 locationResultCallback?.apply {
                                     failed()
@@ -218,11 +213,7 @@ object DeviceLocation : LocationListener {
                                 LOCATION_SETTINGS
                             )
                         } catch (ex: Exception) {
-                            Log.e(
-                                "LocationSettingsClient",
-                                ex.message,
-                                CommonLib.Priority.MEDIUM
-                            )
+                            ZCrashLogger.logAndPrintException(ex)
                             locationResultCallback?.apply {
                                 failed()
                             }
@@ -231,11 +222,7 @@ object DeviceLocation : LocationListener {
                             locationResultCallback?.apply {
                                 failed()
                             }
-                            Log.e(
-                                "LocationSettingsClient",
-                                IllegalStateException("LocationSettingsClient: Settings change unavailable").message,
-                                CommonLib.Priority.MEDIUM
-                            )
+                            ZCrashLogger.logAndPrintException(Throwable("LocationSettingsClient: Settings change unavailable"))
                         }
                     }
                 }
@@ -269,11 +256,7 @@ object DeviceLocation : LocationListener {
                 lastLocation = it
             }
             addOnFailureListener {
-                Log.e(
-                    "LastLocationFetchingFailure",
-                    it.message,
-                    CommonLib.Priority.HIGH
-                )
+                ZCrashLogger.logAndPrintException(it)
             }
         }
         context?.get()?.let {
@@ -296,11 +279,7 @@ object DeviceLocation : LocationListener {
                         locationResultCallback?.apply {
                             hideLoader()
                             failed()
-                            Log.e(
-                                "LastLocationJobFailure",
-                                IllegalStateException("Fetching last location failed").message,
-                                CommonLib.Priority.HIGH
-                            )
+                            ZCrashLogger.logAndPrintException(Throwable("Fetching last location failed"))
                         }
                     }
                     isFallbackLocationJobCompleted = true
