@@ -14,7 +14,6 @@ import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.BlinkitActionKey
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHandler
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.interaction.constants.BlinkitInteractionSources
@@ -277,11 +276,13 @@ class SaveAddressFragment : BaseBottomSheetFragment<SaveAddressFragmentBinding>(
             }
         }
 
-        viewModel.throwableLd.observe(viewLifecycleOwner) {
-            if (!NetworkUtils.isNetworkAvailable(requireContext()) && it != null) {
-                requireContext().showToast(ResourceUtils.getString(R.string.emptycases_no_internet))
-            } else {
-                viewModel.setDefaultAddressTemplate()
+        viewModel.throwableLd.observe(viewLifecycleOwner) { throwable ->
+            throwable?.let {
+                if (!NetworkUtils.isNetworkAvailable(requireContext())) {
+                    context?.showToast(ResourceUtils.getString(R.string.emptycases_no_internet))
+                } else {
+                    context?.showToast(ResourceUtils.getString(R.string.something_went_wrong))
+                }
             }
         }
     }

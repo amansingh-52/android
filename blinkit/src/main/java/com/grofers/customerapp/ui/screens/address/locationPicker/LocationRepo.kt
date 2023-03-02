@@ -58,6 +58,7 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import retrofit2.Call
 import retrofit2.Callback
 import retrofit2.Response
+import timber.log.Timber
 
 class LocationRepo :
     BaseRepository<AddressList, LocalityApi>(
@@ -120,6 +121,9 @@ class LocationRepo :
             initialLocationTag = null
             locationInfo.addressTemplateData?.let {
                 finalAddressTemplate = it
+            } ?: run {
+                Timber.e(Throwable("Address template data missing in location info"))
+                finalAddressTemplate = getDefaultAddressTemplate()
             }
             poiIdentifierTag = getPoiIdentifierTag(finalAddressTemplate)
             transformTemplates()
@@ -494,9 +498,5 @@ class LocationRepo :
         finalAddressTemplate?.let {
             transformTemplates()
         }
-    }
-
-    fun setDefaultAddressTemplate() {
-        finalAddressTemplate = getDefaultAddressTemplate()
     }
 }
