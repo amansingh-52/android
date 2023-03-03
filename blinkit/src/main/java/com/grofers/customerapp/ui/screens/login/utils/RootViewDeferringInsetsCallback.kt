@@ -1,4 +1,5 @@
 package com.grofers.customerapp.ui.screens.login.utils
+
 import android.view.View
 import androidx.core.view.OnApplyWindowInsetsListener
 import androidx.core.view.ViewCompat
@@ -40,7 +41,8 @@ import androidx.core.view.WindowInsetsCompat
  */
 class RootViewDeferringInsetsCallback(
     val persistentInsetTypes: Int,
-    val deferredInsetTypes: Int
+    val deferredInsetTypes: Int,
+    private val isInResumeStateCallback: () -> Boolean
 ) : WindowInsetsAnimationCompat.Callback(DISPATCH_MODE_CONTINUE_ON_SUBTREE),
     OnApplyWindowInsetsListener {
     init {
@@ -72,7 +74,9 @@ class RootViewDeferringInsetsCallback(
 
         // Finally we apply the resolved insets by setting them as padding
         val typeInsets = windowInsets.getInsets(types)
-        v.setPadding(typeInsets.left, typeInsets.top, typeInsets.right, typeInsets.bottom)
+        if (isInResumeStateCallback.invoke()) {
+            v.setPadding(typeInsets.left, typeInsets.top, typeInsets.right, typeInsets.bottom)
+        }
 
         // We return the new WindowInsetsCompat.CONSUMED to stop the insets being dispatched any
         // further into the view hierarchy. This replaces the deprecated

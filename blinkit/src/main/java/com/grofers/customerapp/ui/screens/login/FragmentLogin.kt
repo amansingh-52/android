@@ -351,6 +351,9 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
             }
         }
         binding.inputPhone.setOnEditorActionListener(TextView.OnEditorActionListener { v, actionId, _ ->
+            if (!isInResumedState()) {
+                return@OnEditorActionListener false
+            }
             if (actionId == EditorInfo.IME_ACTION_DONE) {
                 binding.inputPhone.clearFocus()
                 onGetOtpAction(null)
@@ -819,7 +822,8 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
     private fun addInsetsListener() {
         val deferringInsetsListener = RootViewDeferringInsetsCallback(
             persistentInsetTypes = WindowInsetsCompat.Type.systemBars(),
-            deferredInsetTypes = WindowInsetsCompat.Type.ime()
+            deferredInsetTypes = WindowInsetsCompat.Type.ime(),
+            isInResumeStateCallback = { isInResumedState() }
         )
         ViewCompat.setWindowInsetsAnimationCallback(binding.root, deferringInsetsListener)
         ViewCompat.setOnApplyWindowInsetsListener(binding.root, deferringInsetsListener)
@@ -872,12 +876,16 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         if (onGlobalLayoutListener == null) {
             binding.apply {
                 onGlobalLayoutListener = ViewTreeObserver.OnGlobalLayoutListener {
+                    if (!isInResumedState())
+                        return@OnGlobalLayoutListener
                     val r = Rect()
                     root.getWindowVisibleDisplayFrame(r)
                     val height = root.context.resources.displayMetrics.heightPixels
                     val diff = height - r.height()
                     if (diff <= 0.15 * height && isKeyboardShown) {
                         valueAnimator?.addUpdateListener { animation: ValueAnimator ->
+                            if (!isInResumedState())
+                                return@addUpdateListener
                             setBottomMargin(
                                 loginButton,
                                 (animation.animatedValue as Int + ResourceUtils.getDimension(if (binding.zHelpText.isVisible) R.dimen.size_6 else R.dimen.dimen_24))
@@ -908,6 +916,9 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
         valueAnimator = ValueAnimator.ofInt(0, heightDiff)?.apply {
             duration = KEYBOARD_ANIM_DURATION
             addUpdateListener { animation: ValueAnimator ->
+                if (!isInResumedState())
+                    return@addUpdateListener
+
                 binding.apply {
                     setBottomMargin(loginButton, (animation.animatedValue as Int).toFloat())
                     setBottomMargin(
