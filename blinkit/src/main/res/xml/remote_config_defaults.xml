@@ -657,6 +657,6 @@
     </entry>
     <entry>
         <key>disable_deeplink_support_check</key>
-        <value>false</value>
+        <value>true</value>
     </entry>
 </defaultsMap>
