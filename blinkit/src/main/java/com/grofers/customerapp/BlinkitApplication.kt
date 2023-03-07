@@ -92,6 +92,8 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
+import com.grofers.customerapp.utils.appupdateutil.InAppUpdateUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
@@ -145,6 +147,9 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
 
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
+
+    @Inject
+    lateinit var inAppUpdateHandler: InAppUpdateHandler
 
     private val quickDeliveryInitModel by lazy {
         InitModel(
@@ -400,6 +405,10 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
 
             override fun getDisableDeeplinkSupportCheck() =
                 remoteConfigUtils.disableDeeplinkSupportCheck
+
+            override fun checkForAppUpdate() {
+                inAppUpdateHandler.checkForUpdate(isForceUpdate = false)
+            }
         }
     }
 
