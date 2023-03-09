@@ -93,7 +93,6 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
-import com.grofers.customerapp.utils.appupdateutil.InAppUpdateUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
@@ -407,7 +406,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
                 remoteConfigUtils.disableDeeplinkSupportCheck
 
             override fun checkForAppUpdate() {
-                inAppUpdateHandler.checkForUpdate(isForceUpdate = false)
+                inAppUpdateHandler.checkForUpdate(isForceUpdate = false, allowMultipleChecks = true)
             }
         }
     }

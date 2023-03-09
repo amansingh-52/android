@@ -99,7 +99,7 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
         }
     }
 
-    override fun checkForUpdate(isForceUpdate: Boolean) {
+    override fun checkForUpdate(isForceUpdate: Boolean, allowMultipleChecks: Boolean) {
         this.isImmediateUpdate = isForceUpdate
         // Create a listener to track request state updates.
         installStateUpdatedListener = InstallStateUpdatedListener { installState ->
@@ -120,7 +120,7 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
         appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
             if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
                 if (updateType == AppUpdateType.IMMEDIATE || !isChecked && updateType == AppUpdateType.FLEXIBLE) {
-                    isChecked = true
+                    isChecked = allowMultipleChecks.not()
                     installStateUpdatedListener?.let { appUpdateManager.registerListener(it) }
                     startUpdateFlow(updateType, appUpdateInfo)
                 }

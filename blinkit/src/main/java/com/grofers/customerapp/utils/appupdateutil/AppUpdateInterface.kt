@@ -5,6 +5,6 @@ import androidx.lifecycle.Lifecycle
 
 interface AppUpdateInterface {
     fun init(lifecycle: Lifecycle, activity: FragmentActivity)
-    fun checkForUpdate(isForceUpdate: Boolean)
+    fun checkForUpdate(isForceUpdate: Boolean, allowMultipleChecks: Boolean = false)
     fun handleActivityResult(resultCode: Int)
 }
