@@ -9,9 +9,7 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.browser.customtabs.CustomTabsIntent.SHARE_STATE_ON
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.grofers.customerapp.R
-import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.GrofersToast
-import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.zomato.commons.helpers.ResourceUtils
 import timber.log.Timber
@@ -21,8 +19,6 @@ import timber.log.Timber
  * Copyright (c) 2022 Blinkit. All rights reserved.
  */
 object ChromeCustomTab {
-
-    val LOG_TAG = ChromeCustomTab.javaClass.simpleName
 
     @JvmStatic
     fun openCustomTab(
@@ -41,7 +37,7 @@ object ChromeCustomTab {
                 loadWhitelistedUrl(context, url, tabBuilder)
             } else {
                 GrofersToast(context).showToastMessage(ResourceUtils.getString(R.string.unknown_url))
-                Log.e(LOG_TAG, IllegalStateException(url), CommonLib.Priority.HIGH)
+                Timber.e(IllegalStateException(url))
             }
         }
     }

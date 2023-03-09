@@ -7,17 +7,18 @@ import android.content.Context;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.PermissionChecker;
 
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager;
 import com.google.gson.reflect.TypeToken;
 import com.grofers.customerapp.base.BaseActivity;
 import com.grofers.customerapp.common.CommonLib;
-import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager;
-import com.zomato.commons.logging.ZCrashLogger;
 
 import java.lang.reflect.Type;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
+
+import timber.log.Timber;
 
 
 public class PermissionUtils {
@@ -113,7 +114,7 @@ public class PermissionUtils {
         try {
             ActivityCompat.requestPermissions((Activity) context, permissions, requestTag);
         } catch (Exception e) {
-            ZCrashLogger.logAndPrintException(e);
+            Timber.e(e);
         }
     }
 

@@ -58,9 +58,9 @@ object ConfigCall {
     val getAppPrimaryConfigData: PrimaryConfigData?
         get() = appPrimaryConfigData
 
-    private val appConfigRefreshFlow = MutableStateFlow<PrimaryConfigData?>(null)
+    private val appConfigRefreshFlow = MutableStateFlow<Pair<PrimaryConfigData,FetchConfigState>?>(null)
 
-    fun getAppConfigRefreshFlow(): StateFlow<PrimaryConfigData?> {
+    fun getAppConfigRefreshFlow(): StateFlow<Pair<PrimaryConfigData,FetchConfigState>?> {
         return appConfigRefreshFlow
     }
 
@@ -146,7 +146,8 @@ object ConfigCall {
 
     private fun shouldFetchFeedInParallelWithConfig(fetchConfigState: FetchConfigState): Boolean {
         return fetchConfigState in listOf(
-            FetchConfigState.APP_LAUNCH_WITH_GPS_ON,
+            FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS,
+            FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE,
             FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION
         )
     }
@@ -155,7 +156,7 @@ object ConfigCall {
         return fetchConfigState in listOf(
             FetchConfigState.PROFILE_LOGIN,
             FetchConfigState.LOGOUT,
-            FetchConfigState.APP_LAUNCH_WITH_GPS_ON,
+            FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS,
             FetchConfigState.ONBOARDING_LOGIN
         )
     }
@@ -202,7 +203,7 @@ object ConfigCall {
             // or no nearest address is selected by auto selection
             this.feedData = feedData
         }
-        appConfigRefreshFlow.emit(configData)
+        appConfigRefreshFlow.emit(Pair(configData, fetchConfigState))
         triggerAppRefresh(fetchConfigState)
         addEnabledFeaturesInAnalytics(configData)
         PreferencesManager.putString(CommonLib.MERCHANT_ID, configData.merchantId.toString())

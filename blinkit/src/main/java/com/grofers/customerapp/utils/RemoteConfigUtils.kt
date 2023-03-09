@@ -12,7 +12,7 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.common.location.models.LocationConfigs
 import com.grofers.customerapp.common.models.cart.DialogBoxData
 import com.grofers.customerapp.common.models.notification.NotificationChannels
-import com.zomato.commons.logging.ZCrashLogger
+import timber.log.Timber
 
 class RemoteConfigUtils {
     private var firebaseRemoteConfig: FirebaseRemoteConfig? = null
@@ -44,7 +44,7 @@ class RemoteConfigUtils {
                 ?.addOnSuccessListener { onSuccess: Void? -> firebaseRemoteConfig?.activate() }
                 ?.addOnFailureListener { e: Exception? ->
                     firebaseRemoteConfig?.activate()
-                    ZCrashLogger.logAndPrintException(e)
+                    Timber.e(e)
                 }
         }
     }

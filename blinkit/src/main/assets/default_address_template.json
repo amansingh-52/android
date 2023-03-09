@@ -1,0 +1,245 @@
+{
+  "templates": [{
+    "fields": [{
+      "type": "location_tags",
+      "id": "tags",
+      "location_tags": {
+        "is_optional": false,
+        "tags": [{
+          "is_selected": true,
+          "title": {
+            "text": "Home"
+          }
+        }, {
+          "is_selected": false,
+          "title": {
+            "text": "Work"
+          }
+        }, {
+          "is_selected": false,
+          "title": {
+            "text": "Hotel"
+          }
+        }, {
+          "is_selected": false,
+          "title": {
+            "text": "Friends & Family"
+          }
+        }, {
+          "other_textfield": {
+            "is_optional": true,
+            "input_type": "text",
+            "is_inactive": false,
+            "placeholder": null
+          },
+          "is_selected": false,
+          "title": {
+            "text": "Other"
+          }
+        }],
+        "error_text": {
+          "text": "Please select your address type"
+        },
+        "title": {
+          "text": "Save address as *"
+        }
+      }
+    }, {
+      "textfield": {
+        "is_optional": false,
+        "input_type": "text",
+        "is_inactive": false,
+        "placeholder": {
+          "text": "Receiver's Name *"
+        },
+        "error_text": {
+          "text": "Please enter the Receiver's Name"
+        }
+      },
+      "type": "textfield",
+      "id": "name"
+    },{
+      "textfield": {
+        "is_optional": false,
+        "input_type": "text",
+        "is_inactive": false,
+        "placeholder": {
+          "text": "Complete address *"
+        },
+        "error_text": {
+          "text": "Please enter your complete address details"
+        }
+      },
+      "type": "textfield",
+      "id": "address"
+    }, {
+      "textfield": {
+        "is_optional": true,
+        "input_type": "alphanumeric",
+        "is_inactive": false,
+        "placeholder": {
+          "text": "Floor (optional)"
+        },
+        "error_text": {
+          "text": ""
+        }
+      },
+      "type": "textfield",
+      "id": "floor"
+    }, {
+      "textfield": {
+        "is_optional": true,
+        "input_type": "text",
+        "is_inactive": false,
+        "placeholder": {
+          "text": "Nearby landmark (optional)"
+        },
+        "error_text": {
+          "text": ""
+        }
+      },
+      "type": "textfield",
+      "id": "landmark"
+    }],
+    "id": 1
+  }, {
+    "fields": [{
+      "type": "location_tags",
+      "id": "tags",
+      "location_tags": {
+        "is_optional": false,
+        "tags": [{
+          "is_selected": false,
+          "title": {
+            "text": "Home"
+          }
+        }, {
+          "is_selected": false,
+          "title": {
+            "text": "Work"
+          }
+        }, {
+          "is_selected": false,
+          "title": {
+            "text": "Hotel"
+          }
+        }, {
+          "is_selected": true,
+          "title": {
+            "text": "Friends & Family"
+          }
+        }, {
+          "other_textfield": {
+            "is_optional": true,
+            "input_type": "text",
+            "is_inactive": false,
+            "placeholder": null
+          },
+          "is_selected": false,
+          "title": {
+            "text": "Other"
+          }
+        }],
+        "error_text": {
+          "text": "Please select your address type"
+        },
+        "title": {
+          "text": "Save address as *"
+        }
+      }
+    }, {
+      "textfield": {
+        "is_optional": false,
+        "input_type": "text",
+        "is_inactive": false,
+        "placeholder": {
+          "text": "Receiver's Name *"
+        },
+        "error_text": {
+          "text": "Please enter the Receiver's Name"
+        }
+      },
+      "type": "textfield",
+      "id": "name"
+    }, {
+      "textfield": {
+        "is_optional": false,
+        "input_type": "numeric",
+        "is_inactive": false,
+        "placeholder": {
+          "text": "Receiver's Phone *"
+        },
+        "error_text": {
+          "text": "Please enter the 10 digit Receiver's Phone"
+        }
+      },
+      "type": "textfield",
+      "id": "phone"
+    }, {
+      "textfield": {
+        "is_optional": false,
+        "input_type": "text",
+        "is_inactive": false,
+        "placeholder": {
+          "text": "Complete address *"
+        },
+        "error_text": {
+          "text": "Please enter your complete address details"
+        }
+      },
+      "type": "textfield",
+      "id": "address"
+    }, {
+      "textfield": {
+        "is_optional": true,
+        "input_type": "alphanumeric",
+        "is_inactive": false,
+        "placeholder": {
+          "text": "Floor (optional)"
+        },
+        "error_text": {
+          "text": ""
+        }
+      },
+      "type": "textfield",
+      "id": "floor"
+    }, {
+      "textfield": {
+        "is_optional": true,
+        "input_type": "text",
+        "is_inactive": false,
+        "placeholder": {
+          "text": "Nearby landmark (optional)"
+        },
+        "error_text": {
+          "text": ""
+        }
+      },
+      "type": "textfield",
+      "id": "landmark"
+    }],
+    "id": 11
+  }],
+  "template_mapping": [{
+    "field_value": "Home",
+    "field_id": "tags",
+    "template_id": 1
+  }, {
+    "field_value": "Work",
+    "field_id": "tags",
+    "template_id": 1
+  }, {
+    "field_value": "Hotel",
+    "field_id": "tags",
+    "template_id": 1
+  }, {
+    "field_value": "Friends & Family",
+    "field_id": "tags",
+    "template_id": 11
+  }, {
+    "field_value": "Other",
+    "field_id": "tags",
+    "template_id": 1
+  }],
+  "default_template_id": 1
+}

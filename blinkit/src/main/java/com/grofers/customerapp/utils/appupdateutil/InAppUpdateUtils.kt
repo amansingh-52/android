@@ -19,14 +19,13 @@ import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.R
-import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.GrofersToast
 import com.grofers.customerapp.common.configcall.ConfigCall
-import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.zomato.commons.helpers.ResourceUtils
+import timber.log.Timber
 import java.lang.ref.WeakReference
 import javax.inject.Inject
 
@@ -39,7 +38,6 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
 
-    private val logTag = InAppUpdateUtils::class.java.simpleName
     private var isImmediateUpdate = false
     private var isChecked = false
     private var appUpdateManager: AppUpdateManager =
@@ -56,13 +54,13 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
                 appUpdateManager
                     .appUpdateInfo
                     .addOnCompleteListener {
-                        Log.d(logTag, "On inAppUpdate Completed")
+                        Timber.i("On inAppUpdate Completed")
                     }
                     .addOnFailureListener {
-                        Log.d(logTag, "On inAppUpdate Failed")
+                        Timber.i("On inAppUpdate Failed")
                     }
                     .addOnSuccessListener { appUpdateInfo ->
-                        Log.d(logTag, "On inAppUpdate Succeed")
+                        Timber.i("On inAppUpdate Succeed")
                         handleAppUpdateDownload(appUpdateInfo)
                     }
             }
@@ -85,7 +83,7 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
                     InAppUpdateHandler.IN_APP_UPDATE_REQUEST_CODE)
             }
         } catch (ignore: IntentSender.SendIntentException) {
-            Log.d(logTag, "Starting app updates failed : ${ignore.message}")
+            Timber.i("Starting app updates failed : ${ignore.message}")
         }
     }
 
@@ -117,7 +115,7 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
             AppUpdateType.FLEXIBLE
         }
 
-        Log.d(logTag, "Checking for in app updates : $updateType")
+        Timber.i("Checking for in app updates : $updateType")
 
         appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
             if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
@@ -148,20 +146,20 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
     override fun handleActivityResult(resultCode: Int) {
         when (resultCode) {
             RESULT_OK -> {
-                Log.d(logTag, "In app update accepted!", CommonLib.Priority.HIGH)
+                Timber.i("In app update accepted!")
                 InteractionAnalytics.trackAction(hashMapOf(Pair(Constants.EVENT_NAME,
                     EventConstants.Name.IN_APP_UPDATE_DIALOG_CLICK),
                     Pair(EventConstants.Key.CLICK_SOURCE,
                         EventConstants.Value.DialogClickSource.POSITIVE_BUTTON)))
             }
             RESULT_IN_APP_UPDATE_FAILED -> {
-                Log.d(logTag, "In app update flow failed!", CommonLib.Priority.HIGH)
+                Timber.i("In app update flow failed!")
                 InteractionAnalytics.trackAction(hashMapOf(Pair(Constants.EVENT_NAME,
                     EventConstants.Name.IN_APP_UPDATE_FAILED)))
                 checkForUpdate(isImmediateUpdate)
             }
             RESULT_CANCELED -> {
-                Log.d(logTag, "In app update cancelled!", CommonLib.Priority.HIGH)
+                Timber.i("In app update cancelled!")
                 ConfigCall.getAppPrimaryConfigData?.inAppUpdateMessage?.let {
                     grofersToast.showToastMessage(it)
                 }
