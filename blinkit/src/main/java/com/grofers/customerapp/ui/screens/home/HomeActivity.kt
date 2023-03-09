@@ -253,11 +253,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 }
             }
 
-            override fun hideLoader() {
-                if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
-                    homeViewModel.removeOverlay()
-                }
-            }
+            override fun hideLoader() {}
 
             override fun failed() {
                 if (canHandleFragmentTransaction()) {
@@ -582,7 +578,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun refreshConfig(fetchConfigState: FetchConfigState) {
-        homeViewModel.setLoadingOverlay()
         intentDeeplink = null
         processedDeeplink = null
         fetchFeedAndConfigs(fetchConfigState, null)
