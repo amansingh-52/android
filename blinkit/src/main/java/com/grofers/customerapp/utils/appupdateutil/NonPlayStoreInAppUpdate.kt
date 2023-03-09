@@ -30,7 +30,12 @@ class NonPlayStoreInAppUpdate @Inject constructor(private val redirectionUrl: St
         activityContext = WeakReference(activity)
     }
 
-    override fun checkForUpdate(isForceUpdate: Boolean, allowMultipleChecks: Boolean) {
+    override fun checkForUpdate(
+        isForceUpdate: Boolean,
+        allowMultipleChecks: Boolean,
+        openSource: String?,
+        isUpdateAvailable: (() -> Unit)?
+    ) {
         when {
             isForceUpdate -> {
                 showForceUpdateDialog()

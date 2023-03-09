@@ -405,8 +405,14 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             override fun getDisableDeeplinkSupportCheck() =
                 remoteConfigUtils.disableDeeplinkSupportCheck
 
-            override fun checkForAppUpdate() {
-                inAppUpdateHandler.checkForUpdate(isForceUpdate = false, allowMultipleChecks = true)
+            override fun checkForAppUpdate(openSource: String?, isUpdateAvailable: (() -> Unit)?) {
+                inAppUpdateHandler.checkForUpdate(
+                    isForceUpdate = false,
+                    allowMultipleChecks = true,
+                    openSource = openSource
+                ) {
+                    isUpdateAvailable?.invoke()
+                }
             }
         }
     }
