@@ -13,7 +13,10 @@ import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constant
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTag
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTagField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
+import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressTextFieldView
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
+import com.blinkit.blinkitCommonsKit.utils.permissions.PermissionRationaleData
+import com.blinkit.blinkitCommonsKit.utils.permissions.PermissionRationaleType
 import com.blinkit.blinkitCommonsKit.tracking.Constants as TrackingConstants
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -22,6 +25,7 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.zomato.commons.common.SingleLiveEvent
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.ui.atomiclib.data.action.ActionItemData
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -134,7 +138,7 @@ class SaveAddressViewModel(
     }
 
     override fun onAddressFieldFocussed(field: AddressField?) {
-        if (field?.text?.isEmpty() == true) {
+        if (field?.text?.isEmpty() == true && field.identifier != AddressTextFieldView.INPUT_FIELD_PHONE_ID) {
             trackFieldClicked(field.identifier, "text")
         }
     }
@@ -156,6 +160,21 @@ class SaveAddressViewModel(
     fun getSelectedTagText(): String {
         return repo.initialLocationTag?.tags?.firstOrNull { it.isSelected == true }?.tagText?.text
             ?: AnalyticsDefaultValue.STRING.value
+    }
+
+    override fun onAddressFieldContactClicked(field: AddressField?) {
+        trackFieldClicked(field?.identifier, AddressTextFieldView.INPUT_FIELD_PHONE_ID)
+        handleClickActionEvent(
+            ActionItemData(
+                actionData = PermissionRationaleData(
+                    true,
+                    PermissionRationaleType.CONTACT,
+                    title = ResourceUtils.getString(com.blinkit.blinkitCommonsKit.R.string.contacts_permission_title),
+                    description = ResourceUtils.getString(com.blinkit.blinkitCommonsKit.R.string.contacts_permission_description),
+                    deniedDescription = ResourceUtils.getString(com.blinkit.blinkitCommonsKit.R.string.contacts_permission_denied_description)
+                )
+            )
+        )
     }
 
     private fun trackTagSelected(tag: AddressTag) {
