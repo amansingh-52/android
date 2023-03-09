@@ -193,6 +193,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private var currentStatusBarConfig: QdStatusBarConfig? = null
     override val permissionRequester = BasePermissionRequester(this, { _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
+    private var updateAerobarVisibilityActionPending:Boolean = false
     private var intentDeeplink: String? = null
     private var processedDeeplink: String? = null
     private val listener = object : OnTabClickedListener {
@@ -257,11 +258,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 }
             }
 
-            override fun hideLoader() {
-                if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
-                    homeViewModel.removeOverlay()
-                }
-            }
+            override fun hideLoader() {}
 
             override fun failed() {
                 fetchFeedAndConfigs(fetchConfigState, null)
@@ -345,12 +342,17 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     override fun onResume() {
         super.onResume()
-        homeViewModel.showAerobarIfPossible(binding.viewPager.currentItem)
-        if (viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment) {
-            CrystalAerobarProvider.updateAerobars(this)
-        }
+        updateAerobarVisibility()
     }
 
+    private fun updateAerobarVisibility() {
+        if (updateAerobarVisibilityActionPending) {
+            binding.aerobarContainer.visibility = View.VISIBLE
+            updateAerobarVisibilityActionPending = false
+        }
+        homeViewModel.showAerobarIfPossible(binding.viewPager.currentItem)
+        CrystalAerobarProvider.updateAerobars(this)
+    }
 
     private fun handleAppsFlyerDeferredDeeplink(deepLinkObj: DeepLink): String? {
         val deeplinkValue1 = deepLinkObj.getStringValue(CommonLib.DEEPLINK_SUB_1)
@@ -579,7 +581,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun refreshConfig(fetchConfigState: FetchConfigState) {
-        homeViewModel.setLoadingOverlay()
         intentDeeplink = null
         processedDeeplink = null
         fetchFeedAndConfigs(fetchConfigState, null)
@@ -1096,8 +1097,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     override fun onAeroBarShown() {
         isAerobarAvailable = true
         homeViewModel.onAeroBarShown()
+        updateAerobarVisibilityActionPending = true
         if (isInResumedState()) {
             binding.aerobarContainer.visibleGoneIf(viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment)
+            updateAerobarVisibilityActionPending = false
         }
     }
 
