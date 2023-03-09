@@ -3,6 +3,9 @@ package com.grofers.customerapp.utils
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTraceAttributes
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.views.CustomDialogBox
@@ -26,6 +29,24 @@ object Utils {
         activity.startActivityForResult(
             intent,
             requestCode
+        )
+    }
+
+    fun putAttributeInAppLaunchTraces(attribute: String) {
+        PerformanceMonitoringManager.putAttribute(
+            PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER,
+            PerformanceTraceAttributes.APP_LAUNCH_TYPE,
+            attribute
+        )
+        PerformanceMonitoringManager.putAttribute(
+            PerformanceTracesConstants.APP_LAUNCH_TO_CONFIG_RESPONSE,
+            PerformanceTraceAttributes.APP_LAUNCH_TYPE,
+            attribute
+        )
+        PerformanceMonitoringManager.putAttribute(
+            PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE,
+            PerformanceTraceAttributes.APP_LAUNCH_TYPE,
+            attribute
         )
     }
 }

@@ -39,7 +39,6 @@ import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHa
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.PageRefreshCallback
 import com.blinkit.blinkitCommonsKit.base.constants.RenderedPage
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
-import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTraceAttributes
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
@@ -132,6 +131,7 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.SplashListener
 import com.grofers.customerapp.utils.SplashUtils
+import com.grofers.customerapp.utils.Utils
 import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.action.ActionManager
@@ -281,7 +281,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         registerForActivityResult(StartActivityForResult()) { result ->
             when (result.resultCode) {
                 Activity.RESULT_OK -> {
-                    putSessionTypeInPerfTrace(AppLaunchType.LOGIN)
+                    Utils.putAttributeInAppLaunchTraces(AppLaunchType.LOGIN.name)
                     onLoginSuccess(
                         intent?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
                             ?: FetchConfigState.ONBOARDING_LOGIN
@@ -305,14 +305,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
             else -> startOnboardingAddressBottomSheet()
         }
-    }
-
-    private fun putSessionTypeInPerfTrace(appLaunchType: AppLaunchType) {
-        PerformanceMonitoringManager.putAttribute(
-            PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER,
-            PerformanceTraceAttributes.APP_LAUNCH_TYPE,
-            appLaunchType.name
-        )
     }
 
     override fun onBackPressed() {
@@ -403,8 +395,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
 
         intentDeeplink?.let {
-            putSessionTypeInPerfTrace(AppLaunchType.DEEPLINK)
-        } ?: putSessionTypeInPerfTrace(AppLaunchType.DEFAULT)
+            Utils.putAttributeInAppLaunchTraces(AppLaunchType.DEEPLINK.name)
+        } ?: Utils.putAttributeInAppLaunchTraces(AppLaunchType.DEFAULT.name)
 
         if (DeeplinkSourceManager.isFromNotification(intent)) {
             handleNotificationAnalytics(intentDeeplink)
