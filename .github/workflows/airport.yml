@@ -16,6 +16,7 @@ env:
   GRADLE_FILE: ${{ vars.GRADLE_FILE }}
   IS_RELEASE_REQUIRED: ${{ contains(github.event.pull_request.labels.*.name, 'Airport-Public') || contains(github.event.pull_request.labels.*.name, 'Airport') }}
   IS_AIRPORT_PUBLIC: ${{ contains(github.event.pull_request.labels.*.name, 'Airport-Public') }}
+  READ_ARTIFACTS_TOKEN: ${{ secrets.READ_ARTIFACTS_TOKEN }}
 
 jobs:
   fail_fast:
