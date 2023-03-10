@@ -25,6 +25,7 @@ env:
   SUB_REPOSITORY: ${{ vars.SUB_REPOSITORY }}
   SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
   GRADLE_FILE: ${{ vars.GRADLE_FILE }}
+  READ_ARTIFACTS_TOKEN: ${{ secrets.READ_ARTIFACTS_TOKEN }}
 
 jobs:
   check-actor:
