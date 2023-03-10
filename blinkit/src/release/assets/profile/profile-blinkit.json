@@ -166,6 +166,17 @@
           },
           {
             "title": {
+              "text": "Notification preferences"
+            },
+            "click_action": {
+              "type": "open_notification_preferences"
+            },
+            "icon": {
+              "code": "e834"
+            }
+          },
+          {
+            "title": {
               "text": "Log out"
             },
             "click_action": {

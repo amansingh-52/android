@@ -11,6 +11,7 @@ object BlinkitPageConstant {
     const val LOGIN = PageConstant.LOGIN
     const val WALLET = PageConstant.WALLET
     const val ORDER_HISTORY = PageConstant.ORDER_HISTORY
+    const val NOTIFICATION_PREFERENCES = PageConstant.NOTIFICATION_PREFERENCES
     const val USER_ADDRESS = "user-address"
     const val ABOUT_US = PageConstant.ABOUT_US
     const val NOTIFICATIONS = "notifications"
