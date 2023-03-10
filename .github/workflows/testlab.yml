@@ -9,6 +9,7 @@ permissions: write-all
 env:
   GITHUB_TOKEN: ${{ secrets.GH_ARGO_TRACK }}
   SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
+  READ_ARTIFACTS_TOKEN: ${{ secrets.READ_ARTIFACTS_TOKEN }}
 
 jobs:
   build:
