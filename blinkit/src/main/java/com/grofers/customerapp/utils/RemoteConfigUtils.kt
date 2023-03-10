@@ -147,8 +147,8 @@ class RemoteConfigUtils {
             val value = firebaseRemoteConfig?.getString(Parameters.NON_SUPPORTED_BLINKIT_DEEPLINKS)
             return try {
                 Gson().fromJson(value, Map::class.java)
-            } catch (e: java.lang.Exception) {
-                e.printStackTrace()
+            } catch (e: Exception) {
+                Timber.e(e)
                 null
             }
         }
