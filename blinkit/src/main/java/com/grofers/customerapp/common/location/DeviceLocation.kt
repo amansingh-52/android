@@ -30,6 +30,7 @@ import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.location.models.LocationConfigs
 import com.grofers.customerapp.common.location.utils.SSIDLocationUtils
+import com.grofers.customerapp.utils.Utils
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -325,17 +326,16 @@ object DeviceLocation : LocationListener {
             if (shouldReturnFetchedLocation()) {
                 hideLoader()
                 gotLocation(location)
+                PerformanceMonitoringManager.putAttribute(
+                    PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH,
+                    PerformanceTraceAttributes.LOCATION_FETCH_TYPE,
+                    locationFetchType.name
+                )
+                Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.LOCATION_FETCH_TYPE, locationFetchType.name)
+                PerformanceMonitoringManager.stopTrace(
+                    PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH
+                )
             }
-
-            PerformanceMonitoringManager.putAttribute(
-                PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH,
-                PerformanceTraceAttributes.LOCATION_FETCH_TYPE,
-                locationFetchType.name
-            )
-
-            PerformanceMonitoringManager.stopTrace(
-                PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH
-            )
         }
     }
 
