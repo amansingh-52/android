@@ -15,6 +15,7 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.quickdelivery.common.preferences.Constants.SharedPrefsKeys.REMOVED_AEROBAR_IDS
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.action.ActionItemData
+import com.zomato.ui.atomiclib.utils.setupBlurViewWithApiVersionCheck
 import eightbitlab.com.blurview.BlurView
 import eightbitlab.com.blurview.RenderScriptBlur
 
@@ -48,10 +49,8 @@ object AeroBar {
         )
         val blurView: BlurView = view.findViewById(R.id.aerobar_blur_view)
         val root = activity.window.decorView.rootView as ViewGroup
-        blurView.setupWith(root)
-            .setBlurAlgorithm(RenderScriptBlur(ResourceUtils.getContext()))
+        blurView.setupBlurViewWithApiVersionCheck(root)
             .setBlurRadius(BLUR_RADIUS)
-            .setHasFixedTransformationMatrix(false)
         val layoutParams = FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             aeroBarHeight

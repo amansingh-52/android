@@ -9,6 +9,7 @@ import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
 import com.blinkit.blinkitCommonsKit.base.api.Constants
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
+import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.models.ApiParams
@@ -33,7 +34,6 @@ import com.grofers.quickdelivery.base.cart.appinformation.AppInformationReposito
 import com.grofers.quickdelivery.common.helpers.AppConfigHelper
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.helpers.isNullOrEmpty
-import com.zomato.commons.logging.ZCrashLogger
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -266,7 +266,7 @@ object ConfigCall {
             secondaryMutableConfigFetched.postValue(true)
             secondaryMutableConfigData.postValue(secondaryConfigData)
             it.userLogProperties?.forEach { map ->
-                ZCrashLogger.setString(map.key, map.value)
+                FirebaseCrashLogger.setKey(map.key, map.value)
             }
         } ?: run {
             secondaryMutableConfigFetched.postValue(false)

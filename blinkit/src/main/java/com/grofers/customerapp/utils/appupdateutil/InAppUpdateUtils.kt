@@ -87,7 +87,7 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
                                 EventConstants.Name.IN_APP_UPDATE_DIALOG_SHOWN
                             ),
                             Pair(
-                                Constants.SOURCE,
+                                Constants.ENTRY_SOURCE,
                                 openSource ?: IN_APP_UPDATE
                             )
                         )
