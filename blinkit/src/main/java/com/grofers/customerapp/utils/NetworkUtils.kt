@@ -7,11 +7,10 @@ import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.text.format.Formatter
-import androidx.core.content.ContextCompat.getSystemService
-import com.zomato.commons.logging.ZLogger
+import timber.log.Timber
 import java.net.InetAddress
 import java.net.NetworkInterface
-import java.util.*
+import java.util.Enumeration
 
 
 object NetworkUtils {
@@ -74,7 +73,7 @@ object NetworkUtils {
                 }
             }
         } catch (ex: Exception) {
-            ZLogger.log(ex)
+            Timber.e(ex)
         }
         return null
     }

@@ -1,6 +1,5 @@
 package com.grofers.customerapp.utils
 
-import com.grofers.customerapp.R as BR
 import android.content.Context
 import android.location.Location
 import android.os.Bundle
@@ -10,9 +9,8 @@ import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
-import com.blinkit.blinkitCommonsKit.models.LocationDetails
-import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
+import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.common.CommonLib
@@ -30,7 +28,6 @@ import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
-import com.grofers.quickdelivery.QuickDeliveryLib
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
@@ -41,21 +38,20 @@ import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import com.zomato.ui.lib.R
+import java.lang.Double.NEGATIVE_INFINITY
+import java.lang.Double.POSITIVE_INFINITY
 import java.util.Locale
-import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
+import com.grofers.customerapp.R as BR
 
 /**
  * Created by Himanshu Yadav
  */
 
 data class AddressRefreshPayload(
-    val address: Address?,
-    val source: MapEntrySource?,
-    val fetchConfigState: FetchConfigState
+    val address: Address?, val source: MapEntrySource?, val fetchConfigState: FetchConfigState
 )
 
 object AddressUtils {
@@ -70,35 +66,25 @@ object AddressUtils {
 
     fun getDisplayString(address: Address?): String {
         val displayString = arrayListOf<String>()
-
         if (address != null && address.id != -1) {
-
-            address.addressLineFirst?.let {
+            address.displayAddressLine.getNotEmpty()?.let {
                 displayString.add(it)
+            } ?: kotlin.run {
+                address.addressLineFirst?.let {
+                    displayString.add(it)
+                }
+                address.addressLineSecond?.let {
+                    displayString.add(it)
+                }
             }
-
-            address.addressLineSecond?.let {
-                displayString.add(it)
-            }
-
         } else {
             address?.displayLineFirst?.let {
                 displayString.add(it)
             }
-
             address?.displayLineSecond?.let {
                 displayString.add(it)
             }
         }
-
-        address?.landmark?.let {
-            displayString.add(it)
-        }
-
-        address?.city?.let {
-            displayString.add(it)
-        }
-
         return displayString.joinToString(separator = ", ")
     }
 
@@ -151,8 +137,7 @@ object AddressUtils {
             MapActivity.startActivity(it, Bundle().apply {
                 updatedEntrySource?.let { source ->
                     putSerializable(
-                        CommonLib.BundleConstants.MAP_ENTRY_SOURCE,
-                        source
+                        CommonLib.BundleConstants.MAP_ENTRY_SOURCE, source
                     )
                 }
                 putSerializable(CommonLib.BundleConstants.MAP_TITLE, screenTitle)
@@ -175,8 +160,7 @@ object AddressUtils {
         return when (addressSelectionType) {
             AddressSelectionType.SOURCE_FEED -> {
                 SearchActivityStarterConfig(
-                    source = source,
-                    sectionsConfig = BaseAddressSectionConfig(
+                    source = source, sectionsConfig = BaseAddressSectionConfig(
                         showCurrentLocation = true,
                         showSavedAddress = true,
                         showAddressSuggestions = true,
@@ -187,8 +171,7 @@ object AddressUtils {
             }
             AddressSelectionType.SOURCE_MAP -> {
                 SearchActivityStarterConfig(
-                    source = source,
-                    sectionsConfig = BaseAddressSectionConfig(
+                    source = source, sectionsConfig = BaseAddressSectionConfig(
                         showCurrentLocation = true,
                         showSavedAddress = false,
                         showAddressSuggestions = true,
@@ -198,10 +181,24 @@ object AddressUtils {
                     )
                 )
             }
-            else -> {
+            AddressSelectionType.SOURCE_LOCATION_FETCHING_FAILURE -> {
                 SearchActivityStarterConfig(
                     source = source,
                     sectionsConfig = BaseAddressSectionConfig(
+                        showCurrentLocation = false,
+                        showSavedAddress = true,
+                        showAddressSuggestions = true,
+                        showRecentSearches = true,
+                        showAddNewAddress = false,
+                        focusKeyboardOnLaunch = false,
+                        showErrorView = true,
+                        heightFactor = 0.75f
+                    )
+                )
+            }
+            else -> {
+                SearchActivityStarterConfig(
+                    source = source, sectionsConfig = BaseAddressSectionConfig(
                         showRecentSearches = false,
                         showAddNewAddress = true,
                         showSavedAddress = true,
@@ -222,8 +219,7 @@ object AddressUtils {
             context, BlinkitPageConstant.SEARCH_ADDRESS.toDeeplink(
                 hashMapOf(
                     CommonLib.BundleConstants.ADDRESS_SELECTION_TYPE to (addressSelectionType?.toString()
-                        ?: ""),
-                    CommonLib.BundleConstants.SOURCE to source.toString()
+                        ?: ""), CommonLib.BundleConstants.SOURCE to source.toString()
                 )
             )
         )
@@ -232,14 +228,10 @@ object AddressUtils {
     val currentLocationItem: RecyclerViewDataInterface = LocationTextIconData(
         title = ZTextData.create(
             textData = TextData(
-                text = ResourceUtils.getString(BR.string.use_current_location),
-                font = TextSizeData(
-                    weight = FontName.SEMI_BOLD,
-                    size = VariationType.VARIATION_400
+                text = ResourceUtils.getString(BR.string.use_current_location), font = TextSizeData(
+                    weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
                 )
-            ),
-            textColorRes = R.color.sushi_green_700,
-            textViewType = ZTextViewType.SEMIBOLD_400
+            ), textColorRes = R.color.sushi_green_700, textViewType = ZTextViewType.SEMIBOLD_400
         ),
         icon = ZIconData.create(
             icon = ResourceUtils.getString(R.string.icon_font_current_location),
@@ -254,29 +246,21 @@ object AddressUtils {
             textData = TextData(
                 text = ResourceUtils.getString(BR.string.saved_address),
                 font = TextSizeData(
-                    weight = FontName.BOLD,
-                    size = VariationType.VARIATION_500
+                    weight = FontName.MEDIUM,
+                    size = VariationType.VARIATION_400
                 ),
-            ),
-            textColorRes = R.color.sushi_black,
-            textViewType = ZTextViewType.BOLD_500
-        ),
-        topSpacing = ResourceUtils.getDimension(BR.dimen.padding_18).toInt()
+            ), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.BOLD_500
+        ), topSpacing = ResourceUtils.getDimension(BR.dimen.padding_18).toInt()
     )
 
     val recentSearchesHeader: RecyclerViewDataInterface = SectionHeaderData(
         title = ZTextData.create(
             textData = TextData(
-                text = ResourceUtils.getString(BR.string.recent_locations),
-                font = TextSizeData(
-                    weight = FontName.BOLD,
-                    size = VariationType.VARIATION_500
+                text = ResourceUtils.getString(BR.string.recent_locations), font = TextSizeData(
+                    weight = FontName.BOLD, size = VariationType.VARIATION_500
                 )
-            ),
-            textColorRes = R.color.sushi_black,
-            textViewType = ZTextViewType.BOLD_500
-        ),
-        topSpacing = ResourceUtils.getDimension(BR.dimen.padding_18).toInt()
+            ), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.BOLD_500
+        ), topSpacing = ResourceUtils.getDimension(BR.dimen.padding_18).toInt()
     )
 
     val seeMoreItem: RecyclerViewDataInterface = SeeMoreData(
@@ -286,50 +270,36 @@ object AddressUtils {
     val addNewAddressItem: RecyclerViewDataInterface = LocationTextIconData(
         title = ZTextData.create(
             textData = TextData(
-                text = "Add New Address",
-                font = TextSizeData(
-                    weight = FontName.REGULAR,
-                    size = VariationType.VARIATION_400
+                text = "Add New Address", font = TextSizeData(
+                    weight = FontName.REGULAR, size = VariationType.VARIATION_400
                 )
-            ),
-            textColorRes = R.color.sushi_green_700,
-            textViewType = ZTextViewType.REGULAR_400
-        ),
-        icon = ZIconData.create(
+            ), textColorRes = R.color.sushi_green_700, textViewType = ZTextViewType.REGULAR_400
+        ), icon = ZIconData.create(
             icon = ResourceUtils.getString(R.string.icon_font_plus),
             colorRes = R.color.sushi_green_700,
             size = ResourceUtils.getDimension(R.dimen.dimen_14).toInt()
-        ),
-        itemType = ViewHolderType.ADD_ADDRESS
+        ), itemType = ViewHolderType.ADD_ADDRESS
     )
 
     val addNewAddressItemV2: RecyclerViewDataInterface = LocationTextIconData(
         title = ZTextData.create(
             textData = TextData(
-                text = "Add New Address",
-                font = TextSizeData(
-                    weight = FontName.SEMI_BOLD,
-                    size = VariationType.VARIATION_400
+                text = "Add New Address", font = TextSizeData(
+                    weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
                 )
-            ),
-            textColorRes = R.color.sushi_green_700,
-            textViewType = ZTextViewType.SEMIBOLD_400
-        ),
-        icon = ZIconData.create(
+            ), textColorRes = R.color.sushi_green_700, textViewType = ZTextViewType.SEMIBOLD_400
+        ), icon = ZIconData.create(
             icon = ResourceUtils.getString(R.string.icon_font_plus),
             colorRes = R.color.sushi_avacado_700,
             size = ResourceUtils.getDimension(R.dimen.dimen_14).toInt()
-        ),
-        itemType = ViewHolderType.ADD_ADDRESS
+        ), itemType = ViewHolderType.ADD_ADDRESS
     )
 
     val myAddressItem: RecyclerViewDataInterface = SectionHeaderData(
         title = ZTextData.create(
             textData = TextData(
-                text = "My Addresses",
-                font = TextSizeData(
-                    weight = FontName.SEMI_BOLD,
-                    size = VariationType.VARIATION_700
+                text = "My Addresses", font = TextSizeData(
+                    weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_700
                 )
             ),
             textColorRes = R.color.sushi_black,
@@ -338,8 +308,7 @@ object AddressUtils {
     )
 
     fun openLaunchLocationSettingsDialog(
-        activity: FragmentActivity,
-        noticeDialogListener: NoticeDialogListener
+        activity: FragmentActivity, noticeDialogListener: NoticeDialogListener
     ) {
         val dialogBox = CustomDialogBox()
         val bundle = Bundle()
@@ -364,12 +333,60 @@ object AddressUtils {
         dialogBox.isCancelable = false
         dialogBox.setNoticeDialogListener(noticeDialogListener)
         dialogBox.show(
-            activity.supportFragmentManager,
-            CommonLib.DialogConstants.LAUNCH_PERM_SETTINGS
+            activity.supportFragmentManager, CommonLib.DialogConstants.LAUNCH_PERM_SETTINGS
         )
     }
 
-    fun updateAppLocation(address: Address?, source: MapEntrySource? = null, fetchConfigState: FetchConfigState) {
+    /**
+     * Ray intersection algorithm
+     */
+    fun isPointInsidePolygon(point: LatLng, polygonPoints: List<LatLng>): Boolean {
+        var maxLat: Double = NEGATIVE_INFINITY
+        var maxLon: Double = NEGATIVE_INFINITY
+        var minLat: Double = POSITIVE_INFINITY
+        var minLon: Double = POSITIVE_INFINITY
+        for (polygonPoint in polygonPoints) {
+            maxLat = maxLat.coerceAtLeast(polygonPoint.latitude)
+            minLat = minLat.coerceAtMost(polygonPoint.latitude)
+            maxLon = maxLon.coerceAtLeast(polygonPoint.longitude)
+            minLon = minLon.coerceAtMost(polygonPoint.longitude)
+        }
+        if (point.latitude > maxLat || point.latitude < minLat || point.longitude > maxLon || point.longitude < minLon) {
+            return false
+        }
+        val outsidePoint = LatLng(point.latitude, maxLon + 0.0001)
+        var intersectionCount = 0
+        for (index in 0 until polygonPoints.size - 1) {
+            val current = polygonPoints[index]
+            val next = polygonPoints[index + 1]
+            if (doRayIntersect(current, next, point, outsidePoint)) {
+                intersectionCount += 1
+            }
+        }
+        return intersectionCount % 2 != 0
+    }
+
+    private fun doRayIntersect(current: LatLng, next: LatLng, point: LatLng, outsidePoint: LatLng): Boolean {
+        // Equation of form Ax + By + C = 0
+        val A1: Double = next.latitude - current.latitude
+        val B1: Double = current.longitude - next.longitude
+        val C1: Double = next.longitude * current.latitude - current.longitude * next.latitude
+        var D1: Double = A1 * point.longitude + B1 * point.latitude + C1
+        var D2: Double = A1 * outsidePoint.longitude + B1 * outsidePoint.latitude + C1
+        if (D1 > 0 && D2 > 0 || D1 < 0 && D2 < 0) {
+            return false
+        }
+        val A2: Double = outsidePoint.latitude - point.latitude
+        val B2: Double = point.longitude - outsidePoint.longitude
+        val C2: Double = outsidePoint.longitude * point.latitude - point.longitude * outsidePoint.latitude
+        D1 = A2 * current.longitude + B2 * current.latitude + C2
+        D2 = A2 * next.longitude + B2 * next.latitude + C2
+        return !(D1 > 0 && D2 > 0 || D1 < 0 && D2 < 0)
+    }
+
+    fun updateAppLocation(
+        address: Address?, source: MapEntrySource? = null, fetchConfigState: FetchConfigState
+    ) {
         if (source == MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH || source == MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH) {
             return
         }
@@ -378,9 +395,7 @@ object AddressUtils {
             ProcessLifecycleOwner.get().lifecycleScope.launch {
                 appAddressRefreshFlow.emit(
                     AddressRefreshPayload(
-                        address = address,
-                        source = source,
-                        fetchConfigState = fetchConfigState
+                        address = address, source = source, fetchConfigState = fetchConfigState
                     )
                 )
             }

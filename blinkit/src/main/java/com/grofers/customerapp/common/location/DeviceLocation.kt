@@ -30,14 +30,14 @@ import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.location.models.LocationConfigs
 import com.grofers.customerapp.common.location.utils.SSIDLocationUtils
-import com.zomato.commons.logging.ZCrashLogger
-import com.zomato.commons.logging.ZLogger
+import com.grofers.customerapp.utils.Utils
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 object DeviceLocation : LocationListener {
     private const val LOCATION_SETTINGS = 111
@@ -185,10 +185,7 @@ object DeviceLocation : LocationListener {
         mLocationSettingsRequest?.let { locationSettingsRequest ->
             mSettingsClient?.checkLocationSettings(locationSettingsRequest)
                 ?.addOnSuccessListener(context as Activity) {
-                    ZLogger.log(
-                        "OnSuccess",
-                        "Reached on Success on Request location"
-                    )
+                    Timber.d("Reached on Success on Request location")
                     requestForLocationIfEnabled()
                 }
                 ?.addOnFailureListener(context) { e ->
@@ -200,7 +197,7 @@ object DeviceLocation : LocationListener {
                             // result in onActivityResult().
                             locationSettingsResolutionRetryCount++
                             if (locationSettingsResolutionRetryCount > locationConfigs.maxResolutionRetryCount) {
-                                ZCrashLogger.logAndPrintException(Throwable("LocationSettingsClient: Max Retries Reached"))
+                                Timber.e(IllegalStateException("LocationSettingsClient: Max Retries Reached"))
                                 locationSettingsResolutionRetryCount = 0
                                 locationResultCallback?.apply {
                                     failed()
@@ -213,7 +210,7 @@ object DeviceLocation : LocationListener {
                                 LOCATION_SETTINGS
                             )
                         } catch (ex: Exception) {
-                            ZCrashLogger.logAndPrintException(ex)
+                            Timber.e(ex)
                             locationResultCallback?.apply {
                                 failed()
                             }
@@ -222,7 +219,7 @@ object DeviceLocation : LocationListener {
                             locationResultCallback?.apply {
                                 failed()
                             }
-                            ZCrashLogger.logAndPrintException(Throwable("LocationSettingsClient: Settings change unavailable"))
+                            Timber.e(IllegalStateException("LocationSettingsClient: Settings change unavailable"))
                         }
                     }
                 }
@@ -256,7 +253,7 @@ object DeviceLocation : LocationListener {
                 lastLocation = it
             }
             addOnFailureListener {
-                ZCrashLogger.logAndPrintException(it)
+                Timber.e(it)
             }
         }
         context?.get()?.let {
@@ -279,7 +276,7 @@ object DeviceLocation : LocationListener {
                         locationResultCallback?.apply {
                             hideLoader()
                             failed()
-                            ZCrashLogger.logAndPrintException(Throwable("Fetching last location failed"))
+                            Timber.e(IllegalStateException("Fetching last location failed"))
                         }
                     }
                     isFallbackLocationJobCompleted = true
@@ -329,17 +326,16 @@ object DeviceLocation : LocationListener {
             if (shouldReturnFetchedLocation()) {
                 hideLoader()
                 gotLocation(location)
+                PerformanceMonitoringManager.putAttribute(
+                    PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH,
+                    PerformanceTraceAttributes.LOCATION_FETCH_TYPE,
+                    locationFetchType.name
+                )
+                Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.LOCATION_FETCH_TYPE, locationFetchType.name)
+                PerformanceMonitoringManager.stopTrace(
+                    PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH
+                )
             }
-
-            PerformanceMonitoringManager.putAttribute(
-                PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH,
-                PerformanceTraceAttributes.LOCATION_FETCH_TYPE,
-                locationFetchType.name
-            )
-
-            PerformanceMonitoringManager.stopTrace(
-                PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH
-            )
         }
     }
 

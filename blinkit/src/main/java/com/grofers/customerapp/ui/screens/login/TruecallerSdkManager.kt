@@ -10,7 +10,7 @@ import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.truecaller.android.sdk.ITrueCallback
 import com.truecaller.android.sdk.TruecallerSDK
 import com.truecaller.android.sdk.TruecallerSdkScope
-import com.zomato.commons.logging.ZCrashLogger
+import timber.log.Timber
 
 class TruecallerSdkManager {
     fun initTruecaller(
@@ -56,7 +56,7 @@ class TruecallerSdkManager {
         return try {
             TruecallerSDK.getInstance()
         } catch (e: RuntimeException) {
-            ZCrashLogger.logAndPrintException(e)
+            Timber.e(e)
             initTruecaller(context, callback, remoteConfigUtils)
             TruecallerSDK.getInstance()
         }

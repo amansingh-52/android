@@ -21,16 +21,15 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.models.notification.NotificationChannels
 import com.grofers.customerapp.common.toHashMap
-import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.tracking.Constants
+import timber.log.Timber
 import java.util.concurrent.TimeUnit
 import kotlin.math.ceil
 import kotlin.math.pow
 
 private const val DEFAULT_GROUP_ID = "default"
 private const val DEFAULT_GROUP_NAME = "Grofers"
-private const val TAG = "CleverTap Module"
 private const val CAMPAIGN_ID = "campaign_id"
 private const val NOTIFICATION_TYPE = "notification_type"
 private const val WZRK_ID = "wzrk_id"
@@ -58,8 +57,8 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
     override fun onNotificationClickedPayloadReceived(payload: HashMap<String, Any?>) {
         try {
             notificationClicked(getEventProperties(payload))
-        } catch (t: Throwable) {
-            Log.e(TAG, t.message, CommonLib.Priority.MEDIUM)
+        } catch (e: Throwable) {
+            Timber.e(e)
         }
     }
 
@@ -128,13 +127,13 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
     fun handleNotification(payloadBundle: Bundle?) {
         try {
             if(payloadBundle == null) {
-                Log.e(TAG, "Payload bundle is null", CommonLib.Priority.MEDIUM)
+                Timber.e(Throwable("Payload bundle is null"))
                 return
             }
 
             when {
                 NotificationUtil.ignoreCTPayload(payloadBundle) -> {
-                    Log.e(TAG, "Ignore payload: $payloadBundle", CommonLib.Priority.HIGH)
+                    Timber.e(Throwable("Ignore payload: $payloadBundle"))
                 }
                 else -> {
                     payloadBundle.putString(
@@ -164,14 +163,14 @@ object ClevertapManager : CTPushNotificationListener, CTPushAmpListener {
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "handleNotification: $payloadBundle", CommonLib.Priority.MEDIUM)
+            Timber.e(Throwable("handleNotification: $payloadBundle"))
         }
     }
 
     override fun onPushAmpPayloadReceived(extras: Bundle?) {
         extras?.let {
             handleNotification(it)
-            Log.e(TAG, "onPushAmpPayloadReceived: $extras", CommonLib.Priority.HIGH)
+            Timber.e(Throwable("onPushAmpPayloadReceived: $extras"))
         }
     }
 }
@@ -198,11 +197,7 @@ class NotificationDeferWorker constructor(
             (entry.value as? String)?.let {
                 payloadBundle.putString(entry.key, it)
             } ?: kotlin.run {
-                Log.e(
-                    "NOTIF_PROP_DROPPED",
-                    "The value was not string for the key - " + entry.key,
-                    CommonLib.Priority.VERY_HIGH
-                )
+                Timber.e(Throwable("The value was not string for the key - " + entry.key))
             }
         }
         CleverTapAPI.createNotification(

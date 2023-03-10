@@ -19,18 +19,12 @@
     <string name="scheme_https">https</string>
 
     <!-- Phone login -->
-    <string name="str_phone_verification_text">We will send an SMS with a verification code to this number</string>
-    <string name="get_otp">Get verification code</string>
     <string name="otp_sent">We\'ve sent a verification code to &lt;br /&gt; &lt;b> +91 %s &lt;/b></string>
-    <string name="str_verification_code">Verification code</string>
-    <string name="enter_number">Enter number</string>
-    <string name="enter_code">Enter code</string>
     <string name="resend_otp">Resend verification code</string>
     <string name="resend_otp_in">Resend verification code in</string>
     <string name="didnt_receive_code">Didn\'t receive code</string>
     <string name="resend_sms_in">Resend OTP in %s</string>
     <string name="resend_sms">Resend OTP</string>
-    <string name="one_tap_otp_sent" formatted="false">%s has sent an SMS with an activation code to +91 %s</string>
     <string name="request_timed_out">Request timed out. Please try again later</string>
     <string name="cant_read_otp">Could not detect OTP. Please enter manually</string>
     <string name="only_enter_ten_digits">You can only enter 10 digits</string>
@@ -38,25 +32,18 @@
     <!--GPS Prompt constants-->
     <string name="permission_off_title">Location permission is off</string>
     <string name="permission_off_cta_text">Enable</string>
-    <string name="location_off_title">Device location is off</string>
+    <string name="retry_text">Retry</string>
+    <string name="location_fetching_failed">Sorry, we were not able to detect your location</string>
     <string name="location_off_description">Please enable device location for faster and hassle-free delivery</string>
-    <string name="location_off_cta_text">Turn on</string>
-    <string name="continue_with_text">Continue with %1$s</string>
     <string name="continue_text">Continue</string>
-    <string name="z_login_text">Login with Zomato</string>
-    <string name="terms_and_privacy">By continuing, you agree to our terms of service &amp; privacy policy</string>
     <string name="terms">Terms of service</string>
     <string name="privacy_policy">Privacy policy</string>
     <string name="login_text">Login with</string>
 
     <!-- Choose Location Screen-->
-    <string name="where_do_you_want_your_delivery">Where do you want your delivery?</string>
     <string name="set_location_manually">Set location manually</string>
     <string name="search_for_delivery_location">Search delivery location</string>
-    <string name="check_for_spelling_errors">Check for spelling errors or search for a nearby location</string>
     <string name="location_not_found">Location not found</string>
-    <string name="select_localities_in">We deliver in select locations in %s</string>
-    <string name="detect_my_location">Detect my location</string>
 
     <!--onboarding-->
     <string name="skip_login">Skip login</string>
@@ -64,14 +51,10 @@
     <string name="login_signup_heading"> Log in or sign up </string>
     <string name="or_text">OR</string>
     <string name="enter_mobile_num"><b> Enter mobile number </b></string>
-    <string name="truecaller_choice_text"> or Log in via </string>
     <string name="phone_number_choice_text">or login with phone number</string>
     <string name="z_login_info_text">Access your saved addresses from Zomato automatically!</string>
     <string name="isd_ind">+91</string>
     <string name="unable_to_request_otp"> Unable to request verification code, please retry. </string>
-
-    <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
 
     <string name="profile">Profile</string>
     <string name="profile_header_title">My account</string>
@@ -81,7 +64,6 @@
     <string name="nothing_here">Nothing here yet</string>
     <string name="no_balance">No balance</string>
     <string name="empty_order">Oops, you haven’t placed an order yet</string>
-    <string name="no_saved_address">You have no saved addresses</string>
     <string name="add_address">Add Address</string>
     <string name="select_loaction">Manually select your location</string>
     <string name="no_internet">No internet connection</string>
@@ -109,21 +91,19 @@
     <string name="otp_verification_title">OTP verification</string>
     <string name="confirm_location_title">Confirm location</string>
     <string name="edit_address_title">Edit Address</string>
+    <string name="save_address">Save address</string>
     <string name="try_again">Try again</string>
 
     <string name="title_aboutUs">About Us</string>
-    <string name="title_wallet">Wallet</string>
     <string name="wallet_balance">Balance ₹%s</string>
     <string name="wallet_details_title">Wallet details</string>
     <string name="available_balance">Available balance</string>
     <string name="transaction_history">Transaction history</string>
 
-    <string name="about_us_url">https://grofers.com/aboutus</string>
     <string name="about_us_v">v%1$s</string>
 
     <string name="search">Search</string>
 
-    <string name="contacts_perm_never_ask_msg">You have denied permission to access contacts. Please enable it from the \'Settings\' section of your phone.</string>
     <string name="location_perm_post_never_ask_msg">You have denied the location permission. Please enable it from the \'Settings\' section of your phone.</string>
     <string name="location_permission_denied">Location permission denied</string>
     <string name="location_fetch_failed">Device location fetching failed, retry or search for a location</string>
@@ -133,22 +113,17 @@
     <string name="bullet">\u2022</string>
     <string name="your_order_will_be_delivered_here">Your order will be delivered here</string>
     <string name="enter_the_verification_code_sent_to">Enter the verification code sent to</string>
-    <string name="aerobar_action_text_view">View</string>
     <string name="waiting_for_location">Waiting for location</string>
 
     <string name="icon_home_line">E828</string>
-    <string name="icon_category_line">EA07</string>
-    <string name="icon_search">E929</string>
-    <string name="icon_offer_line">E8D8</string>
-    <string name="icon_profile_user">E8D9</string>
 
     <string name="qd_icon_font_back_arrow">E923</string>
 
     <string name="share_app_message">Download Blinkit app at %s</string>
     <string name="my_inbox">My notifications</string>
-    <string name="your_order">Your order - #</string>
     <string name="verification_failed">Verification failed</string>
     <string name="enter_complete_address">Enter complete address</string>
+    <string name="edit_address_details">Edit address details</string>
     <string-array name="qd_shimmer_phrases_array">
         <item>Everything you need, delivered in minutes</item>
     </string-array>
@@ -160,14 +135,6 @@
     <string name="blinkit_app_force_update_desc">To use this app, download the latest version</string>
     <string name="blinkit_app_update_desc">Blinkit recommends that you update to the latest version</string>
 
-    <string name="host_branch_grfs">grfs.in</string>
-    <string name="host_branch_grfs_alter">grfs-alternate.in</string>
-    <string name="host_branch_blint">blnkt.in</string>
-    <string name="host_branch_blinkt_alter_in">blnkt-alternate.in</string>
-    <string name="host_branch_blint_com">blnkt.com</string>
-    <string name="host_branch_blinkt_alter_com">blnkt-alternate.com</string>
-    <string name="host_branch_link_blinkit_com">link.blinkit.com</string>
-    <string name="host_branch_blnkt_alter_com">blnkt-alternate.com</string>
     <string name="confirm_location">Confirm Location</string>
     <string name="unknown_url">Unknown Url</string>
     <string name="login_terms"> By continuing, you agree to our Terms of service &amp; Privacy policy</string>
@@ -178,7 +145,7 @@
 
     <!--Dev Options-->
     <string name="hint_server">"Set sever name"</string>
-    <string name="kong_server">"kong-mft-*.stage-ore-k8s.grofer.io/"</string>
+    <string name="kong_server">"kong-mft-*.public-stage-ore-k8s.grofer.io/"</string>
     <string name="environment">Environment</string>
     <string name="mft_server">MFT server</string>
     <string name="mft_server_name">MFT server name</string>
@@ -189,7 +156,6 @@
     <string name="app_version">App version</string>
     <string name="dev_options">Dev options</string>
     <string name="user_id">User id</string>
-    <string name="access_token">Access Token</string>
     <string name="leak_canary">Leak canary</string>
     <string name="submit">Submit</string>
     <string name="deeplink">Deeplink</string>

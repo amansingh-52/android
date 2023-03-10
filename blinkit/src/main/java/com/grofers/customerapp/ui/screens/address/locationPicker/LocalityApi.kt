@@ -1,17 +1,17 @@
 package com.grofers.customerapp.ui.screens.address.locationPicker
 
+import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.common.api.ApiConstants
 import com.grofers.customerapp.service.api.Constants
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
-import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
+import com.grofers.customerapp.ui.screens.address.locationPicker.models.SaveAddressResponse
 import retrofit2.Call
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
-import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -22,20 +22,18 @@ interface LocalityApi {
         @Query(ApiConstants.Params.QUERY_PARAM_LATITUDE) lat: String?,
         @Query(ApiConstants.Params.QUERY_PARAM_LONGITUDE) lon: String?,
         @Query(ApiConstants.Params.QUERY_PARAM_POI) poi: Boolean?,
+        @Query(ApiConstants.Params.QUERY_PARAM_ADDRESS_ID) addressId: Int?,
     ): ApiLocationInfoResponse
 
-    @get:GET("v3/address")
+    @get:GET(Constants.GrofersApi.PATH_ADDRESSES_V3)
     val userAddresses: Call<AddressList>?
 
-    @GET(Constants.GrofersApi.PATH_ADDRESSES)
+    @GET(Constants.GrofersApi.PATH_ADDRESSES_V3)
     suspend fun getUserAddressList(): AddressList
 
-    @DELETE("v3/address/{addressId}")
+    @DELETE("${Constants.GrofersApi.PATH_ADDRESSES_V3}/{addressId}")
     suspend fun deleteUserAddress(@Path("addressId") addressID: String): Response<Any?>
 
-    @PUT("v3/address/{addressId}")
-    suspend fun editAddress(@Path("addressId") addressID: String, @Body address: Address): Address
-
-    @POST("v3/address")
-    suspend fun saveUserAddress(@Body address: Address): Address
+    @POST(Constants.GrofersApi.PATH_ADDRESSES_V4)
+    suspend fun saveUserAddress(@Body address: Address): SaveAddressResponse
 }

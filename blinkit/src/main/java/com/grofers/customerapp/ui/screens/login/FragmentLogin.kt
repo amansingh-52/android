@@ -87,7 +87,6 @@ import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
 import com.grofers.quickdelivery.service.store.appsFlyer.selectors.getAppsFlyerDeeplinkState
 import com.zomato.commons.helpers.ResourceUtils
-import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.sushilib.utils.theme.ResourceThemeResolver
@@ -105,6 +104,7 @@ import com.zomato.ui.atomiclib.utils.setIconData
 import com.zomato.ui.atomiclib.utils.setTextData
 import kotlinx.coroutines.flow.collectLatest
 import payments.zomato.setBottomMargin
+import timber.log.Timber
 
 class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListener {
     private var isPhoneInputFocused = false
@@ -466,7 +466,7 @@ class FragmentLogin : BaseFragment<BFragmentLoginBinding>(), View.OnClickListene
             }
             return canZomatoAppHandleLoginConsent && isUserLoggedInOnZomato
         } catch (e: Exception) {
-            ZCrashLogger.logAndPrintException(e)
+            Timber.e(e)
         }
         return false
     }

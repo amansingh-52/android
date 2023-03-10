@@ -108,7 +108,8 @@ class LocationDetailVH(
                             font = TextSizeData(
                                 weight = FontName.REGULAR,
                                 size = VariationType.VARIATION_400
-                            )
+                            ),
+                            maxLines = 3
                         ),
                         textColorRes = R.color.sushi_black,
                         textViewType = ZTextViewType.REGULAR_400
@@ -122,7 +123,8 @@ class LocationDetailVH(
                             font = TextSizeData(
                                 weight = FontName.REGULAR,
                                 size = VariationType.VARIATION_300
-                            )
+                            ),
+                            maxLines = 3
                         ),
                         textColorRes = R.color.sushi_grey_900,
                         textViewType = ZTextViewType.REGULAR_300

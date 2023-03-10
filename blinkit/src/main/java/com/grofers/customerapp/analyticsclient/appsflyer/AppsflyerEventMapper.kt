@@ -8,9 +8,9 @@ import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.zomato.commons.logging.ZCrashLogger
 import org.json.JSONArray
 import org.json.JSONObject
+import timber.log.Timber
 
 const val CONTENT_TYPE_PRODUCT = "product,local_service_business"
 
@@ -108,7 +108,7 @@ class AppsflyerEventMapper : EventNameMapper<String> {
             }
             jsonArray.put(contentObj)
         } catch (e: Exception) {
-            ZCrashLogger.logAndPrintException(e)
+            Timber.e(e)
         }
         return jsonArray.toString()
     }
@@ -148,10 +148,10 @@ class AppsflyerEventMapper : EventNameMapper<String> {
             return "${merchantId}_${productId.toString().substringBefore('.')}"
         }
         if (productId == null) {
-            ZCrashLogger.logAndPrintException(Throwable("Product Id not Found"))
+            Timber.e(Throwable("Product Id not Found"))
         }
         if (merchantId.isEmpty()) {
-            ZCrashLogger.logAndPrintException(Throwable("Merchant Id not Found"))
+            Timber.e(Throwable("Merchant Id not Found"))
         }
         return AnalyticsDefaultValue.STRING.value
     }

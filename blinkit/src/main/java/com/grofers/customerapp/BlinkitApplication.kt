@@ -1,6 +1,7 @@
 package com.grofers.customerapp
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.Application
@@ -21,9 +22,11 @@ import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.Performance
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common
+import com.blinkit.blinkitCommonsKit.base.timber.DebugTree
+import com.blinkit.blinkitCommonsKit.base.timber.LoggerTree
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.LocationDetails
 import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
@@ -45,6 +48,7 @@ import com.google.android.libraries.places.api.Places
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
+import com.google.gson.JsonElement
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.AnalyticsHostAppConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitConstants
@@ -68,7 +72,6 @@ import com.grofers.customerapp.common.helpers.DbMigrationHelper
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.common.logoutCall.AppLogout
-import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.devoptions.LeakCanaryInitializer
 import com.grofers.customerapp.network.BlinkitNetworkKit
 import com.grofers.customerapp.service.database.DatabaseManager
@@ -91,7 +94,6 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
-import com.grofers.quickdelivery.base.action.blinkitaction.deserializer.BlinkitActionKey
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.InitModel
@@ -100,7 +102,9 @@ import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
+import com.grofers.quickdelivery.ui.pagetransformer.UniversalPageTransformer
 import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
+import com.grofers.quickdelivery.ui.screens.pdp.models.PdpResponse
 import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.commons.common.NetworkCommunicator
@@ -128,13 +132,13 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
+import org.json.JSONObject
 import payments.zomato.paymentkit.common.PaymentsGlobalStore
+import timber.log.Timber
 import javax.inject.Inject
 
 @HiltAndroidApp
 class BlinkitApplication : Application(), Configuration.Provider, NetworkCommunicator {
-
-    private val TAG: String = BlinkitApplication::class.java.simpleName
 
     @EntryPoint
     @InstallIn(SingletonComponent::class)
@@ -186,6 +190,13 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             override fun getFetchedFeedData(): CwBasePageResponse? {
                 return ConfigCall.mFeedData as? CwBasePageResponse
             }
+
+            override suspend fun getTransformedPage(
+                response: JsonElement,
+                apiParams: ApiParams
+            ): CwBasePageResponse? {
+                return UniversalPageTransformer().transformPage(response, apiParams)
+            }
         }
     }
 
@@ -205,7 +216,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
                     apiExceptionData.params[NetworkLoggingUtil.STATUS_CODE],
                     apiExceptionData.params["endpoint"]
                 )
-                ZCrashLogger.logMessage(logMessage)
+                Timber.i(logMessage)
             }
 
             override fun getFetchedFeedData(): FeedResponse? {
@@ -410,6 +421,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             remoteConfigUtils.init()
 
             ZCrashLogger.initCrashlytics(true)
+            initLogger()
 
             PreferencesManager.init(this)
 
@@ -473,6 +485,14 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
         }
     }
 
+    private fun initLogger() {
+        if (BuildConfig.DEBUG) {
+            Timber.plant(LoggerTree(), DebugTree())
+        } else {
+            Timber.plant(LoggerTree())
+        }
+    }
+
     private fun initLeakCanary() {
         if (BuildConfig.DEBUG) {
             LeakCanaryInitializer.configureLeakCanary()
@@ -501,6 +521,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
         )
     }
 
+    @SuppressLint("ZCrashLoggerLogUsage")
     private fun isMainProcess(): Boolean {
         try {
             (getSystemService(ACTIVITY_SERVICE) as? ActivityManager)?.let {
@@ -514,7 +535,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
                 }
             }
         } catch (e: Exception) {
-            Log.e(TAG, "isMainProcess: ${e.message}", CommonLib.Priority.HIGH)
+            ZCrashLogger.logAndPrintException(Throwable("isMainProcess: ${e.message}"))
         }
         return false
     }
@@ -550,7 +571,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
                         )
                     }
                 } ?: run {
-                    ZCrashLogger.logAndPrintException(Throwable("userPsuedoId is null"))
+                    Timber.e(Throwable("userPsuedoId is null"))
                 }
             }
         }

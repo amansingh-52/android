@@ -14,3 +14,5 @@ project(':blinkit-commons-kit').projectDir = new File(settingsDir,'quick-deliver
 include ':blinkit-commons-code'
 project(':blinkit-commons-code').projectDir = new File(settingsDir,'quick-delivery-sdk/blinkit-commons-code')
 
+include ':lint-rules'
+project(':lint-rules').projectDir = new File(settingsDir, 'quick-delivery-sdk/lint-rules')

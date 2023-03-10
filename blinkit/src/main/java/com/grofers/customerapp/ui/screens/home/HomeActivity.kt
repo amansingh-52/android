@@ -39,6 +39,7 @@ import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHa
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.PageRefreshCallback
 import com.blinkit.blinkitCommonsKit.base.constants.RenderedPage
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTraceAttributes
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
@@ -48,6 +49,7 @@ import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys.NOTIFICATION_PERMISSION_STATE
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
+import com.blinkit.blinkitCommonsKit.common.models.LocationFetchType
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.PromptType
@@ -60,6 +62,7 @@ import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.NotificationPermissionState
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.blinkit.blinkitCommonsKit.utils.getSerializable
@@ -73,6 +76,7 @@ import com.blinkit.commonWidgetizedUiKit.ui.data.utils.InfoStripDataHolder
 import com.blinkit.commonWidgetizedUiKit.ui.updateStatusBarColor
 import com.blinkit.commonWidgetizedUiKit.ui.view.models.ToolBarconfigListener
 import com.blinkit.commonWidgetizedUiKit.ui.viewmodel.CommonWidgetizedSharedViewModel
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
@@ -81,6 +85,7 @@ import com.grofers.blinkitanalytics.identification.model.SessionLaunchModel
 import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
+import com.grofers.customerapp.base.DEEPLINK_MODEL
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
@@ -94,7 +99,6 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.isAppFlyersLink
 import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.common.visibleGoneIf
-import com.grofers.customerapp.core.logger.Log
 import com.grofers.customerapp.databinding.ActivityHomeBinding
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarHelper
@@ -113,6 +117,9 @@ import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSearchFragment
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSelectedListener
+import com.grofers.customerapp.ui.screens.address.map.MapActivity
+import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivityModel
+import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressBottomSheet
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.interfaces.ILoginInteractor
 import com.grofers.customerapp.ui.screens.login.interfaces.ILogoutInteractor
@@ -138,7 +145,6 @@ import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowAction
 import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
 import com.grofers.quickdelivery.ui.customViews.aerobar.CrystalAerobarProvider
 import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
-import com.zomato.android.zmediakit.utils.showToast
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.logging.ZCrashLogger
@@ -157,7 +163,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import java.util.*
+import java.util.Locale
+import java.util.UUID
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -186,8 +193,9 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     private var isFeedRendered = false
     private val localPageId = UUID.randomUUID().toString().hashCode()
     private var currentStatusBarConfig: QdStatusBarConfig? = null
-    override val permissionRequester = BasePermissionRequester(this, {}, {})
+    override val permissionRequester = BasePermissionRequester(this, { _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
+    private var updateAerobarVisibilityActionPending:Boolean = false
     private var intentDeeplink: String? = null
     private var processedDeeplink: String? = null
     private val listener = object : OnTabClickedListener {
@@ -229,7 +237,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private val deviceLocationResultCallback by lazy {
-        var fetchConfigState = FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION
+        var fetchConfigState = FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE
         object : DeviceLocationResultCallback {
             override fun gotLocation(location: Location?) {
                 super.gotLocation(location)
@@ -241,7 +249,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                             lon = location.longitude
                         )
                     )
-                    fetchConfigState = FetchConfigState.APP_LAUNCH_WITH_GPS_ON
+                    fetchConfigState = FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS
                 }
                 fetchFeedAndConfigs(fetchConfigState, selectedAddress)
             }
@@ -252,19 +260,18 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 }
             }
 
-            override fun hideLoader() {
-                if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
-                    homeViewModel.removeOverlay()
-                }
-            }
+            override fun hideLoader() {}
 
             override fun failed() {
-                if (canHandleFragmentTransaction()) {
-                    showToast(ResourceUtils.getString(R.string.location_fetch_failed))
-                    openAddressBottomSheet()
-                }
+                fetchFeedAndConfigs(fetchConfigState, null)
             }
         }
+    }
+
+    private fun openSearchAddressBottomSheet() {
+        SearchAddressBottomSheet.newInstance(Bundle().apply {
+            putSerializable(DEEPLINK_MODEL, SearchAddressActivityModel(starterConfig = AddressUtils.getSearchActivityConfig(AddressSelectionType.SOURCE_LOCATION_FETCHING_FAILURE)))
+        }).show(supportFragmentManager, SEARCH_ADDRESS_BOTTOM_SHEET_TAG)
     }
 
     private val viewPagerAdapter by lazy { HomeFragmentStateAdapter(this) }
@@ -273,7 +280,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         registerForActivityResult(StartActivityForResult()) { result ->
             when (result.resultCode) {
                 Activity.RESULT_OK -> {
-                    Utils.putAttributeInAppLaunchTraces(AppLaunchType.LOGIN.name)
+                    Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.LOGIN.name)
                     onLoginSuccess(
                         intent?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
                             ?: FetchConfigState.ONBOARDING_LOGIN
@@ -295,7 +302,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 setDeviceLocationResultCallback(deviceLocationResultCallback)
             }
 
-            else -> openAddressBottomSheet()
+            else -> startOnboardingAddressBottomSheet()
         }
     }
 
@@ -337,12 +344,17 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
 
     override fun onResume() {
         super.onResume()
-        homeViewModel.showAerobarIfPossible(binding.viewPager.currentItem)
-        if (viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment) {
-            CrystalAerobarProvider.updateAerobars(this)
-        }
+        updateAerobarVisibility()
     }
 
+    private fun updateAerobarVisibility() {
+        if (updateAerobarVisibilityActionPending) {
+            binding.aerobarContainer.visibility = View.VISIBLE
+            updateAerobarVisibilityActionPending = false
+        }
+        homeViewModel.showAerobarIfPossible(binding.viewPager.currentItem)
+        CrystalAerobarProvider.updateAerobars(this)
+    }
 
     private fun handleAppsFlyerDeferredDeeplink(deepLinkObj: DeepLink): String? {
         val deeplinkValue1 = deepLinkObj.getStringValue(CommonLib.DEEPLINK_SUB_1)
@@ -387,8 +399,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
 
         intentDeeplink?.let {
-            Utils.putAttributeInAppLaunchTraces(AppLaunchType.DEEPLINK.name)
-        } ?: Utils.putAttributeInAppLaunchTraces(AppLaunchType.DEFAULT.name)
+            Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.DEEPLINK.name)
+        } ?: Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.DEFAULT.name)
 
         if (DeeplinkSourceManager.isFromNotification(intent)) {
             handleNotificationAnalytics(intentDeeplink)
@@ -422,26 +434,21 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         AppsFlyerLib.getInstance().subscribeForDeepLink {
             when (it.status) {
                 DeepLinkResult.Status.FOUND -> {
-                    ZCrashLogger.logMessage("Deep link found")
+                    Timber.i("Deep link found")
                 }
                 DeepLinkResult.Status.NOT_FOUND -> {
-                    ZCrashLogger.logAndPrintException(Throwable("Deep link not found : $it + $intentDeeplink"))
+                    Timber.e(Throwable("Deep link not found : $it + $intentDeeplink"))
                     return@subscribeForDeepLink
                 }
                 else -> {
-                    Log.e(
-                        "Appsflyer Error",
-                        DeeplinkException(it.error.name),
-                        CommonLib.Priority.HIGH
-                    )
-                    ZCrashLogger.logAndPrintException(Throwable(DeeplinkException("Appsflyer Error ${it.error.name}")))
+                    Timber.tag("Appsflyer Error").e(DeeplinkException(it.error.name))
                     return@subscribeForDeepLink
                 }
             }
             val deepLinkObj = it.deepLink
             try {
                 val deeplink = handleAppsFlyerDeferredDeeplink(deepLinkObj)
-                ZCrashLogger.logMessage("The DeepLink data is: $deeplink")
+                Timber.i("The DeepLink data is: $deeplink")
                 if (!TextUtils.isEmpty(deeplink)) {
                     saveDeeplinkFromUrl(deeplink)
                     if (requiresCustomHandling(deeplink)) {
@@ -454,7 +461,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     }
                 }
             } catch (e: java.lang.Exception) {
-                ZCrashLogger.logAndPrintException(Throwable("Appsflyer DeepLink object parsing error : ${e.message}"))
+                Timber.e(Throwable("Appsflyer DeepLink object parsing error : ${e.message}"))
                 return@subscribeForDeepLink
             }
         }
@@ -576,7 +583,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun refreshConfig(fetchConfigState: FetchConfigState) {
-        homeViewModel.setLoadingOverlay()
         intentDeeplink = null
         processedDeeplink = null
         fetchFeedAndConfigs(fetchConfigState, null)
@@ -689,7 +695,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             ConfigCall.getAppConfigRefreshFlow().collectLatest {
                 it?.let {
                     homeViewModel.removeOverlay()
-                    when (it.isServiceArea) {
+                    when (it.first.isServiceArea) {
                         false -> handleNonServiceableCase()
                         else -> redirectToHome(it)
                     }
@@ -882,6 +888,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 remoteConfigUtils.locationConfigData
             )
         } else if (LocationHelper.isPreviousLatLonPresent()) {
+            Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.LOCATION_FETCH_TYPE, LocationFetchType.SESSION_LAST_LOCATION.name)
             fetchFeedAndConfigs(FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION, null)
         }
     }
@@ -916,12 +923,19 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         BlinkitAnalyticsLibCommunicatorImpl.onCartAttributesChanged(CartDataProvider.getCartId())
     }
 
-    private fun redirectToHome(primaryConfigData: PrimaryConfigData) {
-        updateAutoSelectedAddress(primaryConfigData)
+    private fun redirectToHome(refreshConfigData: Pair<PrimaryConfigData, FetchConfigState>) {
+        updateAutoSelectedAddress(refreshConfigData.first)
+        checkAndShowSearchAddressBottomSheet(refreshConfigData.second)
         setupFeed()
         fetchReferralActions()
         handleNativeDeeplink()
-        checkForUpdates(primaryConfigData)
+        checkForUpdates(refreshConfigData.first)
+    }
+
+    private fun checkAndShowSearchAddressBottomSheet(fetchConfigState: FetchConfigState) {
+        if (fetchConfigState == FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE) {
+            openSearchAddressBottomSheet()
+        }
     }
 
     private fun onAnimationFinished() {
@@ -945,7 +959,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
             }
             AddressAndLocationHelper.checkIfLocationAbsent() -> {
                 onFeedShown()
-                openAddressBottomSheet()
+                startOnboardingAddressBottomSheet()
             }
             else -> {
                 onFeedShown()
@@ -975,7 +989,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         return LocationHelper.isPreviousLatLonPresent()
     }
 
-    private fun openAddressBottomSheet() {
+    private fun startOnboardingAddressBottomSheet() {
         binding.shimmerBackground.visibility = View.VISIBLE
         LocationSearchFragment().show(supportFragmentManager, "location")
     }
@@ -1086,8 +1100,10 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     override fun onAeroBarShown() {
         isAerobarAvailable = true
         homeViewModel.onAeroBarShown()
+        updateAerobarVisibilityActionPending = true
         if (isInResumedState()) {
             binding.aerobarContainer.visibleGoneIf(viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment)
+            updateAerobarVisibilityActionPending = false
         }
     }
 
@@ -1125,6 +1141,11 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                     intent?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
                         ?: FetchConfigState.LOGOUT
                 )
+            }
+            MapActivity.ADDRESS_CHANGED -> {
+                if (requestCode == MapActivity.REQUEST_CODE) {
+                    (supportFragmentManager.findFragmentByTag(SEARCH_ADDRESS_BOTTOM_SHEET_TAG) as? BottomSheetDialogFragment)?.dismiss()
+                }
             }
             else -> {
                 onFeedShown()
@@ -1244,6 +1265,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     companion object {
         private const val ANIMATION_DURATION = 150L
         private const val INITIAL_SCROLL_Y = 0
+        private const val SEARCH_ADDRESS_BOTTOM_SHEET_TAG = "SearchAddressBottomSheet"
     }
 
     override fun getViewVisibilityLD(): LiveData<Boolean> {

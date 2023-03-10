@@ -137,7 +137,8 @@ object Constants {
         /**
          * The constant PATH_ADDRESSES.
          */
-        const val PATH_ADDRESSES = "v3/address"
+        const val PATH_ADDRESSES_V3 = "v3/address"
+        const val PATH_ADDRESSES_V4 = "v4/address"
 
         /**
          * The constant PATH_SERVICE_UPDATE.

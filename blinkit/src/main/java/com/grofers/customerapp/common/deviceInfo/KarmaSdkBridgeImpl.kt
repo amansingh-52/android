@@ -7,7 +7,7 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
 import com.library.zomato.jumbo2.tables.JEvent
 import com.zomato.commons.helpers.ResourceUtils
-import com.zomato.commons.logging.ZCrashLogger
+import timber.log.Timber
 import com.zomato.karma.KarmaSdkBridge
 import com.zomato.karma.deviceInfo.KarmaInfoResponse
 import retrofit2.Callback
@@ -40,7 +40,7 @@ class KarmaSdkBridgeImpl : KarmaSdkBridge {
     override fun getUuid() = DeviceInfo.getAdvertisingId()
 
     override fun logAndPrintException(exception: Exception) {
-        ZCrashLogger.logAndPrintException(exception)
+        Timber.e(exception)
     }
 
     override fun notifyKarmaNetworkCallFailed(message: String) {

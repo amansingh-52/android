@@ -1,5 +1,6 @@
 package com.grofers.customerapp.base
 
+import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.DialogInterface
 import android.graphics.Color
@@ -17,10 +18,10 @@ import androidx.annotation.NonNull
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.Lifecycle
 import androidx.viewbinding.ViewBinding
+import com.blinkit.blinkitCommonsKit.base.ui.bottomsheet.BaseBottomSheetFragment
 import com.blinkit.blinkitCommonsKit.ui.spacing.SpacingConfigExtProvider
 import com.blinkit.blinkitCommonsKit.ui.spacing.SpacingHelper
 import com.google.android.material.bottomsheet.BottomSheetDialog
-import com.blinkit.blinkitCommonsKit.base.ui.bottomsheet.BaseBottomSheetFragment
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
 
@@ -60,6 +61,7 @@ abstract class ViewBindingBottomSheetFragment<VB : ViewBinding> : BaseBottomShee
 
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val dialog = object : BottomSheetDialog(requireActivity(), theme) {
+            @SuppressLint("MissingSuperCall")
             override fun onBackPressed() {
                 onBottomSheetBackPress()
             }
