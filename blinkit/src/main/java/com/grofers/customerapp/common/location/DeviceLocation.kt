@@ -126,7 +126,7 @@ object DeviceLocation : LocationListener {
             override fun onLocationResult(locationResult: LocationResult) {
                 locationFetchingFallbackJob?.cancel()
                 super.onLocationResult(locationResult)
-                locationResult.lastLocation.let {
+                locationResult.lastLocation?.let {
                     when (locationUpdateType) {
                         LocationUpdateType.ACCURATE_LOCATION -> {
                             if (it.accuracy < locationConfigs.maxAccuracyInMeters ||

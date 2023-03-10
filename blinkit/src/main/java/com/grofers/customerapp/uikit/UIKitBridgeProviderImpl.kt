@@ -115,6 +115,10 @@ object UIKitBridgeProviderImpl : UIKitBridgeProvider {
     override fun logJEvent(ename: String, vars: List<String?>) {
     }
 
+    override fun logMessage(message: String) {
+        Timber.i(message)
+    }
+
     override fun putBoolenPrefrernceValue(key: String, value: Boolean) {
         PreferencesManager.putBooleanNow(key,value)
     }
