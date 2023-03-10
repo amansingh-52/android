@@ -33,7 +33,7 @@ class NonPlayStoreInAppUpdate @Inject constructor(private val redirectionUrl: St
     override fun checkForUpdate(
         isForceUpdate: Boolean,
         allowMultipleChecks: Boolean,
-        openSource: String?,
+        entrySource: String?,
         isUpdateAvailable: (() -> Unit)?
     ) {
         when {

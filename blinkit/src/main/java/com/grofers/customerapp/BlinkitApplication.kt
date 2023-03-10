@@ -126,8 +126,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import okhttp3.CookieJar
-import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import payments.zomato.paymentkit.common.PaymentsGlobalStore
 import timber.log.Timber
@@ -404,11 +402,11 @@ class BlinkitApplication : Application(), Configuration.Provider,
             override fun getDisableDeeplinkSupportCheck() =
                 remoteConfigUtils.disableDeeplinkSupportCheck
 
-            override fun checkForAppUpdate(openSource: String?, isUpdateAvailable: (() -> Unit)?) {
+            override fun checkForAppUpdate(entrySource: String?, isUpdateAvailable: (() -> Unit)?) {
                 inAppUpdateHandler.checkForUpdate(
                     isForceUpdate = false,
                     allowMultipleChecks = true,
-                    openSource = openSource
+                    entrySource = entrySource
                 ) {
                     isUpdateAvailable?.invoke()
                 }

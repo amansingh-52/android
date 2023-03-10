@@ -76,7 +76,7 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
         })
     }
 
-    private fun startUpdateFlow(@AppUpdateType type: Int, info: AppUpdateInfo, openSource: String?) {
+    private fun startUpdateFlow(@AppUpdateType type: Int, info: AppUpdateInfo, entrySource: String?) {
         try {
             activityContext.get()?.let {
                 if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
@@ -88,7 +88,7 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
                             ),
                             Pair(
                                 Constants.ENTRY_SOURCE,
-                                openSource ?: IN_APP_UPDATE
+                                entrySource ?: IN_APP_UPDATE
                             )
                         )
                     )

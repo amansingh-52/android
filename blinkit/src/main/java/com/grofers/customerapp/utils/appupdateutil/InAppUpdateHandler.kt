@@ -29,10 +29,10 @@ open class InAppUpdateHandler @Inject constructor(var applicationContext: Contex
     override fun checkForUpdate(
         isForceUpdate: Boolean,
         allowMultipleChecks: Boolean,
-        openSource: String?,
+        entrySource: String?,
         isUpdateAvailable: (() -> Unit)?
     ) {
-        inAppUpdateBaseUtil.checkForUpdate(isForceUpdate, allowMultipleChecks, openSource, isUpdateAvailable)
+        inAppUpdateBaseUtil.checkForUpdate(isForceUpdate, allowMultipleChecks, entrySource, isUpdateAvailable)
     }
 
     override fun handleActivityResult(resultCode: Int) {
