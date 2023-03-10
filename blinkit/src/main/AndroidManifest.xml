@@ -161,6 +161,8 @@
                 <data android:pathPrefix="/cln"/>
                 <data android:pathPrefix="/s"/>
                 <data android:pathPrefix="/brand" />
+                <data android:pathPrefix="/recipe"/>
+                <data android:pathPrefix="/usecase"/>
                 <data android:pathPrefix="/prn" />
                 <data android:pathPrefix="/cn" />
                 <data android:pathPrefix="/cart" />
