@@ -39,6 +39,7 @@ import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHa
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.PageRefreshCallback
 import com.blinkit.blinkitCommonsKit.base.constants.RenderedPage
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTraceAttributes
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
@@ -49,6 +50,7 @@ import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys.NOTIFICATION_PERMISSION_STATE
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
+import com.blinkit.blinkitCommonsKit.common.models.LocationFetchType
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.PromptType
@@ -278,7 +280,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         registerForActivityResult(StartActivityForResult()) { result ->
             when (result.resultCode) {
                 Activity.RESULT_OK -> {
-                    Utils.putAttributeInAppLaunchTraces(AppLaunchType.LOGIN.name)
+                    Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.LOGIN.name)
                     onLoginSuccess(
                         intent?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
                             ?: FetchConfigState.ONBOARDING_LOGIN
@@ -397,8 +399,8 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         }
 
         intentDeeplink?.let {
-            Utils.putAttributeInAppLaunchTraces(AppLaunchType.DEEPLINK.name)
-        } ?: Utils.putAttributeInAppLaunchTraces(AppLaunchType.DEFAULT.name)
+            Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.DEEPLINK.name)
+        } ?: Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.DEFAULT.name)
 
         if (DeeplinkSourceManager.isFromNotification(intent)) {
             handleNotificationAnalytics(intentDeeplink)
@@ -886,6 +888,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
                 remoteConfigUtils.locationConfigData
             )
         } else if (LocationHelper.isPreviousLatLonPresent()) {
+            Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.LOCATION_FETCH_TYPE, LocationFetchType.SESSION_LAST_LOCATION.name)
             fetchFeedAndConfigs(FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION, null)
         }
     }

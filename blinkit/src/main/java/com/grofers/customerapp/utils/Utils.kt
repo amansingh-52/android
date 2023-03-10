@@ -32,21 +32,21 @@ object Utils {
         )
     }
 
-    fun putAttributeInAppLaunchTraces(attribute: String) {
+    fun putAttributeInAppLaunchTraces(attribute: String, value: String) {
         PerformanceMonitoringManager.putAttribute(
             PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER,
-            PerformanceTraceAttributes.APP_LAUNCH_TYPE,
-            attribute
+            attribute,
+            value
         )
         PerformanceMonitoringManager.putAttribute(
             PerformanceTracesConstants.APP_LAUNCH_TO_CONFIG_RESPONSE,
-            PerformanceTraceAttributes.APP_LAUNCH_TYPE,
-            attribute
+            attribute,
+            value
         )
         PerformanceMonitoringManager.putAttribute(
             PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE,
-            PerformanceTraceAttributes.APP_LAUNCH_TYPE,
-            attribute
+            attribute,
+            value
         )
     }
 }
