@@ -6,9 +6,6 @@ LIT_APPLICATION_ID_STAGING = com.grofers.customerapp.lit.staging
 RUN_COMMAND = adb shell am start -n $(APPLICATION_ID)/com.grofers.customerapp.ui.screens.home.HomeActivity
 RUN_COMMAND_STAGING = adb shell am start -n $(APPLICATION_ID_STAGING)/com.grofers.customerapp.ui.screens.home.HomeActivity
 
-CODEARTIFACT_COMMAND = aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --duration-seconds 43200 --query authorizationToken --output text
-CODEARTIFACT_EXPORT_COMMAND = echo "export CODEARTIFACT_AUTH_TOKEN=`$(CODEARTIFACT_COMMAND)`" >> ~/.zshrc
-
 offline?=true
 variant?=iDD
 
@@ -34,9 +31,6 @@ else
 	run_command=$(RUN_COMMAND_STAGING)
 endif
 
-aws:
-	sed -i '' '/export CODEARTIFACT_AUTH_TOKEN=.*/d' ~/.zshrc
-	$(CODEARTIFACT_EXPORT_COMMAND)
 
 clean:
 	./gradlew $(OFFLINE_TOKEN) clean
