@@ -12,6 +12,8 @@ import timber.log.Timber
 private const val WEB_GET_SEARCH_QUERY_PARAM = "q"
 private const val WEB_BAND_ID_QUERY_PARAM = "brand"
 private const val WEB_STORE_ID_QUERY_PARAM = "store"
+private const val WEB_RECIPE_ID_QUERY_PARAM = "recipe"
+private const val WEB_USECASE_ID_QUERY_PARAM = "usecase"
 private const val WEB_PRODUCT_ID_QUERY_PARAM = "prid"
 private const val WEB_LISTING_QUERY_PARAM = "cid"
 private const val WEB_COLLECTION_QUERY_PARAM = "clid"
@@ -65,6 +67,9 @@ object DeeplinkUtils {
                 }
                 isStore(webUri) -> {
                     getStoreUri(webUri)
+                }
+                isUseCase(webUri) -> {
+                    getUsecaseUri(webUri)
                 }
                 isListing(webUri) -> {
                     getUriForListing(pathList) ?: getWebFullUri(webUri)
@@ -139,6 +144,15 @@ object DeeplinkUtils {
         return builder.build()
     }
 
+    private fun getUsecaseUri(url: Uri): Uri {
+        val builder = Uri.Builder()
+        builder.scheme(GROFERS_HOST).authority(PageConstant.USECASE)
+        url.pathSegments.subList(1, url.pathSegments.size).forEach {
+            builder.appendPath(it)
+        }
+        return builder.build()
+    }
+
 
     private fun isInAppWeb(webUri: Uri): Boolean =
         SUPPORTED_ROUTES_MAP[PageConstant.IN_APP_WEB] == (webUri.pathSegments.getSafely(0) ?: "")
@@ -169,6 +183,12 @@ object DeeplinkUtils {
     private fun isStore(webUri: Uri): Boolean {
         // https://grofers.com/store/patanjali
         return webUri.pathSegments?.size ?: 0 >= 2 && WEB_STORE_ID_QUERY_PARAM == webUri.pathSegments[0]
+    }
+
+    private fun isUseCase(webUri: Uri): Boolean {
+        // https://grofers.com/recipe/patanjali
+        return (webUri.pathSegments?.size
+            ?: 0) >= 2 && (WEB_RECIPE_ID_QUERY_PARAM == webUri.pathSegments[0] || WEB_USECASE_ID_QUERY_PARAM == webUri.pathSegments[0])
     }
 
     private fun isPDP(webUri: Uri): Boolean {
