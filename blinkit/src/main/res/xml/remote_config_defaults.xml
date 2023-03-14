@@ -655,8 +655,4 @@
         <key>is_truecaller_enabled</key>
         <value>false</value>
     </entry>
-    <entry>
-        <key>disable_deeplink_support_check</key>
-        <value>true</value>
-    </entry>
 </defaultsMap>

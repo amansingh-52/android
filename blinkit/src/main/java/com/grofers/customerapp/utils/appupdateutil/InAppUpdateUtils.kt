@@ -119,7 +119,7 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
     override fun checkForUpdate(
         isForceUpdate: Boolean,
         allowMultipleChecks: Boolean,
-        openSource: String?,
+        entrySource: String?,
         isUpdateAvailable: (() -> Unit)?
     ) {
         this.isImmediateUpdate = isForceUpdate
@@ -142,10 +142,10 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
         appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
             if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
                 isUpdateAvailable?.invoke()
-                if (updateType == AppUpdateType.IMMEDIATE || !isChecked && updateType == AppUpdateType.FLEXIBLE) {
-                    isChecked = allowMultipleChecks.not()
+                if (updateType == AppUpdateType.IMMEDIATE || (!isChecked || allowMultipleChecks) && updateType == AppUpdateType.FLEXIBLE) {
+                    isChecked = true
                     installStateUpdatedListener?.let { appUpdateManager.registerListener(it) }
-                    startUpdateFlow(updateType, appUpdateInfo, openSource)
+                    startUpdateFlow(updateType, appUpdateInfo, entrySource)
                 }
             }
         }
