@@ -17,6 +17,7 @@ import com.grofers.customerapp.ui.webviews.QDCustomTabModel
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.blinkit.blinkitCommonsKit.models.base.QDBottomSheetModel
+import com.grofers.quickdelivery.common.deeplink.NonSupportedDeeplinkHelper
 
 
 /**
@@ -33,8 +34,14 @@ class DeeplinkHelper {
         extraParams: Map<String, Any>? = null
     ) {
         BlinkitModelFetcher.getCustomIntent(context, deeplink)?.let {
+            val isSupportedDeeplink =
+                NonSupportedDeeplinkHelper.checkForNonSupportedDeepLink(context, deeplink, extraParams)
+            if (isSupportedDeeplink.not()) return
             fireDeeplink(context, customIntent = it)
         } ?: BlinkitModelFetcher.getModel(deeplink, extraParams)?.let {
+            val isSupportedDeeplink =
+                NonSupportedDeeplinkHelper.checkForNonSupportedDeepLink(context, deeplink, extraParams)
+            if (isSupportedDeeplink.not()) return
             fireDeeplink(context, model = it)
         } ?: QuickDeliveryLib.getQuickDeliveryCommunicator().handleDeeplink(context, deeplink)
     }

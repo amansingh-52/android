@@ -17,6 +17,7 @@ import com.google.android.play.core.install.model.ActivityResult.RESULT_IN_APP_U
 import com.google.android.play.core.install.model.AppUpdateType
 import com.google.android.play.core.install.model.InstallStatus
 import com.google.android.play.core.install.model.UpdateAvailability
+import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.EventConstants
@@ -31,6 +32,8 @@ import javax.inject.Inject
 
 class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
     AppUpdateInterface {
+
+    private val IN_APP_UPDATE = "in app update"
 
     @Inject
     lateinit var grofersToast: GrofersToast
@@ -73,9 +76,23 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
         })
     }
 
-    private fun startUpdateFlow(@AppUpdateType type: Int, info: AppUpdateInfo) {
+    private fun startUpdateFlow(@AppUpdateType type: Int, info: AppUpdateInfo, entrySource: String?) {
         try {
             activityContext.get()?.let {
+                if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
+                    ImpressionAnalytics.shown(
+                        hashMapOf(
+                            Pair(
+                                Constants.EVENT_NAME,
+                                EventConstants.Name.IN_APP_UPDATE_DIALOG_SHOWN
+                            ),
+                            Pair(
+                                Constants.ENTRY_SOURCE,
+                                entrySource ?: IN_APP_UPDATE
+                            )
+                        )
+                    )
+                }
                 appUpdateManager.startUpdateFlowForResult(
                     info,
                     type,
@@ -91,7 +108,7 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
     private fun handleAppUpdateDownload(appUpdateInfo: AppUpdateInfo) {
         if (isImmediateUpdate && appUpdateInfo.updateAvailability() == UpdateAvailability.DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS) {
             // If an in-app update is already running, resume the update.
-            startUpdateFlow(AppUpdateType.IMMEDIATE, appUpdateInfo)
+            startUpdateFlow(AppUpdateType.IMMEDIATE, appUpdateInfo, null)
         } else {
             if (appUpdateInfo.installStatus() == InstallStatus.DOWNLOADED) {
                 appUpdateManager.completeUpdate()
@@ -99,7 +116,12 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
         }
     }
 
-    override fun checkForUpdate(isForceUpdate: Boolean) {
+    override fun checkForUpdate(
+        isForceUpdate: Boolean,
+        allowMultipleChecks: Boolean,
+        entrySource: String?,
+        isUpdateAvailable: (() -> Unit)?
+    ) {
         this.isImmediateUpdate = isForceUpdate
         // Create a listener to track request state updates.
         installStateUpdatedListener = InstallStateUpdatedListener { installState ->
@@ -119,10 +141,11 @@ class InAppUpdateUtils @Inject constructor(var applicationContext: Context) :
 
         appUpdateInfoTask.addOnSuccessListener { appUpdateInfo ->
             if (appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE) {
-                if (updateType == AppUpdateType.IMMEDIATE || !isChecked && updateType == AppUpdateType.FLEXIBLE) {
+                isUpdateAvailable?.invoke()
+                if (updateType == AppUpdateType.IMMEDIATE || (!isChecked || allowMultipleChecks) && updateType == AppUpdateType.FLEXIBLE) {
                     isChecked = true
                     installStateUpdatedListener?.let { appUpdateManager.registerListener(it) }
-                    startUpdateFlow(updateType, appUpdateInfo)
+                    startUpdateFlow(updateType, appUpdateInfo, entrySource)
                 }
             }
         }
