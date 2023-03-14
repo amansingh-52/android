@@ -399,9 +399,6 @@ class BlinkitApplication : Application(), Configuration.Provider,
             override fun getNonSupportedBlinkitDeeplinks() =
                 remoteConfigUtils.nonSupportedBlinkitDeeplinks
 
-            override fun getDisableDeeplinkSupportCheck() =
-                remoteConfigUtils.disableDeeplinkSupportCheck
-
             override fun checkForAppUpdate(entrySource: String?, isUpdateAvailable: (() -> Unit)?) {
                 inAppUpdateHandler.checkForUpdate(
                     isForceUpdate = false,
