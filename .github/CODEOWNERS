@@ -18,5 +18,6 @@
 /blinkit/src/main/java/com/grofers/customerapp/analyticsclient/ @gauravaggarwal93 @mohitagarwal
 /blinkit/src/main/java/com/grofers/customerapp/ui/screens/home/ @gauravaggarwal93 @vishu89
 /blinkit/src/main/java/com/grofers/customerapp/ui/screens/address/ @gauravaggarwal93 @vishu89
+/blinkit/src/main/java/com/grofers/customerapp/common/location @gauravaggarwal93 @vishu89
 /blinkit/src/main/java/com/grofers/customerapp/common/helpers/LocationHelper.kt @gauravaggarwal93 @vishu89
 /blinkit/src/main/java/com/grofers/customerapp/BlinkitApplication.kt @gauravaggarwal93
