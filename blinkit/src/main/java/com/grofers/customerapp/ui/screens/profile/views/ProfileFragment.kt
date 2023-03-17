@@ -298,6 +298,14 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
                                 DevOptionsHelper.showFragment(it.supportFragmentManager)
                             }
                         }
+                        ITEM_NOTIFICATION_PREFERENCES -> {
+                            context?.let {
+                                DeeplinkHelper().handleDeeplinkActionData(
+                                    it,
+                                    BlinkitPageConstant.NOTIFICATION_PREFERENCES.toDeeplink()
+                                )
+                            }
+                        }
                     }
                 }
             }),
@@ -315,6 +323,7 @@ class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
         const val ITEM_ADDRESS_BOOK = "Address book"
         const val ITEM_YOUR_FAVOURITE = "Your favourite items"
         const val TITLE_YOUR_INFORMATION = "YOUR INFORMATION"
+        const val ITEM_NOTIFICATION_PREFERENCES = "Notification preferences"
         const val ITEM_DEV_OPTIONS = "Dev options"
 
         fun newInstance(bundle: Bundle?) =

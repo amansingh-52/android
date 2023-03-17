@@ -1,9 +1,11 @@
 package com.grofers.customerapp.network
 
 import android.content.Context
+import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
+import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.constants.UIEventType
+import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.constants.UIType
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.BLINKIT_TAG
 import com.zomato.commons.common.NetworkCommunicator
-import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.commons.network.NetworkConfig
 import com.zomato.commons.network.NetworkKitInitializer
 
@@ -15,10 +17,10 @@ object BlinkitNetworkKit {
             appContext as NetworkCommunicator,
             BLINKIT_TAG
         )
-        ZCrashLogger.dropUIBreadCrumb(
+        FirebaseCrashLogger.dropUIBreadCrumb(
             this.javaClass.name,
-            ZCrashLogger.UI_TYPE.APPLICATION,
-            ZCrashLogger.UI_EVENT_TYPE.CREATED
+            UIType.APPLICATION,
+            UIEventType.CREATED
         )
     }
 }

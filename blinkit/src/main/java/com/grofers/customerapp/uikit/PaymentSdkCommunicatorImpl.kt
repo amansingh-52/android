@@ -34,6 +34,8 @@ class PaymentSdkCommunicatorImpl : PaymentSdkCommunicator {
         return Intent()
     }
 
+    override fun isHmsDevice(): Boolean = false
+
     override fun getPpiWalletOnboardingIntent(context: Context): Intent {
         return Intent()
     }
