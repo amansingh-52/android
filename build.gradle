@@ -53,6 +53,31 @@ allprojects {
     }
 }
 
+subprojects {
+    afterEvaluate {
+        if (getPlugins().hasPlugin("android") || getPlugins().hasPlugin("android-library")) {
+            android {
+                compileSdk rootProject.ext.compileSdkVersion
+                defaultConfig {
+                    minSdk rootProject.ext.minSdkVersion
+                    targetSdk rootProject.ext.targetSdkVersion
+
+                    resConfigs "en"
+
+                    ndk { abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64" }
+                }
+
+                compileOptions {
+                    sourceCompatibility JavaVersion.VERSION_11
+                    targetCompatibility JavaVersion.VERSION_11
+                }
+            }
+        }
+        if (getPlugins().hasPlugin('kotlin-android')) android { kotlinOptions { jvmTarget = "11" } }
+        if (getPlugins().hasPlugin('kotlin-kapt')) kapt { useBuildCache true }
+    }
+}
+
 task clean(type: Delete) {
     delete rootProject.buildDir
 }
@@ -100,8 +125,8 @@ ext {
     mqttVersion = '0.4.2'
     atomicUiKitVersion = '0.22.3'
     networkKitVersion = '0.14.5'
-    chatSdkVersion = '0.14.3'
-    sushiVersion = '1.1.6'
+    chatSdkVersion = '0.14.6'
+    sushiVersion = '1.1.7'
     leakCanaryVersion = '2.9.1'
     zcommonsVersion = '0.2.8'
     kotlinxCoroutineVersion = '1.6.0'

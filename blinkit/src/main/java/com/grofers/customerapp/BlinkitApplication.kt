@@ -93,6 +93,7 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.*
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
@@ -120,7 +121,11 @@ import dagger.hilt.EntryPoints
 import dagger.hilt.InstallIn
 import dagger.hilt.android.HiltAndroidApp
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import payments.zomato.paymentkit.common.PaymentsGlobalStore
 import timber.log.Timber
@@ -138,6 +143,9 @@ class BlinkitApplication : Application(), Configuration.Provider,
 
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
+
+    @Inject
+    lateinit var inAppUpdateHandler: InAppUpdateHandler
 
     private val quickDeliveryInitModel by lazy {
         InitModel(
@@ -385,6 +393,19 @@ class BlinkitApplication : Application(), Configuration.Provider,
                         context,
                         remoteConfigUtils = remoteConfigUtils
                     )
+                }
+            }
+
+            override fun getNonSupportedBlinkitDeeplinks() =
+                remoteConfigUtils.nonSupportedBlinkitDeeplinks
+
+            override fun checkForAppUpdate(entrySource: String?, isUpdateAvailable: (() -> Unit)?) {
+                inAppUpdateHandler.checkForUpdate(
+                    isForceUpdate = false,
+                    allowMultipleChecks = true,
+                    entrySource = entrySource
+                ) {
+                    isUpdateAvailable?.invoke()
                 }
             }
         }
