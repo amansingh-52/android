@@ -66,11 +66,11 @@ jobs:
             qd_branch='release'
             is_beta='false'
           fi
-          
+
           if [[ "${{ github.event.inputs.current_branch }}" != "" ]]; then
             branch=${{ github.event.inputs.current_branch }}
           fi
-          
+
           if [[ "${{ github.event.inputs.qd_current_branch }}" != "" ]]; then
             qd_branch=${{ github.event.inputs.qd_current_branch }}
           fi
@@ -266,7 +266,7 @@ jobs:
         with:
           token: ${{ secrets.GH_ADMIN_TOKEN }}
           event-type: release-to-master
-          repository: ${{ env.SUB_REPOSITORY }}
+          repository: grofers/${{ env.SUB_REPOSITORY }}
 
       - name: Archive Build Artifacts
         uses: actions/upload-artifact@v3
