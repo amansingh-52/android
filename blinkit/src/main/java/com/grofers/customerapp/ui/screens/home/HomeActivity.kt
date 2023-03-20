@@ -269,7 +269,7 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
     }
 
     private fun openSearchAddressBottomSheet() {
-        if (!CommonUtils.checkIfActivityIsDestroyed(this)) {
+        if (isInResumedState()) {
             SearchAddressBottomSheet.newInstance(Bundle().apply {
                 putSerializable(DEEPLINK_MODEL, SearchAddressActivityModel(starterConfig = AddressUtils.getSearchActivityConfig(AddressSelectionType.SOURCE_LOCATION_FETCHING_FAILURE)))
             }).show(supportFragmentManager, SEARCH_ADDRESS_BOTTOM_SHEET_TAG)
