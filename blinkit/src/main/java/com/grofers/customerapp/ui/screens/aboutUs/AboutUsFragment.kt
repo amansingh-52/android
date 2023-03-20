@@ -17,81 +17,73 @@ import com.grofers.customerapp.databinding.FragmentAboutUsBinding
 import com.grofers.customerapp.utils.HtmlTextStore.getHtmlText
 import com.zomato.commons.helpers.ResourceUtils
 
-class AboutUsFragment : BaseToolbarFragment<FragmentAboutUsBinding>() {
-    
-    override fun getInitialScreenTitle(): String = ResourceUtils.getString(R.string.title_aboutUs)
-    
-    override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentAboutUsBinding
-        get() = FragmentAboutUsBinding::inflate
-    
-    override fun setup() {
-        binding.titleAboutUs.text = getString(R.string.title_aboutUs)
-        
-        HostAppHelper.getAppVersion()?.name?.let {
-            binding.aboutUsVersion.visibility = View.VISIBLE
-            binding.aboutUsVersion.text = ResourceUtils.getString(
-                R.string.about_us_v,
-                it
-            )
-        } ?: run {
-            binding.aboutUsVersion.visibility = View.GONE
-        }
-        
-        binding.descAboutUs.text =
-            ConfigCall.getAppPrimaryConfigData?.appAboutUsText?.let { getHtmlText(it) }
-        
-        binding.relativePrivacyPolicy.setOnClickListener {
-            val bundle = Bundle()
-            bundle.putString(
-                CommonLib.BundleConstants.URL,
-                (activity as AboutUsActivity).remoteConfigUtils.privacyPolicyUrl
-            )
-            (activity as AboutUsActivity).loadFragment(
-                bundle,
-                AboutUsActivity.ID_ABOUT_US_DETAIL,
-                null
-            )
-        }
-        
-        binding.relativeTermsConditions.setOnClickListener {
-            val bundle = Bundle()
-            bundle.putString(
-                CommonLib.BundleConstants.URL,
-                (activity as AboutUsActivity).remoteConfigUtils.termsAndConditionsUrl
-            )
-            (activity as AboutUsActivity).loadFragment(
-                bundle,
-                AboutUsActivity.ID_ABOUT_US_DETAIL,
-                null
-            )
-        }
-    }
+class AboutUsFragment: BaseToolbarFragment<FragmentAboutUsBinding>() {
 
-    companion object {
-        @JvmStatic
-        fun newInstance(bundle: Bundle?) =
-            AboutUsFragment().apply {
-                arguments = bundle ?: Bundle()
-            }
-    }
+	override fun getInitialScreenTitle(): String = ResourceUtils.getString(R.string.title_aboutUs)
 
-    override fun getBaseViewModel(): BaseViewModel? {
-        return null
-    }
+	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentAboutUsBinding
+		get() = FragmentAboutUsBinding::inflate
 
-    override fun getScreenVisitMode(): ScreenVisitTrackMode {
-        return ScreenVisitTrackMode.AUTO
-    }
+	override fun setup() {
+		binding.titleAboutUs.text = getString(R.string.title_aboutUs)
 
-    override fun getScreenType(): ScreenType {
-        return ScreenType.AboutUs
-    }
+		HostAppHelper.getAppVersion()?.name?.let {
+			binding.aboutUsVersion.visibility = View.VISIBLE
+			binding.aboutUsVersion.text = ResourceUtils.getString(
+				R.string.about_us_v, it
+			)
+		} ?: run {
+			binding.aboutUsVersion.visibility = View.GONE
+		}
 
-    override fun getScreenEventName(): String? {
-        return ScreenEventName.AboutUs.event
-    }
+		binding.descAboutUs.text = ConfigCall.getAppPrimaryConfigData?.appAboutUsText?.let { getHtmlText(it) }
 
-    override fun getCustomScreenProperties(): HashMap<String, Any?>? {
-        return null
-    }
+		binding.relativePrivacyPolicy.setOnClickListener {
+			val bundle = Bundle()
+			bundle.putString(
+				CommonLib.BundleConstants.URL, (activity as AboutUsActivity).remoteConfigUtils.privacyPolicyUrl
+			)
+			(activity as AboutUsActivity).loadFragment(
+				bundle, AboutUsActivity.ID_ABOUT_US_DETAIL, null
+			)
+		}
+
+		binding.relativeTermsConditions.setOnClickListener {
+			val bundle = Bundle()
+			bundle.putString(
+				CommonLib.BundleConstants.URL, (activity as AboutUsActivity).remoteConfigUtils.termsAndConditionsUrl
+			)
+			(activity as AboutUsActivity).loadFragment(
+				bundle, AboutUsActivity.ID_ABOUT_US_DETAIL, null
+			)
+		}
+	}
+
+	companion object {
+
+		@JvmStatic
+		fun newInstance(bundle: Bundle?) = AboutUsFragment().apply {
+			arguments = bundle ?: Bundle()
+		}
+	}
+
+	override fun getBaseViewModel(): BaseViewModel? {
+		return null
+	}
+
+	override fun getScreenVisitMode(): ScreenVisitTrackMode {
+		return ScreenVisitTrackMode.AUTO
+	}
+
+	override fun getScreenType(): ScreenType {
+		return ScreenType.AboutUs
+	}
+
+	override fun getScreenEventName(): String {
+		return ScreenEventName.AboutUs.event
+	}
+
+	override fun getCustomScreenProperties(): HashMap<String, Any?>? {
+		return null
+	}
 }

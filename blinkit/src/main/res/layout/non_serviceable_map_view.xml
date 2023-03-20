@@ -1,48 +1,49 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/non_serviceable_view"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:gravity="center_horizontal"
-    android:layout_marginTop="@dimen/margin_16"
-    android:orientation="vertical">
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:id="@+id/non_serviceable_view"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:gravity="center_horizontal"
+	android:layout_marginTop="@dimen/margin_16"
+	android:orientation="vertical">
 
-    <com.zomato.ui.atomiclib.atom.ZTextView
-        android:id="@+id/nsa_title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Oops!"
-        app:textFontWeight="bold"
-        android:textColor="@color/black"
-        android:textSize="@dimen/font_size_xmedium"/>
+	<com.zomato.ui.atomiclib.atom.ZTextView
+		android:id="@+id/nsa_title"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:text="Oops!"
+		android:textColor="@color/black"
+		android:textSize="@dimen/font_size_xmedium"
+		app:textFontWeight="bold"/>
 
-    <com.zomato.ui.atomiclib.atom.ZTextView
-        android:id="@+id/nsa_sub_title"
-        android:layout_width="wrap_content"
-        android:gravity="center_horizontal"
-        android:layout_height="wrap_content"
-        android:lines="2"
-        android:textColor="#4F4F4F"
-        android:text="Blinkit not available at this location at the moment. please select a different location"
-        android:textSize="@dimen/font_size_tiny"/>
+	<com.zomato.ui.atomiclib.atom.ZTextView
+		android:id="@+id/nsa_sub_title"
+		android:layout_width="wrap_content"
+		android:gravity="center_horizontal"
+		android:layout_height="wrap_content"
+		android:lines="2"
+		android:textColor="#4F4F4F"
+		android:text="Blinkit not available at this location at the moment. please select a different location"
+		android:textSize="@dimen/font_size_tiny"/>
 
-    <com.zomato.ui.atomiclib.atom.ZButton
-        android:id="@+id/use_gps"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/margin_20"
-        app:buttonColor="@color/GRG1"
-        android:textAllCaps="false"
-        android:text="go to current location"/>
+	<com.zomato.ui.atomiclib.atom.ZButton
+		android:id="@+id/use_gps"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="@dimen/margin_20"
+		android:textAllCaps="false"
+		android:text="go to current location"
+		app:buttonColor="@color/GRG1"/>
 
-    <com.zomato.ui.atomiclib.atom.ZButton
-        android:id="@+id/set_location_manually"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:textColor="@color/GRG1"
-        android:layout_marginTop="@dimen/margin_20"
-        app:buttonType="text"
-        android:textAllCaps="false"
-        android:text="select location manually"/>
+	<com.zomato.ui.atomiclib.atom.ZButton
+		android:id="@+id/set_location_manually"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:textColor="@color/GRG1"
+		android:layout_marginTop="@dimen/margin_20"
+		android:textAllCaps="false"
+		android:text="select location manually"
+		app:buttonType="text"/>
 </LinearLayout>

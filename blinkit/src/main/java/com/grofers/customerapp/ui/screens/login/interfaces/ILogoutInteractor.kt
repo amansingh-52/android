@@ -7,5 +7,6 @@ import com.grofers.customerapp.common.models.application.FetchConfigState
  * Copyright (c) 2022 Blinkit. All rights reserved.
  */
 interface ILogoutInteractor {
-    fun onLogoutSuccessful(fetchConfigState: FetchConfigState)
+
+	fun onLogoutSuccessful(fetchConfigState: FetchConfigState)
 }

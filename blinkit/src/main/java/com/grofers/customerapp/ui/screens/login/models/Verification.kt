@@ -6,23 +6,14 @@ import com.grofers.customerapp.common.User
 import com.grofers.customerapp.common.models.application.UserAttributes
 import java.io.Serializable
 
-data class Verification (
-    @Expose @SerializedName("access_token")
-    var accessToken: String? = null,
-    @Expose @SerializedName("message")
-    var message: String? = null,
-    @Expose @SerializedName("success")
-    var isSuccess: Boolean = false,
-    @Expose @SerializedName("user")
-    var user: User? = null,
-    @Expose @SerializedName("verified")
-    var isVerified: Boolean = false,
-    @Expose @SerializedName("referral_valid")
-    var isReferralValid: Boolean = false,
-    @Expose @SerializedName("referee_benefit")
-    var refereeBenefit: String? = null,
-    @Expose @SerializedName("referral_code")
-    var referralCode: String? = null,
-    @Expose @SerializedName("user_profile_data")
-    var userAttributes: UserAttributes? = null,
+data class Verification(
+	@Expose @SerializedName("access_token") var accessToken: String? = null,
+	@Expose @SerializedName("message") var message: String? = null,
+	@Expose @SerializedName("success") var isSuccess: Boolean = false,
+	@Expose @SerializedName("user") var user: User? = null,
+	@Expose @SerializedName("verified") var isVerified: Boolean = false,
+	@Expose @SerializedName("referral_valid") var isReferralValid: Boolean = false,
+	@Expose @SerializedName("referee_benefit") var refereeBenefit: String? = null,
+	@Expose @SerializedName("referral_code") var referralCode: String? = null,
+	@Expose @SerializedName("user_profile_data") var userAttributes: UserAttributes? = null,
 ): Serializable

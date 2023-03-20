@@ -7,7 +7,8 @@ import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
  * Copyright (c) 2022 Blinkit. All rights reserved.
  */
 interface ILoginInteractor {
-    fun startActivityLogin(
-        entrySource: LoginEntrySource
-    )
+
+	fun startActivityLogin(
+		entrySource: LoginEntrySource
+	)
 }

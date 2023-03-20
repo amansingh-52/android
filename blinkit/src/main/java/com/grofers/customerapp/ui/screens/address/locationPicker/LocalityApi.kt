@@ -16,24 +16,25 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface LocalityApi {
-    @GET("v1/location_info")
-    suspend fun getLocationInfo(
-        @Query(ApiConstants.Params.QUERY_PARAM_PLACE_ID) placeID: String?,
-        @Query(ApiConstants.Params.QUERY_PARAM_LATITUDE) lat: String?,
-        @Query(ApiConstants.Params.QUERY_PARAM_LONGITUDE) lon: String?,
-        @Query(ApiConstants.Params.QUERY_PARAM_POI) poi: Boolean?,
-        @Query(ApiConstants.Params.QUERY_PARAM_ADDRESS_ID) addressId: Int?,
-    ): ApiLocationInfoResponse
 
-    @get:GET(Constants.GrofersApi.PATH_ADDRESSES_V3)
-    val userAddresses: Call<AddressList>?
+	@GET("v1/location_info")
+	suspend fun getLocationInfo(
+		@Query(ApiConstants.Params.QUERY_PARAM_PLACE_ID) placeID: String?,
+		@Query(ApiConstants.Params.QUERY_PARAM_LATITUDE) lat: String?,
+		@Query(ApiConstants.Params.QUERY_PARAM_LONGITUDE) lon: String?,
+		@Query(ApiConstants.Params.QUERY_PARAM_POI) poi: Boolean?,
+		@Query(ApiConstants.Params.QUERY_PARAM_ADDRESS_ID) addressId: Int?,
+	): ApiLocationInfoResponse
 
-    @GET(Constants.GrofersApi.PATH_ADDRESSES_V3)
-    suspend fun getUserAddressList(): AddressList
+	@get:GET(Constants.GrofersApi.PATH_ADDRESSES_V3)
+	val userAddresses: Call<AddressList>?
 
-    @DELETE("${Constants.GrofersApi.PATH_ADDRESSES_V3}/{addressId}")
-    suspend fun deleteUserAddress(@Path("addressId") addressID: String): Response<Any?>
+	@GET(Constants.GrofersApi.PATH_ADDRESSES_V3)
+	suspend fun getUserAddressList(): AddressList
 
-    @POST(Constants.GrofersApi.PATH_ADDRESSES_V4)
-    suspend fun saveUserAddress(@Body address: Address): SaveAddressResponse
+	@DELETE("${Constants.GrofersApi.PATH_ADDRESSES_V3}/{addressId}")
+	suspend fun deleteUserAddress(@Path("addressId") addressID: String): Response<Any?>
+
+	@POST(Constants.GrofersApi.PATH_ADDRESSES_V4)
+	suspend fun saveUserAddress(@Body address: Address): SaveAddressResponse
 }

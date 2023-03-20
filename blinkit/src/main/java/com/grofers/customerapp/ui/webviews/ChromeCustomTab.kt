@@ -20,82 +20,72 @@ import timber.log.Timber
  */
 object ChromeCustomTab {
 
-    @JvmStatic
-    fun openCustomTab(
-        url: String,
-        context: Context,
-        tabBuilder: CustomTabsIntent.Builder? = null,
-        remoteConfigUtils: RemoteConfigUtils? = null
-    ) {
-        val decodedUrl = UrlUtils.getDecodedUrl(url)
-        if (decodedUrl?.isNotEmpty() == true) {
-            val webUri = Uri.parse(decodedUrl)
-            if (
-                UrlUtils.isUriInJsonArray(webUri, remoteConfigUtils?.webInternalDomains) ||
-                UrlUtils.isUriInJsonArray(webUri, remoteConfigUtils?.webWhitelistedDomains)
-            ) {
-                loadWhitelistedUrl(context, url, tabBuilder)
-            } else {
-                GrofersToast(context).showToastMessage(ResourceUtils.getString(R.string.unknown_url))
-                Timber.e(IllegalStateException(url))
-            }
-        }
-    }
+	@JvmStatic
+	fun openCustomTab(
+		url: String, context: Context, tabBuilder: CustomTabsIntent.Builder? = null,
+		remoteConfigUtils: RemoteConfigUtils? = null
+	) {
+		val decodedUrl = UrlUtils.getDecodedUrl(url)
+		if (decodedUrl?.isNotEmpty() == true) {
+			val webUri = Uri.parse(decodedUrl)
+			if (UrlUtils.isUriInJsonArray(webUri, remoteConfigUtils?.webInternalDomains) || UrlUtils.isUriInJsonArray(
+					webUri, remoteConfigUtils?.webWhitelistedDomains
+				)
+			) {
+				loadWhitelistedUrl(context, url, tabBuilder)
+			} else {
+				GrofersToast(context).showToastMessage(ResourceUtils.getString(R.string.unknown_url))
+				Timber.e(IllegalStateException(url))
+			}
+		}
+	}
 
-    private fun loadWhitelistedUrl(
-        context: Context,
-        url: String,
-        tabBuilder: CustomTabsIntent.Builder? = null
-    ) {
-        try {
-            val builder: CustomTabsIntent.Builder = tabBuilder ?: CustomTabsIntent.Builder()
-            builder.apply {
-                setDefaultColorSchemeParams(CustomTabColorSchemeParams.Builder().apply {
-                    setToolbarColor(ResourceUtils.getColor(R.color.white))
-                }.build())
+	private fun loadWhitelistedUrl(
+		context: Context, url: String, tabBuilder: CustomTabsIntent.Builder? = null
+	) {
+		try {
+			val builder: CustomTabsIntent.Builder = tabBuilder ?: CustomTabsIntent.Builder()
+			builder.apply {
+				setDefaultColorSchemeParams(CustomTabColorSchemeParams.Builder().apply {
+					setToolbarColor(ResourceUtils.getColor(R.color.white))
+				}.build())
 
-                setShareState(SHARE_STATE_ON)
+				setShareState(SHARE_STATE_ON)
 
-                setStartAnimations(
-                    context,
-                    R.anim.slide_in_from_right,
-                    R.anim.slide_out_to_left
-                )
-                setExitAnimations(
-                    context,
-                    R.anim.slide_in_from_left,
-                    R.anim.slide_out_to_right
-                )
-            }
-            builder.build().launchUrl(context, Uri.parse(url))
-        } catch (a: ActivityNotFoundException) {
-            openURLInBrowser(url, context)
-        } catch (e: Exception) {
-            Timber.e(e)
-        }
-    }
+				setStartAnimations(
+					context, R.anim.slide_in_from_right, R.anim.slide_out_to_left
+				)
+				setExitAnimations(
+					context, R.anim.slide_in_from_left, R.anim.slide_out_to_right
+				)
+			}
+			builder.build().launchUrl(context, Uri.parse(url))
+		} catch (a: ActivityNotFoundException) {
+			openURLInBrowser(url, context)
+		} catch (e: Exception) {
+			Timber.e(e)
+		}
+	}
 
-    @JvmStatic
-    fun openURLInBrowser(url: String, context: Context) {
-        try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-            context.startActivity(intent)
-        } catch (e: ActivityNotFoundException) {
-            Timber.e(e)
-        }
-    }
+	@JvmStatic
+	fun openURLInBrowser(url: String, context: Context) {
+		try {
+			val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+			context.startActivity(intent)
+		} catch (e: ActivityNotFoundException) {
+			Timber.e(e)
+		}
+	}
 
-    fun getWebModel(queryParameter: Map<String, Any>? = null): QDCustomTabModel {
-        return QDCustomTabModel(
-            queryParameter?.get("web_url") as String?,
-            queryParameter?.get("remote_config") as RemoteConfigUtils?
-        )
-    }
+	fun getWebModel(queryParameter: Map<String, Any>? = null): QDCustomTabModel {
+		return QDCustomTabModel(
+			queryParameter?.get("web_url") as String?, queryParameter?.get("remote_config") as RemoteConfigUtils?
+		)
+	}
 
-    fun getWebPageModel(queryParameter: Map<String, Any>? = null): QDCustomTabModel {
-        return QDCustomTabModel(
-            queryParameter?.get("url") as String?,
-            queryParameter?.get("remote_config") as RemoteConfigUtils?
-        )
-    }
+	fun getWebPageModel(queryParameter: Map<String, Any>? = null): QDCustomTabModel {
+		return QDCustomTabModel(
+			queryParameter?.get("url") as String?, queryParameter?.get("remote_config") as RemoteConfigUtils?
+		)
+	}
 }

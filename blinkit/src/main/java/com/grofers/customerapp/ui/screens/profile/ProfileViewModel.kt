@@ -4,9 +4,9 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseRvDataHolderImpl
-import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
 import com.blinkit.blinkitCommonsKit.models.LocationAndAddress
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
 import com.grofers.customerapp.common.logoutCall.AppLogout
 import com.grofers.customerapp.ui.screens.profile.models.ProfileResponse
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -15,37 +15,36 @@ import javax.inject.Inject
 
 @HiltViewModel
 class ProfileViewModel @Inject constructor(
-    private val apiFetcher: ProfileRepository,
-) : BaseRvDataHolderImpl<ProfileResponse>(apiFetcher, apiFetcher) {
+	private val apiFetcher: ProfileRepository,
+): BaseRvDataHolderImpl<ProfileResponse>(apiFetcher, apiFetcher) {
 
-    private val _isUserLogoutSuccess: MutableLiveData<Boolean> = MutableLiveData()
-    val isUserLogoutSuccess: LiveData<Boolean>
-        get() = _isUserLogoutSuccess
-    private val _isUserLoginSuccess = MutableLiveData<Boolean>()
-    val isUserLoginSuccess: LiveData<Boolean>
-        get() = _isUserLoginSuccess
+	private val _isUserLogoutSuccess: MutableLiveData<Boolean> = MutableLiveData()
+	val isUserLogoutSuccess: LiveData<Boolean>
+		get() = _isUserLogoutSuccess
+	private val _isUserLoginSuccess = MutableLiveData<Boolean>()
+	val isUserLoginSuccess: LiveData<Boolean>
+		get() = _isUserLoginSuccess
 
-    fun fetchMockData(emptyJsonString: String) {
-        viewModelScope.launch {
-            handleResponseBase(apiFetcher.fetchMockProfile(emptyJsonString), ApiRequestType.DEFAULT)
-        }
-    }
+	fun fetchMockData(emptyJsonString: String) {
+		viewModelScope.launch {
+			handleResponseBase(apiFetcher.fetchMockProfile(emptyJsonString), ApiRequestType.DEFAULT)
+		}
+	}
 
+	override fun onUserAccessTokenRefresh() {
+		_isUserLoginSuccess.value = true
+		super.onUserAccessTokenRefresh()
+	}
 
-    override fun onUserAccessTokenRefresh() {
-        _isUserLoginSuccess.value = true
-        super.onUserAccessTokenRefresh()
-    }
+	override fun onUserLogout() {}
 
-    override fun onUserLogout() {}
+	override fun onAddressChange(locationAndAddress: LocationAndAddress) {}
 
-    override fun onAddressChange(locationAndAddress: LocationAndAddress) {}
-
-    fun fetchLogoutResponse() {
-        viewModelScope.launch(exceptionLoggingCoroutineContext) {
-            val state = AppLogout.logoutUser()
-            _isUserLogoutSuccess.postValue(state)
-            _loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
-        }
-    }
+	fun fetchLogoutResponse() {
+		viewModelScope.launch(exceptionLoggingCoroutineContext) {
+			val state = AppLogout.logoutUser()
+			_isUserLogoutSuccess.postValue(state)
+			_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
+		}
+	}
 }

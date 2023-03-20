@@ -1,28 +1,29 @@
 package com.grofers.customerapp.common.helpers
 
 object DbMigrationHelper {
-    fun transformCartData(cartItems: List<com.grofers.customerapp.service.database.cart.CartItem>): List<com.grofers.quickdelivery.service.database.cart.CartItem> {
-        val transformedData =
-            mutableListOf<com.grofers.quickdelivery.service.database.cart.CartItem>()
-        cartItems.forEach { cartItem ->
-            transformedData.add(
-                com.grofers.quickdelivery.service.database.cart.CartItem(
-                    addTimestamp = cartItem.addTimestamp,
-                    productId = cartItem.productId.toInt(),
-                    merchantId = cartItem.merchantId,
-                    imageUrl = cartItem.imageUrl,
-                    inventory = cartItem.inventory,
-                    mrp = cartItem.mrp?.toDouble(),
-                    price = cartItem.price,
-                    productName = cartItem.productName,
-                    quantity = cartItem.quantity,
-                    unavailableQuantity = cartItem.unavailableQuantity?:0,
-                    unit = cartItem.unit,
-                    updationTimestamp = cartItem.updationTimestamp
-                )
-            )
-        }
-        return transformedData
-    }
 
+	fun transformCartData(
+		cartItems: List<com.grofers.customerapp.service.database.cart.CartItem>
+	): List<com.grofers.quickdelivery.service.database.cart.CartItem> {
+		val transformedData = mutableListOf<com.grofers.quickdelivery.service.database.cart.CartItem>()
+		cartItems.forEach { cartItem ->
+			transformedData.add(
+				com.grofers.quickdelivery.service.database.cart.CartItem(
+					addTimestamp = cartItem.addTimestamp,
+					productId = cartItem.productId.toInt(),
+					merchantId = cartItem.merchantId,
+					imageUrl = cartItem.imageUrl,
+					inventory = cartItem.inventory,
+					mrp = cartItem.mrp?.toDouble(),
+					price = cartItem.price,
+					productName = cartItem.productName,
+					quantity = cartItem.quantity,
+					unavailableQuantity = cartItem.unavailableQuantity,
+					unit = cartItem.unit,
+					updationTimestamp = cartItem.updationTimestamp
+				)
+			)
+		}
+		return transformedData
+	}
 }

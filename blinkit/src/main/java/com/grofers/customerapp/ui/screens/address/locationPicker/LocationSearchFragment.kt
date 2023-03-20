@@ -39,240 +39,238 @@ import java.io.IOException
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class LocationSearchFragment : BaseBottomSheetFragment<LocationSearchFragmentBinding>(){
+class LocationSearchFragment: BaseBottomSheetFragment<LocationSearchFragmentBinding>() {
 
-    @Inject
-    lateinit var placesClient: PlacesClient
+	@Inject
+	lateinit var placesClient: PlacesClient
 
-    private var bottomSheetHeightPx = 0f
-    private var heightFactor = 0.8f
-    private var locationSelectedListener: LocationSelectedListener? = null
+	private var bottomSheetHeightPx = 0f
+	private var heightFactor = 0.8f
+	private var locationSelectedListener: LocationSelectedListener? = null
 
-    private val viewModel by lazy {
-        LocationSearchVM.Factory(LocationRepo(), null, placesClient).create(LocationSearchVM::class.java)
-    }
-    private var baseRvView: BaseRecyclerViewInitializerImpl<AddressList>? = null
+	private val viewModel by lazy {
+		LocationSearchVM.Factory(LocationRepo(), null, placesClient).create(LocationSearchVM::class.java)
+	}
+	private var baseRvView: BaseRecyclerViewInitializerImpl<AddressList>? = null
 
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        locationSelectedListener = context as? LocationSelectedListener
-    }
+	override fun onAttach(context: Context) {
+		super.onAttach(context)
+		locationSelectedListener = context as? LocationSelectedListener
+	}
 
-    override fun getScreenVisitMode(): ScreenVisitTrackMode {
-        return ScreenVisitTrackMode.AUTO
-    }
+	override fun getScreenVisitMode(): ScreenVisitTrackMode {
+		return ScreenVisitTrackMode.AUTO
+	}
 
-    override fun getScreenEventName(): String? {
-        return ScreenEventName.OnboardingLocationSearch.event
-    }
+	override fun getScreenEventName(): String {
+		return ScreenEventName.OnboardingLocationSearch.event
+	}
 
-    override fun getScreenType(): ScreenType {
-        return ScreenType.OnboardingLocationSearch
-    }
+	override fun getScreenType(): ScreenType {
+		return ScreenType.OnboardingLocationSearch
+	}
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        bottomSheetHeightPx = CommonLib.getScreenHeight(context) * heightFactor
-        return super.onCreateView(inflater, container, savedInstanceState)
-    }
+	override fun onCreateView(
+		inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+	): View? {
+		bottomSheetHeightPx = CommonLib.getScreenHeight(context) * heightFactor
+		return super.onCreateView(inflater, container, savedInstanceState)
+	}
 
-    override fun getPeekHeight(): Int {
-        return bottomSheetHeightPx.toInt()
-    }
+	override fun getPeekHeight(): Int {
+		return bottomSheetHeightPx.toInt()
+	}
 
-    override fun modifyBottomSheetBehaviour(mBehavior: BottomSheetBehavior<View>) {
-        super.modifyBottomSheetBehaviour(mBehavior)
-        isCancelable = false
-        mBehavior.isDraggable = false
-    }
+	override fun modifyBottomSheetBehaviour(mBehavior: BottomSheetBehavior<View>) {
+		super.modifyBottomSheetBehaviour(mBehavior)
+		isCancelable = false
+		mBehavior.isDraggable = false
+	}
 
-    override fun afterViewCreated() {
-        super.afterViewCreated()
-        setupLayoutHeight()
-        binding.locationRecyclerView.setHasFixedSize(true)
+	override fun afterViewCreated() {
+		super.afterViewCreated()
+		setupLayoutHeight()
+		binding.locationRecyclerView.setHasFixedSize(true)
 
-        baseRvView = BaseRecyclerViewInitializerImpl(
-            recyclerView = binding.locationRecyclerView,
-            owner = this,
-            viewModel = viewModel,
-            verticalRenders = mutableListOf(
-                ZTextViewItemVR(),
-                BLocationItemVR(viewModel),
-            ),
-            spacingConfigurationProvider = ::getSpacingConfigProvider,
-            activity = requireActivity()
-        )
-        setupListeners()
-        setObservers()
-        baseRvView?.init()
-    }
+		baseRvView = BaseRecyclerViewInitializerImpl(
+			recyclerView = binding.locationRecyclerView,
+			owner = this,
+			viewModel = viewModel,
+			verticalRenders = mutableListOf(
+				ZTextViewItemVR(),
+				BLocationItemVR(viewModel),
+			),
+			spacingConfigurationProvider = ::getSpacingConfigProvider,
+			activity = requireActivity()
+		)
+		setupListeners()
+		setObservers()
+		baseRvView?.init()
+	}
 
-    private fun setCrossButtonVisibility(view: View, query : String){
-        if (query.isNotEmpty()) {
-            setVisibility(view, true)
-        } else {
-            setVisibility(view, false)
-        }
-    }
+	private fun setCrossButtonVisibility(view: View, query: String) {
+		if (query.isNotEmpty()) {
+			setVisibility(view, true)
+		} else {
+			setVisibility(view, false)
+		}
+	}
 
-    override fun getSpacingHelper(adapter: UniversalAdapter): SpacingHelper {
-        return LocationItemSpacingHelper(adapter)
-    }
+	override fun getSpacingHelper(adapter: UniversalAdapter): SpacingHelper {
+		return LocationItemSpacingHelper(adapter)
+	}
 
-    private fun setObservers() {
-        viewModel.addressSelectionEventLd.observe(viewLifecycleOwner) {
-            LocationHelper.onLocationChanged(it)
-            dismiss()
-            locationSelectedListener?.startFetchingConfig(fetchConfigState = FetchConfigState.ONBOARDING_LOCATION)
-        }
+	private fun setObservers() {
+		viewModel.addressSelectionEventLd.observe(viewLifecycleOwner) {
+			LocationHelper.onLocationChanged(it)
+			dismiss()
+			locationSelectedListener?.startFetchingConfig(fetchConfigState = FetchConfigState.ONBOARDING_LOCATION)
+		}
 
-        viewModel.suggestionSelectionEventLd.observe(viewLifecycleOwner) {
-            LocationHelper.onLocationChanged(it)
-            dismiss()
-            locationSelectedListener?.startFetchingConfig(fetchConfigState = FetchConfigState.ONBOARDING_LOCATION)
-        }
+		viewModel.suggestionSelectionEventLd.observe(viewLifecycleOwner) {
+			LocationHelper.onLocationChanged(it)
+			dismiss()
+			locationSelectedListener?.startFetchingConfig(fetchConfigState = FetchConfigState.ONBOARDING_LOCATION)
+		}
 
-        viewModel.deviceLocationInfoLd.observe(viewLifecycleOwner) {
-            LocationHelper.onLocationChanged(it)
-            dismiss()
-            locationSelectedListener?.startFetchingConfig(fetchConfigState = FetchConfigState.ONBOARDING_LOCATION)
-        }
+		viewModel.deviceLocationInfoLd.observe(viewLifecycleOwner) {
+			LocationHelper.onLocationChanged(it)
+			dismiss()
+			locationSelectedListener?.startFetchingConfig(fetchConfigState = FetchConfigState.ONBOARDING_LOCATION)
+		}
 
-        viewModel.progressViewLd.observe(viewLifecycleOwner) {
-            setVisibility(binding.searchProgressView, it)
-            when (it) {
-                true -> {
-                    setVisibility(binding.locationRecyclerView, false)
-                    setVisibility(binding.noAddressView, false)
-                }
-                false -> {
-                }
-            }
-        }
+		viewModel.progressViewLd.observe(viewLifecycleOwner) {
+			setVisibility(binding.searchProgressView, it)
+			when (it) {
+				true -> {
+					setVisibility(binding.locationRecyclerView, false)
+					setVisibility(binding.noAddressView, false)
+				}
+				false -> {
+				}
+			}
+		}
 
-        viewModel.isListEmptyLd.observe(viewLifecycleOwner) {
-            when (it) {
-                false -> {
-                    setVisibility(binding.locationRecyclerView, true)
-                    setVisibility(binding.noAddressView, false)
-                }
-                true -> {
-                    setVisibility(binding.locationRecyclerView, false)
-                    setVisibility(binding.noAddressView, true)
-                }
-            }
-        }
+		viewModel.isListEmptyLd.observe(viewLifecycleOwner) {
+			when (it) {
+				false -> {
+					setVisibility(binding.locationRecyclerView, true)
+					setVisibility(binding.noAddressView, false)
+				}
+				true -> {
+					setVisibility(binding.locationRecyclerView, false)
+					setVisibility(binding.noAddressView, true)
+				}
+			}
+		}
 
-        viewModel.apiFailureLd.observe(viewLifecycleOwner) {
-            dismiss()
-            when (it) {
-                is IOException -> context?.showGrofersToast(getString(R.string.emptycases_no_internet))
-                else -> context?.showGrofersToast(getString(R.string.something_went_wrong_try_again))
-            }
-        }
-    }
+		viewModel.apiFailureLd.observe(viewLifecycleOwner) {
+			dismiss()
+			when (it) {
+				is IOException -> context?.showGrofersToast(getString(R.string.emptycases_no_internet))
+				else -> context?.showGrofersToast(getString(R.string.something_went_wrong_try_again))
+			}
+		}
+	}
 
-    private fun setupListeners() {
-        binding.buttonView.setOnClickListener {
-            viewModel.sendClickEvent(EventConstants.Value.DETECT_MY_LOCATION)
-            (activity as? HomeActivity)?.detectLocation(object : DeviceLocationResultCallback {
-                override fun gotLocation(location: Location?) {
-                    if (isInResumedState()) {
-                        if (location != null) {
-                            viewModel.onDeviceLocationFetched(location)
-                        } else {
-                            (activity as? HomeActivity)?.showGrofersToast(ResourceUtils.getString(R.string.location_fetch_failed))
-                        }
-                    }
-                }
-                override fun failed() {
-                    if (isInResumedState()) {
-                        (activity as? HomeActivity)?.showGrofersToast(ResourceUtils.getString(R.string.location_fetch_failed))
-                    }
-                }
-                override fun showLoader() {
-                    if (isInResumedState()) {
-                        setVisibility(binding.searchProgressView, true)
-                    }
-                }
-                override fun hideLoader() {
-                    if (isInResumedState()) {
-                        setVisibility(binding.searchProgressView, false)
-                    }
-                }
-            }, LocationUpdateType.ONE_SHOT)
-        }
+	private fun setupListeners() {
+		binding.buttonView.setOnClickListener {
+			viewModel.sendClickEvent(EventConstants.Value.DETECT_MY_LOCATION)
+			(activity as? HomeActivity)?.detectLocation(object: DeviceLocationResultCallback {
+				override fun gotLocation(location: Location?) {
+					if (isInResumedState()) {
+						if (location != null) {
+							viewModel.onDeviceLocationFetched(location)
+						} else {
+							(activity as? HomeActivity)?.showGrofersToast(ResourceUtils.getString(R.string.location_fetch_failed))
+						}
+					}
+				}
 
-        binding.icDelete.setOnClickListener{
-            binding.searchEdittext.setText("")
-            viewModel.resetSearchResults()
-            setVisibility(binding.icDelete, false)
-        }
+				override fun failed() {
+					if (isInResumedState()) {
+						(activity as? HomeActivity)?.showGrofersToast(ResourceUtils.getString(R.string.location_fetch_failed))
+					}
+				}
 
-        binding.searchEdittext.addTextChangedListener(
-            object : TextWatcher {
-                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+				override fun showLoader() {
+					if (isInResumedState()) {
+						setVisibility(binding.searchProgressView, true)
+					}
+				}
 
-                }
+				override fun hideLoader() {
+					if (isInResumedState()) {
+						setVisibility(binding.searchProgressView, false)
+					}
+				}
+			}, LocationUpdateType.ONE_SHOT)
+		}
 
-                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                    viewModel.onSearchQueryChanged(s.toString())
-                    setCrossButtonVisibility(binding.icDelete, s.toString())
-                }
+		binding.icDelete.setOnClickListener {
+			binding.searchEdittext.setText("")
+			viewModel.resetSearchResults()
+			setVisibility(binding.icDelete, false)
+		}
 
-                override fun afterTextChanged(s: Editable?) {
+		binding.searchEdittext.addTextChangedListener(object: TextWatcher {
+			override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {
+			}
 
-                }
+			override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+				viewModel.onSearchQueryChanged(s.toString())
+				setCrossButtonVisibility(binding.icDelete, s.toString())
+			}
 
-            }
-        )
+			override fun afterTextChanged(s: Editable?) {
+			}
+		})
 
-        binding.locationRecyclerView.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                super.onScrollStateChanged(recyclerView, newState)
-                if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
-                    (activity as? HomeActivity)?.hideKeyboard(binding.searchEdittext)
-                }
-            }
-        })
-    }
+		binding.locationRecyclerView.addOnScrollListener(object: RecyclerView.OnScrollListener() {
+			override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+				super.onScrollStateChanged(recyclerView, newState)
+				if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+					(activity as? HomeActivity)?.hideKeyboard(binding.searchEdittext)
+				}
+			}
+		})
+	}
 
-    private fun setVisibility(view: View, visibility: Boolean) {
-        when (visibility) {
-            true -> {
-                view.visibility = View.VISIBLE
-            }
-            false -> {
-                view.visibility = View.GONE
-            }
-        }
-    }
+	private fun setVisibility(view: View, visibility: Boolean) {
+		when (visibility) {
+			true -> {
+				view.visibility = View.VISIBLE
+			}
+			false -> {
+				view.visibility = View.GONE
+			}
+		}
+	}
 
-    private fun setupLayoutHeight() {
-        val params = FrameLayout.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT)
-        params.height = bottomSheetHeightPx.toInt()
-        binding.root.layoutParams = params
-    }
+	private fun setupLayoutHeight() {
+		val params =
+			FrameLayout.LayoutParams(RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT)
+		params.height = bottomSheetHeightPx.toInt()
+		binding.root.layoutParams = params
+	}
 
-    override fun onBottomSheetBackPress() {
-        activity?.finish()
-    }
+	override fun onBottomSheetBackPress() {
+		activity?.finish()
+	}
 
-    override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> LocationSearchFragmentBinding
-        get() = LocationSearchFragmentBinding::inflate
+	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> LocationSearchFragmentBinding
+		get() = LocationSearchFragmentBinding::inflate
 
-    override fun getBaseViewModel(): BaseViewModel? {
-        return null
-    }
+	override fun getBaseViewModel(): BaseViewModel? {
+		return null
+	}
 
-    override fun getCustomScreenProperties(): HashMap<String, Any?>? {
-        return null
-    }
+	override fun getCustomScreenProperties(): HashMap<String, Any?>? {
+		return null
+	}
 }
 
 interface LocationSelectedListener {
-    fun startFetchingConfig(selectedAddress: Address? = null, fetchConfigState: FetchConfigState)
+
+	fun startFetchingConfig(selectedAddress: Address? = null, fetchConfigState: FetchConfigState)
 }

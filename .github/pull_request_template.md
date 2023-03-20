@@ -28,7 +28,8 @@ Please fill in the format (Accepted range is below 18ms for both onCreate() and 
 
 ## Airport
 
-Fill in the details and add 'Airport'(for internal), 'Airport-Public'(for everyone) label to the PR in order to publish your build to Airport.
+Fill in the details and add 'Airport'(for internal), 'Airport-Public'(for everyone) label to the PR in order to publish
+your build to Airport.
 
 ### App info
 

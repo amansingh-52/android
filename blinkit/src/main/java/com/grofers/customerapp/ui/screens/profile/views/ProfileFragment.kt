@@ -56,6 +56,7 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
+import com.grofers.customerapp.ui.screens.feedingIndiaReceipt.FeedingIndiaReceiptBottomSheet
 import com.grofers.customerapp.ui.screens.login.interfaces.ILoginInteractor
 import com.grofers.customerapp.ui.screens.login.interfaces.ILogoutInteractor
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
@@ -71,7 +72,6 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
-import com.grofers.customerapp.ui.screens.feedingIndiaReceipt.FeedingIndiaReceiptBottomSheet
 import com.grofers.quickdelivery.common.payments.ManageInstrumentInteractions
 import com.grofers.quickdelivery.common.payments.PaymentActionMapper
 import com.grofers.quickdelivery.common.payments.PaymentIntentResultHandler
@@ -95,444 +95,415 @@ import java.lang.ref.WeakReference
 import com.grofers.quickdelivery.base.tracking.Constants as TrackConstants
 
 @AndroidEntryPoint
-class ProfileFragment : ViewBindingFragment<FragmentProfileBinding>(),
-    InteractionClickHandler, Provider, ManageInstrumentInteractions by PaymentActionMapper,
-    IntentHandler {
+class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), InteractionClickHandler, Provider,
+	ManageInstrumentInteractions by PaymentActionMapper, IntentHandler {
 
-    override lateinit var intentHandlerForResult: IntentHandlerForResult
+	override lateinit var intentHandlerForResult: IntentHandlerForResult
 
-    override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentProfileBinding
-        get() = FragmentProfileBinding::inflate
+	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentProfileBinding
+		get() = FragmentProfileBinding::inflate
 
-    private val initialQueryParams by lazy {
-        arguments?.getSerializable(DEEPLINK_MODEL) as? ProfileActivity.ProfileModel
-    }
+	private val initialQueryParams by lazy {
+		arguments?.getSerializable(DEEPLINK_MODEL) as? ProfileActivity.ProfileModel
+	}
 
-    private val baseRvView: BaseRvViewInitializer by lazy {
-        BaseRecyclerViewInitializerImpl(
-            recyclerView = binding.rv,
-            owner = this,
-            viewModel = viewModel,
-            verticalRenders = getVerticalRenderers(),
-            activity = requireActivity(),
-            spacingConfigurationProvider = ::getSpacingConfigProvider,
-        )
-    }
+	private val baseRvView: BaseRvViewInitializer by lazy {
+		BaseRecyclerViewInitializerImpl(
+			recyclerView = binding.rv,
+			owner = this,
+			viewModel = viewModel,
+			verticalRenders = getVerticalRenderers(),
+			activity = requireActivity(),
+			spacingConfigurationProvider = ::getSpacingConfigProvider,
+		)
+	}
 
-    private val viewModel: ProfileViewModel by lazy {
-        val supplier: Supplier<ProfileViewModel> =
-            Supplier<ProfileViewModel> {
-                ProfileViewModel(ProfileRepository())
-            }
-        ViewModelProvider(
-            this,
-            ViewModelProviderFactory(ProfileViewModel::class.java, supplier)
-        )[ProfileViewModel::class.java]
-    }
+	private val viewModel: ProfileViewModel by lazy {
+		val supplier: Supplier<ProfileViewModel> = Supplier<ProfileViewModel> {
+			ProfileViewModel(ProfileRepository())
+		}
+		ViewModelProvider(
+			this, ViewModelProviderFactory(ProfileViewModel::class.java, supplier)
+		)[ProfileViewModel::class.java]
+	}
 
-    override fun onResume() {
-        super.onResume()
-        initProfileHeader()
-    }
+	override fun onResume() {
+		super.onResume()
+		initProfileHeader()
+	}
 
-    private fun getVerticalRenderers(): MutableList<Any> {
-        val customAttributes = hashMapOf<String, Any?>()
-        customAttributes[TrackConstants.EVENT_NAME] =
-            AnalyticsEvent.HeaderListWidgetOptionClick.event
-        return arrayListOf(
-            SnippetSeparatorVR(),
-            ActionItemsBarVR(object : ActionItemsBarVH.ActionItemBarInteraction {
-                override fun onActionItemClicked(actionBarItemData: ActionBarItemData) {
-                    when (actionBarItemData.clickAction?.actionType) {
-                        Constants.ProfileActionKeys.OPEN_MANAGE_PAYMENTS -> {
-                            customAttributes[EventConstants.Key.CLICK_SOURCE] = "manage payments"
-                            InteractionAnalytics.trackClick(customAttributes)
-                            if (LoginSignUpUtils.isUserLoggedIn()) {
-                                requestManagePayments(activity, this@ProfileFragment)
-                            } else {
-                                openLoginActivity()
-                            }
-                        }
-                        "open_support" -> {
-                            customAttributes[EventConstants.Key.CLICK_SOURCE] =
-                                "customer support"
-                            InteractionAnalytics.trackClick(customAttributes)
-                            context?.let {
-                                DeeplinkHelper().handleDeeplinkActionData(
-                                    it,
-                                    BlinkitPageConstant.CUSTOMER_SUPPORT.toDeeplink()
-                                )
-                            }
-                        }
-                        "deeplink" -> {
-                            customAttributes[EventConstants.Key.CLICK_SOURCE] = "wallet"
-                            InteractionAnalytics.trackClick(customAttributes)
-                            context?.let {
-                                DeeplinkHelper().handleDeeplinkActionData(
-                                    it,
-                                    BlinkitPageConstant.WALLET.toDeeplink()
-                                )
-                            }
-                        }
-                    }
-                }
-            }),
-            ZTextVR(),
-            ZTextViewItemVR(),
-            ProfileFooterVR(),
-            ImageTextViewRendererType13(object :
-                ZImageTextSnippetType13.ImageTextSnippetInteractionType13 {
-                override fun OnImageTextSnippetClicked13(data: ImageTextSnippetDataType13) {
-                    data.clickAction?.let {
-                        AnalyticsHelper.trackWidgetClick(data)
-                        ActionManager.performAction(requireActivity(), it)
-                    }
-                }
-            }),
-            TextIconItemViewRenderer(object : TextIconItemViewRenderer.TextIconItemInteraction {
-                override fun onItemClicked(data: TextListingData) {
-                    when (data.title?.text) {
-                        ITEM_ADDRESS_BOOK -> {
-                            customAttributes[EventConstants.Key.CLICK_SOURCE] = "address book"
-                            InteractionAnalytics.trackClick(customAttributes)
-                            context?.let {
-                                DeeplinkHelper().handleDeeplinkActionData(
-                                    it,
-                                    BlinkitPageConstant.USER_ADDRESS.toDeeplink()
-                                )
-                            }
-                        }
-                        ITEM_YOUR_FAVOURITE -> {
-                            customAttributes[EventConstants.Key.CLICK_SOURCE] = FAVOURITES_ITEMS
-                            InteractionAnalytics.trackClick(customAttributes)
-                            context?.let { ctx ->
-                                (data.actionItemData?.actionData as? BlinkitDeeplinkActionData)?.deeplink?.let { deeplink ->
-                                    DeeplinkHelper().handleDeeplinkActionData(
-                                        ctx,
-                                        deeplink
-                                    )
-                                }
-                            }
-                        }
-                        ITEM_YOUR_ORDERS -> {
-                            customAttributes[EventConstants.Key.CLICK_SOURCE] = "order history"
-                            InteractionAnalytics.trackClick(customAttributes)
-                            context?.let {
-                                DeeplinkHelper().handleDeeplinkActionData(
-                                    it,
-                                    BlinkitPageConstant.ORDER_HISTORY.toDeeplink(hashMapOf(CommonLib.REQUIRES_LOGIN to "true"))
-                                )
-                            }
-                        }
-                        ITEM_SHARE_APP -> {
-                            context?.let { shareApp(it) }
-                        }
-                        ITEM_FEEDING_INDIA_RECEIPT -> {
-                            FeedingIndiaReceiptBottomSheet.getInstance().show(parentFragmentManager,
-                                FeedingIndiaReceiptBottomSheet.TAG)
+	private fun getVerticalRenderers(): MutableList<Any> {
+		val customAttributes = hashMapOf<String, Any?>()
+		customAttributes[TrackConstants.EVENT_NAME] = AnalyticsEvent.HeaderListWidgetOptionClick.event
+		return arrayListOf(
+			SnippetSeparatorVR(),
+			ActionItemsBarVR(object: ActionItemsBarVH.ActionItemBarInteraction {
+				override fun onActionItemClicked(actionBarItemData: ActionBarItemData) {
+					when (actionBarItemData.clickAction?.actionType) {
+						Constants.ProfileActionKeys.OPEN_MANAGE_PAYMENTS -> {
+							customAttributes[EventConstants.Key.CLICK_SOURCE] = "manage payments"
+							InteractionAnalytics.trackClick(customAttributes)
+							if (LoginSignUpUtils.isUserLoggedIn()) {
+								requestManagePayments(activity, this@ProfileFragment)
+							} else {
+								openLoginActivity()
+							}
+						}
+						"open_support" -> {
+							customAttributes[EventConstants.Key.CLICK_SOURCE] = "customer support"
+							InteractionAnalytics.trackClick(customAttributes)
+							context?.let {
+								DeeplinkHelper().handleDeeplinkActionData(
+									it, BlinkitPageConstant.CUSTOMER_SUPPORT.toDeeplink()
+								)
+							}
+						}
+						"deeplink" -> {
+							customAttributes[EventConstants.Key.CLICK_SOURCE] = "wallet"
+							InteractionAnalytics.trackClick(customAttributes)
+							context?.let {
+								DeeplinkHelper().handleDeeplinkActionData(
+									it, BlinkitPageConstant.WALLET.toDeeplink()
+								)
+							}
+						}
+					}
+				}
+			}),
+			ZTextVR(),
+			ZTextViewItemVR(),
+			ProfileFooterVR(),
+			ImageTextViewRendererType13(object: ZImageTextSnippetType13.ImageTextSnippetInteractionType13 {
+				override fun OnImageTextSnippetClicked13(data: ImageTextSnippetDataType13) {
+					data.clickAction?.let {
+						AnalyticsHelper.trackWidgetClick(data)
+						ActionManager.performAction(requireActivity(), it)
+					}
+				}
+			}),
+			TextIconItemViewRenderer(object: TextIconItemViewRenderer.TextIconItemInteraction {
+				override fun onItemClicked(data: TextListingData) {
+					when (data.title?.text) {
+						ITEM_ADDRESS_BOOK -> {
+							customAttributes[EventConstants.Key.CLICK_SOURCE] = "address book"
+							InteractionAnalytics.trackClick(customAttributes)
+							context?.let {
+								DeeplinkHelper().handleDeeplinkActionData(
+									it, BlinkitPageConstant.USER_ADDRESS.toDeeplink()
+								)
+							}
+						}
+						ITEM_YOUR_FAVOURITE -> {
+							customAttributes[EventConstants.Key.CLICK_SOURCE] = FAVOURITES_ITEMS
+							InteractionAnalytics.trackClick(customAttributes)
+							context?.let { ctx ->
+								(data.actionItemData?.actionData as? BlinkitDeeplinkActionData)?.deeplink?.let { deeplink ->
+									DeeplinkHelper().handleDeeplinkActionData(
+										ctx, deeplink
+									)
+								}
+							}
+						}
+						ITEM_YOUR_ORDERS -> {
+							customAttributes[EventConstants.Key.CLICK_SOURCE] = "order history"
+							InteractionAnalytics.trackClick(customAttributes)
+							context?.let {
+								DeeplinkHelper().handleDeeplinkActionData(
+									it,
+									BlinkitPageConstant.ORDER_HISTORY.toDeeplink(hashMapOf(CommonLib.REQUIRES_LOGIN to "true"))
+								)
+							}
+						}
+						ITEM_SHARE_APP -> {
+							context?.let { shareApp(it) }
+						}
+						ITEM_FEEDING_INDIA_RECEIPT -> {
+							FeedingIndiaReceiptBottomSheet.getInstance().show(
+								parentFragmentManager, FeedingIndiaReceiptBottomSheet.TAG
+							)
+						}
+						ITEM_LOGOUT -> {
+							customAttributes[EventConstants.Key.CLICK_SOURCE] = "share the app"
+							InteractionAnalytics.trackClick(customAttributes)
+							this@ProfileFragment.childFragmentManager.let {
+								it.fragments.find { it1 -> it1 is BlinkitDialogFragment }?.let { return }
 
-                        }
-                        ITEM_LOGOUT -> {
-                            customAttributes[EventConstants.Key.CLICK_SOURCE] = "share the app"
-                            InteractionAnalytics.trackClick(customAttributes)
-                            this@ProfileFragment.childFragmentManager.let {
-                                it.fragments.find { it1 -> it1 is BlinkitDialogFragment }
-                                    ?.let { return }
+								BlinkitDialogFragment.showFragment(
+									BottomShowcaseData.getFromNetworkData(
+										BlinkitGenericDialogData(
+											null, null, BlinkitPopupData(
+												null,
+												heading = TextData(
+													text = "LOG OUT"
+												),
+												body = TextData(
+													text = "Are you sure you want to logout?", alignment = "center"
+												),
+												buttons = BlinkitPopupData.PopupButtonListHolder(
+													null, "horizontal", gravity = Gravity.END, mutableListOf(
+														BlinkitPopupData.PopupButton(
+															action = null, text = "Cancel"
+														), BlinkitPopupData.PopupButton(
+															action = BlinkitGenericActionData(
+																"Logout", "Logout"
+															), "Logout"
+														)
+													)
+												),
+												cancelable = false,
+												showCloseIcon = false,
+											)
+										)
+									), it
+								)
+							}
+						}
+						ITEM_ABOUT -> {
+							customAttributes[EventConstants.Key.CLICK_SOURCE] = "about us"
+							InteractionAnalytics.trackClick(customAttributes)
+							context?.let {
+								DeeplinkHelper().handleDeeplinkActionData(
+									it, BlinkitPageConstant.ABOUT_US.toDeeplink()
+								)
+							}
+						}
+						ITEM_RATE_US -> {
+							customAttributes[EventConstants.Key.CLICK_SOURCE] = "rate us"
+							InteractionAnalytics.trackClick(customAttributes)
+							context?.let { openPlayStoreForBlinkit(it) }
+						}
+						ITEM_DEV_OPTIONS -> {
+							(context.activity() as? FragmentActivity)?.let {
+								DevOptionsHelper.showFragment(it.supportFragmentManager)
+							}
+						}
+						ITEM_NOTIFICATION_PREFERENCES -> {
+							context?.let {
+								DeeplinkHelper().handleDeeplinkActionData(
+									it, BlinkitPageConstant.NOTIFICATION_PREFERENCES.toDeeplink()
+								)
+							}
+						}
+					}
+				}
+			}),
+			TextTagItemViewRenderer(null),
+		)
+	}
 
-                                BlinkitDialogFragment.showFragment(
-                                    BottomShowcaseData.getFromNetworkData(
-                                        BlinkitGenericDialogData(
-                                            null, null, BlinkitPopupData(
-                                                null,
-                                                heading = TextData(
-                                                    text = "LOG OUT"
-                                                ),
-                                                body = TextData(
-                                                    text = "Are you sure you want to logout?",
-                                                    alignment = "center"
-                                                ),
-                                                buttons = BlinkitPopupData.PopupButtonListHolder(
-                                                    null,
-                                                    "horizontal",
-                                                    gravity = Gravity.END,
-                                                    mutableListOf(
-                                                        BlinkitPopupData.PopupButton(
-                                                            action = null,
-                                                            text = "Cancel"
-                                                        ),
-                                                        BlinkitPopupData.PopupButton(
-                                                            action = BlinkitGenericActionData(
-                                                                "Logout",
-                                                                "Logout"
-                                                            ),
-                                                            "Logout"
-                                                        )
-                                                    )
-                                                ),
-                                                cancelable = false,
-                                                showCloseIcon = false,
-                                            )
-                                        )
-                                    ),
-                                    it
-                                )
-                            }
-                        }
-                        ITEM_ABOUT -> {
-                            customAttributes[EventConstants.Key.CLICK_SOURCE] = "about us"
-                            InteractionAnalytics.trackClick(customAttributes)
-                            context?.let {
-                                DeeplinkHelper().handleDeeplinkActionData(
-                                    it,
-                                    BlinkitPageConstant.ABOUT_US.toDeeplink()
-                                )
-                            }
-                        }
-                        ITEM_RATE_US -> {
-                            customAttributes[EventConstants.Key.CLICK_SOURCE] = "rate us"
-                            InteractionAnalytics.trackClick(customAttributes)
-                            context?.let { openPlayStoreForBlinkit(it) }
-                        }
-                        ITEM_DEV_OPTIONS -> {
-                            (context.activity() as? FragmentActivity)?.let {
-                                DevOptionsHelper.showFragment(it.supportFragmentManager)
-                            }
-                        }
-                        ITEM_NOTIFICATION_PREFERENCES -> {
-                            context?.let {
-                                DeeplinkHelper().handleDeeplinkActionData(
-                                    it,
-                                    BlinkitPageConstant.NOTIFICATION_PREFERENCES.toDeeplink()
-                                )
-                            }
-                        }
-                    }
-                }
-            }),
-            TextTagItemViewRenderer(null),
-        )
-    }
+	companion object {
 
-    companion object {
-        const val ITEM_RATE_US = "Rate us on the Play Store"
-        const val ITEM_ABOUT = "About us"
-        const val ITEM_LOGOUT = "Log out"
-        const val ITEM_FEEDING_INDIA_RECEIPT = "Get Feeding India receipt"
-        const val ITEM_SHARE_APP = "Share the app"
-        const val ITEM_YOUR_ORDERS = "Your orders"
-        const val ITEM_ADDRESS_BOOK = "Address book"
-        const val ITEM_YOUR_FAVOURITE = "Your favourite items"
-        const val TITLE_YOUR_INFORMATION = "YOUR INFORMATION"
-        const val ITEM_NOTIFICATION_PREFERENCES = "Notification preferences"
-        const val ITEM_DEV_OPTIONS = "Dev options"
+		const val ITEM_RATE_US = "Rate us on the Play Store"
+		const val ITEM_ABOUT = "About us"
+		const val ITEM_LOGOUT = "Log out"
+		const val ITEM_FEEDING_INDIA_RECEIPT = "Get Feeding India receipt"
+		const val ITEM_SHARE_APP = "Share the app"
+		const val ITEM_YOUR_ORDERS = "Your orders"
+		const val ITEM_ADDRESS_BOOK = "Address book"
+		const val ITEM_YOUR_FAVOURITE = "Your favourite items"
+		const val TITLE_YOUR_INFORMATION = "YOUR INFORMATION"
+		const val ITEM_NOTIFICATION_PREFERENCES = "Notification preferences"
+		const val ITEM_DEV_OPTIONS = "Dev options"
 
-        fun newInstance(bundle: Bundle?) =
-            ProfileFragment().apply {
-                arguments = bundle ?: Bundle()
-            }
-    }
+		fun newInstance(bundle: Bundle?) = ProfileFragment().apply {
+			arguments = bundle ?: Bundle()
+		}
+	}
 
-    override fun setup() {
-        baseRvView.init()
-        initViews()
+	override fun setup() {
+		baseRvView.init()
+		initViews()
 
-        viewModel.universalListUpdateEvent.observe(viewLifecycleOwner) {
-            it.updateAdapter(baseRvView.getAdapter())
-        }
+		viewModel.universalListUpdateEvent.observe(viewLifecycleOwner) {
+			it.updateAdapter(baseRvView.getAdapter())
+		}
 
-        viewModel.isUserLogoutSuccess.observe(viewLifecycleOwner) {
-            if (it) {
-                (activity as? ILogoutInteractor)?.onLogoutSuccessful(FetchConfigState.LOGOUT)
-                initFetchData()
-                ProfileBanner.referralProperties = null
-                context?.let { ctx -> BaseFcmService.initFcm(ctx, true) }
-            }
-        }
+		viewModel.isUserLogoutSuccess.observe(viewLifecycleOwner) {
+			if (it) {
+				(activity as? ILogoutInteractor)?.onLogoutSuccessful(FetchConfigState.LOGOUT)
+				initFetchData()
+				ProfileBanner.referralProperties = null
+				context?.let { ctx -> BaseFcmService.initFcm(ctx, true) }
+			}
+		}
 
-        viewModel.isUserLoginSuccess.observe(viewLifecycleOwner) {
-            viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
-        }
+		viewModel.isUserLoginSuccess.observe(viewLifecycleOwner) {
+			viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
+		}
 
-        viewModel.loadingErrorOverlayDataType.observe(viewLifecycleOwner) {
-            when (it.state) {
-                LoadingErrorState.LOADING -> {
-                    binding.mainContent.visibility = View.GONE
-                    binding.nitroOverlay.apply {
-                        visibility = View.VISIBLE
-                        setItem(NitroOverlayData().apply {
-                            overlayType = OverlayType.PROGRESS_VIEW
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN
-                            progressBarSizeType = ProgressBarSizeType.DEFAULT
-                        })
-                    }
-                }
+		viewModel.loadingErrorOverlayDataType.observe(viewLifecycleOwner) {
+			when (it.state) {
+				LoadingErrorState.LOADING -> {
+					binding.mainContent.visibility = View.GONE
+					binding.nitroOverlay.apply {
+						visibility = View.VISIBLE
+						setItem(NitroOverlayData().apply {
+							overlayType = OverlayType.PROGRESS_VIEW
+							overlaySizeType = OverlaySizeType.FULL_SCREEN
+							progressBarSizeType = ProgressBarSizeType.DEFAULT
+						})
+					}
+				}
 
-                LoadingErrorState.ERROR -> {
-                    binding.mainContent.visibility = View.GONE
-                    binding.nitroOverlay.apply {
-                        visibility = View.VISIBLE
-                        setItem(NitroOverlayData().apply {
-                            overlayType = OverlayType.NO_CONTENT_VIEW
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN
-                            ncvType =
-                                if (NetworkUtils.isNetworkAvailable(requireContext())) NoContentViewType.TYPE_SOMETHING_WRONG
-                                else NoContentViewType.TYPE_NO_INTERNET
-                            ncvSolidButtonRefreshClickListener = OnButtonClickListener {
-                                viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
-                            }
-                            ncvTextButtonRefreshClickListener = OnButtonClickListener {
-                                viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
-                            }
-                        })
-                    }
-                }
+				LoadingErrorState.ERROR -> {
+					binding.mainContent.visibility = View.GONE
+					binding.nitroOverlay.apply {
+						visibility = View.VISIBLE
+						setItem(NitroOverlayData().apply {
+							overlayType = OverlayType.NO_CONTENT_VIEW
+							overlaySizeType = OverlaySizeType.FULL_SCREEN
+							ncvType =
+								if (NetworkUtils.isNetworkAvailable(requireContext())) NoContentViewType.TYPE_SOMETHING_WRONG
+								else NoContentViewType.TYPE_NO_INTERNET
+							ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+								viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
+							}
+							ncvTextButtonRefreshClickListener = OnButtonClickListener {
+								viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
+							}
+						})
+					}
+				}
 
-                LoadingErrorState.EMPTY -> {
-                    binding.mainContent.visibility = View.GONE
-                    binding.nitroOverlay.apply {
-                        visibility = View.VISIBLE
-                        setItem(NitroOverlayData().apply {
-                            overlayType = OverlayType.NO_CONTENT_VIEW
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN
-                            ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
-                            ncvSolidButtonRefreshClickListener = OnButtonClickListener {
-                                viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
-                            }
-                            ncvTextButtonRefreshClickListener = OnButtonClickListener {
-                                viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
-                            }
-                        })
-                    }
-                }
+				LoadingErrorState.EMPTY -> {
+					binding.mainContent.visibility = View.GONE
+					binding.nitroOverlay.apply {
+						visibility = View.VISIBLE
+						setItem(NitroOverlayData().apply {
+							overlayType = OverlayType.NO_CONTENT_VIEW
+							overlaySizeType = OverlaySizeType.FULL_SCREEN
+							ncvType = NoContentViewType.TYPE_EMPTY_CONTENT
+							ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+								viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
+							}
+							ncvTextButtonRefreshClickListener = OnButtonClickListener {
+								viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
+							}
+						})
+					}
+				}
 
-                LoadingErrorState.NONE -> {
-                    binding.mainContent.visibility = View.VISIBLE
-                    binding.nitroOverlay.apply {
-                        visibility = View.GONE
-                        setItem(NitroOverlayData().apply {
-                            overlayType = OverlayType.NONE
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN
-                        })
-                    }
-                }
-            }
-        }
-    }
+				LoadingErrorState.NONE -> {
+					binding.mainContent.visibility = View.VISIBLE
+					binding.nitroOverlay.apply {
+						visibility = View.GONE
+						setItem(NitroOverlayData().apply {
+							overlayType = OverlayType.NONE
+							overlaySizeType = OverlaySizeType.FULL_SCREEN
+						})
+					}
+				}
+			}
+		}
+	}
 
-    private fun initViews() {
-        initToolbar()
-        initProfileHeader()
-    }
+	private fun initViews() {
+		initToolbar()
+		initProfileHeader()
+	}
 
-    private fun initFetchData() {
-        viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
-    }
+	private fun initFetchData() {
+		viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
+	}
 
-    private fun initToolbar() {
-        if (initialQueryParams?.showToolbar == true) {
-            binding.includeToolbarSearch.setCallback(object : ToolbarCallback {
-                override fun onLeftIconClick() { onBackPressed() }
-                override fun onRightIconClick() {}
-                override fun onRightTitleClick() {}
-            })
-            binding.includeToolbarSearch.clToolbarSearch.visibility = View.VISIBLE
-            binding.includeToolbarSearch.setToolbarTitle(ResourceUtils.getString(R.string.profile))
-        } else {
-            binding.includeToolbarSearch.clToolbarSearch.visibility = View.GONE
-        }
-    }
+	private fun initToolbar() {
+		if (initialQueryParams?.showToolbar == true) {
+			binding.includeToolbarSearch.setCallback(object: ToolbarCallback {
+				override fun onLeftIconClick() {
+					onBackPressed()
+				}
 
-    private fun initProfileHeader() {
-        if (LoginSignUpUtils.isUserLoggedIn()) {
-            PreferencesManager.get(
-                CommonLib.SharedPrefsKeys.USER_NAME,
-                null
-            ).let {
-                if (it.isNotBlank())
-                    binding.header.title.text = it
-            }
-            PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_PHONE, null).let {
-                if (it.isNotBlank())
-                    binding.header.subtitle.text = it
-                else
-                    binding.header.subtitle.text =
-                        ResourceUtils.getString(R.string.profile_header_subtitle)
-            }
-            binding.header.logIn.visibility = View.GONE
-        } else {
-            binding.header.title.text = ResourceUtils.getString(R.string.profile_header_title)
-            binding.header.subtitle.text = ResourceUtils.getString(R.string.profile_header_subtitle)
-            binding.header.logIn.visibility = View.VISIBLE
-            binding.header.logIn.setOnClickListener {
-                openLoginActivity()
-            }
-        }
-    }
+				override fun onRightIconClick() {}
+				override fun onRightTitleClick() {}
+			})
+			binding.includeToolbarSearch.clToolbarSearch.visibility = View.VISIBLE
+			binding.includeToolbarSearch.setToolbarTitle(ResourceUtils.getString(R.string.profile))
+		} else {
+			binding.includeToolbarSearch.clToolbarSearch.visibility = View.GONE
+		}
+	}
 
-    private fun getEmptyProfileJsonFromAssets(): String {
-        if (LoginSignUpUtils.isUserLoggedIn()) return context?.let { ctx ->
-            ctx.assets.open("profile/profile-blinkit.json").bufferedReader()
-                .use { it.readText() }
-        } ?: ""
-        return context?.let { ctx ->
-            ctx.assets.open("profile/profile-logout.json").bufferedReader()
-                .use { it.readText() }
-        } ?: ""
-    }
+	private fun initProfileHeader() {
+		if (LoginSignUpUtils.isUserLoggedIn()) {
+			PreferencesManager.get(
+				CommonLib.SharedPrefsKeys.USER_NAME, null
+			).let {
+				if (it.isNotBlank()) binding.header.title.text = it
+			}
+			PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_PHONE, null).let {
+				if (it.isNotBlank()) binding.header.subtitle.text = it
+				else binding.header.subtitle.text = ResourceUtils.getString(R.string.profile_header_subtitle)
+			}
+			binding.header.logIn.visibility = View.GONE
+		} else {
+			binding.header.title.text = ResourceUtils.getString(R.string.profile_header_title)
+			binding.header.subtitle.text = ResourceUtils.getString(R.string.profile_header_subtitle)
+			binding.header.logIn.visibility = View.VISIBLE
+			binding.header.logIn.setOnClickListener {
+				openLoginActivity()
+			}
+		}
+	}
 
-    override fun getSpacingHelper(adapter: UniversalAdapter): SpacingHelper {
-        return ProfileSpacingHelper(adapter)
-    }
+	private fun getEmptyProfileJsonFromAssets(): String {
+		if (LoginSignUpUtils.isUserLoggedIn()) return context?.let { ctx ->
+			ctx.assets.open("profile/profile-blinkit.json").bufferedReader().use { it.readText() }
+		} ?: ""
+		return context?.let { ctx ->
+			ctx.assets.open("profile/profile-logout.json").bufferedReader().use { it.readText() }
+		} ?: ""
+	}
 
-    private fun openLoginActivity() {
-        (activity as? ILoginInteractor)?.startActivityLogin(LoginEntrySource.PROFILE)
-    }
+	override fun getSpacingHelper(adapter: UniversalAdapter): SpacingHelper {
+		return ProfileSpacingHelper(adapter)
+	}
 
-    override fun handleClickActionEvent(actionData: ActionItemData?) {
-        if (actionData?.actionType.equals("Logout")) {
-            viewModel.fetchLogoutResponse()
-        }
-    }
+	private fun openLoginActivity() {
+		(activity as? ILoginInteractor)?.startActivityLogin(LoginEntrySource.PROFILE)
+	}
 
-    override fun <T> get(clazz: Class<T>): T? {
-        if (clazz.isAssignableFrom(InteractionClickHandler::class.java))
-            return this as? T?
-        return null
-    }
+	override fun handleClickActionEvent(actionData: ActionItemData?) {
+		if (actionData?.actionType.equals("Logout")) {
+			viewModel.fetchLogoutResponse()
+		}
+	}
 
-    override fun getBaseViewModel(): BaseViewModel? {
-        return null
-    }
+	override fun <T> get(clazz: Class<T>): T? {
+		if (clazz.isAssignableFrom(InteractionClickHandler::class.java)) return this as? T?
+		return null
+	}
 
-    override fun getScreenVisitMode(): ScreenVisitTrackMode {
-        return ScreenVisitTrackMode.AUTO
-    }
+	override fun getBaseViewModel(): BaseViewModel? {
+		return null
+	}
 
-    override fun getScreenEventName(): String? {
-        return ScreenEventName.ProfileScreen.event
-    }
+	override fun getScreenVisitMode(): ScreenVisitTrackMode {
+		return ScreenVisitTrackMode.AUTO
+	}
 
-    override fun getCustomScreenProperties(): HashMap<String, Any?>? {
-        return null
-    }
+	override fun getScreenEventName(): String {
+		return ScreenEventName.ProfileScreen.event
+	}
 
-    override fun getScreenType(): ScreenType {
-        return ScreenType.ProfileScreen
-    }
+	override fun getCustomScreenProperties(): HashMap<String, Any?>? {
+		return null
+	}
 
-    override fun onAttach(context: Context) {
-        super.onAttach(context)
-        intentHandlerForResult = IntentHandlerForResult(
-            key = this@ProfileFragment::class.simpleName,
-            registry = activity?.activityResultRegistry,
-            lifecycle = lifecycle,
-            resultHandlers = listOf(
-                PaymentIntentResultHandler(
-                    WeakReference(activity),
-                    WeakReference(this@ProfileFragment)
-                )
-            )
-        )
-    }
+	override fun getScreenType(): ScreenType {
+		return ScreenType.ProfileScreen
+	}
 
+	override fun onAttach(context: Context) {
+		super.onAttach(context)
+		intentHandlerForResult = IntentHandlerForResult(
+			key = this@ProfileFragment::class.simpleName,
+			registry = activity?.activityResultRegistry,
+			lifecycle = lifecycle,
+			resultHandlers = listOf(
+				PaymentIntentResultHandler(
+					WeakReference(activity), WeakReference(this@ProfileFragment)
+				)
+			)
+		)
+	}
 }

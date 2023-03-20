@@ -14,145 +14,133 @@ import timber.log.Timber
 
 const val CONTENT_TYPE_PRODUCT = "product,local_service_business"
 
-class AppsflyerEventMapper : EventNameMapper<String> {
+class AppsflyerEventMapper: EventNameMapper<String> {
 
-    var propertyMapperConfig: HashMap<String, String> = HashMap()
+	var propertyMapperConfig: HashMap<String, String> = HashMap()
 
-    private var eventNameMappingConfig: HashMap<String, String> = HashMap()
+	private var eventNameMappingConfig: HashMap<String, String> = HashMap()
 
-    init {
-        // Event Name Mapping
-        eventNameMappingConfig[EventConstants.Name.PRODUCT_ADDED] = AFInAppEventType.ADD_TO_CART
-        eventNameMappingConfig[EventConstants.Name.PRODUCT_VIEWED] = AFInAppEventType.CONTENT_VIEW
-        eventNameMappingConfig[EventConstants.Name.ORDER_ACKNOWLEDGED] = AFInAppEventType.PURCHASE
+	init {
+		// Event Name Mapping
+		eventNameMappingConfig[EventConstants.Name.PRODUCT_ADDED] = AFInAppEventType.ADD_TO_CART
+		eventNameMappingConfig[EventConstants.Name.PRODUCT_VIEWED] = AFInAppEventType.CONTENT_VIEW
+		eventNameMappingConfig[EventConstants.Name.ORDER_ACKNOWLEDGED] = AFInAppEventType.PURCHASE
 
-        //  Generic Property Mapping
-        propertyMapperConfig[EventConstants.Key.CURRENCY] = AFInAppEventParameterName.CURRENCY
-        propertyMapperConfig[EventConstants.Key.ORDER_ID] = AFInAppEventParameterName.ORDER_ID
-        propertyMapperConfig[EventConstants.Key.PRODUCT_ID] = AFInAppEventParameterName.CONTENT_ID
-        propertyMapperConfig[EventConstants.Key.QUANTITY] = AFInAppEventParameterName.QUANTITY
-    }
+		//  Generic Property Mapping
+		propertyMapperConfig[EventConstants.Key.CURRENCY] = AFInAppEventParameterName.CURRENCY
+		propertyMapperConfig[EventConstants.Key.ORDER_ID] = AFInAppEventParameterName.ORDER_ID
+		propertyMapperConfig[EventConstants.Key.PRODUCT_ID] = AFInAppEventParameterName.CONTENT_ID
+		propertyMapperConfig[EventConstants.Key.QUANTITY] = AFInAppEventParameterName.QUANTITY
+	}
 
-    override fun getEventName(key: String): String? {
-        return eventNameMappingConfig[key]
-    }
+	override fun getEventName(key: String): String? {
+		return eventNameMappingConfig[key]
+	}
 
-    fun getModifiedPropertyMap(
-        eventName: String,
-        eventProperties: Map<String, Any?>?
-    ): Map<String, Any?> {
-        val mappedEventProperties = HashMap<String, Any?>()
+	fun getModifiedPropertyMap(
+		eventName: String, eventProperties: Map<String, Any?>?
+	): Map<String, Any?> {
+		val mappedEventProperties = HashMap<String, Any?>()
 
-        eventProperties?.let {
-            it.forEach { (key, value) ->
-                if (propertyMapperConfig.contains(key)) {
-                    val mappedKey = propertyMapperConfig[key]
-                    if (mappedKey != null) {
-                        mappedEventProperties[mappedKey] = value
-                    }
-                }
-            }
-            addEventSpecificProperties(eventName, eventProperties, mappedEventProperties)
-        }
-        return mappedEventProperties
-    }
+		eventProperties?.let {
+			it.forEach { (key, value) ->
+				if (propertyMapperConfig.contains(key)) {
+					val mappedKey = propertyMapperConfig[key]
+					if (mappedKey != null) {
+						mappedEventProperties[mappedKey] = value
+					}
+				}
+			}
+			addEventSpecificProperties(eventName, eventProperties, mappedEventProperties)
+		}
+		return mappedEventProperties
+	}
 
-    fun isInAppEvent(key: String): Boolean {
-        return eventNameMappingConfig.contains(key)
-    }
+	fun isInAppEvent(key: String): Boolean {
+		return eventNameMappingConfig.contains(key)
+	}
 
-    private fun addEventSpecificProperties(
-        eventName: String,
-        eventProperties: Map<String, Any?>,
-        mappedEventProperties: HashMap<String, Any?>
-    ) {
-        when (eventName) {
-            EventConstants.Name.PRODUCT_ADDED -> addPropertiesForProductAddedEvent(
-                eventProperties,
-                mappedEventProperties
-            )
-            EventConstants.Name.PRODUCT_VIEWED -> addPropertiesForProductViewedEvent(
-                eventProperties,
-                mappedEventProperties
-            )
-            EventConstants.Name.ORDER_ACKNOWLEDGED -> addPropertiesForOrderAcknowledgedEvent(
-                eventProperties,
-                mappedEventProperties
-            )
-        }
-    }
+	private fun addEventSpecificProperties(
+		eventName: String, eventProperties: Map<String, Any?>, mappedEventProperties: HashMap<String, Any?>
+	) {
+		when (eventName) {
+			EventConstants.Name.PRODUCT_ADDED -> addPropertiesForProductAddedEvent(
+				eventProperties, mappedEventProperties
+			)
+			EventConstants.Name.PRODUCT_VIEWED -> addPropertiesForProductViewedEvent(
+				eventProperties, mappedEventProperties
+			)
+			EventConstants.Name.ORDER_ACKNOWLEDGED -> addPropertiesForOrderAcknowledgedEvent(
+				eventProperties, mappedEventProperties
+			)
+		}
+	}
 
-    private fun addPropertiesForProductAddedEvent(
-        eventProperties: Map<String, Any?>,
-        mappedEventProperties: HashMap<String, Any?>
-    ) {
-        val contentId = getContentId(eventProperties[Constants.PRODUCT_ID])
-        val price = eventProperties[EventConstants.Key.PRICE]
-        mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] = contentId
-        mappedEventProperties[AFInAppEventParameterName.CONTENT_TYPE] = CONTENT_TYPE_PRODUCT
-        mappedEventProperties[AFInAppEventParameterName.CONTENT] = getAfProductContent(
-            contentId,
-            price
-        )
-        mappedEventProperties[AFInAppEventParameterName.PRICE] = price
-    }
+	private fun addPropertiesForProductAddedEvent(
+		eventProperties: Map<String, Any?>, mappedEventProperties: HashMap<String, Any?>
+	) {
+		val contentId = getContentId(eventProperties[Constants.PRODUCT_ID])
+		val price = eventProperties[EventConstants.Key.PRICE]
+		mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] = contentId
+		mappedEventProperties[AFInAppEventParameterName.CONTENT_TYPE] = CONTENT_TYPE_PRODUCT
+		mappedEventProperties[AFInAppEventParameterName.CONTENT] = getAfProductContent(
+			contentId, price
+		)
+		mappedEventProperties[AFInAppEventParameterName.PRICE] = price
+	}
 
-    private fun getAfProductContent(contentId: String, price: Any?): String {
-        val contentObj = JSONObject()
-        val jsonArray = JSONArray()
-        try {
-            contentObj.put("id", contentId)
-            contentObj.put("quantity", 1)
-            price?.let {
-                contentObj.put("item_price", it)
-            }
-            jsonArray.put(contentObj)
-        } catch (e: Exception) {
-            Timber.e(e)
-        }
-        return jsonArray.toString()
-    }
+	private fun getAfProductContent(contentId: String, price: Any?): String {
+		val contentObj = JSONObject()
+		val jsonArray = JSONArray()
+		try {
+			contentObj.put("id", contentId)
+			contentObj.put("quantity", 1)
+			price?.let {
+				contentObj.put("item_price", it)
+			}
+			jsonArray.put(contentObj)
+		} catch (e: Exception) {
+			Timber.e(e)
+		}
+		return jsonArray.toString()
+	}
 
-    private fun addPropertiesForProductViewedEvent(
-        eventProperties: Map<String, Any?>,
-        mappedEventProperties: HashMap<String, Any?>
-    ) {
-        val contentId = getContentId(eventProperties[Constants.PRODUCT_ID])
-        val price = eventProperties[EventConstants.Key.PRICE]
-        mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] = contentId
-        mappedEventProperties[AFInAppEventParameterName.CONTENT_TYPE] = CONTENT_TYPE_PRODUCT
-        mappedEventProperties[AFInAppEventParameterName.CONTENT] = getAfProductContent(
-            contentId,
-            price
-        )
-        mappedEventProperties[AFInAppEventParameterName.QUANTITY] = 1
-        mappedEventProperties[AFInAppEventParameterName.PRICE] = price
-    }
+	private fun addPropertiesForProductViewedEvent(
+		eventProperties: Map<String, Any?>, mappedEventProperties: HashMap<String, Any?>
+	) {
+		val contentId = getContentId(eventProperties[Constants.PRODUCT_ID])
+		val price = eventProperties[EventConstants.Key.PRICE]
+		mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] = contentId
+		mappedEventProperties[AFInAppEventParameterName.CONTENT_TYPE] = CONTENT_TYPE_PRODUCT
+		mappedEventProperties[AFInAppEventParameterName.CONTENT] = getAfProductContent(
+			contentId, price
+		)
+		mappedEventProperties[AFInAppEventParameterName.QUANTITY] = 1
+		mappedEventProperties[AFInAppEventParameterName.PRICE] = price
+	}
 
-    private fun addPropertiesForOrderAcknowledgedEvent(
-        eventProperties: Map<String, Any?>,
-        mappedEventProperties: HashMap<String, Any?>
-    ) {
-        mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] =
-            eventProperties[Constants.CART_ID] ?: AnalyticsDefaultValue.STRING.value
-        mappedEventProperties[AFInAppEventParameterName.CONTENT_TYPE] = CONTENT_TYPE_PRODUCT
-        if (eventProperties.contains(Constants.PRICE)) {
-            mappedEventProperties[AFInAppEventParameterName.REVENUE] =
-                eventProperties[Constants.PRICE] as Float * 3.14
-        }
-    }
+	private fun addPropertiesForOrderAcknowledgedEvent(
+		eventProperties: Map<String, Any?>, mappedEventProperties: HashMap<String, Any?>
+	) {
+		mappedEventProperties[AFInAppEventParameterName.CONTENT_ID] =
+			eventProperties[Constants.CART_ID] ?: AnalyticsDefaultValue.STRING.value
+		mappedEventProperties[AFInAppEventParameterName.CONTENT_TYPE] = CONTENT_TYPE_PRODUCT
+		if (eventProperties.contains(Constants.PRICE)) {
+			mappedEventProperties[AFInAppEventParameterName.REVENUE] = eventProperties[Constants.PRICE] as Float * 3.14
+		}
+	}
 
-    private fun getContentId(productId: Any?): String {
-        val merchantId = PreferencesManager.get(CommonLib.MERCHANT_ID, "")
-        if (productId != null && merchantId.isNotEmpty() ) {
-            return "${merchantId}_${productId.toString().substringBefore('.')}"
-        }
-        if (productId == null) {
-            Timber.e(Throwable("Product Id not Found"))
-        }
-        if (merchantId.isEmpty()) {
-            Timber.e(Throwable("Merchant Id not Found"))
-        }
-        return AnalyticsDefaultValue.STRING.value
-    }
+	private fun getContentId(productId: Any?): String {
+		val merchantId = PreferencesManager.get(CommonLib.MERCHANT_ID, "")
+		if (productId != null && merchantId.isNotEmpty()) {
+			return "${merchantId}_${productId.toString().substringBefore('.')}"
+		}
+		if (productId == null) {
+			Timber.e(Throwable("Product Id not Found"))
+		}
+		if (merchantId.isEmpty()) {
+			Timber.e(Throwable("Merchant Id not Found"))
+		}
+		return AnalyticsDefaultValue.STRING.value
+	}
 }

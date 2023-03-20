@@ -21,117 +21,109 @@ import com.zomato.ui.lib.utils.rv.data.ORIENTATION_HORIZONTAL
 import java.lang.ref.WeakReference
 import javax.inject.Inject
 
-class NonPlayStoreInAppUpdate @Inject constructor(private val redirectionUrl: String) :
-    AppUpdateInterface {
+class NonPlayStoreInAppUpdate @Inject constructor(private val redirectionUrl: String): AppUpdateInterface {
 
-    private lateinit var activityContext: WeakReference<FragmentActivity>
+	private lateinit var activityContext: WeakReference<FragmentActivity>
 
-    override fun init(lifecycle: Lifecycle, activity: FragmentActivity) {
-        activityContext = WeakReference(activity)
-    }
+	override fun init(lifecycle: Lifecycle, activity: FragmentActivity) {
+		activityContext = WeakReference(activity)
+	}
 
-    override fun checkForUpdate(
-        isForceUpdate: Boolean,
-        allowMultipleChecks: Boolean,
-        entrySource: String?,
-        isUpdateAvailable: (() -> Unit)?
-    ) {
-        when {
-            isForceUpdate -> {
-                showForceUpdateDialog()
-            }
-            else -> {
-                showUpdateDialog()
-            }
-        }
-    }
+	override fun checkForUpdate(
+		isForceUpdate: Boolean, allowMultipleChecks: Boolean, entrySource: String?, isUpdateAvailable: (() -> Unit)?
+	) {
+		when {
+			isForceUpdate -> {
+				showForceUpdateDialog()
+			}
+			else -> {
+				showUpdateDialog()
+			}
+		}
+	}
 
-    override fun handleActivityResult(resultCode: Int) {}
+	override fun handleActivityResult(resultCode: Int) {}
 
-    private fun showForceUpdateDialog() {
-        activityContext.get()?.supportFragmentManager?.let {
-            InAppForceUpdateDialog.showDialog(BottomShowcaseData(
-                title = ZTextData.create(
-                    ZTextViewType.SEMIBOLD_500,
-                    text = ResourceUtils.getString(R.string.blinkit_app_update_title,
-                        ResourceUtils.getString(R.string.app_name)),
-                ),
-                subtitle = ZTextData.create(
-                    ZTextViewType.REGULAR_300,
-                    text = ""
-                ),
-                description = ZTextData.create(
-                    ZTextViewType.REGULAR_300,
-                    text = ResourceUtils.getString(R.string.blinkit_app_force_update_desc)
-                ),
-                image = null,
-                separator = null,
-                buttons = arrayListOf(ButtonData().apply {
-                    text = ResourceUtils.getString(R.string.update)
-                    clickAction =
-                        ActionItemData(actionData = BlinkitDeeplinkActionData(
-                            redirectionUrl))
-                }),
-                buttonWeight = emptyList(),
-                buttonsGravity = Gravity.CENTER,
-                orientation = ORIENTATION_HORIZONTAL,
-                isBlocker = true,
-                closeIconVisibility = View.GONE
-            ), it)
-        }
-    }
+	private fun showForceUpdateDialog() {
+		activityContext.get()?.supportFragmentManager?.let {
+			InAppForceUpdateDialog.showDialog(
+				BottomShowcaseData(
+					title = ZTextData.create(
+						ZTextViewType.SEMIBOLD_500,
+						text = ResourceUtils.getString(
+							R.string.blinkit_app_update_title, ResourceUtils.getString(R.string.app_name)
+						),
+					),
+					subtitle = ZTextData.create(
+						ZTextViewType.REGULAR_300, text = ""
+					),
+					description = ZTextData.create(
+						ZTextViewType.REGULAR_300,
+						text = ResourceUtils.getString(R.string.blinkit_app_force_update_desc)
+					),
+					image = null,
+					separator = null,
+					buttons = arrayListOf(ButtonData().apply {
+						text = ResourceUtils.getString(R.string.update)
+						clickAction = ActionItemData(
+							actionData = BlinkitDeeplinkActionData(
+								redirectionUrl
+							)
+						)
+					}),
+					buttonWeight = emptyList(),
+					buttonsGravity = Gravity.CENTER,
+					orientation = ORIENTATION_HORIZONTAL,
+					isBlocker = true,
+					closeIconVisibility = View.GONE
+				), it
+			)
+		}
+	}
 
-    private fun showUpdateDialog() {
-        activityContext.get()?.supportFragmentManager?.let {
-            BlinkitDialogFragment.showFragment(BottomShowcaseData(
-                title = ZTextData.create(
-                    ZTextViewType.SEMIBOLD_500,
-                    text = "Update ${ResourceUtils.getString(R.string.app_name)} ?",
-                ),
-                subtitle = ZTextData.create(
-                    ZTextViewType.REGULAR_300,
-                    text = ""
-                ),
-                description = ZTextData.create(
-                    ZTextViewType.REGULAR_300,
-                    text = ResourceUtils.getString(R.string.blinkit_app_update_desc)
-                ),
-                image = null,
-                separator = null,
-                buttons = buttons.buttons?.map {
-                    ButtonData(
-                    ).apply {
-                        text = it.text
-                        clickAction = ActionItemData(it.action?.type, it.action?.data)
-                        layoutConfig = LayoutConfigData(
-                            paddingBottom = com.blinkit.blinkitCommonsKit.R.dimen.qd_padding_16
-                        )
-                    }
-                } ?: emptyList(),
-                buttonWeight = emptyList(),
-                buttonsGravity = Gravity.CENTER,
-                orientation = ORIENTATION_HORIZONTAL,
-                isBlocker = false,
-                closeIconVisibility = View.GONE
-            ), it)
-        }
-    }
+	private fun showUpdateDialog() {
+		activityContext.get()?.supportFragmentManager?.let {
+			BlinkitDialogFragment.showFragment(BottomShowcaseData(title = ZTextData.create(
+				ZTextViewType.SEMIBOLD_500,
+				text = "Update ${ResourceUtils.getString(R.string.app_name)} ?",
+			),
+				subtitle = ZTextData.create(
+					ZTextViewType.REGULAR_300, text = ""
+				),
+				description = ZTextData.create(
+					ZTextViewType.REGULAR_300, text = ResourceUtils.getString(R.string.blinkit_app_update_desc)
+				),
+				image = null,
+				separator = null,
+				buttons = buttons.buttons?.map {
+					ButtonData(
+					).apply {
+						text = it.text
+						clickAction = ActionItemData(it.action?.type, it.action?.data)
+						layoutConfig = LayoutConfigData(
+							paddingBottom = com.blinkit.blinkitCommonsKit.R.dimen.qd_padding_16
+						)
+					}
+				} ?: emptyList(),
+				buttonWeight = emptyList(),
+				buttonsGravity = Gravity.CENTER,
+				orientation = ORIENTATION_HORIZONTAL,
+				isBlocker = false,
+				closeIconVisibility = View.GONE), it)
+		}
+	}
 
-    private val buttons = BlinkitPopupData.PopupButtonListHolder(
-        null,
-        ORIENTATION_HORIZONTAL,
-        gravity = Gravity.CENTER,
-        mutableListOf(
-            BlinkitPopupData.PopupButton(
-                action = null,
-                text = "No, Thanks"
-            ),
-            BlinkitPopupData.PopupButton(
-                action = BlinkitGenericActionData(type = BlinkitActionKey.DEEPLINK,
-                    data = BlinkitDeeplinkActionData(
-                        redirectionUrl)),
-                "Update"
-            )
-        )
-    )
+	private val buttons = BlinkitPopupData.PopupButtonListHolder(
+		null, ORIENTATION_HORIZONTAL, gravity = Gravity.CENTER, mutableListOf(
+			BlinkitPopupData.PopupButton(
+				action = null, text = "No, Thanks"
+			), BlinkitPopupData.PopupButton(
+				action = BlinkitGenericActionData(
+					type = BlinkitActionKey.DEEPLINK, data = BlinkitDeeplinkActionData(
+						redirectionUrl
+					)
+				), "Update"
+			)
+		)
+	)
 }

@@ -8,15 +8,15 @@ import com.grofers.quickdelivery.base.RetrofitRepo
 import com.grofers.quickdelivery.service.api.NavigationApi
 import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
 
-class AppFeedRepo :
-    RetrofitRepo<NavigationApi>(NavigationApi::class.java, TAG = NetworkConstants.BLINKIT_TAG) {
-    suspend fun fetchFeed(apiParams: ApiParams?): FeedResponse {
-        return service.loadFeed(9)
-    }
+class AppFeedRepo: RetrofitRepo<NavigationApi>(NavigationApi::class.java, TAG = NetworkConstants.BLINKIT_TAG) {
 
-    suspend fun fetchCwFeed(apiParams: ApiParams?): CwBasePageResponse? {
-        return apiParams?.url?.let {
-            service.getCwFeed(it, apiParams.body ?: CwBasePageRequestBody(null))
-        }
-    }
+	suspend fun fetchFeed(apiParams: ApiParams?): FeedResponse {
+		return service.loadFeed(9)
+	}
+
+	suspend fun fetchCwFeed(apiParams: ApiParams?): CwBasePageResponse? {
+		return apiParams?.url?.let {
+			service.getCwFeed(it, apiParams.body ?: CwBasePageRequestBody(null))
+		}
+	}
 }

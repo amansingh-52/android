@@ -2,17 +2,17 @@ rootProject.name = "Android"
 include ':blinkit'
 //include ':quick-delivery-sdk:quick-delivery-sdk'
 include ':quick-delivery-sdk'
-project(':quick-delivery-sdk').projectDir = new File(settingsDir,'quick-delivery-sdk/quick-delivery-sdk')
+project(':quick-delivery-sdk').projectDir = new File(settingsDir, 'quick-delivery-sdk/quick-delivery-sdk')
 include ':blinkit-analytics'
-project(':blinkit-analytics').projectDir = new File(settingsDir,'quick-delivery-sdk/blinkit-analytics')
+project(':blinkit-analytics').projectDir = new File(settingsDir, 'quick-delivery-sdk/blinkit-analytics')
 include ':analytics-notifier-library'
-project(':analytics-notifier-library').projectDir = new File(settingsDir,'quick-delivery-sdk/analyticsnotifier/library')
+project(':analytics-notifier-library').projectDir = new File(settingsDir, 'quick-delivery-sdk/analyticsnotifier/library')
 include ':common-widgetized-ui-kit'
-project(':common-widgetized-ui-kit').projectDir = new File(settingsDir,'quick-delivery-sdk/common-widgetized-ui-kit')
+project(':common-widgetized-ui-kit').projectDir = new File(settingsDir, 'quick-delivery-sdk/common-widgetized-ui-kit')
 include ':blinkit-commons-kit'
-project(':blinkit-commons-kit').projectDir = new File(settingsDir,'quick-delivery-sdk/blinkit-commons-kit')
+project(':blinkit-commons-kit').projectDir = new File(settingsDir, 'quick-delivery-sdk/blinkit-commons-kit')
 include ':blinkit-commons-code'
-project(':blinkit-commons-code').projectDir = new File(settingsDir,'quick-delivery-sdk/blinkit-commons-code')
+project(':blinkit-commons-code').projectDir = new File(settingsDir, 'quick-delivery-sdk/blinkit-commons-code')
 
 include ':lint-rules'
 project(':lint-rules').projectDir = new File(settingsDir, 'quick-delivery-sdk/lint-rules')

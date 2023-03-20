@@ -1,71 +1,71 @@
 package com.grofers.customerapp.common.views;
 
 import android.content.Context;
-import androidx.annotation.NonNull;
-import androidx.appcompat.widget.AppCompatEditText;
 import android.util.AttributeSet;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
 
+import androidx.annotation.NonNull;
+import androidx.appcompat.widget.AppCompatEditText;
 
 public class EditTextRegularFontKeyboard extends AppCompatEditText {
 
-    private static final String TAG = "KeyboardEditText";
+	private static final String TAG = "KeyboardEditText";
 
-    private OnBackPressedInterface callback;
+	private OnBackPressedInterface callback;
 
-    public EditTextRegularFontKeyboard(Context context) {
-        super(context);
-        setCustomFont(context);
-    }
+	public EditTextRegularFontKeyboard(Context context) {
+		super(context);
+		setCustomFont(context);
+	}
 
-    public EditTextRegularFontKeyboard(Context context, AttributeSet attrs) {
-        super(context, attrs);
-        setCustomFont(context);
-    }
-
-    public EditTextRegularFontKeyboard(Context context, AttributeSet attrs, int defStyleAttr) {
-        super(context, attrs, defStyleAttr);
-        setCustomFont(context);
-    }
-
-    protected void setCustomFont(Context context) {
-        if (context != null && !isInEditMode()) {
+	protected void setCustomFont(Context context) {
+		if (context != null && !isInEditMode()) {
 //            setTypeface(GrofersApplication.getTypeFaceRegular());
-        }
-    }
+		}
+	}
 
-    public void setOnBackPressedInterface(OnBackPressedInterface callback) {
-        this.callback = callback;
-    }
+	public EditTextRegularFontKeyboard(Context context, AttributeSet attrs) {
+		super(context, attrs);
+		setCustomFont(context);
+	}
 
-    @Override
-    public boolean onTouchEvent(MotionEvent event) {
-        if (event.getAction() == MotionEvent.ACTION_DOWN) setCursorVisible(true);
-        return super.onTouchEvent(event);
-    }
+	public EditTextRegularFontKeyboard(Context context, AttributeSet attrs, int defStyleAttr) {
+		super(context, attrs, defStyleAttr);
+		setCustomFont(context);
+	}
 
-    @Override
-    public boolean dispatchKeyEventPreIme(@NonNull KeyEvent event) {
-        // Check action too so that the callback only gets fired once
-        if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP) {
-            KeyEvent.DispatcherState state = getKeyDispatcherState();
-            if (state != null) {
-                if (callback != null) {
-                    callback.backPressedEditText();
-                    return true;
-                } else {
-                    setCursorVisible(false);
-                    clearFocus();
-                    return super.dispatchKeyEventPreIme(event);
-                }
-            }
-        }
+	public void setOnBackPressedInterface(OnBackPressedInterface callback) {
+		this.callback = callback;
+	}
 
-        return super.dispatchKeyEventPreIme(event);
-    }
+	@Override
+	public boolean onTouchEvent(MotionEvent event) {
+		if (event.getAction() == MotionEvent.ACTION_DOWN) setCursorVisible(true);
+		return super.onTouchEvent(event);
+	}
 
-    public interface OnBackPressedInterface {
-        void backPressedEditText();
-    }
+	@Override
+	public boolean dispatchKeyEventPreIme(@NonNull KeyEvent event) {
+		// Check action too so that the callback only gets fired once
+		if (event.getKeyCode() == KeyEvent.KEYCODE_BACK && event.getAction() == KeyEvent.ACTION_UP) {
+			KeyEvent.DispatcherState state = getKeyDispatcherState();
+			if (state != null) {
+				if (callback != null) {
+					callback.backPressedEditText();
+					return true;
+				} else {
+					setCursorVisible(false);
+					clearFocus();
+					return super.dispatchKeyEventPreIme(event);
+				}
+			}
+		}
+
+		return super.dispatchKeyEventPreIme(event);
+	}
+
+	public interface OnBackPressedInterface {
+		void backPressedEditText();
+	}
 }

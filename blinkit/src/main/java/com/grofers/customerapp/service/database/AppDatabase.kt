@@ -18,71 +18,66 @@ import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import timber.log.Timber
 
 @Database(entities = [Address::class, CartItem::class], version = DB_VERSION, exportSchema = false)
-abstract class AppDatabase : RoomDatabase() {
-    abstract fun recentSearchesDao(): RecentLocationSearchesDao
-    abstract fun cartDao(): CartDao
+abstract class AppDatabase: RoomDatabase() {
 
-    companion object {
-        @Volatile
-        private var INSTANCE: AppDatabase? = null
+	abstract fun recentSearchesDao(): RecentLocationSearchesDao
+	abstract fun cartDao(): CartDao
 
-        private val MIGRATION_38_41 = object : Migration(38, 41) {
-            override fun migrate(database: SupportSQLiteDatabase) {
-                with(database) {
-                    execSQL(MigrationConstants.SQL_CREATE_TEMP_CART_TABLE)
-                    execSQL(MigrationConstants.SQL_INSERT_INTO_TEMP_CART_TABLE)
-                    execSQL(MigrationConstants.SQL_DROP_CART_TABLE)
-                    execSQL(MigrationConstants.SQL_ALTER_TEMP_CART_TABLE)
-                    execSQL(MigrationConstants.SQL_CREATE_RECENT_LOCATION_TABLE)
-                }
-            }
-        }
+	companion object {
 
-        fun getDatabase(context: Context): AppDatabase {
-            return INSTANCE ?: synchronized(this) {
-                var localInstance = init(context)
-                INSTANCE = localInstance
-                try {
-                    localInstance.openHelper.writableDatabase
-                } catch (e: Exception) {
-                    localInstance.openHelper.close()
-                    val dbPath = context.getDatabasePath(DB_NAME)
-                    if (SQLiteDatabase.deleteDatabase(dbPath)) {
-                        localInstance = init(context)
-                        INSTANCE = localInstance
-                        localInstance.openHelper.writableDatabase
-                    }
-                    logDBException(ApiExceptionData(emptyMap(), e))
-                }
-                return localInstance
-            }
-        }
+		@Volatile
+		private var INSTANCE: AppDatabase? = null
 
-        private fun init(context: Context): AppDatabase {
-            return Room.databaseBuilder(
-                context.applicationContext,
-                AppDatabase::class.java,
-                DB_NAME
-            ).addMigrations(MIGRATION_38_41).fallbackToDestructiveMigration()
-                .build()
-        }
+		private val MIGRATION_38_41 = object: Migration(38, 41) {
+			override fun migrate(database: SupportSQLiteDatabase) {
+				with(database) {
+					execSQL(MigrationConstants.SQL_CREATE_TEMP_CART_TABLE)
+					execSQL(MigrationConstants.SQL_INSERT_INTO_TEMP_CART_TABLE)
+					execSQL(MigrationConstants.SQL_DROP_CART_TABLE)
+					execSQL(MigrationConstants.SQL_ALTER_TEMP_CART_TABLE)
+					execSQL(MigrationConstants.SQL_CREATE_RECENT_LOCATION_TABLE)
+				}
+			}
+		}
 
-        private fun logDBException(apiExceptionData: ApiExceptionData) {
-            val map = hashMapOf<String, Any?>()
-            map[com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME] = "Http Error"
-            map["message"] = apiExceptionData.throwable?.stackTraceToString()
-                ?: AnalyticsDefaultValue.STRING.value
-            InteractionAnalytics.trackAction(map)
-            val logMessage = String.format(
-                "%s | %s | %s",
-                "NETWORK ERROR",
-                apiExceptionData.params[NetworkLoggingUtil.STATUS_CODE],
-                apiExceptionData.params["endpoint"]
-            )
-            Timber.i(logMessage)
-        }
+		fun getDatabase(context: Context): AppDatabase {
+			return INSTANCE ?: synchronized(this) {
+				var localInstance = init(context)
+				INSTANCE = localInstance
+				try {
+					localInstance.openHelper.writableDatabase
+				} catch (e: Exception) {
+					localInstance.openHelper.close()
+					val dbPath = context.getDatabasePath(DB_NAME)
+					if (SQLiteDatabase.deleteDatabase(dbPath)) {
+						localInstance = init(context)
+						INSTANCE = localInstance
+						localInstance.openHelper.writableDatabase
+					}
+					logDBException(ApiExceptionData(emptyMap(), e))
+				}
+				return localInstance
+			}
+		}
 
-    }
+		private fun init(context: Context): AppDatabase {
+			return Room.databaseBuilder(
+				context.applicationContext, AppDatabase::class.java, DB_NAME
+			).addMigrations(MIGRATION_38_41).fallbackToDestructiveMigration().build()
+		}
 
-
+		private fun logDBException(apiExceptionData: ApiExceptionData) {
+			val map = hashMapOf<String, Any?>()
+			map[com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME] = "Http Error"
+			map["message"] = apiExceptionData.throwable?.stackTraceToString() ?: AnalyticsDefaultValue.STRING.value
+			InteractionAnalytics.trackAction(map)
+			val logMessage = String.format(
+				"%s | %s | %s",
+				"NETWORK ERROR",
+				apiExceptionData.params[NetworkLoggingUtil.STATUS_CODE],
+				apiExceptionData.params["endpoint"]
+			)
+			Timber.i(logMessage)
+		}
+	}
 }

@@ -32,200 +32,197 @@ import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.zimageloader.ZImageLoader
 import timber.log.Timber
 
-abstract class BaseFcmService : FirebaseMessagingService() {
+abstract class BaseFcmService: FirebaseMessagingService() {
 
-    protected val context: Context? = BlinkitApplication.applicationContext()
-    protected var notificationPayload: HashMap<String, String> = hashMapOf()
-    protected var notificationBundle: Bundle = Bundle()
+	protected val context: Context? = BlinkitApplication.applicationContext()
+	protected var notificationPayload: HashMap<String, String> = hashMapOf()
+	protected var notificationBundle: Bundle = Bundle()
 
-    protected fun showNotification(pendingIntent: PendingIntent, cancelIntent: PendingIntent) {
-        val notificationManager =
-            context?.getSystemService(NOTIFICATION_SERVICE) as? NotificationManager
-        NotificationUtil.setNotificationManager(notificationManager)
+	protected fun showNotification(pendingIntent: PendingIntent, cancelIntent: PendingIntent) {
+		val notificationManager = context?.getSystemService(NOTIFICATION_SERVICE) as? NotificationManager
+		NotificationUtil.setNotificationManager(notificationManager)
 
-        val title = notificationPayload[TITLE]
-        val message = notificationPayload[MESSAGE]
-        val imageUrl = notificationPayload[IMAGE_URL]
-        val summeryTitle =
-            if (notificationPayload[SUMMARY_TITLE].isNullOrEmpty()) title else notificationPayload[SUMMARY_TITLE]
-        val summeryText =
-            if (notificationPayload[SUMMARY_TEXT].isNullOrEmpty()) message else notificationPayload[SUMMARY_TEXT]
-        val notificationType = notificationPayload[TYPE_ID]?.toIntOrNull() ?: 0
-        val notificationChannelId = notificationPayload[CHANNEL_ID] ?: ""
-        val listType = object : TypeToken<List<NotificationActions?>?>() {}.type
-        val actions = Gson().fromJson<ArrayList<NotificationActions>>(
-            notificationPayload[ACTIONS], listType
-        )
+		val title = notificationPayload[TITLE]
+		val message = notificationPayload[MESSAGE]
+		val imageUrl = notificationPayload[IMAGE_URL]
+		val summeryTitle =
+			if (notificationPayload[SUMMARY_TITLE].isNullOrEmpty()) title else notificationPayload[SUMMARY_TITLE]
+		val summeryText =
+			if (notificationPayload[SUMMARY_TEXT].isNullOrEmpty()) message else notificationPayload[SUMMARY_TEXT]
+		val notificationType = notificationPayload[TYPE_ID]?.toIntOrNull() ?: 0
+		val notificationChannelId = notificationPayload[CHANNEL_ID] ?: ""
+		val listType = object: TypeToken<List<NotificationActions?>?>() {}.type
+		val actions = Gson().fromJson<ArrayList<NotificationActions>>(
+			notificationPayload[ACTIONS], listType
+		)
 
-        fun loadImageBitmap(url: String?) = try {
-            ZImageLoader.loadBitmap(url)
-        } catch (e: OutOfMemoryError) {
-            Timber.e(DeeplinkException(e.message))
-            null
-        }
+		fun loadImageBitmap(url: String?) = try {
+			ZImageLoader.loadBitmap(url)
+		} catch (e: OutOfMemoryError) {
+			Timber.e(DeeplinkException(e.message))
+			null
+		}
 
-        val uploadedImageBitmap = imageUrl?.let {
-            loadImageBitmap(imageUrl)
-        } ?: run {
-            null
-        }
+		val uploadedImageBitmap = imageUrl?.let {
+			loadImageBitmap(imageUrl)
+		} ?: run {
+			null
+		}
 
-        context?.let { ctx ->
-            when (uploadedImageBitmap) {
-                null -> {
-                    val mBuilder: NotificationCompat.Builder = NotificationCompat.Builder(
-                        ctx,
-                        notificationChannelId
-                    )
-                        .setLargeIcon(
-                            BitmapFactory.decodeResource(
-                                ctx.resources,
-                                R.drawable.ic_large_notif_icon,
-                            )
-                        )
-                        .setSmallIcon(R.drawable.app_logo)
-                        .setContentTitle(title)
-                        .setTicker(message)
-                        .setContentIntent(pendingIntent)
-                        .setDeleteIntent(cancelIntent)
-                        .setStyle(NotificationCompat.BigTextStyle().bigText(message))
-                        .setContentText(message)
-                        .setAutoCancel(true)
-                        .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
-                        .setDefaults(NotificationCompat.DEFAULT_VIBRATE)
-                        .setLights(ResourceUtils.getColor(R.color.grofers_green), 1000, 1000)
-                        .setOnlyAlertOnce(true)
-                        .setChannelId(if (TextUtils.isEmpty(notificationChannelId)) CHANNEL_ID_OTHERS else notificationChannelId)
-                        .setColor(ContextCompat.getColor(ctx, R.color.GRO3))
+		context?.let { ctx ->
+			when (uploadedImageBitmap) {
+				null -> {
+					val mBuilder: NotificationCompat.Builder = NotificationCompat
+						.Builder(
+							ctx, notificationChannelId
+						)
+						.setLargeIcon(
+							BitmapFactory.decodeResource(
+								ctx.resources,
+								R.drawable.ic_large_notif_icon,
+							)
+						)
+						.setSmallIcon(R.drawable.app_logo)
+						.setContentTitle(title)
+						.setTicker(message)
+						.setContentIntent(pendingIntent)
+						.setDeleteIntent(cancelIntent)
+						.setStyle(NotificationCompat.BigTextStyle().bigText(message))
+						.setContentText(message)
+						.setAutoCancel(true)
+						.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
+						.setDefaults(NotificationCompat.DEFAULT_VIBRATE)
+						.setLights(ResourceUtils.getColor(R.color.grofers_green), 1000, 1000)
+						.setOnlyAlertOnce(true)
+						.setChannelId(if (TextUtils.isEmpty(notificationChannelId)) CHANNEL_ID_OTHERS else notificationChannelId)
+						.setColor(ContextCompat.getColor(ctx, R.color.GRO3))
 
-                    if (actions != null) {
-                        for (action in actions) {
-                            NotificationUtil.getPendingIntentForUri(
-                                notificationBundle,
-                                notificationType,
-                                false
-                            )?.let {
-                                mBuilder.addAction(R.mipmap.ic_launcher, action.text, it)
-                            }
-                        }
-                    }
-                    notificationManager?.notify(notificationType, mBuilder.build())
-                }
-                else -> {
-                    val mBuilder: Notification =
-                        NotificationCompat.Builder(ctx, notificationChannelId)
-                            .setLargeIcon(
-                                BitmapFactory.decodeResource(
-                                    ctx.resources,
-                                    R.mipmap.ic_launcher
-                                )
-                            )
-                            .setSmallIcon(R.drawable.app_logo) //Asked to be removed by Nitesh
-                            .setContentTitle(title)
-                            .setTicker(message)
-                            .setDeleteIntent(cancelIntent)
-                            .setContentIntent(pendingIntent)
-                            .setStyle(
-                                NotificationCompat.BigPictureStyle()
-                                    .setBigContentTitle(summeryTitle)
-                                    .setSummaryText(summeryText).bigPicture(uploadedImageBitmap)
-                            )
-                            .setContentText(message)
-                            .setAutoCancel(true)
-                            .setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
-                            .setDefaults(NotificationCompat.DEFAULT_VIBRATE)
-                            .setLights(ResourceUtils.getColor(R.color.grofers_green), 1000, 1000)
-                            .setOnlyAlertOnce(true)
-                            .setChannelId(if (TextUtils.isEmpty(notificationChannelId)) CHANNEL_ID_OTHERS else notificationChannelId)
-                            .setColor(ContextCompat.getColor(ctx, R.color.GRO3))
-                            .build()
-                    notificationManager?.notify(notificationType, mBuilder)
-                }
-            }
-            DeeplinkSourceManager.notificationViewed(
-                notificationType,
-                notificationBundle.toHashMap()
-            )
-        }
-    }
+					if (actions != null) {
+						for (action in actions) {
+							NotificationUtil.getPendingIntentForUri(
+								notificationBundle, notificationType, false
+							)?.let {
+								mBuilder.addAction(R.mipmap.ic_launcher, action.text, it)
+							}
+						}
+					}
+					notificationManager?.notify(notificationType, mBuilder.build())
+				}
+				else -> {
+					val mBuilder: Notification = NotificationCompat
+						.Builder(ctx, notificationChannelId)
+						.setLargeIcon(
+							BitmapFactory.decodeResource(
+								ctx.resources, R.mipmap.ic_launcher
+							)
+						)
+						.setSmallIcon(R.drawable.app_logo) //Asked to be removed by Nitesh
+						.setContentTitle(title)
+						.setTicker(message)
+						.setDeleteIntent(cancelIntent)
+						.setContentIntent(pendingIntent)
+						.setStyle(
+							NotificationCompat
+								.BigPictureStyle()
+								.setBigContentTitle(summeryTitle)
+								.setSummaryText(summeryText)
+								.bigPicture(uploadedImageBitmap)
+						)
+						.setContentText(message)
+						.setAutoCancel(true)
+						.setSound(RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION))
+						.setDefaults(NotificationCompat.DEFAULT_VIBRATE)
+						.setLights(ResourceUtils.getColor(R.color.grofers_green), 1000, 1000)
+						.setOnlyAlertOnce(true)
+						.setChannelId(if (TextUtils.isEmpty(notificationChannelId)) CHANNEL_ID_OTHERS else notificationChannelId)
+						.setColor(ContextCompat.getColor(ctx, R.color.GRO3))
+						.build()
+					notificationManager?.notify(notificationType, mBuilder)
+				}
+			}
+			DeeplinkSourceManager.notificationViewed(
+				notificationType, notificationBundle.toHashMap()
+			)
+		}
+	}
 
-    override fun onNewToken(newToken: String) {
-        super.onNewToken(newToken)
-        Timber.i("Firebase on new Token $newToken")
-    }
+	override fun onNewToken(newToken: String) {
+		super.onNewToken(newToken)
+		Timber.i("Firebase on new Token $newToken")
+	}
 
-    override fun onDestroy() {
-        super.onDestroy()
-        Timber.i("fcm_test: onDestroy")
-    }
+	override fun onDestroy() {
+		super.onDestroy()
+		Timber.i("fcm_test: onDestroy")
+	}
 
-    companion object {
-        const val TYPE_ID = "type_id"
-        const val URI = "uri"
-        const val SHOULD_SAVE = "should_save"
-        const val TITLE = "title"
-        const val MESSAGE = "message"
-        const val COUPON_CODE = "coupon_code"
-        const val EXPIRY_TIMESTAMP = "expiry_timestamp"
-        const val LATITUDE = "lat"
-        const val LONGITUDE = "lon"
-        const val IMAGE_URL = "image_url"
-        const val SUMMARY_TITLE = "summary_title"
-        const val SUMMARY_TEXT = "summary_text"
-        const val APP_VERSION = "app_version"
-        const val ACTIONS = "actions"
-        const val CHANNEL_ID = "channel_id"
-        const val NOTIFICATION_ID = "notification_id"
-        const val CT_NOTIFICATION_TITLE = "nt"
-        const val CT_NOTIFICATION_BODY = "nm"
-        const val CT_NOTIFICATION_DEEPLINK = "wzrk_dl"
-        const val CT_NOTIFICATION_CAMPAIGN_ID = "wzrk_id"
-        const val CAMPAIGN_ID = "campaign_id"
+	companion object {
 
-        // fetches fresh firebase token and sends update to backend server if required
-        fun initFcm(context: Context?, onUserStatusChange: Boolean = false) {
-            FirebaseMessaging.getInstance().token.addOnCompleteListener { task: Task<String> ->
-                if (!task.isSuccessful) {
-                    Timber.e(Throwable("getInstanceId failed"))
-                    return@addOnCompleteListener
-                }
+		const val TYPE_ID = "type_id"
+		const val URI = "uri"
+		const val SHOULD_SAVE = "should_save"
+		const val TITLE = "title"
+		const val MESSAGE = "message"
+		const val COUPON_CODE = "coupon_code"
+		const val EXPIRY_TIMESTAMP = "expiry_timestamp"
+		const val LATITUDE = "lat"
+		const val LONGITUDE = "lon"
+		const val IMAGE_URL = "image_url"
+		const val SUMMARY_TITLE = "summary_title"
+		const val SUMMARY_TEXT = "summary_text"
+		const val APP_VERSION = "app_version"
+		const val ACTIONS = "actions"
+		const val CHANNEL_ID = "channel_id"
+		const val NOTIFICATION_ID = "notification_id"
+		const val CT_NOTIFICATION_TITLE = "nt"
+		const val CT_NOTIFICATION_BODY = "nm"
+		const val CT_NOTIFICATION_DEEPLINK = "wzrk_dl"
+		const val CT_NOTIFICATION_CAMPAIGN_ID = "wzrk_id"
+		const val CAMPAIGN_ID = "campaign_id"
 
-                if(onUserStatusChange) {
-                    PreferencesManager.putString(DeviceInfo.REGISTRATION_ID, "")
-                }
+		// fetches fresh firebase token and sends update to backend server if required
+		fun initFcm(context: Context?, onUserStatusChange: Boolean = false) {
+			FirebaseMessaging.getInstance().token.addOnCompleteListener { task: Task<String> ->
+				if (!task.isSuccessful) {
+					Timber.e(Throwable("getInstanceId failed"))
+					return@addOnCompleteListener
+				}
 
-                updateFCMToken(context, task.result.toString())
-            }
-        }
+				if (onUserStatusChange) {
+					PreferencesManager.putString(DeviceInfo.REGISTRATION_ID, "")
+				}
 
-        fun updateFCMToken(context: Context?, regToken: String?) {
-            try {
-                if (regToken?.isNotEmpty() == true) {
-                    Timber.e(Throwable("Registration ID received : $regToken"))
-                    val isNewRegIdStored = DeviceInfo.storeRegistrationId(regToken)
-                    val isUpdatedAppVersionStored = DeviceInfo.storeAppVersion(BuildConfig.VERSION_NAME)
-                    val isTokenSentToServer = DeviceInfo.getIsTokenSentToServer()
+				updateFCMToken(context, task.result.toString())
+			}
+		}
 
-                    ClevertapManager.registerPushNotification(regToken)
+		fun updateFCMToken(context: Context?, regToken: String?) {
+			try {
+				if (regToken?.isNotEmpty() == true) {
+					Timber.e(Throwable("Registration ID received : $regToken"))
+					val isNewRegIdStored = DeviceInfo.storeRegistrationId(regToken)
+					val isUpdatedAppVersionStored = DeviceInfo.storeAppVersion(BuildConfig.VERSION_NAME)
+					val isTokenSentToServer = DeviceInfo.getIsTokenSentToServer()
 
-                    if (isNewRegIdStored || isUpdatedAppVersionStored || !isTokenSentToServer) {
-                        Timber.e(Throwable("updating fcm token"))
-                        context?.let {
-                            DeviceInfo.storeIsTokenSentToServer(false)
-                            WorkManager.getInstance(it).beginUniqueWork(
-                                Constants.REGISTRATION_WORKER, ExistingWorkPolicy.REPLACE,
-                                builderOneTimeRequest(RegistrationWorker::class.java)
-                            ).enqueue()
-                        }
-                    } else {
-                        Timber.e(Throwable("token already updated"))
-                    }
+					ClevertapManager.registerPushNotification(regToken)
 
-                }
-            }
-            catch (e:Exception) {
-                Timber.e(e)
-            }
-        }
-    }
+					if (isNewRegIdStored || isUpdatedAppVersionStored || !isTokenSentToServer) {
+						Timber.e(Throwable("updating fcm token"))
+						context?.let {
+							DeviceInfo.storeIsTokenSentToServer(false)
+							WorkManager.getInstance(it).beginUniqueWork(
+								Constants.REGISTRATION_WORKER,
+								ExistingWorkPolicy.REPLACE,
+								builderOneTimeRequest(RegistrationWorker::class.java)
+							).enqueue()
+						}
+					} else {
+						Timber.e(Throwable("token already updated"))
+					}
+				}
+			} catch (e: Exception) {
+				Timber.e(e)
+			}
+		}
+	}
 }

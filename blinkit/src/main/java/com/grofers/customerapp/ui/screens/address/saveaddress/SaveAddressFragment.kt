@@ -26,10 +26,7 @@ import com.blinkit.blinkitCommonsKit.ui.customviews.adapter.BlinkitUniversalAdap
 import com.blinkit.blinkitCommonsKit.ui.interaction.BlinkitSnippetInteractionProvider
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
-import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
-import com.blinkit.blinkitCommonsKit.utils.permissions.PermissionRationaleData
-import com.blinkit.blinkitCommonsKit.utils.permissions.PermissionRationaleType
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.screen.ScreenEventName
@@ -48,9 +45,7 @@ import com.grofers.customerapp.ui.screens.address.map.SaveAddressViewModel
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
-import com.zomato.chatsdk.chatuikit.helpers.showToast
 import com.zomato.commons.helpers.ResourceUtils
-import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
 import com.zomato.ui.atomiclib.annotations.ButtonType
@@ -65,265 +60,263 @@ import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
 import com.zomato.ui.atomiclib.utils.rv.helper.SpanLayoutConfigGridLayoutManager
 import payments.zomato.setVisibility
 
-class SaveAddressFragment : BaseBottomSheetFragment<SaveAddressFragmentBinding>(), IPermissionRequestHandler, InteractionClickHandler {
-    private var bottomSheetHeightPx = 0f
-    private var _curAddress: Address? = null
-    private var _mapEntrySource: MapEntrySource? = null
-    private var heightFactor = 0.65f
-    override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> SaveAddressFragmentBinding
-        get() = SaveAddressFragmentBinding::inflate
+class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>(), IPermissionRequestHandler,
+	InteractionClickHandler {
 
-    override fun onCreateView(
-        inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
-    ): View? {
-        bottomSheetHeightPx = CommonLib.getScreenHeight(context) * heightFactor
-        return super.onCreateView(inflater, container, savedInstanceState)
-    }
+	private var bottomSheetHeightPx = 0f
+	private var _curAddress: Address? = null
+	private var _mapEntrySource: MapEntrySource? = null
+	private var heightFactor = 0.65f
+	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> SaveAddressFragmentBinding
+		get() = SaveAddressFragmentBinding::inflate
 
-    private val getResultForFetchingContacts =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            when (result.resultCode) {
-                Activity.RESULT_OK -> {
-                    (binding.rvView.adapter as? UniversalAdapter)?.let {
-                        val contactNumber = CommonUtils.queryContactNumberFromContentResolver(activity, result.data)
-                        if (contactNumber.length == 10) {
-                            SaveAddressAdapterUpdater(contactNumber).updateAdapter(it)
-                        } else if (contactNumber != "-1" && contactNumber.length in 1..CommonUtils.REQUIRED_PHONE_LENGTH) {
-                            context?.showToast(ResourceUtils.getString(com.grofers.quickdelivery.R.string.pick_valid_contact))
-                        } else {
-                            context?.showToast(ResourceUtils.getString(com.grofers.quickdelivery.R.string.something_went_wrong_please_try_again))
-                        }
-                    }
-                }
-                else -> {}
-            }
-        }
+	override fun onCreateView(
+		inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+	): View? {
+		bottomSheetHeightPx = CommonLib.getScreenHeight(context) * heightFactor
+		return super.onCreateView(inflater, container, savedInstanceState)
+	}
 
-    override var permissionRequester = BasePermissionRequester(this, ::onPermissionGranted) { _: Set<String>, _: ActionItemData? -> }
+	private val getResultForFetchingContacts =
+		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+			when (result.resultCode) {
+				Activity.RESULT_OK -> {
+					(binding.rvView.adapter as? UniversalAdapter)?.let {
+						val contactNumber = CommonUtils.queryContactNumberFromContentResolver(activity, result.data)
+						if (contactNumber.length == 10) {
+							SaveAddressAdapterUpdater(contactNumber).updateAdapter(it)
+						} else if (contactNumber != "-1" && contactNumber.length in 1..CommonUtils.REQUIRED_PHONE_LENGTH) {
+							context?.showToast(ResourceUtils.getString(com.grofers.quickdelivery.R.string.pick_valid_contact))
+						} else {
+							context?.showToast(ResourceUtils.getString(com.grofers.quickdelivery.R.string.something_went_wrong_please_try_again))
+						}
+					}
+				}
+				else -> {}
+			}
+		}
 
-    private fun onPermissionGranted(strings: Set<String>, actionItemData: ActionItemData?) {
-        CommonUtils.openContactsApp(getResultForFetchingContacts, activity)
-    }
+	override var permissionRequester =
+		BasePermissionRequester(this, ::onPermissionGranted) { _: Set<String>, _: ActionItemData? -> }
 
-    override fun handleClickActionEvent(actionData: ActionItemData?) {
-        actionData?.let {
-            ActionManager.performAction(context, actionData)
-        }
-    }
+	private fun onPermissionGranted(strings: Set<String>, actionItemData: ActionItemData?) {
+		CommonUtils.openContactsApp(getResultForFetchingContacts, activity)
+	}
 
-    private val viewModel: SaveAddressViewModel by lazy {
-        val supplier: Supplier<SaveAddressViewModel> = Supplier<SaveAddressViewModel> {
-            SaveAddressViewModel(
-                repo = LocationRepo(),
-                snippetInteractionProvider = BlinkitSnippetInteractionProvider(
-                    BlinkitInteractionSources.CONFIRM_LOCATION
-                ).apply {
-                    activity?.let { initActivity(it) }
-                }
-            )
-        }
-        ViewModelProvider(
-            requireActivity(), ViewModelProviderFactory(
-                SaveAddressViewModel::class.java, supplier
-            )
-        )[SaveAddressViewModel::class.java]
-    }
+	override fun handleClickActionEvent(actionData: ActionItemData?) {
+		actionData?.let {
+			ActionManager.performAction(context, actionData)
+		}
+	}
 
-    override fun getScreenVisitMode(): ScreenVisitTrackMode {
-        return ScreenVisitTrackMode.AUTO
-    }
+	private val viewModel: SaveAddressViewModel by lazy {
+		val supplier: Supplier<SaveAddressViewModel> = Supplier<SaveAddressViewModel> {
+			SaveAddressViewModel(repo = LocationRepo(), snippetInteractionProvider = BlinkitSnippetInteractionProvider(
+				BlinkitInteractionSources.CONFIRM_LOCATION
+			).apply {
+				activity?.let { initActivity(it) }
+			})
+		}
+		ViewModelProvider(
+			requireActivity(), ViewModelProviderFactory(
+				SaveAddressViewModel::class.java, supplier
+			)
+		)[SaveAddressViewModel::class.java]
+	}
 
-    override fun getScreenEventName(): String {
-        return ScreenEventName.AddEditAddress.event
-    }
+	override fun getScreenVisitMode(): ScreenVisitTrackMode {
+		return ScreenVisitTrackMode.AUTO
+	}
 
-    private fun unpackArguments() {
-        _curAddress = arguments?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address
-        _mapEntrySource =
-            arguments?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as? MapEntrySource
-    }
+	override fun getScreenEventName(): String {
+		return ScreenEventName.AddEditAddress.event
+	}
 
-    override fun modifyBottomSheetBehaviour(mBehavior: BottomSheetBehavior<View>) {
-        super.modifyBottomSheetBehaviour(mBehavior)
-        mBehavior.isDraggable = false
-    }
+	private fun unpackArguments() {
+		_curAddress = arguments?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address
+		_mapEntrySource = arguments?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as? MapEntrySource
+	}
 
-    override fun afterViewCreated() {
-        super.afterViewCreated()
-        updateViews()
-        setupLayoutHeight()
-        setupRvView()
-        unpackArguments()
-        setClickListeners()
-        setObservers()
-    }
+	override fun modifyBottomSheetBehaviour(mBehavior: BottomSheetBehavior<View>) {
+		super.modifyBottomSheetBehaviour(mBehavior)
+		mBehavior.isDraggable = false
+	}
 
-    private fun setupLayoutHeight() {
-        val params = FrameLayout.LayoutParams(
-            RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT
-        )
-        params.height = bottomSheetHeightPx.toInt()
-        binding.root.layoutParams = params
-    }
+	override fun afterViewCreated() {
+		super.afterViewCreated()
+		updateViews()
+		setupLayoutHeight()
+		setupRvView()
+		unpackArguments()
+		setClickListeners()
+		setObservers()
+	}
 
-    private val rvDecor =
-        SpacingConfigDecoration(object : SpacingConfigDecoration.SpacingConfigurationProvider {
-            override fun getSpacingConfiguration(
-                position: Int, view: View, parent: RecyclerView
-            ): SpacingConfiguration {
-                return object : SpacingConfiguration {
-                    override fun getTopSpacing(): Int {
-                        return 0
-                    }
+	private fun setupLayoutHeight() {
+		val params = FrameLayout.LayoutParams(
+			RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT
+		)
+		params.height = bottomSheetHeightPx.toInt()
+		binding.root.layoutParams = params
+	}
 
-                    override fun getBottomSpacing(): Int {
-                        return AtomicUiKit.getDimensionPixelOffset(R.dimen.dimen_16)
-                    }
-                }
-            }
-        })
+	private val rvDecor = SpacingConfigDecoration(object: SpacingConfigDecoration.SpacingConfigurationProvider {
+		override fun getSpacingConfiguration(
+			position: Int, view: View, parent: RecyclerView
+		): SpacingConfiguration {
+			return object: SpacingConfiguration {
+				override fun getTopSpacing(): Int {
+					return 0
+				}
 
-    private fun setupRvView() {
-        binding.rvView.let { rv ->
-            rv.layoutManager = SpanLayoutConfigGridLayoutManager(context)
-            rv.addItemDecoration(rvDecor)
-            rv.adapter =
-                BlinkitUniversalAdapter(RendererListHelper.getCommonVerticalRendererList(viewModel))
-        }
-    }
+				override fun getBottomSpacing(): Int {
+					return AtomicUiKit.getDimensionPixelOffset(R.dimen.dimen_16)
+				}
+			}
+		}
+	})
 
-    override fun getPeekHeight(): Int {
-        return bottomSheetHeightPx.toInt()
-    }
+	private fun setupRvView() {
+		binding.rvView.let { rv ->
+			rv.layoutManager = SpanLayoutConfigGridLayoutManager(context)
+			rv.addItemDecoration(rvDecor)
+			rv.adapter = BlinkitUniversalAdapter(RendererListHelper.getCommonVerticalRendererList(viewModel))
+		}
+	}
 
-    private fun updateViews() {
-        binding.crossButtonContainer.root.setVisibility(true)
-        binding.saveAddress.setButtonData(ButtonData().apply {
-            text = viewModel.saveButtonTextLd.value ?: ResourceUtils.getString(R.string.save_address)
-            type = ButtonType.SOLID
-            size = ButtonSize.LARGE
-            bgColor = ColorData(type = ColorName.GREEN, tint = VariationType.VARIATION_700)
-        })
-    }
+	override fun getPeekHeight(): Int {
+		return bottomSheetHeightPx.toInt()
+	}
 
-    override fun getTheme(): Int {
-        return R.style.SaveAddressBottomSheetTheme
-    }
+	private fun updateViews() {
+		binding.crossButtonContainer.root.setVisibility(true)
+		binding.saveAddress.setButtonData(ButtonData().apply {
+			text = viewModel.saveButtonTextLd.value ?: ResourceUtils.getString(R.string.save_address)
+			type = ButtonType.SOLID
+			size = ButtonSize.LARGE
+			bgColor = ColorData(type = ColorName.GREEN, tint = VariationType.VARIATION_700)
+		})
+	}
 
-    private fun setClickListeners() {
-        binding.crossButtonContainer.closeButton.setOnClickListener {
-            dismiss()
-        }
-        binding.saveAddress.setOnClickListener {
-            if (viewModel.fieldsValidityStateLd.value == true) {
-                enterAddressDetailClicked()
-                _curAddress?.let { address ->
-                    _mapEntrySource?.let {
-                        binding.saveAddress.showLoader(true)
-                        viewModel.saveUserAddress(address)
-                    }
-                }
-            } else {
-                viewModel.shakeButtonOrMsg(true)
-                (binding.rvView.adapter as? UniversalAdapter)?.let {
-                    SaveAddressAdapterUpdater(true).updateAdapter(it)
-                }
-            }
-        }
-    }
+	override fun getTheme(): Int {
+		return R.style.SaveAddressBottomSheetTheme
+	}
 
-    private fun enterAddressDetailClicked() {
-        val properties = hashMapOf<String, Any?>()
-        properties[AnalyticsConstants.EVENT_NAME] =
-            EventConstants.Name.ENTER_ADDRESS_DETAILS + EventConstants.Name.CLICKED_SUFFIX
-        InteractionAnalytics.trackClick(properties)
-    }
+	private fun setClickListeners() {
+		binding.crossButtonContainer.closeButton.setOnClickListener {
+			dismiss()
+		}
+		binding.saveAddress.setOnClickListener {
+			if (viewModel.fieldsValidityStateLd.value == true) {
+				enterAddressDetailClicked()
+				_curAddress?.let { address ->
+					_mapEntrySource?.let {
+						binding.saveAddress.showLoader(true)
+						viewModel.saveUserAddress(address)
+					}
+				}
+			} else {
+				viewModel.shakeButtonOrMsg(true)
+				(binding.rvView.adapter as? UniversalAdapter)?.let {
+					SaveAddressAdapterUpdater(true).updateAdapter(it)
+				}
+			}
+		}
+	}
 
-    override fun onDismiss(dialog: DialogInterface) {
-        super.onDismiss(dialog)
-        InteractionAnalytics.trackAction(hashMapOf(
-            Constants.EVENT_NAME to AnalyticsEvent.BottomSheetDismissed.event
-        ))
-        viewModel.resetFields()
-    }
+	private fun enterAddressDetailClicked() {
+		val properties = hashMapOf<String, Any?>()
+		properties[AnalyticsConstants.EVENT_NAME] =
+			EventConstants.Name.ENTER_ADDRESS_DETAILS + EventConstants.Name.CLICKED_SUFFIX
+		InteractionAnalytics.trackClick(properties)
+	}
 
-    private fun setObservers() {
-        viewModel.addEditAddressLd.observe(viewLifecycleOwner) {
-            binding.saveAddress.showLoader(false)
-            trackDeliveryAddressAdded()
-            onAddressSelectionCompleted(it)
-        }
+	override fun onDismiss(dialog: DialogInterface) {
+		super.onDismiss(dialog)
+		InteractionAnalytics.trackAction(
+			hashMapOf(
+				Constants.EVENT_NAME to AnalyticsEvent.BottomSheetDismissed.event
+			)
+		)
+		viewModel.resetFields()
+	}
 
-        viewModel.addressFieldsLd.observe(viewLifecycleOwner) {
-            it?.let {
-                (binding.rvView.adapter as? UniversalAdapter)?.setItems(it)
-            }
-        }
+	private fun setObservers() {
+		viewModel.addEditAddressLd.observe(viewLifecycleOwner) {
+			binding.saveAddress.showLoader(false)
+			trackDeliveryAddressAdded()
+			onAddressSelectionCompleted(it)
+		}
 
-        viewModel.scrollRvToErrorEventLd.observe(viewLifecycleOwner) {
-            scrollRvToPosition(it)
-        }
+		viewModel.addressFieldsLd.observe(viewLifecycleOwner) {
+			it?.let {
+				(binding.rvView.adapter as? UniversalAdapter)?.setItems(it)
+			}
+		}
 
-        viewModel.notifyTagSnippetChangeLd.observe(viewLifecycleOwner) { locationTag ->
-            (binding.rvView.adapter as? UniversalAdapter)?.let { adapter ->
-                SaveAddressAdapterUpdater(locationTag).updateAdapter(adapter)
-            }
-        }
+		viewModel.scrollRvToErrorEventLd.observe(viewLifecycleOwner) {
+			scrollRvToPosition(it)
+		}
 
-        viewModel.toastMessageLd.observe(viewLifecycleOwner) {
-            it?.let {
-                requireContext().showToast(it)
-            }
-        }
-    }
+		viewModel.notifyTagSnippetChangeLd.observe(viewLifecycleOwner) { locationTag ->
+			(binding.rvView.adapter as? UniversalAdapter)?.let { adapter ->
+				SaveAddressAdapterUpdater(locationTag).updateAdapter(adapter)
+			}
+		}
 
-    private fun scrollRvToPosition(pos: Int) {
-        if (pos < 0 && pos >= (binding.rvView.adapter?.itemCount ?: 0)) {
-            return
-        }
-        (binding.rvView.layoutManager as? SpanLayoutConfigGridLayoutManager)?.scrollToPositionWithOffset(
-            pos, SCROLL_OFFSET
-        )
-    }
+		viewModel.toastMessageLd.observe(viewLifecycleOwner) {
+			it?.let {
+				requireContext().showToast(it)
+			}
+		}
+	}
 
+	private fun scrollRvToPosition(pos: Int) {
+		if (pos < 0 && pos >= (binding.rvView.adapter?.itemCount ?: 0)) {
+			return
+		}
+		(binding.rvView.layoutManager as? SpanLayoutConfigGridLayoutManager)?.scrollToPositionWithOffset(
+			pos, SCROLL_OFFSET
+		)
+	}
 
-    private fun trackDeliveryAddressAdded() {
-        val properties = hashMapOf<String, Any?>()
-        properties["event_name"] = AnalyticsEvent.DeliveryAddressAdded.event
-        InteractionAnalytics.trackClick(properties)
-    }
+	private fun trackDeliveryAddressAdded() {
+		val properties = hashMapOf<String, Any?>()
+		properties["event_name"] = AnalyticsEvent.DeliveryAddressAdded.event
+		InteractionAnalytics.trackClick(properties)
+	}
 
-    private fun onAddressSelectionCompleted(address: Address) {
-        AddressUtils.updateAppLocation(
-            address, _mapEntrySource, FetchConfigState.MANUAL_LOCATION_UPDATE
-        )
-        (activity as? AppCompatActivity)?.setResult(MapActivity.ADDRESS_CHANGED, Intent().apply {
-            putExtras(Bundle().apply {
-                putSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE, _mapEntrySource)
-            })
-        })
-        (activity as? AppCompatActivity)?.finish()
-    }
+	private fun onAddressSelectionCompleted(address: Address) {
+		AddressUtils.updateAppLocation(
+			address, _mapEntrySource, FetchConfigState.MANUAL_LOCATION_UPDATE
+		)
+		(activity as? AppCompatActivity)?.setResult(MapActivity.ADDRESS_CHANGED, Intent().apply {
+			putExtras(Bundle().apply {
+				putSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE, _mapEntrySource)
+			})
+		})
+		(activity as? AppCompatActivity)?.finish()
+	}
 
-    override fun getBaseViewModel(): BaseViewModel? {
-        return null
-    }
+	override fun getBaseViewModel(): BaseViewModel? {
+		return null
+	}
 
-    override fun getCustomScreenProperties(): HashMap<String, Any?> {
-        return hashMapOf(Constants.LABEL to viewModel.getSelectedTagText())
-    }
+	override fun getCustomScreenProperties(): HashMap<String, Any?> {
+		return hashMapOf(Constants.LABEL to viewModel.getSelectedTagText())
+	}
 
-    override fun getScreenType(): ScreenType {
-        return ScreenType.AddEditAddress
-    }
+	override fun getScreenType(): ScreenType {
+		return ScreenType.AddEditAddress
+	}
 
-    companion object {
-        private const val SCROLL_OFFSET = 50
-    }
+	companion object {
 
-    override fun <T> get(clazz: Class<T>): T? {
-        if (clazz.isAssignableFrom(InteractionClickHandler::class.java))
-            return this as? T
-        return null
-    }
+		private const val SCROLL_OFFSET = 50
+	}
+
+	override fun <T> get(clazz: Class<T>): T? {
+		if (clazz.isAssignableFrom(InteractionClickHandler::class.java)) return this as? T
+		return null
+	}
 }

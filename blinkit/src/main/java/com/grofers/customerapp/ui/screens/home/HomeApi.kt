@@ -10,15 +10,16 @@ import retrofit2.http.POST
 import retrofit2.http.Query
 
 interface HomeApi {
-    @GET("v1/location_info")
-    suspend fun getLocationInfo(
-        @Query(ApiConstants.Params.QUERY_PARAM_PLACE_ID) placeID: String?,
-        @Query(ApiConstants.Params.QUERY_PARAM_LATITUDE) lat: String?,
-        @Query(ApiConstants.Params.QUERY_PARAM_LONGITUDE) lon: String?
-    ): ApiLocationInfoResponse
 
-    @POST("/v1/actions/play_game")
-    suspend fun getReferralAction(
-        @Body jsonObject: JsonObject? = null,
-    ): ActionItemFetchApiResponse
+	@GET("v1/location_info")
+	suspend fun getLocationInfo(
+		@Query(ApiConstants.Params.QUERY_PARAM_PLACE_ID) placeID: String?,
+		@Query(ApiConstants.Params.QUERY_PARAM_LATITUDE) lat: String?,
+		@Query(ApiConstants.Params.QUERY_PARAM_LONGITUDE) lon: String?
+	): ApiLocationInfoResponse
+
+	@POST("/v1/actions/play_game")
+	suspend fun getReferralAction(
+		@Body jsonObject: JsonObject? = null,
+	): ActionItemFetchApiResponse
 }

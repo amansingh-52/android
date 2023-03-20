@@ -25,49 +25,48 @@ import javax.inject.Singleton
 @InstallIn(SingletonComponent::class)
 object BlinkitModule {
 
-    @Singleton
-    @Provides
-    fun providesRemoteConfigUtil(): RemoteConfigUtils {
-        return RemoteConfigUtils()
-    }
+	@Singleton
+	@Provides
+	fun providesRemoteConfigUtil(): RemoteConfigUtils {
+		return RemoteConfigUtils()
+	}
 
-    @Provides
-    fun providesDeviceInfoRepo(): DeviceInfoRepo {
-        return DeviceInfoRepo()
-    }
+	@Provides
+	fun providesDeviceInfoRepo(): DeviceInfoRepo {
+		return DeviceInfoRepo()
+	}
 
-    @Provides
-    fun providerPaymentRepository(): PaymentRepository {
-        return PaymentRepository()
-    }
+	@Provides
+	fun providerPaymentRepository(): PaymentRepository {
+		return PaymentRepository()
+	}
 
-    @Provides
-    fun providerHomeRepository(): HomeRepository {
-        return HomeRepository()
-    }
+	@Provides
+	fun providerHomeRepository(): HomeRepository {
+		return HomeRepository()
+	}
 
-    @Provides
-    @Singleton
-    fun providesGrofersToast(@ApplicationContext context: Context?): GrofersToast {
-        return GrofersToast(context)
-    }
+	@Provides
+	@Singleton
+	fun providesGrofersToast(@ApplicationContext context: Context?): GrofersToast {
+		return GrofersToast(context)
+	}
 
-    @Provides
-    @Singleton
-    fun providesInAppUpdateUtils(@ApplicationContext context: Context): InAppUpdateUtils {
-        return InAppUpdateUtils(context)
-    }
+	@Provides
+	@Singleton
+	fun providesInAppUpdateUtils(@ApplicationContext context: Context): InAppUpdateUtils {
+		return InAppUpdateUtils(context)
+	}
 
-    @Provides
-    @Singleton
-    fun providesInAppUpdateHandler(@ApplicationContext context: Context): InAppUpdateHandler {
-        return InAppUpdateHandler(context)
-    }
+	@Provides
+	@Singleton
+	fun providesInAppUpdateHandler(@ApplicationContext context: Context): InAppUpdateHandler {
+		return InAppUpdateHandler(context)
+	}
 
-    @Provides
-    @Singleton
-    fun providesPlacesClient(@ApplicationContext context: Context): PlacesClient {
-        return Places.createClient(context)
-    }
-
+	@Provides
+	@Singleton
+	fun providesPlacesClient(@ApplicationContext context: Context): PlacesClient {
+		return Places.createClient(context)
+	}
 }

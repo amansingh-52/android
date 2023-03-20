@@ -1,173 +1,173 @@
 {
-  "side_menu_data": {
-    "sections": [
-      {
-        "title": {
-          "text": "YOUR INFORMATION"
-        },
-        "items": [
-          {
-            "title": {
-              "text": "Your orders"
-            },
-            "icon": {
-              "code": "e88a"
-            },
-            "deeplink": "grofers:\/\/search-products",
-            "click_action": {
-              "type": "deeplink",
-              "deeplink": {
-                "url": "grofers:\/\/order_history"
-              }
-            }
-          },
-          {
-            "title": {
-              "text": "Address book"
-            },
-            "icon": {
-              "code": "e888"
-            },
-            "click_action": {
-              "type": "open_address_book"
-            }
-          }
-        ]
-      }
-    ],
-    "header_data": {
-      "title": {
-        "text": "Saket"
-      },
-      "subtitle": {
-        "text": "7980203307"
-      },
-      "click_action": {
-        "type": "deeplink",
-        "deeplink": {
-          "url": "zomato:\/\/user\/110227339"
-        }
-      },
-      "image": {
-        "url": "https:\/\/b.zmtcdn.com\/images\/user_avatars\/wine_2x.png?fit=around%7C200%3A200&crop=200%3A200%3B%2A%2C%2A"
-      },
-      "bottom_button": {
-        "text": "View activity",
-        "type": "text",
-        "size": "small",
-        "click_action": {
-          "type": "deeplink",
-          "deeplink": {
-            "url": "zomato:\/\/user\/110227339"
-          }
-        },
-        "suffix_icon": {
-          "code": "e875"
-        },
-        "is_action_disabled": 1,
-        "alignment": "left"
-      }
-    },
-    "action_bar_items": [
-      {
-        "title": {
-          "text": "Wallet"
-        },
-        "click_action": {
-          "type": "deeplink",
-          "deeplink": {
-            "url": "zomato:\/\/bookmarks\/mycollection?collection_id=0"
-          }
-        },
-        "icon": {
-          "code": "e96e"
-        },
-        "notification_badge": {
-          "key": "bookmarks",
-          "version": "2.0.1",
-          "type": "dot"
-        }
-      },
-      {
-        "title": {
-          "text": "Support"
-        },
-        "click_action": {
-          "type": "open_support"
-        },
-        "icon": {
-          "code": "e88c"
-        }
-      },
-      {
-        "title": {
-          "text": "Payments"
-        },
-        "click_action": {
-          "type": "open_payments_settings"
-        },
-        "icon": {
-          "code": "e8c4"
-        }
-      }
-    ],
-    "bottom_sections": [
-      {
-        "title": {
-          "text": "OTHER INFORMATION"
-        },
-        "items": [
-          {
-            "title": {
-              "text": "Share the app"
-            },
-            "icon": {
-              "code": "e94c"
-            },
-            "click_action": {
-              "type": "deeplink",
-              "deeplink": {
-                "url": "zomato:\/\/zchat?service_type=delivery"
-              }
-            }
-          },
-          {
-            "title": {
-              "text": "About us"
-            },
-            "click_action": {
-              "type": "open_about"
-            },
-            "icon": {
-              "code": "e805"
-            }
-          },
-          {
-            "title": {
-              "text": "Rate us on the Play Store"
-            },
-            "click_action": {
-              "type": "app_rating"
-            },
-            "icon": {
-              "code": "e904"
-            }
-          },
-          {
-            "title": {
-              "text": "Dev options"
-            },
-            "click_action": {
-              "type": "dev_options"
-            },
-            "icon": {
-              "code": "e807"
-            }
-          }
-        ]
-      }
-    ],
-    "postback_params": ""
-  },
-  "api_time_ms": 0
+	"side_menu_data": {
+		"sections": [
+			{
+				"title": {
+					"text": "YOUR INFORMATION"
+				},
+				"items": [
+					{
+						"title": {
+							"text": "Your orders"
+						},
+						"icon": {
+							"code": "e88a"
+						},
+						"deeplink": "grofers:\/\/search-products",
+						"click_action": {
+							"type": "deeplink",
+							"deeplink": {
+								"url": "grofers:\/\/order_history"
+							}
+						}
+					},
+					{
+						"title": {
+							"text": "Address book"
+						},
+						"icon": {
+							"code": "e888"
+						},
+						"click_action": {
+							"type": "open_address_book"
+						}
+					}
+				]
+			}
+		],
+		"header_data": {
+			"title": {
+				"text": "Saket"
+			},
+			"subtitle": {
+				"text": "7980203307"
+			},
+			"click_action": {
+				"type": "deeplink",
+				"deeplink": {
+					"url": "zomato:\/\/user\/110227339"
+				}
+			},
+			"image": {
+				"url": "https:\/\/b.zmtcdn.com\/images\/user_avatars\/wine_2x.png?fit=around%7C200%3A200&crop=200%3A200%3B%2A%2C%2A"
+			},
+			"bottom_button": {
+				"text": "View activity",
+				"type": "text",
+				"size": "small",
+				"click_action": {
+					"type": "deeplink",
+					"deeplink": {
+						"url": "zomato:\/\/user\/110227339"
+					}
+				},
+				"suffix_icon": {
+					"code": "e875"
+				},
+				"is_action_disabled": 1,
+				"alignment": "left"
+			}
+		},
+		"action_bar_items": [
+			{
+				"title": {
+					"text": "Wallet"
+				},
+				"click_action": {
+					"type": "deeplink",
+					"deeplink": {
+						"url": "zomato:\/\/bookmarks\/mycollection?collection_id=0"
+					}
+				},
+				"icon": {
+					"code": "e96e"
+				},
+				"notification_badge": {
+					"key": "bookmarks",
+					"version": "2.0.1",
+					"type": "dot"
+				}
+			},
+			{
+				"title": {
+					"text": "Support"
+				},
+				"click_action": {
+					"type": "open_support"
+				},
+				"icon": {
+					"code": "e88c"
+				}
+			},
+			{
+				"title": {
+					"text": "Payments"
+				},
+				"click_action": {
+					"type": "open_payments_settings"
+				},
+				"icon": {
+					"code": "e8c4"
+				}
+			}
+		],
+		"bottom_sections": [
+			{
+				"title": {
+					"text": "OTHER INFORMATION"
+				},
+				"items": [
+					{
+						"title": {
+							"text": "Share the app"
+						},
+						"icon": {
+							"code": "e94c"
+						},
+						"click_action": {
+							"type": "deeplink",
+							"deeplink": {
+								"url": "zomato:\/\/zchat?service_type=delivery"
+							}
+						}
+					},
+					{
+						"title": {
+							"text": "About us"
+						},
+						"click_action": {
+							"type": "open_about"
+						},
+						"icon": {
+							"code": "e805"
+						}
+					},
+					{
+						"title": {
+							"text": "Rate us on the Play Store"
+						},
+						"click_action": {
+							"type": "app_rating"
+						},
+						"icon": {
+							"code": "e904"
+						}
+					},
+					{
+						"title": {
+							"text": "Dev options"
+						},
+						"click_action": {
+							"type": "dev_options"
+						},
+						"icon": {
+							"code": "e807"
+						}
+					}
+				]
+			}
+		],
+		"postback_params": ""
+	},
+	"api_time_ms": 0
 }

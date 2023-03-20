@@ -3,75 +3,76 @@ package  com.grofers.customerapp.ui.screens.support.utils
 import android.content.Context
 import android.content.SharedPreferences
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants.ADV_ID
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants.CITY_ID
-import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants.ADV_ID
 import com.grofers.customerapp.utils.NetworkUtils
 import com.library.zomato.jumbo2.JumboAppCommunicator
 import com.zomato.commons.helpers.BasePreferencesManager
-import java.util.*
+import java.util.UUID
 
-class JumboAppCommunicatorImpl(private val context: Context) : JumboAppCommunicator {
-    override fun getApplicationContext(): Context {
-        return context
-    }
+class JumboAppCommunicatorImpl(private val context: Context): JumboAppCommunicator {
 
-    override fun getAppVersion(): String {
-        return BuildConfig.VERSION_NAME
-    }
+	override fun getApplicationContext(): Context {
+		return context
+	}
 
-    override fun getAppType(): String {
-        return BuildConfig.BUILD_TYPE
-    }
+	override fun getAppVersion(): String {
+		return BuildConfig.VERSION_NAME
+	}
 
-    override fun getDeviceId(): String {
-        return PreferencesManager.get(ADV_ID, UUID.randomUUID().toString())
-    }
+	override fun getAppType(): String {
+		return BuildConfig.BUILD_TYPE
+	}
 
-    override fun getUserId(): String {
-        return PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, -1).toString()
-    }
+	override fun getDeviceId(): String {
+		return PreferencesManager.get(ADV_ID, UUID.randomUUID().toString())
+	}
 
-    override fun getVersionString(): String {
-        return BuildConfig.VERSION_NAME
-    }
+	override fun getUserId(): String {
+		return PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, -1).toString()
+	}
 
-    override fun getCityId(): Int {
-        return PreferencesManager.getLong(CITY_ID, 0).toInt()
-    }
+	override fun getVersionString(): String {
+		return BuildConfig.VERSION_NAME
+	}
 
-    override fun getExtraHeaders(): HashMap<String?, String?> {
-        return hashMapOf(
-            Pair(Constants.IP_ADDRESS, NetworkUtils.getIpAddress())
-        )
-    }
+	override fun getCityId(): Int {
+		return PreferencesManager.getLong(CITY_ID, 0).toInt()
+	}
 
-    override fun getOldSharedPreferences(): SharedPreferences? {
-        return BasePreferencesManager.getPrefs()
-    }
+	override fun getExtraHeaders(): HashMap<String?, String?> {
+		return hashMapOf(
+			Pair(Constants.IP_ADDRESS, NetworkUtils.getIpAddress())
+		)
+	}
 
-    override fun logAndPrintException(throwable: Throwable?) {}
+	override fun getOldSharedPreferences(): SharedPreferences? {
+		return BasePreferencesManager.getPrefs()
+	}
 
-    override fun log(s: String?, s1: String?) {}
+	override fun logAndPrintException(throwable: Throwable?) {}
 
-    override fun isLogEnabled(): Boolean {
-        return BuildConfig.DEBUG
-    }
+	override fun log(s: String?, s1: String?) {}
 
-    override fun getSource(): String {
-        return Constants.JUMBO_SOURCE
-    }
+	override fun isLogEnabled(): Boolean {
+		return BuildConfig.DEBUG
+	}
 
-    override fun getMarketType(): String {
-        return Constants.JUMBO_MARKET_TYPE
-    }
+	override fun getSource(): String {
+		return Constants.JUMBO_SOURCE
+	}
 
-    override fun getNetworkType(): String {
-        return NetworkUtils.getNetworkType(context)
-    }
+	override fun getMarketType(): String {
+		return Constants.JUMBO_MARKET_TYPE
+	}
 
-    override fun getJumboUrl(): String {
-        return Constants.JUMBO_URL
-    }
+	override fun getNetworkType(): String {
+		return NetworkUtils.getNetworkType(context)
+	}
+
+	override fun getJumboUrl(): String {
+		return Constants.JUMBO_URL
+	}
 }

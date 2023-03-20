@@ -1,20 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/custom_toast_container"
-    android:orientation="horizontal"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent">
+<FrameLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	android:id="@+id/custom_toast_container"
+	android:orientation="horizontal"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent">
 
-    <com.zomato.ui.atomiclib.atom.ZTextView
-        android:id="@+id/txt_toast_message"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:gravity="center"
-        android:textSize="@dimen/font_size_mini"
-        android:textColor="@color/white"
-        android:background="@drawable/rounded_rectangle_black_8"
-        android:paddingHorizontal="@dimen/size_12"
-        android:paddingTop="12dp"
-        android:paddingBottom="12dp" />
+	<com.zomato.ui.atomiclib.atom.ZTextView
+		android:id="@+id/txt_toast_message"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_gravity="center"
+		android:gravity="center"
+		android:textSize="@dimen/font_size_mini"
+		android:textColor="@color/white"
+		android:background="@drawable/rounded_rectangle_black_8"
+		android:paddingHorizontal="@dimen/size_12"
+		android:paddingTop="12dp"
+		android:paddingBottom="12dp"/>
 </FrameLayout>

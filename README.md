@@ -41,9 +41,9 @@ enjoy :)
 
 2. Install Java 11 JDK.
 
-    - Only jdk 11 is supported as of now.
-    - Install JDK. JRE is not enough as we need java compiler.
-    - Oracle JDK and Open JDK are both fine. Install any one.
+	- Only jdk 11 is supported as of now.
+	- Install JDK. JRE is not enough as we need java compiler.
+	- Oracle JDK and Open JDK are both fine. Install any one.
 
 3. Install latest version of [Android Studio](https://developer.android.com/studio/index.html).
 

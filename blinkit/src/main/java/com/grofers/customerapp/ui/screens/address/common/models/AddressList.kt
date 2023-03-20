@@ -6,8 +6,6 @@ import com.google.gson.annotations.SerializedName
 import java.io.Serializable
 
 data class AddressList(
-    @Expose @SerializedName("addresses")
-    var addresses: List<Address>? = null,
-    @Expose @SerializedName("message")
-    var message: String? = null
+	@Expose @SerializedName("addresses") var addresses: List<Address>? = null,
+	@Expose @SerializedName("message") var message: String? = null
 ): Serializable

@@ -12,38 +12,41 @@ import java.io.Serializable
  * Copyright (c) 2022 Blinkit. All rights reserved.
  */
 data class BottomTabData(
-    @Expose @SerializedName("tab_id") val tabId: String,
-    @Expose @SerializedName("position") val position: Int,
-    @Expose @SerializedName("title") var title: String? = null,
-    @Expose @SerializedName("deeplink") val deeplink: String? = null,
-    @Expose @SerializedName("active_icon") val activeIcon: String? = null,
-    @Expose @SerializedName("inactive_icon") val inactiveIcon: String? = null,
-    @Expose @SerializedName("active_color") val activeColor: ColorData? = null,
-    @Expose @SerializedName("inactive_color") val inactiveColor: ColorData? = null,
-    @Expose @SerializedName("animation") val animation: AnimationData? = null,
-) : Serializable {
+	@Expose @SerializedName("tab_id") val tabId: String,
+	@Expose @SerializedName("position") val position: Int,
+	@Expose @SerializedName("title") var title: String? = null,
+	@Expose @SerializedName("deeplink") val deeplink: String? = null,
+	@Expose @SerializedName("active_icon") val activeIcon: String? = null,
+	@Expose @SerializedName("inactive_icon") val inactiveIcon: String? = null,
+	@Expose @SerializedName("active_color") val activeColor: ColorData? = null,
+	@Expose @SerializedName("inactive_color") val inactiveColor: ColorData? = null,
+	@Expose @SerializedName("animation") val animation: AnimationData? = null,
+): Serializable {
 
-    interface DataProvider {
-        fun getTabData(position: Int): BottomTabData?
-    }
+	interface DataProvider {
 
-    interface AnimationProvider {
-        fun shouldShowTabAnimation(tabData: BottomTabData): Boolean
-    }
+		fun getTabData(position: Int): BottomTabData?
+	}
 
-    companion object {
-        fun getFromNetworkData(position: Int, networkData: BottomNavBarConfigData): BottomTabData? {
-            return networkData.route?.let { route ->
-                BottomTabData(
-                    route,
-                    position,
-                    networkData.text,
-                    networkData.data?.deeplink ?: networkData.action?.data?.deeplink,
-                    networkData.imageUrl,
-                    networkData.imageUrl,
-                    animation = AnimationData(networkData.animation),
-                )
-            }
-        }
-    }
+	interface AnimationProvider {
+
+		fun shouldShowTabAnimation(tabData: BottomTabData): Boolean
+	}
+
+	companion object {
+
+		fun getFromNetworkData(position: Int, networkData: BottomNavBarConfigData): BottomTabData? {
+			return networkData.route?.let { route ->
+				BottomTabData(
+					route,
+					position,
+					networkData.text,
+					networkData.data?.deeplink ?: networkData.action?.data?.deeplink,
+					networkData.imageUrl,
+					networkData.imageUrl,
+					animation = AnimationData(networkData.animation),
+				)
+			}
+		}
+	}
 }

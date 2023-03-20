@@ -6,48 +6,44 @@ import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 
 class TranslateDeferringInsetsAnimationCallback(
-    private val view: View,
-    val persistentInsetTypes: Int,
-    val deferredInsetTypes: Int,
-    dispatchMode: Int = DISPATCH_MODE_STOP,
-    val valueAnimate: ()->Unit
-) : WindowInsetsAnimationCompat.Callback(dispatchMode) {
-    init {
-        require(persistentInsetTypes and deferredInsetTypes == 0) {
-            "persistentInsetTypes and deferredInsetTypes can not contain any of " +
-                    " same WindowInsetsCompat.Type values"
-        }
-    }
+	private val view: View, val persistentInsetTypes: Int, val deferredInsetTypes: Int,
+	dispatchMode: Int = DISPATCH_MODE_STOP, val valueAnimate: () -> Unit
+): WindowInsetsAnimationCompat.Callback(dispatchMode) {
 
-    override fun onProgress(
-        insets: WindowInsetsCompat,
-        runningAnimations: List<WindowInsetsAnimationCompat>
-    ): WindowInsetsCompat {
-        // onProgress() is called when any of the running animations progress...
+	init {
+		require(persistentInsetTypes and deferredInsetTypes == 0) {
+			"persistentInsetTypes and deferredInsetTypes can not contain any of " + " same WindowInsetsCompat.Type values"
+		}
+	}
 
-        // First we get the insets which are potentially deferred
-        val typesInset = insets.getInsets(deferredInsetTypes)
-        // Then we get the persistent inset types which are applied as padding during layout
-        val otherInset = insets.getInsets(persistentInsetTypes)
+	override fun onProgress(
+		insets: WindowInsetsCompat, runningAnimations: List<WindowInsetsAnimationCompat>
+	): WindowInsetsCompat {
+		// onProgress() is called when any of the running animations progress...
 
-        // Now that we subtract the two insets, to calculate the difference. We also coerce
-        // the insets to be >= 0, to make sure we don't use negative insets.
-        val diff = Insets.subtract(typesInset, otherInset).let {
-            Insets.max(it, Insets.NONE)
-        }
+		// First we get the insets which are potentially deferred
+		val typesInset = insets.getInsets(deferredInsetTypes)
+		// Then we get the persistent inset types which are applied as padding during layout
+		val otherInset = insets.getInsets(persistentInsetTypes)
 
-        // The resulting `diff` insets contain the values for us to apply as a translation
-        //to the view
-        view.translationX = (diff.left - diff.right).toFloat()
-        view.translationY = (diff.top - diff.bottom).toFloat()
-        valueAnimate()
-        return insets
-    }
+		// Now that we subtract the two insets, to calculate the difference. We also coerce
+		// the insets to be >= 0, to make sure we don't use negative insets.
+		val diff = Insets.subtract(typesInset, otherInset).let {
+			Insets.max(it, Insets.NONE)
+		}
 
-    override fun onEnd(animation: WindowInsetsAnimationCompat) {
-        // Once the animation has ended, reset the translation values
-        view.translationX = 0f
-        view.translationY = 0f
-        //  setBottomMargin(view,  0f)
-    }
+		// The resulting `diff` insets contain the values for us to apply as a translation
+		//to the view
+		view.translationX = (diff.left - diff.right).toFloat()
+		view.translationY = (diff.top - diff.bottom).toFloat()
+		valueAnimate()
+		return insets
+	}
+
+	override fun onEnd(animation: WindowInsetsAnimationCompat) {
+		// Once the animation has ended, reset the translation values
+		view.translationX = 0f
+		view.translationY = 0f
+		//  setBottomMargin(view,  0f)
+	}
 }
