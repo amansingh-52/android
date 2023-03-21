@@ -107,14 +107,12 @@ import com.zomato.commons.helpers.BasePreferencesManager
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.network.HttpManager
-import com.zomato.commons.network.HttpManager.getNonPinningClient
 import com.zomato.commons.network.NetworkConfig
 import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
-import com.zomato.zimageloader.NetworkClientCommunicator
 import com.zomato.zimageloader.ZImageLoader
 import dagger.hilt.EntryPoint
 import dagger.hilt.EntryPoints
@@ -126,14 +124,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
 import payments.zomato.paymentkit.common.PaymentsGlobalStore
 import timber.log.Timber
 import javax.inject.Inject
 
 @HiltAndroidApp
 class BlinkitApplication : Application(), Configuration.Provider,
-    NetworkClientCommunicator, CoreKitMainAppCommunicator by BlinkitNetworkCommunicator {
+    CoreKitMainAppCommunicator by BlinkitNetworkCommunicator {
 
     @EntryPoint
     @InstallIn(SingletonComponent::class)
@@ -489,8 +486,6 @@ class BlinkitApplication : Application(), Configuration.Provider,
             initLeakCanary()
 
 
-
-
             // Should be last method of oncreate
             stopTraceForOnCreate()
         }
@@ -713,10 +708,6 @@ class BlinkitApplication : Application(), Configuration.Provider,
         fun applicationContext(): Context? {
             return instance?.applicationContext
         }
-    }
-
-    override fun getOkHttpClient(): OkHttpClient {
-        return getNonPinningClient(NetworkConstants.BLINKIT_TAG).newBuilder().build()
     }
 
 }
