@@ -429,6 +429,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
 
             DeviceInfo.getAndroidId()
 
+            setUserIdInCrashLogger()
             initFirebaseRemoteConfig()
 
             DatabaseManager.init(applicationContext)
@@ -483,6 +484,13 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             // Should be last method of oncreate
             stopTraceForOnCreate()
         }
+    }
+
+    private fun setUserIdInCrashLogger() {
+        val userId =
+            PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }
+                ?.toString()
+        ZCrashLogger.setUserIdentifier(userId)
     }
 
     private fun initLogger() {
