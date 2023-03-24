@@ -93,6 +93,7 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.*
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
@@ -106,29 +107,30 @@ import com.zomato.commons.helpers.BasePreferencesManager
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.network.HttpManager
-import com.zomato.commons.network.HttpManager.getNonPinningClient
 import com.zomato.commons.network.NetworkConfig
 import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
-import com.zomato.zimageloader.NetworkClientCommunicator
 import com.zomato.zimageloader.ZImageLoader
 import dagger.hilt.EntryPoint
 import dagger.hilt.EntryPoints
 import dagger.hilt.InstallIn
 import dagger.hilt.android.HiltAndroidApp
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.*
-import okhttp3.OkHttpClient
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import payments.zomato.paymentkit.common.PaymentsGlobalStore
 import timber.log.Timber
 import javax.inject.Inject
 
 @HiltAndroidApp
 class BlinkitApplication : Application(), Configuration.Provider,
-    NetworkClientCommunicator, CoreKitMainAppCommunicator by BlinkitNetworkCommunicator {
+    CoreKitMainAppCommunicator by BlinkitNetworkCommunicator {
 
     @EntryPoint
     @InstallIn(SingletonComponent::class)
@@ -138,6 +140,9 @@ class BlinkitApplication : Application(), Configuration.Provider,
 
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
+
+    @Inject
+    lateinit var inAppUpdateHandler: InAppUpdateHandler
 
     private val quickDeliveryInitModel by lazy {
         InitModel(
@@ -387,6 +392,19 @@ class BlinkitApplication : Application(), Configuration.Provider,
                     )
                 }
             }
+
+            override fun getNonSupportedBlinkitDeeplinks() =
+                remoteConfigUtils.nonSupportedBlinkitDeeplinks
+
+            override fun checkForAppUpdate(entrySource: String?, isUpdateAvailable: (() -> Unit)?) {
+                inAppUpdateHandler.checkForUpdate(
+                    isForceUpdate = false,
+                    allowMultipleChecks = true,
+                    entrySource = entrySource
+                ) {
+                    isUpdateAvailable?.invoke()
+                }
+            }
         }
     }
 
@@ -466,8 +484,6 @@ class BlinkitApplication : Application(), Configuration.Provider,
             initKarmaSdk()
 
             initLeakCanary()
-
-
 
 
             // Should be last method of oncreate
@@ -692,10 +708,6 @@ class BlinkitApplication : Application(), Configuration.Provider,
         fun applicationContext(): Context? {
             return instance?.applicationContext
         }
-    }
-
-    override fun getOkHttpClient(): OkHttpClient {
-        return getNonPinningClient(NetworkConstants.BLINKIT_TAG).newBuilder().build()
     }
 
 }

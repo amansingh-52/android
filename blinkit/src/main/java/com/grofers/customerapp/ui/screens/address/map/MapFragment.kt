@@ -26,6 +26,7 @@ import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.interaction.BlinkitSnippetInteractionProvider
 import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.MicData
 import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBar
@@ -57,6 +58,10 @@ import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.common.toLatLng
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.MapFragmentBinding
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
+import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
+import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.models.PinDrawableType
@@ -67,7 +72,9 @@ import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.zomato.android.zmediakit.utils.fadeVisibility
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
+import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.dpToPX
@@ -197,7 +204,6 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
                 binding.nsaLayout.nonServiceableView.visibleGoneIf(false)
             }
             map.setOnCameraIdleListener { onNewPinLocation() }
-            binding.useMyLocation.visibility = View.VISIBLE
             binding.promptLayout.doOnLayout {
                 map.setPadding(0, 0, 0, binding.promptLayout.height)
                 binding.pinMessageLayout.setPadding(
@@ -237,14 +243,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         setTooltipVisibility(true)
         animateMapPinDown()
 
-        val currentLatLng: LatLng?
-
-        if (_isFirstMapOpen) {
-            _isFirstMapOpen = false
-            currentLatLng = getStartingLocation()
-        } else {
-            currentLatLng = getCameraPositionFromMap(0)?.target
-        }
+        val currentLatLng = getLatLong()
 
         if (currentLatLng != null && !isAddressEquator(
                 currentLatLng.latitude,
@@ -253,6 +252,15 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         ) {
             trackPinShift(currentLatLng)
             viewModel.getLocationInfo(currentLatLng, getAddressId())
+        }
+    }
+
+    private fun getLatLong(): LatLng? {
+        return if (_isFirstMapOpen) {
+            _isFirstMapOpen = false
+            getStartingLocation()
+        } else {
+            getCameraPositionFromMap(0)?.target
         }
     }
 
@@ -315,7 +323,7 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
             override fun onSearchBarClicked(item: QdSearchBarData?) {
                 trackMapClick(MapClickSource.SEARCH_BAR)
                 goToSearchActivity()
-                viewModel.searchBarVisibilityLd?.postValue(View.INVISIBLE)
+                viewModel.searchBarVisibilityLd.postValue(View.INVISIBLE)
             }
 
             override fun onSearchMicClicked(item: MicData?) {
@@ -468,6 +476,38 @@ class MapFragment : BaseToolbarFragment<MapFragmentBinding>() {
         viewModel.searchBarVisibilityLd.observe(viewLifecycleOwner) {
             it?.let {
                 binding.searchBar.fadeVisibility(it)
+            }
+        }
+
+        viewModel.loadingErrorOverlayDataType.observe(viewLifecycleOwner) {
+            when (it.state) {
+                LoadingErrorState.NONE -> {
+                    binding.useMyLocation.visibility = View.VISIBLE
+                    binding.nitroOverlay.apply {
+                        visibility = View.GONE
+                        setItem(NitroOverlayData().apply {
+                            overlayType = OverlayType.NONE
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                        })
+                    }
+                }
+                LoadingErrorState.ERROR -> {
+                    binding.useMyLocation.visibility = View.GONE
+                    binding.nitroOverlay.apply {
+                        visibility = View.VISIBLE
+                        setItem(NitroOverlayData().apply {
+                            overlayType = OverlayType.NO_CONTENT_VIEW
+                            overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+                            ncvType =
+                                if (NetworkUtils.isNetworkAvailable(context)) NoContentViewType.TYPE_SOMETHING_WRONG
+                                else NoContentViewType.TYPE_NO_INTERNET
+                            ncvTextButtonRefreshClickListener = OnButtonClickListener {
+                                viewModel.getLocationInfo(getLatLong() ?: LocationHelper.defaultLocation, getAddressId())
+                            }
+                        })
+                    }
+                }
+                else -> {}
             }
         }
     }

@@ -14,11 +14,11 @@ def final defaultApplicationId = "com.grofers.customerapp"
 def final litApplicationId = "com.grofers.customerapp.lit"
 def final debugAppSuffix = ".staging"
 
-// Ex: (280150150) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 014/015 | PATCH VERSION: 0
+// Ex: (280150142) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 014/015 | PATCH VERSION: 2
 def final versionPrefix = 28
 def final versionMajor = 15
-def final versionMinor = 15
-def final versionPatch = 0
+def final versionMinor = 14
+def final versionPatch = 2
 
 def appVersionCode = versionPrefix * 10000000 + versionMajor * 10000 + versionMinor * 10 + versionPatch
 def appVersionName = "${versionMajor}.${versionMinor}.${versionPatch}"
@@ -42,17 +42,11 @@ android {
         viewBinding true
     }
 
-    compileSdk rootConfiguration.compileSdkVersion
     defaultConfig {
-        minSdk 21
-        targetSdk rootConfiguration.targetSdkVersion
-
         applicationId defaultApplicationId
 
         versionCode appVersionCode
         versionName appVersionName
-
-        resConfigs "en"
 
         manifestPlaceholders = [cleverTapAccountId: "TEST-5ZZ-455-W45Z", cleverTapToken: "TEST-554-115",]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -132,12 +126,6 @@ android {
             applicationId = litApplicationId
         }
     }
-
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_11
-        targetCompatibility JavaVersion.VERSION_11
-    }
-    kotlinOptions { jvmTarget = "11" }
 }
 
 dependencies {
