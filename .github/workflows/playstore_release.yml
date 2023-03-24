@@ -34,8 +34,21 @@ jobs:
     runs-on: self-hosted
 
     steps:
-      - name: Fail if Github Actor is not in approved list
-        if: ${{ !contains(fromJson('["anirudhagarwal1", "gupta-shubham93", "gauravaggarwal93"]'), github.triggering_actor) }}
+      - name: Set inputs to ENV
+        run: |
+          if [[ "${{ github.event.inputs.release_type }}" == "beta" ]]; then
+            is_beta='true'
+          else
+            is_beta='false'
+          fi
+          echo "IS_BETA=$is_beta" >> $GITHUB_ENV
+
+      - name: Fail if Github Actor is not in approved list for Prod
+        if: ${{ !contains(fromJson('["anirudhagarwal1", "gupta-shubham93", "gauravaggarwal93"]'), github.triggering_actor) && env.IS_BETA == 'false' }}
+        run: exit 1
+
+      - name: Fail if Github Actor is not in approved list for Beta
+        if: ${{ !contains(fromJson('["anirudhagarwal1", "gupta-shubham93", "gauravaggarwal93", "vishu89"]'), github.triggering_actor) && env.IS_BETA == 'true' }}
         run: exit 1
 
   build:

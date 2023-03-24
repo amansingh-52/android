@@ -7,7 +7,7 @@ from gradle_utils import get_current_version_name_with_v
 CURRENT_BRANCH_NAME = environ['CURRENT_BRANCH_NAME']
 TARGET_BRANCH_NAME = environ['TARGET_BRANCH_NAME']
 
-PR_NAME_TEMPLATE = "Branch Cut from {0} to {1} for {2}"
+PR_NAME_TEMPLATE = "CI-CD | Branch Cut from {0} to {1} for {2}"
 
 SUB_REPOSITORY_PR_BODY_TEMPLATE = """# Summary
 {0}"""
