@@ -119,6 +119,7 @@ import dagger.hilt.EntryPoints
 import dagger.hilt.InstallIn
 import dagger.hilt.android.HiltAndroidApp
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
@@ -126,7 +127,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import payments.zomato.paymentkit.common.PaymentsGlobalStore
 import timber.log.Timber
-import javax.inject.Inject
 
 @HiltAndroidApp
 class BlinkitApplication : Application(), Configuration.Provider,
@@ -493,10 +493,10 @@ class BlinkitApplication : Application(), Configuration.Provider,
     }
 
     private fun setUserIdInCrashLogger() {
-        val userId =
-            PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }
-                ?.toString()
-        ZCrashLogger.setUserIdentifier(userId)
+        PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }
+            ?.toString()?.let {
+                FirebaseCrashLogger.setUserId(it)
+            }
     }
 
     private fun initLogger() {
