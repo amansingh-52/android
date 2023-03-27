@@ -899,9 +899,6 @@ class HomeActivity : BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarI
         val userId =
             PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }
                 ?.toString()
-        if (userId != null) {
-            FirebaseCrashLogger.setUserId(userId)
-        }
         BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
             UserModel(
                 userId,
