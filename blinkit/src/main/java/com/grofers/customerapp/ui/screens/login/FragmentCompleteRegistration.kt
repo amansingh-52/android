@@ -23,7 +23,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.util.Supplier
 import androidx.core.view.WindowCompat
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
@@ -50,6 +49,7 @@ import com.grofers.quickdelivery.base.tracking.Constants
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.utils.theme.ResourceThemeResolver
 import java.util.regex.Pattern
+import timber.log.Timber
 
 class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBinding>() {
     private val GROFERS_LOGIN_REGEX = "[0-9]{4}"
@@ -113,7 +113,6 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
                 context?.showToast(getString(R.string.unable_to_request_otp))
             }
             binding.progress.visibility = View.GONE
-
         }
     }
 
@@ -196,9 +195,9 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
     }
 
     private fun updateOtpTextLength() {
-        val FilterArray = arrayOfNulls<InputFilter>(1)
-        FilterArray[0] = LengthFilter(maxOtpLength)
-        binding.otpEditText.filters = FilterArray
+        val filterArray = arrayOfNulls<InputFilter>(1)
+        filterArray[0] = LengthFilter(maxOtpLength)
+        binding.otpEditText.filters = filterArray
     }
 
     private fun setClickListeners() {
@@ -284,12 +283,9 @@ class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBind
             requireContext()
         )
         val task = client.startSmsRetriever()
-        task.addOnSuccessListener {
-            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-                initiateOtpRequest()
-            }
+        task.addOnCompleteListener {
+            initiateOtpRequest()
         }
-        task.addOnFailureListener { }
     }
 
     private fun initiateOtpRequest() {
