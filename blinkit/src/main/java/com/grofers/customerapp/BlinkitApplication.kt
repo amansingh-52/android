@@ -41,9 +41,10 @@ import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.AppVersion
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
-import com.blinkit.commonWidgetizedUiKit.base.models.page.response.CwBasePageResponse
-import com.blinkit.commonWidgetizedUiKit.init.CWUiKitInitializer
-import com.blinkit.commonWidgetizedUiKit.init.CwKitInitCallback
+import com.blinkit.commonWidgetizedUiKit.init.CwUiKitInitializer
+import com.blinkit.commonWidgetizedUiKit.init.interfaces.CwUiKitInitCallback
+import com.blinkit.commonWidgetizedUiKit.models.page.response.CwBasePageResponse
+import com.blinkit.commonWidgetizedUiKit.models.page.response.success.updater.payloads.base.ISnippetListUpdater
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -105,7 +106,10 @@ import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
 import com.grofers.quickdelivery.ui.pagetransformer.UniversalPageTransformer
+import com.grofers.quickdelivery.ui.screens.emptysearch.EmptySearchUtils
 import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
+import com.grofers.quickdelivery.ui.snippets.SnippetCurator
+import com.grofers.quickdelivery.ui.snippets.updater.SnippetUpdater
 import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.commons.common.CoreKitMainAppCommunicator
@@ -119,6 +123,7 @@ import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
+import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 import com.zomato.zimageloader.ZImageLoader
 import dagger.hilt.EntryPoint
 import dagger.hilt.EntryPoints
@@ -132,6 +137,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import payments.zomato.paymentkit.common.PaymentsGlobalStore
 import timber.log.Timber
+import java.lang.reflect.Type
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -185,17 +191,18 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		}
 	}
 
-	private val cwKitInitCallback by lazy {
-		object: CwKitInitCallback {
-			override fun getFetchedFeedData(): CwBasePageResponse? {
-				return ConfigCall.mFeedData as? CwBasePageResponse
-			}
+	private val cwUIKitInitCallback by lazy {
+		object: CwUiKitInitCallback {
+			override fun getDataFromType(type: String): Type? = SnippetCurator.getDataFromType(type)
 
-			override suspend fun getTransformedPage(
-				response: JsonElement, apiParams: ApiParams
-			): CwBasePageResponse? {
-				return UniversalPageTransformer().transformPage(response, apiParams)
-			}
+			override fun getUpdatedSnippetData(data: UniversalRvData, updaterData: Any): UniversalRvData? =
+				SnippetUpdater.getUpdatedSnippetData(data, updaterData)
+
+			override suspend fun getTransformedPage(response: JsonElement, apiParams: ApiParams): CwBasePageResponse? =
+				UniversalPageTransformer().transformPage(response, apiParams)
+
+			override fun getSnippetListUpdaterForEmptySearch(storedSearchStrings: List<String>?): ISnippetListUpdater? =
+				EmptySearchUtils().getSnippetListUpdaterForEmptySearchSnippet(storedSearchStrings)
 		}
 	}
 
@@ -439,7 +446,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			WorkManager.initialize(this, workManagerConfiguration)
 			PaymentsGlobalStore.initCommunicator(PaymentSdkCommunicatorImpl())
 
-			CWUiKitInitializer.init(applicationContext, cwKitInitCallback)
+			CwUiKitInitializer.init(cwUIKitInitCallback)
 			fetchFirebaseInstanceId()
 			BlinkitAnalyticsLib.addHostClients(
 				listOf(

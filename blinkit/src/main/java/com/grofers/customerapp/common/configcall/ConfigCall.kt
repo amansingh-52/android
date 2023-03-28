@@ -21,8 +21,10 @@ import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.models.AppRefreshData
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
-import com.blinkit.commonWidgetizedUiKit.base.globalAppStore.pageContainer.PageContainerActions
-import com.blinkit.commonWidgetizedUiKit.service.models.CwApiConstants
+import com.blinkit.commonWidgetizedUiKit.constants.CwConstants
+import com.blinkit.commonWidgetizedUiKit.models.page.response.CwBasePageResponse
+import com.blinkit.commonWidgetizedUiKit.ui.repository.cache.actions.CwCacheAction
+import com.blinkit.commonWidgetizedUiKit.ui.repository.cache.constants.CwCacheExpiryType
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
@@ -85,7 +87,7 @@ object ConfigCall {
 
 	private suspend fun getFeed(): Any? {
 		return if (AppConfigHelper.getRemoteConfig().getCwFeedVisibilityFlag()) {
-			AppFeedRepo().fetchCwFeed(ApiParams(url = CwApiConstants.PATH_CW_FEED))
+			AppFeedRepo().fetchCwFeed(ApiParams(url = CwConstants.Api.FEED_PATH))
 		} else {
 			AppFeedRepo().fetchFeed(null)
 		}
@@ -192,6 +194,13 @@ object ConfigCall {
 		if (isConfigMerchantSameAsNearestAddress(configData) || configData.nearestAddresses.isNullOrEmpty()) {
 			// cache feed if merchant has not changed in nearest address selection
 			// or no nearest address is selected by auto selection
+			(feedData as? CwBasePageResponse)?.let {
+				GlobalAppStore.getStore().dispatch(
+					CwCacheAction.AddWithApiParams(
+						ApiParams(url = CwConstants.Api.FEED_PATH), it, CwCacheExpiryType.DEFAULT
+					)
+				)
+			}
 			this.feedData = feedData
 		}
 		appConfigRefreshFlow.emit(Pair(configData, fetchConfigState))
@@ -210,12 +219,13 @@ object ConfigCall {
 
 	private suspend fun fetchEmptySearch() {
 		val responseData = AppInformationRepository().fetchApiData(Constants.EMPTY_SEARCH_PAGE_URL)
-
-		GlobalAppStore.getStore().dispatch(
-			PageContainerActions.Update(
-				identifier = Constants.EMPTY_SEARCH_PAGE_URL, payload = responseData
+		responseData?.let {
+			GlobalAppStore.getStore().dispatch(
+				CwCacheAction.AddWithApiParams(
+					ApiParams(url = Constants.EMPTY_SEARCH_PAGE_URL), it, CwCacheExpiryType.DEFAULT
+				)
 			)
-		)
+		}
 	}
 
 	private fun triggerAppRefresh(fetchConfigState: FetchConfigState) {
