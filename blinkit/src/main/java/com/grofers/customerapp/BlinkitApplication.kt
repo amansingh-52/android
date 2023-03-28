@@ -1,7 +1,6 @@
 package com.grofers.customerapp
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.Application
@@ -10,7 +9,6 @@ import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.content.pm.PackageManager
 import android.location.LocationManager
-import android.os.Bundle
 import android.os.Process
 import android.view.View
 import androidx.appcompat.app.AppCompatDelegate
@@ -21,6 +19,8 @@ import androidx.work.WorkManager
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
+import com.blinkit.blinkitCommonsKit.base.firebase.analytics.FirebaseAnalyticsLogger
+import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.timber.DebugTree
 import com.blinkit.blinkitCommonsKit.base.timber.LoggerTree
@@ -50,7 +50,6 @@ import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.google.gson.JsonElement
 import com.grofers.blinkitanalytics.InteractionAnalytics
-import com.grofers.blinkitanalytics.base.init.AnalyticsHostAppConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitConstants
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
@@ -73,6 +72,7 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.common.logoutCall.AppLogout
 import com.grofers.customerapp.devoptions.LeakCanaryInitializer
+import com.grofers.customerapp.network.BlinkitNetworkCommunicator
 import com.grofers.customerapp.network.BlinkitNetworkKit
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.ui.aerobar.AeroBar
@@ -93,25 +93,19 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
 import com.grofers.quickdelivery.QuickDeliveryLib
-import com.grofers.quickdelivery.base.init.ApiExceptionData
-import com.grofers.quickdelivery.base.init.ContactDetails
-import com.grofers.quickdelivery.base.init.InitModel
-import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
-import com.grofers.quickdelivery.base.init.SdkInitListener
-import com.grofers.quickdelivery.base.init.UserDetails
+import com.grofers.quickdelivery.base.init.*
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
 import com.grofers.quickdelivery.ui.pagetransformer.UniversalPageTransformer
 import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
-import com.grofers.quickdelivery.ui.screens.pdp.models.PdpResponse
 import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
-import com.zomato.commons.common.NetworkCommunicator
+import com.zomato.commons.common.CoreKitMainAppCommunicator
 import com.zomato.commons.helpers.BasePreferencesManager
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
-import com.zomato.commons.logging.ZCrashLogger
 import com.zomato.commons.network.HttpManager
 import com.zomato.commons.network.NetworkConfig
 import com.zomato.karma.KarmaSdk
@@ -125,20 +119,18 @@ import dagger.hilt.EntryPoints
 import dagger.hilt.InstallIn
 import dagger.hilt.android.HiltAndroidApp
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import okhttp3.CookieJar
-import okhttp3.HttpUrl
-import org.json.JSONObject
 import payments.zomato.paymentkit.common.PaymentsGlobalStore
 import timber.log.Timber
-import javax.inject.Inject
 
 @HiltAndroidApp
-class BlinkitApplication : Application(), Configuration.Provider, NetworkCommunicator {
+class BlinkitApplication : Application(), Configuration.Provider,
+    CoreKitMainAppCommunicator by BlinkitNetworkCommunicator {
 
     @EntryPoint
     @InstallIn(SingletonComponent::class)
@@ -148,6 +140,9 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
 
     @Inject
     lateinit var remoteConfigUtils: RemoteConfigUtils
+
+    @Inject
+    lateinit var inAppUpdateHandler: InAppUpdateHandler
 
     private val quickDeliveryInitModel by lazy {
         InitModel(
@@ -397,6 +392,19 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
                     )
                 }
             }
+
+            override fun getNonSupportedBlinkitDeeplinks() =
+                remoteConfigUtils.nonSupportedBlinkitDeeplinks
+
+            override fun checkForAppUpdate(entrySource: String?, isUpdateAvailable: (() -> Unit)?) {
+                inAppUpdateHandler.checkForUpdate(
+                    isForceUpdate = false,
+                    allowMultipleChecks = true,
+                    entrySource = entrySource
+                ) {
+                    isUpdateAvailable?.invoke()
+                }
+            }
         }
     }
 
@@ -420,7 +428,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
 
             remoteConfigUtils.init()
 
-            ZCrashLogger.initCrashlytics(true)
+            FirebaseCrashLogger.init(true)
             initLogger()
 
             PreferencesManager.init(this)
@@ -479,18 +487,16 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             initLeakCanary()
 
 
-
-
             // Should be last method of oncreate
             stopTraceForOnCreate()
         }
     }
 
     private fun setUserIdInCrashLogger() {
-        val userId =
-            PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }
-                ?.toString()
-        ZCrashLogger.setUserIdentifier(userId)
+        PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }
+            ?.toString()?.let {
+                FirebaseCrashLogger.setUserId(it)
+            }
     }
 
     private fun initLogger() {
@@ -529,7 +535,6 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
         )
     }
 
-    @SuppressLint("ZCrashLoggerLogUsage")
     private fun isMainProcess(): Boolean {
         try {
             (getSystemService(ACTIVITY_SERVICE) as? ActivityManager)?.let {
@@ -543,7 +548,7 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
                 }
             }
         } catch (e: Exception) {
-            ZCrashLogger.logAndPrintException(Throwable("isMainProcess: ${e.message}"))
+            FirebaseCrashLogger.logException(Throwable("isMainProcess: ${e.message}"))
         }
         return false
     }
@@ -693,8 +698,8 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
             com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants.ANDROID_ID,
             NetworkConstants.HeaderValues.DEFAULT_VALUE
         )
-        ZCrashLogger.setString(CommonLib.SharedPrefsKeys.USER_ID, userId)
-        ZCrashLogger.setString(
+        userId?.let { FirebaseAnalyticsLogger.setKey(CommonLib.SharedPrefsKeys.USER_ID, it) }
+        FirebaseAnalyticsLogger.setKey(
             com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants.ANDROID_ID,
             deviceId
         );
@@ -711,35 +716,6 @@ class BlinkitApplication : Application(), Configuration.Provider, NetworkCommuni
         fun applicationContext(): Context? {
             return instance?.applicationContext
         }
-    }
-
-    override fun getComponentName(): String = NetworkConstants.HeaderValues.APP_CLIENT_VALUE
-
-    override fun getCountryId(): Int = 0
-    override fun getIsCharlesProxyEnabled(): Boolean = BuildConfig.DEBUG
-
-    override fun getLatitudeForHeaders(): Double =
-        AddressAndLocationHelper.getCurrentLocation().latitude
-
-    override fun getLoginCookieJar(): CookieJar? = null
-
-    override fun getLongitudeForHeaders(): Double =
-        AddressAndLocationHelper.getCurrentLocation().longitude
-
-    override fun getPageName(url: HttpUrl): String = ""
-
-    override fun getRuntimeHeaders(): HashMap<String, String>? = null
-
-    override fun openLogin(context: Context, bundle: Bundle, source: String) {
-
-    }
-
-    override fun openLogin(source: String) {
-
-    }
-
-    override fun reInitNetworkKit() {
-        BlinkitNetworkKit.initialize(this, NetworkConfig(NetworkPreferences.create()))
     }
 
 }

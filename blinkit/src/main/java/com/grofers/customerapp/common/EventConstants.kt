@@ -75,6 +75,7 @@ class EventConstants {
 
         // InApp updates Dialog
         const val IN_APP_UPDATE_DIALOG_CLICK = "In App Update Click"
+        const val IN_APP_UPDATE_DIALOG_SHOWN = "In App Update Shown"
         const val IN_APP_UPDATE_FAILED = "In App Update Failed"
 
         // product details

@@ -492,7 +492,7 @@ public class CommonLib {
 //        public static final int ADDRESS_EXCEPTION = 18;
 //        public static final int LOAD_AUTO_FRAGMENT = 19;
 //        public static final int GRID_EXPAND_CLICK = 20;
-//        public static final int SCROLL_TO_POSITION = 21;
+//        public static final int SCROLL_TO_SNIPPET_ID = 21;
 //        public static final int VERIFY_FILE_UPLOADER_PERMISSION = 22;
 //        public static final int STS_EXPAND_CLICK = 23;
 //    }

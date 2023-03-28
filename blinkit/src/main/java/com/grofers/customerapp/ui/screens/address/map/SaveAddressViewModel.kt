@@ -6,10 +6,12 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.interaction.BaseBlinkitSnippetInteractionProvider
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsEvent
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTag
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTagField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
@@ -25,6 +27,7 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.zomato.commons.common.SingleLiveEvent
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -34,7 +37,6 @@ class SaveAddressViewModel(
     snippetInteractionProvider: BaseBlinkitSnippetInteractionProvider
 ) : BaseViewModel(), BaseBlinkitSnippetInteractionProvider by snippetInteractionProvider {
 
-    val throwableLd = MutableLiveData<Throwable?>()
     val toastMessageLd = MutableLiveData<String>()
     val notifyTagSnippetChangeLd = repo.notifyTagSnippetChangeLd
     val saveButtonTextLd = MutableLiveData<String?>()
@@ -55,6 +57,7 @@ class SaveAddressViewModel(
 
     fun getLocationInfo(latLng: LatLng, addressId: Int?) {
         _locationInfoJob?.cancel()
+        _loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(ScreenType.ADD_ADDRESS))
         _locationInfoJob = viewModelScope.launch(apiCoroutineContext) {
             val locationInfo = repo.getLocationInfo(
                 null, latLng.latitude.toString(), latLng.longitude.toString(), true, addressId
@@ -101,7 +104,6 @@ class SaveAddressViewModel(
     }
 
     fun resetFields() {
-        throwableLd.value = null
         addressFieldsLd.value?.forEach {
             when (it) {
                 is AddressTagField -> {
@@ -134,7 +136,8 @@ class SaveAddressViewModel(
 
     override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
         super.onErrorMain(apiRequestType, throwable)
-        throwableLd.value = throwable
+        _loadingErrorOverlayDataType.value =
+            LoadingErrorOverlayDataType.ERROR(ScreenType.ADD_ADDRESS, null)
     }
 
     override fun onAddressFieldFocussed(field: AddressField?) {

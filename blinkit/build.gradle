@@ -14,11 +14,11 @@ def final defaultApplicationId = "com.grofers.customerapp"
 def final litApplicationId = "com.grofers.customerapp.lit"
 def final debugAppSuffix = ".staging"
 
-// Ex: (280150112) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 010/011 | PATCH VERSION: 2
+// Ex: (280150150) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 014/015 | PATCH VERSION: 0
 def final versionPrefix = 28
 def final versionMajor = 15
-def final versionMinor = 11
-def final versionPatch = 2
+def final versionMinor = 15
+def final versionPatch = 0
 
 def appVersionCode = versionPrefix * 10000000 + versionMajor * 10000 + versionMinor * 10 + versionPatch
 def appVersionName = "${versionMajor}.${versionMinor}.${versionPatch}"
@@ -42,17 +42,11 @@ android {
         viewBinding true
     }
 
-    compileSdk rootConfiguration.compileSdkVersion
     defaultConfig {
-        minSdk 21
-        targetSdk rootConfiguration.targetSdkVersion
-
         applicationId defaultApplicationId
 
         versionCode appVersionCode
         versionName appVersionName
-
-        resConfigs "en"
 
         manifestPlaceholders = [cleverTapAccountId: "TEST-5ZZ-455-W45Z", cleverTapToken: "TEST-554-115",]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -132,12 +126,6 @@ android {
             applicationId = litApplicationId
         }
     }
-
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_11
-        targetCompatibility JavaVersion.VERSION_11
-    }
-    kotlinOptions { jvmTarget = "11" }
 }
 
 dependencies {
@@ -151,14 +139,13 @@ dependencies {
     implementation project(':common-widgetized-ui-kit')
     implementation(name: 'droid-flux', ext: 'aar')
     implementation(name: 'MiPush_SDK_Client_5_1_1-G_3rd', ext: 'aar')
-    implementation 'com.google.firebase:firebase-config-ktx:21.0.1'
+    implementation 'com.google.firebase:firebase-config-ktx:21.2.1'
 
     // Core
     implementation "androidx.core:core-ktx:${rootConfiguration.androidxCoreVersion}"
     implementation "androidx.legacy:legacy-support-v4:${rootConfiguration.legacySupportVersion}"
     implementation "androidx.appcompat:appcompat:${rootConfiguration.appCompatVersion}"
     implementation "androidx.fragment:fragment-ktx:${rootConfiguration.fragmentVersion}"
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk7:${rootConfiguration.kotlinStdLibVersion}"
 
     // Material UI
     implementation "com.google.android.material:material:${rootConfiguration.materialVersion}"
@@ -240,17 +227,17 @@ dependencies {
     implementation "com.zomato.atomicuikit:atomicuikit-release:${rootConfiguration.atomicUiKitVersion}"
     implementation "com.zomato.sushilib:sushilib-android:${rootConfiguration.sushiVersion}"
     implementation "com.zomato:imageloader-release:${rootConfiguration.imageLoaderVersion}"
-    implementation "com.zomato.commons:commonskit-android-gms-release:${rootConfiguration.commonsKitVersion}"
+    implementation("com.zomato.commons:network-kit-release:${rootConfiguration.networkKitVersion}")
     implementation "com.zomato.android:zcommons-release:${rootConfiguration.zcommonsVersion}"
     implementation "com.zomato.jumbo:jumbo2:${rootConfiguration.jumbo2Version}"
     implementation "paymentsAndroidSDK:paymentkit-release:${rootConfiguration.paymentSDK}"
-    implementation "com.zomato.mqtt:mqtt-sdk-android-gms-release:${rootConfiguration.mqttVersion}"
+    implementation "com.zomato.mqtt:mqtt-sdk-android-release:${rootConfiguration.mqttVersion}"
     implementation "com.zomato.chat:chatsdk-gms-release:${rootConfiguration.chatSdkVersion}"
     implementation "com.zomato.karma:karma-release:$rootConfiguration.karmaVersion"
     debugImplementation "com.squareup.leakcanary:leakcanary-android:$rootConfiguration.leakCanaryVersion"
 
     // Test Libs
     testImplementation 'junit:junit:4.13.2'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.3'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.4.0'
+    androidTestImplementation 'androidx.test.ext:junit:1.1.5'
+    androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
 }

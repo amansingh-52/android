@@ -1,12 +1,12 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 buildscript {
     ext.kotlin_version = '1.6.21'
-    ext.android_plugin_version = '7.0.3'
+    ext.android_plugin_version = '7.2.2'
     ext.firebasePluginVersion = '1.4.0'
     ext.huaweiPlugin = '1.4.0.300'
     ext.googleServicePlugin = '4.3.10'
     ext.firebaseCrashlyticsGradle = '2.8.1'
-    ext.hiltAndroidGradlePlugin = '2.38.1'
+    ext.hiltAndroidGradlePlugin = '2.40.1'
     ext.firebasePerfGradlePlugin = '1.4.1'
     ext.projectPath = projectDir
     ext.supportedDebugBuildResConfigs = providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().isPresent() ?
@@ -28,7 +28,6 @@ buildscript {
 }
 
 allprojects {
-    configurations { all { resolutionStrategy { force 'org.xerial:sqlite-jdbc:3.34.0' } } }
     repositories {
         google()
         mavenCentral()
@@ -43,13 +42,6 @@ allprojects {
                 includeGroupByRegex "com\\.zomato.*"
             }
         }
-        maven {
-            url "https://zartifacts-406086765721.d.codeartifact.ap-southeast-1.amazonaws.com/maven/zomato-internal-android-libs"
-            credentials {
-                username = "aws"
-                password = System.getenv("CODEARTIFACT_AUTH_TOKEN")
-            }
-        }
         maven { url 'https://developer.huawei.com/repo/' }
         maven { url 'https://jitpack.io' }
         flatDir {
@@ -58,6 +50,31 @@ allprojects {
             dirs project(':quick-delivery-sdk').file('libs')
         }
         jcenter()
+    }
+}
+
+subprojects {
+    afterEvaluate {
+        if (getPlugins().hasPlugin("android") || getPlugins().hasPlugin("android-library")) {
+            android {
+                compileSdk rootProject.ext.compileSdkVersion
+                defaultConfig {
+                    minSdk rootProject.ext.minSdkVersion
+                    targetSdk rootProject.ext.targetSdkVersion
+
+                    resConfigs "en"
+
+                    ndk { abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64" }
+                }
+
+                compileOptions {
+                    sourceCompatibility JavaVersion.VERSION_11
+                    targetCompatibility JavaVersion.VERSION_11
+                }
+            }
+        }
+        if (getPlugins().hasPlugin('kotlin-android')) android { kotlinOptions { jvmTarget = "11" } }
+        if (getPlugins().hasPlugin('kotlin-kapt')) kapt { useBuildCache true }
     }
 }
 
@@ -76,12 +93,12 @@ ext {
 ext {
     firebaseBomVersion = '29.0.3'
     work_manager_version = '2.7.1'
-    gsonVersion = '2.8.9'
+    gsonVersion = '2.9.0'
     scalarsVersion = '2.9.0'
-    fragmentVersion = '1.4.1'
-    appCompatVersion = '1.4.2'
+    fragmentVersion = '1.5.5'
+    appCompatVersion = '1.6.0'
     androidxCoreVersion = '1.7.0' // don't update becuase of kotlin version dependency
-    materialVersion = '1.6.1'
+    materialVersion = '1.8.0'
     recyclerViewVersion = '1.2.1'
     kotlinStdLibVersion = '1.5.31'
     flexboxLayoutVersion = '3.0.0'
@@ -89,31 +106,32 @@ ext {
     trueCallerSdkVersion = '2.7.0'
     browserVersion = '1.4.0'
     exoPlayer2Version = '2.16.1'
-    locationVersion = '19.0.1'
+    locationVersion = '21.0.1'
     legacySupportVersion = '1.0.0'
-    mapVersion = '18.0.2'
+    mapVersion = '18.1.0'
     mapsUtilsVersion = '0.5'
-    roomVersion = '2.4.2'
+    roomVersion = '2.5.0'
     lifecycleVersion = '2.4.1'
     rudderVersion = '1.0.8'
     cleverTapVersion = "4.7.0"
     cleverTapPushTemplates = "1.0.1"
     cleverTapXiaomiSdkVersion = "1.5.0"
     branchVersion = '5.1.0'
-    placesVersion = '2.6.0'
+    placesVersion = '3.0.0'
     gradleToolsVersion = '3.4.2'
-    paymentSDK = '2.1.7'
-    imageLoaderVersion = '1.3.1'
+    paymentSDK = '2.3.6'
+    imageLoaderVersion = '1.4.1'
     jumbo2Version = '2.2.3'
-    chatSdkVersion = '0.13.2'
-    mqttVersion = '0.3.2'
-    sushiVersion = '1.1.5'
-    atomicUiKitVersion = '0.19.5.2'
-    commonsKitVersion = '0.11.8'
+    mqttVersion = '0.4.2'
+    atomicUiKitVersion = '0.22.3'
+    networkKitVersion = '0.14.5'
+    chatSdkVersion = '0.14.6'
+    sushiVersion = '1.1.7'
     leakCanaryVersion = '2.9.1'
-    zcommonsVersion = '0.1.4'
-    kotlinxCoroutineVersion = '1.6.0' // latest version is 1.6.0 but due to kotlin_version being 1.4.0 cant be more than this
-    blurviewLibVersion ='1.6.6'
+    zcommonsVersion = '0.2.8'
+    kotlinxCoroutineVersion = '1.6.0'
+    // latest version is 1.6.0 but due to kotlin_version being 1.4.0 cant be more than this
+    blurviewLibVersion = '1.6.6'
     branchVersion = '5.1.0'
     hiltVersion = '1.0.0'
     timberVersion = '5.0.1'
@@ -122,8 +140,10 @@ ext {
     playCorelibVersion = '1.10.3'
     blurviewLibVersion = '1.6.6'
     androidCoreKtxVersion = '1.7.0'
-    liveDataVersion = '2.4.1'
+    liveDataVersion = '2.5.1'
     karmaVersion = '0.0.3'
     droidFluxVersion = '0.2.0'
-    lintVersion = '30.0.3' //  Lint Version is dependent of Gradle Plugin Version. If Gradle Plugin Version = X.Y.Z, then Lint Version = X+23.Y.Z.
+    lintVersion = '30.0.3'
+    //  Lint Version is dependent of Gradle Plugin Version. If Gradle Plugin Version = X.Y.Z, then Lint Version = X+23.Y.Z.
+    locationKitVersion = '0.0.5'
 }

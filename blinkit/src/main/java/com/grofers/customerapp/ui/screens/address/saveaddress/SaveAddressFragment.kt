@@ -275,16 +275,6 @@ class SaveAddressFragment : BaseBottomSheetFragment<SaveAddressFragmentBinding>(
                 requireContext().showToast(it)
             }
         }
-
-        viewModel.throwableLd.observe(viewLifecycleOwner) { throwable ->
-            throwable?.let {
-                if (!NetworkUtils.isNetworkAvailable(requireContext())) {
-                    context?.showToast(ResourceUtils.getString(R.string.emptycases_no_internet))
-                } else {
-                    context?.showToast(ResourceUtils.getString(R.string.something_went_wrong))
-                }
-            }
-        }
     }
 
     private fun scrollRvToPosition(pos: Int) {
