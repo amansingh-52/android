@@ -97,7 +97,12 @@ import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
 import com.grofers.quickdelivery.QuickDeliveryLib
-import com.grofers.quickdelivery.base.init.*
+import com.grofers.quickdelivery.base.init.ApiExceptionData
+import com.grofers.quickdelivery.base.init.ContactDetails
+import com.grofers.quickdelivery.base.init.InitModel
+import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
+import com.grofers.quickdelivery.base.init.SdkInitListener
+import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
 import com.grofers.quickdelivery.ui.pagetransformer.UniversalPageTransformer
@@ -416,6 +421,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			DeviceInfo.getAndroidId()
 
+			setUserIdInCrashLogger()
+
 			initFirebaseRemoteConfig()
 
 			DatabaseManager.init(applicationContext)
@@ -466,6 +473,12 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			// Should be last method of oncreate
 			stopTraceForOnCreate()
+		}
+	}
+
+	private fun setUserIdInCrashLogger() {
+		PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }?.toString()?.let {
+			FirebaseCrashLogger.setUserId(it)
 		}
 	}
 

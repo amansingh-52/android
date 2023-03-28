@@ -34,8 +34,21 @@ jobs:
     runs-on: self-hosted
 
     steps:
-      - name: Fail if Github Actor is not in approved list
-        if: ${{ !contains(fromJson('["anirudhagarwal1", "gupta-shubham93", "gauravaggarwal93"]'), github.triggering_actor) }}
+      - name: Set inputs to ENV
+        run: |
+          if [[ "${{ github.event.inputs.release_type }}" == "beta" ]]; then
+            is_beta='true'
+          else
+            is_beta='false'
+          fi
+          echo "IS_BETA=$is_beta" >> $GITHUB_ENV
+
+      - name: Fail if Github Actor is not in approved list for Prod
+        if: ${{ !contains(fromJson('["anirudhagarwal1", "gupta-shubham93", "gauravaggarwal93"]'), github.triggering_actor) && env.IS_BETA == 'false' }}
+        run: exit 1
+
+      - name: Fail if Github Actor is not in approved list for Beta
+        if: ${{ !contains(fromJson('["anirudhagarwal1", "gupta-shubham93", "gauravaggarwal93", "vishu89"]'), github.triggering_actor) && env.IS_BETA == 'true' }}
         run: exit 1
 
   build:
@@ -251,22 +264,23 @@ jobs:
           is_recurring_build="true"
           bash ci-cd/scripts/airport_update.sh "$FIRESTORE_CREDS" "$FCM_TOKEN" "$is_recurring_build" "$app_link" "$app_id" "$is_release" "$build_name" ""
 
-      - name: Merge release to master
-        if: ${{ env.IS_BETA == 'false' }}
+      - name: Merge branch to master
+        if: ${{ env.IS_BETA == 'false' && env.BRANCH != 'master' }}
         uses: devmasx/merge-branch@v1.3.1
         with:
           type: now
-          from_branch: release
+          from_branch: ${{ env.BRANCH }}
           target_branch: master
           github_token: ${{ env.GITHUB_TOKEN }}
 
       - name: Dispatch merge release to master to sub repositories
-        if: ${{ env.IS_BETA == 'false' }}
+        if: ${{ env.IS_BETA == 'false' && env.QD_BRANCH != 'master' }}
         uses: peter-evans/repository-dispatch@v2
         with:
           token: ${{ secrets.GH_ADMIN_TOKEN }}
-          event-type: release-to-master
+          event-type: merge-to-master
           repository: grofers/${{ env.SUB_REPOSITORY }}
+          client-payload: '{"branch": "${{ env.QD_BRANCH }}"'
 
       - name: Archive Build Artifacts
         uses: actions/upload-artifact@v3

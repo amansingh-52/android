@@ -39,7 +39,6 @@ import com.blinkit.blinkitCommonsKit.base.constants.RenderedPage
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTraceAttributes
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
-import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.interaction.PageRenderingLifecycleCallback
@@ -864,9 +863,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 
 	private fun updateUserAnalyticsAttributes() {
 		val userId = PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }?.toString()
-		if (userId != null) {
-			FirebaseCrashLogger.setUserId(userId)
-		}
 		BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
 			UserModel(
 				userId, PreferencesManager.getInt(

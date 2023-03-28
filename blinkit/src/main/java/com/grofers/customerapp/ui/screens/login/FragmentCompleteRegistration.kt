@@ -23,7 +23,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
 import androidx.core.util.Supplier
 import androidx.core.view.WindowCompat
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
@@ -192,9 +191,9 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 	}
 
 	private fun updateOtpTextLength() {
-		val FilterArray = arrayOfNulls<InputFilter>(1)
-		FilterArray[0] = LengthFilter(maxOtpLength)
-		binding.otpEditText.filters = FilterArray
+		val filterArray = arrayOfNulls<InputFilter>(1)
+		filterArray[0] = LengthFilter(maxOtpLength)
+		binding.otpEditText.filters = filterArray
 	}
 
 	private fun setClickListeners() {
@@ -279,12 +278,9 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 			requireContext()
 		)
 		val task = client.startSmsRetriever()
-		task.addOnSuccessListener {
-			if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-				initiateOtpRequest()
-			}
+		task.addOnCompleteListener {
+			initiateOtpRequest()
 		}
-		task.addOnFailureListener { }
 	}
 
 	private fun initiateOtpRequest() {
