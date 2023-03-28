@@ -1,7 +1,7 @@
 package com.grofers.customerapp.ui.screens.home
 
 import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
-import com.blinkit.blinkitCommonsKit.models.ActionItemFetchApiResponse
+import com.blinkit.blinkitCommonsKit.models.FetchApiResponseModel
 import com.google.gson.JsonObject
 import com.grofers.customerapp.common.api.ApiConstants
 import retrofit2.http.Body
@@ -21,5 +21,5 @@ interface HomeApi {
 	@POST("/v1/actions/play_game")
 	suspend fun getReferralAction(
 		@Body jsonObject: JsonObject? = null,
-	): ActionItemFetchApiResponse
+	): FetchApiResponseModel
 }

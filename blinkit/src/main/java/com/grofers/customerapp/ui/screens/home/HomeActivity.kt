@@ -19,11 +19,9 @@ import android.widget.FrameLayout
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.activity.viewModels
 import androidx.core.app.ActivityCompat
-import androidx.core.util.Supplier
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
-import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.appsflyer.AppsFlyerLib
 import com.appsflyer.deeplink.DeepLink
@@ -48,7 +46,7 @@ import com.blinkit.blinkitCommonsKit.base.interaction.PageRenderingLifecycleCall
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys.NOTIFICATION_PERMISSION_STATE
-import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
+import com.blinkit.blinkitCommonsKit.cart.InfoStripDataHolder
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationFetchType
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
@@ -58,7 +56,6 @@ import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
-import com.blinkit.blinkitCommonsKit.utils.ActivityWindowUtil.resetStatusBar
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.NotificationPermissionState
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
@@ -70,13 +67,10 @@ import com.blinkit.blinkitCommonsKit.utils.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
-import com.blinkit.commonWidgetizedUiKit.base.models.page.response.success.pagelevel.CwPageLevelToolBarConfig
-import com.blinkit.commonWidgetizedUiKit.ui.data.DEFAULT
-import com.blinkit.commonWidgetizedUiKit.ui.data.FULL_SCREEN
-import com.blinkit.commonWidgetizedUiKit.ui.data.utils.InfoStripDataHolder
-import com.blinkit.commonWidgetizedUiKit.ui.updateStatusBarColor
-import com.blinkit.commonWidgetizedUiKit.ui.view.models.ToolBarconfigListener
-import com.blinkit.commonWidgetizedUiKit.ui.viewmodel.CommonWidgetizedSharedViewModel
+import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.CwToolbarConfig
+import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.style.constants.ToolbarType
+import com.blinkit.commonWidgetizedUiKit.ui.view.interfaces.PageIdProvider
+import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.interfaces.CwToolbarConfigListener
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -172,13 +166,15 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 	LocationSelectedListener, AeroBarObservable, ILogoutInteractor, SubTabToTabsFragmentCommunicator, ViewStateListener,
 	AerobarLayoutListener, ILoginInteractor, InteractionClickHandler, Provider, FeedFragment.FeedCallback,
 	GenericActionsCallback, SplashListener, IPermissionRequestHandler, PageRenderingLifecycleCallback,
-	ToolBarconfigListener {
+	CwToolbarConfigListener, PageIdProvider {
 
 	@Inject
 	lateinit var inAppUpdateHandler: InAppUpdateHandler
 
 	@Inject
 	lateinit var splashUtils: SplashUtils
+
+	override val pageId: Int = UUID.randomUUID().toString().hashCode()
 
 	private val tagHome: String = HomeActivity::class.java.simpleName
 	private var locationManager: LocationManager? = null
@@ -190,7 +186,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 	private var shouldShowCartStripAndAerobar = true
 	private var isFeedShown = false
 	private var isFeedRendered = false
-	private val localPageId = UUID.randomUUID().toString().hashCode()
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
 	override val permissionRequester = BasePermissionRequester(
 		this,
@@ -202,8 +197,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 	private val listener = object: OnTabClickedListener {
 		override fun onTabClicked(tabData: BottomTabData?) {
 			lifecycleScope.launchWhenResumed {
-				when (tabData?.title?.lowercase(Locale.getDefault())) {
-					PageConstant.ACCOUNT.lowercase(Locale.getDefault()) -> {
+				when (tabData?.title?.toLowerCase(Locale.getDefault())) {
+					PageConstant.ACCOUNT.toLowerCase(Locale.getDefault()) -> {
 						homeViewModel.onAeroBarHidden()
 						binding.aerobarContainer.visibility = View.GONE
 						binding.cartStripContainer.visibility = View.GONE
@@ -223,17 +218,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 	}
 
 	private val homeViewModel by viewModels<HomeViewModel>()
-
-	private val commonWidgetizedSharedViewModel: CommonWidgetizedSharedViewModel by lazy {
-		val supplier = Supplier {
-			CommonWidgetizedSharedViewModel()
-		}
-		ViewModelProvider(
-			this, ViewModelProviderFactory(
-				CommonWidgetizedSharedViewModel::class.java, supplier
-			)
-		)[CommonWidgetizedSharedViewModel::class.java]
-	}
 
 	private val deviceLocationResultCallback by lazy {
 		var fetchConfigState = FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE
@@ -784,11 +768,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 	}
 
 	private fun performActions(actionList: List<ActionItemData>) {
-		this.runSafely {
-			actionList.forEach {
-				it.actionIdentifier = localPageId
-			}
-		}
+		this.runSafely { actionList.forEach { it.actionIdentifier = pageId } }
 		BlinkitCommonsKitInit.blinkitCommonsKitCallback.performActions(this, actionList)
 	}
 
@@ -1276,21 +1256,15 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 		}
 	}
 
-	override fun setToolBar(config: CwPageLevelToolBarConfig?) {
-		when (config?.styleData?.type) {
-			FULL_SCREEN -> {
+	override fun setToolbarConfig(config: CwToolbarConfig?) {
+		when (config?.style?.type) {
+			ToolbarType.FULL_SCREEN -> {
 				currentStatusBarConfig = QdStatusBarConfig.TRANSPARENT_STATUS_BAR
-				currentStatusBarConfig?.let { configureStatusBar(it, true) }
-				this.updateStatusBarColor(
-					ResourceUtils.getDimensionPixelOffset(R.dimen.status_bar_height), INITIAL_SCROLL_Y, config
-				)
 			}
-			DEFAULT -> {
-				resetStatusBar()
+			ToolbarType.DEFAULT -> {
 				currentStatusBarConfig = QdStatusBarConfig(
 					QdStatusBarConfig.StatusBarColorType.LIGHT, ResourceUtils.getColor(R.color.GRC9)
 				)
-				currentStatusBarConfig?.let { configureStatusBar(it) }
 			}
 		}
 	}

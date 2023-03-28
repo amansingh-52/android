@@ -135,7 +135,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(
 	private fun isLatLonInsideCurrentPolygon(lat: String?, lon: String?): Boolean {
 		if (lat == null || lon == null) return false
 		return currentPolygon?.let {
-			AddressUtils.isPointInsidePolygon(LatLng(lat.toDouble(), lon.toDouble()),
+			AddressUtils.isPointInsidePolygon(
+				LatLng(lat.toDouble(), lon.toDouble()),
 				it.coordinates.map { LatLng(it.latitude, it.longitude) })
 		} ?: false
 	}

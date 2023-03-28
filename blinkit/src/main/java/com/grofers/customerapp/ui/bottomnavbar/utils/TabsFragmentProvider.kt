@@ -5,8 +5,8 @@ import androidx.fragment.app.Fragment
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
-import com.blinkit.commonWidgetizedUiKit.ui.view.CommonWidgetizedFragment
-import com.blinkit.commonWidgetizedUiKit.ui.view.models.CwConstants
+import com.blinkit.commonWidgetizedUiKit.constants.CwConstants
+import com.blinkit.commonWidgetizedUiKit.ui.view.fragment.CwFragment
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
@@ -36,17 +36,13 @@ object TabsFragmentProvider {
 				when {
 					AppConfigHelper.getRemoteConfig().getCwFeedVisibilityFlag() -> {
 						PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.FEED_PAGE_LAUNCH_TO_RENDER)
-						CommonWidgetizedFragment.newInstance(
-							CwConstants.CW_FEED_DEEPLINK, bundle
-						)
+						CwFragment.newInstance(CwFragment.getModel(pageUrl = CwConstants.Deeplink.FEED_DEEPLINK), true)
 					}
 					else -> FeedFragment.newInstance(bundle)
 				}
 			}
 
-			tabData.tabId == BottomTabIds.SEARCH_TAB.route -> SearchListingFragment.newInstance(
-				bundle
-			)
+			tabData.tabId == BottomTabIds.SEARCH_TAB.route -> SearchListingFragment.newInstance(bundle)
 
 			tabData.tabId == BottomTabIds.ACCOUNT_TAB.route -> ProfileFragment.newInstance(bundle)
 
@@ -55,8 +51,11 @@ object TabsFragmentProvider {
 					tabData.deeplink, AppConfigHelper.getRemoteConfig().getCwFeedVisibilityFlag()
 				)
 				when {
-					AppConfigHelper.getRemoteConfig().getCwFeedVisibilityFlag() -> CommonWidgetizedFragment.newInstance(
-						deeplink, bundle
+					AppConfigHelper
+						.getRemoteConfig()
+						.getCwFeedVisibilityFlag() -> CwFragment.newInstance(
+						CwFragment.getModel(pageUrl = deeplink),
+						true
 					)
 					else -> {
 						WidgetizedLayoutFragment.newInstance(bundle.apply {

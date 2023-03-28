@@ -229,7 +229,7 @@ class FeedingIndiaReceiptBottomSheet: ViewBindingBottomSheetFragment<FeedingIndi
 				boxStrokeWidthFocused = 0
 				editText.setOnClickListener {
 					ActionManager.performAction(
-						requireContext(), blinkitGenericActionData = ActionItemData(
+						requireContext(), ActionItemData(
 							actionType = data.clickAction?.actionType, actionData = data.clickAction?.actionData
 						)
 					)
