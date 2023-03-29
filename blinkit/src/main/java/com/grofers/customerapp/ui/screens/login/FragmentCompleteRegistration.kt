@@ -2,6 +2,7 @@ package com.grofers.customerapp.ui.screens.login
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -19,17 +20,18 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.Toolbar
 import androidx.core.util.Supplier
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
+import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.google.android.gms.auth.api.phone.SmsRetriever
+import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Status
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -48,6 +50,7 @@ import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.utils.theme.ResourceThemeResolver
+import timber.log.Timber
 import java.util.regex.Pattern
 
 class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBinding>() {
@@ -59,16 +62,9 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 	private val ARG_RESEND_OTP = "sms_sent"
 	private val HIGHEST_PRIORITY = 999
 	private val RESEND_OTP_TIME_SECONDS = 30
-	private val OTP_LENGTH_6 = 6
-	private val OTP_LENGTH_4 = 4
-	private val ONE_TAP_OTP_LENGTH = 6
-	private val GET_DATA_REQUEST = 1
-	private val POST_DATA_REQEST = 2
 	private val VERIFICATION_CODE_LENGTH = 4
 	private var loginVM: LoginVM? = null
-	protected var toolbar: Toolbar? = null
 	private var parentActivity: AppCompatActivity? = null
-	private var receiver: BroadcastReceiver? = null
 	private var timer: CountDownTimer? = null
 	private var mPhoneNumber: String? = null
 	private var requestCode: String? = null
@@ -226,7 +222,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 			verifyOtp(code)
 		} else {
 			if (mIsSimPresent) {
-				registerFilter(IntentFilter("com.google.android.gms.auth.api.phone.SMS_RETRIEVED"))
+				registerFilter(IntentFilter(SmsRetriever.SMS_RETRIEVED_ACTION))
 			}
 		}
 		if (!smsSent || isResend) {
@@ -236,8 +232,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 
 	private fun registerFilter(intentFilter: IntentFilter) {
 		intentFilter.priority = HIGHEST_PRIORITY
-		receiver = SmsListener()
-		parentActivity?.registerReceiver(receiver, intentFilter)
+		parentActivity?.registerReceiver(smsListener, intentFilter)
 	}
 
 	override fun onPause() {
@@ -247,10 +242,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 
 	override fun onStop() {
 		super.onStop()
-		if (receiver != null) {
-			parentActivity?.unregisterReceiver(receiver)
-			receiver = null
-		}
+		parentActivity?.unregisterReceiver(smsListener)
 	}
 
 	override fun onDestroy() {
@@ -268,7 +260,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 		outstate.putString(CommonLib.BundleConstants.REFERRAL_CODE, referralCode)
 	}
 
-	fun requestOtp() {
+	private fun requestOtp() {
 		startSmsRetriever()
 		isResend = false
 	}
@@ -280,6 +272,13 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 		val task = client.startSmsRetriever()
 		task.addOnCompleteListener {
 			initiateOtpRequest()
+		}
+		task.addOnFailureListener {
+			if (it is ApiException) {
+				client.startSmsUserConsent(null)
+			} else {
+				Timber.e(it)
+			}
 		}
 	}
 
@@ -369,42 +368,52 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 		}.start()
 	}
 
-	inner class SmsListener: BroadcastReceiver() {
+	private fun readSmsThroughRetriever(message: String?) {
+		message.getNotEmpty()?.let {
+			val matcher =
+				Pattern.compile(if (oneTapOtpRequest) ONE_TAP_LOGIN_REGEX else GROFERS_LOGIN_REGEX).matcher(it)
+			if (matcher.find()) {
+				requestCode = matcher.group().trim { it <= ' ' }
+				binding.otpEditText.setText(requestCode)
+				isOTPAutoDetect = true
+			} else {
+				binding.progress.visibility = View.GONE
+				context?.showToast(getString(R.string.cant_read_otp))
+			}
+		}
+	}
 
-		override fun onReceive(context: Context, intent: Intent) {
-			val bundle = intent.extras
-			if (bundle != null) {
-				lifecycleScope.launchWhenResumed {
-					if (SmsRetriever.SMS_RETRIEVED_ACTION == intent.action) readSmsThroughRetriever(
-						bundle
-					)
-				}
+	private val getResultForSmsConsentRequest =
+		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+			if (result.resultCode == Activity.RESULT_OK && result.data != null) {
+				val message = result.data?.getStringExtra(SmsRetriever.EXTRA_SMS_MESSAGE)
+				readSmsThroughRetriever(message)
 			}
 		}
 
-		private fun readSmsThroughRetriever(bundle: Bundle) {
-			val status = bundle[SmsRetriever.EXTRA_STATUS] as? Status
-			when (status?.statusCode) {
-				CommonStatusCodes.SUCCESS -> {
-					val message = bundle[SmsRetriever.EXTRA_SMS_MESSAGE] as? String ?: return
-					if (!TextUtils.isEmpty(message)) {
-						val matcher = Pattern
-							.compile(if (oneTapOtpRequest) ONE_TAP_LOGIN_REGEX else GROFERS_LOGIN_REGEX)
-							.matcher(message)
-						if (matcher.find()) {
-							requestCode = matcher.group().trim { it <= ' ' }
-							binding.otpEditText.setText(requestCode)
-							isOTPAutoDetect = true
-						} else {
-							binding.progress.visibility = View.GONE
-							context?.showToast(getString(R.string.cant_read_otp))
+	private val smsListener = object: BroadcastReceiver() {
+		override fun onReceive(context: Context?, intent: Intent?) {
+			if (SmsRetriever.SMS_RETRIEVED_ACTION == intent?.action) {
+				val extras = intent.extras
+				val smsRetrieverStatus = extras?.get(SmsRetriever.EXTRA_STATUS) as? Status
+				when (smsRetrieverStatus?.statusCode) {
+					CommonStatusCodes.SUCCESS -> {
+						intent.getStringExtra(SmsRetriever.EXTRA_SMS_MESSAGE)?.let {
+							readSmsThroughRetriever(it)
+						} ?: kotlin.run {
+							try {
+								val consentIntent = extras.getParcelable<Intent>(SmsRetriever.EXTRA_CONSENT_INTENT)
+								getResultForSmsConsentRequest.launch(consentIntent)
+							} catch (e: ActivityNotFoundException) {
+								Timber.e(e)
+							}
 						}
 					}
-				}
-				CommonStatusCodes.TIMEOUT -> {
-					// Waiting for SMS timed out (5 minutes)
-					binding.progress.visibility = View.GONE
-					context?.showToast(getString(R.string.request_timed_out))
+					CommonStatusCodes.TIMEOUT -> {
+						// Waiting for SMS timed out (5 minutes)
+						binding.progress.visibility = View.GONE
+						context?.showToast(getString(R.string.request_timed_out))
+					}
 				}
 			}
 		}
