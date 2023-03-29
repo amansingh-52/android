@@ -115,6 +115,7 @@ jobs:
         run: |
           if $IS_BETA; then
             bash ci-cd/scripts/checkBranchSync.sh ${{ env.BRANCH }} release
+            bash ci-cd/scripts/checkBranchSync.sh ${{ env.BRANCH }} master
           else
             bash ci-cd/scripts/checkBranchSync.sh ${{ env.BRANCH }} master
           fi
@@ -124,6 +125,7 @@ jobs:
           cd ${{ env.SUB_REPOSITORY_NAME }}
           if $IS_BETA; then
             bash ci-cd/scripts/checkBranchSync.sh ${{ env.QD_BRANCH }} release
+            bash ci-cd/scripts/checkBranchSync.sh ${{ env.QD_BRANCH }} master
           else
             bash ci-cd/scripts/checkBranchSync.sh ${{ env.QD_BRANCH }} master
           fi
