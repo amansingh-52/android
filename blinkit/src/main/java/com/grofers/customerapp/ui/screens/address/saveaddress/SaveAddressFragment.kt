@@ -27,7 +27,6 @@ import com.blinkit.blinkitCommonsKit.ui.interaction.BlinkitSnippetInteractionPro
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
-import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
@@ -58,7 +57,7 @@ import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import com.zomato.ui.atomiclib.utils.rv.data.SpacingConfiguration
 import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
 import com.zomato.ui.atomiclib.utils.rv.helper.SpanLayoutConfigGridLayoutManager
-import payments.zomato.setVisibility
+import com.zomato.ui.atomiclib.utils.setRoundedShape
 
 class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>(), IPermissionRequestHandler,
 	InteractionClickHandler {
@@ -82,10 +81,10 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 			when (result.resultCode) {
 				Activity.RESULT_OK -> {
 					(binding.rvView.adapter as? UniversalAdapter)?.let {
-						val contactNumber = CommonUtils.queryContactNumberFromContentResolver(activity, result.data)
-						if (contactNumber.length == 10) {
-							SaveAddressAdapterUpdater(contactNumber).updateAdapter(it)
-						} else if (contactNumber != "-1" && contactNumber.length in 1..CommonUtils.REQUIRED_PHONE_LENGTH) {
+						val contactDetails = CommonUtils.queryContactDetailsFromContentResolver(activity, result.data)
+						if (contactDetails.phoneNumber?.length == 10) {
+							SaveAddressAdapterUpdater(contactDetails).updateAdapter(it)
+						} else if (contactDetails.phoneNumber != "-1" && contactDetails.phoneNumber?.length in 1..CommonUtils.REQUIRED_PHONE_LENGTH) {
 							context?.showToast(ResourceUtils.getString(com.grofers.quickdelivery.R.string.pick_valid_contact))
 						} else {
 							context?.showToast(ResourceUtils.getString(com.grofers.quickdelivery.R.string.something_went_wrong_please_try_again))
@@ -137,17 +136,12 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		_mapEntrySource = arguments?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as? MapEntrySource
 	}
 
-	override fun modifyBottomSheetBehaviour(mBehavior: BottomSheetBehavior<View>) {
-		super.modifyBottomSheetBehaviour(mBehavior)
-		mBehavior.isDraggable = false
-	}
-
 	override fun afterViewCreated() {
 		super.afterViewCreated()
+		unpackArguments()
 		updateViews()
 		setupLayoutHeight()
 		setupRvView()
-		unpackArguments()
 		setClickListeners()
 		setObservers()
 	}
@@ -170,7 +164,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 				}
 
 				override fun getBottomSpacing(): Int {
-					return AtomicUiKit.getDimensionPixelOffset(R.dimen.dimen_16)
+					return AtomicUiKit.getDimensionPixelOffset(R.dimen.padding_8)
 				}
 			}
 		}
@@ -189,13 +183,23 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 	}
 
 	private fun updateViews() {
-		binding.crossButtonContainer.root.setVisibility(true)
 		binding.saveAddress.setButtonData(ButtonData().apply {
 			text = viewModel.saveButtonTextLd.value ?: ResourceUtils.getString(R.string.save_address)
 			type = ButtonType.SOLID
 			size = ButtonSize.LARGE
 			bgColor = ColorData(type = ColorName.GREEN, tint = VariationType.VARIATION_700)
 		})
+		binding.imageContainer.setRoundedShape(
+			ResourceUtils.getColor(R.color.sushi_grey_100),
+			ResourceUtils.getDimensionPixelOffset(R.dimen.padding_8).toFloat(),
+			ResourceUtils.getDimensionPixelOffset(R.dimen.padding_8).toFloat()
+		)
+		_curAddress?.displayLineFirst?.let {
+			binding.title.text = it
+		}
+		_curAddress?.displayLineSecond?.let {
+			binding.subTitle.text = it
+		}
 	}
 
 	override fun getTheme(): Int {
@@ -203,7 +207,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 	}
 
 	private fun setClickListeners() {
-		binding.crossButtonContainer.closeButton.setOnClickListener {
+		binding.crossButton.setOnClickListener {
 			dismiss()
 		}
 		binding.saveAddress.setOnClickListener {

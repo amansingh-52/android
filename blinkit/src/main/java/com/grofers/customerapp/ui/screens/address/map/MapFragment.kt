@@ -32,6 +32,7 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.MicData
 import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBar
 import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBarData
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
+import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.MapView
@@ -56,7 +57,6 @@ import com.grofers.customerapp.common.helpers.LocationHelper.isAddressEquator
 import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.common.toLatLng
-import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.MapFragmentBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
@@ -64,22 +64,20 @@ import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
-import com.grofers.customerapp.ui.screens.address.map.models.PinDrawableType
 import com.grofers.customerapp.ui.screens.address.saveaddress.SaveAddressFragment
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.zomato.android.zmediakit.utils.fadeVisibility
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.ZTextData
-import com.zomato.ui.atomiclib.utils.dpToPX
+import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawableWithStroke
+import com.zomato.ui.atomiclib.utils.setRoundedShape
 import com.zomato.ui.atomiclib.utils.setTextData
-import com.grofers.customerapp.ui.screens.address.map.Constants as MapConstants
 
 class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapClickSource { USE_MY_LOCATION,
 	CONFIRM_LOCATION,
@@ -108,6 +106,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	private var _currentPolygon: Polygon? = null
 	private var _googleMap: GoogleMap? = null
 	private var _mapEntrySource: MapEntrySource? = null
+	private var _initialPinDropLocation: LatLng? = null
 	private lateinit var decelerateInterpolator: DecelerateInterpolator
 	private lateinit var poiMarker: BitmapDescriptor
 	private lateinit var tooltipLayerView: FrameLayout
@@ -189,19 +188,13 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 			map.uiSettings.isMyLocationButtonEnabled = false
 			map.mapType = GoogleMap.MAP_TYPE_NORMAL
 			map.setOnCameraMoveStartedListener {
-				binding.rippleMarker.visibleGoneIf(false)
 				setTooltipVisibility(false)
-				updatePinMarkerVisibility(PinDrawableType.PIN, null)
-				binding.promptShimmer.visibleGoneIf(true)
-				binding.serviceableView.visibleGoneIf(false)
-				binding.nsaLayout.nonServiceableView.visibleGoneIf(false)
+				togglePromptVisibility(binding.promptShimmer.root)
 			}
 			map.setOnCameraIdleListener { onNewPinLocation() }
 			binding.promptLayout.doOnLayout {
-				map.setPadding(0, 0, 0, binding.promptLayout.height)
-				binding.pinMessageLayout.setPadding(
-					0, 0, 0, binding.promptLayout.height + ResourceUtils.getDimension(R.dimen.size_24).toInt().dpToPX()
-				)
+				map.setPadding(0, 0, 0, it.height)
+				binding.pinMessageLayout.setPadding(0, 0, 0, it.height / 2)
 			}
 			setMapStartingLocation(0)
 		}
@@ -226,12 +219,9 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	}
 
 	private fun onNewPinLocation() {
-		binding.rippleMarker.visibility = View.VISIBLE
 		setTooltipVisibility(true)
 		animateMapPinDown()
-
 		val currentLatLng = getLatLong()
-
 		if (currentLatLng != null && !isAddressEquator(
 				currentLatLng.latitude, currentLatLng.longitude
 			)
@@ -284,11 +274,10 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	}
 
 	override fun setup() {
-		binding.rippleMarker.setAnimationFromUrl(MapConstants.RIPPLE_URL)
-		binding.rippleMarker.visibility = View.VISIBLE
 		setToolbarTitle()
 		binding.mapView.addView(_mapView)
 		tooltipLayerView = binding.poiTitleContainer
+		_initialPinDropLocation = _curAddress?.let { LatLng(it.lat, it.lon) }
 		setObservers()
 		setClickListeners()
 		setupViews()
@@ -299,14 +288,24 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	}
 
 	private fun setupViews() {
-		binding.searchBar.findViewById<ConstraintLayout>(R.id.container).background =
-			ResourceUtils.getDrawable(R.color.qd_color_transparent)
+		removeToolbarElevation()
+		binding.searchBar.findViewById<ConstraintLayout>(R.id.container).apply {
+			background = ResourceUtils.getDrawable(R.color.white)
+			val padding = ResourceUtils.getDimensionPixelOffset(R.dimen.dimen_12)
+			setPadding(padding, 0, padding, padding)
+			elevation = ResourceUtils.getDimensionPixelOffset(R.dimen.dimen_4).toFloat()
+		}
 		binding.searchBar.setHint(ResourceUtils.getString(R.string.search_bar_hint))
+		binding.mapLocalityView.imageContainer.setRoundedShape(
+			ResourceUtils.getColor(R.color.sushi_grey_100),
+			ResourceUtils.getDimensionPixelOffset(R.dimen.padding_8).toFloat(),
+			ResourceUtils.getDimensionPixelOffset(R.dimen.padding_8).toFloat()
+		)
+		togglePromptVisibility(binding.promptShimmer.root)
 		binding.searchBar.setInteraction(object: QdSearchBar.SearchBarInteraction {
 			override fun onSearchBarClicked(item: QdSearchBarData?) {
 				trackMapClick(MapClickSource.SEARCH_BAR)
 				goToSearchActivity()
-				viewModel.searchBarVisibilityLd.postValue(View.INVISIBLE)
 			}
 
 			override fun onSearchMicClicked(item: MicData?) {
@@ -314,13 +313,13 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		})
 		when (_mapEntrySource) {
 			MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH -> {
-				binding.enterAddress.text = getString(R.string.enter_complete_address)
+				binding.mapLocalityView.enterAddress.text = getString(R.string.enter_complete_address)
 			}
 			MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
-				binding.enterAddress.text = getString(R.string.edit_address_details)
+				binding.mapLocalityView.enterAddress.text = getString(R.string.edit_address_details)
 			}
 			else -> {
-				binding.enterAddress.text = getString(R.string.confirm_location)
+				binding.mapLocalityView.enterAddress.text = getString(R.string.confirm_location)
 			}
 		}
 	}
@@ -341,7 +340,6 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 			.setDuration(500)
 			.setInterpolator(decelerateInterpolator)
 			.start()
-		updatePinMarkerVisibility(PinDrawableType.EXPANDED_MARKER, null)
 	}
 
 	private fun trackMapClick(clickSource: MapClickSource) {
@@ -356,7 +354,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	}
 
 	private fun setClickListeners() {
-		binding.enterAddress.setOnClickListener {
+		binding.mapLocalityView.enterAddress.setOnClickListener {
 			when (_mapEntrySource) {
 				MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
 					trackMapClick(MapClickSource.ENTER_ADDRESS_DETAILS)
@@ -396,14 +394,12 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	}
 
 	private fun goToCurrentLocation() {
-		animateMapPinUp()
 		(activity as? MapActivity)?.detectLocation(
 			object: DeviceLocationResultCallback {
 				override fun gotLocation(location: Location?) {
 					when {
 						isInResumedState() -> {
 							location?.let {
-								animateMapPinUp()
 								moveMapCamera(LatLng(location.latitude, location.longitude))
 							}
 						}
@@ -413,24 +409,66 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 				override fun showLoader() {
 					when {
 						isInResumedState() -> {
-							binding.promptShimmer.visibleGoneIf(true)
-							binding.serviceableView.visibleGoneIf(false)
-							binding.nsaLayout.nonServiceableView.visibleGoneIf(false)
+							animateMapPinUp()
+							togglePromptVisibility(binding.promptShimmer.root)
 						}
 					}
 				}
 
 				override fun hideLoader() {
-					when {
-						isInResumedState() -> {
-							binding.promptShimmer.visibleGoneIf(false)
-						}
-					}
+					moveMapCamera(getStartingLocation())
 				}
 
 				override fun failed() {}
 			}, LocationUpdateType.ONE_SHOT
 		)
+	}
+
+	private fun togglePromptVisibility(visibleView: View, isWarningActive: Boolean = false) {
+		val radius = ResourceUtils.getDimensionPixelOffset(R.dimen.dimen_12).toFloat()
+		when (visibleView) {
+			binding.promptShimmer.root -> {
+				binding.mapLocalityView.root.visibleIf(false)
+				binding.nsaLayout.root.visibleIf(false)
+				binding.pinMessageTextLayout.visibleIf(false)
+				binding.triangleView.visibleIf(false)
+				binding.promptShimmer.root.visibleIf(true)
+				binding.promptShadow.visibleIf(true)
+				binding.promptShimmer.root.background =
+					ResourceUtils.getDrawable(R.drawable.all_rounded_white_shadow_16)
+			}
+			binding.mapLocalityView.root -> {
+				binding.promptShimmer.root.visibleIf(false)
+				binding.nsaLayout.root.visibleIf(false)
+				if (isWarningActive) {
+					binding.promptShadow.visibleIf(false)
+					binding.mapLocalityView.root.setPartiallyRoundedRectangleBackgroundDrawableWithStroke(
+						ResourceUtils.getColor(R.color.sushi_cider_100),
+						floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f),
+						ResourceUtils.getColor(R.color.sushi_cider_400),
+						ResourceUtils.getDimensionPixelOffset(R.dimen.dimen_point_five)
+					)
+					binding.mapLocalityView.warningInfo.visibleIf(true)
+				} else {
+					binding.mapLocalityView.warningInfo.visibleIf(false)
+					binding.promptShadow.visibleIf(true)
+					binding.mapLocalityView.root.background =
+						ResourceUtils.getDrawable(R.drawable.all_rounded_white_shadow_16)
+				}
+				binding.mapLocalityView.root.visibleIf(true)
+				binding.pinMessageTextLayout.visibleIf(true)
+				binding.triangleView.visibleIf(true)
+			}
+			binding.nsaLayout.root -> {
+				binding.promptShimmer.root.visibleIf(false)
+				binding.mapLocalityView.root.visibleIf(false)
+				binding.promptShadow.visibleIf(true)
+				binding.nsaLayout.nonServiceableView.visibleIf(true)
+				binding.pinMessageTextLayout.visibleIf(true)
+				binding.triangleView.visibleIf(true)
+				binding.nsaLayout.root.background = ResourceUtils.getDrawable(R.drawable.all_rounded_white_shadow_16)
+			}
+		}
 	}
 
 	private fun goToSearchActivity() {
@@ -454,12 +492,6 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 
 		viewModel.mapLocationChangeLd.observe(viewLifecycleOwner) {
 			onMapLocationChange(it)
-		}
-
-		viewModel.searchBarVisibilityLd.observe(viewLifecycleOwner) {
-			it?.let {
-				binding.searchBar.fadeVisibility(it)
-			}
 		}
 
 		viewModel.loadingErrorOverlayDataType.observe(viewLifecycleOwner) {
@@ -501,10 +533,11 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		apiLocationInfoResponse: ApiLocationInfoResponse, title: String, subTitle: String
 	) {
 		_curAddress = _curAddress?.apply {
-			lat = apiLocationInfoResponse.coordinate.lat
-			lon = apiLocationInfoResponse.coordinate.lon
+			lat = getLatLong()?.latitude ?: apiLocationInfoResponse.coordinate.lat
+			lon = getLatLong()?.longitude ?: apiLocationInfoResponse.coordinate.lon
 		} ?: Address(
-			lat = apiLocationInfoResponse.coordinate.lat, lon = apiLocationInfoResponse.coordinate.lon
+			lat = getLatLong()?.latitude ?: apiLocationInfoResponse.coordinate.lat,
+			lon = getLatLong()?.longitude ?: apiLocationInfoResponse.coordinate.lon
 		)
 
 		_curAddress?.apply {
@@ -518,16 +551,24 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	}
 
 	private fun updatePOIAndMapView(data: ApiLocationInfoResponse) {
-		binding.promptShimmer.visibleGoneIf(false)
 		clearOverlays()
 		when (data.isServiceable) {
 			true -> {
-				binding.serviceableView.visibleGoneIf(true)
 				_currentPolygon = null
+				_initialPinDropLocation?.let {
+					val distArray = FloatArray(1)
+					Location.distanceBetween(
+						it.latitude, it.longitude, data.coordinate.lat, data.coordinate.lon, distArray
+					)
+					if (distArray[0] > 250 && (_mapEntrySource == MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH || _mapEntrySource == MapEntrySource.EDIT_ADDRESS_WITH_REFRESH)) {
+						togglePromptVisibility(binding.mapLocalityView.root, true)
+					} else {
+						togglePromptVisibility(binding.mapLocalityView.root)
+					}
+				}
 				data.poiData?.polygons?.forEach {
 					when (it.isInside) {
 						true -> {
-							updatePinMarkerVisibility(PinDrawableType.EXPANDED_MARKER, it.name)
 							setUpPolygonOverlay(it)
 							updateDisplayLocality(it.name, it.heuristics)
 							updateCurrentAddress(data, it.name, it.heuristics)
@@ -550,8 +591,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 				}
 			}
 			false -> {
-				binding.serviceableView.visibleGoneIf(false)
-				binding.nsaLayout.nonServiceableView.visibleGoneIf(true)
+				togglePromptVisibility(binding.nsaLayout.root)
 				trackNSAShown(data)
 			}
 		}
@@ -577,20 +617,6 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 			tooltipLayerView.visibility = View.VISIBLE
 		} else {
 			tooltipLayerView.visibility = View.INVISIBLE
-		}
-	}
-
-	private fun updatePinMarkerVisibility(pinDrawableType: PinDrawableType, markerText: String?) {
-		when (pinDrawableType) {
-			PinDrawableType.PIN -> {
-				binding.poiMarkerPin.visibility = View.INVISIBLE
-				binding.imgMapMarker.visibility = View.VISIBLE
-			}
-			PinDrawableType.EXPANDED_MARKER -> {
-				binding.imgMapMarker.visibility = View.INVISIBLE
-				binding.poiMarkerText.text = getString(R.string.your_order_will_be_delivered_here)
-				binding.poiMarkerPin.visibility = View.VISIBLE
-			}
 		}
 	}
 

@@ -67,13 +67,6 @@ class MapActivity: BaseLocationActivity<MapActivityBinding>() {
 		Places.initialize(this, getString(R.string.maps_api_key))
 	}
 
-	override fun onResume() {
-		super.onResume()
-		if (viewModel.searchBarVisibilityLd.value != View.VISIBLE) {
-			viewModel.searchBarVisibilityLd.postValue(View.VISIBLE)
-		}
-	}
-
 	companion object {
 
 		const val TAG = "map_activity"

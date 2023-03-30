@@ -39,7 +39,6 @@ class SaveAddressViewModel(
 	val saveButtonTextLd = MutableLiveData<String?>()
 	val fieldsValidityStateLd = repo.fieldsValidityStateLd
 	val scrollRvToErrorEventLd = repo.scrollRvToErrorEventLd
-	val searchBarVisibilityLd = MutableLiveData<Int>()
 	val mapLocationChangeLd: LiveData<Bundle?>
 		get() = _mapLocationChangeLd
 	private val _mapLocationChangeLd = MutableLiveData<Bundle?>()

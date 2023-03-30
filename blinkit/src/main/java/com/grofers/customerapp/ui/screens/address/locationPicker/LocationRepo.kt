@@ -23,6 +23,11 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTag
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTagField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressTextFieldView
+import com.blinkit.blinkitCommonsKit.ui.snippets.typeheader.ImageTextSnippetDataTypeHeader
+import com.blinkit.blinkitCommonsKit.ui.snippets.typeheader.ImageTextSnippetTypeHeader
+import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextItemData
+import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemRendererData
+import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemVR
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.OnSuccessListener
@@ -30,6 +35,9 @@ import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRe
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.gson.Gson
 import com.grofers.customerapp.BlinkitApplication
+import com.grofers.customerapp.R
+import com.grofers.customerapp.R.color
+import com.grofers.customerapp.R.dimen
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.service.database.DatabaseManager
@@ -44,9 +52,19 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import com.zomato.commons.common.SingleLiveEvent
+import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.nonNull
+import com.zomato.sushilib.annotations.ColorName
+import com.zomato.ui.atomiclib.annotations.FontName
+import com.zomato.ui.atomiclib.annotations.VariationType
+import com.zomato.ui.atomiclib.annotations.ZTextViewType
+import com.zomato.ui.atomiclib.annotations.ZTextViewType.MEDIUM_200
+import com.zomato.ui.atomiclib.data.ColorData
+import com.zomato.ui.atomiclib.data.config.LayoutConfigData
 import com.zomato.ui.atomiclib.data.inputtext.ZInputTypeData.Companion.INPUT_TYPE_NUMBER
 import com.zomato.ui.atomiclib.data.text.TextData
+import com.zomato.ui.atomiclib.data.text.TextSizeData
+import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CoroutineScope
@@ -292,6 +310,20 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(
 						}
 						addressTagField.selectedAddressTag = selectedTag
 						itemsList.add(addressTagField)
+						itemsList.add(
+							ImageTextSnippetDataTypeHeader(
+								titleData = TextData(
+									text = ResourceUtils.getString(R.string.enter_complete_address),
+									font = TextSizeData(
+										weight = FontName.MEDIUM, size = VariationType.VARIATION_200
+									),
+									color = ColorData(
+										type = ColorName.GREY, VariationType.VARIATION_700
+									)
+								),
+								layoutConfigData = LayoutConfigData(paddingTop = R.dimen.padding_6, paddingBottom = R.dimen.padding_2, paddingStart = R.dimen.padding_12)
+							)
+						)
 					}
 					FieldType.TEXTFIELD.value -> {
 						val addressField = AddressField(

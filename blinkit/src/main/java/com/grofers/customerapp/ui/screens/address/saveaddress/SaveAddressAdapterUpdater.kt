@@ -2,6 +2,7 @@ package com.grofers.customerapp.ui.screens.address.saveaddress
 
 import android.text.TextUtils
 import com.blinkit.blinkitCommonsCode.common.address.common.models.LocationTag
+import com.blinkit.blinkitCommonsKit.models.ContactData
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTag
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTagField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
@@ -51,10 +52,16 @@ class SaveAddressAdapterUpdater(private val updatedData: Any?): AdapterListUpdat
 							adapter.notifyItemChanged(index)
 						}
 					}
-					(updatedData as? String)?.let {
+					(updatedData as? ContactData)?.let {
 						if (universalRvData.identifier == AddressTextFieldView.INPUT_FIELD_PHONE_ID) {
-							universalRvData.text = updatedData
+							universalRvData.text = it.phoneNumber.nonNull()
 							adapter.notifyItemChanged(index)
+						}
+						if (universalRvData.identifier == AddressTextFieldView.INPUT_FIELD_NAME) {
+							if (universalRvData.text.isBlank()) {
+								universalRvData.text = it.name.nonNull()
+								adapter.notifyItemChanged(index)
+							}
 						}
 					}
 				}

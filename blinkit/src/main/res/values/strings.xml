@@ -39,6 +39,7 @@
 	<string name="terms">Terms of service</string>
 	<string name="privacy_policy">Privacy policy</string>
 	<string name="login_text">Login with</string>
+	<string name="pin_threshold_warning">Your pin has moved away from the saved location. Please update your address or adjust the pin for accurate delivery</string>
 
 	<!-- Choose Location Screen-->
 	<string name="set_location_manually">Set location manually</string>
@@ -112,6 +113,7 @@
 	<string name="cancel">Cancel</string>
 	<string name="bullet">\u2022</string>
 	<string name="your_order_will_be_delivered_here">Your order will be delivered here</string>
+	<string name="move_pin_to_exact_location">Move pin to your exact location</string>
 	<string name="enter_the_verification_code_sent_to">Enter the verification code sent to</string>
 	<string name="waiting_for_location">Waiting for location</string>
 
