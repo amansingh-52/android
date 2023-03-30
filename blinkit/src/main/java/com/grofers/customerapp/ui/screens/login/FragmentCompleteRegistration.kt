@@ -77,6 +77,8 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 	private var isOTPAutoDetect = false
 	private var verifyPhoneCallback: VerifyPhoneCallback? = null
 	private var statusBarCallbackCallback: StatusBarCallback? = null
+	private val isSimPresent =
+		(parentActivity?.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager)?.simState == TelephonyManager.SIM_STATE_READY
 
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 		unpackBundle(savedInstanceState)
@@ -215,15 +217,11 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 		if (text.length in 1 until VERIFICATION_CODE_LENGTH) {
 			showKeyboard(binding.otpEditText)
 		}
-		val telMgr = parentActivity?.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
-		val mIsSimPresent = telMgr.simState == TelephonyManager.SIM_STATE_READY
 		val code = requireArguments().getString(ActivityLogin.VERIFICATION_CODE)
 		if (!TextUtils.isEmpty(code)) {
 			verifyOtp(code)
 		} else {
-			if (mIsSimPresent) {
-				registerFilter(IntentFilter(SmsRetriever.SMS_RETRIEVED_ACTION))
-			}
+			registerFilter(IntentFilter(SmsRetriever.SMS_RETRIEVED_ACTION))
 		}
 		if (!smsSent || isResend) {
 			initOtpRequest()
@@ -231,8 +229,10 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 	}
 
 	private fun registerFilter(intentFilter: IntentFilter) {
-		intentFilter.priority = HIGHEST_PRIORITY
-		parentActivity?.registerReceiver(smsListener, intentFilter)
+		if (isSimPresent) {
+			intentFilter.priority = HIGHEST_PRIORITY
+			parentActivity?.registerReceiver(smsListener, intentFilter)
+		}
 	}
 
 	override fun onPause() {
@@ -242,7 +242,9 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 
 	override fun onStop() {
 		super.onStop()
-		parentActivity?.unregisterReceiver(smsListener)
+		if (isSimPresent) {
+			parentActivity?.unregisterReceiver(smsListener)
+		}
 	}
 
 	override fun onDestroy() {
