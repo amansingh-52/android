@@ -282,7 +282,7 @@ jobs:
           token: ${{ secrets.GH_ADMIN_TOKEN }}
           event-type: merge-to-master
           repository: grofers/${{ env.SUB_REPOSITORY }}
-          client-payload: '{"branch": "${{ env.QD_BRANCH }}"'
+          client-payload: '{"branch": "${{ env.QD_BRANCH }}"}'
 
       - name: Archive Build Artifacts
         uses: actions/upload-artifact@v3

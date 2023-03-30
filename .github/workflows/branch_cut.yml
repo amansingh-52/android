@@ -49,6 +49,7 @@ jobs:
         run: |
           branch_cut_type=${{ github.event.inputs.branch_cut_type }}
           update_type=${{ github.event.inputs.update_type }}
+          ci_type=BRANCH_CUT
 
           echo "BRANCH_CUT_TYPE=$branch_cut_type" >> $GITHUB_ENV
           echo "UPDATE_TYPE=$update_type" >> $GITHUB_ENV
@@ -66,6 +67,7 @@ jobs:
 
           echo "CURRENT_BRANCH_NAME=$current_branch_name" >> $GITHUB_ENV
           echo "TARGET_BRANCH_NAME=$target_branch_name" >> $GITHUB_ENV
+          echo "CI_TYPE=$ci_type" >> $GITHUB_ENV
 
       - uses: actions/checkout@v3
         with:
