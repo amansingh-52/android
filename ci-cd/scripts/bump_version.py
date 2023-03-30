@@ -59,9 +59,9 @@ def get_new_versions(update_type, major_version, minor_version, patch_version):
     return major_version, minor_version, patch_version
 
 
-def bump_version(repository, update_type, gradle_file):
+def bump_version(repository, update_type, gradle_file, ci_type):
     branch = None
-    if update_type == UPDATE_TYPE_MINOR_PROD:
+    if update_type == UPDATE_TYPE_MINOR_PROD and ci_type == "BRANCH_CUT":
         branch = "beta_release"
 
     current_version_name = get_current_version_name(repository, branch)
@@ -135,6 +135,7 @@ if __name__ == '__main__':
     REPOSITORY = environ['REPOSITORY']
     UPDATE_TYPE = environ['UPDATE_TYPE']
     GRADLE_FILE = environ['GRADLE_FILE']
+    CI_TYPE = environ.get('CI_TYPE', None)
 
     if REPOSITORY is None:
         print('Repository is a required field')
@@ -146,4 +147,4 @@ if __name__ == '__main__':
         print('Update Type is a required field')
         exit(1)
 
-    bump_version(REPOSITORY, UPDATE_TYPE, GRADLE_FILE)
+    bump_version(REPOSITORY, UPDATE_TYPE, GRADLE_FILE, CI_TYPE)
