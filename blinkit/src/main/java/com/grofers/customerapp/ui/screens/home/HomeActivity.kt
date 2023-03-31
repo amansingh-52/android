@@ -58,6 +58,7 @@ import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.NotificationPermissionState
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
+import com.blinkit.blinkitCommonsKit.utils.ScreenMetricsHelper
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
@@ -186,8 +187,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 	private var isFeedShown = false
 	private var isFeedRendered = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(
-		this,
+	override val permissionRequester = BasePermissionRequester(this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -358,8 +358,14 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 
 	private fun trackAppLaunch() {
 		updateUserAnalyticsAttributes()
+		InteractionAnalytics.trackAction(hashMapOf(Pair(Constants.EVENT_NAME, AnalyticsEvent.AppLaunch.event)))
 		InteractionAnalytics.trackAction(
-			hashMapOf(Pair(Constants.EVENT_NAME, AnalyticsEvent.AppLaunch.event))
+			hashMapOf(
+				Pair(Constants.EVENT_NAME, AnalyticsEvent.AppLaunchDeviceDetails.event),
+				Pair(Constants.DATA1, ScreenMetricsHelper.fontScale.toString()),
+				Pair(Constants.DATA2, ScreenMetricsHelper.zoomScale.toString()),
+				Pair(Constants.DATA4, ScreenMetricsHelper.defaultDensity.toString())
+			)
 		)
 	}
 
