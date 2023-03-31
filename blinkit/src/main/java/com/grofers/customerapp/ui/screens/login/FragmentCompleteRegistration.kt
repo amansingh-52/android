@@ -77,8 +77,6 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 	private var isOTPAutoDetect = false
 	private var verifyPhoneCallback: VerifyPhoneCallback? = null
 	private var statusBarCallbackCallback: StatusBarCallback? = null
-	private val isSimPresent =
-		(parentActivity?.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager)?.simState == TelephonyManager.SIM_STATE_READY
 
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 		unpackBundle(savedInstanceState)
@@ -228,8 +226,11 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 		}
 	}
 
+	private fun isSimPresent() =
+		(parentActivity?.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager)?.simState == TelephonyManager.SIM_STATE_READY
+
 	private fun registerFilter(intentFilter: IntentFilter) {
-		if (isSimPresent) {
+		if (isSimPresent()) {
 			intentFilter.priority = HIGHEST_PRIORITY
 			parentActivity?.registerReceiver(smsListener, intentFilter)
 		}
@@ -242,7 +243,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 
 	override fun onStop() {
 		super.onStop()
-		if (isSimPresent) {
+		if (isSimPresent()) {
 			parentActivity?.unregisterReceiver(smsListener)
 		}
 	}
