@@ -236,7 +236,10 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 			}
 
 			override fun showLoader() {
-				if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
+				if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity) && !PreferencesManager.getBoolean(
+						CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, true
+					)
+				) {
 					homeViewModel.setLoadingOverlay()
 				}
 			}
@@ -808,7 +811,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 		showLoader: Boolean = true,
 	) {
 		if (canFetchConfig()) {
-			if (showLoader) {
+			if (showLoader && !PreferencesManager.getBoolean(CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, true)) {
 				homeViewModel.setLoadingOverlay()
 			}
 			homeViewModel.fetchFeedAndConfigs(

@@ -60,6 +60,10 @@ import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BFragmentLoginBinding
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
+import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.login.models.Verification
@@ -146,6 +150,12 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	private val zomatoLoginBottomSheetLauncher =
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+			binding.nitroOverlay.apply {
+				visibility = View.GONE
+				setItem(NitroOverlayData().apply {
+					overlayType = OverlayType.NONE
+				})
+			}
 			if (result.resultCode == Activity.RESULT_OK) {
 				result.data?.getStringExtra(TOKEN)?.takeIf { it.isNotBlank() }?.let {
 					detectLocation()
@@ -161,7 +171,6 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 		unpackBundle(arguments)
 		(activity as? ActivityLogin)?.window?.statusBarColor = resources.getColor(R.color.sushi_white)
 		clientId = queryParams?.get(CLIENT_ID) as? String
-		getZToken(queryParams?.get(DEEPLINK_SOURCE) as? String)
 	}
 
 	private fun unpackBundle(bundle: Bundle?) {
@@ -169,6 +178,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	}
 
 	private fun setupView() {
+		getZToken(queryParams?.get(DEEPLINK_SOURCE) as? String)
 		clipView(binding.continueButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base), 0)
 		clipView(binding.loginButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base), 0)
 		setInactiveContinueButtonStyle()
@@ -457,10 +467,20 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	private fun getZToken(deeplinkEntrySource: String?) {
 		if (canFetchZToken() && shouldShowLoginBottomSheet(deeplinkEntrySource)) {
+			binding.nitroOverlay.apply {
+				visibility = View.VISIBLE
+				setItem(NitroOverlayData().apply {
+					overlayType = OverlayType.PROGRESS_VIEW
+					overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+					progressBarSizeType = ProgressBarSizeType.DEFAULT
+				})
+			}
 			if (clientId == null) {
 				clientId = BLINKIT_IN_ZOMATO
 			}
 			val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
+			intent.putExtra(HIDE_LOADER, true)
+			intent.putExtra(DISMISS_ON_ERROR, true)
 			intent.putExtra(CLIENT_ID, clientId)
 			zomatoLoginBottomSheetLauncher.launch(intent)
 		}
@@ -663,6 +683,8 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 		const val TAG = "Take Phone Number"
 		const val KEYBOARD_ANIM_DURATION = 80L
 		const val LOTTIE_ASPECT_RATIO = 0.81
+		const val HIDE_LOADER = "hide_loader"
+		const val DISMISS_ON_ERROR = "dismiss_on_error"
 	}
 
 	override fun setup() {
