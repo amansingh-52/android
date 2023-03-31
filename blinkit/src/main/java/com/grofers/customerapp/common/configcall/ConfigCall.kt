@@ -215,6 +215,7 @@ object ConfigCall {
 		}
 
 		fetchEmptySearch()
+		fetchCategoryGridLayout()
 	}
 
 	private suspend fun fetchEmptySearch() {
@@ -223,6 +224,18 @@ object ConfigCall {
 			GlobalAppStore.getStore().dispatch(
 				CwCacheAction.AddWithApiParams(
 					ApiParams(url = Constants.EMPTY_SEARCH_PAGE_URL), it, CwCacheExpiryType.DEFAULT
+				)
+			)
+		}
+	}
+
+	private suspend fun fetchCategoryGridLayout() {
+		val responseData =
+			AppInformationRepository().fetchApiData(Constants.CATEGORY_GRID_LAYOUT_URL)
+		responseData?.let {
+			GlobalAppStore.getStore().dispatch(
+				CwCacheAction.AddWithApiParams(
+					ApiParams(url = Constants.CATEGORY_GRID_LAYOUT_URL), it, CwCacheExpiryType.DEFAULT
 				)
 			)
 		}
