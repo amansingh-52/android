@@ -25,42 +25,40 @@ import androidx.fragment.app.DialogFragment;
 /**
  * The interface Notice dialog listener.
  */
-public interface NoticeDialogListener
-{
-    /**
-     * On dialog positive click.
-     *
-     * @param dialog the dialog fragment
-     * @param bundle is the bundle to be passed
-     * @param id the id for callback
-     */
-    void onDialogPositiveClick(@NonNull DialogFragment dialog, @Nullable Bundle bundle, int id);
+public interface NoticeDialogListener {
+	/**
+	 * On dialog positive click.
+	 *
+	 * @param dialog the dialog fragment
+	 * @param bundle is the bundle to be passed
+	 * @param id     the id for callback
+	 */
+	void onDialogPositiveClick(@NonNull DialogFragment dialog, @Nullable Bundle bundle, int id);
 
-    /**
-     * On dialog negative click.
-     *
-     * @param dialog the dialog fragment
-     * @param bundle is the bundle to be passed
-     * @param id the id for callback
-     */
-    void onDialogNegativeClick(@NonNull DialogFragment dialog, @Nullable Bundle bundle, int id);
+	/**
+	 * On dialog negative click.
+	 *
+	 * @param dialog the dialog fragment
+	 * @param bundle is the bundle to be passed
+	 * @param id     the id for callback
+	 */
+	void onDialogNegativeClick(@NonNull DialogFragment dialog, @Nullable Bundle bundle, int id);
 
-    /**
-     * On dialog neutral click.
-     *
-     * @param dialog the dialog fragment
-     * @param bundle is the bundle to be passed
-     * @param id the id for callback
-     */
-    void onDialogNeutralClick(@NonNull DialogFragment dialog, @Nullable Bundle bundle, int id);
+	/**
+	 * On dialog neutral click.
+	 *
+	 * @param dialog the dialog fragment
+	 * @param bundle is the bundle to be passed
+	 * @param id     the id for callback
+	 */
+	void onDialogNeutralClick(@NonNull DialogFragment dialog, @Nullable Bundle bundle, int id);
 
-
-    /**
-     * On dialog dismiss.
-     *
-     * @param dialog the dialog fragment
-     * @param bundle the data to be passed
-     * @param id the id for callback
-     */
-    void onDialogDismiss(@NonNull DialogFragment dialog, @Nullable Bundle bundle, int id);
+	/**
+	 * On dialog dismiss.
+	 *
+	 * @param dialog the dialog fragment
+	 * @param bundle the data to be passed
+	 * @param id     the id for callback
+	 */
+	void onDialogDismiss(@NonNull DialogFragment dialog, @Nullable Bundle bundle, int id);
 }

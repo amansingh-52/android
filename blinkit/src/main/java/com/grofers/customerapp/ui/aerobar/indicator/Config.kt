@@ -7,67 +7,67 @@ import androidx.annotation.DrawableRes
 import com.grofers.customerapp.R
 
 class Config internal constructor() {
-    @JvmField
-    var width = -1
 
-    @JvmField
-    var height = -1
+	@JvmField
+	var width = -1
 
-    @JvmField
-    var margin = -1
+	@JvmField
+	var height = -1
 
-    @JvmField
-    var resize = false
+	@JvmField
+	var margin = -1
 
-    @JvmField
-    @AnimatorRes
-    var animatorResId = R.animator.scale_with_alpha
+	@JvmField
+	var resize = false
 
-    @JvmField
-    @AnimatorRes
-    var animatorReverseResId = 0
+	@JvmField
+	@AnimatorRes
+	var animatorResId = R.animator.scale_with_alpha
 
-    @JvmField
-    @DrawableRes
-    var backgroundResId = R.drawable.red_radius
+	@JvmField
+	@AnimatorRes
+	var animatorReverseResId = 0
 
-    @JvmField
-    @DrawableRes
-    var unselectedBackgroundId = 0
+	@JvmField
+	@DrawableRes
+	var backgroundResId = R.drawable.red_radius
 
-    @JvmField
-    var orientation = LinearLayout.HORIZONTAL
+	@JvmField
+	@DrawableRes
+	var unselectedBackgroundId = 0
 
-    @JvmField
-    var gravity = Gravity.CENTER
+	@JvmField
+	var orientation = LinearLayout.HORIZONTAL
 
-    class Builder {
-        private val mConfig = Config()
+	@JvmField
+	var gravity = Gravity.CENTER
 
-        fun width(width: Int) = mConfig.apply { this.width = width }
+	class Builder {
 
-        fun height(height: Int) = mConfig.apply { this.height = height }
+		private val mConfig = Config()
 
-        fun margin(margin: Int) = mConfig.apply { this.margin = margin }
+		fun width(width: Int) = mConfig.apply { this.width = width }
 
-        fun animator(@AnimatorRes animatorResId: Int) =
-            mConfig.apply { this.animatorResId = animatorResId }
+		fun height(height: Int) = mConfig.apply { this.height = height }
 
-        fun animatorReverse(@AnimatorRes animatorReverseResId: Int) =
-            mConfig.apply { this.animatorReverseResId = animatorReverseResId }
+		fun margin(margin: Int) = mConfig.apply { this.margin = margin }
 
-        fun drawable(@DrawableRes backgroundResId: Int) =
-            mConfig.apply { this.backgroundResId = backgroundResId }
+		fun animator(@AnimatorRes animatorResId: Int) = mConfig.apply { this.animatorResId = animatorResId }
 
-        fun drawableUnselected(@DrawableRes unselectedBackgroundId: Int) =
-            mConfig.apply { this.unselectedBackgroundId = unselectedBackgroundId }
+		fun animatorReverse(@AnimatorRes animatorReverseResId: Int) =
+			mConfig.apply { this.animatorReverseResId = animatorReverseResId }
 
-        fun orientation(orientation: Int) = mConfig.apply { this.orientation = orientation }
+		fun drawable(@DrawableRes backgroundResId: Int) = mConfig.apply { this.backgroundResId = backgroundResId }
 
-        fun gravity(gravity: Int) = mConfig.apply { this.gravity = gravity }
+		fun drawableUnselected(@DrawableRes unselectedBackgroundId: Int) =
+			mConfig.apply { this.unselectedBackgroundId = unselectedBackgroundId }
 
-        fun resize(resize: Boolean) = mConfig.apply { this.resize = resize }
+		fun orientation(orientation: Int) = mConfig.apply { this.orientation = orientation }
 
-        fun build() = mConfig
-    }
+		fun gravity(gravity: Int) = mConfig.apply { this.gravity = gravity }
+
+		fun resize(resize: Boolean) = mConfig.apply { this.resize = resize }
+
+		fun build() = mConfig
+	}
 }

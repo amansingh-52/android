@@ -9,94 +9,95 @@ import com.grofers.customerapp.ui.screens.login.models.NumberVerification
 import com.grofers.customerapp.ui.screens.login.models.Verification
 import kotlinx.coroutines.launch
 
-class LoginVM (private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
+class LoginVM(private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
 
-    val showLoader: LiveData<Boolean>
-        get() = _showLoader
-    val requestOtpLd: LiveData<NumberVerification>
-        get() = _requestOtpLd
-    val verifyOtpLd: LiveData<Verification>
-        get() = _verifyOtpLd
-    val verifyUserLd: LiveData<Verification>
-        get() = _verifyUserLd
-    val verifyTruecallerLd: LiveData<Verification>
-        get() = _verifyTruecallerLd
-    val verifyZloginLd: LiveData<Verification>
-        get() = _verifyZloginLd
-    val isErrorLd: LiveData<Boolean>
-        get() = _isErrorLd
-    val getZBottomSheetLoginAction: LiveData<String>
-        get() = _zBottomSheetLoginAction
+	val showLoader: LiveData<Boolean>
+		get() = _showLoader
+	val requestOtpLd: LiveData<NumberVerification>
+		get() = _requestOtpLd
+	val verifyOtpLd: LiveData<Verification>
+		get() = _verifyOtpLd
+	val verifyUserLd: LiveData<Verification>
+		get() = _verifyUserLd
+	val verifyTruecallerLd: LiveData<Verification>
+		get() = _verifyTruecallerLd
+	val verifyZloginLd: LiveData<Verification>
+		get() = _verifyZloginLd
+	val isErrorLd: LiveData<Boolean>
+		get() = _isErrorLd
+	val getZBottomSheetLoginAction: LiveData<String>
+		get() = _zBottomSheetLoginAction
 
-    private val _showLoader = MutableLiveData<Boolean>()
+	private val _showLoader = MutableLiveData<Boolean>()
 
-    private var _requestOtpLd = MutableLiveData<NumberVerification>()
-    private val _verifyOtpLd = MutableLiveData<Verification>()
-    private val _verifyUserLd = MutableLiveData<Verification>()
-    private val _verifyTruecallerLd = MutableLiveData<Verification>()
-    private val _verifyZloginLd = MutableLiveData<Verification>()
-    private val _isErrorLd = MutableLiveData<Boolean>(false)
+	private var _requestOtpLd = MutableLiveData<NumberVerification>()
+	private val _verifyOtpLd = MutableLiveData<Verification>()
+	private val _verifyUserLd = MutableLiveData<Verification>()
+	private val _verifyTruecallerLd = MutableLiveData<Verification>()
+	private val _verifyZloginLd = MutableLiveData<Verification>()
+	private val _isErrorLd = MutableLiveData<Boolean>(false)
 
-    private val _zBottomSheetLoginAction = MutableLiveData<String>()
+	private val _zBottomSheetLoginAction = MutableLiveData<String>()
 
-    fun resetRequestOtp(){
-        _requestOtpLd = MutableLiveData<NumberVerification>()
-    }
-    fun setShowLoaderValue(showLoader: Boolean){
-        _showLoader.value = showLoader
-    }
+	fun resetRequestOtp() {
+		_requestOtpLd = MutableLiveData<NumberVerification>()
+	}
 
-    fun requestOtp(phone: String) {
-        viewModelScope.launch(apiCoroutineContext) {
-            val requestVerificationResponse = repo.requestVerificationCode(phone)
-            _requestOtpLd.postValue(requestVerificationResponse)
-        }
-    }
+	fun setShowLoaderValue(showLoader: Boolean) {
+		_showLoader.value = showLoader
+	}
 
-    fun verifyOtp(requestCode: String, mPhoneNumber: String) {
-        viewModelScope.launch(apiCoroutineContext) {
-            val verifyOtpResponse = repo.verifyPhone(requestCode, mPhoneNumber)
-            _verifyOtpLd.postValue(verifyOtpResponse)
-        }
-    }
+	fun requestOtp(phone: String) {
+		viewModelScope.launch(apiCoroutineContext) {
+			val requestVerificationResponse = repo.requestVerificationCode(phone)
+			_requestOtpLd.postValue(requestVerificationResponse)
+		}
+	}
 
-    fun verifyUser(phone: String) {
-        viewModelScope.launch(apiCoroutineContext) {
-            val verifyUserResponse = repo.verifyUser(phone)
-            _verifyUserLd.postValue(verifyUserResponse)
-        }
-    }
+	fun verifyOtp(requestCode: String, mPhoneNumber: String) {
+		viewModelScope.launch(apiCoroutineContext) {
+			val verifyOtpResponse = repo.verifyPhone(requestCode, mPhoneNumber)
+			_verifyOtpLd.postValue(verifyOtpResponse)
+		}
+	}
 
-    fun verifyTruecaller(payload: String, signature: String) {
-        viewModelScope.launch(apiCoroutineContext) {
-            val verifyTrueCallerResponse = repo.verifyTruecaller(payload, signature)
-            _verifyTruecallerLd.postValue(verifyTrueCallerResponse)
-        }
-    }
+	fun verifyUser(phone: String) {
+		viewModelScope.launch(apiCoroutineContext) {
+			val verifyUserResponse = repo.verifyUser(phone)
+			_verifyUserLd.postValue(verifyUserResponse)
+		}
+	}
 
-    fun verifyZlogin(ztoken: String, clientId: String?) {
-        _showLoader.postValue(true)
-        viewModelScope.launch(apiCoroutineContext) {
-            val verifyZloginResponse = repo.verifyZlogin(ztoken, clientId)
-            _verifyZloginLd.postValue(verifyZloginResponse)
-        }
-    }
+	fun verifyTruecaller(payload: String, signature: String) {
+		viewModelScope.launch(apiCoroutineContext) {
+			val verifyTrueCallerResponse = repo.verifyTruecaller(payload, signature)
+			_verifyTruecallerLd.postValue(verifyTrueCallerResponse)
+		}
+	}
 
-    override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
-        super.onErrorMain(apiRequestType, throwable)
-        _isErrorLd.postValue(true)
-        _showLoader.postValue(false)
-    }
+	fun verifyZlogin(ztoken: String, clientId: String?) {
+		_showLoader.postValue(true)
+		viewModelScope.launch(apiCoroutineContext) {
+			val verifyZloginResponse = repo.verifyZlogin(ztoken, clientId)
+			_verifyZloginLd.postValue(verifyZloginResponse)
+		}
+	}
 
-    fun setButtonLoader(showLoader: Boolean) {
-        _showLoader.postValue(showLoader)
-    }
+	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
+		super.onErrorMain(apiRequestType, throwable)
+		_isErrorLd.postValue(true)
+		_showLoader.postValue(false)
+	}
 
-    fun setZBottomSheetLoginIntent(@ZBottomSheetLoginAction zBottomSheetLoginAction: String) {
-        _zBottomSheetLoginAction.postValue(zBottomSheetLoginAction)
-    }
+	fun setButtonLoader(showLoader: Boolean) {
+		_showLoader.postValue(showLoader)
+	}
 
-    override suspend fun handleResult(responseData: Verification, apiRequestType: ApiRequestType) {
+	fun setZBottomSheetLoginIntent(@ZBottomSheetLoginAction zBottomSheetLoginAction: String) {
+		_zBottomSheetLoginAction.postValue(zBottomSheetLoginAction)
+	}
+
+	override suspend fun handleResult(responseData: Verification, apiRequestType: ApiRequestType) {
 //        TODO("Not yet implemented")
-    }
+	}
 }

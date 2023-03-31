@@ -11,18 +11,18 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface RecentLocationSearchesDao {
 
-    @Query("SELECT * FROM recent_location_searches_table")
-    fun getAll(): Flow<List<Address>>
+	@Query("SELECT * FROM recent_location_searches_table")
+	fun getAll(): Flow<List<Address>>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertLocations(address: List<Address>): List<Long>
+	@Insert(onConflict = OnConflictStrategy.REPLACE)
+	suspend fun insertLocations(address: List<Address>): List<Long>
 
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertLocations(address: Address): Long
+	@Insert(onConflict = OnConflictStrategy.REPLACE)
+	suspend fun insertLocations(address: Address): Long
 
-    @Delete
-    suspend fun deleteLocation(address: Address)
+	@Delete
+	suspend fun deleteLocation(address: Address)
 
-    @Query("SELECT EXISTS (SELECT 1 FROM recent_location_searches_table WHERE lat = :lat AND lon = :lon)")
-    suspend fun locationExists(lat: Double, lon: Double): Boolean
+	@Query("SELECT EXISTS (SELECT 1 FROM recent_location_searches_table WHERE lat = :lat AND lon = :lon)")
+	suspend fun locationExists(lat: Double, lon: Double): Boolean
 }

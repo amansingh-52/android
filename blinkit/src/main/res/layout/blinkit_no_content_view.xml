@@ -1,68 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/ncv_ll_container"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:layout_gravity="center"
-    android:gravity="center"
-    android:orientation="vertical"
-    android:paddingHorizontal="@dimen/qd_padding_20">
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:id="@+id/ncv_ll_container"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:layout_gravity="center"
+	android:gravity="center"
+	android:orientation="vertical"
+	android:paddingHorizontal="@dimen/qd_padding_20">
 
-    <com.zomato.ui.atomiclib.atom.ZRoundedImageView
-        android:id="@+id/ncv_image"
-        android:layout_width="@dimen/size_244"
-        android:layout_height="@dimen/size_244"
-        android:visibility="gone"
-        tools:layout_height="400dp" />
+	<com.zomato.ui.atomiclib.atom.ZRoundedImageView
+		android:id="@+id/ncv_image"
+		android:layout_width="@dimen/size_244"
+		android:layout_height="@dimen/size_244"
+		android:visibility="gone"
+		tools:layout_height="400dp"/>
 
-    <com.zomato.ui.atomiclib.atom.ZTextView
-        android:id="@+id/ncv_title"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/qd_margin_20"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:maxLines="2"
-        android:textAlignment="center"
-        android:visibility="gone"
-        app:textViewType="MEDIUM_700"
-        tools:text="Title Hu Mai" />
+	<com.zomato.ui.atomiclib.atom.ZTextView
+		android:id="@+id/ncv_title"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="@dimen/qd_margin_20"
+		android:ellipsize="end"
+		android:gravity="center"
+		android:maxLines="2"
+		android:textAlignment="center"
+		android:visibility="gone"
+		app:textViewType="MEDIUM_700"
+		tools:text="Title Hu Mai"/>
 
-    <com.zomato.ui.atomiclib.atom.ZTextView
-        android:id="@+id/ncv_subtitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/qd_margin_12"
-        android:ellipsize="end"
-        android:gravity="center"
-        android:maxLines="2"
-        android:textAlignment="center"
-        android:visibility="gone"
-        app:textViewType="REGULAR_300"
-        tools:text="Subtitle Hu Mai. Bahut Bada subtitle hu mai. 2 lines me jaaunga. Thoda aur bas." />
+	<com.zomato.ui.atomiclib.atom.ZTextView
+		android:id="@+id/ncv_subtitle"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="@dimen/qd_margin_12"
+		android:ellipsize="end"
+		android:gravity="center"
+		android:maxLines="2"
+		android:textAlignment="center"
+		android:visibility="gone"
+		app:textViewType="REGULAR_300"
+		tools:text="Subtitle Hu Mai. Bahut Bada subtitle hu mai. 2 lines me jaaunga. Thoda aur bas."/>
 
-    <com.zomato.ui.atomiclib.atom.ZButton
-        android:id="@+id/ncv_solid_button"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginVertical="@dimen/margin_32"
-        android:layout_marginTop="@dimen/qd_margin_24"
-        android:visibility="gone"
-        app:buttonColor="@color/sushi_green_700"
-        app:buttonType="solid"
-        app:cornerRadius="@dimen/margin_6"
-        tools:text="First Button Me" />
+	<com.zomato.ui.atomiclib.atom.ZButton
+		android:id="@+id/ncv_solid_button"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginVertical="@dimen/margin_32"
+		android:layout_marginTop="@dimen/qd_margin_24"
+		android:visibility="gone"
+		app:buttonColor="@color/sushi_green_700"
+		app:buttonType="solid"
+		app:cornerRadius="@dimen/margin_6"
+		tools:text="First Button Me"/>
 
-    <com.zomato.ui.atomiclib.atom.ZButton
-        android:id="@+id/ncv_text_button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/qd_margin_24"
-        android:textColor="@color/sushi_green_700"
-        android:visibility="gone"
-        app:buttonType="text"
-        tools:text="Second Button Me" />
+	<com.zomato.ui.atomiclib.atom.ZButton
+		android:id="@+id/ncv_text_button"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="@dimen/qd_margin_24"
+		android:textColor="@color/sushi_green_700"
+		android:visibility="gone"
+		app:buttonType="text"
+		tools:text="Second Button Me"/>
 
 </LinearLayout>

@@ -1,7 +1,7 @@
 <lint>
-    <issue id="LintBaseline" severity="ignore" />
+	<issue id="LintBaseline" severity="ignore"/>
 
-    <issue id="NewApi" severity="warning" />
+	<issue id="NewApi" severity="warning"/>
 
-    <issue id="UnusedResources" severity="warning" />
+	<issue id="UnusedResources" severity="warning"/>
 </lint>

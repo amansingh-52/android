@@ -12,59 +12,58 @@ import com.zomato.ui.atomiclib.utils.INVALID_INT
  * Copyright (c) 2022 Blinkit. All rights reserved.
  */
 data class NoContentViewData(
-    @NoContentViewType
-    var ncvType: Int = NoContentViewType.DEFAULT,
+	@NoContentViewType var ncvType: Int = NoContentViewType.DEFAULT,
 
-    @DrawableRes
-    var imageDrawableId: Int? = null,
+	@DrawableRes var imageDrawableId: Int? = null,
 
-    var titleText: String? = null,
+	var titleText: String? = null,
 
-    var subtitleText: String? = null,
+	var subtitleText: String? = null,
 
-    var solidButtonText: String? = null,
+	var solidButtonText: String? = null,
 
-    var textButtonText: String? = null,
+	var textButtonText: String? = null,
 
-    var bgColor : Int? = null,
+	var bgColor: Int? = null,
 
-    var imageUrl: String? = null,
+	var imageUrl: String? = null,
 
-    var textButtonData: ButtonData? = null,
-    ) {
-    @StringRes
-    var titleTextId: Int? = null
-        set(value) {
-            if (value != null && value != INVALID_INT) {
-                field = value
-                titleText = AtomicUiKit.getString(value)
-            }
-        }
+	var textButtonData: ButtonData? = null,
+) {
 
-    @StringRes
-    var subtitleTextId: Int? = null
-        set(value) {
-            if (value != null && value != INVALID_INT) {
-                field = value
-                subtitleText = AtomicUiKit.getString(value)
-            }
-        }
+	@StringRes
+	var titleTextId: Int? = null
+		set(value) {
+			if (value != null && value != INVALID_INT) {
+				field = value
+				titleText = AtomicUiKit.getString(value)
+			}
+		}
 
-    @StringRes
-    var solidButtonTextId: Int? = null
-        set(value) {
-            if (value != null && value != INVALID_INT) {
-                field = value
-                solidButtonText = AtomicUiKit.getString(value)
-            }
-        }
+	@StringRes
+	var subtitleTextId: Int? = null
+		set(value) {
+			if (value != null && value != INVALID_INT) {
+				field = value
+				subtitleText = AtomicUiKit.getString(value)
+			}
+		}
 
-    @StringRes
-    var textButtonTextId: Int = INVALID_INT
-        set(value) {
-            if (value != INVALID_INT) {
-                field = value
-                textButtonText = AtomicUiKit.getString(value)
-            }
-        }
+	@StringRes
+	var solidButtonTextId: Int? = null
+		set(value) {
+			if (value != null && value != INVALID_INT) {
+				field = value
+				solidButtonText = AtomicUiKit.getString(value)
+			}
+		}
+
+	@StringRes
+	var textButtonTextId: Int = INVALID_INT
+		set(value) {
+			if (value != INVALID_INT) {
+				field = value
+				textButtonText = AtomicUiKit.getString(value)
+			}
+		}
 }

@@ -36,197 +36,190 @@ import com.zomato.ui.lib.utils.getActivity
  * Copyright (c) 2022 Blinkit. All rights reserved.
  */
 class NoContentView @JvmOverloads constructor(
-    context: Context,
-    attrs: AttributeSet? = null,
-    @StyleRes defStyleAttr: Int = 0
-) : LinearLayout(context, attrs, defStyleAttr), ItemViewModelInterface<NoContentViewData> {
-    private val binding =
-        BlinkitNoContentViewBinding.inflate(LayoutInflater.from(context), this, true)
+	context: Context, attrs: AttributeSet? = null, @StyleRes defStyleAttr: Int = 0
+): LinearLayout(context, attrs, defStyleAttr), ItemViewModelInterface<NoContentViewData> {
 
-    private var ncvData = NoContentViewData()
+	private val binding = BlinkitNoContentViewBinding.inflate(LayoutInflater.from(context), this, true)
 
-    init {
-        getStuffFromXml(attrs)
-    }
+	private var ncvData = NoContentViewData()
 
-    override fun setItem(item_T: NoContentViewData) {
-        ncvData = item_T
-        populateNoContentViewData()
-    }
+	init {
+		getStuffFromXml(attrs)
+	}
 
-    private fun getStuffFromXml(attrs: AttributeSet?) {
-        val styleAttrs = context.theme.obtainStyledAttributes(
-            attrs, R.styleable.NoContentView,
-            0, 0
-        )
+	override fun setItem(item_T: NoContentViewData) {
+		ncvData = item_T
+		populateNoContentViewData()
+	}
 
-        ncvData.ncvType =
-            styleAttrs.getInt(
-                R.styleable.NoContentView_ncv_type,
-                NoContentViewType.DEFAULT
-            )
+	private fun getStuffFromXml(attrs: AttributeSet?) {
+		val styleAttrs = context.theme.obtainStyledAttributes(
+			attrs, R.styleable.NoContentView, 0, 0
+		)
 
-        ncvData.titleTextId = styleAttrs.getResourceId(R.styleable.NoContentView_title, INVALID_INT)
+		ncvData.ncvType = styleAttrs.getInt(
+			R.styleable.NoContentView_ncv_type, NoContentViewType.DEFAULT
+		)
 
-        ncvData.subtitleTextId =
-            styleAttrs.getResourceId(R.styleable.NoContentView_subtitle, INVALID_INT)
+		ncvData.titleTextId = styleAttrs.getResourceId(R.styleable.NoContentView_title, INVALID_INT)
 
-        ncvData.solidButtonTextId =
-            styleAttrs.getResourceId(R.styleable.NoContentView_solid_button, INVALID_INT)
+		ncvData.subtitleTextId = styleAttrs.getResourceId(R.styleable.NoContentView_subtitle, INVALID_INT)
 
-        ncvData.textButtonTextId =
-            styleAttrs.getResourceId(R.styleable.NoContentView_text_button, INVALID_INT)
+		ncvData.solidButtonTextId = styleAttrs.getResourceId(R.styleable.NoContentView_solid_button, INVALID_INT)
 
-        styleAttrs.recycle();
-    }
+		ncvData.textButtonTextId = styleAttrs.getResourceId(R.styleable.NoContentView_text_button, INVALID_INT)
 
-    private fun populateNoContentViewData() {
-        when (ncvData.ncvType) {
-            NoContentViewType.TYPE_NO_INTERNET -> {
-                ncvData.imageDrawableId = R.drawable.no_internet
-                ncvData.titleTextId = R.string.no_internet
-                ncvData.subtitleTextId = R.string.emptycases_no_internet
-                ncvData.textButtonTextId = R.string.try_again
-            }
-            NoContentViewType.TYPE_SOMETHING_WRONG -> {
-                ncvData.imageDrawableId = R.drawable.server_error
-                ncvData.titleTextId = R.string.something_went_wrong
-                ncvData.subtitleTextId = R.string.emptycases_no_internet
-                ncvData.textButtonTextId = R.string.try_again
-            }
-            NoContentViewType.TYPE_EMPTY_CONTENT -> {
-                ncvData.imageDrawableId = R.drawable.empty_not_found
-                ncvData.titleTextId = R.string.nothing_here
-            }
-            NoContentViewType.TYPE_NO_LOCATION -> {
-                ncvData.imageDrawableId = R.drawable.emp_location_not_found
-                ncvData.titleTextId = R.string.location_not_found
-            }
-            NoContentViewType.TYPE_NON_SERVICEABLE -> {
-                ncvData.imageDrawableId = R.drawable.emp_non_serviceable
-                ncvData.titleTextId = R.string.location_not_found
-            }
-            NoContentViewType.TYPE_EMPTY_ADDRESS -> {
-                ncvData.imageDrawableId = R.drawable.no_location_found
-                ncvData.titleTextId = R.string.nothing_here
-                ncvData.subtitleTextId = R.string.ask_address
-                ncvData.solidButtonTextId = R.string.select_loaction
-            }
-            NoContentViewType.TYPE_EMPTY_ORDER -> {
-                ncvData.imageDrawableId = R.drawable.no_orders
-                ncvData.titleTextId = R.string.empty_order
-            }
-            NoContentViewType.TYPE_EMPTY_FILTER -> {
-                ncvData.imageDrawableId = R.drawable.empty_not_found
-                ncvData.titleTextId = R.string.no_results_found
-                ncvData.subtitleTextId = R.string.try_with_fewer_filters
-            }
-            NoContentViewType.TYPE_EMPTY_WALLET -> {
-                ncvData.imageDrawableId = R.drawable.no_balance
-                ncvData.titleTextId = R.string.no_balance
-            }
-            NoContentViewType.TYPE_CUSTOM -> {
-                ncvData.imageUrl ?: run {
-                    ncvData.imageDrawableId = R.drawable.empty_not_found
-                }
+		styleAttrs.recycle()
+	}
 
-                ncvData.titleText ?: run {
-                    ncvData.titleTextId = R.string.nothing_here
-                }
-            }
-            else -> {
-            }
-        }
+	private fun populateNoContentViewData() {
+		when (ncvData.ncvType) {
+			NoContentViewType.TYPE_NO_INTERNET -> {
+				ncvData.imageDrawableId = R.drawable.no_internet
+				ncvData.titleTextId = R.string.no_internet
+				ncvData.subtitleTextId = R.string.emptycases_no_internet
+				ncvData.textButtonTextId = R.string.try_again
+			}
+			NoContentViewType.TYPE_SOMETHING_WRONG -> {
+				ncvData.imageDrawableId = R.drawable.server_error
+				ncvData.titleTextId = R.string.something_went_wrong
+				ncvData.subtitleTextId = R.string.emptycases_no_internet
+				ncvData.textButtonTextId = R.string.try_again
+			}
+			NoContentViewType.TYPE_EMPTY_CONTENT -> {
+				ncvData.imageDrawableId = R.drawable.empty_not_found
+				ncvData.titleTextId = R.string.nothing_here
+			}
+			NoContentViewType.TYPE_NO_LOCATION -> {
+				ncvData.imageDrawableId = R.drawable.emp_location_not_found
+				ncvData.titleTextId = R.string.location_not_found
+			}
+			NoContentViewType.TYPE_NON_SERVICEABLE -> {
+				ncvData.imageDrawableId = R.drawable.emp_non_serviceable
+				ncvData.titleTextId = R.string.location_not_found
+			}
+			NoContentViewType.TYPE_EMPTY_ADDRESS -> {
+				ncvData.imageDrawableId = R.drawable.no_location_found
+				ncvData.titleTextId = R.string.nothing_here
+				ncvData.subtitleTextId = R.string.ask_address
+				ncvData.solidButtonTextId = R.string.select_loaction
+			}
+			NoContentViewType.TYPE_EMPTY_ORDER -> {
+				ncvData.imageDrawableId = R.drawable.no_orders
+				ncvData.titleTextId = R.string.empty_order
+			}
+			NoContentViewType.TYPE_EMPTY_FILTER -> {
+				ncvData.imageDrawableId = R.drawable.empty_not_found
+				ncvData.titleTextId = R.string.no_results_found
+				ncvData.subtitleTextId = R.string.try_with_fewer_filters
+			}
+			NoContentViewType.TYPE_EMPTY_WALLET -> {
+				ncvData.imageDrawableId = R.drawable.no_balance
+				ncvData.titleTextId = R.string.no_balance
+			}
+			NoContentViewType.TYPE_CUSTOM -> {
+				ncvData.imageUrl ?: run {
+					ncvData.imageDrawableId = R.drawable.empty_not_found
+				}
 
-        populateNoContentView()
-    }
+				ncvData.titleText ?: run {
+					ncvData.titleTextId = R.string.nothing_here
+				}
+			}
+			else -> {
+			}
+		}
 
-    fun setSolidButtonClickListener(onButtonClickListener: OnButtonClickListener?) {
-        binding.ncvSolidButton.setOnClickListener {
-            if (NetworkUtils.isNetworkAvailable(context)) {
-                onButtonClickListener?.onClick(it)
-            }
-        }
-    }
+		populateNoContentView()
+	}
 
-    fun setTextButtonClickListener(onButtonClickListener: OnButtonClickListener?) {
-        binding.ncvTextButton.setOnClickListener {
-            if (ncvData.textButtonData != null) {
-                BlinkitCommonsKitInit.blinkitCommonsKitCallback.performActions(
-                    context.getActivity(), listOf(
-                        ncvData.textButtonData?.clickAction ?: ActionItemData()
-                    )
-                )
-            } else {
-                if (NetworkUtils.isNetworkAvailable(context)) {
-                    onButtonClickListener?.onClick(it)
-                }
-            }
-        }
-    }
+	fun setSolidButtonClickListener(onButtonClickListener: OnButtonClickListener?) {
+		binding.ncvSolidButton.setOnClickListener {
+			if (NetworkUtils.isNetworkAvailable(context)) {
+				onButtonClickListener?.onClick(it)
+			}
+		}
+	}
 
-    private fun populateNoContentView() {
-        ncvData.imageDrawableId?.let {
-            binding.ncvImage.apply {
-                visibility = VISIBLE
-                setImageResource(it)
-            }
-        } ?: ncvData.imageUrl?.let { imageUrl ->
-            binding.ncvImage.apply {
-                visibility = VISIBLE
-                setImageData(ZImageData.create(ImageData(imageUrl)))
-            }
-        } ?: run { binding.ncvImage.visibility = GONE }
+	fun setTextButtonClickListener(onButtonClickListener: OnButtonClickListener?) {
+		binding.ncvTextButton.setOnClickListener {
+			if (ncvData.textButtonData != null) {
+				BlinkitCommonsKitInit.blinkitCommonsKitCallback.performActions(
+					context.getActivity(), listOf(
+						ncvData.textButtonData?.clickAction ?: ActionItemData()
+					)
+				)
+			} else {
+				if (NetworkUtils.isNetworkAvailable(context)) {
+					onButtonClickListener?.onClick(it)
+				}
+			}
+		}
+	}
 
-        ncvData.bgColor.let {
-            binding.ncvLlContainer.setBackgroundColor(it
-                ?: ResourceUtils.getColor(com.zomato.ui.lib.R.color.sushi_white))
-        }
+	private fun populateNoContentView() {
+		ncvData.imageDrawableId?.let {
+			binding.ncvImage.apply {
+				visibility = VISIBLE
+				setImageResource(it)
+			}
+		} ?: ncvData.imageUrl?.let { imageUrl ->
+			binding.ncvImage.apply {
+				visibility = VISIBLE
+				setImageData(ZImageData.create(ImageData(imageUrl)))
+			}
+		} ?: run { binding.ncvImage.visibility = GONE }
 
-        ncvData.titleText?.let {
-            binding.ncvTitle.apply {
-                visibility = VISIBLE
-                setTextData(ZTextData.create(ZTextViewType.MEDIUM_700, TextData(it)))
-            }
-        } ?: run { binding.ncvTitle.visibility = GONE }
+		ncvData.bgColor.let {
+			binding.ncvLlContainer.setBackgroundColor(
+				it ?: ResourceUtils.getColor(com.zomato.ui.lib.R.color.sushi_white)
+			)
+		}
 
-        ncvData.subtitleText?.let {
-            binding.ncvSubtitle.apply {
-                visibility = VISIBLE
-                setTextData(ZTextData.create(ZTextViewType.REGULAR_300, TextData(it)))
-            }
-        } ?: run { binding.ncvSubtitle.visibility = GONE }
+		ncvData.titleText?.let {
+			binding.ncvTitle.apply {
+				visibility = VISIBLE
+				setTextData(ZTextData.create(ZTextViewType.MEDIUM_700, TextData(it)))
+			}
+		} ?: run { binding.ncvTitle.visibility = GONE }
 
-        ncvData.solidButtonText?.let {
-            binding.ncvSolidButton.apply {
-                visibility = VISIBLE
-                setButtonData(ButtonData().apply {
-                    text = it
-                    type = ButtonType.SOLID
-                    size = ButtonSize.LARGE
-                    bgColor = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
-                })
-            }
-        } ?: run { binding.ncvSolidButton.visibility = GONE }
+		ncvData.subtitleText?.let {
+			binding.ncvSubtitle.apply {
+				visibility = VISIBLE
+				setTextData(ZTextData.create(ZTextViewType.REGULAR_300, TextData(it)))
+			}
+		} ?: run { binding.ncvSubtitle.visibility = GONE }
 
-        ncvData.textButtonData?.let {
-            binding.ncvTextButton.setButtonDataWithVisibility(it)
-        } ?: run {
-            ncvData.textButtonText?.let {
-                binding.ncvTextButton.apply {
-                    visibility = VISIBLE
-                    setButtonData(ButtonData().apply {
-                        text = it
-                        type = ButtonType.TEXT
-                        size = ButtonSize.LARGE
-                        color = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
-                    })
-                }
-            } ?: run { binding.ncvTextButton.visibility = GONE }
-        }
-    }
+		ncvData.solidButtonText?.let {
+			binding.ncvSolidButton.apply {
+				visibility = VISIBLE
+				setButtonData(ButtonData().apply {
+					text = it
+					type = ButtonType.SOLID
+					size = ButtonSize.LARGE
+					bgColor = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
+				})
+			}
+		} ?: run { binding.ncvSolidButton.visibility = GONE }
 
-    fun freeMemory() {
-        binding.ncvImage.setImageBitmap(null)
-    }
+		ncvData.textButtonData?.let {
+			binding.ncvTextButton.setButtonDataWithVisibility(it)
+		} ?: run {
+			ncvData.textButtonText?.let {
+				binding.ncvTextButton.apply {
+					visibility = VISIBLE
+					setButtonData(ButtonData().apply {
+						text = it
+						type = ButtonType.TEXT
+						size = ButtonSize.LARGE
+						color = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
+					})
+				}
+			} ?: run { binding.ncvTextButton.visibility = GONE }
+		}
+	}
+
+	fun freeMemory() {
+		binding.ncvImage.setImageBitmap(null)
+	}
 }

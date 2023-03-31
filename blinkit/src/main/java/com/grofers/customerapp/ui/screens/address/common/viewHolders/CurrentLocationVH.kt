@@ -15,33 +15,32 @@ import com.zomato.ui.lib.R
  * Created by Himanshu Yadav
  */
 class CurrentLocationVH(
-    private val itemBinding: ItemLocationTextIconBinding,
-    private val interaction: LocationSearchAdapter.LocationInteraction?
-) :
-    ItemViewModel<LocationTextIconData?>() {
+	private val itemBinding: ItemLocationTextIconBinding,
+	private val interaction: LocationSearchAdapter.LocationInteraction?
+): ItemViewModel<LocationTextIconData?>() {
 
-    private var currentData: LocationTextIconData? = null
-    fun getData(): LocationTextIconData? = currentData
+	private var currentData: LocationTextIconData? = null
+	fun getData(): LocationTextIconData? = currentData
 
-    override fun setItem(item_T: LocationTextIconData?) {
-        currentData = item_T
+	override fun setItem(item_T: LocationTextIconData?) {
+		currentData = item_T
 
-        currentData?.let { itemData ->
-            itemBinding.locationItem.setTextData(itemData.title)
-            itemBinding.locationIcon.setIconData(itemData.icon)
-            itemBinding.locationForward.setIconData(
-                ZIconData.create(
-                    icon = ResourceUtils.getString(R.string.icon_font_chevron_right_large),
-                    colorRes = R.color.sushi_grey_600,
-                    size = ResourceUtils.getDimension(R.dimen.dimen_14).toInt()
-                )
-            )
-            itemBinding.locationSubtitle.visibility = View.GONE
-            itemBinding.bottomSeparator.visibility = View.VISIBLE
+		currentData?.let { itemData ->
+			itemBinding.locationItem.setTextData(itemData.title)
+			itemBinding.locationIcon.setIconData(itemData.icon)
+			itemBinding.locationForward.setIconData(
+				ZIconData.create(
+					icon = ResourceUtils.getString(R.string.icon_font_chevron_right_large),
+					colorRes = R.color.sushi_grey_600,
+					size = ResourceUtils.getDimension(R.dimen.dimen_14).toInt()
+				)
+			)
+			itemBinding.locationSubtitle.visibility = View.GONE
+			itemBinding.bottomSeparator.visibility = View.VISIBLE
 
-            itemBinding.root.setOnClickListener {
-                interaction?.onDetectCurrentLocationClick(LocationSearchAdapter.FLOW_LOCATION_PAGE)
-            }
-        }
-    }
+			itemBinding.root.setOnClickListener {
+				interaction?.onDetectCurrentLocationClick(LocationSearchAdapter.FLOW_LOCATION_PAGE)
+			}
+		}
+	}
 }

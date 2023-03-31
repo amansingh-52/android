@@ -2,6 +2,7 @@ package com.grofers.customerapp.ui.screens.login
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -19,17 +20,18 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.Toolbar
 import androidx.core.util.Supplier
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModelProvider
-import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
+import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.google.android.gms.auth.api.phone.SmsRetriever
+import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.CommonStatusCodes
 import com.google.android.gms.common.api.Status
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -48,409 +50,409 @@ import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.utils.theme.ResourceThemeResolver
-import java.util.regex.Pattern
 import timber.log.Timber
+import java.util.regex.Pattern
 
-class FragmentCompleteRegistration : BaseToolbarFragment<FragmentCompleteregBinding>() {
-    private val GROFERS_LOGIN_REGEX = "[0-9]{4}"
-    private val ONE_TAP_LOGIN_REGEX = "[0-9]{6}"
-    private val ARG_PHONE_NUMBER = "phone_number"
-    private val ARG_SMS_SENT = "sms_sent"
-    private val ARG_RESEND_OTP = "sms_sent"
-    private val HIGHEST_PRIORITY = 999
-    private val RESEND_OTP_TIME_SECONDS = 30
-    private val OTP_LENGTH_6 = 6
-    private val OTP_LENGTH_4 = 4
-    private val ONE_TAP_OTP_LENGTH = 6
-    private val GET_DATA_REQUEST = 1
-    private val POST_DATA_REQEST = 2
-    private val VERIFICATION_CODE_LENGTH = 4
-    private var loginVM: LoginVM? = null
-    protected var toolbar: Toolbar? = null
-    private var parentActivity: AppCompatActivity? = null
-    private var receiver: BroadcastReceiver? = null
-    private var timer: CountDownTimer? = null
-    private var mPhoneNumber: String? = null
-    private var requestCode: String? = null
-    private var referralCode: String? = null
-    private var maxOtpLength = 4
-    private var payableAmount = 0
-    private var smsSent = false
-    private var isResend = false
-    private var oneTapOtpRequest = false
-    private var isOTPAutoDetect = false
-    private var verifyPhoneCallback: VerifyPhoneCallback? = null
-    private var statusBarCallbackCallback: StatusBarCallback? = null
+class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBinding>() {
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        unpackBundle(savedInstanceState)
-        super.onViewCreated(view, savedInstanceState)
-        setupView()
-        setupViewModel()
-        setClickListeners()
-        setObserver()
-    }
+	private val GROFERS_LOGIN_REGEX = "[0-9]{4}"
+	private val ONE_TAP_LOGIN_REGEX = "[0-9]{6}"
+	private val ARG_PHONE_NUMBER = "phone_number"
+	private val ARG_SMS_SENT = "sms_sent"
+	private val ARG_RESEND_OTP = "sms_sent"
+	private val HIGHEST_PRIORITY = 999
+	private val RESEND_OTP_TIME_SECONDS = 30
+	private val VERIFICATION_CODE_LENGTH = 4
+	private var loginVM: LoginVM? = null
+	private var parentActivity: AppCompatActivity? = null
+	private var timer: CountDownTimer? = null
+	private var mPhoneNumber: String? = null
+	private var requestCode: String? = null
+	private var referralCode: String? = null
+	private var maxOtpLength = 4
+	private var payableAmount = 0
+	private var smsSent = false
+	private var isResend = false
+	private var oneTapOtpRequest = false
+	private var isOTPAutoDetect = false
+	private var verifyPhoneCallback: VerifyPhoneCallback? = null
+	private var statusBarCallbackCallback: StatusBarCallback? = null
 
-    fun setObserver() {
-        loginVM?.verifyOtpLd?.observe(viewLifecycleOwner) { responseBody: Verification ->
-            verifyPhoneCallback?.setReferralCode(referralCode)
-            verifyPhoneCallback?.onSuccessResponse(responseBody)
-            trackLoginSuccessful(EventConstants.Key.Login.OTP)
-            if (!CommonLib.isUserVerifiedByServer(responseBody)) {
-                binding.tvToastMessage.visibility = View.VISIBLE
-                binding.tvToastMessage.text = responseBody.message
-            }
-        }
-        loginVM?.requestOtpLd?.observe(viewLifecycleOwner) { (_, _, message1, isSuccess, isSmsSent, _) ->
-            if (isSuccess) {
-                message1?.let {
-                    context?.showToast(it)
-                }
-                smsSent = true
-                updateOtpTextLength()
-            }
-            if (!isSuccess || !isSmsSent) {
-                context?.showToast(getString(R.string.unable_to_request_otp))
-            }
-            binding.progress.visibility = View.GONE
-        }
-    }
+	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+		unpackBundle(savedInstanceState)
+		super.onViewCreated(view, savedInstanceState)
+		setupView()
+		setupViewModel()
+		setClickListeners()
+		setObserver()
+	}
 
-    fun trackLoginSuccessful(loginMode: String) {
-        val analyticMap = hashMapOf<String, Any?>()
-        analyticMap["login_method"] = loginMode
-        analyticMap["user_phone"] = PreferencesManager.get(
-            CommonLib.SharedPrefsKeys.USER_PHONE,
-            EventConstants.Value.DEFAULT_STRING
-        )
-        analyticMap["event_name"] = EventConstants.Key.Login.LOGIN_SUCCESSFUL
-        InteractionAnalytics.trackAction(analyticMap)
-    }
+	fun setObserver() {
+		loginVM?.verifyOtpLd?.observe(viewLifecycleOwner) { responseBody: Verification ->
+			verifyPhoneCallback?.setReferralCode(referralCode)
+			verifyPhoneCallback?.onSuccessResponse(responseBody)
+			trackLoginSuccessful(EventConstants.Key.Login.OTP)
+			if (!CommonLib.isUserVerifiedByServer(responseBody)) {
+				binding.tvToastMessage.visibility = View.VISIBLE
+				binding.tvToastMessage.text = responseBody.message
+			}
+		}
+		loginVM?.requestOtpLd?.observe(viewLifecycleOwner) { (_, _, message1, isSuccess, isSmsSent, _) ->
+			if (isSuccess) {
+				message1?.let {
+					context?.showToast(it)
+				}
+				smsSent = true
+				updateOtpTextLength()
+			}
+			if (!isSuccess || !isSmsSent) {
+				context?.showToast(getString(R.string.unable_to_request_otp))
+			}
+			binding.progress.visibility = View.GONE
 
-    fun setConfigureStatusBarCallback(statusBarCallback: StatusBarCallback) {
-        this.statusBarCallbackCallback = statusBarCallback
-    }
+		}
+	}
 
-    private fun setupViewModel() {
-        val supplier = Supplier { LoginVM(LoginRepo()) }
-        if (activity != null) {
-            loginVM = ViewModelProvider(
-                requireActivity(),
-                ViewModelProviderFactory(LoginVM::class.java, supplier)
-            ).get(
-                LoginVM::class.java
-            )
-        }
-    }
+	fun trackLoginSuccessful(loginMode: String) {
+		val analyticMap = hashMapOf<String, Any?>()
+		analyticMap["login_method"] = loginMode
+		analyticMap["user_phone"] = PreferencesManager.get(
+			CommonLib.SharedPrefsKeys.USER_PHONE, EventConstants.Value.DEFAULT_STRING
+		)
+		analyticMap["event_name"] = EventConstants.Key.Login.LOGIN_SUCCESSFUL
+		InteractionAnalytics.trackAction(analyticMap)
+	}
 
-    private fun unpackBundle(savedInstanceState: Bundle?) {
-        val bundle = savedInstanceState ?: arguments
-        if (bundle != null) {
-            mPhoneNumber = bundle.getString(ARG_PHONE_NUMBER)
-            smsSent = bundle.getBoolean(ARG_SMS_SENT, false)
-            isResend = bundle.getBoolean(ARG_RESEND_OTP, false)
-            payableAmount = bundle.getInt(CommonLib.BundleConstants.AMOUNT, 0)
-            oneTapOtpRequest =
-                bundle.getBoolean(CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, false)
-            referralCode = bundle.getString(CommonLib.BundleConstants.REFERRAL_CODE)
-        }
-    }
+	fun setConfigureStatusBarCallback(statusBarCallback: StatusBarCallback) {
+		this.statusBarCallbackCallback = statusBarCallback
+	}
 
-    fun trackResendOtpClicked() {
-        mPhoneNumber?.let {
-            InteractionAnalytics.trackClick(
-                hashMapOf(
-                    Pair(
-                        EventConstants.Key.PHONE_NUMBER,
-                        it
-                    )
-                )
-            )
-        }
-    }
+	private fun setupViewModel() {
+		val supplier = Supplier { LoginVM(LoginRepo()) }
+		if (activity != null) {
+			loginVM = ViewModelProvider(
+				requireActivity(), ViewModelProviderFactory(LoginVM::class.java, supplier)
+			).get(
+				LoginVM::class.java
+			)
+		}
+	}
 
-    private fun setupView() {
-        parentActivity?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
-        setHasOptionsMenu(true)
-        binding.verificationMsgText.text =
-            Html.fromHtml(resources.getString(R.string.otp_sent, mPhoneNumber))
-        showKeyboard(binding.otpEditText)
-        binding.otpEditText.addTextChangedListener(object : TextWatcher {
-            override fun beforeTextChanged(charSequence: CharSequence, i: Int, i2: Int, i3: Int) {}
-            override fun onTextChanged(charSequence: CharSequence, i: Int, i2: Int, i3: Int) {
-                binding.progress.visibility = View.GONE
-                if (charSequence.length == maxOtpLength) {
-                    verifyOtp(binding.otpEditText.text.toString())
-                }
-            }
+	private fun unpackBundle(savedInstanceState: Bundle?) {
+		val bundle = savedInstanceState ?: arguments
+		if (bundle != null) {
+			mPhoneNumber = bundle.getString(ARG_PHONE_NUMBER)
+			smsSent = bundle.getBoolean(ARG_SMS_SENT, false)
+			isResend = bundle.getBoolean(ARG_RESEND_OTP, false)
+			payableAmount = bundle.getInt(CommonLib.BundleConstants.AMOUNT, 0)
+			oneTapOtpRequest = bundle.getBoolean(CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, false)
+			referralCode = bundle.getString(CommonLib.BundleConstants.REFERRAL_CODE)
+		}
+	}
 
-            override fun afterTextChanged(editable: Editable) {}
-        })
-        binding.otpEditText.setOnEditorActionListener { _, _, _ ->
-            if (binding.otpEditText.text.toString().length == 4) {
-                verifyOtp(binding.otpEditText.text.toString())
-            }
-            true
-        }
-    }
+	fun trackResendOtpClicked() {
+		mPhoneNumber?.let {
+			InteractionAnalytics.trackClick(
+				hashMapOf(
+					Pair(
+						EventConstants.Key.PHONE_NUMBER, it
+					)
+				)
+			)
+		}
+	}
 
-    private fun updateOtpTextLength() {
-        val filterArray = arrayOfNulls<InputFilter>(1)
-        filterArray[0] = LengthFilter(maxOtpLength)
-        binding.otpEditText.filters = filterArray
-    }
+	private fun setupView() {
+		parentActivity?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
+		setHasOptionsMenu(true)
+		binding.verificationMsgText.text = Html.fromHtml(resources.getString(R.string.otp_sent, mPhoneNumber))
+		showKeyboard(binding.otpEditText)
+		binding.otpEditText.addTextChangedListener(object: TextWatcher {
+			override fun beforeTextChanged(charSequence: CharSequence, i: Int, i2: Int, i3: Int) {}
+			override fun onTextChanged(charSequence: CharSequence, i: Int, i2: Int, i3: Int) {
+				binding.progress.visibility = View.GONE
+				if (charSequence.length == maxOtpLength) {
+					verifyOtp(binding.otpEditText.text.toString())
+				}
+			}
 
-    private fun setClickListeners() {
-        binding.resendText.setOnClickListener {
-            trackResendOtpClicked()
-            initOtpRequest()
-        }
-    }
+			override fun afterTextChanged(editable: Editable) {}
+		})
+		binding.otpEditText.setOnEditorActionListener { _, _, _ ->
+			if (binding.otpEditText.text.toString().length == 4) {
+				verifyOtp(binding.otpEditText.text.toString())
+			}
+			true
+		}
+	}
 
-    override fun onAttach(activity: Activity) {
-        super.onAttach(activity)
-        if (activity is ActivityLogin) {
-            parentActivity = activity
-            verifyPhoneCallback = activity
-        } else throw ClassCastException(activity.javaClass.simpleName + " is not parent activity of FragmentCompleteRegistration")
-    }
+	private fun updateOtpTextLength() {
+		val filterArray = arrayOfNulls<InputFilter>(1)
+		filterArray[0] = LengthFilter(maxOtpLength)
+		binding.otpEditText.filters = filterArray
+	}
 
-    override fun onResume() {
-        super.onResume()
-        activity?.window?.let { WindowCompat.setDecorFitsSystemWindows(it, true) }
-        binding.otpEditText.setNumItems(4)
-        val text = binding.otpEditText.text.toString()
-        if (text.length in 1 until VERIFICATION_CODE_LENGTH) {
-            showKeyboard(binding.otpEditText)
-        }
-        val telMgr =
-            parentActivity?.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager
-        val mIsSimPresent = telMgr.simState == TelephonyManager.SIM_STATE_READY
-        val code = requireArguments().getString(ActivityLogin.VERIFICATION_CODE)
-        if (!TextUtils.isEmpty(code)) {
-            verifyOtp(code)
-        } else {
-            if (mIsSimPresent) {
-                registerFilter(IntentFilter("com.google.android.gms.auth.api.phone.SMS_RETRIEVED"))
-            }
-        }
-        if (!smsSent || isResend) {
-            initOtpRequest()
-        }
-    }
+	private fun setClickListeners() {
+		binding.resendText.setOnClickListener {
+			trackResendOtpClicked()
+			initOtpRequest()
+		}
+	}
 
-    private fun registerFilter(intentFilter: IntentFilter) {
-        intentFilter.priority = HIGHEST_PRIORITY
-        receiver = SmsListener()
-        parentActivity?.registerReceiver(receiver, intentFilter)
-    }
+	override fun onAttach(activity: Activity) {
+		super.onAttach(activity)
+		if (activity is ActivityLogin) {
+			parentActivity = activity
+			verifyPhoneCallback = activity
+		} else throw ClassCastException(activity.javaClass.simpleName + " is not parent activity of FragmentCompleteRegistration")
+	}
 
-    override fun onPause() {
-        hideKeyboard(binding.otpEditText)
-        super.onPause()
-    }
+	override fun onResume() {
+		super.onResume()
+		activity?.window?.let { WindowCompat.setDecorFitsSystemWindows(it, true) }
+		binding.otpEditText.setNumItems(4)
+		val text = binding.otpEditText.text.toString()
+		if (text.length in 1 until VERIFICATION_CODE_LENGTH) {
+			showKeyboard(binding.otpEditText)
+		}
+		val code = requireArguments().getString(ActivityLogin.VERIFICATION_CODE)
+		if (!TextUtils.isEmpty(code)) {
+			verifyOtp(code)
+		} else {
+			registerFilter(IntentFilter(SmsRetriever.SMS_RETRIEVED_ACTION))
+		}
+		if (!smsSent || isResend) {
+			initOtpRequest()
+		}
+	}
 
-    override fun onStop() {
-        super.onStop()
-        if (receiver != null) {
-            parentActivity?.unregisterReceiver(receiver)
-            receiver = null
-        }
-    }
+	private fun isSimPresent() =
+		(parentActivity?.getSystemService(Context.TELEPHONY_SERVICE) as? TelephonyManager)?.simState == TelephonyManager.SIM_STATE_READY
 
-    override fun onDestroy() {
-        super.onDestroy()
-        if (timer != null) timer?.cancel()
-    }
+	private fun registerFilter(intentFilter: IntentFilter) {
+		if (isSimPresent()) {
+			intentFilter.priority = HIGHEST_PRIORITY
+			parentActivity?.registerReceiver(smsListener, intentFilter)
+		}
+	}
 
-    override fun onSaveInstanceState(outstate: Bundle) {
-        super.onSaveInstanceState(outstate)
-        outstate.putBoolean(ARG_SMS_SENT, smsSent)
-        outstate.putBoolean(ARG_RESEND_OTP, isResend)
-        outstate.putString(ARG_PHONE_NUMBER, mPhoneNumber)
-        outstate.putBoolean(CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, oneTapOtpRequest)
-        outstate.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
-        outstate.putString(CommonLib.BundleConstants.REFERRAL_CODE, referralCode)
-    }
+	override fun onPause() {
+		hideKeyboard(binding.otpEditText)
+		super.onPause()
+	}
 
-    fun requestOtp() {
-        startSmsRetriever()
-        isResend = false
-    }
+	override fun onStop() {
+		super.onStop()
+		if (isSimPresent()) {
+			parentActivity?.unregisterReceiver(smsListener)
+		}
+	}
 
-    private fun startSmsRetriever() {
-        val client = SmsRetriever.getClient(
-            requireContext()
-        )
-        val task = client.startSmsRetriever()
-        task.addOnCompleteListener {
-            initiateOtpRequest()
-        }
-    }
+	override fun onDestroy() {
+		super.onDestroy()
+		if (timer != null) timer?.cancel()
+	}
 
-    private fun initiateOtpRequest() {
-        requestNormalOtp()
-    }
+	override fun onSaveInstanceState(outstate: Bundle) {
+		super.onSaveInstanceState(outstate)
+		outstate.putBoolean(ARG_SMS_SENT, smsSent)
+		outstate.putBoolean(ARG_RESEND_OTP, isResend)
+		outstate.putString(ARG_PHONE_NUMBER, mPhoneNumber)
+		outstate.putBoolean(CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, oneTapOtpRequest)
+		outstate.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
+		outstate.putString(CommonLib.BundleConstants.REFERRAL_CODE, referralCode)
+	}
 
-    private fun requestNormalOtp() {
-        if (loginVM == null) return
-        mPhoneNumber?.let { loginVM?.requestOtp(it) }
-    }
+	private fun requestOtp() {
+		startSmsRetriever()
+		isResend = false
+	}
 
-    private fun verifyOtp() {
-        verifyNormalOtp()
-    }
+	private fun startSmsRetriever() {
+		val client = SmsRetriever.getClient(
+			requireContext()
+		)
+		val task = client.startSmsRetriever()
+		task.addOnCompleteListener {
+			initiateOtpRequest()
+		}
+		task.addOnFailureListener {
+			if (it is ApiException) {
+				client.startSmsUserConsent(null)
+			} else {
+				Timber.e(it)
+			}
+		}
+	}
 
-    private fun verifyNormalOtp() {
-        if (loginVM == null) return
-        requestCode?.let {
-            mPhoneNumber?.let { phoneNumber ->
-                loginVM?.verifyOtp(
-                    it,
-                    phoneNumber
-                )
-            }
-        }
-    }
+	private fun initiateOtpRequest() {
+		requestNormalOtp()
+	}
 
-    private fun verifyOtp(otp: String?) {
-        if (!TextUtils.isEmpty(otp)) {
-            requestCode = otp
-            verifyOtp()
-        } else if (verifyVerificationCodeLength(binding.otpEditText.text.toString())) {
-            requestCode = binding.otpEditText.text.toString().trim { it <= ' ' }
-            verifyOtp()
-        } else {
-            binding.tvToastMessage.visibility = View.VISIBLE
-            binding.tvToastMessage.text =
-                "please enter a valid verification code of $maxOtpLength digits"
-        }
-    }
+	private fun requestNormalOtp() {
+		if (loginVM == null) return
+		mPhoneNumber?.let { loginVM?.requestOtp(it) }
+	}
 
-    fun verifyVerificationCodeLength(verificationCode: String): Boolean {
-        return verificationCode.trim { it <= ' ' }.length == VERIFICATION_CODE_LENGTH
-    }
+	private fun verifyOtp() {
+		verifyNormalOtp()
+	}
 
-    private fun initOtpRequest() {
-        restartTimerForOTP()
-        requestOtp()
-    }
+	private fun verifyNormalOtp() {
+		if (loginVM == null) return
+		requestCode?.let {
+			mPhoneNumber?.let { phoneNumber ->
+				loginVM?.verifyOtp(
+					it, phoneNumber
+				)
+			}
+		}
+	}
 
-    private fun restartTimerForOTP() {
-        binding.resendText.text = resources.getString(R.string.resend_otp_in)
-        binding.resendText.setTextColor(resources.getColor(R.color.grey))
-        binding.resendText.isEnabled = false
-        timer = object : CountDownTimer(
-            RESEND_OTP_TIME_SECONDS * CommonLib.MS_IN_SECOND,
-            CommonLib.MS_IN_SECOND
-        ) {
-            @SuppressLint("StringFormatMatches")
-            override fun onTick(millisLeft: Long) {
+	private fun verifyOtp(otp: String?) {
+		if (!TextUtils.isEmpty(otp)) {
+			requestCode = otp
+			verifyOtp()
+		} else if (verifyVerificationCodeLength(binding.otpEditText.text.toString())) {
+			requestCode = binding.otpEditText.text.toString().trim { it <= ' ' }
+			verifyOtp()
+		} else {
+			binding.tvToastMessage.visibility = View.VISIBLE
+			binding.tvToastMessage.text = "please enter a valid verification code of $maxOtpLength digits"
+		}
+	}
 
-                if (isResumed) {
-                    if (millisLeft / 1000 == 0L) {
-                        binding.resendText.text = resources.getString(R.string.resend_sms)
-                        context?.let {
-                            binding.resendText.setTextColor(
-                                ResourceThemeResolver.getThemedColorFromAttr(
-                                    it, R.attr.themeColor500
-                                )
-                            )
-                        }
-                    } else {
-                        binding.resendText.text =
-                            resources.getString(R.string.resend_sms_in, millisLeft / 1000)
-                    }
-                    if (millisLeft < CommonLib.MS_IN_SECOND) onFinish() else {
-                        binding.tvToastMessage.text =
-                            String.format("%d sec", millisLeft / CommonLib.MS_IN_SECOND)
-                    }
-                }
-            }
+	fun verifyVerificationCodeLength(verificationCode: String): Boolean {
+		return verificationCode.trim { it <= ' ' }.length == VERIFICATION_CODE_LENGTH
+	}
 
-            override fun onFinish() {
-                if (isResumed) {
-                    binding.tvToastMessage.text = resources.getString(R.string.didnt_receive_code)
-                    binding.tvToastMessage.setTextColor(resources.getColor(R.color.grofers_green))
-                    binding.tvToastMessage.text = resources.getString(R.string.resend_otp)
-                    binding.resendText.isEnabled = true
-                }
-            }
-        }.start()
-    }
+	private fun initOtpRequest() {
+		restartTimerForOTP()
+		requestOtp()
+	}
 
-    inner class SmsListener : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            val bundle = intent.extras
-            if (bundle != null) {
-                lifecycleScope.launchWhenResumed {
-                    if (SmsRetriever.SMS_RETRIEVED_ACTION == intent.action) readSmsThroughRetriever(
-                        bundle
-                    )
-                }
-            }
-        }
+	private fun restartTimerForOTP() {
+		binding.resendText.text = resources.getString(R.string.resend_otp_in)
+		binding.resendText.setTextColor(resources.getColor(R.color.grey))
+		binding.resendText.isEnabled = false
+		timer = object: CountDownTimer(
+			RESEND_OTP_TIME_SECONDS * CommonLib.MS_IN_SECOND, CommonLib.MS_IN_SECOND
+		) {
+			@SuppressLint("StringFormatMatches")
+			override fun onTick(millisLeft: Long) {
 
-        private fun readSmsThroughRetriever(bundle: Bundle) {
-            val status = bundle[SmsRetriever.EXTRA_STATUS] as? Status
-            when (status?.statusCode) {
-                CommonStatusCodes.SUCCESS -> {
-                    val message = bundle[SmsRetriever.EXTRA_SMS_MESSAGE] as? String ?: return
-                    if (!TextUtils.isEmpty(message)) {
-                        val matcher =
-                            Pattern.compile(if (oneTapOtpRequest) ONE_TAP_LOGIN_REGEX else GROFERS_LOGIN_REGEX)
-                                .matcher(message)
-                        if (matcher.find()) {
-                            requestCode = matcher.group().trim { it <= ' ' }
-                            binding.otpEditText.setText(requestCode)
-                            isOTPAutoDetect = true
-                        } else {
-                            binding.progress.visibility = View.GONE
-                            context?.showToast(getString(R.string.cant_read_otp))
-                        }
-                    }
-                }
-                CommonStatusCodes.TIMEOUT -> {
-                    // Waiting for SMS timed out (5 minutes)
-                    binding.progress.visibility = View.GONE
-                    context?.showToast(getString(R.string.request_timed_out))
-                }
-            }
-        }
-    }
+				if (isResumed) {
+					if (millisLeft / 1000 == 0L) {
+						binding.resendText.text = resources.getString(R.string.resend_sms)
+						context?.let {
+							binding.resendText.setTextColor(
+								ResourceThemeResolver.getThemedColorFromAttr(
+									it, R.attr.themeColor500
+								)
+							)
+						}
+					} else {
+						binding.resendText.text = resources.getString(R.string.resend_sms_in, millisLeft / 1000)
+					}
+					if (millisLeft < CommonLib.MS_IN_SECOND) onFinish() else {
+						binding.tvToastMessage.text = String.format("%d sec", millisLeft / CommonLib.MS_IN_SECOND)
+					}
+				}
+			}
 
-    override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentCompleteregBinding
-        get() = FragmentCompleteregBinding::inflate
+			override fun onFinish() {
+				if (isResumed) {
+					binding.tvToastMessage.text = resources.getString(R.string.didnt_receive_code)
+					binding.tvToastMessage.setTextColor(resources.getColor(R.color.grofers_green))
+					binding.tvToastMessage.text = resources.getString(R.string.resend_otp)
+					binding.resendText.isEnabled = true
+				}
+			}
+		}.start()
+	}
 
-    override fun setup() {
-        statusBarCallbackCallback?.update(
-            QdStatusBarConfig(
-                QdStatusBarConfig.StatusBarColorType.LIGHT,
-                ResourceUtils.getColor(R.color.GRC9)
-            )
-        )
-        return
-    }
+	private fun readSmsThroughRetriever(message: String?) {
+		message.getNotEmpty()?.let {
+			val matcher =
+				Pattern.compile(if (oneTapOtpRequest) ONE_TAP_LOGIN_REGEX else GROFERS_LOGIN_REGEX).matcher(it)
+			if (matcher.find()) {
+				requestCode = matcher.group().trim { it <= ' ' }
+				binding.otpEditText.setText(requestCode)
+				isOTPAutoDetect = true
+			} else {
+				binding.progress.visibility = View.GONE
+				context?.showToast(getString(R.string.cant_read_otp))
+			}
+		}
+	}
 
-    override fun getInitialScreenTitle(): String = getString(R.string.otp_verification_title)
+	private val getResultForSmsConsentRequest =
+		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+			if (result.resultCode == Activity.RESULT_OK && result.data != null) {
+				val message = result.data?.getStringExtra(SmsRetriever.EXTRA_SMS_MESSAGE)
+				readSmsThroughRetriever(message)
+			}
+		}
 
-    override fun getBaseViewModel(): BaseViewModel? {
-        return null
-    }
+	private val smsListener = object: BroadcastReceiver() {
+		override fun onReceive(context: Context?, intent: Intent?) {
+			if (SmsRetriever.SMS_RETRIEVED_ACTION == intent?.action) {
+				val extras = intent.extras
+				val smsRetrieverStatus = extras?.get(SmsRetriever.EXTRA_STATUS) as? Status
+				when (smsRetrieverStatus?.statusCode) {
+					CommonStatusCodes.SUCCESS -> {
+						intent.getStringExtra(SmsRetriever.EXTRA_SMS_MESSAGE)?.let {
+							readSmsThroughRetriever(it)
+						} ?: kotlin.run {
+							try {
+								val consentIntent = extras.getParcelable<Intent>(SmsRetriever.EXTRA_CONSENT_INTENT)
+								getResultForSmsConsentRequest.launch(consentIntent)
+							} catch (e: ActivityNotFoundException) {
+								Timber.e(e)
+							}
+						}
+					}
+					CommonStatusCodes.TIMEOUT -> {
+						// Waiting for SMS timed out (5 minutes)
+						binding.progress.visibility = View.GONE
+						context?.showToast(getString(R.string.request_timed_out))
+					}
+				}
+			}
+		}
+	}
 
-    override fun getScreenVisitMode(): ScreenVisitTrackMode {
-        return ScreenVisitTrackMode.AUTO
-    }
+	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentCompleteregBinding
+		get() = FragmentCompleteregBinding::inflate
 
-    override fun getScreenEventName(): String? {
-        return ScreenEventName.LoginRegistrationScreen.event
-    }
+	override fun setup() {
+		statusBarCallbackCallback?.update(
+			QdStatusBarConfig(
+				QdStatusBarConfig.StatusBarColorType.LIGHT, ResourceUtils.getColor(R.color.GRC9)
+			)
+		)
+		return
+	}
 
-    override fun getCustomScreenProperties(): HashMap<String, Any?>? {
-        return hashMapOf(Pair(Constants.PHONE_NUMBER, mPhoneNumber))
-    }
+	override fun getInitialScreenTitle(): String = getString(R.string.otp_verification_title)
 
-    override fun getScreenType(): ScreenType {
-        return ScreenType.LoginRegistrationScreen
-    }
+	override fun getBaseViewModel(): BaseViewModel? {
+		return null
+	}
+
+	override fun getScreenVisitMode(): ScreenVisitTrackMode {
+		return ScreenVisitTrackMode.AUTO
+	}
+
+	override fun getScreenEventName(): String {
+		return ScreenEventName.LoginRegistrationScreen.event
+	}
+
+	override fun getCustomScreenProperties(): HashMap<String, Any?> {
+		return hashMapOf(Pair(Constants.PHONE_NUMBER, mPhoneNumber))
+	}
+
+	override fun getScreenType(): ScreenType {
+		return ScreenType.LoginRegistrationScreen
+	}
 }

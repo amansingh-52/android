@@ -7,30 +7,30 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.databinding.ActivityWalletBinding
 
-class WalletActivity : BaseActivity<ActivityWalletBinding>() {
+class WalletActivity: BaseActivity<ActivityWalletBinding>() {
 
-    override val bindingInflater: (LayoutInflater) -> ActivityWalletBinding
-        get() = ActivityWalletBinding::inflate
+	override val bindingInflater: (LayoutInflater) -> ActivityWalletBinding
+		get() = ActivityWalletBinding::inflate
 
-    companion object {
-        const val ID_WALLET = 100
-        private const val TAG_WALLET = "wallet"
+	companion object {
 
-        fun getModel() = object : QDPageModel {
-            override val clazz: Class<*>
-                get() = WalletActivity::class.java
-        }
-    }
+		const val ID_WALLET = 100
+		private const val TAG_WALLET = "wallet"
 
-    override fun setup() {
-        loadFragment(null, ID_WALLET, TAG_WALLET)
-    }
+		fun getModel() = object: QDPageModel {
+			override val clazz: Class<*>
+				get() = WalletActivity::class.java
+		}
+	}
 
-    override fun loadFragment(bundle: Bundle?, fragmentId: Int, tag: String?) {
-        super.loadFragment(bundle, fragmentId, tag)
-        val fragment = WalletFragment()
-        fragment.arguments = bundle
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.container, fragment, tag).commit()
-    }
+	override fun setup() {
+		loadFragment(null, ID_WALLET, TAG_WALLET)
+	}
+
+	override fun loadFragment(bundle: Bundle?, fragmentId: Int, tag: String?) {
+		super.loadFragment(bundle, fragmentId, tag)
+		val fragment = WalletFragment()
+		fragment.arguments = bundle
+		supportFragmentManager.beginTransaction().replace(R.id.container, fragment, tag).commit()
+	}
 }

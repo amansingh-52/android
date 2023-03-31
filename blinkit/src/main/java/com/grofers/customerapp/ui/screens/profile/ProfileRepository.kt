@@ -29,94 +29,81 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-class ProfileRepository @Inject constructor() :
-    BaseRepository<ProfileResponse, ProfileApi>(
-        ProfileApi::class.java,
-        NetworkConstants.BLINKIT_TAG
-    ) {
+class ProfileRepository @Inject constructor(): BaseRepository<ProfileResponse, ProfileApi>(
+	ProfileApi::class.java, NetworkConstants.BLINKIT_TAG
+) {
 
-    override suspend fun fetchPageDataFromApi(
-        apiParams: ApiParams?,
-        forceRefresh: Boolean
-    ): ProfileResponse {
-        return fetchMockProfile(getEmptyProfileJsonFromAssets())
-    }
+	override suspend fun fetchPageDataFromApi(
+		apiParams: ApiParams?, forceRefresh: Boolean
+	): ProfileResponse {
+		return fetchMockProfile(getEmptyProfileJsonFromAssets())
+	}
 
-    suspend fun fetchMockProfile(emptyJsonString: String): ProfileResponse =
-        withContext(Dispatchers.IO) {
-            Gson().fromJson(emptyJsonString, ProfileResponse::class.java)
-        }
+	suspend fun fetchMockProfile(emptyJsonString: String): ProfileResponse = withContext(Dispatchers.IO) {
+		Gson().fromJson(emptyJsonString, ProfileResponse::class.java)
+	}
 
-    override fun transformData(data: ProfileResponse): RvListHolder {
-        val transformItems: MutableList<UniversalRvData>? =
-            data.sideMenuData?.let { CurateProfileData().curateData(ProfileData.create(it)) }
-        if(ProfileBanner.referralProperties != null && LoginSignUpUtils.isUserLoggedIn()){
-            transformItems?.add(
-                0,
-                getReferralBanner()
-            )
-        }
-        return CuratedDataHolder(transformItems ?: mutableListOf())
-    }
+	override fun transformData(data: ProfileResponse): RvListHolder {
+		val transformItems: MutableList<UniversalRvData>? =
+			data.sideMenuData?.let { CurateProfileData().curateData(ProfileData.create(it)) }
+		if (ProfileBanner.referralProperties != null && LoginSignUpUtils.isUserLoggedIn()) {
+			transformItems?.add(
+				0, getReferralBanner()
+			)
+		}
+		return CuratedDataHolder(transformItems ?: mutableListOf())
+	}
 
-    private fun getEmptyProfileJsonFromAssets(): String {
-        if (LoginSignUpUtils.isUserLoggedIn()) return BlinkitApplication.applicationContext()
-            ?.let { ctx ->
-                ctx.assets.open("profile/profile-blinkit.json").bufferedReader()
-                    .use { it.readText() }
-            } ?: ""
-        return BlinkitApplication.applicationContext()?.let { ctx ->
-            ctx.assets.open("profile/profile-logout.json").bufferedReader()
-                .use { it.readText() }
-        } ?: ""
-    }
+	private fun getEmptyProfileJsonFromAssets(): String {
+		if (LoginSignUpUtils.isUserLoggedIn()) return BlinkitApplication.applicationContext()?.let { ctx ->
+			ctx.assets.open("profile/profile-blinkit.json").bufferedReader().use { it.readText() }
+		} ?: ""
+		return BlinkitApplication.applicationContext()?.let { ctx ->
+			ctx.assets.open("profile/profile-logout.json").bufferedReader().use { it.readText() }
+		} ?: ""
+	}
 
+	private fun getReferralBanner(): UniversalRvData {
+		return ImageTextSnippetDataType13(
+			image = ProfileBanner.referralProperties?.image?.let { it1 ->
+				ImageData(
+					url = it1, aspectRatio = 3.82f
+				)
+			},
+			clickAction = ActionItemData(
+				actionData = BlinkitDeeplinkActionData(ProfileBanner.referralProperties?.deeplink)
+			),
+		).apply {
+			trackingDataList = UniversalTransformer.getTrackingDataList(
+				SnippetTrackingMeta(
+					parentMeta = getReferralBannerEvents()
+				)
+			)
+		}
+	}
 
-    private fun getReferralBanner(): UniversalRvData {
-        return ImageTextSnippetDataType13(
-            image = ProfileBanner.referralProperties?.image?.let { it1 ->
-                ImageData(
-                    url = it1,
-                    aspectRatio = 3.82f
-                )
-            },
-            clickAction = ActionItemData(
-                actionData = BlinkitDeeplinkActionData(ProfileBanner.referralProperties?.deeplink)
-            ),
-        ).apply {
-            trackingDataList = UniversalTransformer.getTrackingDataList(
-                SnippetTrackingMeta(
-                    parentMeta = getReferralBannerEvents()
-                )
-            )
-        }
-    }
-
-    private fun getReferralBannerEvents(): BaseTrackingData {
-        return BaseTrackingData(
-            impressionMap = hashMapOf(
-                Pair(
-                    Constants.EVENT_NAME,
-                    AnalyticsEvent.ReferralBannerShown.event
-                )
-            ),
-            clickMap = hashMapOf(
-                Pair(
-                    Constants.EVENT_NAME,
-                    AnalyticsEvent.ReferralBannerClicked.event
-                )
-            ),
-            entrySourceMap = AnalyticsHelper.getEntrySourceMap(
-                WidgetMeta(
-                    name = "profile"
-                )
-            ),
-            commonAttributes = hashMapOf(
-                Pair(
-                    Constants.STATE,
-                    EventConstants.Value.NO_REWARDS
-                )
-            ),
-        )
-    }
+	private fun getReferralBannerEvents(): BaseTrackingData {
+		return BaseTrackingData(
+			impressionMap = hashMapOf(
+				Pair(
+					Constants.EVENT_NAME, AnalyticsEvent.ReferralBannerShown.event
+				)
+			),
+			clickMap = hashMapOf(
+				Pair(
+					Constants.EVENT_NAME, AnalyticsEvent.ReferralBannerClicked.event
+				)
+			),
+			entrySourceMap = AnalyticsHelper.getEntrySourceMap(
+				WidgetMeta(
+					name = "profile"
+				)
+			),
+			commonAttributes = hashMapOf(
+				Pair(
+					Constants.STATE, EventConstants.Value.NO_REWARDS
+				)
+			),
+		)
+	}
 }

@@ -29,97 +29,96 @@ import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
  * Created by shubhamgupta on {01/03/22}
  */
 
-abstract class ViewBindingBottomSheetFragment<VB : ViewBinding> : BaseBottomSheetFragment() {
+abstract class ViewBindingBottomSheetFragment<VB: ViewBinding>: BaseBottomSheetFragment() {
 
-    private var _binding: ViewBinding? = null
-    abstract val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> VB
+	private var _binding: ViewBinding? = null
+	abstract val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> VB
 
-    @Suppress("UNCHECKED_CAST")
-    protected val binding: VB
-        get() = _binding as VB
+	@Suppress("UNCHECKED_CAST")
+	protected val binding: VB
+		get() = _binding as VB
 
-    override fun onCreateView(
-        inflater: LayoutInflater,
-        container: ViewGroup?,
-        savedInstanceState: Bundle?
-    ): View? {
-        super.onCreateView(inflater, container, savedInstanceState)
-        _binding = bindingInflater.invoke(inflater, container, false)
-        dialog?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
-        return requireNotNull(_binding).root
-    }
+	override fun onCreateView(
+		inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?
+	): View? {
+		super.onCreateView(inflater, container, savedInstanceState)
+		_binding = bindingInflater.invoke(inflater, container, false)
+		dialog?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
+		return requireNotNull(_binding).root
+	}
 
-    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        super.onViewCreated(view, savedInstanceState)
-        afterViewCreated()
-    }
+	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+		super.onViewCreated(view, savedInstanceState)
+		afterViewCreated()
+	}
 
-    override fun onCancel(dialog: DialogInterface) {
-        super.onCancel(dialog)
-        onBottomSheetCancel()
-    }
+	override fun onCancel(dialog: DialogInterface) {
+		super.onCancel(dialog)
+		onBottomSheetCancel()
+	}
 
-    override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
-        val dialog = object : BottomSheetDialog(requireActivity(), theme) {
-            @SuppressLint("MissingSuperCall")
-            override fun onBackPressed() {
-                onBottomSheetBackPress()
-            }
-        }
-        /**
-         * There's an issue with some of the devices (eg: Poco) where the navigation bar behaviour is odd and icons are not visible.
-         * This is a fix for the issue. It works on all devices.
-         */
-        if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M) {
-            setNavigationBarColor(dialog)
-        }
-        return dialog
-    }
+	override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
+		val dialog = object: BottomSheetDialog(requireActivity(), theme) {
+			@SuppressLint("MissingSuperCall")
+			override fun onBackPressed() {
+				onBottomSheetBackPress()
+			}
+		}
+		/**
+		 * There's an issue with some of the devices (eg: Poco) where the navigation bar behaviour is odd and icons are not visible.
+		 * This is a fix for the issue. It works on all devices.
+		 */
+		if (Build.VERSION.SDK_INT > Build.VERSION_CODES.M) {
+			setNavigationBarColor(dialog)
+		}
+		return dialog
+	}
 
-    @RequiresApi(api = Build.VERSION_CODES.M)
-    private fun setNavigationBarColor(@NonNull dialog: Dialog) {
-        dialog.window?.apply {
-            val metrics = DisplayMetrics()
-            windowManager.defaultDisplay.getMetrics(metrics)
+	@RequiresApi(api = Build.VERSION_CODES.M)
+	private fun setNavigationBarColor(@NonNull dialog: Dialog) {
+		dialog.window?.apply {
+			val metrics = DisplayMetrics()
+			windowManager.defaultDisplay.getMetrics(metrics)
 
-            val navigationBarDrawable = GradientDrawable()
-            navigationBarDrawable.shape = GradientDrawable.RECTANGLE
-            navigationBarDrawable.setColor(activity?.window?.navigationBarColor ?: Color.WHITE)
+			val navigationBarDrawable = GradientDrawable()
+			navigationBarDrawable.shape = GradientDrawable.RECTANGLE
+			navigationBarDrawable.setColor(activity?.window?.navigationBarColor ?: Color.WHITE)
 
-            val layers = arrayOf<Drawable>(GradientDrawable(), navigationBarDrawable)
+			val layers = arrayOf<Drawable>(GradientDrawable(), navigationBarDrawable)
 
-            val windowBackground = LayerDrawable(layers)
-            windowBackground.setLayerInsetTop(1, metrics.heightPixels)
+			val windowBackground = LayerDrawable(layers)
+			windowBackground.setLayerInsetTop(1, metrics.heightPixels)
 
-            setBackgroundDrawable(windowBackground)
-        }
-    }
+			setBackgroundDrawable(windowBackground)
+		}
+	}
 
-    abstract fun afterViewCreated()
+	abstract fun afterViewCreated()
 
-    open fun onBottomSheetCancel() {}
+	open fun onBottomSheetCancel() {}
 
-    open fun onBottomSheetBackPress() {
-        dialog?.dismiss()
-    }
+	open fun onBottomSheetBackPress() {
+		dialog?.dismiss()
+	}
 
-    override fun onDestroyView() {
-        super.onDestroyView()
-        _binding = null
-    }
+	override fun onDestroyView() {
+		super.onDestroyView()
+		_binding = null
+	}
 
-    protected fun getSpacingConfigProvider(adapter: UniversalAdapter): SpacingConfigDecoration.SpacingConfigurationProvider {
-        return SpacingConfigExtProvider(
-            adapter,
-            getSpacingHelper(adapter)
-        )
-    }
+	protected fun getSpacingConfigProvider(
+		adapter: UniversalAdapter
+	): SpacingConfigDecoration.SpacingConfigurationProvider {
+		return SpacingConfigExtProvider(
+			adapter, getSpacingHelper(adapter)
+		)
+	}
 
-    protected open fun getSpacingHelper(adapter: UniversalAdapter): SpacingHelper {
-        return SpacingHelper()
-    }
+	protected open fun getSpacingHelper(adapter: UniversalAdapter): SpacingHelper {
+		return SpacingHelper()
+	}
 
-    protected fun isInResumedState(): Boolean {
-        return lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
-    }
+	protected fun isInResumedState(): Boolean {
+		return lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
+	}
 }

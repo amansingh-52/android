@@ -14,49 +14,49 @@ import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesVie
 import com.grofers.quickdelivery.base.ViewBindingActivity
 import java.io.Serializable
 
-class UserAddressesActivity : ViewBindingActivity<ActivityUserAddressesBinding>() {
+class UserAddressesActivity: ViewBindingActivity<ActivityUserAddressesBinding>() {
 
-    private val viewModel: UserAddressesViewModel by lazy {
-        val supplier: Supplier<UserAddressesViewModel> = Supplier<UserAddressesViewModel> {
-            UserAddressesViewModel(LocationRepo())
-        }
-        ViewModelProvider(
-            this,
-            ViewModelProviderFactory(UserAddressesViewModel::class.java, supplier)
-        ).get(UserAddressesViewModel::class.java)
-    }
+	private val viewModel: UserAddressesViewModel by lazy {
+		val supplier: Supplier<UserAddressesViewModel> = Supplier<UserAddressesViewModel> {
+			UserAddressesViewModel(LocationRepo())
+		}
+		ViewModelProvider(
+			this, ViewModelProviderFactory(UserAddressesViewModel::class.java, supplier)
+		).get(UserAddressesViewModel::class.java)
+	}
 
-    override val bindingInflater: (LayoutInflater) -> ActivityUserAddressesBinding
-        get() = ActivityUserAddressesBinding::inflate
+	override val bindingInflater: (LayoutInflater) -> ActivityUserAddressesBinding
+		get() = ActivityUserAddressesBinding::inflate
 
-    override fun setup() {
-        supportFragmentManager.openFragment(
-            UserAddressesFragment.newInstance(),
-            binding.fragmentContainer.id
-        )
-    }
+	override fun setup() {
+		supportFragmentManager.openFragment(
+			UserAddressesFragment.newInstance(), binding.fragmentContainer.id
+		)
+	}
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == MapActivity.REQUEST_CODE && resultCode == MapActivity.ADDRESS_CHANGED) {
-            viewModel.fetchUserAddresses()
-        }
-    }
+	override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+		super.onActivityResult(requestCode, resultCode, data)
+		if (requestCode == MapActivity.REQUEST_CODE && resultCode == MapActivity.ADDRESS_CHANGED) {
+			viewModel.fetchUserAddresses()
+		}
+	}
 
-    companion object {
-        private const val REQUEST_CODE = 2200
+	companion object {
 
-        fun getModel(): UserAddressModel {
-            return UserAddressModel(
-                requestCode = REQUEST_CODE
-            )
-        }
-    }
+		private const val REQUEST_CODE = 2200
+
+		fun getModel(): UserAddressModel {
+			return UserAddressModel(
+				requestCode = REQUEST_CODE
+			)
+		}
+	}
 }
 
 data class UserAddressModel(
-    override var requestCode: Int? = null
-) : Serializable, QDPageCustomModel() {
-    override val clazz: Class<*>
-        get() = UserAddressesActivity::class.java
+	override var requestCode: Int? = null
+): Serializable, QDPageCustomModel() {
+
+	override val clazz: Class<*>
+		get() = UserAddressesActivity::class.java
 }

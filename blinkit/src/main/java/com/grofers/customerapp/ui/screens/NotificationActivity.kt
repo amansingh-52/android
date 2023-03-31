@@ -25,88 +25,89 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class NotificationActivity : BaseActivity<ActivityNotificationBinding>(), CTInboxListener {
+class NotificationActivity: BaseActivity<ActivityNotificationBinding>(), CTInboxListener {
 
-    private var cleverTapDefaultInstance: CleverTapAPI? = null
+	private var cleverTapDefaultInstance: CleverTapAPI? = null
 
-    @Inject
-    lateinit var remoteConfigUtils: RemoteConfigUtils
+	@Inject
+	lateinit var remoteConfigUtils: RemoteConfigUtils
 
+	override val bindingInflater: (LayoutInflater) -> ActivityNotificationBinding
+		get() = ActivityNotificationBinding::inflate
 
-    override val bindingInflater: (LayoutInflater) -> ActivityNotificationBinding
-        get() = ActivityNotificationBinding::inflate
+	private fun initializeActionBar() {
+		binding.includeToolbarSearch.apply {
+			setToolbarTitle(getString(R.string.my_inbox))
+			setCallback(toolbarCallback)
+		}
+	}
 
-    private fun initializeActionBar() {
-        binding.includeToolbarSearch.apply {
-            setToolbarTitle(getString(R.string.my_inbox))
-            setCallback(toolbarCallback)
-        }
-    }
+	override fun onOptionsItemSelected(item: MenuItem): Boolean {
+		if (item.itemId == android.R.id.home) onBackPressed()
+		return super.onOptionsItemSelected(item)
+	}
 
-    override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == android.R.id.home) onBackPressed()
-        return super.onOptionsItemSelected(item)
-    }
-
-    override fun inboxDidInitialize() {
-        cleverTapDefaultInstance?.apply {
-            if (inboxMessageCount > 0) {
-                CTInboxStyleConfig().apply {
-                    val context = this@NotificationActivity
+	override fun inboxDidInitialize() {
+		cleverTapDefaultInstance?.apply {
+			if (inboxMessageCount > 0) {
+				CTInboxStyleConfig().apply {
+					val context = this@NotificationActivity
 //                    navBarTitleColor = context.getString(R.color.white)
 //                    backButtonColor = context.getString( R.color.white)
-                    navBarTitle = context.getString(R.string.my_inbox)
+					navBarTitle = context.getString(R.string.my_inbox)
 //                    navBarColor = context.getString(R.color.searchbar)
 //                    inboxBackgroundColor = context.getString(R.color.white)
-                    cleverTapDefaultInstance?.showAppInbox(this)
-                }
-                finish()
-            }
-        }
-    }
+					cleverTapDefaultInstance?.showAppInbox(this)
+				}
+				finish()
+			}
+		}
+	}
 
-    override fun inboxMessagesDidUpdate() {}
+	override fun inboxMessagesDidUpdate() {}
 
-    override fun setup() {
+	override fun setup() {
 
-        val noNotificationData: DialogBoxData = remoteConfigUtils.noNotificationData
-        binding.nitroOverlay.apply {
-            visibility = View.VISIBLE
-            setItem(NitroOverlayData().apply {
-                overlayType = OverlayType.NO_CONTENT_VIEW
-                overlaySizeType = OverlaySizeType.FULL_SCREEN
-                ncvData = NoContentViewData(
-                    NoContentViewType.TYPE_CUSTOM,
-                    imageDrawableId = R.drawable.no_notification,
-                    titleText = noNotificationData.title,
-                    subtitleText = noNotificationData.subTitle
-                )
-            })
-        }
-        initializeActionBar()
-        cleverTapDefaultInstance = CleverTapAPI.getDefaultInstance(this@NotificationActivity)
-        cleverTapDefaultInstance?.apply {
-            ctNotificationInboxListener = this@NotificationActivity
-            //Initialize the inbox and wait for callbacks on overridden methods
-            initializeInbox()
-        }
-    }
-    private val toolbarCallback = object : ToolbarCallback {
-        override fun onLeftIconClick() {
-            onBackPressed()
-        }
+		val noNotificationData: DialogBoxData = remoteConfigUtils.noNotificationData
+		binding.nitroOverlay.apply {
+			visibility = View.VISIBLE
+			setItem(NitroOverlayData().apply {
+				overlayType = OverlayType.NO_CONTENT_VIEW
+				overlaySizeType = OverlaySizeType.FULL_SCREEN
+				ncvData = NoContentViewData(
+					NoContentViewType.TYPE_CUSTOM,
+					imageDrawableId = R.drawable.no_notification,
+					titleText = noNotificationData.title,
+					subtitleText = noNotificationData.subTitle
+				)
+			})
+		}
+		initializeActionBar()
+		cleverTapDefaultInstance = CleverTapAPI.getDefaultInstance(this@NotificationActivity)
+		cleverTapDefaultInstance?.apply {
+			ctNotificationInboxListener = this@NotificationActivity
+			//Initialize the inbox and wait for callbacks on overridden methods
+			initializeInbox()
+		}
+	}
 
-        override fun onRightIconClick() {
-        }
+	private val toolbarCallback = object: ToolbarCallback {
+		override fun onLeftIconClick() {
+			onBackPressed()
+		}
 
-        override fun onRightTitleClick() {
-        }
-    }
+		override fun onRightIconClick() {
+		}
 
-    companion object {
-        fun getModel() = object : QDPageModel {
-            override val clazz: Class<*>
-                get() = NotificationActivity::class.java
-        }
-    }
+		override fun onRightTitleClick() {
+		}
+	}
+
+	companion object {
+
+		fun getModel() = object: QDPageModel {
+			override val clazz: Class<*>
+				get() = NotificationActivity::class.java
+		}
+	}
 }

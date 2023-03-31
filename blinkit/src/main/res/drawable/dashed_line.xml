@@ -1,10 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android"
-    android:shape="line">
+<shape
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	android:shape="line">
 
-    <stroke
-        android:color="@color/sushi_grey_700"
-        android:dashWidth="@dimen/qd_padding_2"
-        android:dashGap="@dimen/qd_padding_2"
-        android:width="@dimen/qd_padding_1"/>
+	<stroke
+		android:color="@color/sushi_grey_700"
+		android:dashWidth="@dimen/qd_padding_2"
+		android:dashGap="@dimen/qd_padding_2"
+		android:width="@dimen/qd_padding_1"/>
 </shape>

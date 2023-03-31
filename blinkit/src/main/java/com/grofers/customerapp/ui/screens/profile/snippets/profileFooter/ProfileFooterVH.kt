@@ -12,31 +12,27 @@ import com.zomato.ui.atomiclib.utils.setTextData
 import com.zomato.ui.lib.R
 
 class ProfileFooterVH @JvmOverloads constructor(
-    ctx: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
-) :
-    LinearLayout(ctx, attrs, defStyleAttr), DataBindable<ProfileFooterData> {
+	ctx: Context,
+	attrs: AttributeSet? = null,
+	defStyleAttr: Int = 0,
+): LinearLayout(ctx, attrs, defStyleAttr), DataBindable<ProfileFooterData> {
 
-    private val binding: LayoutProfileFooterBinding =
-        LayoutProfileFooterBinding.inflate(
-            LayoutInflater.from(ctx),
-            this,
-            true
-        )
+	private val binding: LayoutProfileFooterBinding = LayoutProfileFooterBinding.inflate(
+		LayoutInflater.from(ctx), this, true
+	)
 
-    private var currentData: ProfileFooterData? = null
+	private var currentData: ProfileFooterData? = null
 
-    override fun setData(t: ProfileFooterData?) {
+	override fun setData(t: ProfileFooterData?) {
 
-        t ?: return
-        currentData = t
-        binding.tvVersion.setTextData(
-            ZTextData.create(
-                ZTextViewType.MEDIUM_200,
-                currentData?.nameData,
-                textColorRes = R.color.sushi_grey_400,
-            )
-        )
-    }
+		t ?: return
+		currentData = t
+		binding.tvVersion.setTextData(
+			ZTextData.create(
+				ZTextViewType.MEDIUM_200,
+				currentData?.nameData,
+				textColorRes = R.color.sushi_grey_400,
+			)
+		)
+	}
 }

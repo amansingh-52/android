@@ -8,11 +8,11 @@ import com.google.gson.annotations.SerializedName
  * Provide any one of the paramets in constructor
  */
 data class ClickSourceData(
-    @SerializedName("widget_meta") val widgetMeta: WidgetMeta?,
-    @SerializedName("unique_identifier_of_view") var uniqueIdentifierOfView: String?
+	@SerializedName("widget_meta") val widgetMeta: WidgetMeta?,
+	@SerializedName("unique_identifier_of_view") var uniqueIdentifierOfView: String?
 ) {
 
-    constructor(uniqueIdentifierOfView: String?) : this(null, uniqueIdentifierOfView)
+	constructor(uniqueIdentifierOfView: String?): this(null, uniqueIdentifierOfView)
 
-    constructor(widgetMeta: WidgetMeta?) : this(widgetMeta, null)
+	constructor(widgetMeta: WidgetMeta?): this(widgetMeta, null)
 }

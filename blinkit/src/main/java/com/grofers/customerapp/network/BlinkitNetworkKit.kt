@@ -10,17 +10,13 @@ import com.zomato.commons.network.NetworkConfig
 import com.zomato.commons.network.NetworkKitInitializer
 
 object BlinkitNetworkKit {
-    fun initialize(appContext: Context, networkConfig: NetworkConfig) {
-        NetworkKitInitializer.initializeAppWithoutPinning(
-            appContext,
-            networkConfig,
-            appContext as NetworkCommunicator,
-            BLINKIT_TAG
-        )
-        FirebaseCrashLogger.dropUIBreadCrumb(
-            this.javaClass.name,
-            UIType.APPLICATION,
-            UIEventType.CREATED
-        )
-    }
+
+	fun initialize(appContext: Context, networkConfig: NetworkConfig) {
+		NetworkKitInitializer.initializeAppWithoutPinning(
+			appContext, networkConfig, appContext as NetworkCommunicator, BLINKIT_TAG
+		)
+		FirebaseCrashLogger.dropUIBreadCrumb(
+			this.javaClass.name, UIType.APPLICATION, UIEventType.CREATED
+		)
+	}
 }

@@ -28,82 +28,75 @@ import com.zomato.commons.helpers.getSafely
  * Created by sachin on 09/03/22.
  */
 object BlinkitModelFetcher {
-    fun getModel(uriString: String, extraParams: Map<String, Any>? = null): QDBaseModel? {
-        val uri = Uri.parse(uriString)
-        val hostPage: String? = if (uri.host!=BlinkitPageConstant.GROCERY) uri.host else uri.pathSegments.getSafely(0)
-        val queryParameters = uri.queryParameterNames.map {
-            Pair(it, uri.getQueryParameter(it) as Any)
-        }.toMap().convertToNonNullableMap().toMutableMap().apply {
-            extraParams?.let { putAll(it) }
-        }
 
-        CommonUtils.setPageToOpenPostLogin(null)
+	fun getModel(uriString: String, extraParams: Map<String, Any>? = null): QDBaseModel? {
+		val uri = Uri.parse(uriString)
+		val hostPage: String? = if (uri.host != BlinkitPageConstant.GROCERY) uri.host else uri.pathSegments.getSafely(0)
+		val queryParameters = uri.queryParameterNames.map {
+			Pair(it, uri.getQueryParameter(it) as Any)
+		}.toMap().convertToNonNullableMap().toMutableMap().apply {
+			extraParams?.let { putAll(it) }
+		}
 
-        return getResolvedModel(hostPage, queryParameters, uriString, extraParams)
-    }
+		CommonUtils.setPageToOpenPostLogin(null)
 
-    private fun getQDBaseModel(
-        hostPage: String?,
-        queryParameters: MutableMap<String, Any>
-    ) = when (hostPage) {
-        BlinkitPageConstant.LOGIN -> if (!LoginSignUpUtils.isUserLoggedIn()) ActivityLogin.getModel(
-            queryParameters
-        ) else null
-        BlinkitPageConstant.USER_ADDRESS -> UserAddressesActivity.getModel()
-            .loginIfRequired(true)
-        BlinkitPageConstant.ORDER_HISTORY -> BlinkitOrderHistoryActivity.getModel()
-            .loginIfRequired(true)
-        BlinkitPageConstant.ABOUT_US -> AboutUsActivity.getModel()
-        BlinkitPageConstant.NOTIFICATIONS -> NotificationActivity.getModel()
-            .loginIfRequired(true)
-        BlinkitPageConstant.CUSTOMER_SUPPORT -> CustomerSupportActivity.getModel(queryParameters)
-            .loginIfRequired(true)
-        BlinkitPageConstant.WALLET -> WalletActivity.getModel().loginIfRequired(true)
-        BlinkitPageConstant.SEARCH_ADDRESS -> SearchAddressActivity.getModel(queryParameters)
-        BlinkitPageConstant.NON_SERVICEABLE -> NonServiceableViewActivity.getModel()
-        BlinkitPageConstant.PROFILE -> ProfileActivity.getModel(queryParameters)
-        BlinkitPageConstant.WEB_PAGE_FULL -> ChromeCustomTab.getWebPageModel(queryParameters)
-        BlinkitPageConstant.WEB_EXTERNAL -> ChromeCustomTab.getWebModel(queryParameters)
-        else -> null
-    }
+		return getResolvedModel(hostPage, queryParameters, uriString, extraParams)
+	}
 
-    fun getCustomIntent(context: Context, uriString: String) : Intent? {
-        CommonUtils.setPageToOpenPostLogin(null)
+	private fun getQDBaseModel(
+		hostPage: String?, queryParameters: MutableMap<String, Any>
+	) = when (hostPage) {
+		BlinkitPageConstant.LOGIN -> if (!LoginSignUpUtils.isUserLoggedIn()) ActivityLogin.getModel(
+			queryParameters
+		) else null
+		BlinkitPageConstant.USER_ADDRESS -> UserAddressesActivity.getModel().loginIfRequired(true)
+		BlinkitPageConstant.ORDER_HISTORY -> BlinkitOrderHistoryActivity.getModel().loginIfRequired(true)
+		BlinkitPageConstant.ABOUT_US -> AboutUsActivity.getModel()
+		BlinkitPageConstant.NOTIFICATIONS -> NotificationActivity.getModel().loginIfRequired(true)
+		BlinkitPageConstant.CUSTOMER_SUPPORT -> CustomerSupportActivity.getModel(queryParameters).loginIfRequired(true)
+		BlinkitPageConstant.WALLET -> WalletActivity.getModel().loginIfRequired(true)
+		BlinkitPageConstant.SEARCH_ADDRESS -> SearchAddressActivity.getModel(queryParameters)
+		BlinkitPageConstant.NON_SERVICEABLE -> NonServiceableViewActivity.getModel()
+		BlinkitPageConstant.PROFILE -> ProfileActivity.getModel(queryParameters)
+		BlinkitPageConstant.WEB_PAGE_FULL -> ChromeCustomTab.getWebPageModel(queryParameters)
+		BlinkitPageConstant.WEB_EXTERNAL -> ChromeCustomTab.getWebModel(queryParameters)
+		else -> null
+	}
 
-        val uri = Uri.parse(uriString)
+	fun getCustomIntent(context: Context, uriString: String): Intent? {
+		CommonUtils.setPageToOpenPostLogin(null)
 
-        return when(if (uri.host!=BlinkitPageConstant.GROCERY) uri.host else uri.pathSegments.getSafely(0)) {
-            ChatSDKDeepLinkRouter.CHAT_DEEPLINK_HOST -> Intent(context, ChatSDKDeepLinkRouter::class.java).apply {
-                putExtra(ChatSDKDeepLinkRouter.URI, uriString)
-            }
-            else -> null
-        }
-    }
+		val uri = Uri.parse(uriString)
 
-    private fun QDBaseModel?.loginIfRequired(openPagePostLogin: Boolean = false): QDBaseModel? {
-        CommonUtils.setPageToOpenPostLogin(if (LoginSignUpUtils.isUserLoggedIn()
-                .not() && openPagePostLogin
-        ) this else null)
+		return when (if (uri.host != BlinkitPageConstant.GROCERY) uri.host else uri.pathSegments.getSafely(0)) {
+			ChatSDKDeepLinkRouter.CHAT_DEEPLINK_HOST -> Intent(context, ChatSDKDeepLinkRouter::class.java).apply {
+				putExtra(ChatSDKDeepLinkRouter.URI, uriString)
+			}
+			else -> null
+		}
+	}
 
-        return if (LoginSignUpUtils.isUserLoggedIn()) this else ActivityLogin.getModel(
-            hashMapOf(
-                CommonLib.BundleConstants.SOURCE to LoginEntrySource.OTHERS
-            )
-        )
-    }
+	private fun QDBaseModel?.loginIfRequired(openPagePostLogin: Boolean = false): QDBaseModel? {
+		CommonUtils.setPageToOpenPostLogin(
+			if (LoginSignUpUtils.isUserLoggedIn().not() && openPagePostLogin) this else null
+		)
 
-    private fun getResolvedModel(
-        hostPage: String?,
-        queryParameters: MutableMap<String, Any>,
-        uriString: String,
-        extraParams: Map<String, Any>?
-    ): QDBaseModel? {
-        return if ((queryParameters[CommonLib.REQUIRES_LOGIN] as? String).toBoolean()) {
-            getQDBaseModel(hostPage, queryParameters)
-                ?: QDModelFetcher.getModel(uriString, extraParams)
-                    ?.loginIfRequired(true)
-        } else {
-            getQDBaseModel(hostPage, queryParameters)
-        }
-    }
+		return if (LoginSignUpUtils.isUserLoggedIn()) this else ActivityLogin.getModel(
+			hashMapOf(
+				CommonLib.BundleConstants.SOURCE to LoginEntrySource.OTHERS
+			)
+		)
+	}
+
+	private fun getResolvedModel(
+		hostPage: String?, queryParameters: MutableMap<String, Any>, uriString: String, extraParams: Map<String, Any>?
+	): QDBaseModel? {
+		return if ((queryParameters[CommonLib.REQUIRES_LOGIN] as? String).toBoolean()) {
+			getQDBaseModel(hostPage, queryParameters) ?: QDModelFetcher
+				.getModel(uriString, extraParams)
+				?.loginIfRequired(true)
+		} else {
+			getQDBaseModel(hostPage, queryParameters)
+		}
+	}
 }

@@ -1,193 +1,176 @@
 <?xml version="1.0" encoding="utf-8"?>
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent">
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent">
 
-    <FrameLayout
-        android:id="@+id/map_view"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+	<FrameLayout
+		android:id="@+id/map_view"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"/>
 
-    <FrameLayout
-        android:id="@+id/poi_title_container"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        app:layout_constraintStart_toStartOf="parent" />
+	<FrameLayout
+		android:id="@+id/poi_title_container"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		app:layout_constraintStart_toStartOf="parent"/>
 
-    <com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBar
-        android:id="@+id/search_bar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/sushi_spacing_macro"
-        android:elevation="@dimen/dimen_4"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:vsb_hint="@string/search_bar_hint" />
+	<com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBar
+		android:id="@+id/search_bar"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="parent"
+		app:vsb_hint="@string/search_bar_hint"/>
 
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/pin_message_layout"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintBottom_toBottomOf="@+id/prompt_layout"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+	<androidx.constraintlayout.widget.ConstraintLayout
+		android:id="@+id/pin_message_layout"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		app:layout_constraintBottom_toTopOf="@+id/guide_view"
+		app:layout_constraintEnd_toEndOf="@+id/guide_view"
+		app:layout_constraintStart_toStartOf="@+id/guide_view">
 
-        <ImageView
-            android:id="@+id/img_map_marker"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:paddingTop="@dimen/padding_10"
-            android:src="@drawable/map_location_pin"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
+		<LinearLayout
+			android:id="@+id/pin_message_text_layout"
+			android:layout_width="@dimen/sushi_spacing_femto"
+			android:layout_height="wrap_content"
+			android:background="@drawable/rounded_rectangle_background_black"
+			android:gravity="center"
+			android:orientation="vertical"
+			android:padding="@dimen/padding_8"
+			app:layout_constraintBottom_toTopOf="@+id/triangle_view"
+			app:layout_constraintStart_toStartOf="parent"
+			app:layout_constraintWidth_max="@dimen/size_252"
+			app:layout_constraintWidth_min="wrap">
 
-        <com.zomato.ui.atomiclib.animation.ZLottieAnimationView
-            android:id="@+id/ripple_marker"
-            android:layout_width="@dimen/size_82"
-            android:layout_height="@dimen/size_82"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="@id/img_map_marker"
-            app:layout_constraintLeft_toLeftOf="@id/img_map_marker"
-            app:layout_constraintRight_toRightOf="@id/img_map_marker"
-            app:layout_constraintTop_toBottomOf="@id/img_map_marker"
-            app:lottie_autoPlay="true"
-            app:lottie_loop="true"
-            app:lottie_repeatMode="restart" />
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:id="@+id/pin_title"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:text="@string/your_order_will_be_delivered_here"
+				android:textColor="@color/sushi_white"
+				app:textViewType="SEMIBOLD_300"
+				tools:textColor="@color/color_white"/>
 
-        <LinearLayout
-            android:id="@+id/poi_marker_pin"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:paddingTop="@dimen/padding_10"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintLeft_toLeftOf="parent"
-            app:layout_constraintRight_toRightOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:id="@+id/pin_subtitle"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:text="@string/move_pin_to_exact_location"
+				android:textColor="@color/sushi_white"
+				app:textViewType="REGULAR_200"
+				tools:textColor="@color/color_white"/>
+		</LinearLayout>
 
-            <com.grofers.customerapp.common.views.TextViewRegularFont
-                android:id="@+id/poi_marker_text"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:background="@drawable/rounded_rectangle_black_48"
-                android:paddingHorizontal="@dimen/padding_12"
-                android:paddingVertical="@dimen/padding_6"
-                android:textColor="@color/white"
-                android:textSize="@dimen/font_icon_size_12" />
+		<com.zomato.ui.lib.snippets.ZTriangle
+			android:id="@+id/triangle_view"
+			android:layout_width="@dimen/qd_padding_16"
+			android:layout_height="@dimen/nitro_vertical_padding_8"
+			android:layout_gravity="center"
+			android:layout_marginBottom="@dimen/size_8"
+			app:color="@color/black"
+			app:layout_constraintBottom_toTopOf="@+id/pin_marker"
+			app:layout_constraintEnd_toEndOf="parent"
+			app:layout_constraintStart_toStartOf="parent"/>
 
-            <ImageView
-                android:layout_width="@dimen/margin_2"
-                android:layout_height="@dimen/margin_24"
-                android:background="@drawable/rounded_rectangle_background_black" />
-        </LinearLayout>
-    </androidx.constraintlayout.widget.ConstraintLayout>
+		<com.zomato.ui.atomiclib.atom.ZRoundedImageView
+			android:id="@+id/pin_marker"
+			android:layout_width="@dimen/size28"
+			android:layout_height="@dimen/size_52"
+			android:src="@drawable/address_map_pin"
+			app:layout_constraintBottom_toBottomOf="parent"
+			app:layout_constraintEnd_toEndOf="parent"
+			app:layout_constraintStart_toStartOf="parent"/>
 
-    <LinearLayout
-        android:id="@+id/use_my_location"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="@dimen/sushi_spacing_extra"
-        android:background="@drawable/all_rounded_white_green_border"
-        android:clickable="true"
-        android:elevation="@dimen/size_5"
-        android:focusable="true"
-        android:gravity="center"
-        android:paddingHorizontal="@dimen/dimen_14"
-        android:paddingVertical="@dimen/sushi_spacing_macro"
-        android:visibility="gone"
-        app:layout_constraintBottom_toTopOf="@+id/prompt_layout"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
+	</androidx.constraintlayout.widget.ConstraintLayout>
 
-        <com.zomato.ui.atomiclib.atom.ZIconFontTextView
-            android:id="@+id/use_my_location_icon"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/sushi_spacing_mini"
-            android:gravity="center"
-            android:text="@string/iconfont_my_location_precise"
-            android:textAlignment="center"
-            android:textColor="@color/GRG1"
-            android:textSize="@dimen/iconfont_size" />
+	<LinearLayout
+		android:id="@+id/use_my_location"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginBottom="@dimen/sushi_spacing_extra"
+		android:background="@drawable/all_rounded_white_green_border"
+		android:clickable="true"
+		android:elevation="@dimen/size_5"
+		android:focusable="true"
+		android:gravity="center"
+		android:paddingHorizontal="@dimen/dimen_14"
+		android:paddingVertical="@dimen/sushi_spacing_macro"
+		android:visibility="gone"
+		app:layout_constraintBottom_toTopOf="@+id/prompt_layout"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent">
 
-        <com.zomato.ui.atomiclib.atom.ZTextView
-            android:id="@+id/use_my_location_icon_text"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:text="@string/use_current_location"
-            android:textColor="?attr/themeColor500"
-            app:textViewType="MEDIUM_300" />
-    </LinearLayout>
+		<com.zomato.ui.atomiclib.atom.ZIconFontTextView
+			android:id="@+id/use_my_location_icon"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginEnd="@dimen/sushi_spacing_mini"
+			android:gravity="center"
+			android:text="@string/iconfont_my_location_precise"
+			android:textAlignment="center"
+			android:textColor="@color/GRG1"
+			android:textSize="@dimen/iconfont_size"/>
 
-    <View
-        android:id="@+id/cart_strip_shadow"
-        android:layout_width="match_parent"
-        android:layout_height="16dp"
-        android:background="@drawable/bg_shadow"
-        app:layout_constraintTop_toBottomOf="@id/use_my_location" />
+		<com.zomato.ui.atomiclib.atom.ZTextView
+			android:id="@+id/use_my_location_icon_text"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:gravity="center"
+			android:text="@string/use_current_location"
+			android:textColor="?attr/themeColor500"
+			app:textViewType="MEDIUM_300"/>
+	</LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/prompt_layout"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/all_rounded_white_shadow_16"
-        android:orientation="vertical"
-        android:paddingHorizontal="@dimen/margin_12"
-        android:paddingTop="@dimen/margin_8"
-        android:paddingBottom="@dimen/margin_20"
-        app:layout_constraintBottom_toBottomOf="parent">
+	<View
+		android:id="@+id/guide_view"
+		android:layout_width="match_parent"
+		android:layout_height="@dimen/sushi_spacing_pico"
+		app:layout_constraintBottom_toBottomOf="@+id/map_view"
+		app:layout_constraintTop_toTopOf="@+id/map_view"/>
 
-        <LinearLayout
-            android:id="@+id/serviceable_view"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
+	<View
+		android:id="@+id/prompt_shadow"
+		android:layout_width="match_parent"
+		android:layout_height="@dimen/dimen_16"
+		android:background="@drawable/bg_shadow"
+		app:layout_constraintTop_toBottomOf="@id/use_my_location"/>
 
-            <include
-                android:id="@+id/map_locality_view"
-                layout="@layout/map_locality_view" />
+	<LinearLayout
+		android:id="@+id/prompt_layout"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:clickable="true"
+		android:focusable="true"
+		android:orientation="vertical"
+		app:layout_constraintBottom_toBottomOf="parent">
 
-            <com.zomato.ui.atomiclib.atom.ZButton
-                android:id="@+id/enter_address"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:buttonColor="@color/GRG1"
-                tools:text="enter complete address" />
-        </LinearLayout>
+		<include
+			android:id="@+id/map_locality_view"
+			layout="@layout/map_locality_view"
+			android:visibility="gone"/>
 
-        <include
-            android:id="@+id/nsa_layout"
-            layout="@layout/non_serviceable_map_view"
-            android:visibility="gone" />
+		<include
+			android:id="@+id/nsa_layout"
+			layout="@layout/non_serviceable_map_view"
+			android:visibility="gone"/>
 
-        <com.facebook.shimmer.ShimmerFrameLayout
-            android:id="@+id/prompt_shimmer"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:paddingTop="@dimen/qd_margin_26"
-            app:shimmer_duration="800">
+		<include
+			android:id="@+id/prompt_shimmer"
+			layout="@layout/map_prompt_shimmer_layout"/>
 
-            <include layout="@layout/map_prompt_shimmer_layout" />
-        </com.facebook.shimmer.ShimmerFrameLayout>
-    </LinearLayout>
+	</LinearLayout>
 
-    <com.grofers.customerapp.ui.nitroerroroverlay.NitroOverlay
-        android:id="@+id/nitro_overlay"
-        android:visibility="gone"
-        android:elevation="@dimen/sushi_spacing_micro"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent" />
+	<com.grofers.customerapp.ui.nitroerroroverlay.NitroOverlay
+		android:id="@+id/nitro_overlay"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:elevation="@dimen/sushi_spacing_micro"
+		android:visibility="gone"
+		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintTop_toTopOf="parent"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

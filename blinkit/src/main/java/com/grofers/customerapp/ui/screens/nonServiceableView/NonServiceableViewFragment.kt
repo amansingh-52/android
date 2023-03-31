@@ -3,9 +3,9 @@ package com.grofers.customerapp.ui.screens.nonServiceableView
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
@@ -21,74 +21,73 @@ import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.setTextData
 
-class NonServiceableViewFragment : BaseFragment<FragmentNonServiceViewBinding>() {
-    override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentNonServiceViewBinding
-        get() = FragmentNonServiceViewBinding::inflate
+class NonServiceableViewFragment: BaseFragment<FragmentNonServiceViewBinding>() {
 
-    override fun setup() {
-        initView()
+	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentNonServiceViewBinding
+		get() = FragmentNonServiceViewBinding::inflate
 
-        binding.selectLocation.setOnClickListener {
-            activity?.let { it1 ->
-                AddressUtils.openSearchAddressScreenFromDeeplink(
-                    it1,
-                    AddressSelectionType.SOURCE_FEED,
-                    source = SearchAddressScreenSource.BASE_APP_NON_SERVICEABLE
-                )
-            }
-        }
-    }
+	override fun setup() {
+		initView()
 
-    override fun getBaseViewModel(): BaseViewModel? {
-        return null
-    }
+		binding.selectLocation.setOnClickListener {
+			activity?.let { it1 ->
+				AddressUtils.openSearchAddressScreenFromDeeplink(
+					it1, AddressSelectionType.SOURCE_FEED, source = SearchAddressScreenSource.BASE_APP_NON_SERVICEABLE
+				)
+			}
+		}
+	}
 
-    override fun getScreenVisitMode(): ScreenVisitTrackMode {
-        return ScreenVisitTrackMode.AUTO
-    }
+	override fun getBaseViewModel(): BaseViewModel? {
+		return null
+	}
 
-    override fun getScreenEventName(): String? {
-        return ScreenEventName.NonServiceableScreen.event
-    }
+	override fun getScreenVisitMode(): ScreenVisitTrackMode {
+		return ScreenVisitTrackMode.AUTO
+	}
 
-    override fun getScreenType(): ScreenType {
-        return ScreenType.NonServiceable
-    }
+	override fun getScreenEventName(): String {
+		return ScreenEventName.NonServiceableScreen.event
+	}
 
-    private fun initView() {
-        binding.tvNotAvailableText.apply {
-            setTextData(
-                ZTextData.create(
-                    ZTextViewType.MEDIUM_500,
-                    TextData(ResourceUtils.getString(R.string.not_available)),
-                    textColorRes = com.zomato.ui.lib.R.color.sushi_black,
-                )
-            )
-        }
+	override fun getScreenType(): ScreenType {
+		return ScreenType.NonServiceable
+	}
 
-        binding.tvNotAvailableMessage.apply {
-            setTextData(
-                ZTextData.create(
-                    ZTextViewType.REGULAR_300,
-                    TextData(ResourceUtils.getString(R.string.not_available_message)),
-                    textColorRes = com.zomato.ui.lib.R.color.sushi_grey_700,
-                )
-            )
-        }
-    }
+	private fun initView() {
+		binding.tvNotAvailableText.apply {
+			setTextData(
+				ZTextData.create(
+					ZTextViewType.MEDIUM_500,
+					TextData(ResourceUtils.getString(R.string.not_available)),
+					textColorRes = com.zomato.ui.lib.R.color.sushi_black,
+				)
+			)
+		}
 
-    companion object {
-        @JvmStatic
-        fun newInstance(bundle: Bundle? = null) =
-            NonServiceableViewFragment().apply {
-                arguments = bundle ?: Bundle()
-            }
-    }
+		binding.tvNotAvailableMessage.apply {
+			setTextData(
+				ZTextData.create(
+					ZTextViewType.REGULAR_300,
+					TextData(ResourceUtils.getString(R.string.not_available_message)),
+					textColorRes = com.zomato.ui.lib.R.color.sushi_grey_700,
+				)
+			)
+		}
+	}
 
-    override fun getCustomScreenProperties(): HashMap<String, Any?> {
-        return hashMapOf(
-            Constants.LATITUDE to AddressAndLocationHelper.getCurrentLocation().latitude,
-            Constants.LONGITUDE to AddressAndLocationHelper.getCurrentLocation().longitude,
-        )
-    }
+	companion object {
+
+		@JvmStatic
+		fun newInstance(bundle: Bundle? = null) = NonServiceableViewFragment().apply {
+			arguments = bundle ?: Bundle()
+		}
+	}
+
+	override fun getCustomScreenProperties(): HashMap<String, Any?> {
+		return hashMapOf(
+			Constants.LATITUDE to AddressAndLocationHelper.getCurrentLocation().latitude,
+			Constants.LONGITUDE to AddressAndLocationHelper.getCurrentLocation().longitude,
+		)
+	}
 }
