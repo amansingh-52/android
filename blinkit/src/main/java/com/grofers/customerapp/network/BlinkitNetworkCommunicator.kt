@@ -61,7 +61,7 @@ object BlinkitNetworkCommunicator: CoreKitMainAppCommunicator {
 
 	override fun getCurrentScreenInfo(): String = ""
 
-	override fun isCronetDisabled(): Boolean = true
+	override fun isCronetDisabled(): Boolean = false
 	override fun isPinningDisabled(): Boolean = true
 
 	override fun logAndPrintException(t: Throwable?) {
