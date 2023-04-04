@@ -12,7 +12,7 @@ env:
   READ_ARTIFACTS_TOKEN: ${{ secrets.READ_ARTIFACTS_TOKEN }}
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
 
     steps:
