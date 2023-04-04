@@ -3,8 +3,6 @@ from os import environ
 from github_api_utils import get_releases_from_github
 from gradle_utils import get_current_version_name_with_v
 
-RELEASES_URL_PATTERN = 'https://api.github.com/repos/grofers/{0}/releases'
-
 
 def is_release_required(repository, current_version):
     response = get_releases_from_github(repository)

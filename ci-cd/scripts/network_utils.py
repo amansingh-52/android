@@ -41,7 +41,7 @@ def parseAirportBody(body):
                 data = line.strip()[2:]
                 if currentSection == 'Overview':
                     changes.append(data)
-                elif currentSection == 'App info':
+                elif currentSection == 'App Info':
                     info = data.split(':', 1)
                     if len(info[1]) != 0:
                         appInfo[info[0]] = info[1].strip()

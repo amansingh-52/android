@@ -51,7 +51,7 @@ jobs:
         if: ${{ !contains(fromJson('["anirudhagarwal1", "gupta-shubham93", "gauravaggarwal93", "vishu89"]'), github.triggering_actor) && env.IS_BETA == 'true' }}
         run: exit 1
 
-  build:
+  build-and-release:
     name: Build APK and Upload on PlayStore
 
     needs: check-actor
