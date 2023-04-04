@@ -44,6 +44,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import timber.log.Timber
 
 object ConfigCall {
 
@@ -214,30 +215,44 @@ object ConfigCall {
 			QuickDeliveryLib.provideSearchBarHint(it)
 		}
 
-		fetchEmptySearch()
-		fetchCategoryGridLayout()
-	}
+        prefetchLayoutData()
+    }
+
+    private suspend fun prefetchLayoutData() {
+        withContext(Dispatchers.IO) {
+            launch { fetchEmptySearch() }
+            launch { fetchCategoryGridLayout() }
+        }
+    }
 
 	private suspend fun fetchEmptySearch() {
-		val responseData = AppInformationRepository().fetchApiData(Constants.EMPTY_SEARCH_PAGE_URL)
-		responseData?.let {
-			GlobalAppStore.getStore().dispatch(
-				CwCacheAction.AddWithApiParams(
-					ApiParams(url = Constants.EMPTY_SEARCH_PAGE_URL), it, CwCacheExpiryType.DEFAULT
+		try {
+			val responseData = AppInformationRepository().fetchApiData(Constants.EMPTY_SEARCH_PAGE_URL)
+			responseData?.let {
+				GlobalAppStore.getStore().dispatch(
+					CwCacheAction.AddWithApiParams(
+						ApiParams(url = Constants.EMPTY_SEARCH_PAGE_URL), it, CwCacheExpiryType.DEFAULT
+					)
 				)
-			)
+			}
+		} catch (e: Exception) {
+			Timber.e(e)
 		}
 	}
 
 	private suspend fun fetchCategoryGridLayout() {
-		val responseData =
-			AppInformationRepository().fetchApiData(Constants.CATEGORY_GRID_LAYOUT_URL)
-		responseData?.let {
-			GlobalAppStore.getStore().dispatch(
-				CwCacheAction.AddWithApiParams(
-					ApiParams(url = Constants.CATEGORY_GRID_LAYOUT_URL), it, CwCacheExpiryType.DEFAULT
+		try {
+			val responseData =
+				AppInformationRepository().fetchApiData(Constants.CATEGORY_GRID_LAYOUT_URL)
+			responseData?.let {
+				GlobalAppStore.getStore().dispatch(
+					CwCacheAction.AddWithApiParams(
+						ApiParams(url = Constants.CATEGORY_GRID_LAYOUT_URL), it, CwCacheExpiryType.DEFAULT
+					)
 				)
-			)
+			}
+		} catch (e: Exception) {
+			Timber.e(e)
 		}
 	}
 
