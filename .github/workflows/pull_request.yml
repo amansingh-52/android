@@ -11,7 +11,7 @@ env:
   GITHUB_TOKEN: ${{ secrets.GH_ARGO_TRACK }}
 
 jobs:
-  sync-branch:
+  pull-request:
     runs-on: self-hosted
 
     steps:

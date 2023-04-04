@@ -2,13 +2,8 @@ import os
 from os import environ
 from re import findall
 
+from constants import MAJOR_VERSION_PATTERN, MINOR_VERSION_PATTERN, PATCH_VERSION_PATTERN, VERSION_CODE_PREFIX
 from github_api_utils import get_file_data
-
-MAJOR_VERSION_PATTERN = 'def final versionMajor *= *(\\d+)'
-MINOR_VERSION_PATTERN = 'def final versionMinor *= *(\\d+)'
-PATCH_VERSION_PATTERN = 'def final versionPatch *= *(\\d+)'
-
-VERSION_CODE_PREFIX = 28
 
 
 def read_gradle_file_data(repository=None, branch=None):

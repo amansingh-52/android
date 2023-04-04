@@ -3,45 +3,43 @@ from os import environ
 from re import sub, findall
 
 from check_message_validity import is_message_valid
+from constants import PR_TEAM_IDENTIFIER_PATTERN, \
+    JIRA_ID_PATTERN, SLACK_JIRA_ID_URL_PATTERN, \
+    PULL_REQUEST_PATTERN, SLACK_PULL_REQUEST_URL_PATTERN
 from github_api_utils import get_commits_since_previous_release
+from pr_utils import get_team_identifier_from_pr_title
 from slack_api_utils import get_user_id_from_email
-
-PULL_REQUEST_URL_PATTERN = "<https://github.com/grofers/{0}/pull/{1}|({2})>"
-PULL_REQUEST_PATTERN = "\((#\d+)\)"
-
-JIRA_ID_URL_PATTERN = "<https://grofers.atlassian.net/browse/{0}|{0}>"
-JIRA_ID_PATTERN = "\w+-\d+"
 
 
 def format_message_for_changelog(repository, short_message):
-    if not is_message_valid(short_message):
-        return None
-
     pull_request_number_groups = findall(PULL_REQUEST_PATTERN, short_message)
     pull_request_number = ''
     if len(pull_request_number_groups):
         pull_request_number = pull_request_number_groups[0]
     pull_request_number_without_hash = pull_request_number.replace('#', '')
 
-    new_pull_request_number = PULL_REQUEST_URL_PATTERN.format(
+    new_pull_request_number = SLACK_PULL_REQUEST_URL_PATTERN.format(
         repository, pull_request_number_without_hash, pull_request_number)
 
-    short_message = sub(PULL_REQUEST_PATTERN, new_pull_request_number, short_message, 1)
+    short_message = sub(PULL_REQUEST_PATTERN, '', short_message, 1)
 
     jira_id_groups = findall(JIRA_ID_PATTERN, short_message)
     jira_id = ''
     if len(jira_id_groups):
         jira_id = jira_id_groups[0]
-    new_jira_id = JIRA_ID_URL_PATTERN.format(jira_id)
+    new_jira_id = SLACK_JIRA_ID_URL_PATTERN.format(jira_id)
 
     short_message = sub(JIRA_ID_PATTERN, new_jira_id, short_message, 1)
 
-    return short_message
+    team_identifier = get_team_identifier_from_pr_title(short_message.strip()) or 'OTHER'
+
+    short_message = sub(PR_TEAM_IDENTIFIER_PATTERN, '', short_message, 1)
+
+    return team_identifier.strip(), short_message.strip(), new_pull_request_number.strip()
 
 
 def get_slack_changelog(repository, diff_commits_from_previous_release):
-    changelog = ''
-    changelog_counter = 1
+    changelogs = dict()
     for commit in diff_commits_from_previous_release:
         commit_message = commit['commit']['message']
         short_commit_message_end_index = commit_message.find('\n')
@@ -52,9 +50,10 @@ def get_slack_changelog(repository, diff_commits_from_previous_release):
             short_message = commit_message
 
         if is_message_valid(short_message):
-            short_message = format_message_for_changelog(repository, short_message.strip())
+            team_identifier, short_message, pull_request = \
+                format_message_for_changelog(repository, short_message.strip())
 
-            changelog += str(changelog_counter) + '. ' + short_message.strip()
+            author_message = None
 
             try:
                 author = commit['commit']['author']
@@ -63,26 +62,116 @@ def get_slack_changelog(repository, diff_commits_from_previous_release):
                     if email is not None:
                         user_id = get_user_id_from_email(email)
                         if user_id is not None:
-                            changelog += ' by <@{0}>'.format(user_id)
+                            author_message = '<@{0}>'.format(user_id)
             except Exception as e:
-                print(json.dumps(e, indent=4))
+                try:
+                    print(json.dumps(e, indent=4))
+                except Exception as e:
+                    print(e)
 
-            changelog += '\n'
+            short_message = short_message.strip() \
+                .encode('ascii', 'ignore').decode('ascii') \
+                .encode('utf-8').decode('utf-8')
+
+            changelogs[team_identifier] = changelogs.get(team_identifier) or dict()
+            changelogs[team_identifier][short_message] = (pull_request, author_message)
+
+    print("Changelog for {0}:\n{1}".format(repository, changelogs))
+
+    return changelogs
+
+
+def merge_slack_changelogs(repository_changelogs, sub_repository_changelogs):
+    changelogs_dict = dict()
+
+    for team_identifier, team_changelog in repository_changelogs.items():
+        sub_repository_team_identifier_changelogs = sub_repository_changelogs.get(team_identifier) or dict()
+
+        changelog_counter = 1
+
+        formatted_message = ''
+
+        for message, pull_request_and_author in team_changelog.items():
+            formatted_message += str(changelog_counter) + '. ' + message
+
+            sub_repository_pull_request_and_author = sub_repository_team_identifier_changelogs.get(message)
+
+            if pull_request_and_author and pull_request_and_author[1]:
+                formatted_message += ' by ' + pull_request_and_author[1]
+
+            if sub_repository_pull_request_and_author and sub_repository_pull_request_and_author[1] and \
+                    sub_repository_pull_request_and_author[1] != pull_request_and_author[1]:
+                formatted_message += ' and ' + pull_request_and_author[1]
+
+            if pull_request_and_author and pull_request_and_author[0]:
+                formatted_message += ' at ' + pull_request_and_author[0]
+
+            if sub_repository_pull_request_and_author and sub_repository_pull_request_and_author[0]:
+                formatted_message += ' and ' + sub_repository_pull_request_and_author[0]
+
+                sub_repository_team_identifier_changelogs.pop(message)
 
             changelog_counter += 1
 
-    changelog = changelog.encode('ascii', 'ignore').decode('ascii')
+            formatted_message += '\n'
 
-    print("Changelog for {0}:\n{1}".format(repository, changelog))
+        for message, pull_request_and_author in sub_repository_team_identifier_changelogs.items():
+            formatted_message += str(changelog_counter) + '. ' + message
 
-    return changelog.encode('utf-8').decode('utf-8')
+            if pull_request_and_author and pull_request_and_author[1]:
+                formatted_message += ' by ' + pull_request_and_author[1]
+
+            if pull_request_and_author and pull_request_and_author[0]:
+                formatted_message += ' at ' + pull_request_and_author[0]
+
+            changelog_counter += 1
+
+            formatted_message += '\n'
+
+        changelogs_dict[team_identifier] = \
+            formatted_message.encode('ascii', 'ignore').decode('ascii').encode('utf-8').decode('utf-8')
+
+        if sub_repository_changelogs.get(team_identifier):
+            sub_repository_changelogs.pop(team_identifier)
+
+    for team_identifier, team_changelog in sub_repository_changelogs.items():
+        changelog_counter = 1
+
+        formatted_message = ''
+
+        for message, pull_request_and_author in team_changelog.items():
+            formatted_message += str(changelog_counter) + '. ' + message
+
+            if pull_request_and_author and pull_request_and_author[1]:
+                formatted_message += ' by ' + pull_request_and_author[1]
+
+            if pull_request_and_author and pull_request_and_author[0]:
+                formatted_message += ' at ' + pull_request_and_author[0]
+
+            changelog_counter += 1
+
+            formatted_message += '\n'
+
+        changelogs_dict[team_identifier] = \
+            formatted_message.encode('ascii', 'ignore').decode('ascii').encode('utf-8').decode('utf-8')
+
+    print("Merged Changelogs:\n{0}".format(changelogs_dict))
+
+    return changelogs_dict
 
 
 if __name__ == '__main__':
     REPOSITORY = environ['REPOSITORY']
+    SUB_REPOSITORY = environ['SUB_REPOSITORY']
 
     if REPOSITORY is None:
         print('Repository is a required field')
         exit(1)
+    elif SUB_REPOSITORY is None:
+        print('Sub Repository is a required field')
+        exit(1)
 
-    print(get_slack_changelog(REPOSITORY, get_commits_since_previous_release(REPOSITORY)))
+    print(
+        merge_changelogs(get_slack_changelog(REPOSITORY, get_commits_since_previous_release(REPOSITORY)),
+                         get_slack_changelog(SUB_REPOSITORY, get_commits_since_previous_release(SUB_REPOSITORY)))
+    )

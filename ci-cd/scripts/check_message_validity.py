@@ -1,17 +1,13 @@
 from os import environ
 
-INVALID_MESSAGE_LIST = [
-    'merge', 'merging', 'conflict', 'sync',
-    'version bump', 'bump version',
-    'branch cut',
-    'ci cd', 'ci-cd'
-]
+from constants import INVALID_CHANGELOG_MESSAGE_LIST, VALID_MESSAGE_TEAM_IDENTIFIERS
+from pr_utils import get_team_identifier_from_pr_title
 
 
 def is_message_valid(short_message, custom_message_list=None):
     lower_short_message = short_message.lower()
 
-    for invalid_message in INVALID_MESSAGE_LIST:
+    for invalid_message in INVALID_CHANGELOG_MESSAGE_LIST:
         if invalid_message in lower_short_message:
             return False
 
@@ -20,7 +16,7 @@ def is_message_valid(short_message, custom_message_list=None):
             if invalid_message in lower_short_message:
                 return False
 
-    return True
+    return get_team_identifier_from_pr_title(short_message) in VALID_MESSAGE_TEAM_IDENTIFIERS
 
 
 if __name__ == '__main__':

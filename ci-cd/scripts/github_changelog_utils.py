@@ -3,10 +3,8 @@ from os import environ
 from re import sub, findall
 
 from check_message_validity import is_message_valid
+from constants import JIRA_ID_PATTERN, GITHUB_JIRA_ID_URL_PATTERN
 from github_api_utils import get_commits_since_previous_release
-
-JIRA_ID_URL_PATTERN = "[{0}](https://grofers.atlassian.net/browse/{0})"
-JIRA_ID_PATTERN = "\w+-\d+"
 
 
 def format_message_for_changelog(short_message):
@@ -17,7 +15,7 @@ def format_message_for_changelog(short_message):
     jira_id = ''
     if len(jira_id_groups):
         jira_id = jira_id_groups[0]
-    new_jira_id = JIRA_ID_URL_PATTERN.format(jira_id)
+    new_jira_id = GITHUB_JIRA_ID_URL_PATTERN.format(jira_id)
 
     short_message = sub(JIRA_ID_PATTERN, new_jira_id, short_message, 1)
 

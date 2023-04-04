@@ -6,21 +6,10 @@ from os import environ
 
 import requests
 
+from constants import CONTENT_TYPE, CONTENT_TYPE_JSON, ACCEPT, GITHUB_ACCEPT_TYPE_JSON, AUTHORIZATION, \
+    GITHUB_RELEASES_URL_PATTERN, GITHUB_LATEST_RELEASE_URL_PATTERN, \
+    GITHUB_COMPARE_BRANCHES_URL_PATTERN, GITHUB_FILE_URL_PATTERN, GITHUB_PULLS_URL_PATTERN
 from is_prerelease import is_prerelease
-
-RELEASES_URL_PATTERN = 'https://api.github.com/repos/grofers/{0}/releases'
-LATEST_RELEASE_URL_PATTERN = 'https://api.github.com/repos/grofers/{0}/releases/latest'
-COMPARE_BRANCHES_URL_PATTERN = 'https://api.github.com/repos/grofers/{0}/compare/{1}...{2}'
-
-FILE_URL_PATTERN = 'https://raw.githubusercontent.com/grofers/{0}/{1}/{2}'
-
-PULLS_URL_PATTERN = 'https://api.github.com/repos/grofers/{0}/pulls'
-
-ACCEPT = 'Accept'
-ACCEPT_TYPE_JSON = 'application/vnd.github.v3+json'
-CONTENT_TYPE = 'Content-Type'
-CONTENT_TYPE_JSON = 'application/json'
-AUTHORIZATION = 'Authorization'
 
 
 def get_response_from_github_url(url, exit_on_failure=True):
@@ -48,7 +37,7 @@ def post_response_to_github_url(url, headers=None, data=None, json_data=None, pa
                                 exit_on_failure=True):
     if headers is None:
         headers = {
-            ACCEPT: ACCEPT_TYPE_JSON,
+            ACCEPT: GITHUB_ACCEPT_TYPE_JSON,
             CONTENT_TYPE: CONTENT_TYPE_JSON,
         }
 
@@ -71,11 +60,11 @@ def post_response_to_github_url(url, headers=None, data=None, json_data=None, pa
 
 
 def get_releases_from_github(repository):
-    return get_response_from_github_url(RELEASES_URL_PATTERN.format(repository))
+    return get_response_from_github_url(GITHUB_RELEASES_URL_PATTERN.format(repository))
 
 
 def get_latest_release_from_github(repository):
-    return get_response_from_github_url(LATEST_RELEASE_URL_PATTERN.format(repository))
+    return get_response_from_github_url(GITHUB_LATEST_RELEASE_URL_PATTERN.format(repository))
 
 
 def get_previous_release_tag(repository):
@@ -96,7 +85,7 @@ def get_commits_since_previous_release(repository):
 
     print("Previous Release Tag for {0}: {1}\n".format(repository, previous_release_tag))
 
-    compare_branch_url = COMPARE_BRANCHES_URL_PATTERN.format(repository, previous_release_tag, environ['BRANCH'])
+    compare_branch_url = GITHUB_COMPARE_BRANCHES_URL_PATTERN.format(repository, previous_release_tag, environ['BRANCH'])
 
     response = get_response_from_github_url(compare_branch_url)
 
@@ -107,7 +96,7 @@ def get_commits_between_branches(repository, target_branch, current_branch=None)
     if current_branch is None:
         current_branch = environ['BRANCH']
 
-    compare_branch_url = COMPARE_BRANCHES_URL_PATTERN.format(repository, target_branch, current_branch)
+    compare_branch_url = GITHUB_COMPARE_BRANCHES_URL_PATTERN.format(repository, target_branch, current_branch)
 
     response = get_response_from_github_url(compare_branch_url)
 
@@ -115,7 +104,7 @@ def get_commits_between_branches(repository, target_branch, current_branch=None)
 
 
 def get_file_data(repository, branch, file_path):
-    file_url = FILE_URL_PATTERN.format(repository, branch, file_path)
+    file_url = GITHUB_FILE_URL_PATTERN.format(repository, branch, file_path)
 
     response = get_response_from_github_url(file_url)
 
@@ -125,7 +114,7 @@ def get_file_data(repository, branch, file_path):
 def create_pull_request(repository, target_branch, current_branch, title, body):
     data = {'head': current_branch, 'base': target_branch, 'title': title, 'body': body}
 
-    pulls_url = PULLS_URL_PATTERN.format(repository)
+    pulls_url = GITHUB_PULLS_URL_PATTERN.format(repository)
 
     response = post_response_to_github_url(pulls_url, data=json.dumps(data))
 
@@ -133,7 +122,7 @@ def create_pull_request(repository, target_branch, current_branch, title, body):
 
 
 def create_github_release(repository, body):
-    releases_url = RELEASES_URL_PATTERN.format(repository)
+    releases_url = GITHUB_RELEASES_URL_PATTERN.format(repository)
 
     response = post_response_to_github_url(releases_url, data=json.dumps(body))
 
