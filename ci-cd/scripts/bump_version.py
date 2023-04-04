@@ -1,22 +1,14 @@
 from os import environ, system
 from re import sub, findall
 
-from gradle_utils import MAJOR_VERSION_PATTERN, MINOR_VERSION_PATTERN, PATCH_VERSION_PATTERN, \
-    read_gradle_file_data, write_gradle_file_data, \
+from constants import MAJOR_VERSION_PATTERN, MAJOR_VERSION_REPLACEMENT_PATTERN, \
+    MINOR_VERSION_PATTERN, MINOR_VERSION_REPLACEMENT_PATTERN, \
+    PATCH_VERSION_PATTERN, PATCH_VERSION_REPLACEMENT_PATTERN, \
+    VERSION_EXAMPLE_PATTERN, VERSION_EXAMPLE_REPLACEMENT_PATTERN, \
+    UPDATE_TYPE_MAJOR, UPDATE_TYPE_MINOR_PROD, UPDATE_TYPE_MINOR_BETA, UPDATE_TYPE_PATCH
+from gradle_utils import read_gradle_file_data, write_gradle_file_data, \
     get_current_major_version, get_current_minor_version, get_current_patch_version, \
     get_current_version_name, get_current_version_code, create_version_code, create_version_name
-
-MAJOR_VERSION_REPLACEMENT_PATTERN = 'def final versionMajor = {0}'
-MINOR_VERSION_REPLACEMENT_PATTERN = 'def final versionMinor = {0}'
-PATCH_VERSION_REPLACEMENT_PATTERN = 'def final versionPatch = {0}'
-
-VERSION_EXAMPLE_PATTERN = '\/\/ Ex: \(*(\\d+)\) -> MAJOR VERSION: *(\\d+) \| MINOR\(BETA\/PROD\) VERSION: *(\\d+)\/*(\\d+) \| PATCH VERSION: *(\\d+)'
-VERSION_EXAMPLE_REPLACEMENT_PATTERN = '// Ex: ({0}) -> MAJOR VERSION: {1} | MINOR(BETA/PROD) VERSION: {2}/{3} | PATCH VERSION: {4}'
-
-UPDATE_TYPE_MAJOR = 'major'
-UPDATE_TYPE_MINOR_PROD = 'minor-prod'
-UPDATE_TYPE_MINOR_BETA = 'minor-beta'
-UPDATE_TYPE_PATCH = 'patch'
 
 
 def get_new_versions(update_type, major_version, minor_version, patch_version):
