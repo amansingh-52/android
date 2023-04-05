@@ -176,7 +176,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 
 	override val pageId: Int = UUID.randomUUID().toString().hashCode()
 
-	private val tagHome: String = HomeActivity::class.java.simpleName
 	private var locationManager: LocationManager? = null
 	private var selectedAddress: Address? = null
 	private var defaultNavigationBarColor = 0
@@ -187,7 +186,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 	private var isFeedShown = false
 	private var isFeedRendered = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(this,
+	override val permissionRequester = BasePermissionRequester(
+		this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -219,20 +219,16 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 	private val homeViewModel by viewModels<HomeViewModel>()
 
 	private val deviceLocationResultCallback by lazy {
-		var fetchConfigState = FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE
 		object: DeviceLocationResultCallback {
-			override fun gotLocation(location: Location?) {
+			override fun gotLocation(location: Location) {
 				super.gotLocation(location)
-				if (location != null) {
-					selectedAddress = LocationHelper.getSelectedAddress()
-					LocationHelper.saveAddress(
-						Address(
-							lat = location.latitude, lon = location.longitude
-						)
+				selectedAddress = LocationHelper.getSelectedAddress()
+				LocationHelper.saveAddress(
+					Address(
+						lat = location.latitude, lon = location.longitude
 					)
-					fetchConfigState = FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS
-				}
-				fetchFeedAndConfigs(fetchConfigState, selectedAddress)
+				)
+				fetchFeedAndConfigs(FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS, selectedAddress)
 			}
 
 			override fun showLoader() {
@@ -247,7 +243,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 			override fun hideLoader() {}
 
 			override fun failed() {
-				fetchFeedAndConfigs(fetchConfigState, null)
+				fetchFeedAndConfigs(FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE, null)
 			}
 		}
 	}

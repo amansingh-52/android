@@ -404,22 +404,18 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	private fun fetchDeviceLocation() {
 		(activity as? BaseLocationActivity<*>)?.detectLocation(
 			object: DeviceLocationResultCallback {
-				override fun gotLocation(location: Location?) {
+				override fun gotLocation(location: Location) {
 					when {
 						isInResumedState() -> {
-							location?.let {
-								AddressUtils.openMapActivity(
-									activity,
-									Address(
-										lat = it.latitude, lon = it.longitude
-									),
-									MapEntrySource.USE_CURRENT_LOCATION,
-									ResourceUtils.getString(R.string.confirm_location_title),
-									searchAddressScreenSource = starterConfig?.source
-								)
-							} ?: run {
-								context?.showGrofersToast(ResourceUtils.getString(R.string.location_fetch_failed))
-							}
+							AddressUtils.openMapActivity(
+								activity,
+								Address(
+									lat = location.latitude, lon = location.longitude
+								),
+								MapEntrySource.USE_CURRENT_LOCATION,
+								ResourceUtils.getString(R.string.confirm_location_title),
+								searchAddressScreenSource = starterConfig?.source
+							)
 						}
 					}
 				}

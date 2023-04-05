@@ -94,7 +94,7 @@ object ConfigCall {
 		}
 	}
 
-	suspend fun getConfig(
+	private suspend fun getConfig(
 		shouldFetchAddressInConfig: Boolean, selectedAddress: Address?
 	): PrimaryConfigData? {
 		var previousLat: String? = null
@@ -157,7 +157,7 @@ object ConfigCall {
 			FetchConfigState.PROFILE_LOGIN,
 			FetchConfigState.LOGOUT,
 			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS,
-			FetchConfigState.ONBOARDING_LOGIN
+			FetchConfigState.ONBOARDING_LOGIN,
 		)
 	}
 
@@ -214,8 +214,9 @@ object ConfigCall {
 		configData.searchConfig?.let {
 			QuickDeliveryLib.provideSearchBarHint(it)
 		}
-
-        prefetchLayoutData()
+		if (shouldPrefetchLayouts(fetchConfigState)) {
+			prefetchLayoutData()
+		}
     }
 
     private suspend fun prefetchLayoutData() {
@@ -223,6 +224,16 @@ object ConfigCall {
             launch { fetchEmptySearch() }
         }
     }
+
+	private fun shouldPrefetchLayouts(fetchConfigState: FetchConfigState): Boolean {
+		return (fetchConfigState in listOf(
+			FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION,
+			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS,
+			FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE,
+			FetchConfigState.ONBOARDING_LOGIN,
+			FetchConfigState.ONBOARDING_LOCATION,
+		))
+	}
 
 	private suspend fun fetchEmptySearch() {
 		try {
