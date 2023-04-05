@@ -187,7 +187,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 	private var isFeedShown = false
 	private var isFeedRendered = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(this,
+	override val permissionRequester = BasePermissionRequester(
+		this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -236,10 +237,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 			}
 
 			override fun showLoader() {
-				if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity) && !PreferencesManager.getBoolean(
-						CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, true
-					)
-				) {
+				if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity) && shouldSkipLoginScreen()) {
 					homeViewModel.setLoadingOverlay()
 				}
 			}
@@ -805,13 +803,19 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 		}
 	}
 
+	private fun shouldSkipLoginScreen(): Boolean {
+		return !PreferencesManager.getBoolean(
+			CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, true
+		) || LoginSignUpUtils.isUserLoggedIn()
+	}
+
 	private fun fetchFeedAndConfigs(
 		fetchConfigState: FetchConfigState,
 		selectedAddress: Address?,
 		showLoader: Boolean = true,
 	) {
 		if (canFetchConfig()) {
-			if (showLoader && !PreferencesManager.getBoolean(CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, true)) {
+			if (showLoader && shouldSkipLoginScreen()) {
 				homeViewModel.setLoadingOverlay()
 			}
 			homeViewModel.fetchFeedAndConfigs(
