@@ -232,10 +232,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 			}
 
 			override fun showLoader() {
-				if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity) && !PreferencesManager.getBoolean(
-						CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, true
-					)
-				) {
+				if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity) && shouldSkipLoginScreen()) {
 					homeViewModel.setLoadingOverlay()
 				}
 			}
@@ -801,13 +798,19 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 		}
 	}
 
+	private fun shouldSkipLoginScreen(): Boolean {
+		return !PreferencesManager.getBoolean(
+			CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, true
+		) || LoginSignUpUtils.isUserLoggedIn()
+	}
+
 	private fun fetchFeedAndConfigs(
 		fetchConfigState: FetchConfigState,
 		selectedAddress: Address?,
 		showLoader: Boolean = true,
 	) {
 		if (canFetchConfig()) {
-			if (showLoader && !PreferencesManager.getBoolean(CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, true)) {
+			if (showLoader && shouldSkipLoginScreen()) {
 				homeViewModel.setLoadingOverlay()
 			}
 			homeViewModel.fetchFeedAndConfigs(
