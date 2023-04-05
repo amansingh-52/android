@@ -139,7 +139,6 @@ import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeepli
 import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
 import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
 import com.grofers.quickdelivery.ui.customViews.aerobar.CrystalAerobarProvider
-import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.network.utils.NetworkUtils
@@ -164,7 +163,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor, OnTabReselectedListener,
 	LocationSelectedListener, AeroBarObservable, ILogoutInteractor, SubTabToTabsFragmentCommunicator, ViewStateListener,
-	AerobarLayoutListener, ILoginInteractor, InteractionClickHandler, Provider, FeedFragment.FeedCallback,
+	AerobarLayoutListener, ILoginInteractor, InteractionClickHandler, Provider,
 	GenericActionsCallback, SplashListener, IPermissionRequestHandler, PageRenderingLifecycleCallback,
 	CwToolbarConfigListener, PageIdProvider {
 
@@ -1203,12 +1202,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 	override fun <T> get(clazz: Class<T>): T? {
 		if (clazz.isAssignableFrom(InteractionClickHandler::class.java)) return this as? T?
 		return null
-	}
-
-	override fun onFeedUpdate() {
-		if (canPromptForLocationPermission()) {
-			promptForLocationPermission()
-		}
 	}
 
 	companion object {

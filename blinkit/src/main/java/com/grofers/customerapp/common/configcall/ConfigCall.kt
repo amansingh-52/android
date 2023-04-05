@@ -33,7 +33,6 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.cart.appinformation.AppInformationRepository
-import com.grofers.quickdelivery.common.helpers.AppConfigHelper
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.helpers.isNullOrEmpty
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -52,11 +51,7 @@ object ConfigCall {
 	private var refetchLocationChangeConfigCount: Int = 0
 	private val configRepo by lazy { ConfigRepo() }
 	private var appPrimaryConfigData: PrimaryConfigData? = null
-	private var feedData: Any? = null
 	const val SHOW_FAVOURITES = "show-favourites"
-
-	val mFeedData: Any?
-		get() = feedData
 
 	val getAppPrimaryConfigData: PrimaryConfigData?
 		get() = appPrimaryConfigData
@@ -82,17 +77,7 @@ object ConfigCall {
 		}
 	}
 
-	fun invalidateFeedData() {
-		feedData = null
-	}
-
-	private suspend fun getFeed(): Any? {
-		return if (AppConfigHelper.getRemoteConfig().getCwFeedVisibilityFlag()) {
-			AppFeedRepo().fetchCwFeed(ApiParams(url = CwConstants.Api.FEED_PATH))
-		} else {
-			AppFeedRepo().fetchFeed(null)
-		}
-	}
+	private suspend fun getFeed(): Any? = AppFeedRepo().fetchCwFeed(ApiParams(url = CwConstants.Api.FEED_PATH))
 
 	private suspend fun getConfig(
 		shouldFetchAddressInConfig: Boolean, selectedAddress: Address?
@@ -127,8 +112,6 @@ object ConfigCall {
 				if (shouldFetchFeedInParallelWithConfig(fetchConfigState)) {
 					getFeed()
 				} else {
-					// invalidate feed cache so new feed gets fetched
-					invalidateFeedData()
 					null
 				}
 			}
@@ -202,7 +185,6 @@ object ConfigCall {
 					)
 				)
 			}
-			this.feedData = feedData
 		}
 		appConfigRefreshFlow.emit(Pair(configData, fetchConfigState))
 		triggerAppRefresh(fetchConfigState)
@@ -217,13 +199,13 @@ object ConfigCall {
 		if (shouldPrefetchLayouts(fetchConfigState)) {
 			prefetchLayoutData()
 		}
-    }
+	}
 
-    private suspend fun prefetchLayoutData() {
-        withContext(Dispatchers.IO) {
-            launch { fetchEmptySearch() }
-        }
-    }
+	private suspend fun prefetchLayoutData() {
+		withContext(Dispatchers.IO) {
+			launch { fetchEmptySearch() }
+		}
+	}
 
 	private fun shouldPrefetchLayouts(fetchConfigState: FetchConfigState): Boolean {
 		return (fetchConfigState in listOf(

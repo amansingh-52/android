@@ -64,7 +64,6 @@ import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
 import com.grofers.customerapp.common.BlinkitDatabaseManager
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
@@ -107,7 +106,6 @@ import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
 import com.grofers.quickdelivery.ui.pagetransformer.UniversalPageTransformer
 import com.grofers.quickdelivery.ui.screens.emptysearch.EmptySearchUtils
-import com.grofers.quickdelivery.ui.screens.feed.models.FeedResponse
 import com.grofers.quickdelivery.ui.snippets.SnippetCurator
 import com.grofers.quickdelivery.ui.snippets.updater.SnippetUpdater
 import com.library.zomato.jumbo2.Jumbo
@@ -222,14 +220,6 @@ class BlinkitApplication: Application(), Configuration.Provider,
 					apiExceptionData.params["endpoint"]
 				)
 				Timber.i(logMessage)
-			}
-
-			override fun getFetchedFeedData(): FeedResponse? {
-				return ConfigCall.mFeedData as? FeedResponse
-			}
-
-			override fun invalidateFeedData() {
-				ConfigCall.invalidateFeedData()
 			}
 
 			override fun fetchCurrentMerchantId(): Int? {
