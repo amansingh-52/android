@@ -38,6 +38,7 @@ import com.zomato.commons.helpers.isNullOrEmpty
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -55,6 +56,8 @@ object ConfigCall {
 
 	val getAppPrimaryConfigData: PrimaryConfigData?
 		get() = appPrimaryConfigData
+
+	private var prefetchJob: Job? = null
 
 	private val appConfigRefreshFlow = MutableStateFlow<Pair<PrimaryConfigData, FetchConfigState>?>(null)
 
@@ -108,6 +111,8 @@ object ConfigCall {
 		withContext(Dispatchers.IO) {
 			PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.CONFIG_CALL_START_TO_FETCH)
 			val primaryConfigCall = async { getConfig(shouldFetchAddressInConfig(fetchConfigState), selectedAddress) }
+			prefetchJob?.cancel()
+			prefetchJob = launch { prefetchLayoutData(fetchConfigState) }
 			val feedCall = async {
 				if (shouldFetchFeedInParallelWithConfig(fetchConfigState)) {
 					getFeed()
@@ -196,14 +201,18 @@ object ConfigCall {
 		configData.searchConfig?.let {
 			QuickDeliveryLib.provideSearchBarHint(it)
 		}
-		if (shouldPrefetchLayouts(fetchConfigState)) {
-			prefetchLayoutData()
-		}
 	}
 
-	private suspend fun prefetchLayoutData() {
+	private suspend fun prefetchLayoutData(fetchConfigState: FetchConfigState) {
 		withContext(Dispatchers.IO) {
-			launch { fetchEmptySearch() }
+			try {
+				launch { fetchCategoryGridLayout() }
+				if (shouldPrefetchLayouts(fetchConfigState)) {
+					launch { fetchEmptySearch() }
+				}
+			} catch (e: Exception) {
+				Timber.e(e)
+			}
 		}
 	}
 
@@ -224,6 +233,22 @@ object ConfigCall {
 				GlobalAppStore.getStore().dispatch(
 					CwCacheAction.AddWithApiParams(
 						ApiParams(url = Constants.EMPTY_SEARCH_PAGE_URL), it, CwCacheExpiryType.DEFAULT
+					)
+				)
+			}
+		} catch (e: Exception) {
+			Timber.e(e)
+		}
+	}
+
+	private suspend fun fetchCategoryGridLayout() {
+		try {
+			val responseData =
+				AppInformationRepository().fetchApiData(Constants.CATEGORY_GRID_LAYOUT_URL)
+			responseData?.let {
+				GlobalAppStore.getStore().dispatch(
+					CwCacheAction.AddWithApiParams(
+						ApiParams(url = Constants.CATEGORY_GRID_LAYOUT_URL), it, CwCacheExpiryType.DEFAULT
 					)
 				)
 			}
