@@ -5,7 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
-import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
+import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
@@ -21,6 +21,7 @@ import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.service.store.informationStripRuleset.actions.InformationStripRulesAction
 import com.zomato.commons.common.SingleLiveEvent
 import com.zomato.ui.atomiclib.data.action.ActionItemData
@@ -96,12 +97,18 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), OnTabSelectedListene
 	}
 
 	fun onAeroBarShown() {
-		GlobalAppStore.getStore().dispatch(InformationStripRulesAction.UpdateAeroBarVisibility(true))
+		val action = InformationStripRulesAction.UpdateInfoStripData(
+			isAeroBarVisible = true, cartId = CartDataProvider.getCartId()
+		)
+		globalStore.dispatch(action)
 		_aerobarVisibilityLD.value = true
 	}
 
 	fun onAeroBarHidden() {
-		GlobalAppStore.getStore().dispatch(InformationStripRulesAction.UpdateAeroBarVisibility(false))
+		val action = InformationStripRulesAction.UpdateInfoStripData(
+			isAeroBarVisible = false, cartId = CartDataProvider.getCartId()
+		)
+		globalStore.dispatch(action)
 		_aerobarVisibilityLD.value = false
 	}
 
