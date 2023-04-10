@@ -177,13 +177,9 @@ class LocationSearchFragment: BaseBottomSheetFragment<LocationSearchFragmentBind
 		binding.buttonView.setOnClickListener {
 			viewModel.sendClickEvent(EventConstants.Value.DETECT_MY_LOCATION)
 			(activity as? HomeActivity)?.detectLocation(object: DeviceLocationResultCallback {
-				override fun gotLocation(location: Location?) {
+				override fun gotLocation(location: Location) {
 					if (isInResumedState()) {
-						if (location != null) {
-							viewModel.onDeviceLocationFetched(location)
-						} else {
-							(activity as? HomeActivity)?.showGrofersToast(ResourceUtils.getString(R.string.location_fetch_failed))
-						}
+						viewModel.onDeviceLocationFetched(location)
 					}
 				}
 

@@ -282,14 +282,12 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	private fun detectLocation() {
 		if (source == LoginEntrySource.APP_LAUNCH.name) {
 			(activity as? ActivityLogin)?.detectLocation(object: DeviceLocationResultCallback {
-				override fun gotLocation(location: Location?) {
-					location?.let {
-						LocationHelper.saveAddress(
-							Address(
-								lat = location.latitude, lon = location.longitude
-							)
+				override fun gotLocation(location: Location) {
+					LocationHelper.saveAddress(
+						Address(
+							lat = location.latitude, lon = location.longitude
 						)
-					}
+					)
 				}
 			}, LocationUpdateType.ONE_SHOT)
 		}

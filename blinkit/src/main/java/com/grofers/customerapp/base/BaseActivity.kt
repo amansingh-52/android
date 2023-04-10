@@ -2,17 +2,13 @@ package com.grofers.customerapp.base
 
 import android.R
 import android.content.pm.PackageManager
-import android.graphics.Rect
 import android.net.ParseException
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
-import android.text.TextUtils
 import android.view.View
-import android.view.ViewTreeObserver.OnGlobalLayoutListener
 import android.view.inputmethod.InputMethodManager
-import android.widget.ImageView
 import androidx.annotation.CallSuper
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
@@ -28,85 +24,38 @@ import com.grofers.customerapp.base.interfaces.PermissionListener
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.base.ViewBindingActivity
-import com.zomato.android.zcommons.baseinterface.KeyboardVisibilityListener
 
-/**
- * Created by Amandeep Anguralla on 3/12/15.
- */
 abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeFragment, PermissionListener,
 	GoogleApiClient.ConnectionCallbacks, GoogleApiClient.OnConnectionFailedListener {
 
-	private var DEFAULT_REFRESH_TIME = 15 * 60
-
-	private var onGlobalLayoutListener: OnGlobalLayoutListener? = null
 	/**
 	 * Function to check that if Activity has already called on stop or not
 	 *
 	 * @return true if activity is stopped
 	 */
+	var notShownYet: Boolean = true
+
 	/**
 	 * Sets activity stopped.
 	 *
 	 * @param isActivityStopped the is activity stopped
 	 */
-	var notShownYet: Boolean = true
-
 	var isActivityStopped = false
 		protected set
 	private var activityDestroyed = false
 	var isInstanceStateRestored = false
 		private set
 	private var screenEntrySource: String? = null
-	protected var fromNotification = false
-	protected var isBackToBeHandledByParent = true
-	protected var isExitAnimation = true
-	protected var userClickedToDismiss = false
 	protected var fragmentContainerID = 0
 	protected var mGoogleApiClient: GoogleApiClient? = null
-	protected var uriBuilder: Uri.Builder? = null
-	protected var mTitle: String? = null
-	protected var mDescription: String? = null
-	private var lastRefreshTimestamp: Long = 0
-	protected var interfaceMap: MutableMap<String, Any>? = null
 	private var uniqueId: String? = null
-	private val cartProductAnimationView: ImageView? = null
-	private val cartIconToolbar: View? = null
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		var savedState = savedInstanceState
-		setupCallbacks()
 		super.onCreate(savedInstanceState)
-		initializeIndexingParams()
-		if (savedState == null) savedState = intent.extras else {
-			lastRefreshTimestamp = savedState.getLong(CommonLib.BundleConstants.LAST_REFRESH_TIMESTAMP, 0)
-		}
+		if (savedState == null) savedState = intent.extras
 		populateAttrsFromBundle(savedState)
 		isInstanceStateRestored = true
-		copyCouponCode()
-	}
-
-	protected fun setupCallbacks() {
-		initializeInterfaceMapIfRequired()
-	}
-
-	private fun initializeInterfaceMapIfRequired() {
-		if (interfaceMap == null) {
-			interfaceMap = HashMap()
-		}
-	}
-
-	protected fun addInterfaceToMap(callbackKey: String, interfaceObject: Any?) {
-		initializeInterfaceMapIfRequired()
-		if (interfaceObject != null) {
-			interfaceMap!![callbackKey] = interfaceObject
-		}
-	}
-
-	private fun copyCouponCode() {
-		val coupon = intent.getStringExtra(CommonLib.BundleConstants.COUPON_CODE)
-		if (!TextUtils.isEmpty(coupon)) {
-			intent.removeExtra(CommonLib.BundleConstants.COUPON_CODE)
-		}
 	}
 
 	private fun populateAttrsFromBundle(savedInstanceState: Bundle?) {
@@ -153,88 +102,8 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 		isActivityStopped = false
 	}
 
-	override fun onResume() {
-		super.onResume()
-		userClickedToDismiss = false
-		if (toRefresh()) {
-			if (lastRefreshTimestamp == 0L) lastRefreshTimestamp =
-				System.currentTimeMillis() else if (lastRefreshTimestamp + refreshTime < System.currentTimeMillis()) {
-				lastRefreshTimestamp = System.currentTimeMillis()
-				refreshPage()
-			}
-		}
-	}
-
 	open fun getContainerIdForAeroBar(): Int {
 		return R.id.content
-	}
-
-	open fun removeGlobalLayoutListener() {
-		if (onGlobalLayoutListener != null) {
-			val decorView = window.decorView
-			if (decorView != null) {
-				decorView.viewTreeObserver.removeOnGlobalLayoutListener(onGlobalLayoutListener)
-			}
-			onGlobalLayoutListener = null
-		}
-	}
-
-	open fun setKeyboardListener(keyboardListener: KeyboardVisibilityListener?) {
-		if (keyboardListener == null) {
-			removeGlobalLayoutListener()
-			return
-		}
-		val decorView = window.decorView
-		onGlobalLayoutListener = OnGlobalLayoutListener {
-			val r = Rect()
-			//r will be populated with the coordinates of your view that area still visible.
-			decorView.getWindowVisibleDisplayFrame(r)
-
-			//get screen height and calculate the difference with the useable area from the r
-			val height = decorView.context.resources.displayMetrics.heightPixels
-			val diff = height - r.height()
-
-			//if it could be a ke1yboard add the padding to the view
-			if (diff > 0.15 * height) {
-				// if the use-able screen height differs from the total screen height we assume that it shows a keyboard
-				keyboardListener.onKeyboardShown()
-			} else {
-				keyboardListener.onKeyboardHidden()
-			}
-		}
-		decorView.viewTreeObserver.addOnGlobalLayoutListener(onGlobalLayoutListener)
-	}
-
-	/**
-	 * Override this method if custom refresh time is required. Default is DEFAULT_REFRESH_TIME seconds ( [.DEFAULT_REFRESH_TIME] )
-	 *
-	 * @return the refresh time in milliseconds
-	 */
-	protected val refreshTime: Long
-		protected get() = (DEFAULT_REFRESH_TIME * 1000).toLong()
-
-	/**
-	 * This method is called if page is resumed after expiration of refresh time
-	 * Override this to have custom implementation of page refresh
-	 */
-	protected fun refreshPage() {
-		finish()
-		overridePendingTransition(0, 0)
-		startActivity(intent)
-		overridePendingTransition(0, 0)
-	}
-
-	fun setRefreshTime(time: Int) {
-		DEFAULT_REFRESH_TIME = time
-	}
-
-	/**
-	 * Override this method to return true if you want to refresh the page
-	 *
-	 * @return whether to refresh this page or not on expiration of refresh time
-	 */
-	protected fun toRefresh(): Boolean {
-		return false
 	}
 
 	override fun onPostResume() {
@@ -250,7 +119,6 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 
 	override fun onSaveInstanceState(outState: Bundle) {
 		super.onSaveInstanceState(outState)
-		outState.putLong(CommonLib.BundleConstants.LAST_REFRESH_TIMESTAMP, lastRefreshTimestamp)
 		outState.putString(CommonLib.BundleConstants.SCREEN_UUID, uniqueId)
 		outState.putString(CommonLib.BundleConstants.ENTRY_SOURCE, screenEntrySource)
 		isInstanceStateRestored = false
@@ -302,11 +170,9 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 			return null
 		}
 
-	protected fun initializeIndexingParams() {
+	protected fun initializeGooogleClient() {
 		mGoogleApiClient =
 			GoogleApiClient.Builder(this.applicationContext).addApi(AppIndex.API).addApi(LocationServices.API).build()
-		mTitle = "Online Grocery"
-		mDescription = "Hyperlocal e-commerce"
 	}
 
 	override fun getReferrer(): Uri? {
@@ -399,7 +265,6 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 
 	companion object {
 
-		const val FROM_DEEPLINK = "fromDeepLink"
 		const val ID_DEEPLINK_NOT_VALID = 199
 		fun verifyPermissions(grantResults: IntArray): Boolean {
 			if (grantResults.isEmpty()) {

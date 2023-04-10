@@ -1,7 +1,6 @@
 package com.grofers.customerapp.ui.screens.home
 
 import android.Manifest
-import android.animation.Animator
 import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -11,15 +10,11 @@ import android.location.LocationManager
 import android.net.Uri
 import android.os.Bundle
 import android.text.TextUtils
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
-import android.view.ViewGroup
-import android.widget.FrameLayout
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.activity.viewModels
 import androidx.core.app.ActivityCompat
-import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
@@ -45,7 +40,6 @@ import com.blinkit.blinkitCommonsKit.base.interaction.PageRenderingLifecycleCall
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys.NOTIFICATION_PERMISSION_STATE
-import com.blinkit.blinkitCommonsKit.cart.InfoStripDataHolder
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationFetchType
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
@@ -57,22 +51,22 @@ import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.NotificationPermissionState
-import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.ScreenMetricsHelper
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
-import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
+import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.blinkit.blinkitCommonsKit.utils.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
+import com.blinkit.commonWidgetizedUiKit.constants.CwConstants
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.CwToolbarConfig
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.style.constants.ToolbarType
+import com.blinkit.commonWidgetizedUiKit.ui.view.fragment.CwFragment
 import com.blinkit.commonWidgetizedUiKit.ui.view.interfaces.PageIdProvider
 import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.interfaces.CwToolbarConfigListener
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -99,12 +93,6 @@ import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarHelper
 import com.grofers.customerapp.ui.aerobar.AeroBarObservable
 import com.grofers.customerapp.ui.aerobar.AerobarLayoutListener
-import com.grofers.customerapp.ui.bottomnavbar.adapters.HomeFragmentStateAdapter
-import com.grofers.customerapp.ui.bottomnavbar.interactors.IBottomNavBarInteractor
-import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
-import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
-import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabClickedListener
-import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabReselectedListener
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
@@ -121,7 +109,6 @@ import com.grofers.customerapp.ui.screens.login.interfaces.ILogoutInteractor
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.profile.utils.ProfileBanner
 import com.grofers.customerapp.ui.screens.profile.views.ProfileActivity
-import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
 import com.grofers.customerapp.ui.screens.support.utils.Constants.INTENT_DEEPLINK
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
@@ -139,7 +126,6 @@ import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeepli
 import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
 import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
 import com.grofers.quickdelivery.ui.customViews.aerobar.CrystalAerobarProvider
-import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.network.utils.NetworkUtils
@@ -147,24 +133,18 @@ import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.utils.runSafely
-import com.zomato.ui.atomiclib.utils.setMargin
-import com.zomato.ui.lib.data.interfaces.TopLevelNavigator
-import com.zomato.ui.lib.data.tab.PageTypeEnum
-import com.zomato.ui.lib.utils.SubTabToTabsFragmentCommunicator
 import com.zomato.ui.lib.utils.ViewStateListener
 import com.zomato.ui.lib.utils.getActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import java.util.Locale
 import java.util.UUID
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarInteractor, OnTabReselectedListener,
-	LocationSelectedListener, AeroBarObservable, ILogoutInteractor, SubTabToTabsFragmentCommunicator, ViewStateListener,
-	AerobarLayoutListener, ILoginInteractor, InteractionClickHandler, Provider, FeedFragment.FeedCallback,
+class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelectedListener, AeroBarObservable,
+	ILogoutInteractor, ViewStateListener, AerobarLayoutListener, ILoginInteractor, InteractionClickHandler, Provider,
 	GenericActionsCallback, SplashListener, IPermissionRequestHandler, PageRenderingLifecycleCallback,
 	CwToolbarConfigListener, PageIdProvider {
 
@@ -176,14 +156,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 
 	override val pageId: Int = UUID.randomUUID().toString().hashCode()
 
-	private val tagHome: String = HomeActivity::class.java.simpleName
 	private var locationManager: LocationManager? = null
 	private var selectedAddress: Address? = null
 	private var defaultNavigationBarColor = 0
 	private var entrySource: LoginEntrySource? = null
-	private var homeTabPosition = 0
 	private var isAerobarAvailable = false
-	private var shouldShowCartStripAndAerobar = true
 	private var isFeedShown = false
 	private var isFeedRendered = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
@@ -194,46 +171,20 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 	private var updateAerobarVisibilityActionPending: Boolean = false
 	private var intentDeeplink: String? = null
 	private var processedDeeplink: String? = null
-	private val listener = object: OnTabClickedListener {
-		override fun onTabClicked(tabData: BottomTabData?) {
-			lifecycleScope.launchWhenResumed {
-				when (tabData?.title?.toLowerCase(Locale.getDefault())) {
-					PageConstant.ACCOUNT.toLowerCase(Locale.getDefault()) -> {
-						homeViewModel.onAeroBarHidden()
-						binding.aerobarContainer.visibility = View.GONE
-						binding.cartStripContainer.visibility = View.GONE
-					}
-					else -> {
-						if (shouldShowCartStripAndAerobar) {
-							if (isAerobarAvailable) {
-								homeViewModel.onAeroBarShown()
-								binding.aerobarContainer.visibility = View.VISIBLE
-							}
-							binding.cartStripContainer.visibility = View.VISIBLE
-						}
-					}
-				}
-			}
-		}
-	}
 
 	private val homeViewModel by viewModels<HomeViewModel>()
 
 	private val deviceLocationResultCallback by lazy {
-		var fetchConfigState = FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE
 		object: DeviceLocationResultCallback {
-			override fun gotLocation(location: Location?) {
+			override fun gotLocation(location: Location) {
 				super.gotLocation(location)
-				if (location != null) {
-					selectedAddress = LocationHelper.getSelectedAddress()
-					LocationHelper.saveAddress(
-						Address(
-							lat = location.latitude, lon = location.longitude
-						)
+				selectedAddress = LocationHelper.getSelectedAddress()
+				LocationHelper.saveAddress(
+					Address(
+						lat = location.latitude, lon = location.longitude
 					)
-					fetchConfigState = FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS
-				}
-				fetchFeedAndConfigs(fetchConfigState, selectedAddress)
+				)
+				fetchFeedAndConfigs(FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS, selectedAddress)
 			}
 
 			override fun showLoader() {
@@ -245,7 +196,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 			override fun hideLoader() {}
 
 			override fun failed() {
-				fetchFeedAndConfigs(fetchConfigState, null)
+				fetchFeedAndConfigs(FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE, null)
 			}
 		}
 	}
@@ -260,8 +211,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 			}).show(supportFragmentManager, SEARCH_ADDRESS_BOTTOM_SHEET_TAG)
 		}
 	}
-
-	private val viewPagerAdapter by lazy { HomeFragmentStateAdapter(this) }
 
 	private val getResultForPhoneVerification = registerForActivityResult(StartActivityForResult()) { result ->
 		when (result.resultCode) {
@@ -294,17 +243,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 		}
 	}
 
-	override fun onBackPressed() {
-		val currentSelectedTabData = binding.bottomNavBar.getSelectedTabData()
-		currentSelectedTabData?.let {
-			if (it.position != homeTabPosition && it.tabId != BottomTabIds.HOME_TAB.route) {
-				binding.bottomNavBar.selectTab(homeTabPosition)
-			} else {
-				super.onBackPressed()
-			}
-		} ?: run { super.onBackPressed() }
-	}
-
 	override fun customStatusBar(): QdStatusBarConfig {
 		return currentStatusBarConfig ?: QdStatusBarConfig(
 			QdStatusBarConfig.StatusBarColorType.LIGHT, ResourceUtils.getColor(R.color.splash_color)
@@ -335,7 +273,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 			binding.aerobarContainer.visibility = View.VISIBLE
 			updateAerobarVisibilityActionPending = false
 		}
-		homeViewModel.showAerobarIfPossible(binding.viewPager.currentItem)
+		homeViewModel.showAerobarIfPossible()
 		CrystalAerobarProvider.updateAerobars(this)
 	}
 
@@ -479,7 +417,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 
 		newIntent?.getSerializable(CommonLib.BundleConstants.QUERY_PARAMS, HashMap::class.java)?.let {
 			if (it[BlinkitActionKey.PAGE_REFRESH].toString().toBoolean()) {
-				(viewPagerAdapter.getFragmentAt(0) as? PageRefreshCallback)?.refreshPage()
+				(supportFragmentManager.findFragmentByTag(TAG_FEED_FRAGMENT) as? PageRefreshCallback)?.refreshPage()
 			}
 		}
 	}
@@ -493,73 +431,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 		}
 	}
 
-	override fun showBottomNavBar() {
-		binding.bottomNavBar.apply {
-			post {
-				animate()
-					.setDuration(ANIMATION_DURATION)
-					.setInterpolator(FastOutSlowInInterpolator())
-					.translationY(0F)
-					.setListener(object: Animator.AnimatorListener {
-						override fun onAnimationStart(animation: Animator) {
-							binding.bottomNavBar.visibility = View.VISIBLE
-						}
-
-						override fun onAnimationEnd(animation: Animator) {}
-
-						override fun onAnimationCancel(animation: Animator) {}
-
-						override fun onAnimationRepeat(animation: Animator) {}
-					})
-			}
-		}
-	}
-
-	override fun hideBottomNavBar() {
-		binding.bottomNavBar.apply {
-			post {
-				animate()
-					.setInterpolator(FastOutSlowInInterpolator())
-					.setDuration(ANIMATION_DURATION)
-					.translationY(this.height.toFloat())
-					.setListener(object: Animator.AnimatorListener {
-						override fun onAnimationStart(animation: Animator) {}
-
-						override fun onAnimationEnd(animation: Animator) {
-							binding.bottomNavBar.visibility = View.GONE
-						}
-
-						override fun onAnimationCancel(animation: Animator) {}
-
-						override fun onAnimationRepeat(animation: Animator) {}
-					})
-			}
-		}
-	}
-
-	override fun setBottomNavBarOffset(offset: Float) {
-		val translation = when {
-			offset < 0 -> 1f
-			offset > 1 -> 0f
-			else -> offset
-		}
-
-		binding.bottomNavBar.apply {
-			translationY = translation * height
-		}
-	}
-
-	override fun getBottomNavBarHeight(): Int = binding.bottomNavBar.height
-
-	override fun getBottomNavBarVisibility(): Int = binding.bottomNavBar.visibility
-
-	override fun onTabReselected(tabData: BottomTabData?) {
-		val fragment = tabData?.let { viewPagerAdapter.getFragmentAt(it.position) }
-		if (fragment is TopLevelNavigator) {
-			fragment.goToTopLevel()
-		}
-	}
-
 	override fun onLogoutSuccessful(fetchConfigState: FetchConfigState) {
 		refreshConfig(fetchConfigState)
 	}
@@ -568,72 +439,18 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 		intentDeeplink = null
 		processedDeeplink = null
 		fetchFeedAndConfigs(fetchConfigState, null)
-		binding.bottomNavBar.selectTab(homeTabPosition)
-	}
-
-	private fun setCartStripAndAerobarVisibility(visibility: Int) {
-		shouldShowCartStripAndAerobar = visibility == View.VISIBLE
-
-		binding.cartStripContainer.visibility = visibility
-		binding.aerobarContainer.visibility = visibility
-	}
-
-	private fun setAerobarVisibility(visibility: Int) {
-		binding.aerobarContainer.visibility = visibility
-	}
-
-	private fun setBottomNavBarVisibility(visibility: Int) {
-		binding.bottomNavBar.visibility = visibility
-		binding.bottomNavBarIndicator.visibility = visibility
-		binding.navbarShadow.visibility = visibility
 	}
 
 	private fun setupFeed() {
 		binding.shimmerBackground.visibility = View.GONE
-
 		lifecycleScope.launchWhenResumed {
-			ConfigCall.getAppPrimaryConfigData?.let { primaryConfig ->
-				primaryConfig.bottomBarConfig?.apply {
-					viewPagerAdapter.setItems(mapIndexedNotNull { index, bottomBarConfigData ->
-						if (bottomBarConfigData.route == BottomTabIds.HOME_TAB.route) {
-							homeTabPosition = index
-						}
-						BottomTabData.getFromNetworkData(index, bottomBarConfigData)
-					})
-				}
-
-				primaryConfig.showBottomBar.takeIf { it }?.let {
-					setBottomNavBarVisibility(View.VISIBLE)
-					InfoStripDataHolder.applicableRuleSet.observe(this@HomeActivity) {
-						it?.let {
-							binding.navbarShadow.visibleIf(false)
-						}
-					}
-					binding.cartStripContainer.setMargin(marginBottom = R.dimen.qd_margin_4)
-					ImpressionAnalytics.viewShown(
-						hashMapOf(Pair(Constants.EVENT_NAME, AnalyticsEvent.BottomBarShown.event))
-					)
-				} ?: run {
-					setBottomNavBarVisibility(View.GONE)
-					binding.cartStripContainer.setMargin(marginBottom = R.dimen.dimen_0)
-				}
-
-				if (primaryConfig.bottomBarConfig?.size == 1) {
-					setBottomNavBarVisibility(View.GONE)
-				}
+			if (supportFragmentManager.findFragmentByTag(TAG_FEED_FRAGMENT) == null) {
+				supportFragmentManager.openFragment(
+					CwFragment.newInstance(
+						CwFragment.getModel(pageUrl = CwConstants.Deeplink.FEED_DEEPLINK), false
+					), binding.fragmentContainer.id, tag = TAG_FEED_FRAGMENT
+				)
 			}
-
-			binding.bottomNavBar.addOnTabClickedListener(listener)
-
-			binding.bottomNavBar.setUpWithViewPager(
-				binding.viewPager, tabAnimationProvider = object: BottomTabData.AnimationProvider {
-					override fun shouldShowTabAnimation(tabData: BottomTabData): Boolean {
-						return tabData.animation?.url?.isNotEmpty() ?: false
-					}
-				}, isPageSlidingEnabled = false
-			)
-
-			binding.bottomNavBar.addOnTabReselectedListener(this@HomeActivity)
 		}
 	}
 
@@ -641,22 +458,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 		QuickDeliveryLib.getStackManager().startStack(QuickDeliveryLib.SDK_ROOT_STACK)
 		defaultNavigationBarColor = window.navigationBarColor
 		window.navigationBarColor = ResourceUtils.getColor(R.color.splash_color)
-		setUpViewPager()
 		splashUtils.startSplash(binding, this)
-	}
-
-	private fun setUpViewPager() {
-		binding.viewPager.apply {
-			isUserInputEnabled = false
-			adapter = viewPagerAdapter
-
-			// Required since ViewPager Scraps the Fragments without this
-			try {
-				offscreenPageLimit = 5
-			} catch (t: Throwable) {
-				Timber.e(t)
-			}
-		}
 	}
 
 	private fun setUpObservers() {
@@ -1027,26 +829,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 
 	override fun notifyObservable() {
 		if (getActivity()?.isDestroyed == false) {
-			homeViewModel.showAerobarIfPossible(binding.viewPager.currentItem, true)
+			homeViewModel.showAerobarIfPossible(true)
 		}
-	}
-
-	override fun addViewInSubtabFrameContainer(view: View) {
-		val layoutParams = FrameLayout.LayoutParams(
-			ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-		)
-		layoutParams.gravity = Gravity.BOTTOM
-		layoutParams.bottomMargin = ResourceUtils.getDimensionAsInt(com.zomato.ui.lib.R.dimen.dimen_0)
-		view.rootView.layoutParams = layoutParams
-		binding.cartStripContainer.addView(view)
-	}
-
-	override fun getSelectedSubTabPageTypeEnum(): PageTypeEnum? {
-		return null
-	}
-
-	override fun getSubTabHeight(): Int {
-		return 0
 	}
 
 	override fun onDestroy() {
@@ -1064,7 +848,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 		homeViewModel.onAeroBarShown()
 		updateAerobarVisibilityActionPending = true
 		if (isInResumedState()) {
-			binding.aerobarContainer.visibleGoneIf(viewPagerAdapter.getFragmentAt(binding.viewPager.currentItem) !is ProfileFragment)
+			binding.aerobarContainer.visibleGoneIf(true)
 			updateAerobarVisibilityActionPending = false
 		}
 	}
@@ -1210,16 +994,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 		return null
 	}
 
-	override fun onFeedUpdate() {
-		if (canPromptForLocationPermission()) {
-			promptForLocationPermission()
-		}
-	}
-
 	companion object {
 
-		private const val ANIMATION_DURATION = 150L
-		private const val INITIAL_SCROLL_Y = 0
+		private const val TAG_FEED_FRAGMENT = "feed_fragment"
 		private const val SEARCH_ADDRESS_BOTTOM_SHEET_TAG = "SearchAddressBottomSheet"
 	}
 

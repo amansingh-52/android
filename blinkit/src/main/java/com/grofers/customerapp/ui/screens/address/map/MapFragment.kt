@@ -396,12 +396,10 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	private fun goToCurrentLocation() {
 		(activity as? MapActivity)?.detectLocation(
 			object: DeviceLocationResultCallback {
-				override fun gotLocation(location: Location?) {
+				override fun gotLocation(location: Location) {
 					when {
 						isInResumedState() -> {
-							location?.let {
-								moveMapCamera(LatLng(location.latitude, location.longitude))
-							}
+							moveMapCamera(LatLng(location.latitude, location.longitude))
 						}
 					}
 				}

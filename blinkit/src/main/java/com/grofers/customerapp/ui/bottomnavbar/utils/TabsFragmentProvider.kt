@@ -7,16 +7,10 @@ import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.Performance
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.commonWidgetizedUiKit.constants.CwConstants
 import com.blinkit.commonWidgetizedUiKit.ui.view.fragment.CwFragment
-import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
-import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper
-import com.grofers.quickdelivery.common.deeplink.QDModelFetcher
-import com.grofers.quickdelivery.common.helpers.AppConfigHelper
-import com.grofers.quickdelivery.ui.screens.feed.views.FeedFragment
 import com.grofers.quickdelivery.ui.screens.searchListing.views.SearchListingFragment
-import com.grofers.quickdelivery.ui.screens.widgetizedlayout.views.WidgetizedLayoutFragment
 
 /**
  * Created by sachin on 25/03/22.
@@ -29,45 +23,19 @@ object TabsFragmentProvider {
 		bundle.putBoolean(VIEW_PAGER_FRAGMENT, true)
 		return when {
 			tabData.tabId == BottomTabIds.HOME_TAB.route -> {
-				bundle.putBoolean(
-					FeedFragment.SHOW_SCROLL_TO_TOP_PILL,
-					ConfigCall.getAppPrimaryConfigData?.showBottomBar?.not() ?: false
-				)
-				when {
-					AppConfigHelper.getRemoteConfig().getCwFeedVisibilityFlag() -> {
-						PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.FEED_PAGE_LAUNCH_TO_RENDER)
-						CwFragment.newInstance(CwFragment.getModel(pageUrl = CwConstants.Deeplink.FEED_DEEPLINK), true)
-					}
-					else -> FeedFragment.newInstance(bundle)
-				}
+				PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.FEED_PAGE_LAUNCH_TO_RENDER)
+				CwFragment.newInstance(CwFragment.getModel(pageUrl = CwConstants.Deeplink.FEED_DEEPLINK), true)
 			}
 
 			tabData.tabId == BottomTabIds.SEARCH_TAB.route -> SearchListingFragment.newInstance(bundle)
 
 			tabData.tabId == BottomTabIds.ACCOUNT_TAB.route -> ProfileFragment.newInstance(bundle)
 
-			tabData.deeplink != null -> {
-				val deeplink = CommonUtils.getCwDeeplink(
-					tabData.deeplink, AppConfigHelper.getRemoteConfig().getCwFeedVisibilityFlag()
-				)
-				when {
-					AppConfigHelper
-						.getRemoteConfig()
-						.getCwFeedVisibilityFlag() -> CwFragment.newInstance(
-						CwFragment.getModel(pageUrl = deeplink),
-						true
-					)
-					else -> {
-						WidgetizedLayoutFragment.newInstance(bundle.apply {
-							putSerializable(
-								QDDeeplinkHelper.MODEL, QDModelFetcher.getModel(tabData.deeplink)
-							)
-						})
-					}
-				}
-			}
+			tabData.deeplink != null -> CwFragment.newInstance(
+				CwFragment.getModel(pageUrl = CommonUtils.getCwDeeplink(tabData.deeplink)), true
+			)
 
-			else -> FeedFragment.newInstance()
+			else -> CwFragment.newInstance(CwFragment.getModel(pageUrl = CwConstants.Deeplink.FEED_DEEPLINK), true)
 		}
 	}
 }
