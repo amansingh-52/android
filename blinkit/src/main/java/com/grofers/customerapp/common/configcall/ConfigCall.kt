@@ -201,6 +201,9 @@ object ConfigCall {
 		configData.searchConfig?.let {
 			QuickDeliveryLib.provideSearchBarHint(it)
 		}
+		configData.enabledFeatures?.let {
+			QuickDeliveryLib.provideEnabledFeaturesList(it)
+		}
 	}
 
 	private suspend fun prefetchLayoutData(fetchConfigState: FetchConfigState) {
