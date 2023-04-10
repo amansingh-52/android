@@ -18,63 +18,64 @@ import dagger.hilt.android.AndroidEntryPoint
 import java.io.Serializable
 
 @AndroidEntryPoint
-class ProfileActivity : ViewBindingActivity<ActivityProfileBinding>(),
-    ILoginInteractor, ILogoutInteractor {
+class ProfileActivity: ViewBindingActivity<ActivityProfileBinding>(), ILoginInteractor, ILogoutInteractor {
 
-    override val bindingInflater: (LayoutInflater) -> ActivityProfileBinding
-        get() = ActivityProfileBinding::inflate
+	override val bindingInflater: (LayoutInflater) -> ActivityProfileBinding
+		get() = ActivityProfileBinding::inflate
 
-    private val getResultForPhoneVerification =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            when (result.resultCode) {
-                Activity.RESULT_OK -> {
-                    setResult(RESULT_LOGIN_SUCCESSFUL, result.data)
-                    finish()
-                }
-                else -> {}
-            }
-        }
+	private val getResultForPhoneVerification =
+		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+			when (result.resultCode) {
+				Activity.RESULT_OK -> {
+					setResult(RESULT_LOGIN_SUCCESSFUL, result.data)
+					finish()
+				}
+				else -> {}
+			}
+		}
 
-    override fun setup() {
-        supportFragmentManager.openFragment(
-            ProfileFragment.newInstance(intent.extras),
-            binding.container.id
-        )
-    }
+	override fun setup() {
+		supportFragmentManager.openFragment(
+			ProfileFragment.newInstance(intent.extras), binding.container.id
+		)
+	}
 
-    override fun startActivityLogin(
-        entrySource: LoginEntrySource
-    ) {
-        getResultForPhoneVerification.launch(
-            Intent(this, ActivityLogin::class.java).apply {
-                action = intent.action
-                data = intent.data
-                putExtra(CommonLib.BundleConstants.SOURCE, entrySource)
-            }
-        )
-    }
+	override fun startActivityLogin(
+		entrySource: LoginEntrySource
+	) {
+		getResultForPhoneVerification.launch(Intent(this, ActivityLogin::class.java).apply {
+			action = intent.action
+			data = intent.data
+			putExtra(CommonLib.BundleConstants.SOURCE, entrySource)
+		})
+	}
 
-    override fun onLogoutSuccessful(fetchConfigState: FetchConfigState) {
-        setResult(RESULT_LOGOUT_SUCCESSFUL, Intent().putExtra(CommonLib.BundleConstants.FETCH_CONFIG_STATE, FetchConfigState.LOGOUT))
-        finish()
-    }
+	override fun onLogoutSuccessful(fetchConfigState: FetchConfigState) {
+		setResult(
+			RESULT_LOGOUT_SUCCESSFUL,
+			Intent().putExtra(CommonLib.BundleConstants.FETCH_CONFIG_STATE, FetchConfigState.LOGOUT)
+		)
+		finish()
+	}
 
-    companion object {
-        const val RESULT_LOGIN_SUCCESSFUL = 10
-        const val RESULT_LOGOUT_SUCCESSFUL = 11
-        private const val REQUEST_CODE = 1880
+	companion object {
 
-        fun getModel(params: Map<String, Any>): ProfileModel {
-            return ProfileModel(REQUEST_CODE, (params[CommonLib.BundleConstants.SHOW_TOOLBAR] as? Boolean ?: true)
-            )
-        }
-    }
+		const val RESULT_LOGIN_SUCCESSFUL = 10
+		const val RESULT_LOGOUT_SUCCESSFUL = 11
+		private const val REQUEST_CODE = 1880
 
-    data class ProfileModel(
-        override var requestCode: Int? = null,
-        val showToolbar: Boolean? = null
-    ) : Serializable, QDPageCustomModel() {
-        override val clazz: Class<*>
-            get() = ProfileActivity::class.java
-    }
+		fun getModel(params: Map<String, Any>): ProfileModel {
+			return ProfileModel(
+				REQUEST_CODE, (params[CommonLib.BundleConstants.SHOW_TOOLBAR] as? Boolean ?: true)
+			)
+		}
+	}
+
+	data class ProfileModel(
+		override var requestCode: Int? = null, val showToolbar: Boolean? = null
+	): Serializable, QDPageCustomModel() {
+
+		override val clazz: Class<*>
+			get() = ProfileActivity::class.java
+	}
 }

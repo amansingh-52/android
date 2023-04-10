@@ -15,139 +15,70 @@ import com.zomato.ui.atomiclib.uitracking.BaseTrackingData
 import java.io.Serializable
 
 data class ProfileResponse(
-    @SerializedName("side_menu_data")
-    @Expose
-    var sideMenuData: SideMenuData? = null
-) : Serializable
+	@SerializedName("side_menu_data") @Expose var sideMenuData: SideMenuData? = null
+): Serializable
 
 data class ProfileSections(
-    val type: String? = null,
-    val data: SectionData? = null
-) : BaseSnippetData()
+	val type: String? = null, val data: SectionData? = null
+): BaseSnippetData()
 
 interface SectionData
 
 data class SideMenuData(
-    @SerializedName("sections")
-    @Expose
-    val sections: List<Section>?,
-    @SerializedName("footer_data")
-    @Expose
-    val footerData: FooterData?,
+	@SerializedName("sections") @Expose val sections: List<Section>?,
+	@SerializedName("footer_data") @Expose val footerData: FooterData?,
 
-    @SerializedName("action_bar_items")
-    @Expose
-    val actionBarItems: List<ActionBarItemData>?,
+	@SerializedName("action_bar_items") @Expose val actionBarItems: List<ActionBarItemData>?,
 
-    @SerializedName("bottom_sections")
-    @Expose
-    val bottomSections: List<Section>?,
+	@SerializedName("bottom_sections") @Expose val bottomSections: List<Section>?,
 
-    @SerializedName("header_data")
-    @Expose
-    val headerData: HeaderData?,
-    @SerializedName("postback_params")
-    @Expose
-    val postbackParams: String?
+	@SerializedName("header_data") @Expose val headerData: HeaderData?,
+	@SerializedName("postback_params") @Expose val postbackParams: String?
 )
+
 data class SideBarItem(
-    @SerializedName("title")
-    @Expose
-    val title: TextData?,
-    @SerializedName("tag")
-    @Expose
-    val tag: TagData?,
-    @SerializedName("deeplink")
-    @Expose
-    val deeplink: String?,
-    @SerializedName("click_action")
-    @Expose
-    val clickAction: ActionItemData?,
-    @SerializedName("icon")
-    @Expose
-    val iconData: IconData?
-) : BaseTrackingData()
+	@SerializedName("title") @Expose val title: TextData?, @SerializedName("tag") @Expose val tag: TagData?,
+	@SerializedName("deeplink") @Expose val deeplink: String?,
+	@SerializedName("click_action") @Expose val clickAction: ActionItemData?,
+	@SerializedName("icon") @Expose val iconData: IconData?
+): BaseTrackingData()
 
 data class Section(
-    @SerializedName("type")
-    @Expose
-    val type: String?,
-    @SerializedName("image")
-    @Expose
-    val image: ImageData?,
-    @SerializedName("icon")
-    @Expose
-    val icon: IconData?,
-    @SerializedName("title")
-    @Expose
-    val title: TextData?,
-    @SerializedName("tag")
-    @Expose
-    val tagData: TagData?,
-    @SerializedName("rating_snippet")
-    @Expose
-    val ratingSnippetItemData: RatingSnippetItemData? = null,
-    @SerializedName("click_action")
-    @Expose
-    val clickAction: ActionItemData?,
-    @SerializedName("items")
-    @Expose
-    val items: List<SideBarItem>?
-) : BaseSnippetData()
-
-
+	@SerializedName("type") @Expose val type: String?, @SerializedName("image") @Expose val image: ImageData?,
+	@SerializedName("icon") @Expose val icon: IconData?, @SerializedName("title") @Expose val title: TextData?,
+	@SerializedName("tag") @Expose val tagData: TagData?,
+	@SerializedName("rating_snippet") @Expose val ratingSnippetItemData: RatingSnippetItemData? = null,
+	@SerializedName("click_action") @Expose val clickAction: ActionItemData?,
+	@SerializedName("items") @Expose val items: List<SideBarItem>?
+): BaseSnippetData()
 
 data class FooterData(
-    @SerializedName("items")
-    @Expose
-    val items: List<SideBarItem>?
+	@SerializedName("items") @Expose val items: List<SideBarItem>?
 )
 
 data class HeaderData(
-    @SerializedName("title")
-    @Expose
-    val title: TextData?,
-    @SerializedName("subtitle")
-    @Expose
-    val subtitle: TextData?,
-    @SerializedName("click_action")
-    @Expose
-    val clickAction: ActionItemData?,
-    @SerializedName("image")
-    @Expose
-    val image: ImageData?,
-    @SerializedName("right_icons")
-    @Expose
-    val icon: List<IconData>,
-    @SerializedName("bottom_button")
-    @Expose
-    val bottomButton: ButtonData
+	@SerializedName("title") @Expose val title: TextData?, @SerializedName("subtitle") @Expose val subtitle: TextData?,
+	@SerializedName("click_action") @Expose val clickAction: ActionItemData?,
+	@SerializedName("image") @Expose val image: ImageData?,
+	@SerializedName("right_icons") @Expose val icon: List<IconData>,
+	@SerializedName("bottom_button") @Expose val bottomButton: ButtonData
 )
 
 data class ProfileTagSection(
-    val icon: IconData?,
-    val title: TextData?,
-    val tagData: TagData?,
-    val clickAction: ActionItemData?,
-    val ratingSnippetItemData: RatingSnippetItemData?
-) :
-    SectionData
+	val icon: IconData?, val title: TextData?, val tagData: TagData?, val clickAction: ActionItemData?,
+	val ratingSnippetItemData: RatingSnippetItemData?
+): SectionData
 
 data class ProfileListingSectionData(
-    val title: TextData?,
-    val items: List<ProfileListingItem>
-) : SectionData
+	val title: TextData?, val items: List<ProfileListingItem>
+): SectionData
 
 data class ProfileListingItem(
-    val icon: IconData?,
-    val title: TextData?,
-    val tag: TagData?,
-    val deeplink: String?,
-    val clickAction: ActionItemData?
-) : BaseTrackingData()
+	val icon: IconData?, val title: TextData?, val tag: TagData?, val deeplink: String?,
+	val clickAction: ActionItemData?
+): BaseTrackingData()
 
 // ZButtonItemData
-data class ProfileBottomSection(val items: List<ProfileBottomSectionItem>) :
-    SectionData
+data class ProfileBottomSection(val items: List<ProfileBottomSectionItem>): SectionData
 
 data class ProfileBottomSectionItem(val title: TextData?, val clickAction: ActionItemData?)

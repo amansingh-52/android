@@ -6,13 +6,14 @@ import com.grofers.customerapp.service.database.cart.CartItem
 import kotlinx.coroutines.flow.Flow
 
 object BlinkitDatabaseManager {
-    private val cartDao: CartDao by lazy { (database.cartDao()) }
 
-    fun getAllCartItems(): Flow<List<CartItem>> {
-        return cartDao.getItems()
-    }
+	private val cartDao: CartDao by lazy { (database.cartDao()) }
 
-    fun deleteCartData() {
-        return cartDao.clearData()
-    }
+	fun getAllCartItems(): Flow<List<CartItem>> {
+		return cartDao.getItems()
+	}
+
+	fun deleteCartData() {
+		return cartDao.clearData()
+	}
 }

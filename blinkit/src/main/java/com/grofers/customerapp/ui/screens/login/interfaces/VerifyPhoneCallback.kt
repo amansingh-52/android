@@ -6,7 +6,8 @@ import com.grofers.customerapp.ui.screens.login.models.Verification
  * Created by arjun on 25/04/17.
  */
 interface VerifyPhoneCallback {
-    fun onSuccessResponse(verification: Verification?)
-    fun setReferralCode(referralCode: String?)
-    fun trackLoginSuccessful(loginMode: String)
+
+	fun onSuccessResponse(verification: Verification?)
+	fun setReferralCode(referralCode: String?)
+	fun trackLoginSuccessful(loginMode: String)
 }

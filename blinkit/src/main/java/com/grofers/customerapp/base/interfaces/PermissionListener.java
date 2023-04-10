@@ -8,9 +8,9 @@ import androidx.core.app.ActivityCompat;
 
 public interface PermissionListener extends ActivityCompat.OnRequestPermissionsResultCallback {
 
-    void permissionGranted(int requestCode);
+	void permissionGranted(int requestCode);
 
-    void permissionDenied(int requestCode);
+	void permissionDenied(int requestCode);
 
-    void permissionDeniedNeverAskAgain(int requestCode);
+	void permissionDeniedNeverAskAgain(int requestCode);
 }

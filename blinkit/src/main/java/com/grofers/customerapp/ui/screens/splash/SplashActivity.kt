@@ -13,46 +13,46 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.utils.Utils
 
-class SplashActivity : AppCompatActivity() {
+class SplashActivity: AppCompatActivity() {
 
-     private val splashSource = "Splash"
+	private val splashSource = "Splash"
 
-    override fun onCreate(savedInstanceState: Bundle?) {
-        addAppBackgroundObserver()
-        super.onCreate(savedInstanceState)
-        startAppLaunchTraces()
-        onSplashCompleted()
-    }
+	override fun onCreate(savedInstanceState: Bundle?) {
+		addAppBackgroundObserver()
+		super.onCreate(savedInstanceState)
+		startAppLaunchTraces()
+		onSplashCompleted()
+	}
 
-    private fun startAppLaunchTraces() {
-        PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE)
-        PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER)
-        PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_CONFIG_RESPONSE)
-    }
+	private fun startAppLaunchTraces() {
+		PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE)
+		PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER)
+		PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_CONFIG_RESPONSE)
+	}
 
-    private fun addAppBackgroundObserver() {
-        ProcessLifecycleOwner.get().lifecycle.addObserver(object: DefaultLifecycleObserver {
-            override fun onStop(owner: LifecycleOwner) {
-                super.onStop(owner)
-                Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, APP_BACKGROUND)
-            }
-        })
-    }
+	private fun addAppBackgroundObserver() {
+		ProcessLifecycleOwner.get().lifecycle.addObserver(object: DefaultLifecycleObserver {
+			override fun onStop(owner: LifecycleOwner) {
+				super.onStop(owner)
+				Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, APP_BACKGROUND)
+			}
+		})
+	}
 
-    private fun onSplashCompleted() {
-        val oldIntent = intent
-        val newIntent = Intent(
-            oldIntent.action, oldIntent.data,
-            this, HomeActivity::class.java
-        ).apply {
-            putExtras(oldIntent)
-            putExtra(CommonLib.BundleConstants.SOURCE, splashSource)
-        }
-        startActivity(newIntent)
-        finish()
-    }
+	private fun onSplashCompleted() {
+		val oldIntent = intent
+		val newIntent = Intent(
+			oldIntent.action, oldIntent.data, this, HomeActivity::class.java
+		).apply {
+			putExtras(oldIntent)
+			putExtra(CommonLib.BundleConstants.SOURCE, splashSource)
+		}
+		startActivity(newIntent)
+		finish()
+	}
 
-    companion object {
-        private const val APP_BACKGROUND = "APP_BACKGROUND"
-    }
+	companion object {
+
+		private const val APP_BACKGROUND = "APP_BACKGROUND"
+	}
 }

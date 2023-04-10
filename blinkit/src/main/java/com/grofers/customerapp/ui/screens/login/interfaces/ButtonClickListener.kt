@@ -21,5 +21,6 @@ import android.view.View
  * Created by Amandeep Anguralla on 5/25/15.
  */
 interface ButtonClickListener {
-    fun onButtonClicked(view: View?)
+
+	fun onButtonClicked(view: View?)
 }

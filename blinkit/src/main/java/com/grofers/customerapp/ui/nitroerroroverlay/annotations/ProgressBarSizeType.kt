@@ -7,10 +7,12 @@ import androidx.annotation.IntDef
  * Copyright (c) 2022 Blinkit. All rights reserved.
  */
 @IntDef(ProgressBarSizeType.MINI, ProgressBarSizeType.DEFAULT)
-@kotlin.annotation.Retention(AnnotationRetention.SOURCE)
+@Retention(AnnotationRetention.SOURCE)
 annotation class ProgressBarSizeType {
-    companion object {
-        const val MINI = 0
-        const val DEFAULT = 1
-    }
+
+	companion object {
+
+		const val MINI = 0
+		const val DEFAULT = 1
+	}
 }

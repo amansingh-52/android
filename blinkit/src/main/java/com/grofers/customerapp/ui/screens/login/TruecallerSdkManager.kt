@@ -13,53 +13,48 @@ import com.truecaller.android.sdk.TruecallerSdkScope
 import timber.log.Timber
 
 class TruecallerSdkManager {
-    fun initTruecaller(
-        context: Context,
-        callback: ITrueCallback,
-        remoteConfigUtils: RemoteConfigUtils
-    ) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-            val trueCallerSdkScope = TruecallerSdkScope.Builder(context, callback)
-                .consentMode(TruecallerSdkScope.CONSENT_MODE_BOTTOMSHEET)
-                .privacyPolicyUrl(remoteConfigUtils.privacyPolicyUrl)
-                .termsOfServiceUrl(remoteConfigUtils.termsAndConditionsUrl)
-                .build()
-            TruecallerSDK.init(trueCallerSdkScope)
-        }
-    }
 
+	fun initTruecaller(
+		context: Context, callback: ITrueCallback, remoteConfigUtils: RemoteConfigUtils
+	) {
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+			val trueCallerSdkScope = TruecallerSdkScope
+				.Builder(context, callback)
+				.consentMode(TruecallerSdkScope.CONSENT_MODE_BOTTOMSHEET)
+				.privacyPolicyUrl(remoteConfigUtils.privacyPolicyUrl)
+				.termsOfServiceUrl(remoteConfigUtils.termsAndConditionsUrl)
+				.build()
+			TruecallerSDK.init(trueCallerSdkScope)
+		}
+	}
 
-    fun trackTruecallerClicked() {
-        InteractionAnalytics.trackClick(
-            hashMapOf(
-                Pair(
-                    "event_name",
-                    EventConstants.Key.Login.TRUECALLER_LOGIN_TAPPED
-                )
-            )
-        )
-    }
+	fun trackTruecallerClicked() {
+		InteractionAnalytics.trackClick(
+			hashMapOf(
+				Pair(
+					"event_name", EventConstants.Key.Login.TRUECALLER_LOGIN_TAPPED
+				)
+			)
+		)
+	}
 
-    fun onTrueCallerClicked(activity: FragmentActivity) {
-        if (!activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
-        trackTruecallerClicked()
-        if (TruecallerSDK.getInstance().isUsable) {
-            TruecallerSDK.getInstance()?.getUserProfile(activity)
-        }
-    }
+	fun onTrueCallerClicked(activity: FragmentActivity) {
+		if (!activity.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
+		trackTruecallerClicked()
+		if (TruecallerSDK.getInstance().isUsable) {
+			TruecallerSDK.getInstance()?.getUserProfile(activity)
+		}
+	}
 
-    fun getTruecallerSdkInstanceSafely(
-        context: Context,
-        callback: ITrueCallback,
-        remoteConfigUtils: RemoteConfigUtils
-    ): TruecallerSDK {
-        return try {
-            TruecallerSDK.getInstance()
-        } catch (e: RuntimeException) {
-            Timber.e(e)
-            initTruecaller(context, callback, remoteConfigUtils)
-            TruecallerSDK.getInstance()
-        }
-    }
-
+	fun getTruecallerSdkInstanceSafely(
+		context: Context, callback: ITrueCallback, remoteConfigUtils: RemoteConfigUtils
+	): TruecallerSDK {
+		return try {
+			TruecallerSDK.getInstance()
+		} catch (e: RuntimeException) {
+			Timber.e(e)
+			initTruecaller(context, callback, remoteConfigUtils)
+			TruecallerSDK.getInstance()
+		}
+	}
 }

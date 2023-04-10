@@ -15,164 +15,166 @@ import com.grofers.customerapp.common.models.notification.NotificationChannels
 import timber.log.Timber
 
 class RemoteConfigUtils {
-    private var firebaseRemoteConfig: FirebaseRemoteConfig? = null
-    private fun initFirebaseRemoteConfig() {
-        firebaseRemoteConfig = FirebaseRemoteConfig.getInstance()
-        val configSettings = FirebaseRemoteConfigSettings.Builder().build()
-        firebaseRemoteConfig?.setConfigSettingsAsync(configSettings)
 
-        //setting default values for config
-        firebaseRemoteConfig?.setDefaultsAsync(R.xml.remote_config_defaults)
+	private var firebaseRemoteConfig: FirebaseRemoteConfig? = null
+	private fun initFirebaseRemoteConfig() {
+		firebaseRemoteConfig = FirebaseRemoteConfig.getInstance()
+		val configSettings = FirebaseRemoteConfigSettings.Builder().build()
+		firebaseRemoteConfig?.setConfigSettingsAsync(configSettings)
 
-        //activating last fetched config
-        firebaseRemoteConfig?.activate()
-        fetchFirebaseRemoteConfig()
-    }
+		//setting default values for config
+		firebaseRemoteConfig?.setDefaultsAsync(R.xml.remote_config_defaults)
 
-    fun init() {
-        initFirebaseRemoteConfig()
-    }
+		//activating last fetched config
+		firebaseRemoteConfig?.activate()
+		fetchFirebaseRemoteConfig()
+	}
 
-    private fun fetchFirebaseRemoteConfig() {
-        //Fetch config from Firebase
-        //setting cache_expiration to 0 in DEBUG mode and getting it from config in production.
-        // @see <a href="https://firebase.google.com/docs/remote-config/android#caching">Official Doc</a>
-        val firebaseCacheExpiration = if (BuildConfig.DEBUG) 0L else firebaseRemoteConfig?.getLong(
-            Parameters.CACHE_EXPIRATION)
-        firebaseCacheExpiration?.let {
-            firebaseRemoteConfig?.fetch(it)
-                ?.addOnSuccessListener { onSuccess: Void? -> firebaseRemoteConfig?.activate() }
-                ?.addOnFailureListener { e: Exception? ->
-                    firebaseRemoteConfig?.activate()
-                    Timber.e(e)
-                }
-        }
-    }
+	fun init() {
+		initFirebaseRemoteConfig()
+	}
 
-    val missingPermissionPromptInfo: MissingLocationPermissionPromptData?
-        get() {
-            val jsonString =
-                firebaseRemoteConfig?.getString(Parameters.MISSING_PERMISSION_PROMPT_DATA)
-            return try {
-                val gson = GsonBuilder().create()
-                gson.fromJson(jsonString,
-                    object : TypeToken<MissingLocationPermissionPromptData?>() {}.type)
-            } catch (json: JsonSyntaxException) {
-                null
-            }
-        }
-    val webInternalDomains: String?
-        get() = firebaseRemoteConfig?.getString(Parameters.WEB_INTERNAL_DOMAINS)
-    val webWhitelistedDomains: String?
-        get() = firebaseRemoteConfig?.getString(Parameters.WEB_WHITELISTED_DOMAINS)
-    val privacyPolicyUrl: String?
-        get() = firebaseRemoteConfig?.getString(Parameters.LINK_PRIVACY_POLICY)
-    val termsAndConditionsUrl: String?
-        get() = firebaseRemoteConfig?.getString(Parameters.LINK_TERMS_AND_CONDITIONS)
-    val mapType: MapTypes
-        get() = MapTypes.GOOGLE_MAPS
-    val analyticsConfigCacheExpiryMillis: Long?
-        get() = if (firebaseRemoteConfig != null) firebaseRemoteConfig?.getLong(Parameters.ANALYTICS_CONFIG_CACHE_EXPIRY_TIME_MILLIS) else null
-    val isKarmaSdkEnabled: Boolean
-        get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_KARMA_SDK_ENABLED) ?: false
-    val isSplashVideoEnabled: Boolean
-        get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_SPLASH_VIDEO_ENABLED) ?: false
-    val isNotificationDeferEnabled: Boolean
-        get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_NOTIFICATION_DEFER_ENABLED) ?: false
-    val isLoginWithZEnabled: Boolean
-        get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_LOGIN_WITH_Z_ENABLED) ?: false
-    val getMinAppLaunchCountForNotificationPrompt : Long
-        get() = firebaseRemoteConfig?.getLong(Parameters.MIN_APP_LAUNCH_COUNT_FOR_NOTIFICATION_PROMPT)?.takeIf { it > 0 } ?: 3
-    val isTrueCallerEnabled : Boolean
-        get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_TRUECALLER_ENABLED) ?: false
+	private fun fetchFirebaseRemoteConfig() {
+		//Fetch config from Firebase
+		//setting cache_expiration to 0 in DEBUG mode and getting it from config in production.
+		// @see <a href="https://firebase.google.com/docs/remote-config/android#caching">Official Doc</a>
+		val firebaseCacheExpiration = if (BuildConfig.DEBUG) 0L else firebaseRemoteConfig?.getLong(
+			Parameters.CACHE_EXPIRATION
+		)
+		firebaseCacheExpiration?.let {
+			firebaseRemoteConfig
+				?.fetch(it)
+				?.addOnSuccessListener { onSuccess: Void? -> firebaseRemoteConfig?.activate() }
+				?.addOnFailureListener { e: Exception? ->
+					firebaseRemoteConfig?.activate()
+					Timber.e(e)
+				}
+		}
+	}
 
-    fun fetchEnableDeviceLocationRequestMessage(): String? {
-        return firebaseRemoteConfig?.getString(Parameters.ENABLE_DEVICE_LOCATION_REQUEST_MESSAGE)
-    }
+	val missingPermissionPromptInfo: MissingLocationPermissionPromptData?
+		get() {
+			val jsonString = firebaseRemoteConfig?.getString(Parameters.MISSING_PERMISSION_PROMPT_DATA)
+			return try {
+				val gson = GsonBuilder().create()
+				gson.fromJson(jsonString, object: TypeToken<MissingLocationPermissionPromptData?>() {}.type)
+			} catch (json: JsonSyntaxException) {
+				null
+			}
+		}
+	val webInternalDomains: String?
+		get() = firebaseRemoteConfig?.getString(Parameters.WEB_INTERNAL_DOMAINS)
+	val webWhitelistedDomains: String?
+		get() = firebaseRemoteConfig?.getString(Parameters.WEB_WHITELISTED_DOMAINS)
+	val privacyPolicyUrl: String?
+		get() = firebaseRemoteConfig?.getString(Parameters.LINK_PRIVACY_POLICY)
+	val termsAndConditionsUrl: String?
+		get() = firebaseRemoteConfig?.getString(Parameters.LINK_TERMS_AND_CONDITIONS)
+	val mapType: MapTypes
+		get() = MapTypes.GOOGLE_MAPS
+	val analyticsConfigCacheExpiryMillis: Long?
+		get() = if (firebaseRemoteConfig != null) firebaseRemoteConfig?.getLong(Parameters.ANALYTICS_CONFIG_CACHE_EXPIRY_TIME_MILLIS) else null
+	val isKarmaSdkEnabled: Boolean
+		get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_KARMA_SDK_ENABLED) ?: false
+	val isSplashVideoEnabled: Boolean
+		get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_SPLASH_VIDEO_ENABLED) ?: false
+	val isNotificationDeferEnabled: Boolean
+		get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_NOTIFICATION_DEFER_ENABLED) ?: false
+	val isLoginWithZEnabled: Boolean
+		get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_LOGIN_WITH_Z_ENABLED) ?: false
+	val getMinAppLaunchCountForNotificationPrompt: Long
+		get() = firebaseRemoteConfig
+			?.getLong(Parameters.MIN_APP_LAUNCH_COUNT_FOR_NOTIFICATION_PROMPT)
+			?.takeIf { it > 0 } ?: 3
+	val isTrueCallerEnabled: Boolean
+		get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_TRUECALLER_ENABLED) ?: false
 
-    fun fetchDeviceLocationFailedMessage(): String? {
-        return firebaseRemoteConfig?.getString(Parameters.DEVICE_LOCATION_FAILED_MESSAGE)
-    }
+	fun fetchEnableDeviceLocationRequestMessage(): String? {
+		return firebaseRemoteConfig?.getString(Parameters.ENABLE_DEVICE_LOCATION_REQUEST_MESSAGE)
+	}
 
+	fun fetchDeviceLocationFailedMessage(): String? {
+		return firebaseRemoteConfig?.getString(Parameters.DEVICE_LOCATION_FAILED_MESSAGE)
+	}
 
-    fun accurateLocationEnabled(): Boolean? {
-        return firebaseRemoteConfig?.getBoolean(Parameters.ACCURATE_LOCATION_ENABLED)
-    }
+	fun accurateLocationEnabled(): Boolean? {
+		return firebaseRemoteConfig?.getBoolean(Parameters.ACCURATE_LOCATION_ENABLED)
+	}
 
-    val noNotificationData: DialogBoxData
-        get() {
-            val value = firebaseRemoteConfig?.getString(Parameters.NO_NOTIFICATION_DATA)
-            val dialogBoxData: DialogBoxData
-            dialogBoxData = try {
-                Gson().fromJson(value, DialogBoxData::class.java)
-            } catch (e: Exception) {
-                e.printStackTrace()
-                DialogBoxData()
-            }
-            return dialogBoxData
-        }
-    val isSegmentScreenEventsEnabled: Boolean?
-        get() = firebaseRemoteConfig?.getBoolean(Parameters.ENABLE_SEGMENT_SCREEN_EVENTS)
-    val notificationChannelData: NotificationChannels
-        get() {
-            val value = firebaseRemoteConfig?.getString(Parameters.NOTIFICATION_CHANNELS)
-            val notificationChannels: NotificationChannels = try {
-                Gson().fromJson(value, NotificationChannels::class.java)
-            } catch (e: Exception) {
-                e.printStackTrace()
-                NotificationChannels()
-            }
-            return notificationChannels
-        }
+	val noNotificationData: DialogBoxData
+		get() {
+			val value = firebaseRemoteConfig?.getString(Parameters.NO_NOTIFICATION_DATA)
+			val dialogBoxData: DialogBoxData
+			dialogBoxData = try {
+				Gson().fromJson(value, DialogBoxData::class.java)
+			} catch (e: Exception) {
+				e.printStackTrace()
+				DialogBoxData()
+			}
+			return dialogBoxData
+		}
+	val isSegmentScreenEventsEnabled: Boolean?
+		get() = firebaseRemoteConfig?.getBoolean(Parameters.ENABLE_SEGMENT_SCREEN_EVENTS)
+	val notificationChannelData: NotificationChannels
+		get() {
+			val value = firebaseRemoteConfig?.getString(Parameters.NOTIFICATION_CHANNELS)
+			val notificationChannels: NotificationChannels = try {
+				Gson().fromJson(value, NotificationChannels::class.java)
+			} catch (e: Exception) {
+				e.printStackTrace()
+				NotificationChannels()
+			}
+			return notificationChannels
+		}
 
-    val locationConfigData: LocationConfigs
-        get() {
-            val value = firebaseRemoteConfig?.getString(Parameters.LOCATION_CONFIGS)
-            val locationConfigs: LocationConfigs = try {
-                Gson().fromJson(value, LocationConfigs::class.java)
-            } catch (e: Exception) {
-                e.printStackTrace()
-                LocationConfigs()
-            }
-            return locationConfigs
-        }
+	val locationConfigData: LocationConfigs
+		get() {
+			val value = firebaseRemoteConfig?.getString(Parameters.LOCATION_CONFIGS)
+			val locationConfigs: LocationConfigs = try {
+				Gson().fromJson(value, LocationConfigs::class.java)
+			} catch (e: Exception) {
+				e.printStackTrace()
+				LocationConfigs()
+			}
+			return locationConfigs
+		}
 
-    val nonSupportedBlinkitDeeplinks: Map<*, *>?
-        get() {
-            val value = firebaseRemoteConfig?.getString(Parameters.NON_SUPPORTED_BLINKIT_DEEPLINKS)
-            return try {
-                Gson().fromJson(value, Map::class.java)
-            } catch (e: Exception) {
-                Timber.e(e)
-                null
-            }
-        }
+	val nonSupportedBlinkitDeeplinks: Map<*, *>?
+		get() {
+			val value = firebaseRemoteConfig?.getString(Parameters.NON_SUPPORTED_BLINKIT_DEEPLINKS)
+			return try {
+				Gson().fromJson(value, Map::class.java)
+			} catch (e: Exception) {
+				Timber.e(e)
+				null
+			}
+		}
 
-    enum class MapTypes {
-        GOOGLE_MAPS, MAP_MY_INDIA
-    }
+	enum class MapTypes { GOOGLE_MAPS, MAP_MY_INDIA
+	}
 
-    object Parameters {
-        const val CACHE_EXPIRATION = "cache_expiration_seconds"
-        const val WEB_INTERNAL_DOMAINS = "web_internal_domains"
-        const val WEB_WHITELISTED_DOMAINS = "web_whitelisted_domains"
-        const val LINK_PRIVACY_POLICY = "link_privacy_policy"
-        const val LINK_TERMS_AND_CONDITIONS = "link_terms_and_conditions"
-        const val ANALYTICS_CONFIG_CACHE_EXPIRY_TIME_MILLIS = "analytics_config_cache_expiry_millis"
-        const val ENABLE_SEGMENT_SCREEN_EVENTS = "enable_segment_screen_events"
-        const val NO_NOTIFICATION_DATA = "no_notification_data"
-        const val NOTIFICATION_CHANNELS = "notification_channels"
-        const val ENABLE_DEVICE_LOCATION_REQUEST_MESSAGE = "enable_device_location_request_message"
-        const val MISSING_PERMISSION_PROMPT_DATA = "missing_permission_prompt_data"
-        const val ACCURATE_LOCATION_ENABLED = "accurate_location_enabled"
-        const val DEVICE_LOCATION_FAILED_MESSAGE = "device_location_failed_message"
-        const val LOCATION_CONFIGS = "location_configs"
-        const val IS_KARMA_SDK_ENABLED = "is_karma_sdk_enabled"
-        const val IS_SPLASH_VIDEO_ENABLED = "is_splash_video_enabled"
-        const val IS_NOTIFICATION_DEFER_ENABLED = "is_notif_defer_enabled"
-        const val IS_LOGIN_WITH_Z_ENABLED = "is_login_with_z_enabled"
-        const val IS_TRUECALLER_ENABLED = "is_truecaller_enabled"
-        const val MIN_APP_LAUNCH_COUNT_FOR_NOTIFICATION_PROMPT = "min_app_launch_count_for_notification_prompt"
-        const val NON_SUPPORTED_BLINKIT_DEEPLINKS = "non_supported_blinkit_deeplinks"
-    }
+	object Parameters {
+
+		const val CACHE_EXPIRATION = "cache_expiration_seconds"
+		const val WEB_INTERNAL_DOMAINS = "web_internal_domains"
+		const val WEB_WHITELISTED_DOMAINS = "web_whitelisted_domains"
+		const val LINK_PRIVACY_POLICY = "link_privacy_policy"
+		const val LINK_TERMS_AND_CONDITIONS = "link_terms_and_conditions"
+		const val ANALYTICS_CONFIG_CACHE_EXPIRY_TIME_MILLIS = "analytics_config_cache_expiry_millis"
+		const val ENABLE_SEGMENT_SCREEN_EVENTS = "enable_segment_screen_events"
+		const val NO_NOTIFICATION_DATA = "no_notification_data"
+		const val NOTIFICATION_CHANNELS = "notification_channels"
+		const val ENABLE_DEVICE_LOCATION_REQUEST_MESSAGE = "enable_device_location_request_message"
+		const val MISSING_PERMISSION_PROMPT_DATA = "missing_permission_prompt_data"
+		const val ACCURATE_LOCATION_ENABLED = "accurate_location_enabled"
+		const val DEVICE_LOCATION_FAILED_MESSAGE = "device_location_failed_message"
+		const val LOCATION_CONFIGS = "location_configs"
+		const val IS_KARMA_SDK_ENABLED = "is_karma_sdk_enabled"
+		const val IS_SPLASH_VIDEO_ENABLED = "is_splash_video_enabled"
+		const val IS_NOTIFICATION_DEFER_ENABLED = "is_notif_defer_enabled"
+		const val IS_LOGIN_WITH_Z_ENABLED = "is_login_with_z_enabled"
+		const val IS_TRUECALLER_ENABLED = "is_truecaller_enabled"
+		const val MIN_APP_LAUNCH_COUNT_FOR_NOTIFICATION_PROMPT = "min_app_launch_count_for_notification_prompt"
+		const val NON_SUPPORTED_BLINKIT_DEEPLINKS = "non_supported_blinkit_deeplinks"
+	}
 }

@@ -24,93 +24,87 @@ import javax.inject.Inject
 
 const val SEARCH_ADDRESS_TAG = "search_address"
 
-enum class SearchAddressScreenSource {
-    QUICK_GROCERY_SCREEN, // cart and feed
-    BASE_APP_MAP_SCREEN,
-    BASE_APP_NON_SERVICEABLE,
+enum class SearchAddressScreenSource { QUICK_GROCERY_SCREEN, // cart and feed
+	BASE_APP_MAP_SCREEN, BASE_APP_NON_SERVICEABLE,
 }
 
 @AndroidEntryPoint
-class SearchAddressActivity : BaseLocationActivity<ActivitySearchAddressBinding>() {
+class SearchAddressActivity: BaseLocationActivity<ActivitySearchAddressBinding>() {
 
-    @Inject
-    lateinit var placesClient: PlacesClient
+	@Inject
+	lateinit var placesClient: PlacesClient
 
-    private val viewModel: SearchAddressViewModel by lazy {
-        val supplier: Supplier<SearchAddressViewModel> = Supplier<SearchAddressViewModel> {
-            SearchAddressViewModel(
-                LocationRepo(),
-                placesClient
-            )
-        }
-        ViewModelProvider(
-            this,
-            ViewModelProviderFactory(SearchAddressViewModel::class.java, supplier)
-        ).get(
-            SearchAddressViewModel::class.java
-        )
-    }
+	private val viewModel: SearchAddressViewModel by lazy {
+		val supplier: Supplier<SearchAddressViewModel> = Supplier<SearchAddressViewModel> {
+			SearchAddressViewModel(
+				LocationRepo(), placesClient
+			)
+		}
+		ViewModelProvider(
+			this, ViewModelProviderFactory(SearchAddressViewModel::class.java, supplier)
+		).get(
+			SearchAddressViewModel::class.java
+		)
+	}
 
-    override val bindingInflater: (LayoutInflater) -> ActivitySearchAddressBinding
-        get() = ActivitySearchAddressBinding::inflate
+	override val bindingInflater: (LayoutInflater) -> ActivitySearchAddressBinding
+		get() = ActivitySearchAddressBinding::inflate
 
-    override fun setup() {
-        setOrientationPortrait()
-        supportFragmentManager.openBottomSheet(
-            SearchAddressBottomSheet.newInstance(intent.extras),
-            SEARCH_ADDRESS_TAG
-        )
-    }
+	override fun setup() {
+		setOrientationPortrait()
+		supportFragmentManager.openBottomSheet(
+			SearchAddressBottomSheet.newInstance(intent.extras), SEARCH_ADDRESS_TAG
+		)
+	}
 
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        super.onActivityResult(requestCode, resultCode, data)
-        if (requestCode == MapActivity.REQUEST_CODE && resultCode == MapActivity.ADDRESS_CHANGED) {
-            when (data?.extras?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE)) {
-                MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH -> {
-                    viewModel.fetchUserAddressesWithRecentSearches(onInfoUpdate = true)
-                }
-                else -> {
-                    finish()
-                }
-            }
-        }
-    }
+	override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+		super.onActivityResult(requestCode, resultCode, data)
+		if (requestCode == MapActivity.REQUEST_CODE && resultCode == MapActivity.ADDRESS_CHANGED) {
+			when (data?.extras?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE)) {
+				MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH -> {
+					viewModel.fetchUserAddressesWithRecentSearches(onInfoUpdate = true)
+				}
+				else -> {
+					finish()
+				}
+			}
+		}
+	}
 
-    companion object {
-        private const val REQUEST_CODE = 1100
+	companion object {
 
-        fun getModel(params: Map<String, Any>): SearchAddressActivityModel {
-            val selectionType = try {
-                AddressSelectionType.valueOf(
-                    (params[CommonLib.BundleConstants.ADDRESS_SELECTION_TYPE] as? String) ?: ""
-                )
-            } catch (e: Exception) {
-                null
-            }
+		private const val REQUEST_CODE = 1100
 
-            val source = try {
-                SearchAddressScreenSource.valueOf(
-                    (params[CommonLib.BundleConstants.SOURCE] as? String) ?: ""
-                )
-            } catch (e: Exception) {
-                null
-            }
+		fun getModel(params: Map<String, Any>): SearchAddressActivityModel {
+			val selectionType = try {
+				AddressSelectionType.valueOf(
+					(params[CommonLib.BundleConstants.ADDRESS_SELECTION_TYPE] as? String) ?: ""
+				)
+			} catch (e: Exception) {
+				null
+			}
 
-            return SearchAddressActivityModel(
-                starterConfig = AddressUtils.getSearchActivityConfig(
-                    selectionType,
-                    source ?: SearchAddressScreenSource.QUICK_GROCERY_SCREEN
-                )
-            )
-        }
-    }
+			val source = try {
+				SearchAddressScreenSource.valueOf(
+					(params[CommonLib.BundleConstants.SOURCE] as? String) ?: ""
+				)
+			} catch (e: Exception) {
+				null
+			}
 
+			return SearchAddressActivityModel(
+				starterConfig = AddressUtils.getSearchActivityConfig(
+					selectionType, source ?: SearchAddressScreenSource.QUICK_GROCERY_SCREEN
+				)
+			)
+		}
+	}
 }
 
 data class SearchAddressActivityModel(
-    override var requestCode: Int? = null,
-    val starterConfig: SearchActivityStarterConfig
-) : Serializable, QDPageCustomModel() {
-    override val clazz: Class<*>
-        get() = SearchAddressActivity::class.java
+	override var requestCode: Int? = null, val starterConfig: SearchActivityStarterConfig
+): Serializable, QDPageCustomModel() {
+
+	override val clazz: Class<*>
+		get() = SearchAddressActivity::class.java
 }

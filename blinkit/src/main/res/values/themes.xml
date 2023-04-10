@@ -1,11 +1,12 @@
 <resources>
-    <style name="BTheme.Transparent.FullScreen" parent="QDTheme.Transparent">
-        <item name="android:windowFullscreen">false</item>
-        <item name="windowActionBar">false</item>
-    </style>
 
-    <style name="BTheme.NoActionBar.LightStatusBar" parent="QDTheme.NoActionBar">
-        <item name="android:statusBarColor">@color/sushi_white</item>
-    </style>
+	<style name="BTheme.Transparent.FullScreen" parent="QDTheme.Transparent">
+		<item name="android:windowFullscreen">false</item>
+		<item name="windowActionBar">false</item>
+	</style>
+
+	<style name="BTheme.NoActionBar.LightStatusBar" parent="QDTheme.NoActionBar">
+		<item name="android:statusBarColor">@color/sushi_white</item>
+	</style>
 
 </resources>

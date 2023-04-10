@@ -7,11 +7,12 @@ import retrofit2.http.POST
 private const val FEEDING_INDIA_END_POINT: String = "v1/user/feeding_india/details"
 
 interface FeedingIndiaReceiptApi {
-    @GET(FEEDING_INDIA_END_POINT)
-    suspend fun getReceiptSummationStatus(): FeedingIndiaReceiptResponseBody
 
-    @POST(FEEDING_INDIA_END_POINT)
-    suspend fun submitReceiptData(
-        @Body feedingIndiaRequestBody: FeedingIndiaReceiptRequestBody
-    ): FeedingIndiaReceiptResponseBody
+	@GET(FEEDING_INDIA_END_POINT)
+	suspend fun getReceiptSummationStatus(): FeedingIndiaReceiptResponseBody
+
+	@POST(FEEDING_INDIA_END_POINT)
+	suspend fun submitReceiptData(
+		@Body feedingIndiaRequestBody: FeedingIndiaReceiptRequestBody
+	): FeedingIndiaReceiptResponseBody
 }

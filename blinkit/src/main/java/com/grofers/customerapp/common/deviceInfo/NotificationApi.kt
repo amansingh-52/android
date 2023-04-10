@@ -6,7 +6,8 @@ import retrofit2.http.FormUrlEncoded
 import retrofit2.http.POST
 
 interface NotificationApi {
-    @FormUrlEncoded
-    @POST(Constants.GrofersApi.PATH_SAVE_DEVICE_INFO)
-    suspend fun sendDeviceInfo(@FieldMap fields: Map<String, String>): DeviceInfoResponse
+
+	@FormUrlEncoded
+	@POST(Constants.GrofersApi.PATH_SAVE_DEVICE_INFO)
+	suspend fun sendDeviceInfo(@FieldMap fields: Map<String, String>): DeviceInfoResponse
 }

@@ -1,24 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/container_bullet_item"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content">
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	android:id="@+id/container_bullet_item"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content">
 
-    <com.grofers.customerapp.common.views.TextViewLightFont
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:paddingRight="6dp"
-        android:paddingLeft="6dp"
-        android:text="@string/bullet"
-        android:textSize="@dimen/font_size_small"
-        android:textColor="@color/GBL3" />
+	<com.grofers.customerapp.common.views.TextViewLightFont
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:paddingRight="6dp"
+		android:paddingLeft="6dp"
+		android:text="@string/bullet"
+		android:textSize="@dimen/font_size_small"
+		android:textColor="@color/GBL3"/>
 
-    <com.grofers.customerapp.common.views.TextViewLightFont
-        android:id="@+id/text"
-        android:layout_width="0dip"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="6dp"
-        android:layout_weight="1"
-        android:textColor="@color/GBL3"
-        android:textSize="@dimen/font_size_small"/>
+	<com.grofers.customerapp.common.views.TextViewLightFont
+		android:id="@+id/text"
+		android:layout_width="0dip"
+		android:layout_height="wrap_content"
+		android:layout_marginBottom="6dp"
+		android:layout_weight="1"
+		android:textColor="@color/GBL3"
+		android:textSize="@dimen/font_size_small"/>
 </LinearLayout>

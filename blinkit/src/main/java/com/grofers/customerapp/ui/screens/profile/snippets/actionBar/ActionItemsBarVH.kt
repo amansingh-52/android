@@ -25,136 +25,118 @@ import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawa
 import com.zomato.ui.atomiclib.utils.setRoundedRectangleBackgroundDrawable
 import com.zomato.ui.atomiclib.utils.setTextData
 import com.zomato.ui.lib.R
+import com.zomato.ui.lib.R.color
+import com.zomato.ui.lib.R.dimen
 import com.grofers.customerapp.R as BR
 
 class ActionItemsBarVH @JvmOverloads constructor(
-    ctx: Context,
-    attrs: AttributeSet? = null,
-    defStyleAttr: Int = 0,
-    private val interaction: ActionItemBarInteraction? = null
-) :
-    LinearLayout(ctx, attrs, defStyleAttr), DataBindable<ActionItemsBarData> {
+	ctx: Context, attrs: AttributeSet? = null, defStyleAttr: Int = 0,
+	private val interaction: ActionItemBarInteraction? = null
+): LinearLayout(ctx, attrs, defStyleAttr), DataBindable<ActionItemsBarData> {
 
-    private val binding: LayoutProfileActionsBinding =
-        LayoutProfileActionsBinding.inflate(
-            LayoutInflater.from(ctx),
-            this,
-            true
-        )
+	private val binding: LayoutProfileActionsBinding = LayoutProfileActionsBinding.inflate(
+		LayoutInflater.from(ctx), this, true
+	)
 
-    private var currentData: ActionItemsBarData? = null
+	private var currentData: ActionItemsBarData? = null
 
-    init {
-        binding.innerLinearLayout.removeAllViews()
-    }
+	init {
+		binding.innerLinearLayout.removeAllViews()
+	}
 
-    companion object {
-        const val NOTIFICATION_REMOVAL_DELAY = 600L
-    }
+	companion object {
 
-    override fun setData(t: ActionItemsBarData?) {
+		const val NOTIFICATION_REMOVAL_DELAY = 600L
+	}
 
-        t ?: return
-        currentData = t
-        binding.innerLinearLayout.removeAllViews()
-        currentData?.layoutConfigData?.let {
-            binding.innerLinearLayout.setPadding(
-                it.paddingStart,
-                it.paddingTop,
-                it.paddingEnd,
-                it.paddingBottom
-            )
-            binding.innerLinearLayout.setMargin(
-                it.marginStart,
-                it.marginTop,
-                it.marginEnd,
-                it.marginBottom
-            )
-        }
-        val bg =
-            getParsedColor(
-                currentData?.bgColor,
-                ContextCompat.getColor(context, R.color.sushi_grey_100)
-            )
-        setRoundedRectangleBackgroundDrawable(
-            binding.innerLinearLayout,
-            bg,
-            binding.innerLinearLayout.context.getDimensionPixelOffset(R.dimen.dimen_10).toFloat(),
-        )
+	override fun setData(t: ActionItemsBarData?) {
 
-        currentData?.actionItemsData?.forEach { actionBarItemData ->
-            val actionItemBinding =
-                LayoutProfileActionItemBinding.inflate(LayoutInflater.from(context), this, false)
-            val iconFontTextViewWithCountBadgeVH =
-                IconFontTextViewWithCountBadgeVH(context, actionItemBinding.actionIcon)
+		t ?: return
+		currentData = t
+		binding.innerLinearLayout.removeAllViews()
+		currentData?.layoutConfigData?.let {
+			binding.innerLinearLayout.setPadding(
+				it.paddingStart, it.paddingTop, it.paddingEnd, it.paddingBottom
+			)
+			binding.innerLinearLayout.setMargin(
+				it.marginStart, it.marginTop, it.marginEnd, it.marginBottom
+			)
+		}
+		val bg = getParsedColor(
+			currentData?.bgColor, ContextCompat.getColor(context, R.color.sushi_grey_100)
+		)
+		setRoundedRectangleBackgroundDrawable(
+			binding.innerLinearLayout,
+			bg,
+			binding.innerLinearLayout.context.getDimensionPixelOffset(R.dimen.dimen_10).toFloat(),
+		)
 
-            if (currentData?.bgColor.isNullOrBlank()) {
-                actionItemBinding.actionIcon.iconFont.background = null
-            } else {
-                actionItemBinding.actionIcon.iconFont.setBackgroundResource(BR.drawable.action_item_feedback)
-            }
+		currentData?.actionItemsData?.forEach { actionBarItemData ->
+			val actionItemBinding = LayoutProfileActionItemBinding.inflate(LayoutInflater.from(context), this, false)
+			val iconFontTextViewWithCountBadgeVH =
+				IconFontTextViewWithCountBadgeVH(context, actionItemBinding.actionIcon)
 
-            actionItemBinding.actionText.setTextData(
-                ZTextData.create(
-                    textViewType = ZTextViewType.MEDIUM_200,
-                    textColorRes = com.zomato.ui.lib.R.color.sushi_grey_900,
-                    textData = actionBarItemData.title
-                )
-            )
+			if (currentData?.bgColor.isNullOrBlank()) {
+				actionItemBinding.actionIcon.iconFont.background = null
+			} else {
+				actionItemBinding.actionIcon.iconFont.setBackgroundResource(BR.drawable.action_item_feedback)
+			}
 
-            iconFontTextViewWithCountBadgeVH.bind(actionBarItemData.icon)
-            actionItemBinding.root.setOnClickListener {
-                interaction?.onActionItemClicked(actionBarItemData)
-            }
-            val layoutParams = LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT, 1f
-            )
-            binding.innerLinearLayout.addView(
-                actionItemBinding.root,
-                layoutParams
-            )
-        }
-    }
+			actionItemBinding.actionText.setTextData(
+				ZTextData.create(
+					textViewType = ZTextViewType.MEDIUM_200,
+					textColorRes = color.sushi_grey_900,
+					textData = actionBarItemData.title
+				)
+			)
 
-    interface ActionItemBarInteraction {
-        fun onActionItemClicked(actionBarItemData: ActionBarItemData)
-    }
+			iconFontTextViewWithCountBadgeVH.bind(actionBarItemData.icon)
+			actionItemBinding.root.setOnClickListener {
+				interaction?.onActionItemClicked(actionBarItemData)
+			}
+			val layoutParams = LayoutParams(
+				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, 1f
+			)
+			binding.innerLinearLayout.addView(
+				actionItemBinding.root, layoutParams
+			)
+		}
+	}
 
+	interface ActionItemBarInteraction {
+
+		fun onActionItemClicked(actionBarItemData: ActionBarItemData)
+	}
 }
 
 class IconFontTextViewWithCountBadgeVH(
-    val context: Context,
-    val actionIcon: BktIconFontWithCountBadgeBinding
+	val context: Context, val actionIcon: BktIconFontWithCountBadgeBinding
 ) {
-    init {
-        val corner =
-            context.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_base)
-                .toFloat()
-        actionIcon.notificationDot.setPartiallyRoundedRectangleBackgroundDrawableWithStroke(
-            ResourceThemeResolver.getThemedColorFromAttr(context, R.attr.themeColor500),
-            floatArrayOf(corner, corner, corner, corner, corner, corner, corner, corner),
-            ResourceUtils.getColor(com.zomato.ui.lib.R.color.sushi_white),
-            context.getDimensionPixelOffset(com.zomato.ui.lib.R.dimen.sushi_spacing_nano)
-        )
 
-    }
+	init {
+		val corner = context.getDimensionPixelOffset(dimen.sushi_spacing_base).toFloat()
+		actionIcon.notificationDot.setPartiallyRoundedRectangleBackgroundDrawableWithStroke(
+			ResourceThemeResolver.getThemedColorFromAttr(context, R.attr.themeColor500),
+			floatArrayOf(corner, corner, corner, corner, corner, corner, corner, corner),
+			ResourceUtils.getColor(color.sushi_white),
+			context.getDimensionPixelOffset(dimen.sushi_spacing_nano)
+		)
+	}
 
-    fun bind(iconFontData: IconData?, showNotificationBadge: Boolean = false) {
-        iconFontData?.run {
-            actionIcon.iconFont.visibility = View.VISIBLE
-            actionIcon.iconFont.text = iconFontData.code
-            iconFontData.color?.apply {
-                context.getColorFromData(this)?.let {
-                    actionIcon.iconFont.setTextColor(it)
-                }
-            }
-            actionIcon.iconTag.setZTagDataWithVisibility(ZTagData.create(iconFontData.tagData))
-        } ?: run {
-            actionIcon.iconFont.visibility = View.GONE
-        }
-
-    }
+	fun bind(iconFontData: IconData?, showNotificationBadge: Boolean = false) {
+		iconFontData?.run {
+			actionIcon.iconFont.visibility = View.VISIBLE
+			actionIcon.iconFont.text = iconFontData.code
+			iconFontData.color?.apply {
+				context.getColorFromData(this)?.let {
+					actionIcon.iconFont.setTextColor(it)
+				}
+			}
+			actionIcon.iconTag.setZTagDataWithVisibility(ZTagData.create(iconFontData.tagData))
+		} ?: run {
+			actionIcon.iconFont.visibility = View.GONE
+		}
+	}
 }
 
 

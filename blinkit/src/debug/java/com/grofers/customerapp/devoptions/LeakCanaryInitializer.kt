@@ -6,24 +6,22 @@ import leakcanary.LeakCanary
 
 internal object LeakCanaryInitializer {
 
-    fun configureLeakCanary() {
-        setConfig(getLeakCanaryEnabledStatus())
-    }
+	fun configureLeakCanary() {
+		setConfig(getLeakCanaryEnabledStatus())
+	}
 
-    private fun setConfig(shouldDump: Boolean) {
-        LeakCanary.config = LeakCanary.config.run {
-            copy(
-                eventListeners = eventListeners,
-                dumpHeap = shouldDump
-            )
-        }
-        LeakCanary.showLeakDisplayActivityLauncherIcon(shouldDump)
-    }
+	private fun setConfig(shouldDump: Boolean) {
+		LeakCanary.config = LeakCanary.config.run {
+			copy(
+				eventListeners = eventListeners, dumpHeap = shouldDump
+			)
+		}
+		LeakCanary.showLeakDisplayActivityLauncherIcon(shouldDump)
+	}
 
-    fun getLeakCanaryEnabledStatus(): Boolean {
-        return PreferencesManager.getBoolean(
-            Constants.Common.PREF_KEY_IS_LEAK_CANARY_ENABLED,
-            false
-        )
-    }
+	fun getLeakCanaryEnabledStatus(): Boolean {
+		return PreferencesManager.getBoolean(
+			Constants.Common.PREF_KEY_IS_LEAK_CANARY_ENABLED, false
+		)
+	}
 }

@@ -10,15 +10,15 @@ public class EditTextBoldFont extends EditTextRegularFontKeyboard {
 	public EditTextBoldFont(Context context) {
 		super(context);
 	}
-	
+
 	public EditTextBoldFont(Context context, AttributeSet attrs) {
 		super(context, attrs);
 	}
-	
+
 	public EditTextBoldFont(Context context, AttributeSet attrs, int defStyleAttr) {
 		super(context, attrs, defStyleAttr);
 	}
-	
+
 	@Override
 	protected void setCustomFont(Context context) {
 		if (context != null) {

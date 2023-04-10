@@ -5,6 +5,5 @@ import kotlinx.parcelize.Parcelize
 
 @Parcelize
 data class LatLon(
-    val lat: String?,
-    val lon: String?
-) : Parcelable
+	val lat: String?, val lon: String?
+): Parcelable

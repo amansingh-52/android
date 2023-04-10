@@ -7,39 +7,39 @@ import androidx.appcompat.widget.AppCompatTextView;
 
 public class TextViewBoldFont extends AppCompatTextView {
 
-    private final String LOG_TAG = this.getClass().getSimpleName();
+	private final String LOG_TAG = this.getClass().getSimpleName();
 
-    public TextViewBoldFont(Context context) {
-        super(context);
-        setCustomFont(context);
-    }
+	public TextViewBoldFont(Context context) {
+		super(context);
+		setCustomFont(context);
+	}
 
-    public TextViewBoldFont(Context context, AttributeSet attrs) {
-        super(context, attrs);
-        setCustomFont(context);
-    }
-
-    public TextViewBoldFont(Context context, AttributeSet attrs, int defStyleAttr) {
-        super(context, attrs, defStyleAttr);
-        setCustomFont(context);
-    }
-
-    private void setCustomFont(Context context) {
-        if (context != null) {
-            if (!isInEditMode()) {
+	private void setCustomFont(Context context) {
+		if (context != null) {
+			if (!isInEditMode()) {
 //                setTypeface(GrofersApplication.getTypefaceBold());
-            } else {
+			} else {
 //                setTypeface(CommonLib.getTypeFaceBold(context));
-            }
-        }
-    }
+			}
+		}
+	}
 
-    @Override
-    public void setTextColor(int color) {
-        try {
-            super.setTextColor(color);
-        } catch (Exception e) {
+	public TextViewBoldFont(Context context, AttributeSet attrs) {
+		super(context, attrs);
+		setCustomFont(context);
+	}
+
+	public TextViewBoldFont(Context context, AttributeSet attrs, int defStyleAttr) {
+		super(context, attrs, defStyleAttr);
+		setCustomFont(context);
+	}
+
+	@Override
+	public void setTextColor(int color) {
+		try {
+			super.setTextColor(color);
+		} catch (Exception e) {
 //            Log.e(LOG_TAG, e, CommonLib.Priority.HIGH);
-        }
-    }
+		}
+	}
 }

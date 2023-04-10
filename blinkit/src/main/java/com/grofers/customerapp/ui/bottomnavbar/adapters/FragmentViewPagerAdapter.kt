@@ -8,7 +8,8 @@ import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
  * Copyright (c) 2022 Blinkit. All rights reserved.
  */
 interface FragmentViewPagerAdapter {
-    fun getFragmentAt(position: Int): Fragment?
-    
-    fun setItems(items: List<BottomTabData>)
+
+	fun getFragmentAt(position: Int): Fragment?
+
+	fun setItems(items: List<BottomTabData>)
 }

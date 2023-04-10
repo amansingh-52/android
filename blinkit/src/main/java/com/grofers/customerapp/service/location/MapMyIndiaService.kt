@@ -5,37 +5,32 @@ import android.location.Location
 import android.os.Bundle
 import android.view.View
 import android.widget.FrameLayout
+import com.blinkit.blinkitCommonsCode.common.address.map.models.Polygon
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.libraries.places.api.net.FindAutocompletePredictionsResponse
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.common.location.DeviceLocation
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
-import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.address.map.MapsListener
-import com.blinkit.blinkitCommonsCode.common.address.map.models.Polygon
 
 class MapMyIndiaService(
-    deviceLocation: DeviceLocation
-) : LocationService(deviceLocation) {
+	deviceLocation: DeviceLocation
+): LocationService(deviceLocation) {
 
-//    private val LOG_TAG = MapmyIndiaService::class.java.simpleName
-    private var ignoreLocationChange: Boolean = false
-        set(value) {
-            field = value
-        }
-    private var currentLatLng: LatLng? = null
-    private var currentDeviceLocation: Location? = null
+	//    private val LOG_TAG = MapmyIndiaService::class.java.simpleName
+	private var ignoreLocationChange: Boolean = false
+	private var currentLatLng: LatLng? = null
+	private var currentDeviceLocation: Location? = null
 
-    lateinit var mapsListener: MapsListener
-    lateinit var startingLocality: String
-    private var isFromEditAddress: Boolean = false
+	lateinit var mapsListener: MapsListener
+	lateinit var startingLocality: String
+	private var isFromEditAddress: Boolean = false
 //    lateinit var mapmyIndiaMapView: MapmyIndiaMapView
 //    private lateinit var mLocationOverlay: UserLocationOverlay
 
-
-    init {
-        initialiseMaps()
+	init {
+		initialiseMaps()
 //        runnableReverseGeocoding = Runnable {
 //            try {
 //                getCameraPositionFromMap(AsyncTaskCallback { resultObject ->
@@ -52,40 +47,36 @@ class MapMyIndiaService(
 //                logException(e, "MapmyIndiaMapView.MapScrollListener failure")
 //            }
 //        }
-    }
+	}
 
-    private fun initialiseMaps() {
+	private fun initialiseMaps() {
 //        val accountManager: MapmyIndiaAccountManager = MapmyIndiaAccountManager.getInstance()
 //        accountManager.restAPIKey = BuildConfig.MMI_REST_API_KEY
 //        accountManager.mapSDKKey = BuildConfig.MMI_MAPS_SDK_KEY
 //        accountManager.atlasGrantType = "client_credentials"
 //        accountManager.atlasClientId = BuildConfig.MMI_CLIENT_ID
 //        accountManager.atlasClientSecret = BuildConfig.MMI_CLIENT_SECRET
-    }
+	}
 
-    override fun initializeMap(
-        mapState: Bundle?,
-        address: Address,
-        mapsListener: MapsListener,
-        startingLocality: String,
-        isFromEditAddress: Boolean,
-        context: Context
-    ) {
+	override fun initializeMap(
+		mapState: Bundle?, address: Address, mapsListener: MapsListener, startingLocality: String,
+		isFromEditAddress: Boolean, context: Context
+	) {
 
-        this.mapsListener = mapsListener
-        this.startingLocality = startingLocality
-        this.isFromEditAddress = isFromEditAddress
-        this.currentDeviceLocation = null
+		this.mapsListener = mapsListener
+		this.startingLocality = startingLocality
+		this.isFromEditAddress = isFromEditAddress
+		this.currentDeviceLocation = null
 //        mLocationOverlay =
 //            UserLocationOverlay(MMIGpsLocationProvider(context), mapmyIndiaMapView.mapView)
 //        setInitialLocationOnMap(address, context);
-    }
+	}
 
-    override fun clearSuggestionResultCallback() {
-        runnableSearchSuggestion?.let { handlerSearchSuggestion.removeCallbacks(it) }
-    }
+	override fun clearSuggestionResultCallback() {
+		runnableSearchSuggestion?.let { handlerSearchSuggestion.removeCallbacks(it) }
+	}
 
-    private fun setInitialLocationOnMap(address: Address, context: Context) {
+	private fun setInitialLocationOnMap(address: Address, context: Context) {
 //        this.mapsListener.afterMapReady()
 //        mLocationOverlay.enableMyLocation()
 //        mapmyIndiaMapView.mapView.overlays.add(mLocationOverlay)
@@ -101,25 +92,25 @@ class MapMyIndiaService(
 //        mapmyIndiaMapView.post(Runnable {
 //            setMapStartingLocation(0, address, context)
 //        })
-    }
+	}
 
-    override fun setUpPolygonOverlay(polygon: Polygon) {
-        // not implemented
-    }
+	override fun setUpPolygonOverlay(polygon: Polygon) {
+		// not implemented
+	}
 
-    override fun setUpMarkerOverlay(polygon: Polygon) {
-        // not implemented
-    }
+	override fun setUpMarkerOverlay(polygon: Polygon) {
+		// not implemented
+	}
 
-    override fun clearOverlays() {
-        // not implemented
-    }
+	override fun clearOverlays() {
+		// not implemented
+	}
 
-    override fun setUpTooltipOverlay(polygon: Polygon, view: View, surfaceView: FrameLayout) {
-        // not implemented
-    }
+	override fun setUpTooltipOverlay(polygon: Polygon, view: View, surfaceView: FrameLayout) {
+		// not implemented
+	}
 
-    override fun getMapView(context: Context): View {
+	override fun getMapView(context: Context): View {
 //        mapmyIndiaMapView = MapmyIndiaMapView(context)
 //
 //        val layoutParams = FrameLayout.LayoutParams(
@@ -129,40 +120,37 @@ class MapMyIndiaService(
 //
 //        mapmyIndiaMapView.layoutParams = layoutParams
 //        return mapmyIndiaMapView
-        return View(context)
-    }
+		return View(context)
+	}
 
-    override suspend fun getSuggestionsForString(
-        searchQuery: String,
-        latitude: String,
-        longitude: String,
-        placesClient: PlacesClient?,
-        onSuccessListener: OnSuccessListener<FindAutocompletePredictionsResponse>
-    ) {
-    }
+	override suspend fun getSuggestionsForString(
+		searchQuery: String, latitude: String, longitude: String, placesClient: PlacesClient?,
+		onSuccessListener: OnSuccessListener<FindAutocompletePredictionsResponse>
+	) {
+	}
 
-    override fun goToGpsLocation(currentLocation: Location) {
-        goToGpsLocation(currentLocation.latitude, currentLocation.longitude)
-    }
+	override fun goToGpsLocation(currentLocation: Location) {
+		goToGpsLocation(currentLocation.latitude, currentLocation.longitude)
+	}
 
-    override fun goToGpsLocation(latitude: Double, longitude: Double) {
-        mapsListener.gpsLocationAnimation()
-        moveToLocation(latitude, longitude, true)
-    }
+	override fun goToGpsLocation(latitude: Double, longitude: Double) {
+		mapsListener.gpsLocationAnimation()
+		moveToLocation(latitude, longitude, true)
+	}
 
-    override fun updateMyLocationOverlayVisibility(visible: Boolean) {
+	override fun updateMyLocationOverlayVisibility(visible: Boolean) {
 //        if (visible && !mLocationOverlay.isMyLocationEnabled) {
 //            mLocationOverlay.enableMyLocation()
 //        } else if (!visible && mLocationOverlay.isMyLocationEnabled) {
 //            mLocationOverlay.disableMyLocation()
 //        }
-    }
+	}
 
-    override fun showCurrentLocationIcon() {
+	override fun showCurrentLocationIcon() {
 //        mLocationOverlay.enableMyLocation()
-    }
+	}
 
-    private fun moveToLocation(lat: Double, lon: Double, animateChange: Boolean) {
+	private fun moveToLocation(lat: Double, lon: Double, animateChange: Boolean) {
 //        mapmyIndiaMapView.mapView?.let {
 //            it.setZoom(DEFAULT_ZOOM_LEVEL)
 //            if (animateChange) {
@@ -171,7 +159,7 @@ class MapMyIndiaService(
 //                it.setCenter(GeoPoint(lat, lon))
 //            }
 //        }
-    }
+	}
 
 //    private fun getCameraPositionFromMap(asyncTaskCallback: AsyncTaskCallback) {
 //        val callbackWeakReference = WeakReference(asyncTaskCallback)
@@ -273,33 +261,32 @@ class MapMyIndiaService(
 //        })
 //    }
 
-    private fun logException(t: Throwable?, exceptionName: String) {
+	private fun logException(t: Throwable?, exceptionName: String) {
 //        if (t != null)
 //            Log.e(LOG_TAG, "$exceptionName ${t.message}", CommonLib.Priority.HIGH)
 //        else
 //            Log.e(LOG_TAG, "$exceptionName Throwable is null", CommonLib.Priority.HIGH)
-    }
+	}
 
-    override fun getLatLng(): LatLng? {
-        return currentLatLng
-    }
+	override fun getLatLng(): LatLng? {
+		return currentLatLng
+	}
 
-    override fun onStart() {
-    }
+	override fun onStart() {
+	}
 
-    override fun onStop() {
-    }
+	override fun onStop() {
+	}
 
-    override fun onResume() {
-    }
+	override fun onResume() {
+	}
 
-    override fun onPause() {
-    }
+	override fun onPause() {
+	}
 
-    override fun onLowMemory() {
-    }
+	override fun onLowMemory() {
+	}
 
-    override fun onSaveInstanceState(mapState: Bundle?) {
-    }
-
+	override fun onSaveInstanceState(mapState: Bundle?) {
+	}
 }
