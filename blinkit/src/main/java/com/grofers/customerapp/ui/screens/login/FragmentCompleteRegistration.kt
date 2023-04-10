@@ -77,6 +77,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 	private var isOTPAutoDetect = false
 	private var verifyPhoneCallback: VerifyPhoneCallback? = null
 	private var statusBarCallbackCallback: StatusBarCallback? = null
+	private var isReceiverRegistered : Boolean = false
 
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 		unpackBundle(savedInstanceState)
@@ -231,6 +232,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 
 	private fun registerFilter(intentFilter: IntentFilter) {
 		if (isSimPresent()) {
+			isReceiverRegistered = true
 			intentFilter.priority = HIGHEST_PRIORITY
 			parentActivity?.registerReceiver(smsListener, intentFilter)
 		}
@@ -243,7 +245,8 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 
 	override fun onStop() {
 		super.onStop()
-		if (isSimPresent()) {
+		if (isSimPresent() && isReceiverRegistered) {
+			isReceiverRegistered = false
 			parentActivity?.unregisterReceiver(smsListener)
 		}
 	}
