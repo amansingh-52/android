@@ -17,9 +17,6 @@ import com.google.gson.Gson
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.models.application.FetchConfigState
-import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
-import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
-import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabSelectedListener
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.service.store.informationStripRuleset.actions.InformationStripRulesAction
@@ -31,7 +28,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(): BaseViewModel(), OnTabSelectedListener {
+class HomeViewModel @Inject constructor(): BaseViewModel() {
 
 	val showAerobarEvent = SingleLiveEvent<Pair<Boolean, Boolean>>()
 	private val _shimmerBgVisibility = MutableLiveData<Boolean>()
@@ -112,12 +109,6 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), OnTabSelectedListene
 		_aerobarVisibilityLD.value = false
 	}
 
-	override fun onTabSelected(tabData: BottomTabData?) {
-		tabData?.let {
-			showAerobarIfPossible(tabData.position)
-		}
-	}
-
 	private fun shouldRefreshLocationPermissionCount(noOfDays: Int) =
 		DateTimeUtil.isTimestampOlderThan(getLocationPromptRefreshTimestamp(), noOfDays)
 
@@ -182,20 +173,8 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), OnTabSelectedListene
 		return missingLocationPermissionPromptData
 	}
 
-	fun showAerobarIfPossible(position: Int, notified: Boolean = false) {
-		val tab = "home-tab"
-		showAerobarEvent.postValue(Pair(canShowAerobarForTab(tab), notified))
-	}
-
-	private fun canShowAerobarForTab(tabId: String): Boolean {
-		return when (tabId) {
-			BottomTabIds.HOME_TAB.route -> true
-			else -> false
-		}
-	}
-
-	fun setLocationError() {
-		_loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.ERROR(getScreenType(), null)
+	fun showAerobarIfPossible(notified: Boolean = false) {
+		showAerobarEvent.postValue(Pair(true, notified))
 	}
 
 	fun setLoadingOverlay() {
