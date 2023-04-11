@@ -6,11 +6,12 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CartDao {
-    @Query(
-        "SELECT * FROM ${TableName.CART}"
-    )
-    fun getItems(): Flow<List<CartItem>>
 
-    @Query("DELETE FROM ${TableName.CART}")
-    fun clearData()
+	@Query(
+		"SELECT * FROM ${TableName.CART}"
+	)
+	fun getItems(): Flow<List<CartItem>>
+
+	@Query("DELETE FROM ${TableName.CART}")
+	fun clearData()
 }

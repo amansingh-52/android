@@ -5,5 +5,5 @@ package com.grofers.customerapp.utils
  */
 
 fun List<*>?.isValidList(): Boolean {
-    return this != null && this.isNotEmpty()
+	return this != null && this.isNotEmpty()
 }

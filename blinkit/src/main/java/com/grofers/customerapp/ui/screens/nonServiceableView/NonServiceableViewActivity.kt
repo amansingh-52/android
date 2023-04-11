@@ -12,38 +12,40 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.io.Serializable
 
-class NonServiceableViewActivity : ViewBindingActivity<ActivityNonServiceViewBinding>() {
-    override val bindingInflater: (LayoutInflater) -> ActivityNonServiceViewBinding
-        get() = ActivityNonServiceViewBinding::inflate
+class NonServiceableViewActivity: ViewBindingActivity<ActivityNonServiceViewBinding>() {
 
-    override fun setup() {
-        supportFragmentManager.openFragment(
-            NonServiceableViewFragment.newInstance(),
-            binding.container.id
-        )
+	override val bindingInflater: (LayoutInflater) -> ActivityNonServiceViewBinding
+		get() = ActivityNonServiceViewBinding::inflate
 
-        lifecycleScope.launch {
-            ConfigCall.getAppConfigRefreshFlow().collectLatest {
-                if (it?.first?.isServiceArea == true) finish()
-            }
-        }
-    }
+	override fun setup() {
+		supportFragmentManager.openFragment(
+			NonServiceableViewFragment.newInstance(), binding.container.id
+		)
 
-    companion object {
-        fun getModel() = NonServiceableModel(
-            requestCode = 2100,
-        )
-    }
+		lifecycleScope.launch {
+			ConfigCall.getAppConfigRefreshFlow().collectLatest {
+				if (it?.first?.isServiceArea == true) finish()
+			}
+		}
+	}
 
-    override fun onBackPressed() {
-        setResult(ActivityLogin.CODE_FINISH)
-        super.onBackPressed()
-    }
+	companion object {
+
+		fun getModel() = NonServiceableModel(
+			requestCode = 2100,
+		)
+	}
+
+	override fun onBackPressed() {
+		setResult(ActivityLogin.CODE_FINISH)
+		super.onBackPressed()
+	}
 }
 
 data class NonServiceableModel(
-    override var requestCode: Int? = null,
-) : Serializable, QDPageCustomModel() {
-    override val clazz: Class<*>
-        get() = NonServiceableViewActivity::class.java
+	override var requestCode: Int? = null,
+): Serializable, QDPageCustomModel() {
+
+	override val clazz: Class<*>
+		get() = NonServiceableViewActivity::class.java
 }

@@ -1,157 +1,157 @@
 {
-  "project_info": {
-    "project_number": "839162339069",
-    "firebase_url": "https://consumer-app-staging-c367c.firebaseio.com",
-    "project_id": "consumer-app-staging-c367c",
-    "storage_bucket": "consumer-app-staging-c367c.appspot.com"
-  },
-  "client": [
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:839162339069:android:3718bfb0abb125ee",
-        "android_client_info": {
-          "package_name": "com.grofers.customerapp.staging"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "839162339069-mg52c67uc6g80b2c5jk2gh59p8nc7i7l.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.grofers.customerapp.staging",
-            "certificate_hash": "42866e7b910700267a347cadd24fcf57997d4f2a"
-          }
-        },
-        {
-          "client_id": "839162339069-s8kchpoupkqc7mvjevjvcrpgl8ve7u4i.apps.googleusercontent.com",
-          "client_type": 3
-        },
-        {
-          "client_id": "839162339069-s8kchpoupkqc7mvjevjvcrpgl8ve7u4i.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyACg-2JVeaD3Bk6ohVM-UDfZ13UfUa1uHo"
-        },
-        {
-          "current_key": "AIzaSyABij4uEOO7gG02XKLXSI3XKnktkIQ6FQk"
-        },
-        {
-          "current_key": "AIzaSyAb72XM_txGxAK5wN3hsBwGwOti1n8OjSU"
-        }
-      ],
-      "services": {
-        "analytics_service": {
-          "status": 1
-        },
-        "appinvite_service": {
-          "status": 2,
-          "other_platform_oauth_client": [
-            {
-              "client_id": "839162339069-s8kchpoupkqc7mvjevjvcrpgl8ve7u4i.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "839162339069-im680snfc0ngp0dscs9g9vget03sg8fr.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "839162339069-v1eo3pqgr5cea7fvi6qgpvjddg83dvfv.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.grofers.consumer",
-                "app_store_id": "960335206"
-              }
-            },
-            {
-              "client_id": "839162339069-9d4n14jh97qd06n4s53drvbn4rtlma3c.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.grofers.development"
-              }
-            }
-          ]
-        },
-        "ads_service": {
-          "status": 2
-        }
-      }
-    },
-    {
-      "client_info": {
-        "mobilesdk_app_id": "1:839162339069:android:3718bfb0abb125ee",
-        "android_client_info": {
-          "package_name": "com.grofers.customerapp.lit.staging"
-        }
-      },
-      "oauth_client": [
-        {
-          "client_id": "839162339069-mg52c67uc6g80b2c5jk2gh59p8nc7i7l.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.grofers.customerapp.lit.staging",
-            "certificate_hash": "42866e7b910700267a347cadd24fcf57997d4f2a"
-          }
-        },
-        {
-          "client_id": "839162339069-s8kchpoupkqc7mvjevjvcrpgl8ve7u4i.apps.googleusercontent.com",
-          "client_type": 3
-        },
-        {
-          "client_id": "839162339069-s8kchpoupkqc7mvjevjvcrpgl8ve7u4i.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
-      "api_key": [
-        {
-          "current_key": "AIzaSyACg-2JVeaD3Bk6ohVM-UDfZ13UfUa1uHo"
-        },
-        {
-          "current_key": "AIzaSyABij4uEOO7gG02XKLXSI3XKnktkIQ6FQk"
-        },
-        {
-          "current_key": "AIzaSyAb72XM_txGxAK5wN3hsBwGwOti1n8OjSU"
-        }
-      ],
-      "services": {
-        "analytics_service": {
-          "status": 1
-        },
-        "appinvite_service": {
-          "status": 2,
-          "other_platform_oauth_client": [
-            {
-              "client_id": "839162339069-s8kchpoupkqc7mvjevjvcrpgl8ve7u4i.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "839162339069-im680snfc0ngp0dscs9g9vget03sg8fr.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "839162339069-v1eo3pqgr5cea7fvi6qgpvjddg83dvfv.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.grofers.consumer",
-                "app_store_id": "960335206"
-              }
-            },
-            {
-              "client_id": "839162339069-9d4n14jh97qd06n4s53drvbn4rtlma3c.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.grofers.development"
-              }
-            }
-          ]
-        },
-        "ads_service": {
-          "status": 2
-        }
-      }
-    }
-  ],
-  "configuration_version": "1"
+	"project_info": {
+		"project_number": "839162339069",
+		"firebase_url": "https://consumer-app-staging-c367c.firebaseio.com",
+		"project_id": "consumer-app-staging-c367c",
+		"storage_bucket": "consumer-app-staging-c367c.appspot.com"
+	},
+	"client": [
+		{
+			"client_info": {
+				"mobilesdk_app_id": "1:839162339069:android:3718bfb0abb125ee",
+				"android_client_info": {
+					"package_name": "com.grofers.customerapp.staging"
+				}
+			},
+			"oauth_client": [
+				{
+					"client_id": "839162339069-mg52c67uc6g80b2c5jk2gh59p8nc7i7l.apps.googleusercontent.com",
+					"client_type": 1,
+					"android_info": {
+						"package_name": "com.grofers.customerapp.staging",
+						"certificate_hash": "42866e7b910700267a347cadd24fcf57997d4f2a"
+					}
+				},
+				{
+					"client_id": "839162339069-s8kchpoupkqc7mvjevjvcrpgl8ve7u4i.apps.googleusercontent.com",
+					"client_type": 3
+				},
+				{
+					"client_id": "839162339069-s8kchpoupkqc7mvjevjvcrpgl8ve7u4i.apps.googleusercontent.com",
+					"client_type": 3
+				}
+			],
+			"api_key": [
+				{
+					"current_key": "AIzaSyACg-2JVeaD3Bk6ohVM-UDfZ13UfUa1uHo"
+				},
+				{
+					"current_key": "AIzaSyABij4uEOO7gG02XKLXSI3XKnktkIQ6FQk"
+				},
+				{
+					"current_key": "AIzaSyAb72XM_txGxAK5wN3hsBwGwOti1n8OjSU"
+				}
+			],
+			"services": {
+				"analytics_service": {
+					"status": 1
+				},
+				"appinvite_service": {
+					"status": 2,
+					"other_platform_oauth_client": [
+						{
+							"client_id": "839162339069-s8kchpoupkqc7mvjevjvcrpgl8ve7u4i.apps.googleusercontent.com",
+							"client_type": 3
+						},
+						{
+							"client_id": "839162339069-im680snfc0ngp0dscs9g9vget03sg8fr.apps.googleusercontent.com",
+							"client_type": 3
+						},
+						{
+							"client_id": "839162339069-v1eo3pqgr5cea7fvi6qgpvjddg83dvfv.apps.googleusercontent.com",
+							"client_type": 2,
+							"ios_info": {
+								"bundle_id": "com.grofers.consumer",
+								"app_store_id": "960335206"
+							}
+						},
+						{
+							"client_id": "839162339069-9d4n14jh97qd06n4s53drvbn4rtlma3c.apps.googleusercontent.com",
+							"client_type": 2,
+							"ios_info": {
+								"bundle_id": "com.grofers.development"
+							}
+						}
+					]
+				},
+				"ads_service": {
+					"status": 2
+				}
+			}
+		},
+		{
+			"client_info": {
+				"mobilesdk_app_id": "1:839162339069:android:3718bfb0abb125ee",
+				"android_client_info": {
+					"package_name": "com.grofers.customerapp.lit.staging"
+				}
+			},
+			"oauth_client": [
+				{
+					"client_id": "839162339069-mg52c67uc6g80b2c5jk2gh59p8nc7i7l.apps.googleusercontent.com",
+					"client_type": 1,
+					"android_info": {
+						"package_name": "com.grofers.customerapp.lit.staging",
+						"certificate_hash": "42866e7b910700267a347cadd24fcf57997d4f2a"
+					}
+				},
+				{
+					"client_id": "839162339069-s8kchpoupkqc7mvjevjvcrpgl8ve7u4i.apps.googleusercontent.com",
+					"client_type": 3
+				},
+				{
+					"client_id": "839162339069-s8kchpoupkqc7mvjevjvcrpgl8ve7u4i.apps.googleusercontent.com",
+					"client_type": 3
+				}
+			],
+			"api_key": [
+				{
+					"current_key": "AIzaSyACg-2JVeaD3Bk6ohVM-UDfZ13UfUa1uHo"
+				},
+				{
+					"current_key": "AIzaSyABij4uEOO7gG02XKLXSI3XKnktkIQ6FQk"
+				},
+				{
+					"current_key": "AIzaSyAb72XM_txGxAK5wN3hsBwGwOti1n8OjSU"
+				}
+			],
+			"services": {
+				"analytics_service": {
+					"status": 1
+				},
+				"appinvite_service": {
+					"status": 2,
+					"other_platform_oauth_client": [
+						{
+							"client_id": "839162339069-s8kchpoupkqc7mvjevjvcrpgl8ve7u4i.apps.googleusercontent.com",
+							"client_type": 3
+						},
+						{
+							"client_id": "839162339069-im680snfc0ngp0dscs9g9vget03sg8fr.apps.googleusercontent.com",
+							"client_type": 3
+						},
+						{
+							"client_id": "839162339069-v1eo3pqgr5cea7fvi6qgpvjddg83dvfv.apps.googleusercontent.com",
+							"client_type": 2,
+							"ios_info": {
+								"bundle_id": "com.grofers.consumer",
+								"app_store_id": "960335206"
+							}
+						},
+						{
+							"client_id": "839162339069-9d4n14jh97qd06n4s53drvbn4rtlma3c.apps.googleusercontent.com",
+							"client_type": 2,
+							"ios_info": {
+								"bundle_id": "com.grofers.development"
+							}
+						}
+					]
+				},
+				"ads_service": {
+					"status": 2
+				}
+			}
+		}
+	],
+	"configuration_version": "1"
 }

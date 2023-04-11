@@ -9,12 +9,9 @@ import java.io.Serializable
  * Copyright (c) 2022 Blinkit. All rights reserved.
  */
 data class SSIDLocation(
-    @Expose @SerializedName("ssid")
-    val ssid: String,
+	@Expose @SerializedName("ssid") val ssid: String,
 
-    @Expose @SerializedName("latitude")
-    val latitude: Double,
+	@Expose @SerializedName("latitude") val latitude: Double,
 
-    @Expose @SerializedName("longitude")
-    val longitude: Double,
-) : Serializable
+	@Expose @SerializedName("longitude") val longitude: Double,
+): Serializable

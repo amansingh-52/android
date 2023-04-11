@@ -14,29 +14,29 @@ import kotlinx.coroutines.withContext
 
 object AppLogout {
 
-    private val logoutRepo by lazy { LogoutRepo() }
+	private val logoutRepo by lazy { LogoutRepo() }
 
-    suspend fun logoutUser(makeApiCall: Boolean = true): Boolean {
-        var isLogoutSuccessful: Boolean = true
-        if (makeApiCall) {
-            isLogoutSuccessful = logoutRepo.fetchLogoutData().success ?: false
-        }
-        if (isLogoutSuccessful && LoginSignUpUtils.isUserLoggedIn()) {
-            QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
-            PreferencesManager.remove(NetworkConstants.Headers.ACCESS_TOKEN)
-            ConfigCall.invalidate()
-            withContext(Dispatchers.Main) {
-                LoginSignUpUtils.logoutUser(false)
-            }
-            BlinkitAnalyticsLibCommunicatorImpl.onAppLogout()
-            BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
-                UserModel(
-                    null
-                )
-            )
-            FirebaseCrashLogger.setUserId("null")
-            FirebaseCrashLogger.setKey(CommonLib.SharedPrefsKeys.USER_ID, "null")
-        }
-        return isLogoutSuccessful
-    }
+	suspend fun logoutUser(makeApiCall: Boolean = true): Boolean {
+		var isLogoutSuccessful: Boolean = true
+		if (makeApiCall) {
+			isLogoutSuccessful = logoutRepo.fetchLogoutData().success ?: false
+		}
+		if (isLogoutSuccessful && LoginSignUpUtils.isUserLoggedIn()) {
+			QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
+			PreferencesManager.remove(NetworkConstants.Headers.ACCESS_TOKEN)
+			ConfigCall.invalidate()
+			withContext(Dispatchers.Main) {
+				LoginSignUpUtils.logoutUser(false)
+			}
+			BlinkitAnalyticsLibCommunicatorImpl.onAppLogout()
+			BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
+				UserModel(
+					null
+				)
+			)
+			FirebaseCrashLogger.setUserId("null")
+			FirebaseCrashLogger.setKey(CommonLib.SharedPrefsKeys.USER_ID, "null")
+		}
+		return isLogoutSuccessful
+	}
 }

@@ -7,35 +7,32 @@ import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.grofers.customerapp.BuildConfig
 import javax.inject.Inject
 
-open class InAppUpdateHandler @Inject constructor(var applicationContext: Context) :
-    AppUpdateInterface {
-    companion object {
-        const val IN_APP_UPDATE_REQUEST_CODE = 352
-        const val LIT_APP_UPDATE_REDIRECTION_URL =
-            "grofers://web-browser?url=https://blinkit.com/paan-corner"
-    }
+open class InAppUpdateHandler @Inject constructor(var applicationContext: Context): AppUpdateInterface {
 
-    private val inAppUpdateBaseUtil: AppUpdateInterface by lazy {
-        when (BuildConfig.FLAVOR) {
-            HostAppFlavor.LIT.flavor -> NonPlayStoreInAppUpdate(redirectionUrl = LIT_APP_UPDATE_REDIRECTION_URL)
-            else -> InAppUpdateUtils(applicationContext)
-        }
-    }
+	companion object {
 
-    override fun init(lifecycle: Lifecycle, activity: FragmentActivity) {
-        inAppUpdateBaseUtil.init(lifecycle, activity)
-    }
+		const val IN_APP_UPDATE_REQUEST_CODE = 352
+		const val LIT_APP_UPDATE_REDIRECTION_URL = "grofers://web-browser?url=https://blinkit.com/paan-corner"
+	}
 
-    override fun checkForUpdate(
-        isForceUpdate: Boolean,
-        allowMultipleChecks: Boolean,
-        entrySource: String?,
-        isUpdateAvailable: (() -> Unit)?
-    ) {
-        inAppUpdateBaseUtil.checkForUpdate(isForceUpdate, allowMultipleChecks, entrySource, isUpdateAvailable)
-    }
+	private val inAppUpdateBaseUtil: AppUpdateInterface by lazy {
+		when (BuildConfig.FLAVOR) {
+			HostAppFlavor.LIT.flavor -> NonPlayStoreInAppUpdate(redirectionUrl = LIT_APP_UPDATE_REDIRECTION_URL)
+			else -> InAppUpdateUtils(applicationContext)
+		}
+	}
 
-    override fun handleActivityResult(resultCode: Int) {
-        inAppUpdateBaseUtil.handleActivityResult(resultCode)
-    }
+	override fun init(lifecycle: Lifecycle, activity: FragmentActivity) {
+		inAppUpdateBaseUtil.init(lifecycle, activity)
+	}
+
+	override fun checkForUpdate(
+		isForceUpdate: Boolean, allowMultipleChecks: Boolean, entrySource: String?, isUpdateAvailable: (() -> Unit)?
+	) {
+		inAppUpdateBaseUtil.checkForUpdate(isForceUpdate, allowMultipleChecks, entrySource, isUpdateAvailable)
+	}
+
+	override fun handleActivityResult(resultCode: Int) {
+		inAppUpdateBaseUtil.handleActivityResult(resultCode)
+	}
 }

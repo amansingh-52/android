@@ -5,32 +5,33 @@ import com.grofers.quickdelivery.R
 import com.zomato.ui.atomiclib.init.AtomicUiKit
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 
-class LocationItemSpacingHelper(val adapter: UniversalAdapter) : SpacingHelper() {
-    private val baseSpacing = AtomicUiKit.getDimensionPixelOffset(R.dimen.qd_margin_16)
-    override fun getBetweenSpacing(position: Int): Int {
-        return baseSpacing
-    }
+class LocationItemSpacingHelper(val adapter: UniversalAdapter): SpacingHelper() {
 
-    override fun shouldApplyOffset(position: Int): Boolean {
-        return true
-    }
+	private val baseSpacing = AtomicUiKit.getDimensionPixelOffset(R.dimen.qd_margin_16)
+	override fun getBetweenSpacing(position: Int): Int {
+		return baseSpacing
+	}
 
-    override fun shouldApplyTopPadding(position: Int): Boolean {
-       return true
-    }
+	override fun shouldApplyOffset(position: Int): Boolean {
+		return true
+	}
 
-    override fun shouldApplyBottomPadding(position: Int): Boolean {
-        return false
-    }
+	override fun shouldApplyTopPadding(position: Int): Boolean {
+		return true
+	}
 
-    override fun getConditionalBottomSpacing(position: Int): Int {
-        return 0
-    }
+	override fun shouldApplyBottomPadding(position: Int): Boolean {
+		return false
+	}
 
-    override fun getConditionalTopSpacing(position: Int): Int {
-        return when (position) {
-            0 ->  AtomicUiKit.getDimensionPixelOffset(R.dimen.qd_margin_18)
-            else -> AtomicUiKit.getDimensionPixelOffset(R.dimen.qd_margin_8)
-        }
-    }
+	override fun getConditionalBottomSpacing(position: Int): Int {
+		return 0
+	}
+
+	override fun getConditionalTopSpacing(position: Int): Int {
+		return when (position) {
+			0 -> AtomicUiKit.getDimensionPixelOffset(R.dimen.qd_margin_18)
+			else -> AtomicUiKit.getDimensionPixelOffset(R.dimen.qd_margin_8)
+		}
+	}
 }

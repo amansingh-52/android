@@ -6,8 +6,9 @@ import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import java.io.Serializable
 
 data class SectionHeaderData(
-    var title: ZTextData? = null,
-    var topSpacing: Int? = null,
+	var title: ZTextData? = null,
+	var topSpacing: Int? = null,
 ): Serializable, RecyclerViewDataInterface {
-    override fun getType(): Int = ViewHolderType.SECTION_HEADER
+
+	override fun getType(): Int = ViewHolderType.SECTION_HEADER
 }

@@ -10,22 +10,16 @@ import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 
 data class ActionItemsBarData(
-    val actionItemsData: List<ActionBarItemData>? = null,
-    val layoutConfigData: LayoutConfigData? = null,
-    val bgColor: String? = null,
-) : SectionData, UniversalRvData
+	val actionItemsData: List<ActionBarItemData>? = null,
+	val layoutConfigData: LayoutConfigData? = null,
+	val bgColor: String? = null,
+): SectionData, UniversalRvData
 
 data class ActionBarItemData(
-    @Expose
-    @SerializedName("title")
-    val title: TextData? = null,
-    @Expose
-    @SerializedName("click_action")
-    val clickAction: ActionItemData? = null,
-    @Expose
-    @SerializedName("icon")
-    val icon: IconData? = null,
-    // @Expose
+	@Expose @SerializedName("title") val title: TextData? = null,
+	@Expose @SerializedName("click_action") val clickAction: ActionItemData? = null,
+	@Expose @SerializedName("icon") val icon: IconData? = null,
+	// @Expose
 //    @SerializedName("notification_badge")
 //    val notificationBadge: NotificationBadgeData?
 )

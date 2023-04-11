@@ -9,32 +9,36 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import retrofit2.Response
 
-object CustomerSupportRepo: RetrofitRepo<CustomerSupportApi>(CustomerSupportApi::class.java, NetworkConstants.BLINKIT_TAG) {
+object CustomerSupportRepo:
+	RetrofitRepo<CustomerSupportApi>(CustomerSupportApi::class.java, NetworkConstants.BLINKIT_TAG) {
 
-    suspend fun getZomatoChatSdkAuthToken(chatSdkVersion: String): ApiResponseWrapper<ZomatoChatAuthResponse> {
-        return getDataFromService {
-            service.getChatSdkAuthToken(chatSdkVersion)
-        }
-    }
+	suspend fun getZomatoChatSdkAuthToken(chatSdkVersion: String): ApiResponseWrapper<ZomatoChatAuthResponse> {
+		return getDataFromService {
+			service.getChatSdkAuthToken(chatSdkVersion)
+		}
+	}
 
-    suspend fun getZomatoChatSdkPayloadToken(queryMap: HashMap<String, String>): ApiResponseWrapper<ZomatoChatPayloadResponse> {
-        return getDataFromService {
-            service.getChatSdkPayloadToken(queryMap)
-        }
-    }
+	suspend fun getZomatoChatSdkPayloadToken(
+		queryMap: HashMap<String, String>
+	): ApiResponseWrapper<ZomatoChatPayloadResponse> {
+		return getDataFromService {
+			service.getChatSdkPayloadToken(queryMap)
+		}
+	}
 
-    private suspend fun <T> getDataFromService(apiCall: suspend () -> Response<T>): ApiResponseWrapper<T> = withContext(
-        Dispatchers.Main) {
-        try {
-            val response = apiCall()
-            if (response.isSuccessful && response.body() != null) {
-                ApiResponseWrapper.Success(response)
-            } else {
-                ApiResponseWrapper.ErrorResponse(response)
-            }
-        } catch (exception: Exception) {
-            exception.printStackTrace()
-            ApiResponseWrapper.Failed(exception)
-        }
-    }
+	private suspend fun <T> getDataFromService(apiCall: suspend () -> Response<T>): ApiResponseWrapper<T> = withContext(
+		Dispatchers.Main
+	) {
+		try {
+			val response = apiCall()
+			if (response.isSuccessful && response.body() != null) {
+				ApiResponseWrapper.Success(response)
+			} else {
+				ApiResponseWrapper.ErrorResponse(response)
+			}
+		} catch (exception: Exception) {
+			exception.printStackTrace()
+			ApiResponseWrapper.Failed(exception)
+		}
+	}
 }

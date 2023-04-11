@@ -14,96 +14,92 @@ import com.zomato.chatsdk.notification.ChatSdkNotificationUtil
 import com.zomato.commons.helpers.toBundle
 import timber.log.Timber
 
-class BlinkitFcmService : BaseFcmService() {
-    override fun onMessageReceived(remoteMessage: RemoteMessage) {
-        super.onMessageReceived(remoteMessage)
+class BlinkitFcmService: BaseFcmService() {
 
-        notificationPayload = HashMap(remoteMessage.data)
-        notificationBundle = notificationPayload.toBundle()
+	override fun onMessageReceived(remoteMessage: RemoteMessage) {
+		super.onMessageReceived(remoteMessage)
 
-        when {
-            NotificationUtil.isPayloadEmpty(notificationPayload) -> {
-                Timber.e(Throwable("fcm: isPayloadEmpty"))
-            }
-            NotificationUtil.isAppsflyerPayload(notificationBundle) -> {
-                Timber.e(Throwable("fcm: isAppsflyerPayload $notificationBundle"))
-            }
-            NotificationUtil.isCleverTapPayload(notificationBundle) -> {
-                Timber.e(Throwable("fcm: isCleverTapPayload $notificationBundle"))
-                ClevertapManager.handleNotification(notificationBundle)
-            }
-            NotificationUtil.isZomatoChatNotification(notificationPayload) -> {
-                Timber.e(Throwable("fcm: isZomatoChatNotification $notificationBundle"))
-                showZomatoChatNotification(notificationPayload)
-            }
-            NotificationUtil.isNotValidPayload(notificationPayload) -> {
-                Timber.e(Throwable("fcm: isNotValidPayload $notificationBundle"))
-            }
-            NotificationUtil.shouldShowNotification(notificationPayload) -> {
-                Timber.e(Throwable("fcm: shouldShowNotification $notificationBundle"))
-                showDefaultNotification(notificationPayload)
-            }
-            else -> {
-            }
-        }
-    }
+		notificationPayload = HashMap(remoteMessage.data)
+		notificationBundle = notificationPayload.toBundle()
 
-    private fun showZomatoChatNotification(notificationPayload: HashMap<String, String>) {
-        try {
-            val deeplink = notificationPayload[CommonLib.BundleConstants.DEEPLINK_URI]
-            deeplink?.let {
-                notificationPayload[DEEPLINK] = it
-                val intent = Intent(applicationContext, CustomerSupportActivity::class.java)
-                intent.putExtra(CommonLib.BundleConstants.DEEPLINK_URI, deeplink)
-                ChatSdkNotificationUtil.generateNotification(
-                    notificationPayload,
-                    intent,
-                    R.drawable.app_logo,
-                    R.drawable.ic_large_notif_icon,
-                    ContextCompat.getColor(
-                        applicationContext, getAccentColorRes()
-                    )
-                )
-            }
-        } catch (e: Exception) {
-            Timber.e(Throwable("ZomatoChatNotification ${e.message}"))
-        }
-    }
+		when {
+			NotificationUtil.isPayloadEmpty(notificationPayload) -> {
+				Timber.e(Throwable("fcm: isPayloadEmpty"))
+			}
+			NotificationUtil.isAppsflyerPayload(notificationBundle) -> {
+				Timber.e(Throwable("fcm: isAppsflyerPayload $notificationBundle"))
+			}
+			NotificationUtil.isCleverTapPayload(notificationBundle) -> {
+				Timber.e(Throwable("fcm: isCleverTapPayload $notificationBundle"))
+				ClevertapManager.handleNotification(notificationBundle)
+			}
+			NotificationUtil.isZomatoChatNotification(notificationPayload) -> {
+				Timber.e(Throwable("fcm: isZomatoChatNotification $notificationBundle"))
+				showZomatoChatNotification(notificationPayload)
+			}
+			NotificationUtil.isNotValidPayload(notificationPayload) -> {
+				Timber.e(Throwable("fcm: isNotValidPayload $notificationBundle"))
+			}
+			NotificationUtil.shouldShowNotification(notificationPayload) -> {
+				Timber.e(Throwable("fcm: shouldShowNotification $notificationBundle"))
+				showDefaultNotification(notificationPayload)
+			}
+			else -> {
+			}
+		}
+	}
 
-    private fun getAccentColorRes(): Int {
-        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
-            return R.color.GRO3
-        }
-        return R.color.sushi_grey_700
-    }
+	private fun showZomatoChatNotification(notificationPayload: HashMap<String, String>) {
+		try {
+			val deeplink = notificationPayload[CommonLib.BundleConstants.DEEPLINK_URI]
+			deeplink?.let {
+				notificationPayload[DEEPLINK] = it
+				val intent = Intent(applicationContext, CustomerSupportActivity::class.java)
+				intent.putExtra(CommonLib.BundleConstants.DEEPLINK_URI, deeplink)
+				ChatSdkNotificationUtil.generateNotification(
+					notificationPayload,
+					intent,
+					R.drawable.app_logo,
+					R.drawable.ic_large_notif_icon,
+					ContextCompat.getColor(
+						applicationContext, getAccentColorRes()
+					)
+				)
+			}
+		} catch (e: Exception) {
+			Timber.e(Throwable("ZomatoChatNotification ${e.message}"))
+		}
+	}
 
-    private fun showDefaultNotification(payload: HashMap<String, String>) {
-        val context = BlinkitApplication.applicationContext()
+	private fun getAccentColorRes(): Int {
+		if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
+			return R.color.GRO3
+		}
+		return R.color.sushi_grey_700
+	}
 
-        val notificationTypeId = payload[TYPE_ID]?.toIntOrNull() ?: 0
+	private fun showDefaultNotification(payload: HashMap<String, String>) {
+		val context = BlinkitApplication.applicationContext()
 
-        val pendingIntent = NotificationUtil.getPendingIntentForUri(
-            payloadBundle = payload.toBundle(),
-            notificationTypeId = notificationTypeId,
-            isMainAction = true
-        )
+		val notificationTypeId = payload[TYPE_ID]?.toIntOrNull() ?: 0
 
-        pendingIntent?.let {
-            val cancelNotificationIntent = Intent(context, CancelNotificationService::class.java)
-            context?.startService(cancelNotificationIntent)
-            val cancelIntent = PendingIntent.getActivity(
-                context,
-                0,
-                cancelNotificationIntent,
-                NotificationUtil.getNotificationFlag
-            )
-            showNotification(it, cancelIntent)
-        }
-    }
+		val pendingIntent = NotificationUtil.getPendingIntentForUri(
+			payloadBundle = payload.toBundle(), notificationTypeId = notificationTypeId, isMainAction = true
+		)
 
-    override fun onNewToken(newToken: String) {
-        super.onNewToken(newToken)
-        updateFCMToken(context, newToken)
-        AppsFlyerLib.getInstance().updateServerUninstallToken(applicationContext, newToken);
-    }
+		pendingIntent?.let {
+			val cancelNotificationIntent = Intent(context, CancelNotificationService::class.java)
+			context?.startService(cancelNotificationIntent)
+			val cancelIntent = PendingIntent.getActivity(
+				context, 0, cancelNotificationIntent, NotificationUtil.getNotificationFlag
+			)
+			showNotification(it, cancelIntent)
+		}
+	}
+
+	override fun onNewToken(newToken: String) {
+		super.onNewToken(newToken)
+		updateFCMToken(context, newToken)
+		AppsFlyerLib.getInstance().updateServerUninstallToken(applicationContext, newToken)
+	}
 }

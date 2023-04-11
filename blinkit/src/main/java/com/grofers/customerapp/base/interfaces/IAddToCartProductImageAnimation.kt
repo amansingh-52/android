@@ -4,5 +4,5 @@ import android.widget.ImageView
 
 interface IAddToCartProductImageAnimation {
 
-    fun startProductAddToCartAnimation(productImageView: ImageView)
+	fun startProductAddToCartAnimation(productImageView: ImageView)
 }

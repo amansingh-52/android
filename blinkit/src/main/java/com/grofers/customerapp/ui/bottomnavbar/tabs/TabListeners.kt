@@ -8,17 +8,21 @@ import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
  */
 
 interface OnTabClickedListener {
-    fun onTabClicked(tabData: BottomTabData?)
+
+	fun onTabClicked(tabData: BottomTabData?)
 }
 
 interface OnTabSelectedListener {
-    fun onTabSelected(tabData: BottomTabData?)
+
+	fun onTabSelected(tabData: BottomTabData?)
 }
 
 interface OnTabUnSelectedListener {
-    fun onTabUnSelected(tabData: BottomTabData?)
+
+	fun onTabUnSelected(tabData: BottomTabData?)
 }
 
 interface OnTabReselectedListener {
-    fun onTabReselected(tabData: BottomTabData?)
+
+	fun onTabReselected(tabData: BottomTabData?)
 }

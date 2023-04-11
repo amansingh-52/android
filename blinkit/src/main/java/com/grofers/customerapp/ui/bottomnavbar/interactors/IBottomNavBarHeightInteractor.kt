@@ -5,7 +5,8 @@ package com.grofers.customerapp.ui.bottomnavbar.interactors
  * Created by Arka Prava Basu <arka.basu@zomato.com> on 07/12/18.
  */
 interface IBottomNavBarHeightInteractor {
-    fun getBottomNavBarHeight(): Int
-    
-    fun getBottomNavBarVisibility(): Int
+
+	fun getBottomNavBarHeight(): Int
+
+	fun getBottomNavBarVisibility(): Int
 }

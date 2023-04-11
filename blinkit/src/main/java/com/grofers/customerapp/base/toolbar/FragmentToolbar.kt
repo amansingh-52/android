@@ -10,17 +10,16 @@ import androidx.annotation.MenuRes
  */
 
 data class FragmentToolbar(
-    @IdRes val resId: Int?,
-    @MenuRes val menuId: Int? = null,
-    val menuItems: MutableList<Int> = mutableListOf(),
-    val menuClicks: MutableList<MenuItem.OnMenuItemClickListener?> = mutableListOf(),
-    val homeDefaultAction: Boolean = false
+	@IdRes val resId: Int?, @MenuRes val menuId: Int? = null, val menuItems: MutableList<Int> = mutableListOf(),
+	val menuClicks: MutableList<MenuItem.OnMenuItemClickListener?> = mutableListOf(),
+	val homeDefaultAction: Boolean = false
 ) {
-    var title: String? = null
 
-    companion object {
-        @JvmField
-        val NO_TOOLBAR = -1
-    }
+	var title: String? = null
 
+	companion object {
+
+		@JvmField
+		val NO_TOOLBAR = -1
+	}
 }

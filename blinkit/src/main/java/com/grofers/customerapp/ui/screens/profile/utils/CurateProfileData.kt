@@ -24,107 +24,95 @@ import com.zomato.ui.lib.R
 import com.zomato.ui.lib.data.listing.TextListingData
 import com.zomato.ui.lib.data.listing.TextTagItemData
 
-class CurateProfileData {
-    companion object {
-        private val featureListToCheck = listOf(SHOW_FAVOURITES)
-        private const val FAVOURITE_DEEPLINK = "grofers://collection-products?collection_id=my_list&my_list_variation=favourites&requires_login=true"
-    }
+class CurateProfileData { companion object {
 
-    fun curateData(profileData: ProfileData): MutableList<UniversalRvData> {
-        val result = ArrayList<UniversalRvData>()
-        profileData.sections?.forEachIndexed { _, sections ->
-            when (val data = sections.data) {
-                is ActionItemsBarData -> {
-                    result.add(data)
-                }
+	private val featureListToCheck = listOf(SHOW_FAVOURITES)
+	private const val FAVOURITE_DEEPLINK =
+		"grofers://collection-products?collection_id=my_list&my_list_variation=favourites&requires_login=true"
+}
 
-                is ProfileListingSectionData -> {
-                    result.add(getSectionHeading(data.title))
-                    result.addAll(data.items.map {
-                        TextListingData(
-                            TextData(it.title?.text),
-                            it.icon,
-                            it.tag,
-                            ActionItemData(actionData = BlinkitDeeplinkActionData(it.deeplink)),
-                            null
-                        )
-                    })
-                    //TODO: REMOVE THIS ONCE PROFILE IS BE DRIVEN
-                    if(data.title?.text == TITLE_YOUR_INFORMATION) {
-                        getTextListingData()?.let {
-                            result.addAll(it)
-                        }
-                    }
-                }
+	fun curateData(profileData: ProfileData): MutableList<UniversalRvData> {
+		val result = ArrayList<UniversalRvData>()
+		profileData.sections?.forEachIndexed { _, sections ->
+			when (val data = sections.data) {
+				is ActionItemsBarData -> {
+					result.add(data)
+				}
 
-                is ProfileTagSection -> {
-                    result.add(
-                        TextTagItemData(
-                            data.title,
-                            data.tagData,
-                            null,
-                            data.icon,
-                            null,
-                            data.ratingSnippetItemData
-                        )
-                    )
-                }
+				is ProfileListingSectionData -> {
+					result.add(getSectionHeading(data.title))
+					result.addAll(data.items.map {
+						TextListingData(
+							TextData(it.title?.text),
+							it.icon,
+							it.tag,
+							ActionItemData(actionData = BlinkitDeeplinkActionData(it.deeplink)),
+							null
+						)
+					})
+					//TODO: REMOVE THIS ONCE PROFILE IS BE DRIVEN
+					if (data.title?.text == TITLE_YOUR_INFORMATION) {
+						getTextListingData()?.let {
+							result.addAll(it)
+						}
+					}
+				}
 
-                is ProfileBottomSection -> {
-                    result.addAll(data.items.mapIndexed { index, item ->
-                        TextListingData(
-                            TextData(item.title?.text),
-                            null,
-                            null,
-                            null,
-                            null
-                        )
-                    })
-                }
-            }
-        }
-        result.add(
-            ProfileFooterData(
-                nameData = TextData("v${BuildConfig.VERSION_NAME}"), null, null
-            )
-        )
-        return result
-    }
+				is ProfileTagSection -> {
+					result.add(
+						TextTagItemData(
+							data.title, data.tagData, null, data.icon, null, data.ratingSnippetItemData
+						)
+					)
+				}
 
-    private fun getTextListingData(): Collection<UniversalRvData>? {
-        featureListToCheck.forEach {
-            val textList = mutableListOf<TextListingData>()
-            if (ConfigCall.getAppPrimaryConfigData?.enabledFeatures?.contains(it) == true) {
-                when (it) {
-                    SHOW_FAVOURITES -> {
-                        textList.add(
-                            TextListingData(
-                                TextData(ITEM_YOUR_FAVOURITE),
-                                IconData(ResourceUtils.getString(com.grofers.customerapp.R.string.qd_favourite_icon)),
-                                null,
-                                ActionItemData(actionData = BlinkitDeeplinkActionData(FAVOURITE_DEEPLINK)),
-                                null
-                            )
-                        )
+				is ProfileBottomSection -> {
+					result.addAll(data.items.mapIndexed { index, item ->
+						TextListingData(
+							TextData(item.title?.text), null, null, null, null
+						)
+					})
+				}
+			}
+		}
+		result.add(
+			ProfileFooterData(
+				nameData = TextData("v${BuildConfig.VERSION_NAME}"), null, null
+			)
+		)
+		return result
+	}
 
-                    }
-                }
+	private fun getTextListingData(): Collection<UniversalRvData>? {
+		featureListToCheck.forEach {
+			val textList = mutableListOf<TextListingData>()
+			if (ConfigCall.getAppPrimaryConfigData?.enabledFeatures?.contains(it) == true) {
+				when (it) {
+					SHOW_FAVOURITES -> {
+						textList.add(
+							TextListingData(
+								TextData(ITEM_YOUR_FAVOURITE),
+								IconData(ResourceUtils.getString(com.grofers.customerapp.R.string.qd_favourite_icon)),
+								null,
+								ActionItemData(actionData = BlinkitDeeplinkActionData(FAVOURITE_DEEPLINK)),
+								null
+							)
+						)
+					}
+				}
+			}
+			return textList
+		}
+		return null
+	}
 
-            }
-            return textList
-        }
-        return null
-    }
-
-    private fun getSectionHeading(data: TextData?): ZTextViewItemRendererData {
-        return ZTextViewItemRendererData(
-            ZTextItemData(
-                textData = ZTextData.create(
-                    ZTextViewType.MEDIUM_300,
-                    data,
-                    textColorRes = R.color.sushi_grey_600
-                ),
-            )
-        )
-    }
+	private fun getSectionHeading(data: TextData?): ZTextViewItemRendererData {
+		return ZTextViewItemRendererData(
+			ZTextItemData(
+				textData = ZTextData.create(
+					ZTextViewType.MEDIUM_300, data, textColorRes = R.color.sushi_grey_600
+				),
+			)
+		)
+	}
 }

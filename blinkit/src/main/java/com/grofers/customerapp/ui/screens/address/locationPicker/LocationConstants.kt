@@ -1,15 +1,12 @@
 package com.grofers.customerapp.ui.screens.address.locationPicker
 
 object LocationConstants {
-    const val EMPTY_ADDRESS_LIST = "Empty Address List"
+
+	const val EMPTY_ADDRESS_LIST = "Empty Address List"
 }
 
-enum class AddressChangeType {
-    AUTO,
-    MANUAL
+enum class AddressChangeType { AUTO, MANUAL
 }
 
-enum class LocationSelectionType {
-    SUGGESTION,
-    ADDRESS
+enum class LocationSelectionType { SUGGESTION, ADDRESS
 }

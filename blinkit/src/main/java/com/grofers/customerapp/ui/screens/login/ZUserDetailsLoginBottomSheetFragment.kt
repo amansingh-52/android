@@ -1,6 +1,5 @@
 package com.grofers.customerapp.ui.screens.login
 
-
 import android.os.Bundle
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -55,303 +54,287 @@ import com.zomato.ui.atomiclib.utils.clipView
 import com.zomato.ui.atomiclib.utils.getDimensionPixelOffset
 import payments.zomato.paymentkit.nativeotp.view.DottedUnderlineSpan
 
-class ZUserDetailsLoginBottomSheetFragment :
-    BaseBottomSheetFragment<FragmentZUserDetailsLoginBottomSheetBinding>() {
+class ZUserDetailsLoginBottomSheetFragment: BaseBottomSheetFragment<FragmentZUserDetailsLoginBottomSheetBinding>() {
 
-    override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentZUserDetailsLoginBottomSheetBinding
-        get() = FragmentZUserDetailsLoginBottomSheetBinding::inflate
+	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentZUserDetailsLoginBottomSheetBinding
+		get() = FragmentZUserDetailsLoginBottomSheetBinding::inflate
 
-    private var loginBottomSheetVM: ZUserDetailsLoginBottomSheetVM? = null
+	private var loginBottomSheetVM: ZUserDetailsLoginBottomSheetVM? = null
 
-    private var loginSharedVM: LoginVM? = null
+	private var loginSharedVM: LoginVM? = null
 
-    private val queryParams by lazy {
-        arguments?.getSerializable(CommonLib.BundleConstants.QUERY_PARAMS) as? HashMap<*, *>
-    }
+	private val queryParams by lazy {
+		arguments?.getSerializable(CommonLib.BundleConstants.QUERY_PARAMS) as? HashMap<*, *>
+	}
 
-    override fun getTheme(): Int {
-        return R.style.QDCustomBottomSheetDialogTheme
-    }
+	override fun getTheme(): Int {
+		return R.style.QDCustomBottomSheetDialogTheme
+	}
 
-    override fun afterViewCreated() {
-        super.afterViewCreated()
-        initView()
-        setupCrossIcon()
-        setupViewModel()
-        setupObservers()
-        fetchData()
-    }
+	override fun afterViewCreated() {
+		super.afterViewCreated()
+		initView()
+		setupCrossIcon()
+		setupViewModel()
+		setupObservers()
+		fetchData()
+	}
 
-    private fun initView() {
-        isCancelable = false
-        clipView(
-            binding.container,
-            resources.getDimension(
-                com.blinkit.blinkitCommonsKit.R.dimen.sushi_spacing_base
-            ),
-            requireContext().getDimensionPixelOffset(com.blinkit.blinkitCommonsKit.R.dimen.sushi_spacing_pico)
-        )
-        clipView(binding.loginButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base), 0)
-        LoginSignUpUtils.setClickableTermsOnTextView(
-            requireContext(),
-            binding.textMainTermsContainer,
-            ResourceUtils.getString(R.string.login_terms),
-            (context as? ActivityLogin)?.remoteConfigUtils
-        )
+	private fun initView() {
+		isCancelable = false
+		clipView(
+			binding.container, resources.getDimension(
+				com.blinkit.blinkitCommonsKit.R.dimen.sushi_spacing_base
+			), requireContext().getDimensionPixelOffset(com.blinkit.blinkitCommonsKit.R.dimen.sushi_spacing_pico)
+		)
+		clipView(binding.loginButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base), 0)
+		LoginSignUpUtils.setClickableTermsOnTextView(
+			requireContext(),
+			binding.textMainTermsContainer,
+			ResourceUtils.getString(R.string.login_terms),
+			(context as? ActivityLogin)?.remoteConfigUtils
+		)
 
-        val dottedUnderlineSpan1 =
-            DottedUnderlineSpan(
-                ResourceUtils.getColor(R.color.sushi_grey_400),
-                ResourceUtils.getString(R.string.phone_number_choice_text),
-                context
-            )
-        val finalSpanBuilderStr =
-            SpannableStringBuilder(ResourceUtils.getString(R.string.phone_number_choice_text))
-        finalSpanBuilderStr.setSpan(
-            dottedUnderlineSpan1,
-            0,
-            ResourceUtils.getString(R.string.phone_number_choice_text).length,
-            Spanned.SPAN_INCLUSIVE_EXCLUSIVE
-        )
+		val dottedUnderlineSpan1 = DottedUnderlineSpan(
+			ResourceUtils.getColor(R.color.sushi_grey_400),
+			ResourceUtils.getString(R.string.phone_number_choice_text),
+			context
+		)
+		val finalSpanBuilderStr = SpannableStringBuilder(ResourceUtils.getString(R.string.phone_number_choice_text))
+		finalSpanBuilderStr.setSpan(
+			dottedUnderlineSpan1,
+			0,
+			ResourceUtils.getString(R.string.phone_number_choice_text).length,
+			Spanned.SPAN_INCLUSIVE_EXCLUSIVE
+		)
 
-        binding.phonenumberLogin.setText(finalSpanBuilderStr, TextView.BufferType.SPANNABLE)
-        binding.loginButton.visibility = View.VISIBLE
-        binding.loginButton.roundedRectBgDrawableWithStrokeAndFeedback(
-            backgroundColor = ResourceUtils.getColor(R.color.sushi_red_500),
-            cornerRadius = ResourceUtils.getDimension(R.dimen.sushi_spacing_base),
-            strokeColor = ResourceUtils.getColor(R.color.sushi_red_500),
-            rippleColor = ResourceUtils.getColor(R.color.sushi_red_600)
-        )
-        binding.loginButtonImage.setImageDrawable(ResourceUtils.getDrawable(R.drawable.zomato))
-        binding.loginButton.setOnClickListener {
-            safeLet(
-                queryParams?.get(ZTOKEN) as? String,
-                queryParams?.get(CLIENT_ID) as? String
-            ) { ztoken, clientId ->
-                loginBottomSheetVM?.verifyZlogin(ztoken, clientId)
-            }
-            InteractionAnalytics.trackClick(
-                hashMapOf(
-                    Pair(
-                        com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME,
-                        EventConstants.Key.Login.ZOMATO_LOGIN_CLICKED
-                    ),
-                    Pair(
-                        EventConstants.Key.CTA_TEXT,
-                        LOGIN_WITH_ZOMATO
-                    ),
-                    Pair(
-                        EventConstants.Key.ENTRY_SOURCE_ID,
-                        queryParams?.get(CLIENT_ID)
-                    )
-                )
-            )
-        }
-        binding.phonenumberLogin.setOnClickListener {
-            InteractionAnalytics.trackClick(
-                hashMapOf(
-                    (Constants.EVENT_NAME to BOTTOM_SHEET_DISMISSED),
-                    (Constants.CLICK_SOURCE to LOGIN_WITH_OTHER_METHODS)
-                )
-            )
-            dismiss()
-            loginSharedVM?.setZBottomSheetLoginIntent(ZBottomSheetLoginAction.LOGIN_WITH_PHONE_NUMBER)
-        }
-    }
+		binding.phonenumberLogin.setText(finalSpanBuilderStr, TextView.BufferType.SPANNABLE)
+		binding.loginButton.visibility = View.VISIBLE
+		binding.loginButton.roundedRectBgDrawableWithStrokeAndFeedback(
+			backgroundColor = ResourceUtils.getColor(R.color.sushi_red_500),
+			cornerRadius = ResourceUtils.getDimension(R.dimen.sushi_spacing_base),
+			strokeColor = ResourceUtils.getColor(R.color.sushi_red_500),
+			rippleColor = ResourceUtils.getColor(R.color.sushi_red_600)
+		)
+		binding.loginButtonImage.setImageDrawable(ResourceUtils.getDrawable(R.drawable.zomato))
+		binding.loginButton.setOnClickListener {
+			safeLet(
+				queryParams?.get(ZTOKEN) as? String, queryParams?.get(CLIENT_ID) as? String
+			) { ztoken, clientId ->
+				loginBottomSheetVM?.verifyZlogin(ztoken, clientId)
+			}
+			InteractionAnalytics.trackClick(
+				hashMapOf(
+					Pair(
+						com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME,
+						EventConstants.Key.Login.ZOMATO_LOGIN_CLICKED
+					), Pair(
+						EventConstants.Key.CTA_TEXT, LOGIN_WITH_ZOMATO
+					), Pair(
+						EventConstants.Key.ENTRY_SOURCE_ID, queryParams?.get(CLIENT_ID)
+					)
+				)
+			)
+		}
+		binding.phonenumberLogin.setOnClickListener {
+			InteractionAnalytics.trackClick(
+				hashMapOf(
+					(Constants.EVENT_NAME to BOTTOM_SHEET_DISMISSED),
+					(Constants.CLICK_SOURCE to LOGIN_WITH_OTHER_METHODS)
+				)
+			)
+			dismiss()
+			loginSharedVM?.setZBottomSheetLoginIntent(ZBottomSheetLoginAction.LOGIN_WITH_PHONE_NUMBER)
+		}
+	}
 
-    private fun setupCrossIcon() {
-        binding.topButtonContainer.root.visibility = View.VISIBLE
-        binding.topButtonContainer.root.setOnClickListener {
-            InteractionAnalytics.trackClick(
-                hashMapOf(
-                    (Constants.EVENT_NAME to BOTTOM_SHEET_DISMISSED),
-                    (Constants.CLICK_SOURCE to CROSS_BUTTON_CLICKED)
-                )
-            )
-            if (isInResumedState()) {
-                dismiss()
-            }
-        }
-    }
+	private fun setupCrossIcon() {
+		binding.topButtonContainer.root.visibility = View.VISIBLE
+		binding.topButtonContainer.root.setOnClickListener {
+			InteractionAnalytics.trackClick(
+				hashMapOf(
+					(Constants.EVENT_NAME to BOTTOM_SHEET_DISMISSED), (Constants.CLICK_SOURCE to CROSS_BUTTON_CLICKED)
+				)
+			)
+			if (isInResumedState()) {
+				dismiss()
+			}
+		}
+	}
 
-    private fun fetchData() {
-        safeLet(
-            queryParams?.get(ZTOKEN) as? String,
-            queryParams?.get(CLIENT_ID) as? String
-        ) { ztoken, clientId ->
-            loginBottomSheetVM?.fetchUserDetails(ztoken, clientId)
-        }
-    }
+	private fun fetchData() {
+		safeLet(
+			queryParams?.get(ZTOKEN) as? String, queryParams?.get(CLIENT_ID) as? String
+		) { ztoken, clientId ->
+			loginBottomSheetVM?.fetchUserDetails(ztoken, clientId)
+		}
+	}
 
-    private fun setupObservers() {
-        loginBottomSheetVM?.fetchUserDetailsLd?.observe(this) {
-            AnalyticsManager.track(TrackPayload(AnalyticsEvent.ZomatoUserDetailsFetched.event))
-            if (it.data?.valid == true) {
-                it.data.userDetails?.let { it1 -> setUserDetails(it1) }
-            } else {
-                var toastMessage = ResourceUtils.getString(R.string.try_again)
-                if (it?.success == false && it.error?.errorMessage != null) {
-                    toastMessage = it.error.errorMessage.message
-                }
-                activity.showGrofersToast(toastMessage)
-                InteractionAnalytics.trackClick(hashMapOf((Constants.EVENT_NAME to BOTTOM_SHEET_DISMISSED)))
-                dismiss()
-            }
-        }
+	private fun setupObservers() {
+		loginBottomSheetVM?.fetchUserDetailsLd?.observe(this) {
+			AnalyticsManager.track(TrackPayload(AnalyticsEvent.ZomatoUserDetailsFetched.event))
+			if (it.data?.valid == true) {
+				it.data.userDetails?.let { it1 -> setUserDetails(it1) }
+			} else {
+				var toastMessage = ResourceUtils.getString(R.string.try_again)
+				if (it?.success == false && it.error?.errorMessage != null) {
+					toastMessage = it.error.errorMessage.message
+				}
+				activity.showGrofersToast(toastMessage)
+				InteractionAnalytics.trackClick(hashMapOf((Constants.EVENT_NAME to BOTTOM_SHEET_DISMISSED)))
+				dismiss()
+			}
+		}
 
-        loginBottomSheetVM?.showLoader?.observe(this) {
-            if (it) {
-                binding.apply {
-                    loginButtonImage.visibility = View.INVISIBLE
-                    loginButtonText.visibility = View.INVISIBLE
-                    pbLoginButton.visibility = View.VISIBLE
-                }
-            } else {
-                binding.apply {
-                    loginButtonImage.visibility = View.VISIBLE
-                    loginButtonText.visibility = View.VISIBLE
-                    pbLoginButton.visibility = View.GONE
-                }
-            }
-        }
+		loginBottomSheetVM?.showLoader?.observe(this) {
+			if (it) {
+				binding.apply {
+					loginButtonImage.visibility = View.INVISIBLE
+					loginButtonText.visibility = View.INVISIBLE
+					pbLoginButton.visibility = View.VISIBLE
+				}
+			} else {
+				binding.apply {
+					loginButtonImage.visibility = View.VISIBLE
+					loginButtonText.visibility = View.VISIBLE
+					pbLoginButton.visibility = View.GONE
+				}
+			}
+		}
 
-        loginBottomSheetVM?.verifyZloginLd?.observe(this) { verification ->
-            if (verification?.isVerified == true) {
-                (activity as? VerifyPhoneCallback)?.let {
-                    dismiss()
-                    it.onSuccessResponse(
-                        verification
-                    )
-                    it.trackLoginSuccessful(EventConstants.Key.Login.ZOMATO)
-                }
-            } else {
-                loginBottomSheetVM?.setButtonLoader(false)
-                activity.showGrofersToast(verification?.message)
-            }
-        }
+		loginBottomSheetVM?.verifyZloginLd?.observe(this) { verification ->
+			if (verification?.isVerified == true) {
+				(activity as? VerifyPhoneCallback)?.let {
+					dismiss()
+					it.onSuccessResponse(
+						verification
+					)
+					it.trackLoginSuccessful(EventConstants.Key.Login.ZOMATO)
+				}
+			} else {
+				loginBottomSheetVM?.setButtonLoader(false)
+				activity.showGrofersToast(verification?.message)
+			}
+		}
 
-        loginBottomSheetVM?.loadingErrorOverlayDataType?.observe(viewLifecycleOwner) {
-            when (it.state) {
-                LoadingErrorState.LOADING -> {
-                    binding.nitroOverlay.apply {
-                        visibility = View.VISIBLE
-                        setItem(NitroOverlayData().apply {
-                            overlayType = OverlayType.PROGRESS_VIEW
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN
-                            progressBarSizeType = ProgressBarSizeType.DEFAULT
-                        })
-                    }
-                }
-                LoadingErrorState.NONE -> {
-                    binding.nitroOverlay.apply {
-                        visibility = View.GONE
-                        setItem(NitroOverlayData().apply {
-                            overlayType = OverlayType.NONE
-                            overlaySizeType = OverlaySizeType.FULL_SCREEN
-                        })
-                    }
-                }
-                LoadingErrorState.ERROR -> {
-                    binding.nitroOverlay.apply {
-                        visibility = View.VISIBLE
-                        setItem(NitroOverlayData().apply {
-                            overlayType = OverlayType.NO_CONTENT_VIEW
-                            overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
-                            ncvType =
-                                if (NetworkUtils.isNetworkAvailable(requireContext())) NoContentViewType.TYPE_SOMETHING_WRONG
-                                else NoContentViewType.TYPE_NO_INTERNET
-                            ncvSolidButtonRefreshClickListener = OnButtonClickListener {
-                                fetchData()
-                            }
-                            ncvTextButtonRefreshClickListener = OnButtonClickListener {
-                                fetchData()
-                            }
-                        })
-                    }
-                }
-                else -> {}
-            }
-        }
-    }
+		loginBottomSheetVM?.loadingErrorOverlayDataType?.observe(viewLifecycleOwner) {
+			when (it.state) {
+				LoadingErrorState.LOADING -> {
+					binding.nitroOverlay.apply {
+						visibility = View.VISIBLE
+						setItem(NitroOverlayData().apply {
+							overlayType = OverlayType.PROGRESS_VIEW
+							overlaySizeType = OverlaySizeType.FULL_SCREEN
+							progressBarSizeType = ProgressBarSizeType.DEFAULT
+						})
+					}
+				}
+				LoadingErrorState.NONE -> {
+					binding.nitroOverlay.apply {
+						visibility = View.GONE
+						setItem(NitroOverlayData().apply {
+							overlayType = OverlayType.NONE
+							overlaySizeType = OverlaySizeType.FULL_SCREEN
+						})
+					}
+				}
+				LoadingErrorState.ERROR -> {
+					binding.nitroOverlay.apply {
+						visibility = View.VISIBLE
+						setItem(NitroOverlayData().apply {
+							overlayType = OverlayType.NO_CONTENT_VIEW
+							overlaySizeType = OverlaySizeType.RECYCLER_VIEW_ITEM
+							ncvType =
+								if (NetworkUtils.isNetworkAvailable(requireContext())) NoContentViewType.TYPE_SOMETHING_WRONG
+								else NoContentViewType.TYPE_NO_INTERNET
+							ncvSolidButtonRefreshClickListener = OnButtonClickListener {
+								fetchData()
+							}
+							ncvTextButtonRefreshClickListener = OnButtonClickListener {
+								fetchData()
+							}
+						})
+					}
+				}
+				else -> {}
+			}
+		}
+	}
 
-    private fun setUserDetails(userDetails: UserDetails) {
-        val radiusForTypeCircle =
-            resources.getDimensionPixelSize(com.zomato.ui.lib.R.dimen.size_80).div(2f)
-        val radius = getRadiusForImageType(binding.topImage, ImageType.CIRCLE, radiusForTypeCircle)
-        binding.topImage.cornerRadius = radius
-        binding.topImage.setImageDataWithPlaceholder(
-            ZImageData.create(
-                userDetails.image?.let { ImageData(url = it, type = ImageType.CIRCLE) }
-            ), placeholderDrawable = ResourceUtils.getDrawable(R.drawable.z_user_image))
-        binding.titleText.text = userDetails.name
-        binding.subtitleText.text = userDetails.phoneNumber
-        binding.titleText.visibility = View.VISIBLE
-    }
+	private fun setUserDetails(userDetails: UserDetails) {
+		val radiusForTypeCircle = resources.getDimensionPixelSize(com.zomato.ui.lib.R.dimen.size_80).div(2f)
+		val radius = getRadiusForImageType(binding.topImage, ImageType.CIRCLE, radiusForTypeCircle)
+		binding.topImage.cornerRadius = radius
+		binding.topImage.setImageDataWithPlaceholder(ZImageData.create(userDetails.image?.let {
+			ImageData(
+				url = it, type = ImageType.CIRCLE
+			)
+		}), placeholderDrawable = ResourceUtils.getDrawable(R.drawable.z_user_image))
+		binding.titleText.text = userDetails.name
+		binding.subtitleText.text = userDetails.phoneNumber
+		binding.titleText.visibility = View.VISIBLE
+	}
 
-    private fun setupViewModel() {
-        if (activity != null) {
-            loginBottomSheetVM = ViewModelProvider(
-                requireActivity(),
-                ViewModelProviderFactory(ZUserDetailsLoginBottomSheetVM::class.java) {
-                    ZUserDetailsLoginBottomSheetVM(
-                        LoginRepo()
-                    )
-                }
-            )[ZUserDetailsLoginBottomSheetVM::class.java]
-            loginSharedVM = ViewModelProvider(
-                requireActivity(),
-                ViewModelProviderFactory(LoginVM::class.java) {
-                    LoginVM(
-                        LoginRepo()
-                    )
-                }
-            )[LoginVM::class.java]
-        }
-    }
+	private fun setupViewModel() {
+		if (activity != null) {
+			loginBottomSheetVM = ViewModelProvider(
+				requireActivity(),
+				ViewModelProviderFactory(ZUserDetailsLoginBottomSheetVM::class.java) {
+					ZUserDetailsLoginBottomSheetVM(
+						LoginRepo()
+					)
+				})[ZUserDetailsLoginBottomSheetVM::class.java]
+			loginSharedVM = ViewModelProvider(requireActivity(), ViewModelProviderFactory(LoginVM::class.java) {
+				LoginVM(
+					LoginRepo()
+				)
+			})[LoginVM::class.java]
+		}
+	}
 
-    override fun getBaseViewModel(): BaseViewModel? {
-        return null
-    }
+	override fun getBaseViewModel(): BaseViewModel? {
+		return null
+	}
 
-    override fun getScreenVisitMode(): ScreenVisitTrackMode {
-        return ScreenVisitTrackMode.AUTO
-    }
+	override fun getScreenVisitMode(): ScreenVisitTrackMode {
+		return ScreenVisitTrackMode.AUTO
+	}
 
-    override fun getScreenEventName(): String? {
-        return ScreenEventName.ZomatoUserDetailsBottomSheetVisit.event
-    }
+	override fun getScreenEventName(): String {
+		return ScreenEventName.ZomatoUserDetailsBottomSheetVisit.event
+	}
 
-    override fun getScreenType(): ScreenType {
-        return ScreenType.ZomatoUserDetailsBottomSheet
-    }
+	override fun getScreenType(): ScreenType {
+		return ScreenType.ZomatoUserDetailsBottomSheet
+	}
 
-    override fun getCustomScreenProperties(): HashMap<String, Any?>? {
-        return hashMapOf(
-            Pair(
-                EventConstants.Key.ENTRY_SOURCE_ID,
-                queryParams?.get(CLIENT_ID)
-            )
-        )
-    }
+	override fun getCustomScreenProperties(): HashMap<String, Any?> {
+		return hashMapOf(
+			Pair(
+				EventConstants.Key.ENTRY_SOURCE_ID, queryParams?.get(CLIENT_ID)
+			)
+		)
+	}
 
-    companion object {
-        const val Z_LOGIN_BOTTOM_SHEET_TAG = "z_login_bottom_sheet"
+	companion object {
 
-        @JvmStatic
-        fun newInstance(extras: Bundle? = null) =
-            ZUserDetailsLoginBottomSheetFragment().apply {
-                arguments = (extras ?: Bundle())
-            }
-    }
+		const val Z_LOGIN_BOTTOM_SHEET_TAG = "z_login_bottom_sheet"
 
+		@JvmStatic
+		fun newInstance(extras: Bundle? = null) = ZUserDetailsLoginBottomSheetFragment().apply {
+			arguments = (extras ?: Bundle())
+		}
+	}
 }
 
 @StringDef(
-    ZBottomSheetLoginAction.LOGIN_WITH_PHONE_NUMBER
+	ZBottomSheetLoginAction.LOGIN_WITH_PHONE_NUMBER
 )
-@kotlin.annotation.Retention(AnnotationRetention.SOURCE)
+@Retention(AnnotationRetention.SOURCE)
 annotation class ZBottomSheetLoginAction {
-    companion object {
-        const val LOGIN_WITH_PHONE_NUMBER = "login_with_phone_number"
-    }
+
+	companion object {
+
+		const val LOGIN_WITH_PHONE_NUMBER = "login_with_phone_number"
+	}
 }

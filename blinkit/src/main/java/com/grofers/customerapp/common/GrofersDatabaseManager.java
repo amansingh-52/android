@@ -60,9 +60,16 @@ package com.grofers.customerapp.common;
 //import io.reactivex.Completable;
 //import io.reactivex.schedulers.Schedulers;
 
-
 /**
  * Created by Skthinks on 09/06/17.
+ * <p>
+ * For all cart products related update/delete operations, remember to invalidate the cart cache or mark particular product as outdated
+ * <p>
+ * For all cart products related update/delete operations, remember to invalidate the cart cache or mark particular product as outdated
+ * <p>
+ * For all cart products related update/delete operations, remember to invalidate the cart cache or mark particular product as outdated
+ * <p>
+ * For all cart products related update/delete operations, remember to invalidate the cart cache or mark particular product as outdated
  */
 
 /**

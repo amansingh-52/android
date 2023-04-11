@@ -1,38 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center"
-    tools:background="@color/sushi_black"
-    tools:ignore="MissingDefaultResource">
+<androidx.constraintlayout.widget.ConstraintLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:orientation="vertical"
+	android:gravity="center"
+	tools:background="@color/sushi_black"
+	tools:ignore="MissingDefaultResource">
 
-    <!--It generates a random string text and place it-->
-    <com.zomato.ui.atomiclib.molecules.ShimmerChildTextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="@dimen/sushi_spacing_loose"
-        android:paddingEnd="@dimen/sushi_spacing_loose"
-        android:gravity="center"
-        android:id="@+id/title"
-        app:layout_constraintVertical_chainStyle="packed"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintBottom_toTopOf="@id/nitro_progress"
-        tools:text="Some random phrase text"
-        app:textViewType="MEDIUM_400"
-        tools:textColor="#fff" />
+	<!--It generates a random string text and place it--><com.zomato.ui.atomiclib.molecules.ShimmerChildTextView
+	android:id="@+id/title"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:paddingStart="@dimen/sushi_spacing_loose"
+	android:paddingEnd="@dimen/sushi_spacing_loose"
+	android:gravity="center"
+	app:layout_constraintBottom_toTopOf="@id/nitro_progress"
+	app:layout_constraintTop_toTopOf="parent"
+	app:layout_constraintVertical_chainStyle="packed"
+	app:textViewType="MEDIUM_400"
+	tools:text="Some random phrase text"
+	tools:textColor="#fff"/>
 
-    <ProgressBar
-        android:id="@+id/nitro_progress"
-        style="?android:attr/progressBarStyleInverse"
-        android:layout_marginTop="@dimen/sushi_spacing_base"
-        android:indeterminateTint="?attr/themeColor500"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/title"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"/>
+	<ProgressBar
+		android:id="@+id/nitro_progress"
+		style="?android:attr/progressBarStyleInverse"
+		android:layout_marginTop="@dimen/sushi_spacing_base"
+		android:indeterminateTint="?attr/themeColor500"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@id/title"/>
 </androidx.constraintlayout.widget.ConstraintLayout>
