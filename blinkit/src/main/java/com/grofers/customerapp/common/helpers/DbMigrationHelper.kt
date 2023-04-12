@@ -14,7 +14,7 @@ object DbMigrationHelper {
 					merchantId = cartItem.merchantId,
 					imageUrl = cartItem.imageUrl,
 					inventory = cartItem.inventory,
-					mrp = cartItem.mrp,
+					mrp = cartItem.mrp?.toDouble(),
 					price = cartItem.price,
 					productName = cartItem.productName,
 					quantity = cartItem.quantity,
