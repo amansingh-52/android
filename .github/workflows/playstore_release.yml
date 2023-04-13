@@ -145,13 +145,6 @@ jobs:
         run: |
           python ci-cd/scripts/is_release_required.py
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v1
-        with:
-          role-to-assume: ${{ secrets.ARN_AWS }}
-          role-session-name: BuildSession
-          aws-region: ${{ secrets.AWS_REGION }}
-
       - name: Create Service Account JSON
         uses: jsdaniell/create-json@v1.2.2
         with:
@@ -169,10 +162,6 @@ jobs:
           git config --global url."https://$GITHUB_TOKEN:x-oauth-basic@github.com/".insteadOf "https://github.com/"
 
           find $GITHUB_WORKSPACE -type f -name "*.pro" -exec sed -i 's/optimizationpasses 5/optimizationpasses 1/' {} \;
-
-          CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --duration-seconds 43200 --query authorizationToken --output text)"
-          echo "::add-mask::$CODEARTIFACT_AUTH_TOKEN"
-          echo "CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN" >> $GITHUB_ENV
 
           python ci-cd/scripts/gradle_utils.py
 
@@ -237,6 +226,13 @@ jobs:
       - name: Create Github Release
         run: |
           python ci-cd/scripts/draft_github_release.py
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v1
+        with:
+          role-to-assume: ${{ secrets.ARN_AWS }}
+          role-session-name: BuildSession
+          aws-region: ${{ secrets.AWS_REGION }}
 
       - name: Upload to S3
         run: |
