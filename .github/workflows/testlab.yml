@@ -27,13 +27,6 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v1
-        with:
-          role-to-assume: ${{ secrets.ARN_AWS }}
-          role-session-name: BuildSession
-          aws-region: ${{ secrets.AWS_REGION }}
-
       - name: Set up environment
         run: |
           git config --global user.name "cigrofers"
@@ -41,10 +34,6 @@ jobs:
           git config --global url."https://$GITHUB_TOKEN:x-oauth-basic@github.com/".insteadOf "https://github.com/"
 
           find $GITHUB_WORKSPACE -type f -name "*.pro" -exec sed -i 's/optimizationpasses 5/optimizationpasses 1/' {} \;
-
-          CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --duration-seconds 43200 --query authorizationToken --output text)"
-          echo "::add-mask::$CODEARTIFACT_AUTH_TOKEN"
-          echo "CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN" >> $GITHUB_ENV
 
           [ -z "$GITHUB_HEAD_REF" ] && branch=$(echo ${GITHUB_REF#refs/heads/}) || branch=$(echo $GITHUB_HEAD_REF | sed 's/\//_/g')
           branch=$(echo "$branch" | tr '[:upper:]' '[:lower:]')

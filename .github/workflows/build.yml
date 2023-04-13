@@ -72,20 +72,9 @@ jobs:
           git submodule sync
           git submodule update --init --recursive --remote
 
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v1
-        with:
-          role-to-assume: ${{ secrets.ARN_AWS }}
-          role-session-name: BuildSession
-          aws-region: ${{ secrets.AWS_REGION }}
-
       - name: Set up environment
         run: |
           find $GITHUB_WORKSPACE -type f -name "*.pro" -exec sed -i 's/optimizationpasses 5/optimizationpasses 1/' {} \;
-
-          CODEARTIFACT_AUTH_TOKEN="$(aws codeartifact get-authorization-token --domain zartifacts --domain-owner 406086765721 --duration-seconds 43200 --query authorizationToken --output text)"
-          echo "::add-mask::$CODEARTIFACT_AUTH_TOKEN"
-          echo "CODEARTIFACT_AUTH_TOKEN=$CODEARTIFACT_AUTH_TOKEN" >> $GITHUB_ENV
 
       - name: Copy CI gradle.properties
         run: mkdir -p ~/.gradle ; cp ci-cd/gradle.properties ~/.gradle/gradle.properties
@@ -96,12 +85,11 @@ jobs:
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: ${{ runner.os }}-${{ hashFiles('*.gradle*') }}-${{ hashFiles('**/*.gradle*') }}-${{ hashFiles('**/**/*.gradle*') }}-${{ hashFiles('**/gradle/wrapper/gradle-wrapper.properties') }}
+          key: ${{ hashFiles('*.gradle*') }}-${{ hashFiles('**/*.gradle*') }}-${{ hashFiles('**/**/*.gradle*') }}-${{ hashFiles('**/gradle/wrapper/gradle-wrapper.properties') }}
           restore-keys: |
-            ${{ runner.os }}-${{ hashFiles('*.gradle*') }}-${{ hashFiles('**/*.gradle*') }}-${{ hashFiles('**/**/*.gradle*') }}
-            ${{ runner.os }}-${{ hashFiles('*.gradle*') }}-${{ hashFiles('**/*.gradle*') }}
-            ${{ runner.os }}-${{ hashFiles('*.gradle*') }}
-            ${{ runner.os }}
+            ${{ hashFiles('*.gradle*') }}-${{ hashFiles('**/*.gradle*') }}-${{ hashFiles('**/**/*.gradle*') }}
+            ${{ hashFiles('*.gradle*') }}-${{ hashFiles('**/*.gradle*') }}
+            ${{ hashFiles('*.gradle*') }}
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
@@ -111,7 +99,6 @@ jobs:
         with:
           java-version: 11
           distribution: "adopt"
-          cache: 'gradle'
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v2
