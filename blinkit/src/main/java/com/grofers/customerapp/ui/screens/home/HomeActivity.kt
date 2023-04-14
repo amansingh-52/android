@@ -485,7 +485,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), IBottomNavBarIn
 	}
 
 	private fun handleNativeDeeplink() {
-		if (isInStartedState()) {
+		if (isInStartedState() && LocationHelper.isPreviousLatLonPresent()) {
 			GlobalAppStore.getStore().dispatch(AppsFlyerDeeplinkAction.ClearState)
 			DeeplinkHelper().openNativeDeeplink(this, processedDeeplink, remoteConfigUtils)
 			processedDeeplink = null
