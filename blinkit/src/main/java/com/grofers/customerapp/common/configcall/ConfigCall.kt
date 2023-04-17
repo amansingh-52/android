@@ -11,6 +11,7 @@ import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.Performance
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
+import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
@@ -32,7 +33,9 @@ import com.grofers.customerapp.common.feedCall.AppFeedRepo
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.quickdelivery.QuickDeliveryLib
+import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.cart.appinformation.AppInformationRepository
+import com.grofers.quickdelivery.service.store.informationStripRuleset.actions.InformationStripRulesAction
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.helpers.isNullOrEmpty
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -217,6 +220,7 @@ object ConfigCall {
 				Timber.e(e)
 			}
 		}
+		globalStore.dispatch(InformationStripRulesAction.MakeAppInfoCall(CartDataProvider.getCartId()))
 	}
 
 	private fun shouldPrefetchLayouts(fetchConfigState: FetchConfigState): Boolean {
@@ -246,8 +250,7 @@ object ConfigCall {
 
 	private suspend fun fetchCategoryGridLayout() {
 		try {
-			val responseData =
-				AppInformationRepository().fetchApiData(Constants.CATEGORY_GRID_LAYOUT_URL)
+			val responseData = AppInformationRepository().fetchApiData(Constants.CATEGORY_GRID_LAYOUT_URL)
 			responseData?.let {
 				GlobalAppStore.getStore().dispatch(
 					CwCacheAction.AddWithApiParams(
