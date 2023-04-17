@@ -2,6 +2,7 @@ package com.grofers.customerapp.common.logoutCall
 
 import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.identification.model.UserModel
@@ -24,6 +25,7 @@ object AppLogout {
 		if (isLogoutSuccessful && LoginSignUpUtils.isUserLoggedIn()) {
 			QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
 			PreferencesManager.remove(NetworkConstants.Headers.ACCESS_TOKEN)
+			PreferencesManager.remove(Constants.SharedPrefsKeys.FEEDING_INDIA_BOTTOM_SHEET_STATE_SUBMITTED)
 			ConfigCall.invalidate()
 			withContext(Dispatchers.Main) {
 				LoginSignUpUtils.logoutUser(false)
