@@ -13,7 +13,7 @@
 		android:layout_height="wrap_content"
 		android:layout_gravity="center_horizontal"
 		android:layout_marginBottom="@dimen/sushi_spacing_extra"
-		android:background="@drawable/grey_circle"
+		android:background="@drawable/qd_grey_circle"
 		android:backgroundTint="@color/sushi_black"
 		android:gravity="center"
 		android:padding="@dimen/sushi_spacing_macro"
