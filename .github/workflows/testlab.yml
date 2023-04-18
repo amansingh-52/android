@@ -8,6 +8,7 @@ permissions: write-all
 
 env:
   GITHUB_TOKEN: ${{ secrets.GH_ARGO_TRACK }}
+  SUB_REPOSITORY: ${{ vars.SUB_REPOSITORY }}
   SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
   READ_ARTIFACTS_TOKEN: ${{ secrets.READ_ARTIFACTS_TOKEN }}
 
@@ -21,12 +22,6 @@ jobs:
         with:
           ignore_sha: true
 
-      - uses: actions/checkout@v3
-        with:
-          token: ${{ env.GITHUB_TOKEN }}
-          submodules: recursive
-          fetch-depth: 0
-
       - name: Set up environment
         run: |
           git config --global user.name "cigrofers"
@@ -39,11 +34,20 @@ jobs:
           branch=$(echo "$branch" | tr '[:upper:]' '[:lower:]')
           echo "BRANCH=$branch" >> $GITHUB_ENV
 
-      - name: Checkout QD Branch
-        run: |
-          git submodule set-branch -b ${{ env.BRANCH }} ${{ env.SUB_REPOSITORY_NAME }}
-          git submodule sync
-          git submodule update --init --recursive --remote
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          ref: ${{ env.BRANCH }}
+          fetch-depth: 0
+
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          repository: grofers/${{ env.SUB_REPOSITORY }}
+          ref: ${{ env.BRANCH }}
+          path: ${{ env.SUB_REPOSITORY_NAME }}
+          submodules: recursive
+          fetch-depth: 0
 
       - name: Copy CI gradle.properties
         run: mkdir -p ~/.gradle ; cp ci-cd/gradle.properties ~/.gradle/gradle.properties
