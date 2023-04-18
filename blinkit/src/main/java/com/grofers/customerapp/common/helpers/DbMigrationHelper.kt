@@ -14,13 +14,15 @@ object DbMigrationHelper {
 					merchantId = cartItem.merchantId,
 					imageUrl = cartItem.imageUrl,
 					inventory = cartItem.inventory,
-					mrp = cartItem.mrp?.toDouble(),
+					mrp = cartItem.mrp,
 					price = cartItem.price,
 					productName = cartItem.productName,
 					quantity = cartItem.quantity,
 					unavailableQuantity = cartItem.unavailableQuantity,
 					unit = cartItem.unit,
-					updationTimestamp = cartItem.updationTimestamp
+					updationTimestamp = cartItem.updationTimestamp,
+					merchantType = null,
+					groupId = null
 				)
 			)
 		}
