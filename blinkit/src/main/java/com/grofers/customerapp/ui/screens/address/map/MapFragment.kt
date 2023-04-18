@@ -67,6 +67,7 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.saveaddress.SaveAddressFragment
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.zomato.commons.helpers.ResourceUtils
@@ -247,7 +248,9 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 
 	private fun trackPinShift(currentLatLng: LatLng) {
 		val properties = HashMap<String, Any?>()
-		properties["event_name"] = EventConstants.Name.MAP_PAGE_PIN_SHIFTED
+		properties[Constants.EVENT_NAME] = EventConstants.Name.MAP_PAGE_PIN_SHIFTED
+		properties[Constants.LATITUDE] = _initialPinDropLocation?.latitude.toString()
+		properties[Constants.LONGITUDE] = _initialPinDropLocation?.longitude.toString()
 		properties[EventConstants.Key.POST_CHANGE_LATITUDE] = currentLatLng.latitude.toString()
 		properties[EventConstants.Key.POST_CHANGE_LONGITUDE] = currentLatLng.longitude.toString()
 		InteractionAnalytics.trackAction(properties)
@@ -396,12 +399,10 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	private fun goToCurrentLocation() {
 		(activity as? MapActivity)?.detectLocation(
 			object: DeviceLocationResultCallback {
-				override fun gotLocation(location: Location?) {
+				override fun gotLocation(location: Location) {
 					when {
 						isInResumedState() -> {
-							location?.let {
-								moveMapCamera(LatLng(location.latitude, location.longitude))
-							}
+							moveMapCamera(LatLng(location.latitude, location.longitude))
 						}
 					}
 				}
@@ -760,8 +761,8 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		}
 	}
 
-	override fun getCustomScreenProperties(): HashMap<String, Any?>? {
-		return null
+	override fun getCustomScreenProperties(): HashMap<String, Any?> {
+		return hashMapOf(EventConstants.Key.ADDRESS_ID to (_curAddress?.id ?: AnalyticsDefaultValue.NUMBER.value))
 	}
 
 	override fun getScreenType(): ScreenType {

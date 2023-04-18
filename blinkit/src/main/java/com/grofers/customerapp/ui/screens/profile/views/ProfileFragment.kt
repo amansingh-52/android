@@ -32,6 +32,7 @@ import com.blinkit.blinkitCommonsKit.ui.setToolbarTitle
 import com.blinkit.blinkitCommonsKit.ui.snippets.separator.SnippetSeparatorVR
 import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemVR
 import com.blinkit.blinkitCommonsKit.ui.spacing.SpacingHelper
+import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.ShareUtils.PlayStore.openPlayStoreForBlinkit
 import com.blinkit.blinkitCommonsKit.utils.ShareUtils.PlayStore.shareApp
 import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandler
@@ -210,7 +211,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 							context?.let {
 								DeeplinkHelper().handleDeeplinkActionData(
 									it,
-									BlinkitPageConstant.ORDER_HISTORY.toDeeplink(hashMapOf(CommonLib.REQUIRES_LOGIN to "true"))
+									PageConstant.ORDER_HISTORY.toDeeplink(hashMapOf(CommonLib.REQUIRES_LOGIN to "true"))
 								)
 							}
 						}

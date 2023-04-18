@@ -1,7 +1,6 @@
 package com.grofers.customerapp.base
 
 import android.content.Context
-import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.view.inputmethod.InputMethodManager
@@ -68,27 +67,11 @@ abstract class BaseFragment<VB: ViewBinding>: ViewBindingFragment<VB>() {
 	override fun onSaveInstanceState(outState: Bundle) {
 		super.onSaveInstanceState(outState)
 		outState.putString(CommonLib.BundleConstants.SCREEN_UUID, uniqueId)
-//        outState.putString(CommonLib.BundleConstants.ENTRY_SOURCE, screenEntrySource)
 	}
 
 	private fun populateAttrsFromBundle(savedInstanceState: Bundle?) {
-		savedInstanceState?.let { savedState ->
-			// unique id
-			if (savedState.containsKey(CommonLib.BundleConstants.SCREEN_UUID)) {
-				uniqueId = savedState.getString(CommonLib.BundleConstants.SCREEN_UUID)
-			}
-			// entry source
-			if (savedState.containsKey(CommonLib.BundleConstants.DEEPLINK)) {
-				val deeplink = savedState.getString(CommonLib.BundleConstants.DEEPLINK)
-				if (deeplink != null) {
-					val parsedDeeplink = Uri.parse(deeplink)
-//                    screenEntrySource =
-//                        parsedDeeplink.getQueryParameter(CommonLib.BundleConstants.ENTRY_SOURCE)
-				}
-			} else if (savedState.containsKey(CommonLib.BundleConstants.ENTRY_SOURCE)) {
-//                screenEntrySource =
-//                    savedState.getString(CommonLib.BundleConstants.ENTRY_SOURCE)
-			}
+		savedInstanceState?.getString(CommonLib.BundleConstants.SCREEN_UUID)?.let { id ->
+			uniqueId = id
 		}
 	}
 }
