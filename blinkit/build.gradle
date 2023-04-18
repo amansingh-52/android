@@ -107,9 +107,19 @@ android {
 
 	flavorDimensions "environment"
 	productFlavors {
-		production { dimension "environment" }
+		production {
+			dimension "environment"
+			dependencies {
+				implementation project(':app-update-playstore')
+			}
+		}
 		internal { dimension "environment" }
-		normal { dimension "environment" }
+		normal {
+			dimension "environment"
+			dependencies {
+				implementation project(':app-update-playstore')
+			}
+		}
 		dev {
 			getIsDefault().set(true)
 
@@ -119,18 +129,34 @@ android {
 
 			buildConfigField("boolean", "ENABLE_VARYS", "true")
 		}
-		beta { dimension "environment" }
+		beta {
+			dimension "environment"
+			dependencies {
+				implementation project(':app-update-playstore')
+			}
+		}
 		lit {
 			dimension "environment"
 			// For Paan APK
 			applicationId = litApplicationId
+			dependencies {
+				implementation project(':app-update-nonplaystore')
+			}
 		}
 	}
 }
 
 dependencies {
+	// Dependency Management
+	implementation platform(project(':dependency-management'))
+
 	// Lint
 	lintChecks project(':lint-rules')
+
+	// Internal Libraries
+	implementation project(':network')
+	implementation project(':preferences')
+	implementation project(':app-update-core')
 
 	implementation project(':quick-delivery-sdk')
 	implementation project(':blinkit-analytics')

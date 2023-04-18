@@ -21,6 +21,7 @@ import androidx.lifecycle.lifecycleScope
 import com.appsflyer.AppsFlyerLib
 import com.appsflyer.deeplink.DeepLink
 import com.appsflyer.deeplink.DeepLinkResult
+import com.blinkit.appupdate.core.interfaces.AppUpdateListener
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsCode.common.address.models.locationPicker.LocationInfo
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
@@ -78,6 +79,8 @@ import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.identification.model.SessionLaunchModel
 import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.R
+import com.grofers.customerapp.appupdate.InAppUpdateAnalyticsHelper
+import com.grofers.customerapp.appupdate.InAppUpdateUtils
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DEEPLINK_MODEL
 import com.grofers.customerapp.base.DeeplinkHelper
@@ -125,7 +128,6 @@ import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.SplashListener
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
-import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
@@ -148,17 +150,17 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import java.util.UUID
+import java.util.*
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelectedListener, AeroBarObservable,
 	ILogoutInteractor, ViewStateListener, AerobarLayoutListener, ILoginInteractor, InteractionClickHandler, Provider,
 	GenericActionsCallback, SplashListener, IPermissionRequestHandler, PageRenderingLifecycleCallback,
-	ICwPageLevelComponents, PageIdProvider, ILoadingStateNotifier {
+	ICwPageLevelComponents, PageIdProvider, ILoadingStateNotifier, AppUpdateListener by InAppUpdateAnalyticsHelper() {
 
 	@Inject
-	lateinit var inAppUpdateHandler: InAppUpdateHandler
+	lateinit var inAppUpdateUtils: InAppUpdateUtils
 
 	@Inject
 	lateinit var splashUtils: SplashUtils
@@ -206,9 +208,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 			}
 
 			override fun showLoader() {
-				if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity) && shouldShowLoaderBeforeLoginScreen(
-						successState
-					)
+				if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity) &&
+					shouldShowLoaderBeforeLoginScreen(successState)
 				) {
 					homeViewModel.setLoadingOverlay()
 				}
@@ -336,7 +337,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	override fun setup() {
 		registerReceivers()
 		setUpViews()
-		inAppUpdateHandler.init(lifecycle, this)
+		inAppUpdateUtils.init(this)
 	}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
@@ -473,9 +474,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				supportFragmentManager.openFragment(
 					CwFragment.newInstance(
 						CwFragment.getModel(
-							apiParams = ApiParams(
-								url = CwConstants.Api.FEED_PATH, showLoader = false
-							)
+							apiParams = ApiParams(url = CwConstants.Api.FEED_PATH, showLoader = false)
 						), false
 					), binding.fragmentContainer.id, tag = TAG_FEED_FRAGMENT
 				)
@@ -774,9 +773,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	}
 
 	private fun checkForUpdates(config: PrimaryConfigData) {
-		if (config.updateRequired) {
-			inAppUpdateHandler.checkForUpdate(config.forceUpdate)
-		}
+		inAppUpdateUtils.checkForUpdate(config)
 	}
 
 	private fun isLoginScreenDeeplink(): Boolean {
@@ -895,6 +892,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 	override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
 		super.onActivityResult(requestCode, resultCode, data)
+		inAppUpdateUtils.handleActivityResult(requestCode, resultCode)
 		when (resultCode) {
 			ActivityLogin.CODE_FINISH -> {
 				finish()
@@ -904,9 +902,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 					intent?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
 						?: FetchConfigState.ONBOARDING_LOGIN
 				)
-			}
-			InAppUpdateHandler.IN_APP_UPDATE_REQUEST_CODE -> {
-				inAppUpdateHandler.handleActivityResult(resultCode)
 			}
 			ProfileActivity.RESULT_LOGIN_SUCCESSFUL -> {
 				onLoginSuccess(
@@ -977,9 +972,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	override fun handleClickActionEvent(actionData: ActionItemData?) {
 		when (actionData?.actionType) {
 			Common.ENABLE_PERMISSION -> {
-				detectLocation(
-					permissionFailureLocationResultCallback, LocationUpdateType.ONE_SHOT
-				)
+				detectLocation(permissionFailureLocationResultCallback, LocationUpdateType.ONE_SHOT)
 			}
 			else -> actionData?.let { ActionManager.performAction(this, it) }
 		}

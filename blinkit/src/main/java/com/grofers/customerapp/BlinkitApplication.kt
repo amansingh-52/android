@@ -17,6 +17,7 @@ import androidx.core.app.ActivityCompat
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
+import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
@@ -45,6 +46,8 @@ import com.blinkit.commonWidgetizedUiKit.init.CwUiKitInitializer
 import com.blinkit.commonWidgetizedUiKit.init.interfaces.CwUiKitInitCallback
 import com.blinkit.commonWidgetizedUiKit.models.page.response.CwBasePageResponse
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.updater.payloads.base.ISnippetListUpdater
+import com.blinkit.network.NetworkKit
+import com.blinkit.network.preferences.interfaces.NetworkKitPreferences
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -58,6 +61,8 @@ import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
 import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
+import com.grofers.customerapp.appupdate.BlinkitAppUpdateMeta
+import com.grofers.customerapp.appupdate.InAppUpdateUtils
 import com.grofers.customerapp.analyticsclient.rudder.RudderClient
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.BaseFcmService
@@ -94,7 +99,6 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
-import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
@@ -153,7 +157,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 	lateinit var remoteConfigUtils: RemoteConfigUtils
 
 	@Inject
-	lateinit var inAppUpdateHandler: InAppUpdateHandler
+	lateinit var inAppUpdateUtils: InAppUpdateUtils
 
 	private val quickDeliveryInitModel by lazy {
 		InitModel(
@@ -375,12 +379,11 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			override fun getNonSupportedBlinkitDeeplinks() = remoteConfigUtils.nonSupportedBlinkitDeeplinks
 
-			override fun checkForAppUpdate(entrySource: String?, isUpdateAvailable: (() -> Unit)?) {
-				inAppUpdateHandler.checkForUpdate(
-					isForceUpdate = false, allowMultipleChecks = true, entrySource = entrySource
-				) {
-					isUpdateAvailable?.invoke()
-				}
+			override fun checkForAppUpdate(entrySource: String?, onUpdateAvailable: (() -> Unit)?) {
+				inAppUpdateUtils.checkForUpdate(PrimaryConfigData(forceUpdate = false, updateRequired = true),
+					ignoreChecks = true,
+					meta = BlinkitAppUpdateMeta(entrySource),
+					onUpdateAvailable = onUpdateAvailable ?: {})
 			}
 		}
 	}
@@ -406,6 +409,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			initLogger()
 
 			PreferencesManager.init(this)
+			// Needed for Android Libs to work. TODO: Migrate to Android Libs PreferencesManager
+			com.blinkit.preferences.PreferencesManager.init(this)
 
 			BasePreferencesManager.Initialize(this)
 
@@ -590,6 +595,12 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 	private fun initNetworkKit(appContext: Context) {
 		BlinkitNetworkKit.initialize(appContext, NetworkConfig(NetworkPreferences.create()))
+		// Needed for Non Play-Store In App Updates of Android Libs to work. TODO: Migrate to Android Libs NetworkKit
+		NetworkKit.init(this, object: NetworkKitPreferences {
+			override fun getAppVersionCode(): Int = BuildConfig.VERSION_CODE
+			override fun getAppVersionName(): String = BuildConfig.VERSION_NAME
+			override fun getAppClient(): String = NetworkConstants.HeaderValues.APP_CLIENT_VALUE
+		})
 	}
 
 	/**
