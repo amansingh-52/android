@@ -58,7 +58,7 @@ import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
 import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
-import com.grofers.customerapp.analyticsclient.jumbo.JumboClient
+import com.grofers.customerapp.analyticsclient.rudder.RudderClient
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
@@ -440,7 +440,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			fetchFirebaseInstanceId()
 			BlinkitAnalyticsLib.addHostClients(
 				listOf(
-					JumboClient(),
+					RudderClient(applicationContext),
 					FirebaseClient(applicationContext),
 					AppsFlyerClient(applicationContext),
 					ClevertapClient(applicationContext)

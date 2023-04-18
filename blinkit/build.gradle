@@ -79,7 +79,7 @@ android {
 			shrinkResources false
 			proguardFile 'proguard-project.txt'
 			applicationIdSuffix = debugAppSuffix
-			buildConfigField "String", "SEGMENT_KEY", SEGMENT_DEBUG_KEY
+			buildConfigField "String", "RUDDER_WRITE_KEY", RUDDER_DEBUG_WRITE_KEY
 			resValue "string", "truecaller_key", TRUECALLER_DEBUG_KEY
 			resValue "string", "maps_api_key", MAPS_API_DEBUG_KEY
 			resValue "string", "clevertap_id", CLEVERTAP_DEBUG_ID
@@ -95,7 +95,7 @@ android {
 			shrinkResources true
 			ext.enableCrashlytics = true
 			proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-			buildConfigField "String", "SEGMENT_KEY", SEGMENT_RELEASE_KEY
+			buildConfigField "String", "RUDDER_WRITE_KEY", RUDDER_RELEASE_WRITE_KEY
 			resValue "string", "truecaller_key", TRUECALLER_RELEASE_KEY
 			resValue "string", "maps_api_key", MAPS_API_RELEASE_KEY
 			resValue "string", "clevertap_id", CLEVERTAP_RELEASE_ID
@@ -212,6 +212,11 @@ dependencies {
 	//AppFlyer
 	implementation "com.appsflyer:af-android-sdk:${rootConfiguration.appsFlyerVersion}"
 
+	// Rudder https://github.com/rudderlabs/rudder-sdk-android
+	implementation("com.rudderstack.android.sdk:core:1.0.8") {
+		exclude group: 'com.google.code.gson', module: 'gson'
+	}
+
 	// Notification SDKs
 	implementation "com.clevertap.android:clevertap-xiaomi-sdk:${rootConfiguration.cleverTapXiaomiSdkVersion}"
 	implementation "com.clevertap.android:push-templates:${rootConfiguration.cleverTapPushTemplates}"
@@ -229,7 +234,6 @@ dependencies {
 	implementation "com.zomato:imageloader-release:${rootConfiguration.imageLoaderVersion}"
 	implementation("com.zomato.commons:network-kit-release:${rootConfiguration.networkKitVersion}")
 	implementation "com.zomato.android:zcommons-release:${rootConfiguration.zcommonsVersion}"
-	implementation "com.zomato.jumbo:jumbo2:${rootConfiguration.jumbo2Version}"
 	implementation "paymentsAndroidSDK:paymentkit-release:${rootConfiguration.paymentSDK}"
 	implementation "com.zomato.mqtt:mqtt-sdk-android-release:${rootConfiguration.mqttVersion}"
 	implementation "com.zomato.chat:chatsdk-gms-release:${rootConfiguration.chatSdkVersion}"
