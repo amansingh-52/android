@@ -384,7 +384,7 @@ object NitroOverlayHelper {
 	}
 
 	private fun getShimmerLayoutId(loadingErrorStateData: LoadingErrorStateData): Int {
-		return loadingErrorStateData.shimmerLayoutId ?: R.layout.shimmer_home_order
+		return loadingErrorStateData.shimmerLayoutId ?: R.layout.default_shimmer
 	}
 
 	@NoContentViewType

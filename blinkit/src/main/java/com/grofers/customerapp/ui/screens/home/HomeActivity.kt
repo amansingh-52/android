@@ -25,6 +25,7 @@ import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsCode.common.address.models.locationPicker.LocationInfo
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
+import com.blinkit.blinkitCommonsKit.base.ILoadingStateNotifier
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.BlinkitActionKey
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
@@ -44,9 +45,11 @@ import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationFetchType
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
+import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.PromptType
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState.NONE
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
@@ -62,10 +65,12 @@ import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
 import com.blinkit.commonWidgetizedUiKit.constants.CwConstants
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.CwToolbarConfig
+import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.style.CwToolbarStyle
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.style.constants.ToolbarType
 import com.blinkit.commonWidgetizedUiKit.ui.view.fragment.CwFragment
 import com.blinkit.commonWidgetizedUiKit.ui.view.interfaces.PageIdProvider
 import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.interfaces.ICwPageLevelComponents
+import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.setStatusBarType
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
@@ -87,6 +92,10 @@ import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.isAppFlyersLink
 import com.grofers.customerapp.common.models.application.FetchConfigState
+import com.grofers.customerapp.common.models.application.FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE
+import com.grofers.customerapp.common.models.application.FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS
+import com.grofers.customerapp.common.models.application.FetchConfigState.LOCATION_PERMISSION_ERROR
+import com.grofers.customerapp.common.models.application.FetchConfigState.LOGOUT
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.ActivityHomeBinding
 import com.grofers.customerapp.ui.aerobar.AeroBar
@@ -146,7 +155,7 @@ import javax.inject.Inject
 class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelectedListener, AeroBarObservable,
 	ILogoutInteractor, ViewStateListener, AerobarLayoutListener, ILoginInteractor, InteractionClickHandler, Provider,
 	GenericActionsCallback, SplashListener, IPermissionRequestHandler, PageRenderingLifecycleCallback,
-	ICwPageLevelComponents, PageIdProvider {
+	ICwPageLevelComponents, PageIdProvider, ILoadingStateNotifier {
 
 	@Inject
 	lateinit var inAppUpdateHandler: InAppUpdateHandler
@@ -164,8 +173,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private var isFeedShown = false
 	private var isFeedRendered = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(
-		this,
+	override val permissionRequester = BasePermissionRequester(this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -174,8 +182,18 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 	private val homeViewModel by viewModels<HomeViewModel>()
 
-	private val deviceLocationResultCallback by lazy {
-		object: DeviceLocationResultCallback {
+	private val appLaunchLocationResultCallback by lazy {
+		getDeviceLocationResultCallback(APP_LAUNCH_WITH_GPS_SUCCESS, APP_LAUNCH_WITH_GPS_FAILURE)
+	}
+
+	private val permissionFailureLocationResultCallback by lazy {
+		getDeviceLocationResultCallback(LOCATION_PERMISSION_ERROR, APP_LAUNCH_WITH_GPS_FAILURE)
+	}
+
+	private fun getDeviceLocationResultCallback(
+		successState: FetchConfigState, failureState: FetchConfigState
+	): DeviceLocationResultCallback {
+		return object: DeviceLocationResultCallback {
 			override fun gotLocation(location: Location) {
 				super.gotLocation(location)
 				selectedAddress = LocationHelper.getSelectedAddress()
@@ -184,19 +202,26 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 						lat = location.latitude, lon = location.longitude
 					)
 				)
-				fetchFeedAndConfigs(FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS, selectedAddress)
+				fetchFeedAndConfigs(successState, selectedAddress)
 			}
 
 			override fun showLoader() {
-				if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity) && shouldSkipLoginScreen()) {
+				if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity) && shouldShowLoaderBeforeLoginScreen(
+						successState
+					)
+				) {
 					homeViewModel.setLoadingOverlay()
 				}
 			}
 
-			override fun hideLoader() {}
+			override fun hideLoader() {
+				if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
+					homeViewModel.removeOverlay()
+				}
+			}
 
 			override fun failed() {
-				fetchFeedAndConfigs(FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE, null)
+				fetchFeedAndConfigs(failureState, null)
 			}
 		}
 	}
@@ -236,7 +261,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 			canFetchDeviceLatLon() -> {
 				binding.shimmerBackground.visibility = View.VISIBLE
-				setDeviceLocationResultCallback(deviceLocationResultCallback)
+				setDeviceLocationResultCallback(appLaunchLocationResultCallback)
 			}
 
 			else -> startOnboardingAddressBottomSheet()
@@ -447,7 +472,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 			if (supportFragmentManager.findFragmentByTag(TAG_FEED_FRAGMENT) == null) {
 				supportFragmentManager.openFragment(
 					CwFragment.newInstance(
-						CwFragment.getModel(pageUrl = CwConstants.Deeplink.FEED_DEEPLINK), false
+						CwFragment.getModel(
+							apiParams = ApiParams(
+								url = CwConstants.Api.FEED_PATH, showLoader = false
+							)
+						), false
 					), binding.fragmentContainer.id, tag = TAG_FEED_FRAGMENT
 				)
 			}
@@ -476,7 +505,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		lifecycleScope.launch {
 			ConfigCall.getAppConfigRefreshFlow().collectLatest {
 				it?.let {
-					homeViewModel.removeOverlay()
 					when (it.first.isServiceArea) {
 						false -> handleNonServiceableCase()
 						else -> redirectToHome(it)
@@ -510,13 +538,14 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 			when (it.state) {
 				LoadingErrorState.LOADING -> {
+					setStatusBarType(CwToolbarConfig(style = CwToolbarStyle(type = ToolbarType.DEFAULT)))
 					binding.nitroOverlay.apply {
 						visibility = View.VISIBLE
 						setItem(NitroOverlayData().apply {
 							overlayType = OverlayType.SHIMMER_VIEW
 							overlaySizeType = updatedOverlaySizeType
 							progressBarSizeType = ProgressBarSizeType.DEFAULT
-							shimmerLayoutID = R.layout.shimmer_home_order
+							shimmerLayoutID = R.layout.feed_shimmer
 							shimmerPhrasesResourceId = R.array.qd_shimmer_phrases_array
 						})
 					}
@@ -605,8 +634,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		}
 	}
 
-	private fun shouldSkipLoginScreen(): Boolean {
-		return !PreferencesManager.getBoolean(
+	private fun shouldShowLoaderBeforeLoginScreen(fetchConfigState: FetchConfigState): Boolean {
+		// check for loader visibility only for app launch cases
+		return fetchConfigState in listOf(
+			FetchConfigState.MANUAL_LOCATION_UPDATE, FetchConfigState.PROFILE_LOGIN, LOGOUT, LOCATION_PERMISSION_ERROR
+		) || !PreferencesManager.getBoolean(
 			CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, true
 		) || LoginSignUpUtils.isUserLoggedIn()
 	}
@@ -617,7 +649,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		showLoader: Boolean = true,
 	) {
 		if (canFetchConfig()) {
-			if (showLoader && shouldSkipLoginScreen()) {
+			if (showLoader && shouldShowLoaderBeforeLoginScreen(fetchConfigState)) {
 				homeViewModel.setLoadingOverlay()
 			}
 			homeViewModel.fetchFeedAndConfigs(
@@ -664,7 +696,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private fun performLocationOrFeedFetch() {
 		if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
 			detectLocation(
-				deviceLocationResultCallback,
+				appLaunchLocationResultCallback,
 				if (remoteConfigUtils.accurateLocationEnabled() == true) LocationUpdateType.ACCURATE_LOCATION else LocationUpdateType.ONE_SHOT,
 				remoteConfigUtils.locationConfigData
 			)
@@ -946,7 +978,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		when (actionData?.actionType) {
 			Common.ENABLE_PERMISSION -> {
 				detectLocation(
-					deviceLocationResultCallback, LocationUpdateType.ONE_SHOT
+					permissionFailureLocationResultCallback, LocationUpdateType.ONE_SHOT
 				)
 			}
 			else -> actionData?.let { ActionManager.performAction(this, it) }
@@ -1052,6 +1084,12 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 					QdStatusBarConfig.StatusBarColorType.LIGHT, ResourceUtils.getColor(R.color.GRC9)
 				)
 			}
+		}
+	}
+
+	override fun notifyLoadingState(loadingErrorState: LoadingErrorState) {
+		if (loadingErrorState == NONE) {
+			homeViewModel.removeOverlay()
 		}
 	}
 }
