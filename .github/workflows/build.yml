@@ -42,6 +42,7 @@ permissions: write-all
 env:
   GITHUB_TOKEN: ${{ secrets.GH_ARGO_TRACK }}
   REPOSITORY: ${{ vars.REPOSITORY }}
+  SUB_REPOSITORY: ${{ vars.SUB_REPOSITORY }}
   SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
   READ_ARTIFACTS_TOKEN: ${{ secrets.READ_ARTIFACTS_TOKEN }}
 
@@ -63,14 +64,16 @@ jobs:
         with:
           token: ${{ env.GITHUB_TOKEN }}
           ref: ${{ env.BRANCH }}
-          submodules: recursive
           fetch-depth: 0
 
-      - name: Checkout QD Branch
-        run: |
-          git submodule set-branch -b ${{ env.QD_BRANCH }} ${{ env.SUB_REPOSITORY_NAME }}
-          git submodule sync
-          git submodule update --init --recursive --remote
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          repository: grofers/${{ env.SUB_REPOSITORY }}
+          ref: ${{ env.QD_BRANCH }}
+          path: ${{ env.SUB_REPOSITORY_NAME }}
+          submodules: recursive
+          fetch-depth: 0
 
       - name: Set up environment
         run: |
