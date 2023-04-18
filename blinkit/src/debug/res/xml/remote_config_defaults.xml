@@ -456,10 +456,6 @@
 		</value>
 	</entry>
 	<entry>
-		<key>is_splash_video_enabled</key>
-		<value>false</value>
-	</entry>
-	<entry>
 		<key>is_notif_defer_enabled</key>
 		<value>true</value>
 	</entry>
@@ -470,5 +466,9 @@
 	<entry>
 		<key>is_truecaller_enabled</key>
 		<value>false</value>
+	</entry>
+	<entry>
+		<key>splash_type</key>
+		<value>IMAGE</value>
 	</entry>
 </defaultsMap>

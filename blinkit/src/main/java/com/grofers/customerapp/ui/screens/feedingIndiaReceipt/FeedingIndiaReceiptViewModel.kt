@@ -43,7 +43,6 @@ class FeedingIndiaReceiptViewModel @Inject constructor(): BaseViewModel() {
 	fun submitReceiptData(panCard: String, email: String) {
 		viewModelScope.launch(apiCoroutineContext) {
 			val response = repository.submitReceiptData(panCard, email)
-			updatePref(response.detailsSubmitted)
 			_result.postValue(response)
 		}
 	}

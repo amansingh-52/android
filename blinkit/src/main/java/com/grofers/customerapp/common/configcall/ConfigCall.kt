@@ -83,7 +83,8 @@ object ConfigCall {
 		}
 	}
 
-	private suspend fun getFeed(): Any? = AppFeedRepo().fetchCwFeed(ApiParams(url = CwConstants.Api.FEED_PATH))
+	private suspend fun getFeed(): Any? =
+		AppFeedRepo().fetchCwFeed(ApiParams(url = CwConstants.Api.FEED_PATH, showLoader = false))
 
 	private suspend fun getConfig(
 		shouldFetchAddressInConfig: Boolean, selectedAddress: Address?
@@ -139,7 +140,8 @@ object ConfigCall {
 		return fetchConfigState in listOf(
 			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS,
 			FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE,
-			FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION
+			FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION,
+			FetchConfigState.LOCATION_PERMISSION_ERROR,
 		)
 	}
 
@@ -149,6 +151,7 @@ object ConfigCall {
 			FetchConfigState.LOGOUT,
 			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS,
 			FetchConfigState.ONBOARDING_LOGIN,
+			FetchConfigState.LOCATION_PERMISSION_ERROR,
 		)
 	}
 
@@ -189,7 +192,9 @@ object ConfigCall {
 			(feedData as? CwBasePageResponse)?.let {
 				GlobalAppStore.getStore().dispatch(
 					CwCacheAction.AddWithApiParams(
-						ApiParams(url = CwConstants.Api.FEED_PATH), it, CwCacheExpiryType.DEFAULT
+						ApiParams(
+							url = CwConstants.Api.FEED_PATH, showLoader = false
+						), it, CwCacheExpiryType.DEFAULT
 					)
 				)
 			}
@@ -265,7 +270,7 @@ object ConfigCall {
 
 	private fun triggerAppRefresh(fetchConfigState: FetchConfigState) {
 		when (fetchConfigState) {
-			FetchConfigState.MANUAL_LOCATION_UPDATE -> {
+			FetchConfigState.MANUAL_LOCATION_UPDATE, FetchConfigState.LOCATION_PERMISSION_ERROR -> {
 				AppRefreshHelper.triggerAppRefresh(
 					AppRefreshTrigger.MANUAL_LOCATION_CHANGE, LocationAndAddressAppRefresh(
 						AddressAndLocationHelper.getCurrentLocation(),

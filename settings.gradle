@@ -16,3 +16,22 @@ project(':blinkit-commons-code').projectDir = new File(settingsDir, 'quick-deliv
 
 include ':lint-rules'
 project(':lint-rules').projectDir = new File(settingsDir, 'quick-delivery-sdk/lint-rules')
+
+
+include ':dependency-management'
+project(':dependency-management').projectDir = new File(settingsDir, 'quick-delivery-sdk/android-libs/dependency-management')
+
+
+include ':base'
+project(':base').projectDir = new File(settingsDir, 'quick-delivery-sdk/android-libs/base')
+include ':network'
+project(':network').projectDir = new File(settingsDir, 'quick-delivery-sdk/android-libs/network')
+include ':preferences'
+project(':preferences').projectDir = new File(settingsDir, 'quick-delivery-sdk/android-libs/preferences')
+
+include ':app-update-core'
+project(':app-update-core').projectDir = new File(settingsDir, 'quick-delivery-sdk/android-libs/app-update-core')
+include ':app-update-playstore'
+project(':app-update-playstore').projectDir = new File(settingsDir, 'quick-delivery-sdk/android-libs/app-update-playstore')
+include ':app-update-nonplaystore'
+project(':app-update-nonplaystore').projectDir = new File(settingsDir, 'quick-delivery-sdk/android-libs/app-update-nonplaystore')

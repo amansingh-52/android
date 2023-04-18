@@ -89,6 +89,10 @@
 	<uses-permission android:name="android.permission.RECORD_AUDIO"/>
 	<uses-permission android:name="com.google.android.gms.permission.AD_ID"/>
 
+	<uses-permission
+		android:name="android.permission.REQUEST_INSTALL_PACKAGES"
+		tools:node="remove"/>
+
 	<application
 		android:name=".BlinkitApplication"
 		android:allowBackup="false"
@@ -105,9 +109,10 @@
 		tools:targetApi="S">
 		<provider
 			android:name="androidx.core.content.FileProvider"
-			android:authorities="${applicationId}.fileprovider;${applicationId}.chatFileProvider"
+			android:authorities="${applicationId}.provider;${applicationId}.fileprovider;${applicationId}.chatFileProvider"
 			android:exported="false"
-			android:grantUriPermissions="true">
+			android:grantUriPermissions="true"
+			tools:replace="android:authorities">
 			<meta-data
 				android:name="android.support.FILE_PROVIDER_PATHS"
 				android:resource="@xml/provider_paths"/>

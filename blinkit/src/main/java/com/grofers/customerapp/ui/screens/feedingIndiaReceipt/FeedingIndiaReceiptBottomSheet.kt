@@ -15,10 +15,10 @@ import com.grofers.blinkitanalytics.events.models.EventConstants.Name.SUBMIT_SUF
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
+import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.FeedingIndiaReceiptBottomSheetBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.models.NoContentViewData
-import com.grofers.quickdelivery.R
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants.ClickSource
@@ -39,7 +39,6 @@ import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.molecules.ZTextInputField
-import com.zomato.ui.atomiclib.utils.dpToPX
 import com.zomato.ui.atomiclib.utils.getColorFromData
 import com.zomato.ui.atomiclib.utils.setCollapsibleRoundedCorners
 import com.zomato.ui.atomiclib.utils.setIconData
@@ -52,350 +51,357 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
-class FeedingIndiaReceiptBottomSheet: ViewBindingBottomSheetFragment<FeedingIndiaReceiptBottomSheetBinding>() {
+class FeedingIndiaReceiptBottomSheet :
+    ViewBindingBottomSheetFragment<FeedingIndiaReceiptBottomSheetBinding>() {
 
-	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FeedingIndiaReceiptBottomSheetBinding
-		get() = FeedingIndiaReceiptBottomSheetBinding::inflate
+    override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FeedingIndiaReceiptBottomSheetBinding
+        get() = FeedingIndiaReceiptBottomSheetBinding::inflate
 
-	private val viewModel by viewModels<FeedingIndiaReceiptViewModel>()
+    private val viewModel by viewModels<FeedingIndiaReceiptViewModel>()
 
-	private val submittedLayoutHeight = 340
-	private val notSubmittedLayoutHeight = 520
+    private val submittedLayoutHeight =
+        ResourceUtils.getDimensionPixelOffset(R.dimen.fi_bs_submitted_Layout_height)
+    private val notSubmittedLayoutHeight =
+        ResourceUtils.getDimensionPixelOffset(R.dimen.fi_bs_not_submitted_Layout_height)
 
-	private fun updateLayoutHeight() {
-		(dialog as? BottomSheetDialog)?.behavior?.apply {
-			isDraggable = false
-			peekHeight =
-				if (viewModel.isSubmittedFromPref) submittedLayoutHeight.dpToPX() else notSubmittedLayoutHeight.dpToPX()
-		}
-	}
+    private fun updateLayoutHeight() {
+        val height =
+            if (viewModel.isSubmittedFromPref) submittedLayoutHeight else notSubmittedLayoutHeight
+        (dialog as? BottomSheetDialog)?.behavior?.apply {
+            isDraggable = false
+            maxHeight = height
+            peekHeight = height
+        }
+    }
 
-	override fun getScreenVisitMode(): ScreenVisitTrackMode {
-		return ScreenVisitTrackMode.AUTO
-	}
+    override fun getScreenVisitMode(): ScreenVisitTrackMode {
+        return ScreenVisitTrackMode.AUTO
+    }
 
-	override fun getScreenEventName(): String {
-		return ScreenEventName.FeedingIndiaBottomSheet.event
-	}
+    override fun getScreenEventName(): String {
+        return ScreenEventName.FeedingIndiaBottomSheet.event
+    }
 
-	override fun getTheme(): Int {
-		return R.style.QDCustomBottomSheetDialogTheme
-	}
+    override fun getTheme(): Int {
+        return R.style.QDCustomBottomSheetDialogTheme
+    }
 
-	override fun getBaseViewModel(): BaseViewModel {
-		return viewModel
-	}
+    override fun getBaseViewModel(): BaseViewModel {
+        return viewModel
+    }
 
-	override fun getCustomScreenProperties(): HashMap<String, Any?>? {
-		return null
-	}
+    override fun getCustomScreenProperties(): HashMap<String, Any?>? {
+        return null
+    }
 
-	override fun getScreenType(): ScreenType {
-		return ScreenType.FeedingIndiaBottomSheet
-	}
+    override fun getScreenType(): ScreenType {
+        return ScreenType.FeedingIndiaBottomSheet
+    }
 
-	override fun setup() {
-		updateLayoutHeight()
-		initView()
-		initListeners()
-		getDataFromServer()
-	}
+    override fun setup() {
+        updateLayoutHeight()
+        initView()
+        initListeners()
+        getDataFromServer()
+    }
 
-	private fun initView() {
-		setPageHeader()
-		setSubmitButtonData()
-		binding.submitButton.visibleIf(false)
-		binding.detailsSubmittedContainer.visibleIf(false)
-	}
+    private fun initView() {
+        setPageHeader()
+        setSubmitButtonData()
+        binding.submitButton.visibleIf(false)
+        binding.detailsSubmittedContainer.visibleIf(false)
+    }
 
-	private fun getDataFromServer() {
-		binding.progressBar.visibleIf(true)
-		setProgressBarHeight()
-		binding.noContentView.visibleIf(false)
-		viewModel.fetchReceiptData()
-	}
+    private fun getDataFromServer() {
+        binding.progressBar.visibleIf(true)
+        setProgressBarHeight()
+        binding.noContentView.visibleIf(false)
+        viewModel.fetchReceiptData()
+    }
 
-	private fun setProgressBarHeight() {
-		if (viewModel.isSubmittedFromPref) {
-			binding.progressBar.setMarginFromLayoutConfigData(
-				LayoutConfigData(
-					marginTop = R.dimen.size_88, marginBottom = R.dimen.size_88
-				)
-			)
-		} else {
-			binding.progressBar.setMarginFromLayoutConfigData(
-				LayoutConfigData(
-					marginTop = R.dimen.size_180, marginBottom = R.dimen.size_180
-				)
-			)
-		}
-	}
+    private fun setProgressBarHeight() {
+        if (viewModel.isSubmittedFromPref) {
+            binding.progressBar.setMarginFromLayoutConfigData(
+                LayoutConfigData(
+                    marginTop = R.dimen.size_88, marginBottom = R.dimen.size_88
+                )
+            )
+        } else {
+            binding.progressBar.setMarginFromLayoutConfigData(
+                LayoutConfigData(
+                    marginTop = R.dimen.size_180, marginBottom = R.dimen.size_180
+                )
+            )
+        }
+    }
 
-	private fun setSubmitButtonData() {
-		binding.submitButton.setButtonData(ButtonData().apply {
-			text = ResourceUtils.getString(R.string.submit)
-			type = ButtonType.SOLID
-			size = ButtonSize.LARGE
-			bgColor = ColorData(type = ColorName.GREEN, tint = VariationType.VARIATION_700)
-		})
-	}
+    private fun setSubmitButtonData() {
+        binding.submitButton.setButtonData(ButtonData().apply {
+            text = ResourceUtils.getString(R.string.submit)
+            type = ButtonType.SOLID
+            size = ButtonSize.LARGE
+            bgColor = ColorData(type = ColorName.GREEN, tint = VariationType.VARIATION_700)
+        })
+    }
 
-	private fun initListeners() {
-		binding.crossIcon.setOnClickListener { dismiss() }
+    private fun initListeners() {
+        binding.crossIcon.setOnClickListener { dismiss() }
 
-		lifecycleScope.launch {
-			viewModel.isSubmitButtonEnabled.collect {
-				binding.submitButton.isSetEnabled(it)
-			}
-		}
+        lifecycleScope.launch {
+            viewModel.isSubmitButtonEnabled.collect {
+                binding.submitButton.isSetEnabled(it)
+            }
+        }
 
-		binding.submitButton.setOnClickListener {
-			hideKeyboard(binding.etPanNo)
-			onDataInProgressToServer()
-			viewModel.submitReceiptData(
-				binding.etPanNo.getInputText().toString(), binding.etEmail.getInputText().toString()
-			)
-			trackBottomSheetClickEvents()
-		}
+        binding.submitButton.setOnClickListener {
+            hideKeyboard(binding.etPanNo)
+            onDataInProgressToServer()
+            viewModel.submitReceiptData(
+                binding.etPanNo.getInputText().toString(), binding.etEmail.getInputText().toString()
+            )
+            trackBottomSheetClickEvents()
+        }
 
-		viewModel.result.observe(viewLifecycleOwner) { responseData ->
-			binding.progressBar.visibleIf(false)
-			binding.pageHeader.visibleIf(true)
-			binding.headerSeparator.visibleIf(true)
-			updateLayoutHeight()
-			updateVisibilityWithDataOnUpdateFromServer(
-				responseData, responseData.detailsSubmitted != true
-			)
-		}
+        viewModel.result.observe(viewLifecycleOwner) { responseData ->
+            binding.progressBar.visibleIf(false)
+            binding.pageHeader.visibleIf(true)
+            binding.headerSeparator.visibleIf(true)
+            updateLayoutHeight()
+            updateVisibilityWithDataOnUpdateFromServer(
+                responseData, responseData.detailsSubmitted != true
+            )
+        }
 
-		viewModel.errorMessage.observe(viewLifecycleOwner) { errorMessage ->
-			onServerError(errorMessage)
-		}
+        viewModel.errorMessage.observe(viewLifecycleOwner) { errorMessage ->
+            onServerError(errorMessage)
+        }
 
-		binding.noContentView.setTextButtonClickListener {
-			getDataFromServer()
-		}
-	}
+        binding.noContentView.setTextButtonClickListener {
+            getDataFromServer()
+        }
+    }
 
-	private fun trackBottomSheetClickEvents() {
-		InteractionAnalytics.trackClick(
-			hashMapOf(
-				Pair(
-					EVENT_NAME, AnalyticsEvent.FeedingIndiaReceiptBottomSheetClicked.event
-				), Pair(
-					ClickSource, SUBMIT_SUFFIX
-				)
-			)
-		)
-	}
+    private fun trackBottomSheetClickEvents() {
+        InteractionAnalytics.trackClick(
+            hashMapOf(
+                Pair(
+                    EVENT_NAME, AnalyticsEvent.FeedingIndiaReceiptBottomSheetClicked.event
+                ), Pair(
+                    ClickSource, SUBMIT_SUFFIX
+                )
+            )
+        )
+    }
 
-	private fun onDataInProgressToServer() {
-		binding.etEmail.setEditable(false)
-		binding.etPanNo.setEditable(false)
-		binding.submitButton.showLoader(true)
-		binding.submitButton.isClickable = false
-	}
+    private fun onDataInProgressToServer() {
+        binding.etEmail.setEditable(false)
+        binding.etPanNo.setEditable(false)
+        binding.submitButton.showLoader(true)
+        binding.submitButton.isClickable = false
+    }
 
-	private fun setSubmittedDataContainerWithIcon(submittedData: FeedingIndiaReceiptResponseBody.SubmittedData?) {
-		binding.detailsSubmittedContainer.visibleIf(submittedData != null)
-		submittedData?.let {
-			val bgColor =
-				requireContext().getColorFromData(it.bgColor) ?: ResourceUtils.getColor(R.color.sushi_green_050)
+    private fun setSubmittedDataContainerWithIcon(submittedData: FeedingIndiaReceiptResponseBody.SubmittedData?) {
+        binding.detailsSubmittedContainer.visibleIf(submittedData != null)
+        submittedData?.let {
+            val bgColor =
+                requireContext().getColorFromData(it.bgColor)
+                    ?: ResourceUtils.getColor(R.color.sushi_green_050)
 
-			binding.detailsSubmittedContainer.setBackgroundColor(bgColor)
-			binding.detailsSubmittedContainer.setCollapsibleRoundedCorners(bgColor, bgColor)
-			binding.detailsSubmittedHeader.setTextData(
-				ZTextData.create(
-					ZTextViewType.MEDIUM_300, it.header
-				)
-			)
-			binding.detailsSubmittedIcon.setIconData(it.icon)
-		}
-	}
+            binding.detailsSubmittedContainer.setBackgroundColor(bgColor)
+            binding.detailsSubmittedContainer.setCollapsibleRoundedCorners(bgColor, bgColor)
+            binding.detailsSubmittedHeader.setTextData(
+                ZTextData.create(
+                    ZTextViewType.MEDIUM_300, it.header
+                )
+            )
+            binding.detailsSubmittedIcon.setIconData(it.icon)
+        }
+    }
 
-	private fun setEtDataOnDataSummitedToServer(
-		data: InputTextDataType3?, etField: ZTextInputField, isPanNumber: Boolean
-	) {
-		etField.apply {
-			if (data?.isDisabled == true) {
-				editText.isEnabled = false
-				setTextValidator(null)
-				hint = null
-				isHintEnabled = false
-				setEditable(false)
-				isFocusable = false
-				boxBackgroundColor = ResourceUtils.getColor(R.color.sushi_grey_100)
-				boxStrokeWidth = 0
-				boxStrokeWidthFocused = 0
-				editText.setOnClickListener {
-					ActionManager.performAction(
-						requireContext(), ActionItemData(
-							actionType = data.clickAction?.actionType, actionData = data.clickAction?.actionData
-						)
-					)
-				}
-			} else {
-				setEtTextValidator(data, isPanNumber)
-			}
-			setTextData(
-				ZTextData.create(
-					ZTextViewType.MEDIUM_300, data?.valueText
-				)
-			)
-		}
-	}
+    private fun setEtDataOnDataSummitedToServer(
+        data: InputTextDataType3?, etField: ZTextInputField, isPanNumber: Boolean
+    ) {
+        etField.apply {
+            if (data?.isDisabled == true) {
+                editText.isEnabled = false
+                setTextValidator(null)
+                hint = null
+                isHintEnabled = false
+                setEditable(false)
+                isFocusable = false
+                boxBackgroundColor = ResourceUtils.getColor(R.color.sushi_grey_100)
+                boxStrokeWidth = 0
+                boxStrokeWidthFocused = 0
+                editText.setOnClickListener {
+                    ActionManager.performAction(
+                        requireContext(), ActionItemData(
+                            actionType = data.clickAction?.actionType,
+                            actionData = data.clickAction?.actionData
+                        )
+                    )
+                }
+            } else {
+                setEtTextValidator(data, isPanNumber)
+            }
+            setTextData(
+                ZTextData.create(
+                    ZTextViewType.MEDIUM_300, data?.valueText
+                )
+            )
+        }
+    }
 
-	private fun updateVisibilityWithDataOnUpdateFromServer(
-		responseData: FeedingIndiaReceiptResponseBody, isDataNotSubmitted: Boolean
-	) {
-		setSubHeader(responseData.subHeader)
+    private fun updateVisibilityWithDataOnUpdateFromServer(
+        responseData: FeedingIndiaReceiptResponseBody, isDataNotSubmitted: Boolean
+    ) {
+        setSubHeader(responseData.subHeader)
 
-		binding.header.visibleIf(isDataNotSubmitted)
-		binding.noContentView.visibleIf(false)
-		binding.headerSeparator.visibleIf(responseData.submittedData == null)
+        binding.header.visibleIf(isDataNotSubmitted)
+        binding.noContentView.visibleIf(false)
+        binding.headerSeparator.visibleIf(responseData.submittedData == null)
 
-		binding.etEmail.visibleIf(true)
-		binding.etPanNo.visibleIf(true)
+        binding.etEmail.visibleIf(true)
+        binding.etPanNo.visibleIf(true)
 
-		binding.submitButton.visibleIf(isDataNotSubmitted)
-		binding.submitButton.showLoader(false)
-		binding.submitButton.isClickable = true
+        binding.submitButton.visibleIf(isDataNotSubmitted)
+        binding.submitButton.showLoader(false)
+        binding.submitButton.isClickable = true
 
-		setSubmittedDataContainerWithIcon(responseData.submittedData)
+        setSubmittedDataContainerWithIcon(responseData.submittedData)
 
-		if (isDataNotSubmitted) {
-			setHeaderDataWithBg(responseData.header)
-			setEtOnDataNotSummitedToServer(
-				responseData.userDetails?.emailId, binding.etEmail, false
-			)
-			setEtOnDataNotSummitedToServer(responseData.userDetails?.panNo, binding.etPanNo, true)
-			binding.scrollView.setMargin(marginBottom = R.dimen.qd_margin_54)
-		} else {
-			binding.scrollView.setMargin(marginBottom = R.dimen.sushi_spacing_femto)
-			if (responseData.submittedData != null) {
-				binding.subHeader.setMargin(marginTop = R.dimen.sushi_spacing_femto)
-			} else {
-				binding.subHeader.setMargin(marginTop = R.dimen.sushi_spacing_extra)
-			}
-			setEtDataOnDataSummitedToServer(
-				responseData.userDetails?.emailId, binding.etEmail, false
-			)
-			setEtDataOnDataSummitedToServer(
-				responseData.userDetails?.panNo, binding.etPanNo, true
-			)
-		}
-	}
+        if (isDataNotSubmitted) {
+            setHeaderDataWithBg(responseData.header)
+            setEtOnDataNotSummitedToServer(
+                responseData.userDetails?.emailId, binding.etEmail, false
+            )
+            setEtOnDataNotSummitedToServer(responseData.userDetails?.panNo, binding.etPanNo, true)
+            binding.scrollView.setMargin(marginBottom = R.dimen.size_30)
+        } else {
+            binding.scrollView.setMargin(marginBottom = R.dimen.sushi_spacing_femto)
+            if (responseData.submittedData != null) {
+                binding.subHeader.setMargin(marginTop = R.dimen.sushi_spacing_femto)
+            } else {
+                binding.subHeader.setMargin(marginTop = R.dimen.sushi_spacing_extra)
+            }
+            setEtDataOnDataSummitedToServer(
+                responseData.userDetails?.emailId, binding.etEmail, false
+            )
+            setEtDataOnDataSummitedToServer(
+                responseData.userDetails?.panNo, binding.etPanNo, true
+            )
+        }
+    }
 
-	private fun setEtOnDataNotSummitedToServer(
-		etData: InputTextDataType3?, etField: ZTextInputField, isPanNumber: Boolean
-	) {
-		etField.apply {
-			visibleIf(true)
-			setEditable(true)
-			hint = etData?.hint?.text
-			isHintEnabled = false
-			setEtTextValidator(etData, isPanNumber)
-			setCrossClickListener(null)
-			setEdgeDrawableClickListener(null)
-			removeStartPadding()
-		}
-	}
+    private fun setEtOnDataNotSummitedToServer(
+        etData: InputTextDataType3?, etField: ZTextInputField, isPanNumber: Boolean
+    ) {
+        etField.apply {
+            visibleIf(true)
+            setEditable(true)
+            hint = etData?.hint?.text
+            isHintEnabled = false
+            setEtTextValidator(etData, isPanNumber)
+            setCrossClickListener(null)
+            setEdgeDrawableClickListener(null)
+            removeStartPadding()
+        }
+    }
 
-	private fun setEtTextValidator(data: InputTextDataType3?, isPanNumber: Boolean) {
-		if (isPanNumber) {
-			setPanNumberTextValidator(data)
-		} else {
-			setEmailTextValidator(data)
-		}
-	}
+    private fun setEtTextValidator(data: InputTextDataType3?, isPanNumber: Boolean) {
+        if (isPanNumber) {
+            setPanNumberTextValidator(data)
+        } else {
+            setEmailTextValidator(data)
+        }
+    }
 
-	private fun setEmailTextValidator(data: InputTextDataType3?) {
-		binding.etEmail.setTextValidator {
-			if (it.validateRegex(data?.validationRegex)) {
-				viewModel.isEmailAddressValid.value = true
-				null
-			} else {
-				viewModel.isEmailAddressValid.value = false
-				data?.errorText?.text
-			}
-		}
-	}
+    private fun setEmailTextValidator(data: InputTextDataType3?) {
+        binding.etEmail.setTextValidator {
+            if (it.validateRegex(data?.validationRegex)) {
+                viewModel.isEmailAddressValid.value = true
+                null
+            } else {
+                viewModel.isEmailAddressValid.value = false
+                data?.errorText?.text
+            }
+        }
+    }
 
-	private fun setPanNumberTextValidator(data: InputTextDataType3?) {
-		binding.etPanNo.setTextValidator {
-			if (it.validateRegex(data?.validationRegex)) {
-				viewModel.isPanNoValid.value = true
-				null
-			} else {
-				viewModel.isPanNoValid.value = false
-				data?.errorText?.text
-			}
-		}
-	}
+    private fun setPanNumberTextValidator(data: InputTextDataType3?) {
+        binding.etPanNo.setTextValidator {
+            if (it.validateRegex(data?.validationRegex)) {
+                viewModel.isPanNoValid.value = true
+                null
+            } else {
+                viewModel.isPanNoValid.value = false
+                data?.errorText?.text
+            }
+        }
+    }
 
-	private fun onServerError(errorMessage: String) {
+    private fun onServerError(errorMessage: String) {
 
-		binding.submitButton.showLoader(false)
+        binding.submitButton.showLoader(false)
 
-		if (viewModel.result.value?.detailsSubmitted == true || viewModel.result.value == null) {
-			setSubHeader(TextData(text = errorMessage))
-			binding.submitButton.visibleIf(false)
-			binding.header.visibleIf(false)
-			binding.pageHeader.visibleIf(false)
-			binding.headerSeparator.visibleIf(false)
-			binding.subHeader.visibleIf(false)
-			binding.noContentView.visibleIf(true)
-			binding.noContentView.setItem(
-				NoContentViewData(
-					ncvType = NoContentViewType.TYPE_SOMETHING_WRONG, subtitleText = errorMessage
-				)
-			)
-		} else {
-			ResourceUtils.showShortToast(errorMessage)
-		}
+        if (viewModel.result.value?.detailsSubmitted == true || viewModel.result.value == null) {
+            setSubHeader(TextData(text = errorMessage))
+            binding.submitButton.visibleIf(false)
+            binding.header.visibleIf(false)
+            binding.pageHeader.visibleIf(false)
+            binding.headerSeparator.visibleIf(false)
+            binding.subHeader.visibleIf(false)
+            binding.noContentView.visibleIf(true)
+            binding.noContentView.setItem(
+                NoContentViewData(
+                    ncvType = NoContentViewType.TYPE_SOMETHING_WRONG, subtitleText = errorMessage
+                )
+            )
+        } else {
+            ResourceUtils.showShortToast(errorMessage)
+        }
 
-		binding.progressBar.visibleIf(false)
-	}
+        binding.progressBar.visibleIf(false)
+    }
 
-	private fun setPageHeader() {
-		val headerColorData = ColorData(ColorName.BLACK, VariationType.VARIATION_900)
-		val headerFontData = TextSizeData(weight = FontName.EXTRA_BOLD, VariationType.VARIATION_500)
+    private fun setPageHeader() {
+        val headerColorData = ColorData(ColorName.BLACK, VariationType.VARIATION_900)
+        val headerFontData = TextSizeData(weight = FontName.EXTRA_BOLD, VariationType.VARIATION_500)
 
-		binding.pageHeader.setTextData(
-			ZTextData.create(
-				ZTextViewType.MEDIUM_300, TextData(
-					text = getString(com.grofers.customerapp.R.string.feeding_india_donation_receipt),
-					color = headerColorData,
-					font = headerFontData
-				)
-			)
-		)
-	}
+        binding.pageHeader.setTextData(
+            ZTextData.create(
+                ZTextViewType.MEDIUM_300, TextData(
+                    text = getString(com.grofers.customerapp.R.string.feeding_india_donation_receipt),
+                    color = headerColorData,
+                    font = headerFontData
+                )
+            )
+        )
+    }
 
-	private fun setSubHeader(subHeader: TextData?) {
-		binding.subHeader.setTextDataWithMarkdown(
-			ZTextData.create(
-				ZTextViewType.MEDIUM_300, subHeader
-			)
-		)
-	}
+    private fun setSubHeader(subHeader: TextData?) {
+        binding.subHeader.setTextDataWithMarkdown(
+            ZTextData.create(
+                ZTextViewType.MEDIUM_300, subHeader
+            )
+        )
+    }
 
-	private fun setHeaderDataWithBg(header: TextData?) {
-		binding.header.apply {
-			setTextData(
-				ZTextData.create(
-					ZTextViewType.MEDIUM_300, header
-				)
-			)
-			setBackgroundColor(ResourceUtils.getColor(header?.bg_color))
-		}
-	}
+    private fun setHeaderDataWithBg(header: TextData?) {
+        binding.header.apply {
+            setTextData(
+                ZTextData.create(
+                    ZTextViewType.MEDIUM_300, header
+                )
+            )
+            setBackgroundColor(ResourceUtils.getColor(header?.bg_color))
+        }
+    }
 
-	companion object {
+    companion object {
 
-		const val TAG = "FeedingIndiaReceiptBottomSheet"
-		fun getInstance(): FeedingIndiaReceiptBottomSheet {
-			return FeedingIndiaReceiptBottomSheet()
-		}
-	}
+        const val TAG = "FeedingIndiaReceiptBottomSheet"
+        fun getInstance(): FeedingIndiaReceiptBottomSheet {
+            return FeedingIndiaReceiptBottomSheet()
+        }
+    }
 }

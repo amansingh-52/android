@@ -5,7 +5,6 @@ import android.util.AttributeSet
 import android.view.LayoutInflater
 import android.widget.LinearLayout
 import androidx.annotation.StyleRes
-import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.BlinkitNoContentViewBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
@@ -18,7 +17,6 @@ import com.zomato.ui.atomiclib.annotations.ButtonType
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.ColorData
-import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.image.ZImageData
@@ -29,7 +27,6 @@ import com.zomato.ui.atomiclib.utils.INVALID_INT
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModelInterface
 import com.zomato.ui.atomiclib.utils.setImageData
 import com.zomato.ui.atomiclib.utils.setTextData
-import com.zomato.ui.lib.utils.getActivity
 
 /**
  * Created by Karan Gourisaria on 11/04/22
@@ -143,16 +140,8 @@ class NoContentView @JvmOverloads constructor(
 
 	fun setTextButtonClickListener(onButtonClickListener: OnButtonClickListener?) {
 		binding.ncvTextButton.setOnClickListener {
-			if (ncvData.textButtonData != null) {
-				BlinkitCommonsKitInit.blinkitCommonsKitCallback.performActions(
-					context.getActivity(), listOf(
-						ncvData.textButtonData?.clickAction ?: ActionItemData()
-					)
-				)
-			} else {
-				if (NetworkUtils.isNetworkAvailable(context)) {
-					onButtonClickListener?.onClick(it)
-				}
+			if (NetworkUtils.isNetworkAvailable(context)) {
+				onButtonClickListener?.onClick(it)
 			}
 		}
 	}

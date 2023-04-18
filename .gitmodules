@@ -1,3 +1,4 @@
 [submodule "quick-delivery-sdk"]
 	path = quick-delivery-sdk
 	url = git@github.com:grofers/quick-delivery-sdk-android.git
+    fetchRecurseSubmodules = true
