@@ -50,7 +50,6 @@ import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.PromptType
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
-import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState.NONE
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
@@ -95,10 +94,6 @@ import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.isAppFlyersLink
 import com.grofers.customerapp.common.models.application.FetchConfigState
-import com.grofers.customerapp.common.models.application.FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE
-import com.grofers.customerapp.common.models.application.FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS
-import com.grofers.customerapp.common.models.application.FetchConfigState.LOCATION_PERMISSION_ERROR
-import com.grofers.customerapp.common.models.application.FetchConfigState.LOGOUT
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.ActivityHomeBinding
 import com.grofers.customerapp.ui.aerobar.AeroBar
@@ -150,7 +145,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import java.util.*
+import java.util.UUID
 import javax.inject.Inject
 
 @AndroidEntryPoint
@@ -174,6 +169,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private var isAerobarAvailable = false
 	private var isFeedShown = false
 	private var isFeedRendered = false
+	private var isAppRestart = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
 	override val permissionRequester = BasePermissionRequester(this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
@@ -185,11 +181,15 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private val homeViewModel by viewModels<HomeViewModel>()
 
 	private val appLaunchLocationResultCallback by lazy {
-		getDeviceLocationResultCallback(APP_LAUNCH_WITH_GPS_SUCCESS, APP_LAUNCH_WITH_GPS_FAILURE)
+		getDeviceLocationResultCallback(
+			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS, FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE
+		)
 	}
 
 	private val permissionFailureLocationResultCallback by lazy {
-		getDeviceLocationResultCallback(LOCATION_PERMISSION_ERROR, APP_LAUNCH_WITH_GPS_FAILURE)
+		getDeviceLocationResultCallback(
+			FetchConfigState.LOCATION_PERMISSION_ERROR, FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE
+		)
 	}
 
 	private fun getDeviceLocationResultCallback(
@@ -208,8 +208,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 			}
 
 			override fun showLoader() {
-				if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity) &&
-					shouldShowLoaderBeforeLoginScreen(successState)
+				if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity) && shouldShowLoaderBeforeLoginScreen(
+						successState
+					)
 				) {
 					homeViewModel.setLoadingOverlay()
 				}
@@ -347,6 +348,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 			.getStore()
 			.dispatch(PaymentFlowActions.RequestPaymentClientCreation(PaymentServiceType.BLINKIT.value))
 		savedInstanceState?.let {
+			isAppRestart = true
 			intentDeeplink = it.getString(CommonLib.BundleConstants.HOME_INTENT_DEEPLINK)
 		} ?: run {
 			intentDeeplink = intent.getDeeplinkString()
@@ -636,7 +638,10 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private fun shouldShowLoaderBeforeLoginScreen(fetchConfigState: FetchConfigState): Boolean {
 		// check for loader visibility only for app launch cases
 		return fetchConfigState in listOf(
-			FetchConfigState.MANUAL_LOCATION_UPDATE, FetchConfigState.PROFILE_LOGIN, LOGOUT, LOCATION_PERMISSION_ERROR
+			FetchConfigState.MANUAL_LOCATION_UPDATE,
+			FetchConfigState.PROFILE_LOGIN,
+			FetchConfigState.LOGOUT,
+			FetchConfigState.LOCATION_PERMISSION_ERROR
 		) || !PreferencesManager.getBoolean(
 			CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, true
 		) || LoginSignUpUtils.isUserLoggedIn()
@@ -652,7 +657,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				homeViewModel.setLoadingOverlay()
 			}
 			homeViewModel.fetchFeedAndConfigs(
-				fetchConfigState, selectedAddress
+				if (isAppRestart) FetchConfigState.APP_RESTART else fetchConfigState, selectedAddress
 			)
 		}
 	}
@@ -1081,8 +1086,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	}
 
 	override fun notifyLoadingState(loadingErrorState: LoadingErrorState) {
-		if (loadingErrorState == NONE) {
+		if (loadingErrorState == LoadingErrorState.NONE) {
 			homeViewModel.removeOverlay()
+		} else if (loadingErrorState == LoadingErrorState.LOADING) {
+			// Need to set default status bar when loader is visible to keep shimmer stable
+			setStatusBarType(CwToolbarConfig(style = CwToolbarStyle(type = ToolbarType.DEFAULT)))
 		}
 	}
 }

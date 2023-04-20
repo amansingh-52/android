@@ -3,10 +3,8 @@ package com.grofers.customerapp.utils
 import android.animation.Animator
 import android.view.View
 import androidx.lifecycle.lifecycleScope
-import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.ActivityHomeBinding
 import com.grofers.quickdelivery.base.ViewBindingActivity
-import com.zomato.commons.helpers.ResourceUtils
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -35,7 +33,6 @@ class SplashUtils @Inject constructor() {
 	fun startSplash(binding: ActivityHomeBinding, activity: ViewBindingActivity<*>) {
 		when (splashType) {
 			SplashType.IMAGE.name -> {
-				binding.clRootContainer.background = ResourceUtils.getDrawable(R.color.splash_color)
 				binding.splashImage.visibility = View.VISIBLE
 			}
 			SplashType.LOTTIE.name -> {
@@ -105,7 +102,6 @@ class SplashUtils @Inject constructor() {
 				binding.lottieSplash.visibility = View.GONE
 			}
 			SplashType.IMAGE.name -> {
-				binding.clRootContainer.background = ResourceUtils.getDrawable(R.color.white)
 				binding.splashImage.visibility = View.GONE
 			}
 		}
