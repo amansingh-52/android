@@ -220,9 +220,11 @@ object ConfigCall {
 	private suspend fun prefetchLayoutData(fetchConfigState: FetchConfigState) {
 		withContext(Dispatchers.IO) {
 			try {
-				launch { fetchCategoryGridLayout() }
-				if (shouldPrefetchLayouts(fetchConfigState)) {
-					launch { fetchEmptySearch() }
+				launch {
+					fetchCategoryGridLayout()
+				}
+				launch {
+					fetchEmptySearch()
 				}
 			} catch (e: Exception) {
 				Timber.e(e)
