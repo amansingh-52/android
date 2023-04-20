@@ -83,8 +83,8 @@ object ConfigCall {
 		}
 	}
 
-	private suspend fun getFeed(): Any? =
-		AppFeedRepo().fetchCwFeed(ApiParams(url = CwConstants.Api.FEED_PATH, showLoader = false))
+	private suspend fun getFeed(feedApiParams: ApiParams): CwBasePageResponse? =
+		AppFeedRepo().fetchCwFeed(feedApiParams)
 
 	private suspend fun getConfig(
 		shouldFetchAddressInConfig: Boolean, selectedAddress: Address?
@@ -115,11 +115,12 @@ object ConfigCall {
 		withContext(Dispatchers.IO) {
 			PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.CONFIG_CALL_START_TO_FETCH)
 			val primaryConfigCall = async { getConfig(shouldFetchAddressInConfig(fetchConfigState), selectedAddress) }
+			val feedApiParams = ApiParams(url = CwConstants.Api.FEED_PATH, showLoader = false)
 			prefetchJob?.cancel()
 			prefetchJob = launch { prefetchLayoutData(fetchConfigState) }
 			val feedCall = async {
 				if (shouldFetchFeedInParallelWithConfig(fetchConfigState)) {
-					getFeed()
+					getFeed(feedApiParams)
 				} else {
 					null
 				}
@@ -130,7 +131,7 @@ object ConfigCall {
 			PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.CONFIG_CALL_START_TO_FETCH)
 			primaryConfigData?.let {
 				if (it.isSuccess) {
-					onConfigSuccess(it, feedData, selectedAddress, fetchConfigState)
+					onConfigSuccess(it, feedData, selectedAddress, fetchConfigState, feedApiParams)
 				}
 			}
 		}
@@ -156,12 +157,16 @@ object ConfigCall {
 	}
 
 	private suspend fun onConfigSuccess(
-		configData: PrimaryConfigData, feedData: Any?, selectedAddress: Address?, fetchConfigState: FetchConfigState
+		configData: PrimaryConfigData,
+		feedData: Any?,
+		selectedAddress: Address?,
+		fetchConfigState: FetchConfigState,
+		feedApiParams: ApiParams
 	) {
 		if (configData.shouldRefetchConfig && refetchLocationChangeConfigCount < MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT) {
 			handleNsaConfig(selectedAddress)
 		} else {
-			handleServiceableConfig(configData, feedData, fetchConfigState)
+			handleServiceableConfig(configData, feedData, fetchConfigState, feedApiParams)
 		}
 	}
 
@@ -183,7 +188,7 @@ object ConfigCall {
 	}
 
 	private suspend fun handleServiceableConfig(
-		configData: PrimaryConfigData, feedData: Any?, fetchConfigState: FetchConfigState
+		configData: PrimaryConfigData, feedData: Any?, fetchConfigState: FetchConfigState, feedApiParams: ApiParams
 	) {
 		appPrimaryConfigData = configData
 		if (isConfigMerchantSameAsNearestAddress(configData) || configData.nearestAddresses.isNullOrEmpty()) {
@@ -192,9 +197,7 @@ object ConfigCall {
 			(feedData as? CwBasePageResponse)?.let {
 				GlobalAppStore.getStore().dispatch(
 					CwCacheAction.AddWithApiParams(
-						ApiParams(
-							url = CwConstants.Api.FEED_PATH, showLoader = false
-						), it, CwCacheExpiryType.DEFAULT
+						feedApiParams, it, CwCacheExpiryType.DEFAULT
 					)
 				)
 			}
@@ -287,6 +290,11 @@ object ConfigCall {
 			FetchConfigState.PROFILE_LOGIN -> {
 				AppRefreshHelper.triggerAppRefresh(
 					AppRefreshTrigger.ACCESS_TOKEN_REFRESH, AppRefreshData(AppRefreshState.TRIGGERED)
+				)
+			}
+			FetchConfigState.APP_RESTART -> {
+				AppRefreshHelper.triggerAppRefresh(
+					AppRefreshTrigger.APP_RESTART
 				)
 			}
 			else -> {}
