@@ -13,6 +13,7 @@ import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogg
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
@@ -111,6 +112,7 @@ object ConfigCall {
 	suspend fun fetchPrimaryConfigAndFeed(
 		fetchConfigState: FetchConfigState, selectedAddress: Address?
 	) {
+		BlinkitCommonsKitInit.blinkitCommonsKitCallback.doOnRefresh()
 		withContext(Dispatchers.IO) {
 			PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.CONFIG_CALL_START_TO_FETCH)
 			val primaryConfigCall = async { getConfig(shouldFetchAddressInConfig(fetchConfigState), selectedAddress) }
