@@ -71,6 +71,7 @@ import com.blinkit.commonWidgetizedUiKit.ui.view.fragment.CwFragment
 import com.blinkit.commonWidgetizedUiKit.ui.view.interfaces.PageIdProvider
 import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.interfaces.ICwPageLevelComponents
 import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.setStatusBarType
+import com.blinkit.commonWidgetizedUiKit.utils.getPageNameFromUrl
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
@@ -171,7 +172,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private var isFeedRendered = false
 	private var isAppRestart = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(this,
+	override val permissionRequester = BasePermissionRequester(
+		this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -1085,12 +1087,16 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		}
 	}
 
-	override fun notifyLoadingState(loadingErrorState: LoadingErrorState) {
-		if (loadingErrorState == LoadingErrorState.NONE) {
-			homeViewModel.removeOverlay()
-		} else if (loadingErrorState == LoadingErrorState.LOADING) {
-			// Need to set default status bar when loader is visible to keep shimmer stable
-			setStatusBarType(CwToolbarConfig(style = CwToolbarStyle(type = ToolbarType.DEFAULT)))
+	override fun notifyLoadingState(loadingErrorState: LoadingErrorState, apiParams: ApiParams?) {
+		getPageNameFromUrl(apiParams?.url)?.let {
+			if (it == RenderedPage.FEED.pageName) {
+				if (loadingErrorState == LoadingErrorState.NONE) {
+					homeViewModel.removeOverlay()
+				} else if (loadingErrorState == LoadingErrorState.LOADING) {
+					// Need to set default status bar when feed loader is started to keep shimmer stable
+					setStatusBarType(CwToolbarConfig(style = CwToolbarStyle(type = ToolbarType.DEFAULT)))
+				}
+			}
 		}
 	}
 }
