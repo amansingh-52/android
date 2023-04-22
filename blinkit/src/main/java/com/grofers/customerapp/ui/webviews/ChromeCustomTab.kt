@@ -7,6 +7,7 @@ import android.net.Uri
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.browser.customtabs.CustomTabsIntent.SHARE_STATE_ON
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.GrofersToast
@@ -61,18 +62,8 @@ object ChromeCustomTab {
 			}
 			builder.build().launchUrl(context, Uri.parse(url))
 		} catch (a: ActivityNotFoundException) {
-			openURLInBrowser(url, context)
+			CommonUtils.openURLInBrowser(url, context)
 		} catch (e: Exception) {
-			Timber.e(e)
-		}
-	}
-
-	@JvmStatic
-	fun openURLInBrowser(url: String, context: Context) {
-		try {
-			val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-			context.startActivity(intent)
-		} catch (e: ActivityNotFoundException) {
 			Timber.e(e)
 		}
 	}

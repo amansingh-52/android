@@ -20,7 +20,6 @@ import com.grofers.customerapp.ui.screens.wallet.views.WalletActivity
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.common.deeplink.QDModelFetcher
-import com.grofers.quickdelivery.ui.screens.orderhistory.BlinkitOrderHistoryActivity
 import com.zomato.chatsdk.activities.ChatSDKDeepLinkRouter
 import com.zomato.commons.helpers.getSafely
 
@@ -50,7 +49,6 @@ object BlinkitModelFetcher {
 			queryParameters
 		) else null
 		BlinkitPageConstant.USER_ADDRESS -> UserAddressesActivity.getModel().loginIfRequired(true)
-		BlinkitPageConstant.ORDER_HISTORY -> BlinkitOrderHistoryActivity.getModel().loginIfRequired(true)
 		BlinkitPageConstant.ABOUT_US -> AboutUsActivity.getModel()
 		BlinkitPageConstant.NOTIFICATIONS -> NotificationActivity.getModel().loginIfRequired(true)
 		BlinkitPageConstant.CUSTOMER_SUPPORT -> CustomerSupportActivity.getModel(queryParameters).loginIfRequired(true)

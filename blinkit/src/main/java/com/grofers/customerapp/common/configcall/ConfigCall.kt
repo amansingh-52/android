@@ -11,7 +11,9 @@ import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.Performance
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
+import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
@@ -32,13 +34,15 @@ import com.grofers.customerapp.common.feedCall.AppFeedRepo
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.quickdelivery.QuickDeliveryLib
+import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.cart.appinformation.AppInformationRepository
-import com.grofers.quickdelivery.common.helpers.AppConfigHelper
+import com.grofers.quickdelivery.service.store.informationStripRuleset.actions.InformationStripRulesAction
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.helpers.isNullOrEmpty
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -52,14 +56,12 @@ object ConfigCall {
 	private var refetchLocationChangeConfigCount: Int = 0
 	private val configRepo by lazy { ConfigRepo() }
 	private var appPrimaryConfigData: PrimaryConfigData? = null
-	private var feedData: Any? = null
 	const val SHOW_FAVOURITES = "show-favourites"
-
-	val mFeedData: Any?
-		get() = feedData
 
 	val getAppPrimaryConfigData: PrimaryConfigData?
 		get() = appPrimaryConfigData
+
+	private var prefetchJob: Job? = null
 
 	private val appConfigRefreshFlow = MutableStateFlow<Pair<PrimaryConfigData, FetchConfigState>?>(null)
 
@@ -82,19 +84,9 @@ object ConfigCall {
 		}
 	}
 
-	fun invalidateFeedData() {
-		feedData = null
-	}
+	private suspend fun getFeed(): Any? = AppFeedRepo().fetchCwFeed(ApiParams(url = CwConstants.Api.FEED_PATH))
 
-	private suspend fun getFeed(): Any? {
-		return if (AppConfigHelper.getRemoteConfig().getCwFeedVisibilityFlag()) {
-			AppFeedRepo().fetchCwFeed(ApiParams(url = CwConstants.Api.FEED_PATH))
-		} else {
-			AppFeedRepo().fetchFeed(null)
-		}
-	}
-
-	suspend fun getConfig(
+	private suspend fun getConfig(
 		shouldFetchAddressInConfig: Boolean, selectedAddress: Address?
 	): PrimaryConfigData? {
 		var previousLat: String? = null
@@ -120,15 +112,16 @@ object ConfigCall {
 	suspend fun fetchPrimaryConfigAndFeed(
 		fetchConfigState: FetchConfigState, selectedAddress: Address?
 	) {
+		BlinkitCommonsKitInit.blinkitCommonsKitCallback.doOnRefresh()
 		withContext(Dispatchers.IO) {
 			PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.CONFIG_CALL_START_TO_FETCH)
 			val primaryConfigCall = async { getConfig(shouldFetchAddressInConfig(fetchConfigState), selectedAddress) }
+			prefetchJob?.cancel()
+			prefetchJob = launch { prefetchLayoutData(fetchConfigState) }
 			val feedCall = async {
 				if (shouldFetchFeedInParallelWithConfig(fetchConfigState)) {
 					getFeed()
 				} else {
-					// invalidate feed cache so new feed gets fetched
-					invalidateFeedData()
 					null
 				}
 			}
@@ -157,7 +150,7 @@ object ConfigCall {
 			FetchConfigState.PROFILE_LOGIN,
 			FetchConfigState.LOGOUT,
 			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS,
-			FetchConfigState.ONBOARDING_LOGIN
+			FetchConfigState.ONBOARDING_LOGIN,
 		)
 	}
 
@@ -202,7 +195,6 @@ object ConfigCall {
 					)
 				)
 			}
-			this.feedData = feedData
 		}
 		appConfigRefreshFlow.emit(Pair(configData, fetchConfigState))
 		triggerAppRefresh(fetchConfigState)
@@ -214,15 +206,36 @@ object ConfigCall {
 		configData.searchConfig?.let {
 			QuickDeliveryLib.provideSearchBarHint(it)
 		}
+		configData.enabledFeatures?.let {
+			QuickDeliveryLib.provideEnabledFeaturesList(it)
+		}
+	}
 
-        prefetchLayoutData()
-    }
+	private suspend fun prefetchLayoutData(fetchConfigState: FetchConfigState) {
+		withContext(Dispatchers.IO) {
+			try {
+				launch {
+					fetchCategoryGridLayout()
+				}
+				launch {
+					fetchEmptySearch()
+				}
+			} catch (e: Exception) {
+				Timber.e(e)
+			}
+		}
+		globalStore.dispatch(InformationStripRulesAction.MakeAppInfoCall(CartDataProvider.getCartId()))
+	}
 
-    private suspend fun prefetchLayoutData() {
-        withContext(Dispatchers.IO) {
-            launch { fetchEmptySearch() }
-        }
-    }
+	private fun shouldPrefetchLayouts(fetchConfigState: FetchConfigState): Boolean {
+		return (fetchConfigState in listOf(
+			FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION,
+			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS,
+			FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE,
+			FetchConfigState.ONBOARDING_LOGIN,
+			FetchConfigState.ONBOARDING_LOCATION,
+		))
+	}
 
 	private suspend fun fetchEmptySearch() {
 		try {
@@ -231,6 +244,21 @@ object ConfigCall {
 				GlobalAppStore.getStore().dispatch(
 					CwCacheAction.AddWithApiParams(
 						ApiParams(url = Constants.EMPTY_SEARCH_PAGE_URL), it, CwCacheExpiryType.DEFAULT
+					)
+				)
+			}
+		} catch (e: Exception) {
+			Timber.e(e)
+		}
+	}
+
+	private suspend fun fetchCategoryGridLayout() {
+		try {
+			val responseData = AppInformationRepository().fetchApiData(Constants.CATEGORY_GRID_LAYOUT_URL)
+			responseData?.let {
+				GlobalAppStore.getStore().dispatch(
+					CwCacheAction.AddWithApiParams(
+						ApiParams(url = Constants.CATEGORY_GRID_LAYOUT_URL), it, CwCacheExpiryType.DEFAULT
 					)
 				)
 			}
