@@ -8,6 +8,7 @@ buildscript {
 	ext.firebaseCrashlyticsGradle = '2.8.1'
 	ext.hiltAndroidGradlePlugin = '2.40.1'
 	ext.firebasePerfGradlePlugin = '1.4.1'
+	ext.junitPluginVersion = '1.8.2.0'
 	ext.projectPath = projectDir
 	ext.supportedDebugBuildResConfigs = providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().isPresent() ?
 		providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().get().split(",") :
@@ -24,6 +25,7 @@ buildscript {
 		classpath "com.google.firebase:firebase-crashlytics-gradle:$firebaseCrashlyticsGradle"
 		classpath "com.google.dagger:hilt-android-gradle-plugin:$hiltAndroidGradlePlugin"
 		classpath "com.google.firebase:perf-plugin:$firebasePerfGradlePlugin"
+		classpath "de.mannodermaus.gradle.plugins:android-junit5:$junitPluginVersion"
 	}
 }
 
@@ -93,6 +95,7 @@ ext {
 ext {
 	firebaseBomVersion = '29.0.3'
 	work_manager_version = '2.7.1'
+	workManagerVersion = '2.7.1'
 	gsonVersion = '2.9.0'
 	scalarsVersion = '2.9.0'
 	fragmentVersion = '1.5.5'
@@ -143,7 +146,10 @@ ext {
 	liveDataVersion = '2.5.1'
 	karmaVersion = '0.0.3'
 	droidFluxVersion = '0.2.0'
-	lintVersion = '30.0.3'
+	lintVersion = '30.2.2'
 	//  Lint Version is dependent of Gradle Plugin Version. If Gradle Plugin Version = X.Y.Z, then Lint Version = X+23.Y.Z.
 	locationKitVersion = '0.0.5'
+
+	jUnitVersion = '5.8.2'
+	mockkVersion = '1.13.2'
 }
