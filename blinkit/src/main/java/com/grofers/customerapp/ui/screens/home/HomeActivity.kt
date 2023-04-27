@@ -133,6 +133,8 @@ import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeepli
 import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
 import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
 import com.grofers.quickdelivery.ui.customViews.aerobar.CrystalAerobarProvider
+import com.zomato.android.zcommons.baseClasses.BackPressConsumer
+import com.zomato.android.zcommons.baseClasses.BackPressPropagator
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.network.utils.NetworkUtils
@@ -153,7 +155,7 @@ import javax.inject.Inject
 class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelectedListener, AeroBarObservable,
 	ILogoutInteractor, ViewStateListener, AerobarLayoutListener, ILoginInteractor, InteractionClickHandler, Provider,
 	GenericActionsCallback, SplashListener, IPermissionRequestHandler, PageRenderingLifecycleCallback,
-	ICwPageLevelComponents, PageIdProvider, ILoadingStateNotifier, AppUpdateListener by InAppUpdateAnalyticsHelper() {
+	ICwPageLevelComponents, PageIdProvider, ILoadingStateNotifier, AppUpdateListener by InAppUpdateAnalyticsHelper(), BackPressPropagator {
 
 	@Inject
 	lateinit var inAppUpdateUtils: InAppUpdateUtils
@@ -1098,5 +1100,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				}
 			}
 		}
+	}
+
+	override fun getBackPressConsumer(): BackPressConsumer? {
+		return supportFragmentManager.fragments.find { it is BackPressConsumer } as? BackPressConsumer
 	}
 }
