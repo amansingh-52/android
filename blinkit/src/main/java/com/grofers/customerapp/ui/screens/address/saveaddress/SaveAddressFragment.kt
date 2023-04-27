@@ -18,7 +18,6 @@ import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHa
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.interaction.constants.BlinkitInteractionSources
 import com.blinkit.blinkitCommonsKit.base.rv.RendererListHelper
-import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
 import com.blinkit.blinkitCommonsKit.tracking.Constants
@@ -230,8 +229,11 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 
 	private fun enterAddressDetailClicked() {
 		val properties = hashMapOf<String, Any?>()
-		properties[AnalyticsConstants.EVENT_NAME] =
+		properties[Constants.EVENT_NAME] =
 			EventConstants.Name.ENTER_ADDRESS_DETAILS + EventConstants.Name.CLICKED_SUFFIX
+		properties[Constants.LATITUDE] = _curAddress?.lat
+		properties[Constants.LONGITUDE] = _curAddress?.lon
+		properties[Constants.LABEL] = viewModel.getSelectedTagText()
 		InteractionAnalytics.trackClick(properties)
 	}
 
@@ -286,7 +288,10 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 
 	private fun trackDeliveryAddressAdded() {
 		val properties = hashMapOf<String, Any?>()
-		properties["event_name"] = AnalyticsEvent.DeliveryAddressAdded.event
+		properties[Constants.EVENT_NAME] = AnalyticsEvent.DeliveryAddressAdded.event
+		properties[Constants.LATITUDE] = _curAddress?.lat
+		properties[Constants.LONGITUDE] = _curAddress?.lon
+		properties[Constants.LABEL] = viewModel.getSelectedTagText()
 		InteractionAnalytics.trackClick(properties)
 	}
 
