@@ -611,6 +611,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			override fun getAppVersionCode(): Int = BuildConfig.VERSION_CODE
 			override fun getAppVersionName(): String = BuildConfig.VERSION_NAME
 			override fun getAppClient(): String = NetworkConstants.HeaderValues.APP_CLIENT_VALUE
+			override fun isNotificationNetworkLoggingEnabled(): Boolean = false
 		})
 	}
 
