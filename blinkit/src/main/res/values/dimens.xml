@@ -68,5 +68,7 @@
 	<dimen name="qd_negative_90">-90dp</dimen>
 	<dimen name="qd_size_64">64dp</dimen>
 	<dimen name="size_100">100dp</dimen>
+	<dimen name="fi_bs_submitted_Layout_height">348dp</dimen>
+	<dimen name="fi_bs_not_submitted_Layout_height">570dp</dimen>
 
 </resources>

@@ -15,21 +15,43 @@ import javax.inject.Inject
 
 class SplashUtils @Inject constructor() {
 
+	@Inject
+	lateinit var remoteConfigUtils: RemoteConfigUtils
+
+	private val splashType by lazy {
+		remoteConfigUtils.splashType
+	}
+
 	private var splashListener: SplashListener? = null
 	private var isAnimationStarted: Boolean = false
 	private var isAnimationEnded: Boolean = false
+
 	fun setSplashListener(splashListener: SplashListener) {
 		this.splashListener = splashListener
 	}
 
 	fun startSplash(binding: ActivityHomeBinding, activity: ViewBindingActivity<*>) {
-		binding.lottieSplash.visibility = View.VISIBLE
-		addLottieListener(binding, activity)
+		when (splashType) {
+			SplashType.IMAGE.name -> {
+				binding.splashImage.visibility = View.VISIBLE
+			}
+			SplashType.LOTTIE.name -> {
+				binding.lottieSplash.visibility = View.VISIBLE
+				addLottieListener(binding, activity)
+			}
+		}
 		activity.lifecycleScope.launch {
 			delay(100)
 			animationStarted()
-			delay(3500)
+			delay(getMaxAnimationDelay(splashType))
 			animationEnded(activity, binding)
+		}
+	}
+
+	private fun getMaxAnimationDelay(splashType: String): Long {
+		return when (splashType) {
+			SplashType.LOTTIE.name -> SPLASH_LOTTIE_DELAY
+			else -> SPLASH_IMAGE_DELAY
 		}
 	}
 
@@ -74,9 +96,25 @@ class SplashUtils @Inject constructor() {
 			splashListener?.onAnimationEnd()
 			isAnimationEnded = true
 		}
-		binding.lottieSplash.cancelAnimation()
-		binding.lottieSplash.visibility = View.GONE
+		when (splashType) {
+			SplashType.LOTTIE.name -> {
+				binding.lottieSplash.cancelAnimation()
+				binding.lottieSplash.visibility = View.GONE
+			}
+			SplashType.IMAGE.name -> {
+				binding.splashImage.visibility = View.GONE
+			}
+		}
 	}
+
+	companion object {
+
+		const val SPLASH_IMAGE_DELAY = 900L
+		const val SPLASH_LOTTIE_DELAY = 3500L
+	}
+}
+
+enum class SplashType { IMAGE, LOTTIE
 }
 
 interface SplashListener {

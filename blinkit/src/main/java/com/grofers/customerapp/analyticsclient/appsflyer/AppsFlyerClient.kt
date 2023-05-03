@@ -33,7 +33,10 @@ class AppsFlyerClient(val context: Context): AnalyticsClient {
 	}
 
 	override fun screen(
-		screenName: String, screenProperties: Map<String, Any?>?, pTraits: CommonAnalyticsAttributes
+		screenName: String,
+		screenProperties: Map<String, Any?>?,
+		pTraits: CommonAnalyticsAttributes,
+		tableNames: List<String>?
 	) {
 		appsFlyer.logEvent(context, screenName, null)
 	}
@@ -43,7 +46,10 @@ class AppsFlyerClient(val context: Context): AnalyticsClient {
 	}
 
 	override fun track(
-		eventName: String, eventProperties: Map<String, Any?>?, pTraits: CommonAnalyticsAttributes
+		eventName: String,
+		eventProperties: Map<String, Any?>?,
+		pTraits: CommonAnalyticsAttributes,
+		tableNames: List<String>?
 	) {
 		if (appsflyerEventCreator.isInAppEvent(eventName)) {
 			appsFlyer.logEvent(

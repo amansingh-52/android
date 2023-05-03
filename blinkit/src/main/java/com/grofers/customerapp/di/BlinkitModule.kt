@@ -3,12 +3,11 @@ package com.grofers.customerapp.di
 import android.content.Context
 import com.google.android.libraries.places.api.Places
 import com.google.android.libraries.places.api.net.PlacesClient
+import com.grofers.customerapp.appupdate.InAppUpdateUtils
 import com.grofers.customerapp.common.GrofersToast
 import com.grofers.customerapp.common.deviceInfo.DeviceInfoRepo
 import com.grofers.customerapp.ui.screens.home.HomeRepository
 import com.grofers.customerapp.utils.RemoteConfigUtils
-import com.grofers.customerapp.utils.appupdateutil.InAppUpdateHandler
-import com.grofers.customerapp.utils.appupdateutil.InAppUpdateUtils
 import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
 import dagger.Module
 import dagger.Provides
@@ -56,12 +55,6 @@ object BlinkitModule {
 	@Singleton
 	fun providesInAppUpdateUtils(@ApplicationContext context: Context): InAppUpdateUtils {
 		return InAppUpdateUtils(context)
-	}
-
-	@Provides
-	@Singleton
-	fun providesInAppUpdateHandler(@ApplicationContext context: Context): InAppUpdateHandler {
-		return InAppUpdateHandler(context)
 	}
 
 	@Provides
