@@ -56,7 +56,7 @@ object AeroBar {
 	}
 
 	val aeroBarHeight: Int
-		get() = ResourceUtils.getDimensionPixelOffset(R.dimen.margin_64_dp)
+		get() = ResourceUtils.getDimensionPixelOffset(R.dimen.aerobar_height)
 	val aeroBarDataArrayList: ArrayList<AeroBarData?>
 		get() {
 			val datas = ArrayList<AeroBarData?>()
