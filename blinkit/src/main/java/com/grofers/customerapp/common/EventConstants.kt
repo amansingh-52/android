@@ -144,6 +144,7 @@ class EventConstants {
 		const val CONFIRM_LOCATION_CLICKED = "Confirm Location${CLICKED_SUFFIX}"
 		const val ADD_ADDRESS_CLICKED = "Add Address${CLICKED_SUFFIX}"
 		const val CHANGE_LOCATION_CLICKED = "Change Location${CLICKED_SUFFIX}"
+		const val MAP_WARNING_SHOWN = "Map Warning Shown"
 
 		const val JUSPAY_INIT_DELAYED = "Juspay Init Delayed"
 		const val JUSPAY_SDK_NOT_FOUND = "Juspay SDK Not Found"

@@ -8,6 +8,7 @@ import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModel
 import com.zomato.ui.atomiclib.utils.setIconData
+import com.zomato.ui.atomiclib.utils.setPaddingDimens
 import com.zomato.ui.atomiclib.utils.setTextData
 import com.zomato.ui.lib.R
 
@@ -35,6 +36,7 @@ class CurrentLocationVH(
 					size = ResourceUtils.getDimension(R.dimen.dimen_14).toInt()
 				)
 			)
+			itemBinding.locationIcon.setPaddingDimens(paddingStartDimen = R.dimen.sushi_spacing_base)
 			itemBinding.locationSubtitle.visibility = View.GONE
 			itemBinding.bottomSeparator.visibility = View.VISIBLE
 

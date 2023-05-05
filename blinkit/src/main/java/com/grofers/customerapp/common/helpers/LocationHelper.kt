@@ -1,14 +1,17 @@
 package com.grofers.customerapp.common.helpers
 
 import android.location.LocationManager
+import androidx.core.content.ContextCompat.getSystemService
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.models.LocationDetails
 import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.QuickDeliveryLibCommunicatorImpl
 
 object LocationHelper {
@@ -98,38 +101,23 @@ object LocationHelper {
 		sendAddressToQd(address)
 	}
 
-	fun isProviderEnabled(locationManager: LocationManager?): Boolean {
-		locationManager?.let {
-			return (isGPSEnabled(locationManager) || isNetworkEnabled(locationManager))
-		} ?: run {
-			return false
-		}
-	}
+	fun canFetchDeviceLocation() = PermissionUtils.hasPermission(
+		PermissionUtils.REQUEST_LOCATION, BlinkitApplication.applicationContext()
+	) && isLocationProviderEnabled()
 
-	private fun isGPSEnabled(locationManager: LocationManager?): Boolean {
-		locationManager?.let {
-			try {
-				return when (locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-					true -> true
-					false -> false
+	fun isLocationProviderEnabled(): Boolean {
+		BlinkitApplication
+			.applicationContext()
+			?.let { getSystemService(it, LocationManager::class.java) }
+			?.let { locationManager ->
+				try {
+					return locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) || locationManager.isProviderEnabled(
+						LocationManager.NETWORK_PROVIDER
+					)
+				} catch (e: Exception) {
+					return false
 				}
-			} catch (exception: Exception) {
-			}
-		}
-		return false
-	}
-
-	private fun isNetworkEnabled(locationManager: LocationManager?): Boolean {
-		locationManager?.let {
-			try {
-				return when (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-					true -> true
-					false -> false
-				}
-			} catch (exception: Exception) {
-			}
-		}
-		return false
+			} ?: return false
 	}
 
 	fun trackLocationSelected(address: Address?) {

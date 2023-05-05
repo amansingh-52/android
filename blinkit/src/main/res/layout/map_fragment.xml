@@ -78,9 +78,9 @@
 
 		<com.zomato.ui.atomiclib.atom.ZRoundedImageView
 			android:id="@+id/pin_marker"
-			android:layout_width="@dimen/size28"
+			android:layout_width="@dimen/size_36"
 			android:layout_height="@dimen/size_52"
-			android:src="@drawable/address_map_pin"
+			android:src="@drawable/location_map_pin"
 			app:layout_constraintBottom_toBottomOf="parent"
 			app:layout_constraintEnd_toEndOf="parent"
 			app:layout_constraintStart_toStartOf="parent"/>

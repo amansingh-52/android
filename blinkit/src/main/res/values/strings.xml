@@ -73,6 +73,7 @@
 	<string name="emptycases_no_internet">Could not connect to the internet. Please check your network.</string>
 	<string name="ordersdk_location_not_found_message">Check for spelling errors or search for a nearby location</string>
 	<string name="delivery_address_tag">Delivery address</string>
+	<string name="current_location_text">You are here</string>
 	<string name="edit_text">Edit</string>
 	<string name="delete_text">Delete</string>
 	<string name="address_delete_ask">Are you sure you want to delete this address?</string>
@@ -85,14 +86,15 @@
 	<string name="select_a_location">Select a location</string>
 	<string name="search_bar_hint">Start typing to search…</string>
 	<string name="use_current_location">Use current location</string>
-	<string name="saved_address">Saved addresses</string>
+	<string name="your_saved_addresses">Your saved addresses</string>
 	<string name="recent_locations">Recent locations</string>
-	<string name="dist_km">%1$s km</string>
+	<string name="dist_km">%1$s km away</string>
 	<string name="see_more">see more</string>
 	<string name="otp_verification_title">OTP verification</string>
 	<string name="confirm_location_title">Confirm location</string>
 	<string name="edit_address_title">Edit Address</string>
 	<string name="save_address">Save address</string>
+	<string name="add_new_address">Add new address</string>
 	<string name="try_again">Try again</string>
 
 	<string name="title_aboutUs">About Us</string>

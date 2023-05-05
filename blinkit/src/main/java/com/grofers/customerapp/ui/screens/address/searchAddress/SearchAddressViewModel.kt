@@ -57,8 +57,9 @@ class SearchAddressViewModel(
 			if (starterConfig?.sectionsConfig?.showSavedAddress == true && LoginSignUpUtils.isUserLoggedIn()) {
 				val userAddresses = apiRepo.fetchUserAddressList()
 				userAddresses.addresses?.map {
-					it.showBottomSeparator = true
+					it.showBackground = false
 					it.addressType = ViewHolderType.SAVED_LOCATION_ITEM
+					it.showDistance = LocationHelper.canFetchDeviceLocation()
 				}
 				addressHashMap[ViewHolderType.SAVED_LOCATION_ITEM] = ArrayList(userAddresses.addresses ?: listOf())
 				_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
@@ -184,12 +185,22 @@ class SearchAddressViewModel(
 			when {
 				!showAllSavedAddress && savedAddresses.size > AddressUtils.MAX_SAVED_ADDRESS_TO_SHOW -> {
 					savedAddresses = savedAddresses.subList(0, AddressUtils.MAX_SAVED_ADDRESS_TO_SHOW)
-					(savedAddresses.last() as? Address)?.showBottomSeparator = false
+					savedAddresses.forEach {
+						(it as? Address)?.apply {
+							showBackground = false
+							showDistance = LocationHelper.isLocationProviderEnabled()
+						}
+					}
 					searchAddressItems.addAll(savedAddresses)
 					searchAddressItems.add(AddressUtils.seeMoreItem)
 				}
 				else -> {
-					savedAddresses.forEach { (it as? Address)?.showBottomSeparator = true }
+					savedAddresses.forEach {
+						(it as? Address)?.apply {
+							showBackground = false
+							showDistance = LocationHelper.isLocationProviderEnabled()
+						}
+					}
 					searchAddressItems.addAll(savedAddresses)
 				}
 			}
