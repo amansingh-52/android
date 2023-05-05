@@ -107,6 +107,7 @@ import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
 import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
+import com.grofers.quickdelivery.common.helpers.InformationStripHelper
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
 import com.grofers.quickdelivery.ui.pagetransformer.UniversalPageTransformer
 import com.grofers.quickdelivery.ui.screens.emptysearch.EmptySearchUtils
@@ -126,6 +127,7 @@ import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
+import com.zomato.ui.lib.utils.ExoPlayerVideoCaching
 import com.zomato.zimageloader.ZImageLoader
 import dagger.hilt.EntryPoint
 import dagger.hilt.EntryPoints
@@ -135,6 +137,10 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import payments.zomato.paymentkit.common.PaymentsGlobalStore
@@ -205,6 +211,10 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			override fun getSnippetListUpdaterForEmptySearch(storedSearchStrings: List<String>?): ISnippetListUpdater? =
 				EmptySearchUtils().getSnippetListUpdaterForEmptySearchSnippet(storedSearchStrings)
+
+			override fun getCartStripHeightChangeFlow(): Flow<Int> {
+				return merge(flow { emit(InformationStripHelper.getScreenBottomPadding()) }, InformationStripHelper.getBottomContentHeight().map { InformationStripHelper.getScreenBottomPadding(it) })
+			}
 		}
 	}
 
@@ -442,6 +452,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			PaymentsGlobalStore.initCommunicator(PaymentSdkCommunicatorImpl())
 
 			CwUiKitInitializer.init(cwUIKitInitCallback)
+			ExoPlayerVideoCaching.init(this)
 			fetchFirebaseInstanceId()
 			BlinkitAnalyticsLib.addHostClients(
 				listOf(
