@@ -206,7 +206,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 			binding.image.setImageDrawable(
 				ResourceUtils.getDrawable(
 					AddressAndLocationHelper.getAddressLabelPin(
-						_curAddress?.label
+						_curAddress?.labelId
 					)
 				)
 			)
