@@ -1621,6 +1621,8 @@ public class CommonLib {
 
 		public static final String MAP_TITLE = "map_title";
 
+		public static final String DISPLAY_HEURISTICS = "display_heuristics";
+
 		public static final String FETCH_CONFIG_STATE = "fetch_config_state";
 
 		/**

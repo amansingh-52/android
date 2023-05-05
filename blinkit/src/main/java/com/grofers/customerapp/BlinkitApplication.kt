@@ -1,6 +1,5 @@
 package com.grofers.customerapp
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
@@ -8,12 +7,9 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
-import android.content.pm.PackageManager
-import android.location.LocationManager
 import android.os.Process
 import android.view.View
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.app.ActivityCompat
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
@@ -61,9 +57,9 @@ import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
 import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
+import com.grofers.customerapp.analyticsclient.rudder.RudderClient
 import com.grofers.customerapp.appupdate.BlinkitAppUpdateMeta
 import com.grofers.customerapp.appupdate.InAppUpdateUtils
-import com.grofers.customerapp.analyticsclient.rudder.RudderClient
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
@@ -97,7 +93,6 @@ import com.grofers.customerapp.uikit.PaymentSdkCommunicatorImpl
 import com.grofers.customerapp.uikit.initialize
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.ApiExceptionData
@@ -278,15 +273,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				locationResultCallback: DeviceLocationResultCallback?,
 				locationUpdateType: LocationUpdateType
 			) {
-				val locationManager = getSystemService(LOCATION_SERVICE) as? LocationManager?
-				if ((PermissionUtils.hasPermission(
-						PermissionUtils.REQUEST_LOCATION, activity
-					) && LocationHelper.isProviderEnabled(locationManager) && ActivityCompat.checkSelfPermission(
-						activity, Manifest.permission.ACCESS_FINE_LOCATION
-					) == PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
-						activity, Manifest.permission.ACCESS_COARSE_LOCATION
-					) == PackageManager.PERMISSION_GRANTED)
-				) {
+				if (LocationHelper.canFetchDeviceLocation()) {
 					DeviceLocation.fetchDeviceLocation(
 						activity, locationResultCallback, locationUpdateType, null
 					)

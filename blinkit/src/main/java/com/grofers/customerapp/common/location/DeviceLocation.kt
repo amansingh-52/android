@@ -66,8 +66,10 @@ object DeviceLocation: LocationListener {
 	private var locationConfigs = LocationConfigs()
 
 	fun fetchDeviceLocation(
-		context: Context?, locationResultCallback: DeviceLocationResultCallback?,
-		locationUpdateType: LocationUpdateType, locationConfigs: LocationConfigs? = null,
+		context: Context?,
+		locationResultCallback: DeviceLocationResultCallback?,
+		locationUpdateType: LocationUpdateType,
+		locationConfigs: LocationConfigs? = null,
 		isSkipCachedLocation: Boolean = true
 	) {
 		this.context = WeakReference(context)
@@ -167,6 +169,7 @@ object DeviceLocation: LocationListener {
 				CoroutineScope(Dispatchers.IO).launch {
 					SSIDLocationUtils.fetchCachedLocationIfPresent(context) {
 						it?.let { location ->
+							locationFetchingFallbackJob?.cancel()
 							CoroutineScope(Dispatchers.Main).launch {
 								onLocationFetchSuccess(location, LocationFetchType.WIFI)
 								isWifiLocationFetched = true

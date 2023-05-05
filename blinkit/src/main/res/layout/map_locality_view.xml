@@ -35,26 +35,19 @@
 		android:layout_height="0dp"
 		android:background="@color/white"
 		app:layout_constraintBottom_toBottomOf="parent"
-		app:layout_constraintTop_toTopOf="@+id/image_container"/>
+		app:layout_constraintTop_toTopOf="@+id/image"/>
 
-	<LinearLayout
-		android:id="@+id/image_container"
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
+	<com.zomato.ui.atomiclib.atom.ZRoundedImageView
+		android:id="@+id/image"
+		android:layout_width="@dimen/size_52"
+		android:layout_height="@dimen/size_52"
 		android:layout_marginBottom="@dimen/margin_16"
 		android:elevation="0.01dp"
-		android:orientation="horizontal"
-		android:paddingHorizontal="@dimen/qd_padding_16"
-		android:paddingVertical="@dimen/padding_8"
+		android:padding="@dimen/padding_8"
+		android:scaleType="centerInside"
+		android:src="@drawable/location_map_pin"
 		app:layout_constraintBottom_toTopOf="@+id/enter_address"
-		app:layout_constraintStart_toStartOf="@id/enter_address">
-
-		<com.zomato.ui.atomiclib.atom.ZRoundedImageView
-			android:layout_width="@dimen/dimen_20"
-			android:layout_height="@dimen/size_38"
-			android:src="@drawable/address_map_pin"/>
-
-	</LinearLayout>
+		app:layout_constraintStart_toStartOf="@id/enter_address"/>
 
 	<com.zomato.ui.atomiclib.atom.ZTextView
 		android:id="@+id/title"
@@ -65,8 +58,8 @@
 		android:maxLines="1"
 		app:layout_constraintBottom_toTopOf="@+id/sub_title"
 		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toEndOf="@+id/image_container"
-		app:layout_constraintTop_toTopOf="@+id/image_container"
+		app:layout_constraintStart_toEndOf="@+id/image"
+		app:layout_constraintTop_toTopOf="@+id/image"
 		app:layout_constraintVertical_chainStyle="packed"
 		app:textViewType="BOLD_400"
 		tools:text="Pioneer square"/>
@@ -79,7 +72,7 @@
 		android:ellipsize="end"
 		android:maxLines="2"
 		android:paddingTop="@dimen/padding_2"
-		app:layout_constraintBottom_toBottomOf="@+id/image_container"
+		app:layout_constraintBottom_toBottomOf="@+id/image"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="@+id/title"
 		app:layout_constraintTop_toBottomOf="@+id/title"

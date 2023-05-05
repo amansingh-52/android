@@ -8,6 +8,7 @@ import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.utils.LoginSignUpUtils
@@ -33,8 +34,9 @@ class UserAddressesViewModel(private val apiLocationRepo: LocationRepo): BaseVie
 				LoginSignUpUtils.isUserLoggedIn() -> {
 					val userAddressList = apiLocationRepo.fetchUserAddressList()
 					userAddressList.addresses?.map {
-						it.showBottomSeparator = true
+						it.showBackground = true
 						it.addressType = ViewHolderType.SAVED_LOCATION_ITEM
+						it.showDistance = LocationHelper.canFetchDeviceLocation()
 					}
 					_loadingErrorOverlayDataType.postValue(
 						if (userAddressList.addresses?.isNullOrEmpty() == true) LoadingErrorOverlayDataType.EMPTY(
