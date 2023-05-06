@@ -153,7 +153,8 @@ import javax.inject.Inject
 class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelectedListener, AeroBarObservable,
 	ILogoutInteractor, ViewStateListener, AerobarLayoutListener, ILoginInteractor, InteractionClickHandler, Provider,
 	GenericActionsCallback, SplashListener, IPermissionRequestHandler, PageRenderingLifecycleCallback,
-	ICwPageLevelComponents, PageIdProvider, ILoadingStateNotifier, AppUpdateListener by InAppUpdateAnalyticsHelper(), BackPressPropagator {
+	ICwPageLevelComponents, PageIdProvider, ILoadingStateNotifier, AppUpdateListener by InAppUpdateAnalyticsHelper(),
+	BackPressPropagator {
 
 	@Inject
 	lateinit var inAppUpdateUtils: InAppUpdateUtils
@@ -170,7 +171,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private var isAerobarAvailable = false
 	private var isFeedShown = false
 	private var isFeedRendered = false
-	private var isAppRestart = false
+	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
 	override val permissionRequester = BasePermissionRequester(this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
@@ -338,7 +339,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 			.getStore()
 			.dispatch(PaymentFlowActions.RequestPaymentClientCreation(PaymentServiceType.BLINKIT.value))
 		savedInstanceState?.let {
-			isAppRestart = true
+			isAppRestartOnError = true
 			intentDeeplink = it.getString(CommonLib.BundleConstants.HOME_INTENT_DEEPLINK)
 		} ?: run {
 			intentDeeplink = intent.getDeeplinkString()
@@ -561,6 +562,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 								if (NetworkUtils.isNetworkAvailable(context)) NoContentViewType.TYPE_SOMETHING_WRONG
 								else NoContentViewType.TYPE_NO_INTERNET
 							ncvTextButtonRefreshClickListener = OnButtonClickListener {
+								isAppRestartOnError = true
 								performLocationOrFeedFetch()
 							}
 						})
@@ -647,7 +649,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				homeViewModel.setLoadingOverlay()
 			}
 			homeViewModel.fetchFeedAndConfigs(
-				if (isAppRestart) FetchConfigState.APP_RESTART else fetchConfigState, selectedAddress
+				if (isAppRestartOnError) FetchConfigState.APP_RESTART_ON_ERROR else fetchConfigState, selectedAddress
 			)
 		}
 	}

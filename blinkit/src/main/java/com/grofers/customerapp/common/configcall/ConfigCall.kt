@@ -148,6 +148,7 @@ object ConfigCall {
 			FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE,
 			FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION,
 			FetchConfigState.LOCATION_PERMISSION_ERROR,
+			FetchConfigState.APP_RESTART_ON_ERROR
 		)
 	}
 
@@ -158,6 +159,7 @@ object ConfigCall {
 			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS,
 			FetchConfigState.ONBOARDING_LOGIN,
 			FetchConfigState.LOCATION_PERMISSION_ERROR,
+			FetchConfigState.APP_RESTART_ON_ERROR
 		)
 	}
 
@@ -313,9 +315,9 @@ object ConfigCall {
 					AppRefreshTrigger.ACCESS_TOKEN_REFRESH, AppRefreshData(AppRefreshState.TRIGGERED)
 				)
 			}
-			FetchConfigState.APP_RESTART -> {
+			FetchConfigState.APP_RESTART_ON_ERROR -> {
 				AppRefreshHelper.triggerAppRefresh(
-					AppRefreshTrigger.APP_RESTART
+					AppRefreshTrigger.APP_RESTART_ON_ERROR
 				)
 			}
 			else -> {}
