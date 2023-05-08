@@ -16,12 +16,6 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
-import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
-import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppRefresh
-import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
-import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState
-import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger
-import com.blinkit.blinkitCommonsKit.utils.apprefresh.models.AppRefreshData
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.commonWidgetizedUiKit.constants.CwConstants
 import com.blinkit.commonWidgetizedUiKit.models.page.response.CwBasePageResponse
@@ -144,7 +138,7 @@ object ConfigCall {
 			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS,
 			FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE,
 			FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION,
-			FetchConfigState.LOCATION_PERMISSION_ERROR,
+			FetchConfigState.LOCATION_PERMISSION_ERROR
 		)
 	}
 
@@ -154,7 +148,7 @@ object ConfigCall {
 			FetchConfigState.LOGOUT,
 			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS,
 			FetchConfigState.ONBOARDING_LOGIN,
-			FetchConfigState.LOCATION_PERMISSION_ERROR,
+			FetchConfigState.LOCATION_PERMISSION_ERROR
 		)
 	}
 
@@ -205,7 +199,6 @@ object ConfigCall {
 			}
 		}
 		appConfigRefreshFlow.emit(Pair(configData, fetchConfigState))
-		triggerAppRefresh(fetchConfigState)
 		addEnabledFeaturesInAnalytics(configData)
 		PreferencesManager.putString(CommonLib.MERCHANT_ID, configData.merchantId.toString())
 		configData.merchantId?.let { merchantId ->
@@ -272,36 +265,6 @@ object ConfigCall {
 			}
 		} catch (e: Exception) {
 			Timber.e(e)
-		}
-	}
-
-	private fun triggerAppRefresh(fetchConfigState: FetchConfigState) {
-		when (fetchConfigState) {
-			FetchConfigState.MANUAL_LOCATION_UPDATE, FetchConfigState.LOCATION_PERMISSION_ERROR -> {
-				AppRefreshHelper.triggerAppRefresh(
-					AppRefreshTrigger.MANUAL_LOCATION_CHANGE, LocationAndAddressAppRefresh(
-						AddressAndLocationHelper.getCurrentLocation(),
-						AddressAndLocationHelper.getCurrentAddress(),
-						AppRefreshState.TRIGGERED
-					)
-				)
-			}
-			FetchConfigState.LOGOUT -> {
-				AppRefreshHelper.triggerAppRefresh(
-					AppRefreshTrigger.LOGOUT, AppRefreshData(AppRefreshState.TRIGGERED)
-				)
-			}
-			FetchConfigState.PROFILE_LOGIN -> {
-				AppRefreshHelper.triggerAppRefresh(
-					AppRefreshTrigger.ACCESS_TOKEN_REFRESH, AppRefreshData(AppRefreshState.TRIGGERED)
-				)
-			}
-			FetchConfigState.APP_RESTART -> {
-				AppRefreshHelper.triggerAppRefresh(
-					AppRefreshTrigger.APP_RESTART
-				)
-			}
-			else -> {}
 		}
 	}
 
