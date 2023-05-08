@@ -474,10 +474,10 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		fetchFeedAndConfigs(fetchConfigState, null)
 	}
 
-	private fun setupFeed() {
+	private fun setupFeed(fetchConfigState: FetchConfigState) {
 		binding.shimmerBackground.visibility = View.GONE
-		lifecycleScope.launchWhenResumed {
-			if (supportFragmentManager.findFragmentByTag(TAG_FEED_FRAGMENT) == null) {
+		if (supportFragmentManager.findFragmentByTag(TAG_FEED_FRAGMENT) == null) {
+			lifecycleScope.launchWhenResumed {
 				supportFragmentManager.openFragment(
 					CwFragment.newInstance(
 						CwFragment.getModel(
@@ -486,6 +486,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 					), binding.fragmentContainer.id, tag = TAG_FEED_FRAGMENT
 				)
 			}
+		} else {
+			homeViewModel.triggerAppRefresh(fetchConfigState)
 		}
 	}
 
@@ -663,7 +665,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				homeViewModel.setLoadingOverlay()
 			}
 			homeViewModel.fetchFeedAndConfigs(
-				if (isAppRestartOnError) FetchConfigState.APP_RESTART_ON_ERROR else fetchConfigState, selectedAddress
+				fetchConfigState, selectedAddress
 			)
 		}
 	}
@@ -745,7 +747,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private fun redirectToHome(refreshConfigData: Pair<PrimaryConfigData, FetchConfigState>) {
 		updateAutoSelectedAddress(refreshConfigData.first)
 		checkAndShowSearchAddressBottomSheet(refreshConfigData.second)
-		setupFeed()
+		setupFeed(refreshConfigData.second)
 		fetchReferralActions()
 		handleNativeDeeplink()
 		checkForUpdates(refreshConfigData.first)
@@ -766,11 +768,15 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		setUpObservers()
 	}
 
+	private fun shouldShowLoginScreen(): Boolean {
+		return !LoginSignUpUtils.isUserLoggedIn() && ((PreferencesManager.getBoolean(
+			CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, true
+		) && (intentDeeplink.isNullOrEmpty() || isLoginScreenDeeplink())) || LoginSignUpUtils.requiresLogin)
+	}
+
 	private fun startNextActivity() {
 		when {
-			(!LoginSignUpUtils.isUserLoggedIn() && ((PreferencesManager.getBoolean(
-				CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, true
-			) && (intentDeeplink.isNullOrEmpty() || isLoginScreenDeeplink())) || LoginSignUpUtils.requiresLogin)) -> {
+			shouldShowLoginScreen() -> {
 				startActivityLogin(LoginEntrySource.APP_LAUNCH)
 			}
 			AddressAndLocationHelper.checkIfLocationAbsent() -> {
