@@ -270,9 +270,22 @@ jobs:
           is_recurring_build="true"
           bash ci-cd/scripts/airport_update.sh "$FIRESTORE_CREDS" "$FCM_TOKEN" "$is_recurring_build" "$app_link" "$app_id" "$is_release" "$build_name" ""
 
+      - name: Make merge-branch directory
+        run: |
+          mkdir merge-branch
+        shell: bash
+
+      - name: Get import action repository
+        uses: actions/checkout@v3
+        with:
+          repository: grofers/merge-branch
+          ref: master
+          token: ${{ secrets.GH_ACCESS_TOKEN }}
+          path: ./merge-branch
+
       - name: Merge branch to master
         if: ${{ env.IS_BETA == 'false' && env.BRANCH != 'master' }}
-        uses: devmasx/merge-branch@v1.3.1
+        uses: ./merge-branch
         with:
           type: now
           from_branch: ${{ env.BRANCH }}
