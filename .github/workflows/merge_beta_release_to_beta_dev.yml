@@ -34,6 +34,7 @@ jobs:
         uses: ./merge-branch
         with:
           type: now
+          message: Merge beta_release to beta_dev
           from_branch: beta_release
           target_branch: beta_dev
           github_token: ${{ env.GITHUB_TOKEN }}
