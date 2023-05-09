@@ -288,6 +288,7 @@ jobs:
         uses: ./merge-branch
         with:
           type: now
+          message: Merge branch to master
           from_branch: ${{ env.BRANCH }}
           target_branch: master
           github_token: ${{ env.GITHUB_TOKEN }}
