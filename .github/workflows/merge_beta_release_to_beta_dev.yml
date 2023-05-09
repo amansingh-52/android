@@ -17,8 +17,21 @@ jobs:
     steps:
       - uses: actions/checkout@v3
 
+      - name: Make merge-branch directory
+        run: |
+          mkdir merge-branch
+        shell: bash
+
+      - name: Get import action repository
+        uses: actions/checkout@v3
+        with:
+          repository: grofers/merge-branch
+          ref: master
+          token: ${{ secrets.GH_ACCESS_TOKEN }}
+          path: ./merge-branch
+
       - name: Merge beta_release to beta_dev
-        uses: devmasx/merge-branch@v1.3.1
+        uses: ./merge-branch
         with:
           type: now
           from_branch: beta_release

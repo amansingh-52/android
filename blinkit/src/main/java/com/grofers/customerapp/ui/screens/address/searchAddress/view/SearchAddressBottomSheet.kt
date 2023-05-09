@@ -176,7 +176,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 				override fun getTopSpacing(): Int {
 					return when (searchAdapter?.getItemViewType(position)) {
 						ViewHolderType.SECTION_HEADER -> {
-							ResourceUtils.getDimensionPixelOffset(dimen.dimen_12)
+							ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
 						}
 						ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.SUGGESTION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
 							ResourceUtils.getDimensionPixelOffset(dimen.dimen_20)
@@ -186,7 +186,11 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 				}
 
 				override fun getBottomSpacing(): Int {
-					return 0
+					return when (position) {
+						(searchAdapter?.itemCount
+							?: 0) - 1 -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
+						else -> 0
+					}
 				}
 
 				override fun getLeftSpacing(): Int {

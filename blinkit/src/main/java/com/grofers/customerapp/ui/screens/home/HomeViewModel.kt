@@ -12,6 +12,12 @@ import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
+import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppRefresh
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState.TRIGGERED
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.models.AppRefreshData
 import com.blinkit.blinkitCommonsKit.utils.util.DateTimeUtil
 import com.google.gson.Gson
 import com.grofers.customerapp.common.CommonLib
@@ -163,6 +169,33 @@ class HomeViewModel @Inject constructor(): BaseViewModel() {
 				it.frequency > currentPromptViewCount
 			}
 		} ?: false
+	}
+
+	fun triggerAppRefresh(fetchConfigState: FetchConfigState) {
+		when (fetchConfigState) {
+			FetchConfigState.MANUAL_LOCATION_UPDATE, FetchConfigState.LOCATION_PERMISSION_ERROR -> {
+				AppRefreshHelper.triggerAppRefresh(
+					AppRefreshTrigger.MANUAL_LOCATION_CHANGE, LocationAndAddressAppRefresh(
+						AddressAndLocationHelper.getCurrentLocation(),
+						AddressAndLocationHelper.getCurrentAddress(),
+						TRIGGERED
+					)
+				)
+			}
+			FetchConfigState.LOGOUT -> {
+				AppRefreshHelper.triggerAppRefresh(
+					AppRefreshTrigger.LOGOUT, AppRefreshData(TRIGGERED)
+				)
+			}
+			FetchConfigState.PROFILE_LOGIN -> {
+				AppRefreshHelper.triggerAppRefresh(
+					AppRefreshTrigger.ACCESS_TOKEN_REFRESH, AppRefreshData(TRIGGERED)
+				)
+			}
+			else -> {
+				AppRefreshHelper.triggerAppRefresh(AppRefreshTrigger.DEFAULT)
+			}
+		}
 	}
 
 	fun getMissingLocationPromptInfo(): MissingLocationPermissionPromptData? {
