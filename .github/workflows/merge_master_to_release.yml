@@ -34,6 +34,7 @@ jobs:
         uses: ./merge-branch
         with:
           type: now
+          message: Merge master to release
           from_branch: master
           target_branch: release
           github_token: ${{ env.GITHUB_TOKEN }}
