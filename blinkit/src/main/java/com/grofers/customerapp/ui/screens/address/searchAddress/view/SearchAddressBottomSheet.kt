@@ -27,6 +27,7 @@ import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
+import com.grofers.customerapp.R.dimen
 import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DEEPLINK_MODEL
@@ -68,6 +69,9 @@ import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.molecules.VSearchBar
+import com.zomato.ui.atomiclib.utils.rv.data.SpacingConfiguration
+import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
+import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration.SpacingConfigurationProvider
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import com.zomato.ui.atomiclib.utils.setTextData
 import dagger.hilt.android.AndroidEntryPoint
@@ -151,6 +155,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		searchAdapter = LocationSearchAdapter(this)
 		binding.rvSearchAddress.layoutManager = DisabledAnimationLinearLayoutManager(context)
 		binding.rvSearchAddress.adapter = searchAdapter
+		binding.rvSearchAddress.addItemDecoration(rvDecor)
 		binding.rvSearchAddress.addOnScrollListener(object: RecyclerView.OnScrollListener() {
 			override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
 				super.onScrolled(recyclerView, dx, dy)
@@ -162,6 +167,52 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			}
 		})
 	}
+
+	private val rvDecor = SpacingConfigDecoration(object: SpacingConfigurationProvider {
+		override fun getSpacingConfiguration(
+			position: Int, view: View, parent: RecyclerView
+		): SpacingConfiguration {
+			return object: SpacingConfiguration {
+				override fun getTopSpacing(): Int {
+					return when (searchAdapter?.getItemViewType(position)) {
+						ViewHolderType.SECTION_HEADER -> {
+							ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
+						}
+						ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.SUGGESTION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
+							ResourceUtils.getDimensionPixelOffset(dimen.dimen_20)
+						}
+						else -> 0
+					}
+				}
+
+				override fun getBottomSpacing(): Int {
+					return when (position) {
+						(searchAdapter?.itemCount
+							?: 0) - 1 -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
+						else -> 0
+					}
+				}
+
+				override fun getLeftSpacing(): Int {
+					return when (searchAdapter?.getItemViewType(position)) {
+						ViewHolderType.SECTION_HEADER, ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.SUGGESTION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
+							ResourceUtils.getDimensionPixelOffset(dimen.dimen_12)
+						}
+						else -> 0
+					}
+				}
+
+				override fun getRightSpacing(): Int {
+					return when (searchAdapter?.getItemViewType(position)) {
+						ViewHolderType.SECTION_HEADER, ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.SUGGESTION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
+							ResourceUtils.getDimensionPixelOffset(dimen.dimen_12)
+						}
+						else -> 0
+					}
+				}
+			}
+		}
+	})
 
 	override fun getPeekHeight(): Int = (CommonLib.getScreenHeight(context) * heightFactor).toInt()
 

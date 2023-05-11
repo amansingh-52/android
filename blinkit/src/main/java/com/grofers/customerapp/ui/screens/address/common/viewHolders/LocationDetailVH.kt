@@ -2,15 +2,16 @@ package com.grofers.customerapp.ui.screens.address.common.viewHolders
 
 import android.annotation.SuppressLint
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.widget.PopupMenu
 import androidx.appcompat.view.ContextThemeWrapper
+import androidx.core.view.setPadding
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.R
-import com.grofers.customerapp.base.roundedRectBgDrawableWithStrokeAndFeedback
 import com.grofers.customerapp.common.helpers.LocationHelper
-import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.utils.AddressUtils
@@ -38,6 +39,7 @@ class LocationDetailVH(
 ): ItemViewModel<Address?>() {
 
 	private var currentData: Address? = null
+	private val MIN_DISTANCE_THRESHOLD = 0.1 // in kms
 	fun getData(): Address? = currentData
 
 	override fun setItem(item_T: Address?) {
@@ -56,25 +58,25 @@ class LocationDetailVH(
 				)
 			)
 
-			itemBinding.iconLayout.visibility = View.VISIBLE
+			if (addressDetail.showBackground == true) {
+				itemBinding.root.setPadding(ResourceUtils.getDimensionPixelSize(R.dimen.dimen_12))
+				itemBinding.root.background = ResourceUtils.getDrawable(R.drawable.qd_white_rounded_12dp)
+			}
 
-			itemBinding.icon.setIconData(
-				ZIconData.create(
-					icon = AddressUtils.getAddressLabelIcon(addressDetail),
-					colorRes = R.color.sushi_black,
-					size = ResourceUtils.getDimension(R.dimen.dimen_16).toInt()
+			itemBinding.image.setImageDrawable(
+				ResourceUtils.getDrawable(
+					AddressAndLocationHelper.getAddressLabelImage(
+						addressDetail.labelId
+					)
 				)
 			)
 
-			itemBinding.distance.setTextData(
-				ZTextData.create(
-					textData = TextData(
-						text = getDistance().first, font = TextSizeData(
-							weight = FontName.MEDIUM, size = VariationType.VARIATION_100
-						)
-					), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.MEDIUM_100
-				)
-			)
+			if (addressDetail.showDistance) {
+				itemBinding.distanceInfo.visibility = View.VISIBLE
+				itemBinding.distanceInfo.text = getDistance().first
+			} else {
+				itemBinding.distanceInfo.visibility = View.GONE
+			}
 
 			itemBinding.locationTitle.setTextData(
 				ZTextData.create(
@@ -92,9 +94,9 @@ class LocationDetailVH(
 					ZTextData.create(
 						textData = TextData(
 							text = AddressUtils.getDisplayString(addressDetail), font = TextSizeData(
-								weight = FontName.REGULAR, size = VariationType.VARIATION_400
+								weight = FontName.REGULAR, size = VariationType.VARIATION_300
 							), maxLines = 3
-						), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.REGULAR_400
+						), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.REGULAR_300
 					)
 				)
 			} else {
@@ -102,9 +104,9 @@ class LocationDetailVH(
 					ZTextData.create(
 						textData = TextData(
 							text = AddressUtils.getDisplayString(addressDetail), font = TextSizeData(
-								weight = FontName.REGULAR, size = VariationType.VARIATION_300
+								weight = FontName.REGULAR, size = VariationType.VARIATION_200
 							), maxLines = 3
-						), textColorRes = R.color.sushi_grey_900, textViewType = ZTextViewType.REGULAR_300
+						), textColorRes = R.color.sushi_grey_900, textViewType = ZTextViewType.REGULAR_200
 					)
 				)
 			}
@@ -113,21 +115,11 @@ class LocationDetailVH(
 
 			itemBinding.edit.setIconData(
 				ZIconData.create(
-					icon = ResourceUtils.getString(R.string.icon_font_3_dot_horizontal),
-					colorRes = R.color.sushi_green_700
+					icon = ResourceUtils.getString(R.string.icon_font_3_dot_vertical), colorRes = R.color.sushi_grey_500
 				)
 			)
 
-			itemBinding.edit.roundedRectBgDrawableWithStrokeAndFeedback(
-				backgroundColor = ResourceUtils.getColor(R.color.sushi_white),
-				cornerRadius = ResourceUtils.getDimension(R.dimen.size_100),
-				strokeColor = ResourceUtils.getColor(R.color.sushi_grey_300),
-				rippleColor = ResourceUtils.getColor(R.color.sushi_grey_300)
-			)
-
 			itemBinding.btnShare.visibility = View.GONE
-
-			itemBinding.bottomSeparator.visibleGoneIf(addressDetail.showBottomSeparator == true)
 		}
 	}
 
@@ -142,11 +134,15 @@ class LocationDetailVH(
 				LatLng(currentLat, currentLon), LatLng(currentData?.lat ?: 0.0, currentData?.lon ?: 0.0)
 			)
 
-			return Pair(
-				first = String.format(
-					ResourceUtils.getString(R.string.dist_km), dist.toString()
-				), second = dist
-			)
+			return if (dist >= MIN_DISTANCE_THRESHOLD) {
+				Pair(
+					first = String.format(
+						ResourceUtils.getString(R.string.dist_km), dist.toString()
+					), second = dist
+				)
+			} else {
+				Pair(ResourceUtils.getString(R.string.current_location_text), dist)
+			}
 		}
 
 		return Pair("", -1.0)
@@ -194,8 +190,30 @@ class LocationDetailVH(
 			interaction?.onShareAddressClicked(addressDetail)
 		}
 
+		itemBinding.root.setOnTouchListener { v, event ->
+			if (v == null) true
+			when (event.action) {
+
+				MotionEvent.ACTION_DOWN -> animateFadeOut()
+				MotionEvent.ACTION_UP -> {
+					animateFadeIn()
+					v.performClick()
+				}
+				MotionEvent.ACTION_MOVE, MotionEvent.ACTION_CANCEL -> animateFadeIn()
+			}
+			true
+		}
+
 		itemBinding.root.setOnClickListener {
 			interaction?.onAddressClick(addressDetail)
 		}
+	}
+
+	private fun animateFadeOut() {
+		itemBinding.root.alpha = 0.7f
+	}
+
+	private fun animateFadeIn() {
+		itemBinding.root.alpha = 1.0f
 	}
 }

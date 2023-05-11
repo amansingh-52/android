@@ -3,7 +3,6 @@ package com.grofers.customerapp.ui.screens.home
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Color
 import android.location.Location
 import android.location.LocationManager
@@ -14,7 +13,6 @@ import android.view.LayoutInflater
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.activity.viewModels
-import androidx.core.app.ActivityCompat
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
@@ -175,8 +173,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(
-		this,
+	override val permissionRequester = BasePermissionRequester(this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -266,7 +263,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				fetchFeedAndConfigs(fetchConfigState, null)
 			}
 
-			canFetchDeviceLatLon() -> {
+			LocationHelper.canFetchDeviceLocation() -> {
 				binding.shimmerBackground.visibility = View.VISIBLE
 				setDeviceLocationResultCallback(appLaunchLocationResultCallback)
 			}
@@ -279,17 +276,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		return currentStatusBarConfig ?: QdStatusBarConfig(
 			QdStatusBarConfig.StatusBarColorType.LIGHT, ResourceUtils.getColor(R.color.splash_color)
 		)
-	}
-
-	private fun canFetchDeviceLatLon(): Boolean {
-		locationManager = getSystemService(LOCATION_SERVICE) as? LocationManager
-		return (PermissionUtils.hasPermission(
-			PermissionUtils.REQUEST_LOCATION, this
-		) && LocationHelper.isProviderEnabled(locationManager) && ActivityCompat.checkSelfPermission(
-			this, Manifest.permission.ACCESS_FINE_LOCATION
-		) == PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
-			this, Manifest.permission.ACCESS_COARSE_LOCATION
-		) == PackageManager.PERMISSION_GRANTED)
 	}
 
 	override val bindingInflater: (LayoutInflater) -> ActivityHomeBinding
@@ -706,7 +692,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	}
 
 	private fun performLocationOrFeedFetch() {
-		if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
+		if (LocationHelper.isPreviousLatLonPresent() && LocationHelper.canFetchDeviceLocation()) {
 			detectLocation(
 				appLaunchLocationResultCallback,
 				if (remoteConfigUtils.accurateLocationEnabled() == true) LocationUpdateType.ACCURATE_LOCATION else LocationUpdateType.ONE_SHOT,
@@ -849,7 +835,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		val hasUserClickedOnPermissionDeny = PermissionUtils.shouldShowRPR(
 			PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION], this
 		)
-		val isLocationDisabled = !LocationHelper.isProviderEnabled(locationManager)
+		val isLocationDisabled = !LocationHelper.isLocationProviderEnabled()
 		val isLocationPermissionMissing = !PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)
 		return isPromptEnabledOnRemoteConfig && ((isLocationPermissionMissing && (hasUserClickedOnPermissionDeny || homeViewModel.shouldPromptWithSystemPopup())) || isLocationDisabled)
 	}

@@ -24,6 +24,7 @@ import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.ui.customviews.adapter.BlinkitUniversalAdapter
 import com.blinkit.blinkitCommonsKit.ui.interaction.BlinkitSnippetInteractionProvider
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
+import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -40,10 +41,12 @@ import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.map.SaveAddressViewModel
+import com.grofers.customerapp.ui.screens.address.map.models.DisplayHeuristicsModel
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.commons.helpers.nonNull
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
 import com.zomato.ui.atomiclib.annotations.ButtonType
@@ -64,6 +67,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 	private var bottomSheetHeightPx = 0f
 	private var _curAddress: Address? = null
 	private var _mapEntrySource: MapEntrySource? = null
+	private var displayHeuristicsModel: DisplayHeuristicsModel? = null
 	private var heightFactor = 0.65f
 	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> SaveAddressFragmentBinding
 		get() = SaveAddressFragmentBinding::inflate
@@ -133,6 +137,8 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 	private fun unpackArguments() {
 		_curAddress = arguments?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address
 		_mapEntrySource = arguments?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as? MapEntrySource
+		displayHeuristicsModel =
+			arguments?.getSerializable(CommonLib.BundleConstants.DISPLAY_HEURISTICS) as? DisplayHeuristicsModel
 	}
 
 	override fun afterViewCreated() {
@@ -188,17 +194,25 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 			size = ButtonSize.LARGE
 			bgColor = ColorData(type = ColorName.GREEN, tint = VariationType.VARIATION_700)
 		})
-		binding.imageContainer.setRoundedShape(
+		binding.image.setRoundedShape(
 			ResourceUtils.getColor(R.color.sushi_grey_100),
 			ResourceUtils.getDimensionPixelOffset(R.dimen.padding_8).toFloat(),
 			ResourceUtils.getDimensionPixelOffset(R.dimen.padding_8).toFloat()
 		)
-		_curAddress?.displayLineFirst?.let {
-			binding.title.text = it
+		if (_mapEntrySource in listOf(
+				MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH
+			)
+		) {
+			binding.image.setImageDrawable(
+				ResourceUtils.getDrawable(
+					AddressAndLocationHelper.getAddressLabelPin(
+						_curAddress?.labelId
+					)
+				)
+			)
 		}
-		_curAddress?.displayLineSecond?.let {
-			binding.subTitle.text = it
-		}
+		binding.title.text = displayHeuristicsModel?.title ?: _curAddress?.displayLineFirst.nonNull()
+		binding.subTitle.text = displayHeuristicsModel?.subtitle ?: _curAddress?.displayLineSecond.nonNull()
 	}
 
 	override fun getTheme(): Int {

@@ -31,6 +31,7 @@ import com.blinkit.blinkitCommonsKit.ui.interaction.BlinkitSnippetInteractionPro
 import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.MicData
 import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBar
 import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBarData
+import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -41,6 +42,7 @@ import com.google.android.gms.maps.model.BitmapDescriptor
 import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
+import com.google.android.gms.maps.model.MapStyleOptions
 import com.google.android.gms.maps.model.MarkerOptions
 import com.google.android.gms.maps.model.PolygonOptions
 import com.grofers.blinkitanalytics.ImpressionAnalytics
@@ -64,6 +66,7 @@ import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
+import com.grofers.customerapp.ui.screens.address.map.models.DisplayHeuristicsModel
 import com.grofers.customerapp.ui.screens.address.saveaddress.SaveAddressFragment
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
@@ -91,7 +94,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		private const val RECURSION_MAX_COUNT = 3
 		private const val KEY_MAP_SAVED_STATE = "map_state"
 		private const val RECURSION_RETRY_INTERVAL = 50
-		private const val FINAL_ZOOM_LEVEL = 17
+		private const val FINAL_ZOOM_LEVEL = 18
 		private const val PIN_TRANSLATION_Y_AMOUNT = 20
 		private const val MARKER_PADDING = 11F
 		private const val POLYGON_FILL_COLOUR = 0x1A1991FF
@@ -108,6 +111,8 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	private var _googleMap: GoogleMap? = null
 	private var _mapEntrySource: MapEntrySource? = null
 	private var _initialPinDropLocation: LatLng? = null
+	private val mapUtil = MapUtil()
+	private var displayHeuristicsModel = DisplayHeuristicsModel("", "")
 	private lateinit var decelerateInterpolator: DecelerateInterpolator
 	private lateinit var poiMarker: BitmapDescriptor
 	private lateinit var tooltipLayerView: FrameLayout
@@ -184,10 +189,11 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 
 	private fun afterMapReady() {
 		_googleMap?.let { map ->
-			map.uiSettings.isRotateGesturesEnabled = false
 			map.uiSettings.isCompassEnabled = false
 			map.uiSettings.isMyLocationButtonEnabled = false
+			map.uiSettings.setAllGesturesEnabled(false)
 			map.mapType = GoogleMap.MAP_TYPE_NORMAL
+			map.setMapStyle(MapStyleOptions.loadRawResourceStyle(requireContext(), R.raw.map_style))
 			map.setOnCameraMoveStartedListener {
 				setTooltipVisibility(false)
 				togglePromptVisibility(binding.promptShimmer.root)
@@ -234,7 +240,6 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 
 	private fun getLatLong(): LatLng? {
 		return if (_isFirstMapOpen) {
-			_isFirstMapOpen = false
 			getStartingLocation()
 		} else {
 			getCameraPositionFromMap(0)?.target
@@ -299,7 +304,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 			elevation = ResourceUtils.getDimensionPixelOffset(R.dimen.dimen_4).toFloat()
 		}
 		binding.searchBar.setHint(ResourceUtils.getString(R.string.search_bar_hint))
-		binding.mapLocalityView.imageContainer.setRoundedShape(
+		binding.mapLocalityView.image.setRoundedShape(
 			ResourceUtils.getColor(R.color.sushi_grey_100),
 			ResourceUtils.getDimensionPixelOffset(R.dimen.padding_8).toFloat(),
 			ResourceUtils.getDimensionPixelOffset(R.dimen.padding_8).toFloat()
@@ -320,11 +325,18 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 			}
 			MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
 				binding.mapLocalityView.enterAddress.text = getString(R.string.edit_address_details)
+				updateLabelIcons()
 			}
 			else -> {
 				binding.mapLocalityView.enterAddress.text = getString(R.string.confirm_location)
 			}
 		}
+	}
+
+	private fun updateLabelIcons() {
+		val pinDrawable = ResourceUtils.getDrawable(AddressAndLocationHelper.getAddressLabelPin(_curAddress?.labelId))
+		binding.pinMarker.setImageDrawable(pinDrawable)
+		binding.mapLocalityView.image.setImageDrawable(pinDrawable)
 	}
 
 	private fun animateMapPinUp() {
@@ -482,7 +494,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 
 	private fun openAddEditAddressBottomSheet() {
 		val dialogFragment = SaveAddressFragment()
-		dialogFragment.arguments = AddressUtils.getAddressBundle(_curAddress, _mapEntrySource)
+		dialogFragment.arguments = AddressUtils.getAddressBundle(_curAddress, _mapEntrySource, displayHeuristicsModel)
 		dialogFragment.show(childFragmentManager, "map")
 	}
 
@@ -562,6 +574,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 						it.latitude, it.longitude, data.coordinate.lat, data.coordinate.lon, distArray
 					)
 					if (distArray[0] > 250 && (_mapEntrySource == MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH || _mapEntrySource == MapEntrySource.EDIT_ADDRESS_WITH_REFRESH)) {
+						trackWarningShown()
 						togglePromptVisibility(binding.mapLocalityView.root, true)
 					} else {
 						togglePromptVisibility(binding.mapLocalityView.root)
@@ -571,7 +584,8 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 					when (it.isInside) {
 						true -> {
 							setUpPolygonOverlay(it)
-							updateDisplayLocality(it.name, it.heuristics)
+							updateHeuristicsModel(it.name, it.heuristics)
+							updateDisplayLocality()
 							updateCurrentAddress(data, it.name, it.heuristics)
 							_currentPolygon = it
 						}
@@ -582,10 +596,8 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 					}
 				}
 				if (_currentPolygon == null) {
-					updateDisplayLocality(
-						data.displayAddress.title,
-						data.displayAddress.description,
-					)
+					updateHeuristicsModel(data.displayAddress.title, data.displayAddress.description)
+					updateDisplayLocality()
 					updateCurrentAddress(
 						data, data.displayAddress.title, data.displayAddress.description
 					)
@@ -595,6 +607,34 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 				togglePromptVisibility(binding.nsaLayout.root)
 				trackNSAShown(data)
 			}
+		}
+		enableMapGestures()
+	}
+
+	private fun trackWarningShown() {
+		ImpressionAnalytics.viewShown(hashMapOf(Constants.EVENT_NAME to EventConstants.Name.MAP_WARNING_SHOWN))
+	}
+
+	private fun updateHeuristicsModel(title: String, subtitle: String) {
+		displayHeuristicsModel.title = mapUtil.getTitleBasedOnPriority(
+			_mapEntrySource, title, _isFirstMapOpen, _curAddress?.label
+		)
+		displayHeuristicsModel.subtitle = mapUtil.getSubtitleBasedOnPriority(
+			_mapEntrySource, subtitle, _isFirstMapOpen, _curAddress?.displayAddressLine
+		)
+	}
+
+	/*
+	Enable map gestures once the locality view
+	is displayed else it will create anomalies
+	 */
+	private fun enableMapGestures() {
+		if (_isFirstMapOpen) {
+			_googleMap?.uiSettings?.apply {
+				isScrollGesturesEnabled = true
+				isZoomGesturesEnabled = true
+			}
+			_isFirstMapOpen = false
 		}
 	}
 
@@ -621,14 +661,12 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		}
 	}
 
-	private fun updateDisplayLocality(
-		title: String, subTitle: String
-	) {
+	private fun updateDisplayLocality() {
 		binding.mapLocalityView.title.apply {
 			setTextData(
 				ZTextData.create(
 					ZTextViewType.SEMIBOLD_400, TextData(
-						title
+						displayHeuristicsModel.title
 					), textColorRes = R.color.sushi_black
 				)
 			)
@@ -637,7 +675,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 			setTextData(
 				ZTextData.create(
 					ZTextViewType.REGULAR_300, TextData(
-						subTitle,
+						displayHeuristicsModel.subtitle,
 					), textColorRes = R.color.sushi_grey_800
 				)
 			)
