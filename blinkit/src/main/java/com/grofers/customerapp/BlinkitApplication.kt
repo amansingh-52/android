@@ -42,6 +42,7 @@ import com.blinkit.commonWidgetizedUiKit.init.CwUiKitInitializer
 import com.blinkit.commonWidgetizedUiKit.init.interfaces.CwUiKitInitCallback
 import com.blinkit.commonWidgetizedUiKit.models.page.response.CwBasePageResponse
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.updater.payloads.base.ISnippetListUpdater
+import com.blinkit.commonWidgetizedUiKit.ui.view.adapterupdater.helpers.SnippetUpdateHelper.SnippetUpdatePayload
 import com.blinkit.network.NetworkKit
 import com.blinkit.network.preferences.interfaces.NetworkKitPreferences
 import com.clevertap.android.sdk.ActivityLifecycleCallback
@@ -198,8 +199,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		object: CwUiKitInitCallback {
 			override fun getDataFromType(type: String): Type? = SnippetCurator.getDataFromType(type)
 
-			override fun getUpdatedSnippetData(data: UniversalRvData, updaterData: Any): UniversalRvData? =
-				SnippetUpdater.getUpdatedSnippetData(data, updaterData)
+			override fun getSnippetUpdatePayload(data: UniversalRvData, updaterData: Any): SnippetUpdatePayload? =
+				SnippetUpdater.getSnippetUpdatePayload(data, updaterData)
 
 			override suspend fun getTransformedPage(response: JsonElement, apiParams: ApiParams): CwBasePageResponse? =
 				UniversalPageTransformer().transformPage(response, apiParams)
