@@ -42,6 +42,7 @@ allprojects {
 			content {
 				includeGroup "paymentsAndroidSDK"
 				includeGroupByRegex "com\\.zomato.*"
+				includeGroup "upi-sdk-android"
 			}
 		}
 		maven { url 'https://developer.huawei.com/repo/' }
@@ -122,13 +123,13 @@ ext {
 	branchVersion = '5.1.0'
 	placesVersion = '3.0.0'
 	gradleToolsVersion = '3.4.2'
-	paymentSDK = '2.5.3'
+	paymentSDK = '2.6.2'
 	imageLoaderVersion = '1.4.1'
 	jumbo2Version = '2.2.3'
 	mqttVersion = '0.4.2'
-	atomicUiKitVersion = '0.23.9'
-	networkKitVersion = '0.14.5'
-	chatSdkVersion = '0.15.4.3'
+	atomicUiKitVersion = '0.24.8'
+	networkKitVersion = '0.15.0'
+	chatSdkVersion = '0.15.4.5'
 	sushiVersion = '1.1.7'
 	leakCanaryVersion = '2.9.1'
 	zcommonsVersion = '0.3.6'
