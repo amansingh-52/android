@@ -27,6 +27,7 @@ import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
 import com.blinkit.blinkitCommonsKit.base.ILoadingStateNotifier
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.BlinkitActionKey
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateAeroBarVisibilityData
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHandler
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.PageRefreshCallback
@@ -1098,5 +1099,13 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 	override fun getBackPressConsumer(): BackPressConsumer? {
 		return supportFragmentManager.fragments.find { it is BackPressConsumer } as? BackPressConsumer
+	}
+
+	override fun handleAction(actionItem: ActionItemData?): Boolean  = when (val actionData = actionItem?.actionData) {
+		is UpdateAeroBarVisibilityData -> {
+			AeroBarHelper.updateAeroBarVisibility(this, actionData.isVisible)
+			true
+		}
+		else -> super.handleAction(actionItem)
 	}
 }
