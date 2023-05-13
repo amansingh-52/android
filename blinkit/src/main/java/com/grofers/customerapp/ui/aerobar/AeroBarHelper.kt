@@ -5,6 +5,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.View
 import android.widget.FrameLayout
+import androidx.core.view.isVisible
 import androidx.lifecycle.LifecycleOwner
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils.checkIfActivityIsDestroyed
@@ -18,6 +19,7 @@ object AeroBarHelper {
 	private const val AEROBAR_API_DATA_DISMISSED_NON_PERSISTENT = "AEROBAR_API_DATA_DISMISSED_NON_PERSISTENT"
 	private const val DEFAULT_DELAY = 150L
 	private const val QUERY_PARAM_RATING = "rating"
+	private var isVisibilityForceUpdated = false
 
 	/**
 	 * Need helper functions for deeplinks
@@ -28,7 +30,7 @@ object AeroBarHelper {
 	) {
 		val rootView = getRootView(activity)
 		var aerobarView: View? = findAeroBarFromRootview(activity, rootView)
-		if (aerobarView != null) {
+		if (aerobarView != null && !isVisibilityForceUpdated) {
 			aerobarView.visibility = View.VISIBLE
 		}
 		if (AeroBar.shouldShowAeroBar()) {
@@ -96,6 +98,16 @@ object AeroBarHelper {
 			removeAeroBarView(rootView, aerobarView, activity)
 			fixMarginForContainerView(rootView)
 			fireAeroBarCallback(activity, false, 50)
+		}
+	}
+
+	fun updateAeroBarVisibility(activity: BaseActivity<*>?, isAeroBarVisible: Boolean?) {
+		if (!AeroBar.shouldShowAeroBar() || activity == null) {
+			return
+		}
+		findAeroBarFromRootview(activity, getRootView(activity))?.let {
+			it.isVisible = isAeroBarVisible ?: true
+			isVisibilityForceUpdated = true
 		}
 	}
 
