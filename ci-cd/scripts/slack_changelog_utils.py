@@ -101,7 +101,7 @@ def merge_slack_changelogs(repository_changelogs, sub_repository_changelogs):
 
             if sub_repository_pull_request_and_author and sub_repository_pull_request_and_author[1] and \
                     sub_repository_pull_request_and_author[1] != pull_request_and_author[1]:
-                formatted_message += ' and ' + pull_request_and_author[1]
+                formatted_message += ' and ' + sub_repository_pull_request_and_author[1]
 
             if pull_request_and_author and pull_request_and_author[0]:
                 formatted_message += ' at ' + pull_request_and_author[0]
@@ -172,6 +172,6 @@ if __name__ == '__main__':
         exit(1)
 
     print(
-        merge_changelogs(get_slack_changelog(REPOSITORY, get_commits_since_previous_release(REPOSITORY)),
-                         get_slack_changelog(SUB_REPOSITORY, get_commits_since_previous_release(SUB_REPOSITORY)))
+	    merge_slack_changelogs(get_slack_changelog(REPOSITORY, get_commits_since_previous_release(REPOSITORY)),
+                               get_slack_changelog(SUB_REPOSITORY, get_commits_since_previous_release(SUB_REPOSITORY)))
     )
