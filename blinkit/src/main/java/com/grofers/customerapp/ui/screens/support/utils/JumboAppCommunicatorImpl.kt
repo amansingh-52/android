@@ -75,6 +75,4 @@ class JumboAppCommunicatorImpl(private val context: Context): JumboAppCommunicat
 	override fun getJumboUrl(): String {
 		return Constants.JUMBO_URL
 	}
-
-	override fun shouldDisableSSLPinningMetrics(): Boolean = true
 }
