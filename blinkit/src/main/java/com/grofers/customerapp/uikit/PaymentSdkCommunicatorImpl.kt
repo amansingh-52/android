@@ -1,11 +1,8 @@
 package com.grofers.customerapp.uikit
 
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import com.grofers.customerapp.BuildConfig
-import com.zomato.ui.atomiclib.data.action.ActionItemData
-import com.zomato.ui.atomiclib.data.action.ApiCallActionListener
 import com.zomato.ui.lib.organisms.snippets.crystal.type6.HighlightConfigData
 import payments.zomato.paymentkit.PaymentSdkCommunicator
 import payments.zomato.paymentkit.common.AppConfigState
@@ -42,14 +39,6 @@ class PaymentSdkCommunicatorImpl: PaymentSdkCommunicator {
 	}
 
 	override fun onPpiWalletCancelAutoPaySuccess() {
-	}
-
-	override fun openLoginPage(activity: Activity) {
-	}
-
-	override fun resolveActionItemData(
-		context: Context, actionItemData: ActionItemData, apiCallActionListener: ApiCallActionListener?
-	) {
 	}
 
 	override fun getAppConfig(): AppConfigState {
