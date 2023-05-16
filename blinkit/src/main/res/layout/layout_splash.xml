@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:background="@color/splash_color"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent">
+
+	<com.zomato.ui.atomiclib.atom.ZRoundedImageView
+		android:id="@+id/splash_image"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:scaleType="centerInside"
+		android:src="@drawable/splash_image"
+		app:layout_constraintTop_toTopOf="parent"
+		app:layout_constraintBottom_toTopOf="@id/splash_bottom_image"
+		android:visibility="gone"
+		tools:visibility="visible"/>
+
+	<com.airbnb.lottie.LottieAnimationView
+		android:id="@+id/lottie_splash"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:visibility="gone"
+		app:layout_constraintBottom_toTopOf="@id/splash_bottom_image"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="parent"
+		app:lottie_autoPlay="true"
+		app:lottie_fileName="animations/lottie/splash.json"/>
+
+	<androidx.constraintlayout.widget.Group
+		android:id="@+id/splash_bottom_group"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:visibility="gone"
+		app:constraint_referenced_ids="splash_bottom_image,splash_bottom_title,splash_bottom_subtitle"
+		tools:visibility="visible"/>
+
+	<com.zomato.ui.atomiclib.atom.ZRoundedImageView
+		android:id="@+id/splash_bottom_image"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="@dimen/sushi_spacing_extra"
+		android:layout_marginBottom="@dimen/sushi_spacing_base"
+		android:scaleType="centerInside"
+		android:visibility="gone"
+		app:layout_constraintBottom_toTopOf="@id/splash_bottom_title"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		tools:layout_height="@dimen/size_72"
+		tools:layout_width="@dimen/size_72"
+		tools:visibility="visible"/>
+
+	<com.zomato.ui.atomiclib.atom.ZTextView
+		android:id="@+id/splash_bottom_title"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="@dimen/sushi_spacing_extra"
+		android:layout_marginBottom="@dimen/sushi_spacing_nano"
+		android:maxLines="1"
+		android:visibility="gone"
+		app:layout_constraintBottom_toTopOf="@id/splash_bottom_subtitle"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		tools:text="Buy 2, Get 10 Free"
+		tools:textColor="@color/sushi_black"
+		tools:textViewType="BOLD_500"
+		tools:visibility="visible"/>
+
+	<com.zomato.ui.atomiclib.atom.ZTextView
+		android:id="@+id/splash_bottom_subtitle"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="@dimen/sushi_spacing_extra"
+		android:layout_marginBottom="@dimen/sushi_spacing_alone"
+		android:maxLines="2"
+		android:visibility="gone"
+		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		tools:text="on everything"
+		tools:textColor="@color/sushi_grey_900"
+		tools:textViewType="MEDIUM_200"
+		tools:visibility="visible"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

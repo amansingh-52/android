@@ -8,6 +8,7 @@ import com.grofers.customerapp.common.GrofersToast
 import com.grofers.customerapp.common.deviceInfo.DeviceInfoRepo
 import com.grofers.customerapp.ui.screens.home.HomeRepository
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.quickdelivery.ui.base.payments.PaymentRepository
 import dagger.Module
 import dagger.Provides
@@ -28,6 +29,12 @@ object BlinkitModule {
 	@Provides
 	fun providesRemoteConfigUtil(): RemoteConfigUtils {
 		return RemoteConfigUtils()
+	}
+
+	@Singleton
+	@Provides
+	fun providesSplashUtils(remoteConfigUtils: RemoteConfigUtils): SplashUtils {
+		return SplashUtils(remoteConfigUtils)
 	}
 
 	@Provides
