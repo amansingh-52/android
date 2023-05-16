@@ -4,7 +4,6 @@ import android.view.View
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.common.helpers.LocationHelper
-import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.utils.AddressUtils
@@ -14,13 +13,12 @@ import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
-import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModel
-import com.zomato.ui.atomiclib.utils.setIconData
 import com.zomato.ui.atomiclib.utils.setTextData
 import com.zomato.ui.lib.R
 import java.util.Locale
+import com.grofers.customerapp.R as BR
 
 class RecentLocationVH(
 	private val itemBinding: ItemLocationItemBinding,
@@ -45,25 +43,7 @@ class RecentLocationVH(
 				)
 			)
 
-			itemBinding.iconLayout.visibility = View.VISIBLE
-
-			itemBinding.icon.setIconData(
-				ZIconData.create(
-					icon = ResourceUtils.getString(R.string.icon_font_time),
-					colorRes = R.color.sushi_black,
-					size = ResourceUtils.getDimension(R.dimen.dimen_16).toInt()
-				)
-			)
-
-			itemBinding.distance.setTextData(
-				ZTextData.create(
-					textData = TextData(
-						text = getDistance(), font = TextSizeData(
-							weight = FontName.MEDIUM, size = VariationType.VARIATION_100
-						)
-					), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.MEDIUM_100
-				)
-			)
+			itemBinding.image.setImageDrawable(ResourceUtils.getDrawable(BR.drawable.address_other_tag))
 
 			itemBinding.locationTitle.setTextData(
 				ZTextData.create(
@@ -89,7 +69,6 @@ class RecentLocationVH(
 			itemBinding.progress.visibility = View.GONE
 			itemBinding.btnShare.visibility = View.GONE
 			itemBinding.edit.visibility = View.GONE
-			itemBinding.bottomSeparator.visibleGoneIf(addressDetail.showBottomSeparator == true)
 		}
 	}
 

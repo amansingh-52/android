@@ -136,15 +136,11 @@ class SaveAddressViewModel(
 	}
 
 	override fun onAddressFieldFocussed(field: AddressField?) {
-		if (field?.text?.isEmpty() == true && field.identifier != AddressTextFieldView.INPUT_FIELD_PHONE_ID) {
-			trackFieldClicked(field.identifier, "text")
-		}
+		trackFieldClicked(field?.identifier, "text")
 	}
 
 	override fun onAddressTagFieldFocussed(field: AddressField?) {
-		if (field?.text?.isEmpty() == true) {
-			trackFieldClicked(field.identifier, "text")
-		}
+		trackFieldClicked(field?.identifier, "text")
 	}
 
 	override fun onAddressFieldCrossClicked(field: AddressField?) {

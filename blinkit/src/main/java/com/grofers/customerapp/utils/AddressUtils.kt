@@ -25,13 +25,18 @@ import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.common.models.SectionHeaderData
 import com.grofers.customerapp.ui.screens.address.common.models.SeeMoreData
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
+import com.grofers.customerapp.ui.screens.address.map.models.DisplayHeuristicsModel
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
+import com.zomato.ui.atomiclib.data.ColorData
+import com.zomato.ui.atomiclib.data.IconData
+import com.zomato.ui.atomiclib.data.config.LayoutConfigData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.data.text.ZIconData
@@ -106,11 +111,14 @@ object AddressUtils {
 		return String.format("%.2f", distInKM).toDoubleOrNull() ?: 0.0
 	}
 
-	fun getAddressBundle(address: Address?, entrySource: MapEntrySource?): Bundle? {
+	fun getAddressBundle(
+		address: Address?, entrySource: MapEntrySource?, displayHeuristicsModel: DisplayHeuristicsModel
+	): Bundle? {
 		address?.let {
 			val bundle = Bundle()
 			bundle.putSerializable(CommonLib.BundleConstants.ADDRESS, address)
 			bundle.putSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE, entrySource)
+			bundle.putSerializable(CommonLib.BundleConstants.DISPLAY_HEURISTICS, displayHeuristicsModel)
 			return bundle
 		} ?: run {
 			return null
@@ -118,7 +126,10 @@ object AddressUtils {
 	}
 
 	fun openMapActivity(
-		context: Context?, address: Address?, entrySource: MapEntrySource?, screenTitle: String,
+		context: Context?,
+		address: Address?,
+		entrySource: MapEntrySource?,
+		screenTitle: String,
 		searchAddressScreenSource: SearchAddressScreenSource? = null
 	) {
 		val updatedEntrySource: MapEntrySource? = when (searchAddressScreenSource) {
@@ -203,7 +214,8 @@ object AddressUtils {
 	}
 
 	fun openSearchAddressScreenFromDeeplink(
-		context: Context, addressSelectionType: AddressSelectionType? = null,
+		context: Context,
+		addressSelectionType: AddressSelectionType? = null,
 		source: SearchAddressScreenSource = SearchAddressScreenSource.QUICK_GROCERY_SCREEN
 	) {
 		DeeplinkHelper().handleDeeplinkActionData(
@@ -223,34 +235,31 @@ object AddressUtils {
 					weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
 				)
 			), textColorRes = R.color.sushi_green_700, textViewType = ZTextViewType.SEMIBOLD_400
-		),
-		icon = ZIconData.create(
+		), icon = ZIconData.create(
 			icon = ResourceUtils.getString(R.string.icon_font_current_location),
 			colorRes = R.color.sushi_green_700,
 			size = ResourceUtils.getDimension(R.dimen.dimen_18).toInt()
-		),
-		itemType = ViewHolderType.CURRENT_LOCATION,
+		), itemType = ViewHolderType.CURRENT_LOCATION
 	)
 
 	val savedAddressHeader: RecyclerViewDataInterface = SectionHeaderData(
 		title = ZTextData.create(
 			textData = TextData(
-				text = ResourceUtils.getString(BR.string.saved_address),
-				font = TextSizeData(
-					weight = FontName.MEDIUM, size = VariationType.VARIATION_400
-				),
+				text = ResourceUtils.getString(BR.string.your_saved_addresses), font = TextSizeData(
+					weight = FontName.MEDIUM, size = VariationType.VARIATION_300
+				), color = ColorData(type = ColorName.GREY, tint = VariationType.VARIATION_600)
 			), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.BOLD_500
-		), topSpacing = ResourceUtils.getDimension(BR.dimen.padding_18).toInt()
+		)
 	)
 
 	val recentSearchesHeader: RecyclerViewDataInterface = SectionHeaderData(
 		title = ZTextData.create(
 			textData = TextData(
 				text = ResourceUtils.getString(BR.string.recent_locations), font = TextSizeData(
-					weight = FontName.BOLD, size = VariationType.VARIATION_500
-				)
+					weight = FontName.MEDIUM, size = VariationType.VARIATION_300
+				), color = ColorData(type = ColorName.GREY, tint = VariationType.VARIATION_600)
 			), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.BOLD_500
-		), topSpacing = ResourceUtils.getDimension(BR.dimen.padding_18).toInt()
+		)
 	)
 
 	val seeMoreItem: RecyclerViewDataInterface = SeeMoreData(
@@ -260,21 +269,30 @@ object AddressUtils {
 	val addNewAddressItem: RecyclerViewDataInterface = LocationTextIconData(
 		title = ZTextData.create(
 			textData = TextData(
-				text = "Add New Address", font = TextSizeData(
-					weight = FontName.REGULAR, size = VariationType.VARIATION_400
+				text = ResourceUtils.getString(BR.string.add_new_address), font = TextSizeData(
+					weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
 				)
-			), textColorRes = R.color.sushi_green_700, textViewType = ZTextViewType.REGULAR_400
-		), icon = ZIconData.create(
-			icon = ResourceUtils.getString(R.string.icon_font_plus),
-			colorRes = R.color.sushi_green_700,
-			size = ResourceUtils.getDimension(R.dimen.dimen_14).toInt()
-		), itemType = ViewHolderType.ADD_ADDRESS
+			), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.REGULAR_400
+		),
+		icon = ZIconData.create(
+			iconData = IconData(
+				_code = "e988", color = ColorData(type = ColorName.GREEN, tint = VariationType.VARIATION_700)
+			)
+		),
+		itemType = ViewHolderType.ADD_ADDRESS,
+		bgResId = BR.drawable.qd_white_rounded_12dp,
+		layoutConfigData = LayoutConfigData(
+			paddingTop = R.dimen.sushi_spacing_base,
+			paddingBottom = R.dimen.sushi_spacing_base,
+			paddingStart = R.dimen.sushi_spacing_base,
+			paddingEnd = R.dimen.sushi_spacing_base
+		)
 	)
 
 	val addNewAddressItemV2: RecyclerViewDataInterface = LocationTextIconData(
 		title = ZTextData.create(
 			textData = TextData(
-				text = "Add New Address", font = TextSizeData(
+				text = ResourceUtils.getString(BR.string.add_new_address), font = TextSizeData(
 					weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
 				)
 			), textColorRes = R.color.sushi_green_700, textViewType = ZTextViewType.SEMIBOLD_400
@@ -282,17 +300,9 @@ object AddressUtils {
 			icon = ResourceUtils.getString(R.string.icon_font_plus),
 			colorRes = R.color.sushi_avacado_700,
 			size = ResourceUtils.getDimension(R.dimen.dimen_14).toInt()
-		), itemType = ViewHolderType.ADD_ADDRESS
-	)
-
-	val myAddressItem: RecyclerViewDataInterface = SectionHeaderData(
-		title = ZTextData.create(
-			textData = TextData(
-				text = "My Addresses", font = TextSizeData(
-					weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_700
-				)
-			), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.SEMIBOLD_700
-		),
+		), itemType = ViewHolderType.ADD_ADDRESS, layoutConfigData = LayoutConfigData(
+			paddingStart = R.dimen.dimen_12, paddingEnd = R.dimen.dimen_12
+		), showSeparator = true
 	)
 
 	fun openLaunchLocationSettingsDialog(

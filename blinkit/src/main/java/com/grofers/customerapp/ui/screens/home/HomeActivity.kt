@@ -3,7 +3,6 @@ package com.grofers.customerapp.ui.screens.home
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.graphics.Color
 import android.location.Location
 import android.location.LocationManager
@@ -14,7 +13,6 @@ import android.view.LayoutInflater
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.activity.viewModels
-import androidx.core.app.ActivityCompat
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
@@ -29,6 +27,7 @@ import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
 import com.blinkit.blinkitCommonsKit.base.ILoadingStateNotifier
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.BlinkitActionKey
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateAeroBarVisibilityData
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHandler
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.PageRefreshCallback
@@ -133,6 +132,8 @@ import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeepli
 import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
 import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
 import com.grofers.quickdelivery.ui.customViews.aerobar.CrystalAerobarProvider
+import com.zomato.android.zcommons.baseClasses.BackPressConsumer
+import com.zomato.android.zcommons.baseClasses.BackPressPropagator
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.network.utils.NetworkUtils
@@ -153,7 +154,8 @@ import javax.inject.Inject
 class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelectedListener, AeroBarObservable,
 	ILogoutInteractor, ViewStateListener, AerobarLayoutListener, ILoginInteractor, InteractionClickHandler, Provider,
 	GenericActionsCallback, SplashListener, IPermissionRequestHandler, PageRenderingLifecycleCallback,
-	ICwPageLevelComponents, PageIdProvider, ILoadingStateNotifier, AppUpdateListener by InAppUpdateAnalyticsHelper() {
+	ICwPageLevelComponents, PageIdProvider, ILoadingStateNotifier, AppUpdateListener by InAppUpdateAnalyticsHelper(),
+	BackPressPropagator {
 
 	@Inject
 	lateinit var inAppUpdateUtils: InAppUpdateUtils
@@ -170,10 +172,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private var isAerobarAvailable = false
 	private var isFeedShown = false
 	private var isFeedRendered = false
-	private var isAppRestart = false
+	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(
-		this,
+	override val permissionRequester = BasePermissionRequester(this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -263,7 +264,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				fetchFeedAndConfigs(fetchConfigState, null)
 			}
 
-			canFetchDeviceLatLon() -> {
+			LocationHelper.canFetchDeviceLocation() -> {
 				binding.shimmerBackground.visibility = View.VISIBLE
 				setDeviceLocationResultCallback(appLaunchLocationResultCallback)
 			}
@@ -276,17 +277,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		return currentStatusBarConfig ?: QdStatusBarConfig(
 			QdStatusBarConfig.StatusBarColorType.LIGHT, ResourceUtils.getColor(R.color.splash_color)
 		)
-	}
-
-	private fun canFetchDeviceLatLon(): Boolean {
-		locationManager = getSystemService(LOCATION_SERVICE) as? LocationManager
-		return (PermissionUtils.hasPermission(
-			PermissionUtils.REQUEST_LOCATION, this
-		) && LocationHelper.isProviderEnabled(locationManager) && ActivityCompat.checkSelfPermission(
-			this, Manifest.permission.ACCESS_FINE_LOCATION
-		) == PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
-			this, Manifest.permission.ACCESS_COARSE_LOCATION
-		) == PackageManager.PERMISSION_GRANTED)
 	}
 
 	override val bindingInflater: (LayoutInflater) -> ActivityHomeBinding
@@ -350,7 +340,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 			.getStore()
 			.dispatch(PaymentFlowActions.RequestPaymentClientCreation(PaymentServiceType.BLINKIT.value))
 		savedInstanceState?.let {
-			isAppRestart = true
+			isAppRestartOnError = true
 			intentDeeplink = it.getString(CommonLib.BundleConstants.HOME_INTENT_DEEPLINK)
 		} ?: run {
 			intentDeeplink = intent.getDeeplinkString()
@@ -575,6 +565,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 								if (NetworkUtils.isNetworkAvailable(context)) NoContentViewType.TYPE_SOMETHING_WRONG
 								else NoContentViewType.TYPE_NO_INTERNET
 							ncvTextButtonRefreshClickListener = OnButtonClickListener {
+								isAppRestartOnError = true
 								performLocationOrFeedFetch()
 							}
 						})
@@ -702,7 +693,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	}
 
 	private fun performLocationOrFeedFetch() {
-		if (LocationHelper.isPreviousLatLonPresent() && canFetchDeviceLatLon()) {
+		if (LocationHelper.isPreviousLatLonPresent() && LocationHelper.canFetchDeviceLocation()) {
 			detectLocation(
 				appLaunchLocationResultCallback,
 				if (remoteConfigUtils.accurateLocationEnabled() == true) LocationUpdateType.ACCURATE_LOCATION else LocationUpdateType.ONE_SHOT,
@@ -845,7 +836,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		val hasUserClickedOnPermissionDeny = PermissionUtils.shouldShowRPR(
 			PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION], this
 		)
-		val isLocationDisabled = !LocationHelper.isProviderEnabled(locationManager)
+		val isLocationDisabled = !LocationHelper.isLocationProviderEnabled()
 		val isLocationPermissionMissing = !PermissionUtils.hasPermission(PermissionUtils.REQUEST_LOCATION, this)
 		return isPromptEnabledOnRemoteConfig && ((isLocationPermissionMissing && (hasUserClickedOnPermissionDeny || homeViewModel.shouldPromptWithSystemPopup())) || isLocationDisabled)
 	}
@@ -1104,5 +1095,17 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				}
 			}
 		}
+	}
+
+	override fun getBackPressConsumer(): BackPressConsumer? {
+		return supportFragmentManager.fragments.find { it is BackPressConsumer } as? BackPressConsumer
+	}
+
+	override fun handleAction(actionItem: ActionItemData?): Boolean  = when (val actionData = actionItem?.actionData) {
+		is UpdateAeroBarVisibilityData -> {
+			AeroBarHelper.updateAeroBarVisibility(this, actionData.isVisible)
+			true
+		}
+		else -> super.handleAction(actionItem)
 	}
 }

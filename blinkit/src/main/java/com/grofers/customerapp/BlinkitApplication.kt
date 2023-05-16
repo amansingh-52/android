@@ -1,6 +1,5 @@
 package com.grofers.customerapp
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
@@ -8,12 +7,9 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
-import android.content.pm.PackageManager
-import android.location.LocationManager
 import android.os.Process
 import android.view.View
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.app.ActivityCompat
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
@@ -61,9 +57,9 @@ import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
 import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
+import com.grofers.customerapp.analyticsclient.rudder.RudderClient
 import com.grofers.customerapp.appupdate.BlinkitAppUpdateMeta
 import com.grofers.customerapp.appupdate.InAppUpdateUtils
-import com.grofers.customerapp.analyticsclient.rudder.RudderClient
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
@@ -97,7 +93,6 @@ import com.grofers.customerapp.uikit.PaymentSdkCommunicatorImpl
 import com.grofers.customerapp.uikit.initialize
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.init.ApiExceptionData
@@ -107,6 +102,7 @@ import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
 import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
+import com.grofers.quickdelivery.common.helpers.InformationStripHelper
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
 import com.grofers.quickdelivery.ui.pagetransformer.UniversalPageTransformer
 import com.grofers.quickdelivery.ui.screens.emptysearch.EmptySearchUtils
@@ -126,6 +122,7 @@ import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
+import com.zomato.ui.lib.utils.ExoPlayerVideoCaching
 import com.zomato.zimageloader.ZImageLoader
 import dagger.hilt.EntryPoint
 import dagger.hilt.EntryPoints
@@ -135,6 +132,10 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import payments.zomato.paymentkit.common.PaymentsGlobalStore
@@ -205,6 +206,10 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			override fun getSnippetListUpdaterForEmptySearch(storedSearchStrings: List<String>?): ISnippetListUpdater? =
 				EmptySearchUtils().getSnippetListUpdaterForEmptySearchSnippet(storedSearchStrings)
+
+			override fun getCartStripHeightChangeFlow(): Flow<Int> {
+				return merge(flow { emit(InformationStripHelper.getScreenBottomPadding()) }, InformationStripHelper.getBottomContentHeight().map { InformationStripHelper.getScreenBottomPadding(it) })
+			}
 		}
 	}
 
@@ -268,15 +273,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				locationResultCallback: DeviceLocationResultCallback?,
 				locationUpdateType: LocationUpdateType
 			) {
-				val locationManager = getSystemService(LOCATION_SERVICE) as? LocationManager?
-				if ((PermissionUtils.hasPermission(
-						PermissionUtils.REQUEST_LOCATION, activity
-					) && LocationHelper.isProviderEnabled(locationManager) && ActivityCompat.checkSelfPermission(
-						activity, Manifest.permission.ACCESS_FINE_LOCATION
-					) == PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(
-						activity, Manifest.permission.ACCESS_COARSE_LOCATION
-					) == PackageManager.PERMISSION_GRANTED)
-				) {
+				if (LocationHelper.canFetchDeviceLocation()) {
 					DeviceLocation.fetchDeviceLocation(
 						activity, locationResultCallback, locationUpdateType, null
 					)
@@ -442,6 +439,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			PaymentsGlobalStore.initCommunicator(PaymentSdkCommunicatorImpl())
 
 			CwUiKitInitializer.init(cwUIKitInitCallback)
+			ExoPlayerVideoCaching.init(this)
 			fetchFirebaseInstanceId()
 			BlinkitAnalyticsLib.addHostClients(
 				listOf(

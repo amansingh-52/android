@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
+import androidx.recyclerview.widget.RecyclerView
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
@@ -31,8 +32,12 @@ import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiff
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
+import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
+import com.zomato.ui.atomiclib.utils.rv.data.SpacingConfiguration
+import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
+import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration.SpacingConfigurationProvider
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 
 /**
@@ -68,18 +73,45 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 		viewModel.fetchUserAddresses()
 	}
 
+	private val rvDecor = SpacingConfigDecoration(object: SpacingConfigurationProvider {
+		override fun getSpacingConfiguration(
+			position: Int, view: View, parent: RecyclerView
+		): SpacingConfiguration {
+			return object: SpacingConfiguration {
+				override fun getTopSpacing(): Int {
+					return if (position == 0) {
+						ResourceUtils.getDimensionPixelOffset(R.dimen.sushi_spacing_base)
+					} else 0
+				}
+
+				override fun getBottomSpacing(): Int {
+					return ResourceUtils.getDimensionPixelOffset(R.dimen.sushi_spacing_base)
+				}
+
+				override fun getLeftSpacing(): Int {
+					return ResourceUtils.getDimensionPixelOffset(R.dimen.sushi_spacing_base)
+				}
+
+				override fun getRightSpacing(): Int {
+					return ResourceUtils.getDimensionPixelOffset(R.dimen.sushi_spacing_base)
+				}
+			}
+		}
+	})
+
 	private fun setUpRecyclerView() {
 		locationSearchAdapter = LocationSearchAdapter(this)
 		binding.rvUserAddress.layoutManager = DisabledAnimationLinearLayoutManager(context)
 		binding.rvUserAddress.adapter = locationSearchAdapter
+		binding.rvUserAddress.addItemDecoration(rvDecor)
 	}
 
 	private fun initObservers() {
 		viewModel.userAddressesLiveData.observe(viewLifecycleOwner) { addressList ->
 			if (!addressList.addresses.isNullOrEmpty()) {
 				val addressItems = arrayListOf<RecyclerViewDataInterface>().apply {
-//                    add(AddressUtils.myAddressItem)
 					add(AddressUtils.addNewAddressItem)
+					add(AddressUtils.savedAddressHeader)
 					addAll(addressList.addresses ?: listOf())
 				}
 				locationSearchAdapter?.let {
@@ -110,7 +142,7 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 						visibility = View.VISIBLE
 						setItem(NitroOverlayData().apply {
 							overlayType = OverlayType.PROGRESS_VIEW
-							overlaySizeType = OverlaySizeType.FULL_SCREEN
+							overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
 							progressBarSizeType = ProgressBarSizeType.DEFAULT
 						})
 					}

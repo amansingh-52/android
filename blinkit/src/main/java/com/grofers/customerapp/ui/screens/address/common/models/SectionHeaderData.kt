@@ -7,7 +7,6 @@ import java.io.Serializable
 
 data class SectionHeaderData(
 	var title: ZTextData? = null,
-	var topSpacing: Int? = null,
 ): Serializable, RecyclerViewDataInterface {
 
 	override fun getType(): Int = ViewHolderType.SECTION_HEADER

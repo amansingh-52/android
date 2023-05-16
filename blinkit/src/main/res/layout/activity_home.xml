@@ -29,7 +29,6 @@
 		android:id="@+id/aerobar_container"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:layout_marginBottom="@dimen/sushi_spacing_macro_negative"
 		app:layout_constraintBottom_toBottomOf="parent">
 
 		<View

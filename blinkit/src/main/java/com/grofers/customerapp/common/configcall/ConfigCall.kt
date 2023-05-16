@@ -4,6 +4,8 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsCode.common.configCall.ConfigRepo
+import com.blinkit.blinkitCommonsCode.common.models.PrefetchMediaData
+import com.blinkit.blinkitCommonsCode.common.models.PrefetchMediaType
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
 import com.blinkit.blinkitCommonsKit.base.api.Constants
@@ -33,6 +35,7 @@ import com.grofers.quickdelivery.base.cart.appinformation.AppInformationReposito
 import com.grofers.quickdelivery.service.store.informationStripRuleset.actions.InformationStripRulesAction
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.helpers.isNullOrEmpty
+import com.zomato.ui.lib.utils.ExoPlayerVideoCaching
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -198,6 +201,7 @@ object ConfigCall {
 				)
 			}
 		}
+		preCacheVideos(configData.prefetchMediaData)
 		appConfigRefreshFlow.emit(Pair(configData, fetchConfigState))
 		addEnabledFeaturesInAnalytics(configData)
 		PreferencesManager.putString(CommonLib.MERCHANT_ID, configData.merchantId.toString())
@@ -209,6 +213,19 @@ object ConfigCall {
 		}
 		configData.enabledFeatures?.let {
 			QuickDeliveryLib.provideEnabledFeaturesList(it)
+		}
+	}
+
+	private fun preCacheVideos(prefetchMediaDataList: List<PrefetchMediaData>?) {
+		try {
+			val prefetchVideoUrlList = prefetchMediaDataList
+				?.filter { it.mediaType == PrefetchMediaType.VIDEO }
+				?.reduce { acc, prefetchMediaData ->
+					PrefetchMediaData(acc.mediaType, acc.urls.orEmpty() + prefetchMediaData.urls.orEmpty())
+				}?.urls?.toMutableList()
+			ExoPlayerVideoCaching.preCacheVideos(prefetchVideoUrlList)
+		} catch (e: Exception) {
+			Timber.e(e)
 		}
 	}
 

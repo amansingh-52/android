@@ -24,11 +24,8 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTagField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressTextFieldView
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeheader.ImageTextSnippetDataTypeHeader
-import com.blinkit.blinkitCommonsKit.ui.snippets.typeheader.ImageTextSnippetTypeHeader
-import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextItemData
-import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemRendererData
-import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemVR
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
+import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.libraries.places.api.net.FindAutocompletePredictionsResponse
@@ -36,8 +33,6 @@ import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.gson.Gson
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.R
-import com.grofers.customerapp.R.color
-import com.grofers.customerapp.R.dimen
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.service.database.DatabaseManager
@@ -57,14 +52,11 @@ import com.zomato.commons.helpers.nonNull
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
-import com.zomato.ui.atomiclib.annotations.ZTextViewType
-import com.zomato.ui.atomiclib.annotations.ZTextViewType.MEDIUM_200
 import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.config.LayoutConfigData
 import com.zomato.ui.atomiclib.data.inputtext.ZInputTypeData.Companion.INPUT_TYPE_NUMBER
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
-import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CoroutineScope
@@ -153,8 +145,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(
 	private fun isLatLonInsideCurrentPolygon(lat: String?, lon: String?): Boolean {
 		if (lat == null || lon == null) return false
 		return currentPolygon?.let {
-			AddressUtils.isPointInsidePolygon(
-				LatLng(lat.toDouble(), lon.toDouble()),
+			AddressUtils.isPointInsidePolygon(LatLng(lat.toDouble(), lon.toDouble()),
 				it.coordinates.map { LatLng(it.latitude, it.longitude) })
 		} ?: false
 	}
@@ -241,7 +232,10 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(
 	}
 
 	suspend fun getSearchSuggestions(
-		query: String, latitude: String, longitude: String, placesClient: PlacesClient,
+		query: String,
+		latitude: String,
+		longitude: String,
+		placesClient: PlacesClient,
 		onSuccessListener: OnSuccessListener<FindAutocompletePredictionsResponse>
 	) {
 		return locationService.getSuggestionsForString(
@@ -296,7 +290,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(
 								tag.tagText?.text.nonNull(),
 								tag.tagText?.text.nonNull(),
 								tag.otherTextField != null,
-								tag.tagText?.text.nonNull()
+								tag.tagText?.text.nonNull(),
+								AddressAndLocationHelper.getAddressLabelImage(tag.labelId, true)
 							)
 							if (tag.otherTextField != null) {
 								addressTagField.tagText = tag.otherTextField?.value?.text ?: ""
@@ -320,8 +315,11 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(
 									color = ColorData(
 										type = ColorName.GREY, VariationType.VARIATION_700
 									)
-								),
-								layoutConfigData = LayoutConfigData(paddingTop = R.dimen.padding_6, paddingBottom = R.dimen.padding_2, paddingStart = R.dimen.padding_12)
+								), layoutConfigData = LayoutConfigData(
+									paddingTop = R.dimen.sushi_spacing_mini,
+									paddingBottom = R.dimen.sushi_spacing_nano,
+									paddingStart = R.dimen.sushi_spacing_base
+								)
 							)
 						)
 					}
