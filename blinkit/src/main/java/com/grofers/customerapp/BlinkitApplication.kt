@@ -95,7 +95,9 @@ import com.grofers.customerapp.uikit.initialize
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
+import com.grofers.quickdelivery.base.PrefetchMediaHelper
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.InitModel
@@ -123,7 +125,6 @@ import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
-import com.zomato.ui.lib.utils.ExoPlayerVideoCaching
 import com.zomato.zimageloader.ZImageLoader
 import dagger.hilt.EntryPoint
 import dagger.hilt.EntryPoints
@@ -160,6 +161,9 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 	@Inject
 	lateinit var inAppUpdateUtils: InAppUpdateUtils
+
+	@Inject
+	lateinit var splashUtils: SplashUtils
 
 	private val quickDeliveryInitModel by lazy {
 		InitModel(
@@ -209,7 +213,10 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				EmptySearchUtils().getSnippetListUpdaterForEmptySearchSnippet(storedSearchStrings)
 
 			override fun getCartStripHeightChangeFlow(): Flow<Int> {
-				return merge(flow { emit(InformationStripHelper.getScreenBottomPadding()) }, InformationStripHelper.getBottomContentHeight().map { InformationStripHelper.getScreenBottomPadding(it) })
+				return merge(flow { emit(InformationStripHelper.getScreenBottomPadding()) },
+					InformationStripHelper
+						.getBottomContentHeight()
+						.map { InformationStripHelper.getScreenBottomPadding(it) })
 			}
 		}
 	}
@@ -412,6 +419,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			BasePreferencesManager.Initialize(this)
 
+			splashUtils.prefetchActiveSplashAd(this)
+
 			DeviceInfo.getAndroidId()
 
 			setUserIdInCrashLogger()
@@ -440,7 +449,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			PaymentsGlobalStore.initCommunicator(PaymentSdkCommunicatorImpl())
 
 			CwUiKitInitializer.init(cwUIKitInitCallback)
-			ExoPlayerVideoCaching.init(this)
+			PrefetchMediaHelper.init(this)
 			fetchFirebaseInstanceId()
 			BlinkitAnalyticsLib.addHostClients(
 				listOf(
