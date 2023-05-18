@@ -31,6 +31,7 @@ import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
+import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil.ERROR_TRACKING_KEYS
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
@@ -66,6 +67,7 @@ import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
 import com.grofers.customerapp.common.BlinkitDatabaseManager
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
@@ -143,6 +145,7 @@ import kotlinx.coroutines.withContext
 import payments.zomato.paymentkit.common.PaymentsGlobalStore
 import timber.log.Timber
 import java.lang.reflect.Type
+import java.util.concurrent.CancellationException
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -225,16 +228,18 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		object: QuickDeliverySDKCallback {
 
 			override fun logApiException(apiExceptionData: ApiExceptionData) {
-				val map = hashMapOf<String, Any?>()
-				map.putAll(apiExceptionData.params)
-				map[com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME] = "Http Error"
-				map["message"] = apiExceptionData.throwable?.stackTraceToString() ?: AnalyticsDefaultValue.STRING.value
-				InteractionAnalytics.trackAction(map)
+				if (apiExceptionData.throwable !is CancellationException) {
+					val map = hashMapOf<String, Any?>()
+					map.putAll(apiExceptionData.params)
+					map[com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME] = EventConstants.Name.HTTP_ERROR
+					map[EventConstants.Key.Login.MESSAGE] = apiExceptionData.throwable?.stackTraceToString() ?: AnalyticsDefaultValue.STRING.value
+					InteractionAnalytics.trackAction(map)
+				}
 				val logMessage = String.format(
 					"%s | %s | %s",
 					"NETWORK ERROR",
 					apiExceptionData.params[NetworkLoggingUtil.STATUS_CODE],
-					apiExceptionData.params["endpoint"]
+					apiExceptionData.params[ERROR_TRACKING_KEYS.ENDPOINT]
 				)
 				Timber.i(logMessage)
 			}
