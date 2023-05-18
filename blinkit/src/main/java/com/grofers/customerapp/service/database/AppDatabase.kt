@@ -9,7 +9,9 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
+import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil.ERROR_TRACKING_KEYS
 import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.service.database.cart.CartDao
 import com.grofers.customerapp.service.database.cart.CartItem
 import com.grofers.customerapp.service.database.recentSearches.RecentLocationSearchesDao
@@ -68,14 +70,14 @@ abstract class AppDatabase: RoomDatabase() {
 
 		private fun logDBException(apiExceptionData: ApiExceptionData) {
 			val map = hashMapOf<String, Any?>()
-			map[com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME] = "Http Error"
-			map["message"] = apiExceptionData.throwable?.stackTraceToString() ?: AnalyticsDefaultValue.STRING.value
+			map[com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME] = EventConstants.Name.HTTP_ERROR
+			map[EventConstants.Key.Login.MESSAGE] = apiExceptionData.throwable?.stackTraceToString() ?: AnalyticsDefaultValue.STRING.value
 			InteractionAnalytics.trackAction(map)
 			val logMessage = String.format(
 				"%s | %s | %s",
-				"NETWORK ERROR",
+				"DATABASE ERROR",
 				apiExceptionData.params[NetworkLoggingUtil.STATUS_CODE],
-				apiExceptionData.params["endpoint"]
+				apiExceptionData.params[ERROR_TRACKING_KEYS.ENDPOINT]
 			)
 			Timber.i(logMessage)
 		}
