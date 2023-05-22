@@ -83,11 +83,15 @@ object AddressUtils {
 				}
 			}
 		} else {
-			address?.displayLineFirst?.let {
+			address?.displayAddressLine?.getNotEmpty()?.let {
 				displayString.add(it)
-			}
-			address?.displayLineSecond?.let {
-				displayString.add(it)
+			} ?: kotlin.run {
+				address?.displayLineFirst?.let {
+					displayString.add(it)
+				}
+				address?.displayLineSecond?.let {
+					displayString.add(it)
+				}
 			}
 		}
 		return displayString.joinToString(separator = ", ")

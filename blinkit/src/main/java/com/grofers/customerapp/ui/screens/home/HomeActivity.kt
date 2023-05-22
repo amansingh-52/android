@@ -623,7 +623,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 					lat = LocationHelper.getPreviousLatLng().latitude,
 					lon = LocationHelper.getPreviousLatLng().longitude,
 					displayLineFirst = geocodeAddressResult?.formattedAddress ?: ""
-				)
+				).apply {
+					displayAddressLine = geocodeAddressResult?.formattedAddress
+				}
 				LocationHelper.trackLocationSelected(address)
 				LocationHelper.onLocationChanged(address)
 			}
