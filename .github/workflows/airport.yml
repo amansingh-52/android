@@ -37,8 +37,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Get action repository
+        uses: actions/checkout@v3
+        with:
+          repository: grofers/cancel-workflow-action
+          ref: v1.0.0
+          token: ${{ secrets.GH_ACCESS_TOKEN }}
+          path: ./cancel-workflow-action
       - name: Cancel previous job
-        uses: styfle/cancel-workflow-action@0.8.0
+        uses: ./cancel-workflow-action
         with:
           ignore_sha: true
 
@@ -92,8 +99,15 @@ jobs:
           java-version: 11
           distribution: "adopt"
 
+      - name: Get action repository
+        uses: actions/checkout@v3
+        with:
+          repository: grofers/setup-android
+          ref: v1.0.0
+          token: ${{ secrets.GH_ACCESS_TOKEN }}
+          path: ./setup-android
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v2
+        uses: ./setup-android
 
       - name: Build Releases with Gradle
         env:
