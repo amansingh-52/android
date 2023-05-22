@@ -59,8 +59,15 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Get action repository
+        uses: actions/checkout@v3
+        with:
+          repository: grofers/cancel-workflow-action
+          ref: v1.0.0
+          token: ${{ secrets.GH_ACCESS_TOKEN }}
+          path: ./cancel-workflow-action
       - name: Cancel previous job
-        uses: styfle/cancel-workflow-action@0.8.0
+        uses: ./cancel-workflow-action
         with:
           ignore_sha: true
 
@@ -153,8 +160,15 @@ jobs:
         run: |
           python ci-cd/scripts/is_release_required.py
 
+      - name: Get action repository
+        uses: actions/checkout@v3
+        with:
+          repository: grofers/create-json
+          ref: v1.0.0
+          token: ${{ secrets.GH_ACCESS_TOKEN }}
+          path: ./create-json
       - name: Create Service Account JSON
-        uses: jsdaniell/create-json@v1.2.2
+        uses: ./create-json
         with:
           name: ${{ env.SERVICE_ACCOUNT_JSON_PATH }}
           json: ${{ secrets.SERVICE_ACCOUNT_JSON }}
@@ -182,8 +196,15 @@ jobs:
           java-version: 11
           distribution: "adopt"
 
+      - name: Get action repository
+        uses: actions/checkout@v3
+        with:
+          repository: grofers/setup-android
+          ref: v1.0.0
+          token: ${{ secrets.GH_ACCESS_TOKEN }}
+          path: ./setup-android
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v2
+        uses: ./setup-android
 
       - name: Build Releases with Gradle
         env:
@@ -211,8 +232,15 @@ jobs:
           release_apk_file_name="$(basename ${release_apk_file_path})"
           echo "RELEASE_APK_FILE_NAME=$release_apk_file_name" >> $GITHUB_ENV
 
+      - name: Get action repository
+        uses: actions/checkout@v3
+        with:
+          repository: grofers/upload-google-play
+          ref: v1.0.0
+          token: ${{ secrets.GH_ACCESS_TOKEN }}
+          path: ./upload-google-play
       - name: Upload on PlayStore
-        uses: r0adkll/upload-google-play@v1.0.15
+        uses: ./upload-google-play
         with:
           serviceAccountJsonPlainText: ${{ secrets.SERVICE_ACCOUNT_JSON }}
           packageName: ${{ env.PACKAGE_NAME }}
@@ -293,9 +321,16 @@ jobs:
           target_branch: master
           github_token: ${{ env.GITHUB_TOKEN }}
 
+      - name: Get action repository
+        uses: actions/checkout@v3
+        with:
+          repository: grofers/repository-dispatch
+          ref: v1.0.0
+          token: ${{ secrets.GH_ACCESS_TOKEN }}
+          path: ./repository-dispatch
       - name: Dispatch merge release to master to sub repositories
         if: ${{ env.IS_BETA == 'false' && env.QD_BRANCH != 'master' }}
-        uses: peter-evans/repository-dispatch@v2
+        uses: ./repository-dispatch
         with:
           token: ${{ secrets.GH_ADMIN_TOKEN }}
           event-type: merge-to-master
