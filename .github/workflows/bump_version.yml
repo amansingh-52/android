@@ -31,8 +31,15 @@ jobs:
     runs-on: self-hosted
 
     steps:
+      - name: Get action repository
+        uses: actions/checkout@v3
+        with:
+          repository: grofers/cancel-workflow-action
+          ref: v1.0.0
+          token: ${{ secrets.GH_ACCESS_TOKEN }}
+          path: ./cancel-workflow-action
       - name: Cancel previous job
-        uses: styfle/cancel-workflow-action@0.8.0
+        uses: ./cancel-workflow-action
         with:
           ignore_sha: true
 
@@ -58,8 +65,15 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r ci-cd/py_requirements.txt
 
+      - name: Get action repository
+        uses: actions/checkout@v3
+        with:
+          repository: grofers/ghaction-import-gpg
+          ref: v1.0.0
+          token: ${{ secrets.GH_ACCESS_TOKEN }}
+          path: ./ghaction-import-gpg
       - name: Import GPG key
-        uses: crazy-max/ghaction-import-gpg@v5
+        uses: ./ghaction-import-gpg
         with:
           gpg_private_key: ${{ secrets.GA_GPG_PRIVATE }}
           git_config_global: true
