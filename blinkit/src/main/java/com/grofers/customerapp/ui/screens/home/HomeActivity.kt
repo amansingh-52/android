@@ -306,12 +306,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 	override fun onRestart() {
 		super.onRestart()
-		splashUtils.stopSplash(binding, isFeedShown)
+		splashUtils.stopSplash(binding.splash, isFeedShown)
 	}
 
 	private fun registerReceivers() {
 		AeroBar.addAeroBarObservable(this)
-		splashUtils.setSplashListener(this)
 	}
 
 	private fun trackAppLaunch() {
@@ -482,7 +481,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		QuickDeliveryLib.getStackManager().startStack(QuickDeliveryLib.SDK_ROOT_STACK)
 		defaultNavigationBarColor = window.navigationBarColor
 		window.navigationBarColor = ResourceUtils.getColor(R.color.splash_color)
-		splashUtils.startSplash(binding, this)
+		splashUtils.startSplash(this, binding.splash, this)
 	}
 
 	private fun setUpObservers() {
@@ -590,6 +589,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 					)
 				}
 				ProfileBanner.referralProperties = t?.referralProperties
+				splashUtils.handleSplashAdsData(t?.splashAds)
 			}
 		})
 	}
@@ -803,7 +803,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private fun onFeedShown() {
 		currentStatusBarConfig?.takeIf { !isFeedShown }?.let { configureStatusBar(it) }
 		isFeedShown = true
-		splashUtils.stopSplash(binding, isFeedShown)
+		splashUtils.stopSplash(binding.splash, isFeedShown)
 		window.navigationBarColor = Color.parseColor(
 			String.format(
 				"#%06X", 0xFFFFFF and defaultNavigationBarColor
@@ -867,7 +867,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	}
 
 	override fun onDestroy() {
-		splashUtils.stopSplash(binding, isFeedShown)
+		splashUtils.stopSplash(binding.splash, isFeedShown)
 		super.onDestroy()
 		BlinkitAnalyticsLibCommunicatorImpl.onDestroy()
 		AeroBar.removeAeroBarObservables(this)

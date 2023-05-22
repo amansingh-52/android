@@ -4,8 +4,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsCode.common.configCall.ConfigRepo
-import com.blinkit.blinkitCommonsCode.common.models.PrefetchMediaData
-import com.blinkit.blinkitCommonsCode.common.models.PrefetchMediaType
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
 import com.blinkit.blinkitCommonsKit.base.api.Constants
@@ -30,12 +28,12 @@ import com.grofers.customerapp.common.feedCall.AppFeedRepo
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.quickdelivery.QuickDeliveryLib
+import com.grofers.quickdelivery.base.PrefetchMediaHelper
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.cart.appinformation.AppInformationRepository
 import com.grofers.quickdelivery.service.store.informationStripRuleset.actions.InformationStripRulesAction
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.helpers.isNullOrEmpty
-import com.zomato.ui.lib.utils.ExoPlayerVideoCaching
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -65,8 +63,6 @@ object ConfigCall {
 	fun getAppConfigRefreshFlow(): StateFlow<Pair<PrimaryConfigData, FetchConfigState>?> {
 		return appConfigRefreshFlow
 	}
-
-	val secondaryMutableConfigFetched = MutableLiveData(false)
 
 	private val secondaryMutableConfigData = MutableLiveData<SecondaryConfigData?>()
 
@@ -116,7 +112,7 @@ object ConfigCall {
 			val primaryConfigCall = async { getConfig(shouldFetchAddressInConfig(fetchConfigState), selectedAddress) }
 			val feedApiParams = ApiParams(url = CwConstants.Api.FEED_PATH, showLoader = false)
 			prefetchJob?.cancel()
-			prefetchJob = launch { prefetchLayoutData(fetchConfigState) }
+			prefetchJob = launch { prefetchLayoutData() }
 			val feedCall = async {
 				if (shouldFetchFeedInParallelWithConfig(fetchConfigState)) {
 					getFeed(feedApiParams)
@@ -169,19 +165,12 @@ object ConfigCall {
 		}
 	}
 
-	private suspend fun handleNsaConfig(
-		selectedAddress: Address?
-	) {
+	private suspend fun handleNsaConfig(selectedAddress: Address?) {
 		// Update previously selected address back into app
 		LocationHelper.saveAddress(selectedAddress)
-		fetchPrimaryConfigAndFeed(
-			FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION,
-			null,
-		)
+		fetchPrimaryConfigAndFeed(FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION, null)
 		fetchSecondaryConfig(
-			PreferencesManager.get(
-				CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS, "0"
-			)
+			PreferencesManager.get(CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS, "0")
 		)
 		refetchLocationChangeConfigCount++
 	}
@@ -201,7 +190,7 @@ object ConfigCall {
 				)
 			}
 		}
-		preCacheVideos(configData.prefetchMediaData)
+		PrefetchMediaHelper.cacheMedia(configData.prefetchMediaData)
 		appConfigRefreshFlow.emit(Pair(configData, fetchConfigState))
 		addEnabledFeaturesInAnalytics(configData)
 		PreferencesManager.putString(CommonLib.MERCHANT_ID, configData.merchantId.toString())
@@ -216,20 +205,7 @@ object ConfigCall {
 		}
 	}
 
-	private fun preCacheVideos(prefetchMediaDataList: List<PrefetchMediaData>?) {
-		try {
-			val prefetchVideoUrlList = prefetchMediaDataList
-				?.filter { it.mediaType == PrefetchMediaType.VIDEO }
-				?.reduce { acc, prefetchMediaData ->
-					PrefetchMediaData(acc.mediaType, acc.urls.orEmpty() + prefetchMediaData.urls.orEmpty())
-				}?.urls?.toMutableList()
-			ExoPlayerVideoCaching.preCacheVideos(prefetchVideoUrlList)
-		} catch (e: Exception) {
-			Timber.e(e)
-		}
-	}
-
-	private suspend fun prefetchLayoutData(fetchConfigState: FetchConfigState) {
+	private suspend fun prefetchLayoutData() {
 		withContext(Dispatchers.IO) {
 			try {
 				launch {
@@ -243,16 +219,6 @@ object ConfigCall {
 			}
 		}
 		globalStore.dispatch(InformationStripRulesAction.MakeAppInfoCall(CartDataProvider.getCartId()))
-	}
-
-	private fun shouldPrefetchLayouts(fetchConfigState: FetchConfigState): Boolean {
-		return (fetchConfigState in listOf(
-			FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION,
-			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS,
-			FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE,
-			FetchConfigState.ONBOARDING_LOGIN,
-			FetchConfigState.ONBOARDING_LOCATION,
-		))
 	}
 
 	private suspend fun fetchEmptySearch() {
@@ -294,13 +260,10 @@ object ConfigCall {
 	suspend fun fetchSecondaryConfig(params: String) {
 		val secondaryConfigData = configRepo.fetchSecondaryConfig(params)
 		secondaryConfigData?.let {
-			secondaryMutableConfigFetched.postValue(true)
 			secondaryMutableConfigData.postValue(secondaryConfigData)
 			it.userLogProperties?.forEach { map ->
 				FirebaseCrashLogger.setKey(map.key, map.value)
 			}
-		} ?: run {
-			secondaryMutableConfigFetched.postValue(false)
 		}
 	}
 
