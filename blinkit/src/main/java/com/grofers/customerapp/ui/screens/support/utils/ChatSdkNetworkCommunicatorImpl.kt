@@ -1,12 +1,12 @@
 package com.grofers.customerapp.ui.screens.support.utils
 
 import android.util.Pair
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.grofers.customerapp.BuildConfig
 import com.zomato.chatsdk.init.ChatSdkNetworkCommunicator
 
 object ChatSdkNetworkCommunicatorImpl: ChatSdkNetworkCommunicator {
 
-	const val CLIENT_ID_CHAT = "blinkit_android"
 	override fun getApiServer(): String? {
 		return null
 	}
@@ -36,6 +36,6 @@ object ChatSdkNetworkCommunicatorImpl: ChatSdkNetworkCommunicator {
 	}
 
 	override fun getNetworkClientId(): String {
-		return CLIENT_ID_CHAT
+		return NetworkConstants.HeaderValues.CLIENT_ID
 	}
 }

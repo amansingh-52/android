@@ -31,6 +31,7 @@ import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
+import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil.ERROR_TRACKING_KEYS
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
@@ -42,6 +43,7 @@ import com.blinkit.commonWidgetizedUiKit.init.CwUiKitInitializer
 import com.blinkit.commonWidgetizedUiKit.init.interfaces.CwUiKitInitCallback
 import com.blinkit.commonWidgetizedUiKit.models.page.response.CwBasePageResponse
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.updater.payloads.base.ISnippetListUpdater
+import com.blinkit.commonWidgetizedUiKit.ui.view.adapterupdater.helpers.SnippetUpdateHelper.SnippetUpdatePayload
 import com.blinkit.network.NetworkKit
 import com.blinkit.network.preferences.interfaces.NetworkKitPreferences
 import com.clevertap.android.sdk.ActivityLifecycleCallback
@@ -65,6 +67,7 @@ import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
 import com.grofers.customerapp.common.BlinkitDatabaseManager
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
@@ -94,7 +97,9 @@ import com.grofers.customerapp.uikit.initialize
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.quickdelivery.QuickDeliveryLib
+import com.grofers.quickdelivery.base.PrefetchMediaHelper
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.InitModel
@@ -122,7 +127,6 @@ import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
-import com.zomato.ui.lib.utils.ExoPlayerVideoCaching
 import com.zomato.zimageloader.ZImageLoader
 import dagger.hilt.EntryPoint
 import dagger.hilt.EntryPoints
@@ -141,6 +145,7 @@ import kotlinx.coroutines.withContext
 import payments.zomato.paymentkit.common.PaymentsGlobalStore
 import timber.log.Timber
 import java.lang.reflect.Type
+import java.util.concurrent.CancellationException
 import javax.inject.Inject
 
 @HiltAndroidApp
@@ -159,6 +164,9 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 	@Inject
 	lateinit var inAppUpdateUtils: InAppUpdateUtils
+
+	@Inject
+	lateinit var splashUtils: SplashUtils
 
 	private val quickDeliveryInitModel by lazy {
 		InitModel(
@@ -198,8 +206,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		object: CwUiKitInitCallback {
 			override fun getDataFromType(type: String): Type? = SnippetCurator.getDataFromType(type)
 
-			override fun getUpdatedSnippetData(data: UniversalRvData, updaterData: Any): UniversalRvData? =
-				SnippetUpdater.getUpdatedSnippetData(data, updaterData)
+			override fun getSnippetUpdatePayload(data: UniversalRvData, updaterData: Any): SnippetUpdatePayload? =
+				SnippetUpdater.getSnippetUpdatePayload(data, updaterData)
 
 			override suspend fun getTransformedPage(response: JsonElement, apiParams: ApiParams): CwBasePageResponse? =
 				UniversalPageTransformer().transformPage(response, apiParams)
@@ -208,7 +216,10 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				EmptySearchUtils().getSnippetListUpdaterForEmptySearchSnippet(storedSearchStrings)
 
 			override fun getCartStripHeightChangeFlow(): Flow<Int> {
-				return merge(flow { emit(InformationStripHelper.getScreenBottomPadding()) }, InformationStripHelper.getBottomContentHeight().map { InformationStripHelper.getScreenBottomPadding(it) })
+				return merge(flow { emit(InformationStripHelper.getScreenBottomPadding()) },
+					InformationStripHelper
+						.getBottomContentHeight()
+						.map { InformationStripHelper.getScreenBottomPadding(it) })
 			}
 		}
 	}
@@ -217,16 +228,18 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		object: QuickDeliverySDKCallback {
 
 			override fun logApiException(apiExceptionData: ApiExceptionData) {
-				val map = hashMapOf<String, Any?>()
-				map.putAll(apiExceptionData.params)
-				map[com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME] = "Http Error"
-				map["message"] = apiExceptionData.throwable?.stackTraceToString() ?: AnalyticsDefaultValue.STRING.value
-				InteractionAnalytics.trackAction(map)
+				if (apiExceptionData.throwable !is CancellationException) {
+					val map = hashMapOf<String, Any?>()
+					map.putAll(apiExceptionData.params)
+					map[com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME] = EventConstants.Name.HTTP_ERROR
+					map[EventConstants.Key.Login.MESSAGE] = apiExceptionData.throwable?.stackTraceToString() ?: AnalyticsDefaultValue.STRING.value
+					InteractionAnalytics.trackAction(map)
+				}
 				val logMessage = String.format(
 					"%s | %s | %s",
 					"NETWORK ERROR",
 					apiExceptionData.params[NetworkLoggingUtil.STATUS_CODE],
-					apiExceptionData.params["endpoint"]
+					apiExceptionData.params[ERROR_TRACKING_KEYS.ENDPOINT]
 				)
 				Timber.i(logMessage)
 			}
@@ -411,6 +424,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			BasePreferencesManager.Initialize(this)
 
+			splashUtils.prefetchActiveSplashAd(this)
+
 			DeviceInfo.getAndroidId()
 
 			setUserIdInCrashLogger()
@@ -439,7 +454,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			PaymentsGlobalStore.initCommunicator(PaymentSdkCommunicatorImpl())
 
 			CwUiKitInitializer.init(cwUIKitInitCallback)
-			ExoPlayerVideoCaching.init(this)
+			PrefetchMediaHelper.init(this)
 			fetchFirebaseInstanceId()
 			BlinkitAnalyticsLib.addHostClients(
 				listOf(

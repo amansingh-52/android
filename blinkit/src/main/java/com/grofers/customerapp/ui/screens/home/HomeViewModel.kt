@@ -64,16 +64,12 @@ class HomeViewModel @Inject constructor(): BaseViewModel() {
 	) {
 		viewModelScope.launch(apiCoroutineContext) {
 			viewModelScope.launch(apiCoroutineContext) {
-				ConfigCall.fetchPrimaryConfigAndFeed(
-					fetchConfigState, selectedAddress
-				)
+				ConfigCall.fetchPrimaryConfigAndFeed(fetchConfigState, selectedAddress)
 			}
 			viewModelScope.launch(apiCoroutineContext) {
 				ConfigCall.fetchSecondaryConfig(
-					PreferencesManager.get(
-						CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS, "0"
-					)
-				)
+                    PreferencesManager.get(CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS, "0")
+                )
 			}
 		}
 	}

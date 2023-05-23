@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest
-	xmlns:android="http://schemas.android.com/apk/res/android"
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:tools="http://schemas.android.com/tools"
 	package="com.grofers.customerapp">
 
@@ -16,6 +15,7 @@
 			<category android:name="android.intent.category.BROWSABLE"/>
 			<data android:scheme="@string/scheme_https"/>
 		</intent>
+
 		<package android:name="com.google.android.talk"/>
 		<package android:name="com.google.android.apps.docs"/>
 		<package android:name="com.google.android.gm"/>
@@ -119,22 +119,21 @@
 		</provider>
 		<activity
 			android:name=".ui.screens.NotificationActivity"
-			android:screenOrientation="portrait"
-			android:exported="false"/>
-		<!-- Truecaller SDK partner key -->
-		<meta-data
-			android:name="com.truecaller.android.sdk.PartnerKey"
-			android:value="@string/truecaller_key"/>
+			android:exported="false"
+			android:screenOrientation="portrait"/>
+		<!-- Truecaller SDK partner key -->		<meta-data
+		android:name="com.truecaller.android.sdk.PartnerKey"
+		android:value="@string/truecaller_key"/>
 
 		<activity
 			android:name=".ui.screens.profile.views.ProfileActivity"
-			android:screenOrientation="portrait"
-			android:exported="false"/>
+			android:exported="false"
+			android:screenOrientation="portrait"/>
 		<activity
 			android:name=".ui.screens.splash.SplashActivity"
-			android:screenOrientation="portrait"
 			android:exported="true"
 			android:launchMode="singleTop"
+			android:screenOrientation="portrait"
 			android:theme="@style/SplashTheme">
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN"/>
@@ -179,12 +178,14 @@
 			<!-- Appsflyer App Links -->
 			<intent-filter android:autoVerify="true">
 				<action android:name="android.intent.action.VIEW"/>
+
 				<category android:name="android.intent.category.DEFAULT"/>
 				<category android:name="android.intent.category.BROWSABLE"/>
+
 				<data
-					android:scheme="https"
 					android:host="blinkit.onelink.me"
-					android:pathPrefix="/z75u"/>
+					android:pathPrefix="/z75u"
+					android:scheme="https"/>
 				<data
 					android:host="blinit.onelink.me"
 					android:pathPrefix="/9ngH"
@@ -194,26 +195,26 @@
 		</activity>
 		<activity
 			android:name=".ui.screens.home.HomeActivity"
-			android:screenOrientation="portrait"
 			android:exported="false"
 			android:launchMode="singleTask"
+			android:screenOrientation="portrait"
 			tools:node="merge"/>
 		<activity
 			android:name=".ui.screens.address.map.MapActivity"
-			android:screenOrientation="portrait"
 			android:exported="false"
+			android:screenOrientation="portrait"
 			android:theme="@style/QDTheme.NoActionBar"
 			tools:node="merge"/>
 		<activity
 			android:name=".ui.screens.login.ActivityLogin"
-			android:screenOrientation="portrait"
 			android:exported="false"
+			android:screenOrientation="portrait"
 			android:windowSoftInputMode="adjustResize"
 			tools:node="merge"/> <!-- suppress AndroidDomInspection -->
 		<activity
 			android:name=".ui.screens.address.userAddresses.views.UserAddressesActivity"
-			android:screenOrientation="portrait"
 			android:exported="true"
+			android:screenOrientation="portrait"
 			android:theme="@style/BTheme.NoActionBar.LightStatusBar"
 			tools:node="merge"/>
 		<activity
@@ -224,26 +225,26 @@
 			tools:node="merge"/>
 		<activity
 			android:name=".ui.screens.support.views.CustomerSupportActivity"
-			android:screenOrientation="portrait"
 			android:exported="false"
+			android:screenOrientation="portrait"
 			android:windowSoftInputMode="adjustResize"
 			tools:node="merge"/> <!-- suppress AndroidDomInspection -->
 		<activity
 			android:name=".ui.screens.aboutUs.AboutUsActivity"
-			android:screenOrientation="portrait"
 			android:exported="false"
+			android:screenOrientation="portrait"
 			tools:node="merge"/>
 		<activity
 			android:name=".ui.screens.wallet.views.WalletActivity"
-			android:screenOrientation="portrait"
 			android:exported="false"
+			android:screenOrientation="portrait"
 			android:theme="@style/BTheme.NoActionBar.LightStatusBar"/>
 
 		<activity
 			android:name=".ui.screens.nonServiceableView.NonServiceableViewActivity"
-			android:screenOrientation="portrait"
 			android:exported="false"
 			android:launchMode="singleTask"
+			android:screenOrientation="portrait"
 			android:theme="@style/QDTheme.NoActionBar"/>
 
 		<activity
@@ -256,6 +257,13 @@
 			android:exported="true"
 			android:screenOrientation="portrait"
 			android:theme="@style/QDTheme.NoActionBar">
+			<intent-filter android:label="@string/print_external_sharing_text">
+				<action android:name="android.intent.action.SEND"/>
+				<category android:name="android.intent.category.DEFAULT"/>
+				<data android:mimeType="image/jpeg"/>
+				<data android:mimeType="image/jpg"/>
+				<data android:mimeType="application/pdf"/>
+			</intent-filter>
 			<intent-filter android:label="@string/print_external_sharing_text">
 				<action android:name="android.intent.action.SEND_MULTIPLE"/>
 				<category android:name="android.intent.category.DEFAULT"/>
