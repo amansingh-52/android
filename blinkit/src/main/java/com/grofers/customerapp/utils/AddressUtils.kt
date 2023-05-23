@@ -9,6 +9,7 @@ import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
 import com.google.android.gms.maps.model.LatLng
@@ -83,11 +84,15 @@ object AddressUtils {
 				}
 			}
 		} else {
-			address?.displayLineFirst?.let {
+			address?.displayAddressLine?.getNotEmpty()?.let {
 				displayString.add(it)
-			}
-			address?.displayLineSecond?.let {
-				displayString.add(it)
+			} ?: kotlin.run {
+				address?.displayLineFirst?.let {
+					displayString.add(it)
+				}
+				address?.displayLineSecond?.let {
+					displayString.add(it)
+				}
 			}
 		}
 		return displayString.joinToString(separator = ", ")
@@ -395,6 +400,14 @@ object AddressUtils {
 				)
 			}
 		}
+	}
+
+	fun getMandatoryPhoneFieldValidity(text: String?): Boolean {
+		return text?.length !in 0 until  CommonUtils.REQUIRED_PHONE_LENGTH
+	}
+
+	fun getOptionalPhoneFieldValidity(text: String?): Boolean {
+		return text?.length !in 1 until CommonUtils.REQUIRED_PHONE_LENGTH
 	}
 }
 

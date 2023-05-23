@@ -1,6 +1,8 @@
 package com.grofers.customerapp.utils
 
 import android.content.Context
+import android.os.Build.VERSION
+import android.os.Build.VERSION_CODES
 import android.os.Bundle
 import android.telephony.TelephonyManager
 import android.text.SpannableString
@@ -12,6 +14,7 @@ import android.text.method.LinkMovementMethod
 import android.text.style.ClickableSpan
 import android.util.Patterns
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
@@ -22,12 +25,21 @@ import com.google.android.gms.auth.api.credentials.HintRequest
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.customerapp.R
+import com.grofers.customerapp.R.color
+import com.grofers.customerapp.R.dimen
+import com.grofers.customerapp.R.string
 import com.grofers.customerapp.base.interfaces.ChangeFragment
+import com.grofers.customerapp.base.roundedRectBgDrawableWithStrokeAndFeedback
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.databinding.ZomatoLoginCardLayoutBinding
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.screens.login.FragmentLogin
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.ui.atomiclib.data.CornerRadiusData
+import com.zomato.ui.atomiclib.utils.clipView
+import com.zomato.ui.atomiclib.utils.getCornerArray
+import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawableWithStroke
 import payments.zomato.paymentkit.nativeotp.view.DottedUnderlineSpan
 import timber.log.Timber
 
@@ -40,6 +52,7 @@ object LoginSignUpUtils {
 	const val PLUS = "+"
 	const val INDIA_TELEPHONY_CODE = "91"
 	var requiresLogin: Boolean = false
+	var zLoginEnabled = false
 
 	@JvmStatic
 	fun fetchLoginHints(fragment: Fragment) {
@@ -194,6 +207,67 @@ object LoginSignUpUtils {
 		}
 		textView.setText(finalSpanBuilderStr, TextView.BufferType.SPANNABLE)
 		textView.movementMethod = LinkMovementMethod.getInstance()
+	}
+
+	fun ZomatoLoginCardLayoutBinding.setup(zLoginButtonClickListener: View.OnClickListener, phoneLoginTextClickListener: View.OnClickListener) {
+		container.apply {
+			setPartiallyRoundedRectangleBackgroundDrawableWithStroke(
+				ResourceUtils.getColor(R.color.sushi_color_white),
+				getCornerArray(
+					CornerRadiusData(isRounded = true),
+					cornerRadius = ResourceUtils.getDimension(dimen.sushi_spacing_base)
+				),
+				ResourceUtils.getColor(R.color.sushi_grey_200),
+				ResourceUtils.getDimensionPixelOffset(R.dimen.dimen_point_five)
+			)
+			clipView(this, ResourceUtils.getDimension(dimen.sushi_spacing_base), 0)
+			outlineProvider = ViewOutlineProvider.BACKGROUND
+			clipToOutline = true
+			elevation = ResourceUtils.getDimension(R.dimen.dimen_2)
+			if (VERSION.SDK_INT >= VERSION_CODES.P) {
+				outlineSpotShadowColor = ResourceUtils.getColor(R.color.sushi_grey_200)
+				elevation = ResourceUtils.getDimension(R.dimen.sushi_spacing_base)
+			}
+		}
+
+		shimmer.apply {
+			elevation = container.elevation + 1
+			if (VERSION.SDK_INT >= VERSION_CODES.P) {
+				outlineSpotShadowColor = ResourceUtils.getColor(R.color.sushi_grey_200)
+			}
+			background = container.background
+		}
+
+		loginButtonImage.setImageDrawable(ResourceUtils.getDrawable(R.drawable.zomato))
+
+		zLoginButton.apply {
+			roundedRectBgDrawableWithStrokeAndFeedback(
+				backgroundColor = ResourceUtils.getColor(color.sushi_red_500),
+				cornerRadius = ResourceUtils.getDimension(R.dimen.sushi_spacing_base),
+				strokeColor = ResourceUtils.getColor(color.sushi_red_500),
+				rippleColor = ResourceUtils.getColor(color.sushi_red_600)
+			)
+			clipView(this, ResourceUtils.getDimension(dimen.sushi_spacing_base), 0)
+			setOnClickListener(zLoginButtonClickListener)
+		}
+
+		phonenumberLogin.apply {
+			val dottedUnderlineSpan = DottedUnderlineSpan(
+				ResourceUtils.getColor(color.sushi_green_700),
+				ResourceUtils.getString(string.phone_number_choice_text),
+				context
+			)
+			val finalSpanBuilderStr = SpannableStringBuilder(ResourceUtils.getString(string.phone_number_choice_text))
+			finalSpanBuilderStr.setSpan(
+				dottedUnderlineSpan,
+				0,
+				ResourceUtils.getString(string.phone_number_choice_text).length,
+				Spanned.SPAN_INCLUSIVE_EXCLUSIVE
+			)
+			setText(finalSpanBuilderStr, TextView.BufferType.SPANNABLE)
+			setOnClickListener(phoneLoginTextClickListener)
+		}
+
 	}
 
 	fun logoutUser(deleteCart: Boolean) {

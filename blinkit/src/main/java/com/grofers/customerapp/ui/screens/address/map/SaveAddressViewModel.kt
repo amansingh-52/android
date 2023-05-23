@@ -110,6 +110,7 @@ class SaveAddressViewModel(
 				}
 			}
 		}
+		toastMessageLd.value = ""
 	}
 
 	override fun onAddressTagTextChanged(tag: AddressTag, value: String) {

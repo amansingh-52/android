@@ -307,7 +307,8 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 			currentId == ID_COMPLETE_REGISTRATION -> {
 				isOpenedFromBackPress = true
 				hideKeyboard(this)
-				loadFragment(verificationBundle, ID_NU_LOGIN, TAG_TAKE_PHONE_NUMBER)
+				currentId = ID_NU_LOGIN
+				supportFragmentManager.popBackStack()
 			}
 			loginArgumentsModel.source == LoginEntrySource.APP_LAUNCH -> {
 				setResult(CODE_FINISH)
@@ -343,7 +344,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 					fragment.arguments = bundle
 					getForwardAnimatedFragmentTransaction(
 						supportFragmentManager
-					).replace(R.id.login_container, fragment, tag).commit()
+					).replace(R.id.login_container, fragment, tag).addToBackStack(tag).commit()
 				}
 			}
 			ID_ABOUT_US_DETAIL -> {

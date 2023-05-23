@@ -361,15 +361,43 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(
 		fieldsValidityStateLd.value = areTextFieldsValid() && areTagFieldsValid()
 	}
 
-	private fun areTextFieldsValid(): Boolean {
-		selectedFieldTemplate?.fields?.forEach { field ->
-			field.textfield?.takeIf { it.isOptional == false }?.apply {
-				if (TextUtils.isEmpty(value?.text) || field.id?.lowercase() == AddressTextFieldView.INPUT_FIELD_PHONE_ID && value?.text?.length != CommonUtils.REQUIRED_PHONE_LENGTH) {
+	private fun isPhoneFieldValid(field: Field): Boolean {
+		return when (field.textfield?.isOptional) {
+			true -> AddressUtils.getOptionalPhoneFieldValidity(field.textfield?.value?.text)
+			false -> AddressUtils.getMandatoryPhoneFieldValidity(field.textfield?.value?.text)
+			else -> true
+		}
+	}
+
+	private fun isDefaultFieldValid(field: Field): Boolean {
+		field.textfield
+			?.takeIf { it.isOptional == false }
+			?.apply {
+				if (TextUtils.isEmpty(value?.text)) {
 					return false
 				}
 			}
+		return true
+	}
+
+	private fun areTextFieldsValid(): Boolean {
+		selectedFieldTemplate?.fields?.forEach { field ->
+			if(!isSpecificFieldValid(field)) {
+				return false
+			}
 		}
 		return true
+	}
+
+	private fun isSpecificFieldValid(field: Field): Boolean {
+		return when (field.id?.lowercase()) {
+			AddressTextFieldView.INPUT_FIELD_PHONE_ID -> {
+				isPhoneFieldValid(field)
+			}
+			else -> {
+				isDefaultFieldValid(field)
+			}
+		}
 	}
 
 	private fun areTagFieldsValid(): Boolean {
@@ -419,24 +447,17 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(
 	}
 
 	fun scrollToFirstInvalidField(shakeTag: Boolean) {
-		var isFirstField = true
 		selectedFieldTemplate?.fields?.forEach { field ->
-			field.textfield?.takeIf { it.isOptional == false }?.apply {
-				if (TextUtils.isEmpty(value?.text) || (field.id?.lowercase() == AddressTextFieldView.INPUT_FIELD_PHONE_ID && value?.text?.length != CommonUtils.REQUIRED_PHONE_LENGTH)) {
-					if (isFirstField) {
-						checkAndScrollField(field)
-						isFirstField = false
-					}
-				}
+			if (!isSpecificFieldValid(field)) {
+				checkAndScrollToField(field)
+				return
 			}
 			if (shakeTag) {
 				field.locationTag?.let {
 					initialLocationTag?.takeIf { it.isOptional == false }?.apply {
 						if (tags?.firstOrNull { option -> option.isSelected == true } == null) {
-							if (isFirstField) {
-								checkAndScrollField(field)
-								isFirstField = false
-							}
+							checkAndScrollToField(field)
+							return
 						}
 					}
 				}
@@ -444,7 +465,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(
 		}
 	}
 
-	private fun checkAndScrollField(field: Field) {
+	private fun checkAndScrollToField(field: Field) {
 		val idx = addressFieldsLd.value?.indexOfFirst {
 			when (it) {
 				is AddressField -> {

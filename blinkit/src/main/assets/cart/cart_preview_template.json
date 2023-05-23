@@ -1,0 +1,316 @@
+{
+	"is_success": true,
+	"response": {
+		"page_level_components": {
+			"sticky": {
+				"footer_snippet_models": [
+					{
+						"snippet": {
+							"data": {
+								"click_action": {
+									"type": "dismiss_bottom_sheet"
+								},
+								"button_data": {
+									"size": "large",
+									"type": "solid",
+									"text": "Proceed",
+									"click_action": {
+										"blinkit_deeplink": {
+											"url": "grofers://cart"
+										},
+										"type": "blinkit_deeplink"
+									},
+									"secondary_click_actions": [{
+										"type": "dismiss_bottom_sheet"
+									}]
+								},
+								"expanded_state": true
+							},
+							"tracking": {
+								"widget_meta": {
+									"widget_id": "cart-strip-v2"
+								},
+								"click_map": {
+									"event_name": "Cart Footer Strip Clicked"
+								},
+								"common_attributes": {
+									"widget_position": 2
+								},
+								"entry_source_map": {
+									"entry_source_id": "cart-strip-v2"
+								},
+								"impression_map": {
+									"event_name": "Cart Footer Strip Shown"
+								},
+								"interactions_map": {
+									"BUTTON_CTA": {
+										"event_source_identifier": "BUTTON_CTA"
+									},
+									"CHECKOUT_STRIP": {
+										"event_source_identifier": "CHECKOUT_STRIP"
+									}
+								}
+							},
+							"widget_type": "cart_strip_v2_vr",
+							"layout_config": {}
+						},
+						"layout_config": null
+					}
+				]
+			}
+		},
+		"snippet_list_updater_data": {
+			"dependent_snippets": {
+				"type": "remove_snippets",
+				"payload": {
+					"snippet_ids_to_remove": [
+						"unavailable",
+						"oos"
+					]
+				}
+			}
+		},
+		"layout_config": {
+			"bg_color": {
+				"tint": "50",
+				"type": "indigo"
+			}
+		},
+		"snippets": [
+			{
+				"data": {
+					"identity": {
+						"id": "unavailable"
+					},
+					"container_layout_config": {
+						"stroke_color": {
+							"tint": "200",
+							"type": "red"
+						},
+						"bg_color": {
+							"tint": "100",
+							"type": "red"
+						},
+						"padding": "0,0,0,12",
+						"stroke_width": 1,
+						"corner_radius": 16
+					},
+					"items": [
+						{
+							"widget_type": "image_text_vr_type_header",
+							"tracking": {
+								"widget_meta": {
+									"widget_name": "image_text_vr_type_header"
+								},
+								"impression_map": {
+									"event_name": "Item Unavailable Widget Shown"
+								},
+								"click_map": {
+									"event_name": "Item Unavailable Widget Clicked",
+									"event_source_identifier": "close button"
+								}
+							},
+							"data": {
+								"identity": {
+									"id": "unavailable"
+								},
+								"title": {
+									"color": {
+										"tint": "700",
+										"type": "red"
+									},
+									"text": "This item is temporarily unavailable",
+									"font": {
+										"weight": "extrabold",
+										"size": "500"
+									}
+								},
+								"card_bg_color": {
+									"tint": "100",
+									"type": "red"
+								},
+								"padding": "12,12,12,8",
+								"radius": 0,
+								"right_icon": {
+									"color": {
+										"tint": "500",
+										"type": "grey"
+									},
+									"code": "e93d",
+									"size": 20
+								},
+								"left_underlined_subtitle": {
+									"color": {
+										"tint": "800",
+										"type": "grey"
+									},
+									"text": "The store serving these items is facing high demand right now",
+									"number_of_lines": 2,
+									"font": {
+										"weight": "regular",
+										"size": "100"
+									}
+								}
+							}
+						},
+						{
+							"widget_type": "separator_v2_data",
+							"data": {
+								"color": {
+									"tint": "700",
+									"type": "white"
+								},
+								"bg_color": {
+									"tint": "100",
+									"type": "red"
+								},
+								"type": "curve",
+								"size": "small"
+							}
+						}
+					],
+					"bg_color_hex": "#FFFFFF"
+				},
+				"layout_config": {
+					"spacing": "12,12,12,0"
+				},
+				"widget_type": "grid_container_vr"
+			},
+			{
+				"data": {
+					"identity": {
+						"id": "oos"
+					},
+					"container_layout_config": {
+						"stroke_color": {
+							"tint": "200",
+							"type": "red"
+						},
+						"bg_color": {
+							"tint": "100",
+							"type": "red"
+						},
+						"padding": "0,0,0,12",
+						"stroke_width": 1,
+						"corner_radius": 16
+					},
+					"items": [
+						{
+							"widget_type": "image_text_vr_type_header",
+							"tracking": {
+								"widget_meta": {
+									"widget_name": "image_text_vr_type_header"
+								},
+								"impression_map": {
+									"event_name": "Out Of Stock Widget Shown"
+								},
+								"click_map": {
+									"event_name": "Out Of Stock Widget Clicked",
+									"event_source_identifier": "close button"
+								}
+							},
+							"data": {
+								"identity": {
+									"id": "oos"
+								},
+								"title": {
+									"color": {
+										"tint": "700",
+										"type": "red"
+									},
+									"text": "Sorry! This item is not in stock",
+									"font": {
+										"weight": "extrabold",
+										"size": "500"
+									}
+								},
+								"card_bg_color": {
+									"tint": "100",
+									"type": "red"
+								},
+								"padding": "12,12,12,12",
+								"radius": 0,
+								"right_icon": {
+									"color": {
+										"tint": "500",
+										"type": "grey"
+									},
+									"code": "e93d",
+									"size": 20
+								}
+							}
+						},
+						{
+							"widget_type": "separator_v2_data",
+							"data": {
+								"color": {
+									"tint": "700",
+									"type": "white"
+								},
+								"bg_color": {
+									"tint": "100",
+									"type": "red"
+								},
+								"type": "curve",
+								"size": "small"
+							}
+						}
+					],
+					"bg_color_hex": "#FFFFFF"
+				},
+				"layout_config": {
+					"spacing": "12,12,12,0"
+				},
+				"widget_type": "grid_container_vr"
+			},
+			{
+				"data": {
+					"identity": {
+						"id": "available"
+					},
+					"container_layout_config": {
+						"corner_radius": 16,
+						"padding": "0,16,0,12"
+					},
+					"items": [
+						{
+							"data": {
+								"title": {
+									"color": {
+										"type": "grey",
+										"tint": "900"
+									},
+									"text": "Items in your cart",
+									"font": {
+										"size": "500",
+										"weight": "extrabold"
+									}
+								},
+								"padding": "12,0,12,0"
+							},
+							"widget_type": "image_text_vr_type_header"
+						}
+					],
+					"bg_color_hex": "#FFFFFF"
+				},
+				"layout_config": {
+					"spacing": "12,12,12,12"
+				},
+				"widget_type": "grid_container_vr"
+			}
+		],
+		"page_config": {
+			"cache_config": {
+				"ttl": {
+					"resume": 90000000
+				}
+			}
+		},
+		"tracking": {
+			"event_name": "Cart Preview Bottom Sheet Visit",
+			"le_meta": {
+				"name": "Cart Preview Bottom Sheet"
+			}
+		}
+	}
+}

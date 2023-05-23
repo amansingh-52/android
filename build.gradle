@@ -126,7 +126,7 @@ ext {
 	imageLoaderVersion = '1.4.1'
 	jumbo2Version = '2.2.3'
 	mqttVersion = '0.4.2'
-	atomicUiKitVersion = '0.23.9'
+	atomicUiKitVersion = '0.23.9.1'
 	networkKitVersion = '0.14.5'
 	chatSdkVersion = '0.15.4.3'
 	sushiVersion = '1.1.7'
