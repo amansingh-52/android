@@ -246,6 +246,7 @@ jobs:
           packageName: ${{ env.PACKAGE_NAME }}
           releaseFiles: ${{ env.RELEASE_AAB_FILE_PATH }}
           userFraction: 0.01
+          status: inProgress
           track: ${{ env.PLAYSTORE_RELEASE_TRACK }}
 
       - name: Build Others with Gradle
