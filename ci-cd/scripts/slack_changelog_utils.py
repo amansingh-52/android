@@ -131,7 +131,7 @@ def merge_slack_changelogs(repository_changelogs, sub_repository_changelogs):
         changelogs_dict[team_identifier] = \
             formatted_message.encode('ascii', 'ignore').decode('ascii').encode('utf-8').decode('utf-8')
 
-        if sub_repository_changelogs.get(team_identifier):
+        if sub_repository_changelogs.get(team_identifier) is not None:
             sub_repository_changelogs.pop(team_identifier)
 
     for team_identifier, team_changelog in sub_repository_changelogs.items():
@@ -172,6 +172,6 @@ if __name__ == '__main__':
         exit(1)
 
     print(
-	    merge_slack_changelogs(get_slack_changelog(REPOSITORY, get_commits_since_previous_release(REPOSITORY)),
+        merge_slack_changelogs(get_slack_changelog(REPOSITORY, get_commits_since_previous_release(REPOSITORY)),
                                get_slack_changelog(SUB_REPOSITORY, get_commits_since_previous_release(SUB_REPOSITORY)))
     )
