@@ -12,7 +12,7 @@ import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.PermissionUtils
-import com.grofers.quickdelivery.QuickDeliveryLibCommunicatorImpl
+import com.grofers.quickdelivery.init.QuickDeliveryLib
 
 object LocationHelper {
 
@@ -32,7 +32,7 @@ object LocationHelper {
 
 	private fun sendAddressToQd(address: Address?) {
 		address?.let {
-			QuickDeliveryLibCommunicatorImpl.setNewAddress(
+			QuickDeliveryLib.setNewAddress(
 				UserAddress(
 					addressId = it.id,
 					label = it.label,
@@ -102,12 +102,12 @@ object LocationHelper {
 	}
 
 	fun canFetchDeviceLocation() = PermissionUtils.hasPermission(
-		PermissionUtils.REQUEST_LOCATION, BlinkitApplication.applicationContext()
+		PermissionUtils.REQUEST_LOCATION, BlinkitApplication.getApplicationContext()
 	) && isLocationProviderEnabled()
 
 	fun isLocationProviderEnabled(): Boolean {
 		BlinkitApplication
-			.applicationContext()
+			.getApplicationContext()
 			?.let { getSystemService(it, LocationManager::class.java) }
 			?.let { locationManager ->
 				try {

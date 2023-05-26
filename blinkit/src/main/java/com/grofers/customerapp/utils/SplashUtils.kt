@@ -235,11 +235,9 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 
 	private fun deleteSplashAdsDirectory() {
 		try {
-			BlinkitApplication.applicationContext()?.let { context ->
-				val directory = File(context.filesDir, SPLASH_ADS)
-				if (directory.exists() && getDirectorySize(directory) > SPLASH_ADS_DIRECTORY_MAX_SIZE) {
-					directory.deleteRecursively()
-				}
+			val directory = File(BlinkitApplication.getApplicationContext().filesDir, SPLASH_ADS)
+			if (directory.exists() && getDirectorySize(directory) > SPLASH_ADS_DIRECTORY_MAX_SIZE) {
+				directory.deleteRecursively()
 			}
 		} catch (e: Exception) {
 			Timber.e(e)

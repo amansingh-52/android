@@ -1,11 +1,10 @@
 package com.grofers.customerapp.ui.screens.feedingIndiaReceipt
 
 import com.blinkit.blinkitCommonsKit.network.RetrofitRepo
-import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import javax.inject.Inject
 
 class FeedingIndiaReceiptRepository @Inject constructor(): RetrofitRepo<FeedingIndiaReceiptApi>(
-	FeedingIndiaReceiptApi::class.java, TAG = NetworkConstants.BLINKIT_TAG
+	FeedingIndiaReceiptApi::class.java
 ) {
 
 	suspend fun getReceiptSummationStatus(): FeedingIndiaReceiptResponseBody {

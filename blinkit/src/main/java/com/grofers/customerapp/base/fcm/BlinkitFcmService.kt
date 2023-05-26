@@ -79,7 +79,7 @@ class BlinkitFcmService: BaseFcmService() {
 	}
 
 	private fun showDefaultNotification(payload: HashMap<String, String>) {
-		val context = BlinkitApplication.applicationContext()
+		val context = BlinkitApplication.getApplicationContext()
 
 		val notificationTypeId = payload[TYPE_ID]?.toIntOrNull() ?: 0
 
