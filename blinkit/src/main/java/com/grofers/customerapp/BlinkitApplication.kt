@@ -399,7 +399,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			}
 
 			override fun onCartItemUpdated(items: List<CartItem>?) {
-				CartPreviewPageTransformer.convertResponse(items)
+				CartPreviewPageTransformer.transformData(items)
 			}
 		}
 	}
