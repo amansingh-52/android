@@ -17,7 +17,6 @@ import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.api.BaseRepository
 import com.blinkit.blinkitCommonsKit.base.api.interfaces.RvListHolder
 import com.blinkit.blinkitCommonsKit.models.ApiParams
-import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTag
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTagField
@@ -70,9 +69,7 @@ import retrofit2.Callback
 import retrofit2.Response
 import timber.log.Timber
 
-class LocationRepo: BaseRepository<AddressList, LocalityApi>(
-	LocalityApi::class.java, NetworkConstants.BLINKIT_TAG
-) {
+class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.java) {
 
 	private var deviceLocation = DeviceLocation
 	private var remoteConfigUtils = RemoteConfigUtils()
@@ -101,13 +98,10 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(
 	var locationService: LocationService = locationProvider.getInstance()
 
 	private fun getDefaultAddressTemplate(): AddressTemplate? {
-		return BlinkitApplication.applicationContext()?.assets
+		return BlinkitApplication.getApplicationContext().assets
 			?.open("default_address_template.json")
-			?.bufferedReader()
-			.use { it?.readText() }
-			?.let {
-				Gson().fromJson(it, AddressTemplate::class.java)
-			}
+			?.bufferedReader()?.use { it.readText() }
+			?.let { Gson().fromJson(it, AddressTemplate::class.java) }
 	}
 
 	suspend fun getLocationInfo(

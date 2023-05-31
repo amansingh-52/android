@@ -9,7 +9,7 @@ import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.grofers.quickdelivery.QuickDeliveryLib
+import com.grofers.quickdelivery.init.QuickDeliveryLib
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -23,7 +23,7 @@ object AppLogout {
 			isLogoutSuccessful = logoutRepo.fetchLogoutData().success ?: false
 		}
 		if (isLogoutSuccessful && LoginSignUpUtils.isUserLoggedIn()) {
-			QuickDeliveryLib.getQuickDeliveryCommunicator().logout()
+			QuickDeliveryLib.logout()
 			PreferencesManager.remove(NetworkConstants.Headers.ACCESS_TOKEN)
 			PreferencesManager.remove(Constants.SharedPrefsKeys.FEEDING_INDIA_BOTTOM_SHEET_STATE_SUBMITTED)
 			ConfigCall.invalidate()

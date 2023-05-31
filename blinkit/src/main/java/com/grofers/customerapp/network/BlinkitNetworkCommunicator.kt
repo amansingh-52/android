@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
+import com.blinkit.blinkitCommonsKit.network.QuickDeliveryNetworkKit
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
@@ -42,9 +43,9 @@ object BlinkitNetworkCommunicator: CoreKitMainAppCommunicator {
 	}
 
 	override fun reInitNetworkKit() {
-		BlinkitApplication.applicationContext()?.let { context ->
-			BlinkitNetworkKit.initialize(context, NetworkConfig(NetworkPreferences.create()))
-		}
+		QuickDeliveryNetworkKit.init(
+			BlinkitApplication.getApplicationContext(), NetworkConfig(NetworkPreferences.create())
+		)
 	}
 
 	override fun getAppVersion(): String = BuildConfig.VERSION_NAME
