@@ -401,6 +401,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			override fun onCartItemUpdated(items: List<CartItem>?) {
 				CartPreviewPageTransformer.transformData(items)
 			}
+
+			override suspend fun getPrintCompressionConfigData() = remoteConfigUtils.getPrintCompressionConfigData()
 		}
 	}
 

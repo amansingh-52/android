@@ -1,6 +1,7 @@
 package com.grofers.customerapp.utils
 
 import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData
+import com.blinkit.blinkitCommonsKit.ui.snippets.typeUploadFile.PrintCompressionConfigData
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.google.gson.Gson
@@ -12,6 +13,8 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.common.location.models.LocationConfigs
 import com.grofers.customerapp.common.models.cart.DialogBoxData
 import com.grofers.customerapp.common.models.notification.NotificationChannels
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 
 class RemoteConfigUtils {
@@ -152,6 +155,19 @@ class RemoteConfigUtils {
 			}
 		}
 
+	suspend fun getPrintCompressionConfigData(): PrintCompressionConfigData {
+		val value = firebaseRemoteConfig?.getString(Parameters.PRINT_COMPRESSION_CONFIG)
+		return withContext(Dispatchers.IO) {
+			val printCompressionConfigs: PrintCompressionConfigData = try {
+				Gson().fromJson(value, PrintCompressionConfigData::class.java)
+			} catch (e: Exception) {
+				Timber.e(e)
+				PrintCompressionConfigData()
+			}
+			printCompressionConfigs
+		}
+	}
+
 	enum class MapTypes { GOOGLE_MAPS, MAP_MY_INDIA
 	}
 
@@ -178,5 +194,6 @@ class RemoteConfigUtils {
 		const val MIN_APP_LAUNCH_COUNT_FOR_NOTIFICATION_PROMPT = "min_app_launch_count_for_notification_prompt"
 		const val NON_SUPPORTED_BLINKIT_DEEPLINKS = "non_supported_blinkit_deeplinks"
 		const val SPLASH_TYPE = "splash_type"
+		const val PRINT_COMPRESSION_CONFIG = "print_compression_config"
 	}
 }

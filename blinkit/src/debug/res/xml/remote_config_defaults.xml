@@ -471,4 +471,10 @@
 		<key>splash_type</key>
 		<value>IMAGE</value>
 	</entry>
+	<entry>
+		<key>print_compression_config</key>
+		<value>
+			{ "enabled": true, "ppi": 300, "quality": 80 }
+		</value>
+	</entry>
 </defaultsMap>
