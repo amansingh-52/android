@@ -74,7 +74,8 @@
 			"bg_color": {
 				"tint": "50",
 				"type": "indigo"
-			}
+			},
+			"padding": "12,0,12,0"
 		},
 		"snippets": [
 			{
@@ -119,7 +120,7 @@
 										"tint": "700",
 										"type": "red"
 									},
-									"text": "This item is temporarily unavailable",
+									"text": "0 item is temporarily unavailable",
 									"font": {
 										"weight": "extrabold",
 										"size": "500"
@@ -172,7 +173,7 @@
 					"bg_color_hex": "#FFFFFF"
 				},
 				"layout_config": {
-					"spacing": "12,12,12,0"
+					"spacing": "0,12,0,0"
 				},
 				"widget_type": "grid_container_vr"
 			},
@@ -218,7 +219,7 @@
 										"tint": "700",
 										"type": "red"
 									},
-									"text": "Sorry! This item is not in stock",
+									"text": "Sorry! 0 item is not in stock",
 									"font": {
 										"weight": "extrabold",
 										"size": "500"
@@ -259,7 +260,7 @@
 					"bg_color_hex": "#FFFFFF"
 				},
 				"layout_config": {
-					"spacing": "12,12,12,0"
+					"spacing": "0,12,0,0"
 				},
 				"widget_type": "grid_container_vr"
 			},
@@ -294,7 +295,7 @@
 					"bg_color_hex": "#FFFFFF"
 				},
 				"layout_config": {
-					"spacing": "12,12,12,12"
+					"spacing": "0,12,0,12"
 				},
 				"widget_type": "grid_container_vr"
 			}
