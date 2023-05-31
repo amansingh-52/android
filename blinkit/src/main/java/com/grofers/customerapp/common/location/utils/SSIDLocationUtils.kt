@@ -5,7 +5,7 @@ import android.location.Location
 import android.location.LocationManager
 import com.grofers.customerapp.common.location.models.SSIDLocation
 import com.grofers.customerapp.utils.NetworkUtils
-import com.grofers.quickdelivery.init.QuickDeliveryLib
+import com.grofers.quickdelivery.QuickDeliveryLib
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

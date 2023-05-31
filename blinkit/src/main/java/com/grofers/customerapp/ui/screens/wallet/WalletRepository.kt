@@ -24,7 +24,7 @@ import com.zomato.ui.atomiclib.snippets.SnippetConfigSeparatorType
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 import com.zomato.ui.lib.organisms.snippets.imagetext.v2type10.V2ImageTextSnippetDataType10
 
-class WalletRepository: BaseRepository<WalletResponse, WalletApi>(WalletApi::class.java) {
+class WalletRepository: BaseRepository<WalletResponse, WalletApi>(WalletApi::class.java, NetworkConstants.BLINKIT_TAG) {
 
 	private var walletId: Long = PreferencesManager.getLong(CommonLib.SharedPrefsKeys.WALLET_ID, 0)
 

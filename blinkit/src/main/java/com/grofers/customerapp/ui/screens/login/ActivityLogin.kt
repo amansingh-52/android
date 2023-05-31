@@ -52,7 +52,7 @@ import com.grofers.customerapp.ui.screens.support.utils.Constants.INTENT_DEEPLIN
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.FragmentTransitionUtil.getForwardAnimatedFragmentTransaction
 import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.grofers.quickdelivery.init.QuickDeliveryLib
+import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.UserDetails
@@ -449,7 +449,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 						it.user?.id.toString()
 					)
 				)
-				QuickDeliveryLib.refreshAccessToken(it.accessToken ?: "")
+				QuickDeliveryLib.getQuickDeliveryCommunicator().refreshAccessToken(it.accessToken ?: "")
 				it.user?.let { user ->
 					UserDetailsHelper.initUserDetails(
 						UserDetails(

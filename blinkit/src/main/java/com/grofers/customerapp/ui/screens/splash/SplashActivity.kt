@@ -9,7 +9,6 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTraceAttributes
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
-import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants.ApplicationEndToHomeOnCreate
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.utils.Utils
@@ -21,19 +20,8 @@ class SplashActivity: AppCompatActivity() {
 	override fun onCreate(savedInstanceState: Bundle?) {
 		addAppBackgroundObserver()
 		super.onCreate(savedInstanceState)
-		handleSplashSubTraces()
 		startAppLaunchTraces()
 		onSplashCompleted()
-	}
-
-	private fun handleSplashSubTraces() {
-		PerformanceMonitoringManager.stopSubTrace(
-			ApplicationEndToHomeOnCreate.NAME, ApplicationEndToHomeOnCreate.APPLICATION_TO_SPLASH_ON_CREATE
-		)
-
-		PerformanceMonitoringManager.startSubTrace(
-			ApplicationEndToHomeOnCreate.NAME, ApplicationEndToHomeOnCreate.SPLASH_ON_CREATE_TO_HOME_ON_CREATE
-		)
 	}
 
 	private fun startAppLaunchTraces() {

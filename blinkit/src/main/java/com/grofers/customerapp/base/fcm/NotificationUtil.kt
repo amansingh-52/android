@@ -17,7 +17,7 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants.DEEPLINK_URI
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant.DEEPLINK_PROVIDER
 import com.grofers.customerapp.common.models.notification.DiscountCoupon
-import com.grofers.quickdelivery.init.QuickDeliveryLib
+import com.grofers.quickdelivery.QuickDeliveryLib
 import com.zomato.chatsdk.activities.ChatSDKDeepLinkRouter
 import com.zomato.commons.helpers.toBundle
 import timber.log.Timber
@@ -146,7 +146,9 @@ object NotificationUtil {
 
 		intentToOpen ?: return null
 
-		return PendingIntent.getActivity(BlinkitApplication.getApplicationContext(), 0, intentToOpen, getNotificationFlag)
+		return BlinkitApplication.applicationContext()?.let {
+			PendingIntent.getActivity(it, 0, intentToOpen, getNotificationFlag)
+		}
 	}
 
 	val getNotificationFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
@@ -175,8 +177,8 @@ object NotificationUtil {
 	private fun checkCaseCancel(payload: HashMap<String, String>): Boolean {
 		val notificationType = payload[BaseFcmService.TYPE_ID]?.toIntOrNull()
 		val mNotificationManager = BlinkitApplication
-			.getApplicationContext()
-			.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+			.applicationContext()
+			?.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 		mNotificationManager.cancel(notificationType ?: 0)
 		if (shouldSave(payload.toBundle())) {
 			val notificationId = payload[BaseFcmService.NOTIFICATION_ID]
