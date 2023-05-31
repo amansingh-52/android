@@ -5,7 +5,9 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseApiVMImpl
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
 import com.grofers.customerapp.ui.screens.login.models.NumberVerification
+import com.grofers.customerapp.ui.screens.login.models.UserDetailResponse
 import com.grofers.customerapp.ui.screens.login.models.Verification
 import kotlinx.coroutines.launch
 
@@ -25,8 +27,8 @@ class LoginVM(private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
 		get() = _verifyZloginLd
 	val isErrorLd: LiveData<Boolean>
 		get() = _isErrorLd
-	val getZBottomSheetLoginAction: LiveData<String>
-		get() = _zBottomSheetLoginAction
+	val fetchUserDetailsLd: LiveData<UserDetailResponse>
+		get() = _fetchUserDetailsLd
 
 	private val _showLoader = MutableLiveData<Boolean>()
 
@@ -36,8 +38,7 @@ class LoginVM(private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
 	private val _verifyTruecallerLd = MutableLiveData<Verification>()
 	private val _verifyZloginLd = MutableLiveData<Verification>()
 	private val _isErrorLd = MutableLiveData<Boolean>(false)
-
-	private val _zBottomSheetLoginAction = MutableLiveData<String>()
+	private val _fetchUserDetailsLd = MutableLiveData<UserDetailResponse>()
 
 	fun resetRequestOtp() {
 		_requestOtpLd = MutableLiveData<NumberVerification>()
@@ -93,11 +94,25 @@ class LoginVM(private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
 		_showLoader.postValue(showLoader)
 	}
 
-	fun setZBottomSheetLoginIntent(@ZBottomSheetLoginAction zBottomSheetLoginAction: String) {
-		_zBottomSheetLoginAction.postValue(zBottomSheetLoginAction)
-	}
-
 	override suspend fun handleResult(responseData: Verification, apiRequestType: ApiRequestType) {
 //        TODO("Not yet implemented")
 	}
+
+	fun fetchUserDetails(ztoken: String, clientId: String) {
+		_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.LOADING(getScreenType()))
+		viewModelScope.launch(apiCoroutineContext) {
+			val fetchUserDetailsResponse = repo.fetchUserDetails(ztoken, clientId)
+			if (fetchUserDetailsResponse.success == true) {
+				if (fetchUserDetailsResponse.data?.valid == true) {
+					_loadingErrorOverlayDataType.postValue(
+						LoadingErrorOverlayDataType.NONE(
+							getScreenType()
+						)
+					)
+				}
+			}
+			_fetchUserDetailsLd.postValue(fetchUserDetailsResponse)
+		}
+	}
+
 }

@@ -108,8 +108,10 @@ import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.common.helpers.InformationStripHelper
+import com.grofers.quickdelivery.service.database.cart.CartItem
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
 import com.grofers.quickdelivery.ui.pagetransformer.UniversalPageTransformer
+import com.grofers.quickdelivery.ui.pagetransformer.transformers.cart_preview.CartPreviewPageTransformer
 import com.grofers.quickdelivery.ui.screens.emptysearch.EmptySearchUtils
 import com.grofers.quickdelivery.ui.snippets.SnippetCurator
 import com.grofers.quickdelivery.ui.snippets.updater.SnippetUpdater
@@ -394,6 +396,10 @@ class BlinkitApplication: Application(), Configuration.Provider,
 					ignoreChecks = true,
 					meta = BlinkitAppUpdateMeta(entrySource),
 					onUpdateAvailable = onUpdateAvailable ?: {})
+			}
+
+			override fun onCartItemUpdated(items: List<CartItem>?) {
+				CartPreviewPageTransformer.transformData(items)
 			}
 		}
 	}

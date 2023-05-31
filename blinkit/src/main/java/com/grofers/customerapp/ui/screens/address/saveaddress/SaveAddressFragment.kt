@@ -25,6 +25,7 @@ import com.blinkit.blinkitCommonsKit.ui.customviews.adapter.BlinkitUniversalAdap
 import com.blinkit.blinkitCommonsKit.ui.interaction.BlinkitSnippetInteractionProvider
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -285,7 +286,8 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		}
 
 		viewModel.toastMessageLd.observe(viewLifecycleOwner) {
-			it?.let {
+			it.getNotEmpty()?.let {
+				binding.saveAddress.showLoader(false)
 				requireContext().showToast(it)
 			}
 		}
