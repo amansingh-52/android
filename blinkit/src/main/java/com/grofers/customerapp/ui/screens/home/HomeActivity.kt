@@ -35,7 +35,6 @@ import com.blinkit.blinkitCommonsKit.base.constants.RenderedPage
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTraceAttributes
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
-import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants.ApplicationEndToHomeOnCreate
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.interaction.PageRenderingLifecycleCallback
@@ -124,7 +123,7 @@ import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.SplashListener
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
-import com.grofers.quickdelivery.init.QuickDeliveryLib
+import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
@@ -328,10 +327,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	}
 
 	override fun setup() {
-		PerformanceMonitoringManager.stopSubTrace(
-			ApplicationEndToHomeOnCreate.NAME, ApplicationEndToHomeOnCreate.SPLASH_ON_CREATE_TO_HOME_ON_CREATE
-		)
-		PerformanceMonitoringManager.stopTrace(ApplicationEndToHomeOnCreate.NAME)
 		registerReceivers()
 		setUpViews()
 		inAppUpdateUtils.init(this)
@@ -483,7 +478,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	}
 
 	private fun setUpViews() {
-		QuickDeliveryLib.stackManager.startStack(QuickDeliveryLib.SDK_ROOT_STACK)
+		QuickDeliveryLib.getStackManager().startStack(QuickDeliveryLib.SDK_ROOT_STACK)
 		defaultNavigationBarColor = window.navigationBarColor
 		window.navigationBarColor = ResourceUtils.getColor(R.color.splash_color)
 		splashUtils.startSplash(this, binding.splash, this)

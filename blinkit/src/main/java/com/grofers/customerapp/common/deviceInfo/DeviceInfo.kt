@@ -122,7 +122,7 @@ object DeviceInfo {
 		if (androidId == DEFAULT) {
 			try {
 				androidId = Settings.Secure.getString(
-					BlinkitApplication.getApplicationContext().contentResolver, Settings.Secure.ANDROID_ID
+					BlinkitApplication.applicationContext()?.contentResolver, Settings.Secure.ANDROID_ID
 				)
 				if (TextUtils.isEmpty(androidId)) {
 					androidId = DEFAULT

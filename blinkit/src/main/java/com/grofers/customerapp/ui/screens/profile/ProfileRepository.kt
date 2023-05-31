@@ -6,6 +6,7 @@ import com.blinkit.blinkitCommonsKit.base.api.interfaces.RvListHolder
 import com.blinkit.blinkitCommonsKit.base.tracking.helpers.AnalyticsHelper
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.WidgetMeta
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.google.gson.Gson
 import com.grofers.blinkitanalytics.base.BaseTrackingData
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -28,7 +29,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-class ProfileRepository @Inject constructor(): BaseRepository<ProfileResponse, ProfileApi>(ProfileApi::class.java) {
+class ProfileRepository @Inject constructor(): BaseRepository<ProfileResponse, ProfileApi>(
+	ProfileApi::class.java, NetworkConstants.BLINKIT_TAG
+) {
 
 	override suspend fun fetchPageDataFromApi(
 		apiParams: ApiParams?, forceRefresh: Boolean
@@ -52,10 +55,12 @@ class ProfileRepository @Inject constructor(): BaseRepository<ProfileResponse, P
 	}
 
 	private fun getEmptyProfileJsonFromAssets(): String {
-		return BlinkitApplication.getApplicationContext().assets
-			.open(if (LoginSignUpUtils.isUserLoggedIn()) "profile/profile-blinkit.json" else "profile/profile-logout.json")
-			.bufferedReader()
-			.use { it.readText() }
+		if (LoginSignUpUtils.isUserLoggedIn()) return BlinkitApplication.applicationContext()?.let { ctx ->
+			ctx.assets.open("profile/profile-blinkit.json").bufferedReader().use { it.readText() }
+		} ?: ""
+		return BlinkitApplication.applicationContext()?.let { ctx ->
+			ctx.assets.open("profile/profile-logout.json").bufferedReader().use { it.readText() }
+		} ?: ""
 	}
 
 	private fun getReferralBanner(): UniversalRvData {

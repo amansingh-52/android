@@ -131,7 +131,7 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 					)
 					if (remoteConfigUtils.isNotificationDeferEnabled) {
 						val delayForPNs = getDelayIntervalForPNs()
-						BlinkitApplication.getApplicationContext().let {
+						BlinkitApplication.applicationContext()?.let {
 							val data = Data.Builder()
 							data.putAll(payloadBundle.toHashMap())
 
@@ -144,7 +144,7 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 						}
 					} else {
 						CleverTapAPI.createNotification(
-							BlinkitApplication.getApplicationContext(), payloadBundle
+							BlinkitApplication.applicationContext(), payloadBundle
 						)
 						notificationViewed(getEventProperties(payloadBundle.toHashMap()))
 					}

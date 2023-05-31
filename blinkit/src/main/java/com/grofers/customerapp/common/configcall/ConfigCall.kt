@@ -27,7 +27,7 @@ import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.feedCall.AppFeedRepo
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.FetchConfigState
-import com.grofers.quickdelivery.init.QuickDeliveryLib
+import com.grofers.quickdelivery.QuickDeliveryLib
 import com.grofers.quickdelivery.base.PrefetchMediaHelper
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.cart.appinformation.AppInformationRepository
