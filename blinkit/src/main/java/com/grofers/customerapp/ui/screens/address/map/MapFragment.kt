@@ -114,6 +114,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	private var _initialPinDropLocation: LatLng? = null
 	private val mapUtil = MapUtil()
 	private var displayHeuristicsModel = DisplayHeuristicsModel("", "")
+	private var deviceLocation: Location? = null
 	private lateinit var decelerateInterpolator: DecelerateInterpolator
 	private lateinit var poiMarker: BitmapDescriptor
 	private lateinit var tooltipLayerView: FrameLayout
@@ -200,6 +201,8 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 				setTooltipVisibility(false)
 				togglePromptVisibility(binding.promptShimmer.root)
 			}
+			map.isMyLocationEnabled = LocationHelper.canFetchDeviceLocation()
+			map.setOnMyLocationChangeListener { deviceLocation = it }
 			map.setOnCameraIdleListener { onNewPinLocation() }
 			binding.promptLayout.doOnLayout {
 				map.setPadding(0, 0, 0, it.height)
@@ -501,7 +504,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	}
 
 	private fun setObservers() {
-		viewModel.locationInfoLd.observe(viewLifecycleOwner) { it ->
+		viewModel.locationInfoLd.observe(viewLifecycleOwner) {
 			updatePOIAndMapView(it)
 		}
 
@@ -807,7 +810,11 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	}
 
 	override fun getCustomScreenProperties(): HashMap<String, Any?> {
-		return hashMapOf(EventConstants.Key.ADDRESS_ID to (_curAddress?.id ?: AnalyticsDefaultValue.NUMBER.value))
+		return hashMapOf(
+			EventConstants.Key.ADDRESS_ID to (_curAddress?.id ?: AnalyticsDefaultValue.NUMBER.value),
+			EventConstants.Key.DEVICE_LAT to (deviceLocation?.latitude?.toString() ?: AnalyticsDefaultValue.NUMBER.value),
+			EventConstants.Key.DEVICE_LON to (deviceLocation?.longitude?.toString() ?: AnalyticsDefaultValue.NUMBER.value),
+		)
 	}
 
 	override fun getScreenType(): ScreenType {

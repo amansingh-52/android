@@ -483,6 +483,10 @@ class EventConstants {
 
 		const val ADDRESS_ID = "address_id"
 
+		const val DEVICE_LAT = "device_lat"
+
+		const val DEVICE_LON = "device_lon"
+
 		const val IS_MAP_PIN_SHIFTED = "is_map_pin_shifted"
 
 		const val LOCATION_SELECTED = "location_selected"
