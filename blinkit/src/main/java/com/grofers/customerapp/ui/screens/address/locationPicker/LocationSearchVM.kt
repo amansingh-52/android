@@ -224,13 +224,19 @@ class LocationSearchVM(
 	}
 
 	private fun doSuccess(locationInfoResponse: ApiLocationInfoResponse) {
-		val address = Address(
+		_deviceLocationInfoLd.value = getAddressFromLocationInfo(locationInfoResponse)
+	}
+
+
+	private fun getAddressFromLocationInfo(locationInfoResponse: ApiLocationInfoResponse): Address {
+		return Address(
 			lat = locationInfoResponse.coordinate.lat,
 			lon = locationInfoResponse.coordinate.lon,
-			displayLineFirst = locationInfoResponse.displayAddress.addressLine,
+			displayLineFirst = locationInfoResponse.displayAddress.title,
 			displayLineSecond = locationInfoResponse.displayAddress.description
-		)
-		_deviceLocationInfoLd.value = address
+		).apply {
+			displayAddressLine = locationInfoResponse.displayAddress.addressLine
+		}
 	}
 
 	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
@@ -295,13 +301,7 @@ class LocationSearchVM(
 					val locationInfoResponse: ApiLocationInfoResponse =
 						repo.getLocationInfo(loc1?.placeId, null, null, null)
 					withContext(Dispatchers.Main) {
-						val address = Address(
-							lat = locationInfoResponse.coordinate.lat,
-							lon = locationInfoResponse.coordinate.lon,
-							displayLineFirst = locationInfoResponse.displayAddress.addressLine,
-							displayLineSecond = locationInfoResponse.displayAddress.description
-						)
-						_suggestionSelectionEventLd.value = address
+						_suggestionSelectionEventLd.value = getAddressFromLocationInfo(locationInfoResponse)
 					}
 				}
 			}

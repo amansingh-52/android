@@ -67,4 +67,8 @@
 		<item name="colorPrimary">?attr/accentColor</item>
 	</style>
 
+	<style name="ZLoginBottomSheetTheme" parent="QDCustomBottomSheetDialogTheme">
+		<item name="android:backgroundDimEnabled">false</item>
+	</style>
+
 </resources>

@@ -17,6 +17,7 @@ import androidx.core.util.Supplier
 import androidx.core.view.doOnLayout
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
+import com.blinkit.blinkitCommonsCode.common.address.common.models.DisplayAddressModel
 import com.blinkit.blinkitCommonsCode.common.address.map.models.Polygon
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsCode.common.models.geocode.Coordinate
@@ -113,6 +114,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	private var _initialPinDropLocation: LatLng? = null
 	private val mapUtil = MapUtil()
 	private var displayHeuristicsModel = DisplayHeuristicsModel("", "")
+	private var deviceLocation: Location? = null
 	private lateinit var decelerateInterpolator: DecelerateInterpolator
 	private lateinit var poiMarker: BitmapDescriptor
 	private lateinit var tooltipLayerView: FrameLayout
@@ -154,6 +156,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 				lon = newAddress.lon
 				displayLineFirst = newAddress.displayLineFirst
 				displayLineSecond = newAddress.displayLineSecond
+				displayAddressLine = newAddress.displayAddressLine
 			} ?: newAddress
 		}
 	}
@@ -198,6 +201,8 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 				setTooltipVisibility(false)
 				togglePromptVisibility(binding.promptShimmer.root)
 			}
+			map.isMyLocationEnabled = LocationHelper.canFetchDeviceLocation()
+			map.setOnMyLocationChangeListener { deviceLocation = it }
 			map.setOnCameraIdleListener { onNewPinLocation() }
 			binding.promptLayout.doOnLayout {
 				map.setPadding(0, 0, 0, it.height)
@@ -499,7 +504,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	}
 
 	private fun setObservers() {
-		viewModel.locationInfoLd.observe(viewLifecycleOwner) { it ->
+		viewModel.locationInfoLd.observe(viewLifecycleOwner) {
 			updatePOIAndMapView(it)
 		}
 
@@ -543,7 +548,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	}
 
 	private fun updateCurrentAddress(
-		apiLocationInfoResponse: ApiLocationInfoResponse, title: String, subTitle: String
+		apiLocationInfoResponse: ApiLocationInfoResponse, displayAddressModel: DisplayAddressModel
 	) {
 		_curAddress = _curAddress?.apply {
 			lat = getLatLong()?.latitude ?: apiLocationInfoResponse.coordinate.lat
@@ -554,8 +559,9 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		)
 
 		_curAddress?.apply {
-			displayLineFirst = title
-			displayLineSecond = subTitle
+			displayLineFirst = displayAddressModel.title
+			displayLineSecond = displayAddressModel.description
+			displayAddressLine = displayAddressModel.addressLine
 			location_info = apiLocationInfoResponse.locationInfo
 			city = apiLocationInfoResponse.city
 			locality = apiLocationInfoResponse.locality
@@ -586,7 +592,11 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 							setUpPolygonOverlay(it)
 							updateHeuristicsModel(it.name, it.heuristics)
 							updateDisplayLocality()
-							updateCurrentAddress(data, it.name, it.heuristics)
+							updateCurrentAddress(data, data.displayAddress.apply {
+								title = it.name
+								description = it.heuristics
+								addressLine = "${it.name}, ${it.heuristics}"
+							})
 							_currentPolygon = it
 						}
 						false -> {
@@ -599,7 +609,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 					updateHeuristicsModel(data.displayAddress.title, data.displayAddress.description)
 					updateDisplayLocality()
 					updateCurrentAddress(
-						data, data.displayAddress.title, data.displayAddress.description
+						data, data.displayAddress
 					)
 				}
 			}
@@ -800,7 +810,11 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	}
 
 	override fun getCustomScreenProperties(): HashMap<String, Any?> {
-		return hashMapOf(EventConstants.Key.ADDRESS_ID to (_curAddress?.id ?: AnalyticsDefaultValue.NUMBER.value))
+		return hashMapOf(
+			EventConstants.Key.ADDRESS_ID to (_curAddress?.id ?: AnalyticsDefaultValue.NUMBER.value),
+			EventConstants.Key.DEVICE_LAT to (deviceLocation?.latitude?.toString() ?: AnalyticsDefaultValue.NUMBER.value),
+			EventConstants.Key.DEVICE_LON to (deviceLocation?.longitude?.toString() ?: AnalyticsDefaultValue.NUMBER.value),
+		)
 	}
 
 	override fun getScreenType(): ScreenType {

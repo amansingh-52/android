@@ -9,13 +9,18 @@ import android.graphics.Typeface
 import android.location.Location
 import android.net.Uri
 import android.os.Build
+import android.os.Build.VERSION
+import android.os.Build.VERSION_CODES
 import android.os.Bundle
 import android.text.Editable
+import android.text.SpannableStringBuilder
+import android.text.Spanned
 import android.text.TextUtils
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewOutlineProvider
 import android.view.ViewTreeObserver
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -40,6 +45,7 @@ import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.getQueryParams
+import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
@@ -52,6 +58,7 @@ import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.R
+import com.grofers.customerapp.R.color
 import com.grofers.customerapp.base.BaseFragment
 import com.grofers.customerapp.base.roundedRectBgDrawableWithStrokeAndFeedback
 import com.grofers.customerapp.common.CommonLib
@@ -66,19 +73,17 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeT
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
+import com.grofers.customerapp.ui.screens.login.models.UserDetails
 import com.grofers.customerapp.ui.screens.login.models.Verification
 import com.grofers.customerapp.ui.screens.login.utils.ControlFocusInsetsAnimationCallback
 import com.grofers.customerapp.ui.screens.login.utils.RootViewDeferringInsetsCallback
 import com.grofers.customerapp.ui.screens.login.utils.TranslateDeferringInsetsAnimationCallback
 import com.grofers.customerapp.ui.screens.support.utils.Constants.BLINKIT_IN_ZOMATO
-import com.grofers.customerapp.ui.screens.support.utils.Constants.B_IN_Z
 import com.grofers.customerapp.ui.screens.support.utils.Constants.CLIENT_ID
-import com.grofers.customerapp.ui.screens.support.utils.Constants.DEEPLINK_SOURCE
 import com.grofers.customerapp.ui.screens.support.utils.Constants.TOKEN
 import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_CONTENT_PROVIDER_LOGIN_BUTTON
 import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_LOGIN_CONSENT_SCREEN
 import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_SHOW_LOGIN_BUTTON
-import com.grofers.customerapp.ui.screens.support.utils.Constants.ZTOKEN
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils.RC_HINT
 import com.grofers.customerapp.utils.LoginSignUpUtils.fetchLoginHints
@@ -86,6 +91,7 @@ import com.grofers.customerapp.utils.LoginSignUpUtils.getIndianMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isSimCardPresent
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidIndiaMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidMobile
+import com.grofers.customerapp.utils.LoginSignUpUtils.setup
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
@@ -119,6 +125,8 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	private var onGlobalLayoutListener: ViewTreeObserver.OnGlobalLayoutListener? = null
 	private var isKeyboardShown = false
 	private var valueAnimator: ValueAnimator? = null
+	var isShowingBottomSheet = false
+	var phoneNumber: String? = null
 
 	private val source by lazy {
 		arguments?.getString(CommonLib.BundleConstants.SOURCE)
@@ -129,6 +137,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	}
 
 	private var clientId: String? = null
+	private var zToken: String? = null
 
 	private val isLoginWithZEnabled by lazy {
 		!BuildConfig.DEBUG && (activity as? ActivityLogin)?.remoteConfigUtils?.isLoginWithZEnabled == true
@@ -148,7 +157,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 			}
 		}
 
-	private val zomatoLoginBottomSheetLauncher =
+	private val zomatoLoginLauncher =
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
 			binding.nitroOverlay.apply {
 				visibility = View.GONE
@@ -159,17 +168,46 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 			if (result.resultCode == Activity.RESULT_OK) {
 				result.data?.getStringExtra(TOKEN)?.takeIf { it.isNotBlank() }?.let {
 					detectLocation()
-					setupLoginBottomSheet(it)
+					LoginSignUpUtils.zLoginEnabled = true
+					zToken = it
+					showZLoginView()
+					binding.zomatoLoginCard.shimmer.visibility = View.VISIBLE
+					fetchZDetails()
 				} ?: run {
 					activity.showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
 				}
+			} else {
+				setDefaultScreen()
 			}
 		}
+
+	private fun showZLoginView() {
+		binding.zomatoLoginCard.root.visibility = View.VISIBLE
+		binding.clPhone.root.isVisible = false
+	}
+
+	private fun fetchZDetails() {
+		safeLet(
+			zToken, clientId
+		) { ztoken, clientId ->
+			loginVM?.fetchUserDetails(ztoken, clientId)
+		}
+	}
+
+	private fun setZDetails(userDetails: UserDetails) {
+		binding.zomatoLoginCard.apply {
+			titleText.text = userDetails.name
+			subtitleText.text = userDetails.phoneNumber
+			shimmer.visibility = View.GONE
+			container.visibility = View.VISIBLE
+		}
+	}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
 		unpackBundle(arguments)
 		(activity as? ActivityLogin)?.window?.statusBarColor = resources.getColor(R.color.sushi_white)
+		LoginSignUpUtils.zLoginEnabled = false
 		clientId = queryParams?.get(CLIENT_ID) as? String
 	}
 
@@ -178,9 +216,10 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	}
 
 	private fun setupView() {
-		getZToken(queryParams?.get(DEEPLINK_SOURCE) as? String)
-		clipView(binding.continueButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base), 0)
-		clipView(binding.loginButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base), 0)
+		getZToken()
+		clipView(binding.clPhone.continueButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base), 0)
+		clipView(binding.clPhone.loginButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base), 0)
+
 		setInactiveContinueButtonStyle()
 		binding.lottie.layoutParams = ViewGroup.LayoutParams(
 			getScreenWidth(), (getScreenWidth() / LOTTIE_ASPECT_RATIO).toInt()
@@ -200,7 +239,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				)
 			)
 		)
-		binding.loginSignup.setTextData(
+		binding.clPhone.loginSignup.setTextData(
 			ZTextData.create(
 				ZTextViewType.SEMIBOLD_400, TextData(
 					ResourceUtils.getString(R.string.login_signup_heading),
@@ -229,7 +268,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				LoginEntrySource.APP_LAUNCH.name -> {
 					binding.backButton.visibility = View.GONE
 					binding.skipLogin.visibility = View.VISIBLE
-					if (!(canFetchZToken() && shouldShowLoginBottomSheet(queryParams?.get(DEEPLINK_SOURCE) as? String))) {
+					if (!canFetchZToken()) {
 						detectLocation()
 					}
 				}
@@ -243,9 +282,6 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 			}
 		}
 	}
-
-	private fun shouldShowLoginBottomSheet(deeplinkEntrySource: String?) =
-		deeplinkEntrySource == B_IN_Z || source == LoginEntrySource.APP_LAUNCH.name
 
 	override fun onResume() {
 		super.onResume()
@@ -295,7 +331,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	private fun setupEditTextView() {
 		if (mPhone != "") {
-			binding.inputPhone.setText(mPhone)
+			binding.clPhone.inputPhone.setText(mPhone)
 		}
 	}
 
@@ -319,7 +355,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 					activity?.finish()
 				}
 				R.id.ic_cross -> {
-					binding.inputPhone.text.clear()
+					binding.clPhone.inputPhone.text.clear()
 					showKeyboardAndFocusInputPhone()
 				}
 				else -> {
@@ -329,43 +365,43 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	}
 
 	private fun initListeners() {
-		binding.continueButton.setOnClickListener(this)
+		binding.clPhone.continueButton.setOnClickListener(this)
 		binding.skipLogin.setOnClickListener(this)
 		binding.backButton.setOnClickListener(this)
-		binding.icCross.setOnClickListener(this)
-		binding.inputPhone.setOnFocusChangeListener { v, event ->
+		binding.clPhone.icCross.setOnClickListener(this)
+		binding.clPhone.inputPhone.setOnFocusChangeListener { v, event ->
 			if (!isInResumedState()) {
 				return@setOnFocusChangeListener
 			}
-			if (activity != null && TextUtils.isEmpty(binding.inputPhone.text) && isSimCardPresent(
+			if (activity != null && TextUtils.isEmpty(binding.clPhone.inputPhone.text) && isSimCardPresent(
 					mContext
 				) && !LoginSignUpUtils.isPhoneHintShown
 			) {
-				binding.inputPhone.showSoftInputOnFocus = false
+				binding.clPhone.inputPhone.showSoftInputOnFocus = false
 				LoginSignUpUtils.isPhoneHintShown = true
 				fetchLoginHints(this)
 			} else {
-				binding.inputPhone.showSoftInputOnFocus = true
+				binding.clPhone.inputPhone.showSoftInputOnFocus = true
 			}
 		}
-		binding.inputPhone.setOnEditorActionListener(TextView.OnEditorActionListener { v, actionId, _ ->
+		binding.clPhone.inputPhone.setOnEditorActionListener(TextView.OnEditorActionListener { v, actionId, _ ->
 			if (!isInResumedState()) {
 				return@OnEditorActionListener false
 			}
 			if (actionId == EditorInfo.IME_ACTION_DONE) {
-				binding.inputPhone.clearFocus()
+				binding.clPhone.inputPhone.clearFocus()
 				onGetOtpAction(null)
 				return@OnEditorActionListener true
 			}
 			false
 		})
-		binding.inputPhone.addTextChangedListener(object: TextWatcher {
+		binding.clPhone.inputPhone.addTextChangedListener(object: TextWatcher {
 			override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
 			}
 
 			override fun onTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
 				context?.let {
-					binding.inputPhone.typeface = if (p0.isNullOrEmpty()) {
+					binding.clPhone.inputPhone.typeface = if (p0.isNullOrEmpty()) {
 						getInputHintTypeface(it)
 					} else {
 						getInputTextTypeface(it)
@@ -393,13 +429,13 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	}
 
 	private fun setCrossButtonVisibility(inputTextLength: Int) {
-		binding.icCross.visibleIf(inputTextLength > 0)
+		binding.clPhone.icCross.visibleIf(inputTextLength > 0)
 	}
 
 	private fun getInputTextTypeface(context: Context): Typeface {
 		return Typeface.create(
 			ResourceThemeResolver.getThemedFontFromAttr(
-				context, R.attr.fontFamilySemiBold
+				context, R.attr.fontFamilyBold
 			), ResourceUtils.getColor(R.color.black)
 		)
 	}
@@ -413,7 +449,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	}
 
 	private fun setActiveContinueButtonStyle() {
-		binding.continueButton.roundedRectBgDrawableWithStrokeAndFeedback(
+		binding.clPhone.continueButton.roundedRectBgDrawableWithStrokeAndFeedback(
 			backgroundColor = ResourceUtils.getColor(R.color.sushi_green_700),
 			cornerRadius = ResourceUtils.getDimension(R.dimen.sushi_spacing_base),
 			strokeColor = ResourceUtils.getColor(R.color.sushi_green_700),
@@ -422,7 +458,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	}
 
 	private fun setInactiveContinueButtonStyle() {
-		binding.continueButton.roundedRectBgDrawableWithStrokeAndFeedback(
+		binding.clPhone.continueButton.roundedRectBgDrawableWithStrokeAndFeedback(
 			backgroundColor = ResourceUtils.getColor(R.color.sushi_grey_500),
 			cornerRadius = ResourceUtils.getDimension(R.dimen.sushi_spacing_base),
 			strokeColor = ResourceUtils.getColor(R.color.sushi_grey_500),
@@ -460,36 +496,70 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	}
 
 	private fun canFetchZToken(): Boolean {
-		return isLoginWithZEnabled && canLoginWithZomato()
+		return LoginSignUpUtils.zLoginEnabled || (isLoginWithZEnabled && canLoginWithZomato())
 	}
 
-	private fun getZToken(deeplinkEntrySource: String?) {
-		if (canFetchZToken() && shouldShowLoginBottomSheet(deeplinkEntrySource)) {
-			binding.nitroOverlay.apply {
-				visibility = View.VISIBLE
-				setItem(NitroOverlayData().apply {
-					overlayType = OverlayType.PROGRESS_VIEW
-					overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
-					progressBarSizeType = ProgressBarSizeType.DEFAULT
-				})
+	private fun getZToken() {
+		if (canFetchZToken()) {
+			setupZLoginCard()
+			if (!LoginSignUpUtils.zLoginEnabled) {
+				binding.nitroOverlay.apply {
+					visibility = View.VISIBLE
+					setItem(NitroOverlayData().apply {
+						overlayType = OverlayType.PROGRESS_VIEW
+						overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+						progressBarSizeType = ProgressBarSizeType.DEFAULT
+					})
+				}
+				if (clientId == null) {
+					clientId = BLINKIT_IN_ZOMATO
+				}
+				val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
+				intent.putExtra(HIDE_LOADER, true)
+				intent.putExtra(DISMISS_ON_ERROR, true)
+				intent.putExtra(CLIENT_ID, clientId)
+				zomatoLoginLauncher.launch(intent)
+			} else {
+				showZLoginView()
+				loginVM?.fetchUserDetailsLd?.value?.data?.userDetails?.let { setZDetails(it) }
+				phoneNumber?.let {
+					showPhoneLoginBottomSheet(Bundle().apply { putString(PhoneLoginBottomSheetFragment.PHONE_NUMBER, it) })
+				}
 			}
-			if (clientId == null) {
-				clientId = BLINKIT_IN_ZOMATO
-			}
-			val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
-			intent.putExtra(HIDE_LOADER, true)
-			intent.putExtra(DISMISS_ON_ERROR, true)
-			intent.putExtra(CLIENT_ID, clientId)
-			zomatoLoginBottomSheetLauncher.launch(intent)
 		}
 	}
 
+	private fun setupZLoginCard() {
+		binding.zomatoLoginCard.setup(zLoginButtonClickListener = {
+			safeLet(
+				zToken, clientId
+			) { ztoken, clientId ->
+				loginVM?.verifyZlogin(ztoken, clientId)
+			}
+		}, phoneLoginTextClickListener = {
+			if (!isShowingBottomSheet) {
+				showPhoneLoginBottomSheet()
+			}
+		})
+	}
+
+	private fun showPhoneLoginBottomSheet(args: Bundle? = null) {
+		isShowingBottomSheet = true
+		PhoneLoginBottomSheetFragment.newInstance(this@FragmentLogin, args).show(
+			childFragmentManager, PhoneLoginBottomSheetFragment.PHONE_LOGIN_BOTTOM_SHEET_TAG
+		)
+	}
+
 	private fun setupZButton() {
+		if (LoginSignUpUtils.zLoginEnabled) {
+			binding.zomatoLoginCard.zLoginButton.visibility = View.VISIBLE
+			return
+		}
 		if (canFetchZToken()) {
 			// Visibility of button is checked as not visible here because at the time of rendering,
 			// the button is in gone state and we change the visibility here, when this method is called again
 			// from onResume this code will not execute since the button is in Visible state now
-			if (binding.loginButton.visibility != View.VISIBLE) {
+			if (binding.clPhone.loginButton.visibility != View.VISIBLE || binding.zomatoLoginCard.zLoginButton.visibility != View.VISIBLE) {
 				ImpressionAnalytics.viewShown(
 					hashMapOf(
 						Pair(
@@ -499,39 +569,42 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				)
 			}
 
-			binding.loginButton.setOnClickListener {
+			binding.clPhone.loginButton.setOnClickListener {
 				onZButtonClicked()
 			}
-			binding.loginButton.visibility = View.VISIBLE
-			binding.middleText.visibility = View.VISIBLE
-			binding.zHelpText.visibility = View.VISIBLE
+			binding.clPhone.loginButton.visibility = View.VISIBLE
+			binding.zomatoLoginCard.zLoginButton.visibility = View.VISIBLE
+			binding.clPhone.middleText.visibility = View.VISIBLE
+			binding.clPhone.zHelpText.visibility = View.VISIBLE
 			setBottomMargin(
-				binding.continueButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base)
+				binding.clPhone.continueButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base)
 			)
-			binding.loginButton.roundedRectBgDrawableWithStrokeAndFeedback(
-				backgroundColor = ResourceUtils.getColor(R.color.sushi_red_500),
+			binding.clPhone.loginButton.roundedRectBgDrawableWithStrokeAndFeedback(
+				backgroundColor = ResourceUtils.getColor(color.sushi_red_500),
 				cornerRadius = ResourceUtils.getDimension(R.dimen.sushi_spacing_base),
-				strokeColor = ResourceUtils.getColor(R.color.sushi_red_500),
-				rippleColor = ResourceUtils.getColor(R.color.sushi_red_600)
+				strokeColor = ResourceUtils.getColor(color.sushi_red_500),
+				rippleColor = ResourceUtils.getColor(color.sushi_red_600)
 			)
-			binding.loginButtonImage.setImageDrawable(ResourceUtils.getDrawable(R.drawable.zomato))
+			binding.clPhone.loginButtonImage.setImageDrawable(ResourceUtils.getDrawable(R.drawable.zomato))
 			return
 		}
 		setDefaultScreen()
 	}
 
 	private fun setDefaultScreen() {
-		binding.middleText.visibility = View.GONE
-		binding.loginButton.visibility = View.GONE
-		setBottomMargin(binding.continueButton, ResourceUtils.getDimension(R.dimen.dimen_24))
+		binding.clPhone.root.visibility = View.VISIBLE
+		binding.zomatoLoginCard.root.visibility = View.GONE
+		binding.clPhone.middleText.visibility = View.GONE
+		binding.clPhone.loginButton.visibility = View.GONE
+		setBottomMargin(binding.clPhone.continueButton, ResourceUtils.getDimension(R.dimen.dimen_24))
 		context?.let {
-			binding.inputPhone.typeface = if (binding.inputPhone.text.isNotEmpty()) {
+			binding.clPhone.inputPhone.typeface = if (binding.clPhone.inputPhone.text.isNotEmpty()) {
 				getInputTextTypeface(it)
 			} else {
 				getInputHintTypeface(it)
 			}
 		}
-		if (binding.inputPhone.text.length == 10) {
+		if (binding.clPhone.inputPhone.text.length == 10) {
 			setActiveContinueButtonStyle()
 		} else {
 			setInactiveContinueButtonStyle()
@@ -541,18 +614,18 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	private fun setupTrueCaller() {
 		if ((activity as? ActivityLogin)?.remoteConfigUtils?.isTrueCallerEnabled == true && isTrueCallerPresent() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && BuildConfig.FLAVOR != HostAppFlavor.LIT.flavor) {
-			binding.loginButton.visibility = View.VISIBLE
-			binding.middleText.visibility = View.VISIBLE
-			binding.loginButton.roundedRectBgDrawableWithStrokeAndFeedback(
+			binding.clPhone.loginButton.visibility = View.VISIBLE
+			binding.clPhone.middleText.visibility = View.VISIBLE
+			binding.clPhone.loginButton.roundedRectBgDrawableWithStrokeAndFeedback(
 				backgroundColor = ResourceUtils.getColor(R.color.sushi_blue_500),
 				cornerRadius = ResourceUtils.getDimension(R.dimen.sushi_spacing_base),
 				strokeColor = ResourceUtils.getColor(R.color.sushi_blue_500),
 				rippleColor = ResourceUtils.getColor(R.color.sushi_blue_600)
 			)
-			setBottomMargin(binding.continueButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base))
-			setBottomMargin(binding.loginButton, ResourceUtils.getDimension(R.dimen.dimen_24))
-			binding.loginButtonImage.setImageDrawable(ResourceUtils.getDrawable(R.drawable.truecaller))
-			binding.loginButton.setOnClickListener {
+			setBottomMargin(binding.clPhone.continueButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base))
+			setBottomMargin(binding.clPhone.loginButton, ResourceUtils.getDimension(R.dimen.dimen_24))
+			binding.clPhone.loginButtonImage.setImageDrawable(ResourceUtils.getDrawable(R.drawable.truecaller))
+			binding.clPhone.loginButton.setOnClickListener {
 				if (isTrueCallerPresent()) {
 					getTruecallerSdkManager()?.onTrueCallerClicked(requireActivity())
 				}
@@ -590,7 +663,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 			)
 			val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
 			intent.putExtra(CLIENT_ID, HostAppType.BLINKIT.type)
-			binding.pbLoginButton.visibility = View.VISIBLE
+			binding.clPhone.pbLoginButton.visibility = View.VISIBLE
 			loginVM?.setShowLoaderValue(true)
 			zomatoConsentScreenLauncher.launch(intent)
 		} else {
@@ -605,26 +678,28 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	private fun trackOtpTapped(actionType: String?) {
 		val analyticsData = hashMapOf<String, Any?>()
-		analyticsData[EventConstants.Key.PHONE_NUMBER] = binding.inputPhone.text.toString().trim { it <= ' ' }
+		analyticsData[EventConstants.Key.PHONE_NUMBER] = binding.clPhone.inputPhone.text.toString().trim { it <= ' ' }
 		analyticsData[EventConstants.Key.Login.ACTION_TYPE] = actionType
 		analyticsData["event_name"] = EventConstants.Key.Login.SEND_OTP_TAPPED
 		InteractionAnalytics.trackAction(analyticsData)
 	}
 
-	private fun startVerificationProcess() {
+	fun startVerificationProcess(phoneNumber: String? = null): Boolean {
 		val bundle = Bundle()
-		val mPhoneNumber: String = binding.inputPhone.text.toString().trim { it <= ' ' }
+		val mPhoneNumber: String = phoneNumber ?: binding.clPhone.inputPhone.text.toString().trim { it <= ' ' }
 		val imm = requireContext().getSystemService(
 			Activity.INPUT_METHOD_SERVICE
 		) as InputMethodManager
-		imm.hideSoftInputFromWindow(binding.inputPhone.windowToken, 0)
-		if (isValidIndiaMobileNumber(mPhoneNumber)) {
+		imm.hideSoftInputFromWindow(binding.clPhone.inputPhone.windowToken, 0)
+		return if (isValidIndiaMobileNumber(mPhoneNumber)) {
 			bundle.putString(CommonLib.BundleConstants.PHONE, mPhoneNumber)
 			baseFragmentLoader?.loadFragment(
 				bundle, ActivityLogin.ID_COMPLETE_REGISTRATION, "COMPLETE REGISTRATION"
 			)
+			true
 		} else {
 			context?.showGrofersToast("Please enter a valid phone number of 10 digits")
+			false
 		}
 	}
 
@@ -647,23 +722,28 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				if (resultCode == Activity.RESULT_OK) {
 					val credential: Credential? = data?.getParcelableExtra(Credential.EXTRA_KEY)
 					credential?.id?.takeIf { id -> isValidMobile(id.trim { it <= ' ' }) }?.let {
-						binding.inputPhone.apply {
+						binding.clPhone.inputPhone.apply {
 							setText(getIndianMobileNumber(it))
 							setSelection(
 								text?.length ?: 0
 							)
 						}
+						phoneNumber = getIndianMobileNumber(it)
+						(childFragmentManager.findFragmentByTag(PhoneLoginBottomSheetFragment.PHONE_LOGIN_BOTTOM_SHEET_TAG) as? PhoneLoginBottomSheetFragment)?.dismiss()
 						onGetOtpAction(null)
 					} ?: run {
 						context?.showGrofersToast("Please try again with a different mobile number")
-						binding.inputPhone.setSelection(
-							binding.inputPhone.text?.length ?: 0
-						)
-						showKeyboard(binding.inputPhone)
+						if (binding.clPhone.root.visibility == View.VISIBLE) {
+							binding.clPhone.inputPhone.setSelection(
+								binding.clPhone.inputPhone.text?.length ?: 0
+							)
+							showKeyboard(binding.clPhone.inputPhone)
+						}
 					}
-				} else {
-					showKeyboard(binding.inputPhone)
+				} else if (binding.clPhone.root.visibility == View.VISIBLE) {
+					showKeyboard(binding.clPhone.inputPhone)
 				}
+				(childFragmentManager.findFragmentByTag(PhoneLoginBottomSheetFragment.PHONE_LOGIN_BOTTOM_SHEET_TAG) as? PhoneLoginBottomSheetFragment)?.showKeyBoard()
 			}
 			else -> {
 				super.onActivityResult(requestCode, resultCode, data)
@@ -672,7 +752,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	}
 
 	fun showKeyboardAndFocusInputPhone() {
-		showKeyboard(binding.inputPhone)
+		if (binding.clPhone.root.isVisible) showKeyboard(binding.clPhone.inputPhone)
 	}
 
 	companion object {
@@ -694,29 +774,26 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 		addInsetsListener()
 	}
 
-	private fun setupLoginBottomSheet(ztoken: String) {
-		val bundle = Bundle()
-		val extraParams: HashMap<String, Any?> = HashMap()
-		extraParams[CLIENT_ID] = clientId
-		extraParams[ZTOKEN] = ztoken
-		bundle.putSerializable(
-			CommonLib.BundleConstants.QUERY_PARAMS, extraParams
-		)
-		ZUserDetailsLoginBottomSheetFragment.newInstance(bundle).show(
-			childFragmentManager, ZUserDetailsLoginBottomSheetFragment.Z_LOGIN_BOTTOM_SHEET_TAG
-		)
-	}
-
 	private fun setupListener() {
 		loginVM?.showLoader?.observe(this) {
 			if (it) {
-				binding.apply {
+				binding.clPhone.apply {
+					loginButtonImage.visibility = View.INVISIBLE
+					loginButtonText.visibility = View.INVISIBLE
+					pbLoginButton.visibility = View.VISIBLE
+				}
+				binding.zomatoLoginCard.apply {
 					loginButtonImage.visibility = View.INVISIBLE
 					loginButtonText.visibility = View.INVISIBLE
 					pbLoginButton.visibility = View.VISIBLE
 				}
 			} else {
-				binding.apply {
+				binding.clPhone.apply {
+					loginButtonImage.visibility = View.VISIBLE
+					loginButtonText.visibility = View.VISIBLE
+					pbLoginButton.visibility = View.GONE
+				}
+				binding.zomatoLoginCard.apply {
 					loginButtonImage.visibility = View.VISIBLE
 					loginButtonText.visibility = View.VISIBLE
 					pbLoginButton.visibility = View.GONE
@@ -741,13 +818,6 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				activity.showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
 			}
 		}
-		loginVM?.getZBottomSheetLoginAction?.observe(this) {
-			when (it) {
-				ZBottomSheetLoginAction.LOGIN_WITH_PHONE_NUMBER -> {
-					binding.inputPhone.requestFocus()
-				}
-			}
-		}
 		val deeplinkFlow = GlobalAppStore.getStore().subscribe(requireActivity()) {
 			it.getAppsFlyerDeeplinkState().deeplink
 		}.second
@@ -756,11 +826,18 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				it?.let { deeplink ->
 					if (deeplink.getDeeplinkHostPage() == BlinkitPageConstant.LOGIN) {
 						clientId = deeplink.getQueryParams()[CLIENT_ID]
-						val deeplinkSource = deeplink.getQueryParams()[DEEPLINK_SOURCE]
-						getZToken(deeplinkSource)
+						getZToken()
 						GlobalAppStore.getStore().dispatch(AppsFlyerDeeplinkAction.ClearState)
 					}
 				}
+			}
+		}
+		loginVM?.fetchUserDetailsLd?.observe(viewLifecycleOwner) {
+			it.data?.userDetails?.let { details ->
+				setZDetails(details)
+			} ?: kotlin.run {
+				binding.zomatoLoginCard.root.visibility = View.GONE
+				binding.clPhone.root.isVisible = true
 			}
 		}
 	}
@@ -806,7 +883,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 		ViewCompat.setWindowInsetsAnimationCallback(binding.root, deferringInsetsListener)
 		ViewCompat.setOnApplyWindowInsetsListener(binding.root, deferringInsetsListener)
 
-		ViewCompat.setWindowInsetsAnimationCallback(binding.continueButton, TranslateDeferringInsetsAnimationCallback(
+		ViewCompat.setWindowInsetsAnimationCallback(binding.clPhone.continueButton, TranslateDeferringInsetsAnimationCallback(
 			view = binding.bgView,
 			persistentInsetTypes = WindowInsetsCompat.Type.systemBars(),
 			deferredInsetTypes = WindowInsetsCompat.Type.ime(),
@@ -814,7 +891,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 		) { valueAnimate() })
 
 		ViewCompat.setWindowInsetsAnimationCallback(
-			binding.inputPhone, ControlFocusInsetsAnimationCallback(binding.inputPhone)
+			binding.clPhone.inputPhone, ControlFocusInsetsAnimationCallback(binding.clPhone.inputPhone)
 		)
 	}
 
@@ -831,7 +908,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				if (!isKeyboardShown) {
 					val heightDiff =
 						ResourceUtils.getDimensionPixelSize(R.dimen.qd_negative_90) + ResourceUtils.getDimensionPixelSize(
-							if (!binding.zHelpText.isVisible) R.dimen.dimen_24 else R.dimen.dimen_0
+							if (!binding.clPhone.zHelpText.isVisible) R.dimen.dimen_24 else R.dimen.dimen_0
 						)
 					setupValueAnimator(heightDiff)
 					isKeyboardShown = true
@@ -839,7 +916,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 					lottie.pauseAnimation()
 					lottieProgress = lottie.progress
 					setBottomMargin(
-						binding.continueButton, ResourceUtils.getDimension(R.dimen.dimen_24)
+						binding.clPhone.continueButton, ResourceUtils.getDimension(R.dimen.dimen_24)
 					)
 				}
 			}
@@ -859,15 +936,15 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 						valueAnimator?.addUpdateListener { animation: ValueAnimator ->
 							if (!isInResumedState()) return@addUpdateListener
 							setBottomMargin(
-								loginButton,
-								(animation.animatedValue as Int + ResourceUtils.getDimension(if (binding.zHelpText.isVisible) R.dimen.size_6 else R.dimen.dimen_24))
+								clPhone.loginButton,
+								(animation.animatedValue as Int + ResourceUtils.getDimension(if (binding.clPhone.zHelpText.isVisible) R.dimen.size_6 else R.dimen.dimen_24))
 							)
 							setBottomMargin(
-								continueButton,
-								ResourceUtils.getDimension(if (binding.loginButton.isVisible) R.dimen.sushi_spacing_base else R.dimen.dimen_24)
+								clPhone.continueButton,
+								ResourceUtils.getDimension(if (binding.clPhone.loginButton.isVisible) R.dimen.sushi_spacing_base else R.dimen.dimen_24)
 							)
-							middleText.updatePadding(bottom = animation.animatedValue as Int)
-							zHelpText.updatePadding(bottom = animation.animatedValue as Int)
+							clPhone.middleText.updatePadding(bottom = animation.animatedValue as Int)
+							clPhone.zHelpText.updatePadding(bottom = animation.animatedValue as Int)
 							textMainTermsContainer.updatePadding(
 								bottom = ((animation.animatedValue as Int) + ResourceUtils.getDimension(
 									R.dimen.size_8
@@ -891,12 +968,12 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				if (!isInResumedState()) return@addUpdateListener
 
 				binding.apply {
-					setBottomMargin(loginButton, (animation.animatedValue as Int).toFloat())
+					setBottomMargin(clPhone.loginButton, (animation.animatedValue as Int).toFloat())
 					setBottomMargin(
-						continueButton, ResourceUtils.getDimension(R.dimen.dimen_24)
+						clPhone.continueButton, ResourceUtils.getDimension(R.dimen.dimen_24)
 					)
-					middleText.updatePadding(bottom = animation.animatedValue as Int)
-					zHelpText.updatePadding(bottom = animation.animatedValue as Int)
+					clPhone.middleText.updatePadding(bottom = animation.animatedValue as Int)
+					clPhone.zHelpText.updatePadding(bottom = animation.animatedValue as Int)
 					textMainTermsContainer.updatePadding(bottom = animation.animatedValue as Int)
 				}
 			}

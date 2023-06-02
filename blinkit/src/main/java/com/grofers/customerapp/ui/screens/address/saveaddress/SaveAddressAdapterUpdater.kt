@@ -7,8 +7,8 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTag
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTagField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressTextFieldView
-import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
+import com.grofers.customerapp.utils.AddressUtils
 import com.zomato.commons.helpers.nonNull
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import com.zomato.ui.lib.data.interfaces.AdapterListUpdateProcessor
@@ -49,24 +49,44 @@ class SaveAddressAdapterUpdater(private val updatedData: Any?): AdapterListUpdat
 				}
 				is AddressField -> {
 					(updatedData as? Boolean)?.let {
-						if (it && !universalRvData.optional && (TextUtils.isEmpty(universalRvData.text) || (universalRvData.identifier.lowercase() == AddressTextFieldView.INPUT_FIELD_PHONE_ID && universalRvData.text.length != CommonUtils.REQUIRED_PHONE_LENGTH))) {
+						if (it && !isFieldValid(universalRvData)) {
 							universalRvData.shouldShake = true
 							adapter.notifyItemChanged(index)
 						}
 					}
 					(updatedData as? ContactData)?.let {
-						if (universalRvData.identifier == AddressTextFieldView.INPUT_FIELD_PHONE_ID) {
-							universalRvData.text = it.phoneNumber.nonNull()
-							adapter.notifyItemChanged(index)
-						}
-						if (universalRvData.identifier == AddressTextFieldView.INPUT_FIELD_NAME) {
-							if (universalRvData.text.isBlank()) {
-								universalRvData.text = it.name.nonNull()
+						when(universalRvData.identifier.lowercase()) {
+							AddressTextFieldView.INPUT_FIELD_PHONE_ID -> {
+								universalRvData.text = it.phoneNumber.nonNull()
+								universalRvData.shouldShake = false
 								adapter.notifyItemChanged(index)
+							}
+							AddressTextFieldView.INPUT_FIELD_NAME -> {
+								if (universalRvData.text.isBlank()) {
+									universalRvData.text = it.name.nonNull()
+									universalRvData.shouldShake = false
+									adapter.notifyItemChanged(index)
+								}
 							}
 						}
 					}
 				}
+			}
+		}
+	}
+
+	private fun isFieldValid(universalRvData: AddressField): Boolean {
+		when (universalRvData.identifier.lowercase()) {
+			AddressTextFieldView.INPUT_FIELD_PHONE_ID -> {
+				return when (universalRvData.optional) {
+					true -> AddressUtils.getOptionalPhoneFieldValidity(universalRvData.text)
+					false -> AddressUtils.getMandatoryPhoneFieldValidity(universalRvData.text)
+				}
+			}
+			else -> {
+				universalRvData.takeIf { !it.optional }?.let {
+					return !TextUtils.isEmpty(universalRvData.text)
+				} ?: return true
 			}
 		}
 	}
