@@ -202,7 +202,10 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 				togglePromptVisibility(binding.promptShimmer.root)
 			}
 			map.isMyLocationEnabled = LocationHelper.canFetchDeviceLocation()
-			map.setOnMyLocationChangeListener { deviceLocation = it }
+			map.setOnMyLocationChangeListener {
+				deviceLocation = it
+				updatePageAttributes()
+			}
 			map.setOnCameraIdleListener { onNewPinLocation() }
 			binding.promptLayout.doOnLayout {
 				map.setPadding(0, 0, 0, it.height)
@@ -812,8 +815,8 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	override fun getCustomScreenProperties(): HashMap<String, Any?> {
 		return hashMapOf(
 			EventConstants.Key.ADDRESS_ID to (_curAddress?.id ?: AnalyticsDefaultValue.NUMBER.value),
-			EventConstants.Key.DEVICE_LAT to (deviceLocation?.latitude?.toString() ?: AnalyticsDefaultValue.NUMBER.value),
-			EventConstants.Key.DEVICE_LON to (deviceLocation?.longitude?.toString() ?: AnalyticsDefaultValue.NUMBER.value),
+			EventConstants.Key.DEVICE_LAT to (deviceLocation?.latitude ?: 0.0),
+			EventConstants.Key.DEVICE_LON to (deviceLocation?.longitude ?: 0.0)
 		)
 	}
 
