@@ -341,6 +341,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			override fun getNonSupportedBlinkitDeeplinks() = remoteConfigUtils.nonSupportedBlinkitDeeplinks
 
+			override fun getRemoteConfigJsonString(parameterName: String?): String? = remoteConfigUtils.getConfigJsonString(parameterName)
+
 			override fun checkForAppUpdate(entrySource: String?, onUpdateAvailable: (() -> Unit)?) {
 				inAppUpdateUtils.checkForUpdate(PrimaryConfigData(forceUpdate = false, updateRequired = true),
 					ignoreChecks = true,

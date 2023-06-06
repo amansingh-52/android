@@ -472,6 +472,13 @@
 		<value>IMAGE</value>
 	</entry>
 	<entry>
+		<key>search_page_config</key>
+		<value>
+			{ "min_character_to_search": 3, "auto_suggest_debounce_time": 75, "search_debounce_time": 75,
+			"autosuggestions_search_types": ["type_to_search", "voice_to_search" ] }
+		</value>
+	</entry>
+	<entry>
 		<key>print_compression_config</key>
 		<value>
 			{ "enabled": true, "ppi": 300, "quality": 80 }

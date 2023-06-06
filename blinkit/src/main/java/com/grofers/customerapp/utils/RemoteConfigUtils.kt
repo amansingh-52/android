@@ -170,6 +170,8 @@ class RemoteConfigUtils {
 		}
 	}
 
+	fun getConfigJsonString(parameterName: String?): String? = parameterName?.let { firebaseRemoteConfig?.getString(it) }
+
 	enum class MapTypes { GOOGLE_MAPS, MAP_MY_INDIA
 	}
 
