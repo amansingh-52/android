@@ -6,6 +6,7 @@ import android.os.Bundle
 import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
 import com.blinkit.blinkitCommonsKit.network.QuickDeliveryNetworkKit
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
+import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.grofers.customerapp.BlinkitApplication
@@ -34,7 +35,7 @@ object BlinkitNetworkCommunicator: CoreKitMainAppCommunicator {
 
 	override fun getLongitudeForHeaders(): Double = AddressAndLocationHelper.getCurrentLocation().longitude
 
-	override fun getPageName(url: HttpUrl): String = ""
+	override fun getPageName(url: HttpUrl): String = UrlUtils.getUrlWithoutLastNumericalPathSegment(url.encodedPath)
 
 	override fun getRuntimeHeaders(): HashMap<String, String>? = null
 
