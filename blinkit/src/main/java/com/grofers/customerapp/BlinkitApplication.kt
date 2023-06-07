@@ -125,6 +125,7 @@ import com.zomato.commons.network.HttpManager
 import com.zomato.commons.network.NetworkConfig
 import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
+import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
@@ -208,8 +209,9 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		object: CwUiKitInitCallback {
 			override fun getDataFromType(type: String): Type? = SnippetCurator.getDataFromType(type)
 
-			override fun getSnippetUpdatePayload(data: UniversalRvData, updaterData: Any): SnippetUpdatePayload? =
-				SnippetUpdater.getSnippetUpdatePayload(data, updaterData)
+			override fun getSnippetUpdatePayload(
+				data: UniversalRvData, updaterData: Any, updaterCallback: (List<ActionItemData>) -> Unit
+			): SnippetUpdatePayload? = SnippetUpdater.getSnippetUpdatePayload(data, updaterData)
 
 			override suspend fun getTransformedPage(response: JsonElement, apiParams: ApiParams): CwBasePageResponse? =
 				UniversalPageTransformer().transformPage(response, apiParams)
@@ -234,7 +236,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 					val map = hashMapOf<String, Any?>()
 					map.putAll(apiExceptionData.params)
 					map[com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME] = EventConstants.Name.HTTP_ERROR
-					map[EventConstants.Key.Login.MESSAGE] = apiExceptionData.throwable?.stackTraceToString() ?: AnalyticsDefaultValue.STRING.value
+					map[EventConstants.Key.Login.MESSAGE] =
+						apiExceptionData.throwable?.stackTraceToString() ?: AnalyticsDefaultValue.STRING.value
 					InteractionAnalytics.trackAction(map)
 				}
 				val logMessage = String.format(
@@ -401,6 +404,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			override fun onCartItemUpdated(items: List<CartItem>?) {
 				CartPreviewPageTransformer.transformData(items)
 			}
+
+			override suspend fun getPrintCompressionConfigData() = remoteConfigUtils.getPrintCompressionConfigData()
 		}
 	}
 
