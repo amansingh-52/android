@@ -7,11 +7,11 @@
 	android:layout_height="match_parent">
 
 	<com.zomato.ui.atomiclib.atom.ZRoundedImageView
-		android:id="@+id/splash_image"
+		android:id="@+id/blinkit_splash_image"
 		android:layout_width="match_parent"
 		android:layout_height="0dp"
 		android:scaleType="centerInside"
-		android:src="@drawable/splash_image"
+		android:src="@drawable/blinkit_splash"
 		app:layout_constraintTop_toTopOf="parent"
 		app:layout_constraintBottom_toTopOf="@id/splash_bottom_image"
 		android:visibility="gone"
