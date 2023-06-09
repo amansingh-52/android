@@ -211,7 +211,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			override fun getSnippetUpdatePayload(
 				data: UniversalRvData, updaterData: Any, updaterCallback: (List<ActionItemData>) -> Unit
-			): SnippetUpdatePayload? = SnippetUpdater.getSnippetUpdatePayload(data, updaterData)
+			): SnippetUpdatePayload? = SnippetUpdater.getSnippetUpdatePayload(data, updaterData, updaterCallback)
 
 			override suspend fun getTransformedPage(response: JsonElement, apiParams: ApiParams): CwBasePageResponse? =
 				UniversalPageTransformer().transformPage(response, apiParams)
