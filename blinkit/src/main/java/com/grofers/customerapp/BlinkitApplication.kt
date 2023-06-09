@@ -77,6 +77,7 @@ import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarApiData
 import com.grofers.customerapp.ui.aerobar.AeroBarData
+import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarCacheHelper
 import com.grofers.customerapp.ui.nitroerroroverlay.NitroOverlayHelper
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
@@ -341,7 +342,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			override fun getNonSupportedBlinkitDeeplinks() = remoteConfigUtils.nonSupportedBlinkitDeeplinks
 
-			override fun getRemoteConfigJsonString(parameterName: String?): String? = remoteConfigUtils.getConfigJsonString(parameterName)
+			override fun getRemoteConfigJsonString(parameterName: String?): String? =
+				remoteConfigUtils.getConfigJsonString(parameterName)
 
 			override fun checkForAppUpdate(entrySource: String?, onUpdateAvailable: (() -> Unit)?) {
 				inAppUpdateUtils.checkForUpdate(PrimaryConfigData(forceUpdate = false, updateRequired = true),
@@ -422,6 +424,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 	private fun initDatabaseAndDependents() {
 		DatabaseManager.init(this)
+		AeroBarCacheHelper.init()
 		QuickDeliveryLib.initDatabaseAndDependents()
 	}
 

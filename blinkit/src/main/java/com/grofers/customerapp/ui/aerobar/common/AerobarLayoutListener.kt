@@ -1,4 +1,4 @@
-package com.grofers.customerapp.ui.aerobar
+package com.grofers.customerapp.ui.aerobar.common
 
 /**
  * Created by sidharthsethia on 28/02/18.

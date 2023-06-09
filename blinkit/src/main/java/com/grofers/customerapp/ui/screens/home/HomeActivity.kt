@@ -100,7 +100,14 @@ import com.grofers.customerapp.databinding.ActivityHomeBinding
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarHelper
 import com.grofers.customerapp.ui.aerobar.AeroBarObservable
-import com.grofers.customerapp.ui.aerobar.AerobarLayoutListener
+import com.grofers.customerapp.ui.aerobar.common.AerobarLayoutListener
+import com.grofers.customerapp.ui.aerobar.v2.AeroBarV2
+import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarHelperV2
+import com.grofers.customerapp.ui.aerobar.v2.interfaces.AeroBarApiDataCommunicatorV2
+import com.grofers.customerapp.ui.aerobar.v2.interfaces.AeroBarCommunicatorV2
+import com.grofers.customerapp.ui.aerobar.v2.interfaces.AeroBarObservableV2
+import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarData
+import com.grofers.customerapp.ui.aerobar.v2.models.ConfigData
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
@@ -129,15 +136,16 @@ import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.common.preferences.Constants.EnabledFeatures.SHOW_AEROBAR_V2
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
 import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
 import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
-import com.grofers.quickdelivery.ui.customViews.aerobar.CrystalAerobarProvider
 import com.zomato.android.zcommons.baseClasses.BackPressConsumer
 import com.zomato.android.zcommons.baseClasses.BackPressPropagator
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.network.utils.NetworkUtils
+import com.zomato.commons.polling.SubscriberChannel
 import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
@@ -156,7 +164,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	ILogoutInteractor, ViewStateListener, AerobarLayoutListener, ILoginInteractor, InteractionClickHandler, Provider,
 	GenericActionsCallback, SplashListener, IPermissionRequestHandler, PageRenderingLifecycleCallback,
 	ICwPageLevelComponents, PageIdProvider, ILoadingStateNotifier, AppUpdateListener by InAppUpdateAnalyticsHelper(),
-	BackPressPropagator {
+	BackPressPropagator, AeroBarApiDataCommunicatorV2, AeroBarCommunicatorV2, AeroBarObservableV2 {
 
 	@Inject
 	lateinit var inAppUpdateUtils: InAppUpdateUtils
@@ -166,6 +174,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 	override val pageId: Int = UUID.randomUUID().toString().hashCode()
 
+	private var aeroBarApiDataCommunicatorV2: AeroBarApiDataCommunicatorV2? = null
 	private var locationManager: LocationManager? = null
 	private var selectedAddress: Address? = null
 	private var defaultNavigationBarColor = 0
@@ -293,8 +302,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 			binding.aerobarContainer.visibility = View.VISIBLE
 			updateAerobarVisibilityActionPending = false
 		}
-		homeViewModel.showAerobarIfPossible()
-		CrystalAerobarProvider.updateAerobars(this)
+		HomeAerobarHelper.refreshAerobars(this, homeViewModel)
 	}
 
 	private fun handleAppsFlyerDeferredDeeplink(deepLinkObj: DeepLink): String? {
@@ -490,6 +498,13 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	}
 
 	private fun setUpObservers() {
+		homeViewModel.aerobarsData.observe(this) { data ->
+			data?.let { (aerobarList, pollingInterval) ->
+				aeroBarApiDataCommunicatorV2?.pushApiDataToAerobar(
+					aerobarList, null, null, pollingInterval
+				)
+			}
+		}
 		homeViewModel.shimmerBgVisibility.observe(this) { showShimmer ->
 			when (entrySource) {
 				LoginEntrySource.APP_LAUNCH -> {
@@ -518,6 +533,16 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 					AeroBarHelper.showAeroBar(this, it.second, this)
 				} else {
 					AeroBarHelper.hideAerobar(this)
+				}
+			}
+		}
+
+		homeViewModel.showAerobarEventV2.observe(this) {
+			it?.let { (showAerobar, notified, shouldAddDelayTransition) ->
+				if (showAerobar) {
+					AeroBarHelperV2.showAeroBar(this, notified, shouldAddDelayTransition)
+				} else {
+					AeroBarHelperV2.hideAerobar(this)
 				}
 			}
 		}
@@ -742,9 +767,19 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		updateAutoSelectedAddress(refreshConfigData.first)
 		checkAndShowSearchAddressBottomSheet(refreshConfigData.second)
 		setupFeed(refreshConfigData.second)
+		setupAerobar(refreshConfigData.first)
 		fetchReferralActions()
 		handleNativeDeeplink()
 		checkForUpdates(refreshConfigData.first)
+	}
+
+	private fun setupAerobar(primaryConfigData: PrimaryConfigData) {
+		if (primaryConfigData.enabledFeatures?.contains(SHOW_AEROBAR_V2) == true) {
+			AeroBarV2.apply {
+				init(this@HomeActivity)
+				addAeroBarObservable(this@HomeActivity)
+			}
+		}
 	}
 
 	private fun checkAndShowSearchAddressBottomSheet(fetchConfigState: FetchConfigState) {
@@ -878,6 +913,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		super.onDestroy()
 		BlinkitAnalyticsLibCommunicatorImpl.onDestroy()
 		AeroBar.removeAeroBarObservables(this)
+		AeroBarV2.removeAeroBarObservables(this)
 	}
 
 	override fun onAeroBarAboutToBeShown() {
@@ -1104,13 +1140,32 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		}
 	}
 
+	override fun notifyObservable(addDelayTransition: Boolean) {
+		if (getActivity()?.isDestroyed == false) {
+			homeViewModel.showAerobarIfPossible(true, addDelayTransition)
+		}
+	}
+
+	override fun getAerobarDataFromServer(aeroBarApiDataCommunicatorV2: AeroBarApiDataCommunicatorV2) {
+		this.aeroBarApiDataCommunicatorV2 = aeroBarApiDataCommunicatorV2
+		homeViewModel.fetchAerobarData()
+	}
+
+	override fun pushApiDataToAerobar(
+		aeroBarDataArrayList: ArrayList<AeroBarData?>?,
+		subscriberChannel: SubscriberChannel?,
+		configData: ConfigData?,
+		pollingInterval: Long?
+	) {
+	}
+
 	override fun getBackPressConsumer(): BackPressConsumer? {
 		return supportFragmentManager.fragments.find { it is BackPressConsumer } as? BackPressConsumer
 	}
 
-	override fun handleAction(actionItem: ActionItemData?): Boolean  = when (val actionData = actionItem?.actionData) {
+	override fun handleAction(actionItem: ActionItemData?): Boolean = when (val actionData = actionItem?.actionData) {
 		is UpdateAeroBarVisibilityData -> {
-			AeroBarHelper.updateAeroBarVisibility(this, actionData.isVisible)
+			HomeAerobarHelper.updateAerobarVisibilty(this, actionData)
 			true
 		}
 		else -> super.handleAction(actionItem)

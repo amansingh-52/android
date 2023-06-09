@@ -1,4 +1,4 @@
-package com.grofers.customerapp.ui.aerobar.indicator
+package com.grofers.customerapp.ui.aerobar.common.indicator
 
 import android.view.Gravity
 import android.widget.LinearLayout
