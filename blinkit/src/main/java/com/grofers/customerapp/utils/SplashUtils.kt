@@ -105,7 +105,7 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 				addLottieListener(binding, activity)
 			}
 			else -> {
-				binding.splashImage.visibility = View.VISIBLE
+				binding.blinkitSplashImage.visibility = View.VISIBLE
 			}
 		}
 
@@ -131,7 +131,7 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 				binding.lottieSplash.visibility = View.GONE
 			}
 			else -> {
-				binding.splashImage.visibility = View.GONE
+				binding.blinkitSplashImage.visibility = View.GONE
 			}
 		}
 	}
