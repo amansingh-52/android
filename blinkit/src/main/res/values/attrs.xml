@@ -87,5 +87,36 @@
 		</attr>
 
 	</declare-styleable>
+	<declare-styleable name="ZBaseTextView">
+		<attr name="zfontface" format="enum">
+			<enum name="REGULAR" value="0" />
+			<enum name="BOLD" value="1" />
+			<enum name="SEMIBOLD" value="2" />
+		</attr>
+
+	</declare-styleable>
+	<declare-styleable name="ZTextButton">
+		<attr name="z_button_text" format="string|reference"></attr>
+		<attr name="button_text_color" format="color|reference" />
+		<attr name="all_caps" format="boolean" />
+		<attr name="ellipsize" format="enum">
+			<enum name="NONE" value="0" />
+			<enum name="START" value="1" />
+			<enum name="MIDDLE" value="2" />
+			<enum name="END" value="3" />
+			<enum name="MARQUEE" value="4" />
+		</attr>
+
+		<attr name="z_text_button_size" format="enum">
+			<enum name="SMALL" value="0" />
+			<enum name="BIG" value="1" />
+			<enum name="MEDIUM" value="2" />
+			<enum name="REGULAR" value="3" />
+			<enum name="BIGGER_MEDIUM" value="4" />
+			<enum name="NORMAL" value="5" />
+		</attr>
+
+	</declare-styleable>
+
 
 </resources>

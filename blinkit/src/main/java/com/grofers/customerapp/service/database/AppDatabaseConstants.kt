@@ -6,6 +6,7 @@ const val DB_VERSION = 41
 object TableName {
 
 	const val CART = "carts_table"
+	const val AEROBAR = "aerobar_table"
 }
 
 object CartKeys {

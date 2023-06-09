@@ -66,7 +66,13 @@
 	<style name="QdAlertDialogTheme" parent="Theme.MaterialComponents.Light.Dialog.Alert">
 		<item name="colorPrimary">?attr/accentColor</item>
 	</style>
-
+	<style name="SelectableItemTheme">
+		<item name="colorControlHighlight">@color/color_white</item>
+	</style>
+	<style name="ZTextButton">
+		<item name="android:theme">@style/SelectableItemTheme</item>
+		<item name="android:background">?attr/selectableItemBackground</item>
+	</style>
 	<style name="ZLoginBottomSheetTheme" parent="QDCustomBottomSheetDialogTheme">
 		<item name="android:backgroundDimEnabled">false</item>
 	</style>

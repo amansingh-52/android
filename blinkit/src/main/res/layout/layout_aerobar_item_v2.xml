@@ -1,0 +1,251 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:animateLayoutChanges="true">
+
+	<FrameLayout
+		android:id="@+id/imageRadiusContainer"
+		android:layout_width="@dimen/aerobar_imageview_radius_dimentation"
+		android:layout_height="@dimen/aerobar_imageview_radius_dimentation"
+		android:layout_alignParentStart="true"
+		android:layout_centerVertical="true"
+		android:layout_gravity="center"
+		android:layout_marginStart="@dimen/padding_side"
+		android:layout_marginTop="@dimen/padding_small"
+		android:layout_marginBottom="@dimen/padding_small"
+		android:background="@color/sushi_color_shade_grey">
+
+		<com.zomato.ui.atomiclib.atom.ZCircularImageView
+			android:id="@+id/iv_aerobar"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:layout_gravity="center"
+			android:scaleType="centerCrop"/>
+
+		<com.zomato.ui.atomiclib.animation.ZLottieAnimationView
+			android:id="@+id/animated_image"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:layout_gravity="center"
+			android:layout_margin="@dimen/sushi_spacing_micro"
+			android:contentDescription="@null"
+			app:lottie_autoPlay="true"
+			app:lottie_loop="true"
+			app:lottie_repeatMode="restart"/>
+
+		<com.zomato.ui.atomiclib.atom.progress.progressView.ZProgressView
+			android:id="@+id/pb_aerobar"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:layout_gravity="center"
+			android:indeterminate="true"
+			android:visibility="gone"/>
+	</FrameLayout>
+
+	<LinearLayout
+		android:id="@+id/container_tv_aerobar"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_centerVertical="true"
+		android:layout_toStartOf="@+id/container_action_aerobar"
+		android:layout_toEndOf="@id/imageRadiusContainer"
+		android:animateLayoutChanges="true"
+		android:orientation="vertical"
+		android:paddingStart="@dimen/padding_side"
+		tools:visibility="visible">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal">
+
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:id="@+id/tv_title_aerobar"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginEnd="@dimen/dimen_17"
+				android:ellipsize="end"
+				android:singleLine="true"
+				android:textColor="?android:attr/textColorPrimary"
+				app:textViewType="SEMIBOLD_300"
+				tools:text="Title of the aerobar"/>
+
+			<com.zomato.ui.atomiclib.atom.ZIconFontTextView
+				android:id="@+id/title_suffix_icon"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_marginStart="@dimen/title_subtext_icon_margin"
+				android:paddingStart="@dimen/sushi_spacing_micro"
+				android:text="@string/icon_font_left_triangle_small"
+				android:textSize="@dimen/sushi_iconsize_300"
+				android:visibility="gone"/>
+
+		</LinearLayout>
+
+		<com.zomato.ui.atomiclib.atom.ZTextView
+			android:id="@+id/tv_subtext_aerobar"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:ellipsize="end"
+			android:maxLines="1"
+			android:textColor="?android:attr/textColorSecondary"
+			android:textSize="8sp"
+			app:textViewType="REGULAR_200"
+			tools:text="Title of the aerobar"/>
+	</LinearLayout>
+
+	<LinearLayout
+		android:id="@+id/container_action_aerobar"
+		android:layout_width="wrap_content"
+		android:layout_height="match_parent"
+		android:layout_alignParentEnd="true"
+		android:layout_centerVertical="true"
+		android:layout_gravity="center_vertical"
+		android:layout_marginStart="@dimen/padding_small"
+		android:layout_marginTop="@dimen/padding_small"
+		android:layout_marginEnd="@dimen/nitro_between_padding"
+		android:layout_marginBottom="@dimen/padding_small"
+		android:animateLayoutChanges="true"
+		android:orientation="horizontal"
+		tools:visibility="visible">
+
+		<LinearLayout
+			android:id="@+id/compound_action_container"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center_vertical"
+			android:layout_marginEnd="@dimen/sushi_spacing_micro"
+			android:background="?attr/themeColor500"
+			android:gravity="center_horizontal"
+			android:orientation="vertical"
+			android:paddingHorizontal="@dimen/sushi_spacing_base"
+			android:paddingVertical="@dimen/sushi_spacing_micro"
+			android:stateListAnimator="@animator/scale_animator"
+			tools:layout_width="112dp">
+
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:id="@+id/compound_action_title"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:textColor="@color/sushi_white"
+				app:textViewType="SEMIBOLD_200"
+				tools:text="View Cart"/>
+
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:id="@+id/compound_action_subtitle"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:textColor="@color/sushi_white"
+				app:textViewType="REGULAR_100"
+				tools:text="₹3800 1 item"/>
+		</LinearLayout>
+
+		<com.zomato.ui.atomiclib.snippets.FeedbackRatingBar
+			android:id="@+id/ratingBar"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center_vertical"
+			android:layout_marginStart="@dimen/sushi_spacing_macro"
+			android:layout_marginEnd="@dimen/sushi_spacing_extra"
+			android:gravity="end"
+			android:visibility="gone"
+			tools:visibility="gone"/>
+
+		<com.zomato.ui.atomiclib.atom.ZButton
+			android:id="@+id/tv_left_action_aerobar"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center_vertical"
+			android:layout_marginStart="@dimen/padding_side"
+			android:layout_marginTop="@dimen/padding_side"
+			android:layout_marginEnd="@dimen/padding_side"
+			android:layout_marginBottom="@dimen/padding_side"
+			android:textStyle="bold"
+			app:buttonColor="?attr/accentColor"
+			app:buttonDimension="small"
+			app:buttonType="text"/>
+
+		<androidx.constraintlayout.widget.ConstraintLayout
+			android:id="@+id/tv_left_action_aerobar_container"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center_vertical"
+			android:paddingStart="@dimen/sushi_spacing_mini"
+			android:paddingEnd="@dimen/sushi_spacing_micro"
+			android:visibility="gone">
+
+			<com.zomato.ui.atomiclib.atom.ZButton
+				android:id="@+id/tv_left_action_aerobar_solid"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="center_vertical"
+				android:paddingHorizontal="@dimen/sushi_spacing_base"
+				android:paddingVertical="@dimen/sushi_spacing_mini"
+				app:buttonDimension="small"
+				app:layout_constraintBottom_toBottomOf="parent"
+				app:layout_constraintEnd_toEndOf="parent"
+				app:layout_constraintStart_toStartOf="parent"
+				app:layout_constraintTop_toTopOf="parent"/>
+
+			<View
+				android:id="@+id/aeroShine"
+				android:layout_width="@dimen/size_34"
+				android:layout_height="match_parent"
+				android:layout_marginStart="@dimen/cart_shimmer_adjust_start_padding"
+				android:layout_marginTop="@dimen/menu_button_shimmer_adjust_top_padding"
+				android:background="@drawable/button_shine"
+				android:rotation="@integer/glow_shimmer_angle"
+				android:visibility="gone"
+				app:layout_constraintStart_toStartOf="parent"
+				app:layout_constraintTop_toTopOf="parent"
+				app:layout_wrapBehaviorInParent="skipped"/>
+		</androidx.constraintlayout.widget.ConstraintLayout>
+
+		<com.zomato.ui.atomiclib.atom.IconFont
+			android:id="@+id/icon_left_action_aerobar"
+			android:layout_width="@dimen/aerobar_action_icon_size"
+			android:layout_height="@dimen/aerobar_action_icon_size"
+			android:layout_gravity="center_vertical"
+			android:layout_margin="@dimen/nitro_vertical_padding_4"
+			android:background="@drawable/uikit_aerobar_action_bg"
+			android:elevation="@dimen/elevation_small"
+			android:gravity="center"
+			android:textColor="@color/color_black"
+			android:textSize="@dimen/iconfont_size_small"
+			app:iconfont_enable_feedback="true"/>
+
+		<com.zomato.ui.atomiclib.atom.ZButton
+			android:id="@+id/tv_right_action_aerobar"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_gravity="center_vertical"
+			android:layout_marginStart="@dimen/padding_side"
+			android:layout_marginTop="@dimen/padding_side"
+			android:layout_marginEnd="@dimen/padding_side"
+			android:layout_marginBottom="@dimen/padding_side"
+			android:textStyle="bold"
+			app:buttonColor="?attr/accentColor"
+			app:buttonDimension="small"
+			app:buttonType="text"/>
+
+		<com.zomato.ui.atomiclib.atom.ZIconFontTextView
+			android:id="@+id/icon_right_action_aerobar"
+			android:layout_width="@dimen/aerobar_action_icon_size"
+			android:layout_height="@dimen/aerobar_action_icon_size"
+			android:layout_gravity="center_vertical"
+			android:layout_margin="@dimen/nitro_vertical_padding_4"
+			android:background="@drawable/uikit_aerobar_action_bg"
+			android:elevation="@dimen/elevation_micro"
+			android:gravity="center"
+			android:textColor="@color/color_black"
+			android:textSize="@dimen/iconfont_size_small"
+			app:iconfont_enable_feedback="true"
+			tools:layout_height="20dp"
+			tools:layout_width="20dp"
+			tools:text="x"/>
+	</LinearLayout>
+
+</RelativeLayout>

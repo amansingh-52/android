@@ -114,7 +114,7 @@
 			android:gravity="center"
 			android:textSize="@dimen/iconfont_size"
 			app:iconfont_enable_feedback="true"
-			tools:text="X"/>
+			tools:text="e921"/>
 	</LinearLayout>
 
 </RelativeLayout>

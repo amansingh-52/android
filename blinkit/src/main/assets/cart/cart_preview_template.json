@@ -267,37 +267,153 @@
 			{
 				"data": {
 					"identity": {
-						"id": "available"
+						"id": "Express"
 					},
 					"container_layout_config": {
-						"corner_radius": 16,
-						"padding": "0,16,0,12"
+						"padding": "0,12,0,12",
+						"corner_radius": 16
 					},
 					"items": [
 						{
 							"data": {
+								"identity": {
+									"id": "Express"
+								},
 								"title": {
-									"color": {
-										"type": "grey",
-										"tint": "900"
-									},
-									"text": "Items in your cart",
+									"text": "Delivery in 0 minutes",
 									"font": {
 										"size": "500",
 										"weight": "extrabold"
+									},
+									"color": {
+										"tint": "900",
+										"type": "grey"
 									}
 								},
-								"padding": "12,0,12,0"
+								"subtitle": {
+									"text": "Shipment of 0 item",
+									"font": {
+										"size": "200",
+										"weight": "medium"
+									},
+									"color": {
+										"tint": "600",
+										"type": "grey"
+									}
+								},
+								"layout_config": {
+									"padding_left": 0,
+									"padding_right": 0
+								},
+								"image_url": "https://cdn.grofers.com/assets/eta-icons/15-mins-filled.png"
 							},
-							"widget_type": "image_text_vr_type_header"
+							"widget_type": "cart_shipment_data"
 						}
 					],
 					"bg_color_hex": "#FFFFFF"
 				},
+				"widget_type": "grid_container_vr",
 				"layout_config": {
-					"spacing": "0,12,0,12"
+					"spacing": "0,12,0,0"
+				}
+			},
+			{
+				"data": {
+					"identity": {
+						"id": "ExpressLongTail"
+					},
+					"container_layout_config": {
+						"padding": "0,12,0,12",
+						"corner_radius": 16
+					},
+					"items": [
+						{
+							"data": {
+								"identity": {
+									"id": "ExpressLongTail"
+								},
+								"title": {
+									"text": "Delivery in 0 minutes",
+									"font": {
+										"size": "500",
+										"weight": "extrabold"
+									},
+									"color": {
+										"tint": "900",
+										"type": "grey"
+									}
+								},
+								"subtitle": {
+									"text": "Shipment of 0 item",
+									"font": {
+										"size": "200",
+										"weight": "medium"
+									},
+									"color": {
+										"tint": "600",
+										"type": "grey"
+									}
+								},
+								"image_url": "https://cdn.grofers.com/assets/eta-icons/30-mins-filled.png"
+							},
+							"widget_type": "cart_shipment_data"
+						}
+					],
+					"bg_color_hex": "#FFFFFF"
 				},
-				"widget_type": "grid_container_vr"
+				"widget_type": "grid_container_vr",
+				"layout_config": {
+					"spacing": "0,12,0,0"
+				}
+			},
+			{
+				"data": {
+					"identity": {
+						"id": "Unicorn"
+					},
+					"container_layout_config": {
+						"padding": "0,12,0,12",
+						"corner_radius": 16
+					},
+					"items": [
+						{
+							"data": {
+								"identity": {
+									"id": "Unicorn"
+								},
+								"title": {
+									"text": "Delivery in 0 minutes",
+									"font": {
+										"size": "500",
+										"weight": "extrabold"
+									},
+									"color": {
+										"tint": "900",
+										"type": "grey"
+									}
+								},
+								"subtitle": {
+									"text": "Shipment of 0 item",
+									"font": {
+										"size": "200",
+										"weight": "medium"
+									},
+									"color": {
+										"tint": "600",
+										"type": "grey"
+									}
+								},
+								"image_url": "https://cdn.grofers.com/assets/eta-icons/30-mins-filled.png"
+							},
+							"widget_type": "cart_shipment_data"
+						}
+					],
+					"bg_color_hex": "#FFFFFF"
+				},
+				"widget_type": "grid_container_vr",
+				"layout_config": {
+					"spacing": "0,12,0,0"
+				}
 			}
 		],
 		"page_config": {

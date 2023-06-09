@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:orientation="vertical">
+
+	<com.zomato.ui.atomiclib.atom.ZSeparator
+		android:id="@+id/separator_aerobar"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		app:force_bold="false"/>
+
+	<eightbitlab.com.blurview.BlurView
+		android:id="@+id/aerobar_blur_view"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:clickable="true"
+		android:focusable="true"
+		app:blurOverlayColor="@color/color_white_trans_eighty">
+
+		<androidx.constraintlayout.widget.ConstraintLayout
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:layout_gravity="center"
+			android:background="@color/color_transparent">
+
+			<com.grofers.customerapp.ui.aerobar.common.AutoTransitionViewPager
+				android:id="@+id/viewpager_aerobar"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				app:layout_constraintBottom_toBottomOf="parent"
+				app:layout_constraintLeft_toLeftOf="parent"
+				app:layout_constraintRight_toRightOf="parent"
+				app:layout_constraintTop_toTopOf="parent"/>
+
+			<com.grofers.customerapp.ui.aerobar.common.indicator.CircleIndicator
+				android:id="@+id/indicator_aerobar"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="bottom|center"
+				android:paddingBottom="@dimen/dimen_16"
+				app:ci_drawable="@color/sushi_green_700"
+				app:ci_drawable_unselected="@color/sushi_grey_400"
+				app:ci_gravity="start"
+				app:ci_height="@dimen/sushi_spacing_nano"
+				app:ci_margin="@dimen/nitro_between_padding_small"
+				app:ci_resize="true"
+				app:ci_width="@dimen/sushi_spacing_macro"
+				app:layout_constraintBottom_toBottomOf="parent"
+				app:layout_constraintLeft_toLeftOf="parent"
+				app:layout_constraintRight_toRightOf="parent"
+				app:layout_constraintTop_toBottomOf="@id/viewpager_aerobar"/>
+		</androidx.constraintlayout.widget.ConstraintLayout>
+	</eightbitlab.com.blurview.BlurView>
+</LinearLayout>

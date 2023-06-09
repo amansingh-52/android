@@ -1,0 +1,31 @@
+package com.grofers.customerapp.ui.screens.home
+
+import androidx.lifecycle.LifecycleOwner
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateAeroBarVisibilityData
+import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
+import com.grofers.customerapp.base.BaseActivity
+import com.grofers.customerapp.ui.aerobar.AeroBarHelper
+import com.grofers.customerapp.ui.aerobar.v2.AeroBarV2
+import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarHelperV2
+import com.grofers.quickdelivery.common.preferences.Constants.EnabledFeatures
+import com.grofers.quickdelivery.ui.customViews.aerobar.CrystalAerobarProvider
+
+object HomeAerobarHelper {
+
+	fun updateAerobarVisibilty(activity: BaseActivity<*>, updateAeroBarVisibilityData: UpdateAeroBarVisibilityData) {
+		if (HostAppHelper.enabledFeatures?.contains(EnabledFeatures.SHOW_AEROBAR_V2) == true) {
+			AeroBarHelperV2.updateAeroBarVisibility(activity, updateAeroBarVisibilityData.isVisible)
+		} else {
+			AeroBarHelper.updateAeroBarVisibility(activity, updateAeroBarVisibilityData.isVisible)
+		}
+	}
+
+	fun refreshAerobars(viewLifecycleOwner: LifecycleOwner, homeViewModel: HomeViewModel) {
+		if (HostAppHelper.enabledFeatures?.contains(EnabledFeatures.SHOW_AEROBAR_V2) == true) {
+			AeroBarV2.refreshAerobars()
+		} else {
+			homeViewModel.showAerobarIfPossible()
+			CrystalAerobarProvider.updateAerobars(viewLifecycleOwner)
+		}
+	}
+}

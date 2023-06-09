@@ -16,7 +16,7 @@ import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.ui.webviews.QDCustomTabModel
 import com.grofers.customerapp.utils.RemoteConfigUtils
-import com.grofers.quickdelivery.QuickDeliveryLib
+import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.common.deeplink.NonSupportedDeeplinkHelper
 
 /**
@@ -40,7 +40,7 @@ class DeeplinkHelper {
 				NonSupportedDeeplinkHelper.checkForNonSupportedDeepLink(context, deeplink, extraParams)
 			if (isSupportedDeeplink.not()) return
 			fireDeeplink(context, model = it)
-		} ?: QuickDeliveryLib.getQuickDeliveryCommunicator().handleDeeplink(context, deeplink)
+		} ?: QuickDeliveryLib.handleDeeplink(context, deeplink)
 	}
 
 	fun handleDeeplinkPostLogin(context: Context) {
