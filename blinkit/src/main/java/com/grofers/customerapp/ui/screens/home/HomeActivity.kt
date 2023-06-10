@@ -137,7 +137,6 @@ import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.grofers.quickdelivery.common.preferences.Constants.EnabledFeatures.SHOW_AEROBAR_V2
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
 import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
 import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
@@ -185,8 +184,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(
-		this,
+	override val permissionRequester = BasePermissionRequester(this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -769,19 +767,10 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		updateAutoSelectedAddress(refreshConfigData.first)
 		checkAndShowSearchAddressBottomSheet(refreshConfigData.second)
 		setupFeed(refreshConfigData.second)
-		setupAerobar(refreshConfigData.first)
+		HomeAerobarHelper.setupAerobar(this, refreshConfigData.first)
 		fetchReferralActions()
 		handleNativeDeeplink()
 		checkForUpdates(refreshConfigData.first)
-	}
-
-	private fun setupAerobar(primaryConfigData: PrimaryConfigData) {
-		if (AccessTokenAndAuthKeyHelper.isUserLoggedIn() && primaryConfigData.enabledFeatures?.contains(SHOW_AEROBAR_V2) == true) {
-			AeroBarV2.apply {
-				init(this@HomeActivity)
-				addAeroBarObservable(this@HomeActivity)
-			}
-		}
 	}
 
 	private fun checkAndShowSearchAddressBottomSheet(fetchConfigState: FetchConfigState) {

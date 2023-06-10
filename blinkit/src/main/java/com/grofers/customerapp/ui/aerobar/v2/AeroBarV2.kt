@@ -150,6 +150,7 @@ object AeroBarV2 {
 	}
 
 	fun removeApiDataFromDataStack() {
+		refreshRunnable?.let { refreshHandler.removeCallbacks(it) }
 		removeAerobarDataTypeFromDataStack(AeroBarData.TYPE_API_DATA)
 	}
 
@@ -205,7 +206,7 @@ object AeroBarV2 {
 					if (ListUtils.isNullOrEmpty(aeroBarDataArrayList)) {
 						notifyAeroBarObservable(true)
 					} else {
-						pushAeroBarDataToStack(aeroBarDataArrayList, firstItem = false, addDelayTransition = true )
+						pushAeroBarDataToStack(aeroBarDataArrayList, firstItem = false, addDelayTransition = true)
 					}
 					this@AeroBarV2.configData = configData
 					if ((pollingInterval ?: 0) > 0) {
@@ -213,7 +214,7 @@ object AeroBarV2 {
 						if (activity?.isInResumedState() == true) {
 							refreshRunnable = Runnable { apiDataForAeroBar }.apply {
 								refreshHandler.postDelayed(
-									this, pollingInterval?:0
+									this, pollingInterval ?: 0
 								)
 							}
 						}
@@ -226,4 +227,10 @@ object AeroBarV2 {
 				}
 			}) ?: run { initiated = false }
 		}
+
+	fun clearAllAerobarAndObservables() {
+		removeApiDataFromDataStack()
+		aeroBarObservableV2s.clear()
+		initiated = false
+	}
 }
