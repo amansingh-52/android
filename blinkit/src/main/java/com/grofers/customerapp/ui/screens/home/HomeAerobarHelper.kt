@@ -1,6 +1,7 @@
 package com.grofers.customerapp.ui.screens.home
 
 import androidx.lifecycle.LifecycleOwner
+import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateAeroBarVisibilityData
 import com.blinkit.blinkitCommonsKit.network.helpers.AccessTokenAndAuthKeyHelper
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
@@ -8,10 +9,20 @@ import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.ui.aerobar.AeroBarHelper
 import com.grofers.customerapp.ui.aerobar.v2.AeroBarV2
 import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarHelperV2
+import com.grofers.customerapp.ui.aerobar.v2.interfaces.AeroBarObservableV2
 import com.grofers.quickdelivery.common.preferences.Constants.EnabledFeatures
 import com.grofers.quickdelivery.ui.customViews.aerobar.CrystalAerobarProvider
 
 object HomeAerobarHelper {
+
+	fun setupAerobar(activity: BaseActivity<*>, primaryConfigData: PrimaryConfigData) {
+		if (AccessTokenAndAuthKeyHelper.isUserLoggedIn() && primaryConfigData.enabledFeatures?.contains(EnabledFeatures.SHOW_AEROBAR_V2) == true) {
+			AeroBarV2.apply {
+				init(activity)
+				addAeroBarObservable(activity as? AeroBarObservableV2)
+			}
+		}
+	}
 
 	fun updateAerobarVisibilty(activity: BaseActivity<*>, updateAeroBarVisibilityData: UpdateAeroBarVisibilityData) {
 		if (AccessTokenAndAuthKeyHelper.isUserLoggedIn()) {
