@@ -8,6 +8,7 @@ import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIcon
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModel
 import com.zomato.ui.atomiclib.utils.setIconData
+import com.zomato.ui.atomiclib.utils.setMarginFromLayoutConfigData
 import com.zomato.ui.atomiclib.utils.setPaddingFromLayoutConfigData
 import com.zomato.ui.atomiclib.utils.setTextData
 
@@ -30,7 +31,8 @@ class AddAddressVH(
 			itemData.bgResId?.let {
 				itemBinding.root.background = ResourceUtils.getDrawable(it)
 			}
-			itemBinding.bottomSeparator.visibleIf(itemData.showSeparator)
+			itemBinding.locationIcon.setMarginFromLayoutConfigData(itemData.iconLayoutConfigData)
+			itemBinding.topSeparator.visibleIf(itemData.showSeparator)
 			itemBinding.locationItem.setTextData(itemData.title)
 			itemBinding.locationIcon.setIconData(itemData.icon)
 			itemBinding.locationForward.visibility = View.GONE

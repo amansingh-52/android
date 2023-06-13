@@ -17,7 +17,8 @@ import androidx.annotation.IntDef
 	NoContentViewType.TYPE_EMPTY_ADDRESS,
 	NoContentViewType.TYPE_EMPTY_FILTER,
 	NoContentViewType.TYPE_EMPTY_ORDER,
-	NoContentViewType.TYPE_EMPTY_WALLET
+	NoContentViewType.TYPE_EMPTY_WALLET,
+	NoContentViewType.TYPE_NO_IMPORT_ADDRESS
 )
 @Retention(AnnotationRetention.SOURCE)
 annotation class NoContentViewType {
@@ -35,5 +36,6 @@ annotation class NoContentViewType {
 		const val TYPE_EMPTY_ORDER = 7
 		const val TYPE_EMPTY_WALLET = 8
 		const val TYPE_EMPTY_FILTER = 9
+		const val TYPE_NO_IMPORT_ADDRESS = 10
 	}
 }

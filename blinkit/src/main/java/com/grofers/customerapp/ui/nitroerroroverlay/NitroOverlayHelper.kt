@@ -393,6 +393,7 @@ object NitroOverlayHelper {
 			ScreenType.ORDER_HISTORY -> NoContentViewType.TYPE_EMPTY_ORDER
 			ScreenType.WALLET -> NoContentViewType.TYPE_EMPTY_WALLET
 			ScreenType.FILTERS -> NoContentViewType.TYPE_EMPTY_FILTER
+			ScreenType.IMPORT_ADDRESS -> NoContentViewType.TYPE_NO_IMPORT_ADDRESS
 			else -> NoContentViewType.TYPE_CUSTOM
 		}
 	}

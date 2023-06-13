@@ -11,7 +11,9 @@ import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
 import com.google.android.libraries.places.api.net.PlacesClient
+import com.grofers.customerapp.R
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.ui.screens.address.common.models.HeaderData
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.utils.AddressUtils
@@ -28,6 +30,7 @@ class SearchAddressViewModel(
 	val curatedAddressMapLiveData: MutableLiveData<HashMap<Int, ArrayList<RecyclerViewDataInterface>>> =
 		MutableLiveData()
 	val loaderVisibilityLd = MutableLiveData<Boolean>()
+	val importHeaderData = MutableLiveData<HeaderData?>()
 
 	private val _locationInfoLiveData: MutableLiveData<ApiLocationInfoResponse> = MutableLiveData()
 	val locationInfoLiveData: LiveData<ApiLocationInfoResponse>
@@ -55,12 +58,17 @@ class SearchAddressViewModel(
 			var noDataFound = true
 
 			if (starterConfig?.sectionsConfig?.showSavedAddress == true && LoginSignUpUtils.isUserLoggedIn()) {
-				val userAddresses = apiRepo.fetchUserAddressList()
+				val userAddresses = apiRepo.fetchUserAddressList(starterConfig?.pageSource)
 				userAddresses.addresses?.map {
 					it.showBackground = false
 					it.addressType = ViewHolderType.SAVED_LOCATION_ITEM
-					it.showDistance = LocationHelper.canFetchDeviceLocation()
+					it.uiData?.shouldAnimate = (starterConfig?.importedAddressIds?.contains(it.id.toLong()) == true)
 				}
+				userAddresses.importAddressData?.bannerData?.let {
+					addressHashMap[ViewHolderType.IMPORT_ADDRESS_BANNER] =
+						arrayListOf(AddressUtils.getImportAddressBanner(it, R.color.sushi_grey_100))
+				} ?: importHeaderData.postValue(userAddresses.importAddressData?.headerData)
+				AddressUtils.reorderImportedAddressesAndTrack(userAddresses, starterConfig?.importedAddressIds)
 				addressHashMap[ViewHolderType.SAVED_LOCATION_ITEM] = ArrayList(userAddresses.addresses ?: listOf())
 				_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
 				curatedAddressMapLiveData.postValue(addressHashMap)
@@ -169,6 +177,8 @@ class SearchAddressViewModel(
 			}
 		}
 
+		addressMap[ViewHolderType.IMPORT_ADDRESS_BANNER]?.let { searchAddressItems.addAll(it) }
+
 		if (addressMap.containsKey(ViewHolderType.LOADER) && addressMap[ViewHolderType.LOADER].isValidList()) {
 			searchAddressItems.addAll(addressMap[ViewHolderType.LOADER] ?: listOf())
 			return searchAddressItems
@@ -188,7 +198,6 @@ class SearchAddressViewModel(
 					savedAddresses.forEach {
 						(it as? Address)?.apply {
 							showBackground = false
-							showDistance = LocationHelper.isLocationProviderEnabled()
 						}
 					}
 					searchAddressItems.addAll(savedAddresses)
@@ -198,7 +207,6 @@ class SearchAddressViewModel(
 					savedAddresses.forEach {
 						(it as? Address)?.apply {
 							showBackground = false
-							showDistance = LocationHelper.isLocationProviderEnabled()
 						}
 					}
 					searchAddressItems.addAll(savedAddresses)

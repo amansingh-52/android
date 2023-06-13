@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-	xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
@@ -36,8 +35,8 @@
 		android:id="@+id/main_container"
 		android:layout_width="match_parent"
 		android:layout_height="0dp"
-		android:elevation="@dimen/size_52"
 		android:background="@drawable/qd_bottom_sheet_circular"
+		android:elevation="@dimen/size_52"
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintTop_toBottomOf="@+id/crossButtonContainer">
 
@@ -45,8 +44,8 @@
 			android:id="@+id/error_view"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
-			android:padding="@dimen/qd_padding_16"
 			android:background="@drawable/circular_edf4ff_8dp"
+			android:padding="@dimen/qd_padding_16"
 			android:visibility="gone"
 			app:layout_constraintStart_toStartOf="parent"
 			app:layout_constraintTop_toTopOf="parent"
@@ -66,11 +65,11 @@
 				android:layout_width="0dp"
 				android:layout_height="wrap_content"
 				android:layout_marginHorizontal="@dimen/qd_margin_16"
+				android:fontFamily="@font/okra_bold"
+				android:maxLines="2"
 				android:text="@string/location_fetching_failed"
 				android:textColor="@color/black"
 				android:textSize="@dimen/font_size_mini"
-				android:maxLines="2"
-				android:fontFamily="@font/okra_bold"
 				app:layout_constraintBottom_toBottomOf="parent"
 				app:layout_constraintEnd_toStartOf="@+id/button_view"
 				app:layout_constraintStart_toEndOf="@id/location_off_icon"
@@ -90,7 +89,7 @@
 
 		<com.zomato.ui.atomiclib.atom.ZTextView
 			android:id="@+id/search_address_title"
-			android:layout_width="match_parent"
+			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"
 			android:padding="@dimen/padding_12"
 			android:text="@string/select_a_location"
@@ -98,6 +97,17 @@
 			app:layout_constraintStart_toStartOf="parent"
 			app:layout_constraintTop_toBottomOf="@+id/error_view"
 			app:textViewType="SEMIBOLD_600"/>
+
+		<com.zomato.ui.atomiclib.atom.ZButton
+			android:id="@+id/import_button"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:layout_marginEnd="@dimen/margin_12"
+			android:paddingVertical="@dimen/padding_12"
+			android:visibility="gone"
+			app:layout_constraintBottom_toBottomOf="@+id/search_address_title"
+			app:layout_constraintEnd_toEndOf="parent"
+			app:layout_constraintTop_toTopOf="@+id/search_address_title"/>
 
 		<com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBar
 			android:id="@+id/search_bar"

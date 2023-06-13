@@ -100,7 +100,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 	private fun getDefaultAddressTemplate(): AddressTemplate? {
 		return BlinkitApplication.getApplicationContext().assets
 			?.open("default_address_template.json")
-			?.bufferedReader()?.use { it.readText() }
+			?.bufferedReader()
+			?.use { it.readText() }
 			?.let { Gson().fromJson(it, AddressTemplate::class.java) }
 	}
 
@@ -139,7 +140,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 	private fun isLatLonInsideCurrentPolygon(lat: String?, lon: String?): Boolean {
 		if (lat == null || lon == null) return false
 		return currentPolygon?.let {
-			AddressUtils.isPointInsidePolygon(LatLng(lat.toDouble(), lon.toDouble()),
+			AddressUtils.isPointInsidePolygon(
+				LatLng(lat.toDouble(), lon.toDouble()),
 				it.coordinates.map { LatLng(it.latitude, it.longitude) })
 		} ?: false
 	}
@@ -217,8 +219,14 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		return CuratedDataHolder(mutableListOf())
 	}
 
-	suspend fun fetchUserAddressList(): AddressList {
-		return service.getUserAddressList()
+	suspend fun fetchUserAddressList(pageSource: String?): AddressList {
+		return if (LocationHelper.canFetchDeviceLocation()) service.getUserAddressList(
+			currentLat = AddressAndLocationHelper.getCurrentLocation().latitude,
+			currentLong = AddressAndLocationHelper.getCurrentLocation().longitude,
+			source = pageSource
+		) else {
+			service.getUserAddressList(source = pageSource)
+		}
 	}
 
 	suspend fun deleteUserAddress(addressId: String): Response<Any?> {
@@ -285,7 +293,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 								tag.tagText?.text.nonNull(),
 								tag.otherTextField != null,
 								tag.tagText?.text.nonNull(),
-								AddressAndLocationHelper.getAddressLabelImage(tag.labelId, true)
+								tag.image,
 							)
 							if (tag.otherTextField != null) {
 								addressTagField.tagText = tag.otherTextField?.value?.text ?: ""
@@ -364,19 +372,17 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 	}
 
 	private fun isDefaultFieldValid(field: Field): Boolean {
-		field.textfield
-			?.takeIf { it.isOptional == false }
-			?.apply {
-				if (TextUtils.isEmpty(value?.text)) {
-					return false
-				}
+		field.textfield?.takeIf { it.isOptional == false }?.apply {
+			if (TextUtils.isEmpty(value?.text)) {
+				return false
 			}
+		}
 		return true
 	}
 
 	private fun areTextFieldsValid(): Boolean {
 		selectedFieldTemplate?.fields?.forEach { field ->
-			if(!isSpecificFieldValid(field)) {
+			if (!isSpecificFieldValid(field)) {
 				return false
 			}
 		}

@@ -46,6 +46,7 @@ import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.No
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.address.common.models.LoaderItemData
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
+import com.grofers.customerapp.ui.screens.address.importAddress.IImportAddressCallback
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
@@ -63,6 +64,7 @@ import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.ColorData
+import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.data.text.TextData
@@ -106,9 +108,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		}
 		ViewModelProvider(
 			requireActivity(), ViewModelProviderFactory(SearchAddressViewModel::class.java, supplier)
-		).get(
-			SearchAddressViewModel::class.java
-		)
+		)[SearchAddressViewModel::class.java]
 	}
 
 	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> BottomSheetSearchAddressBinding
@@ -176,26 +176,29 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 				override fun getTopSpacing(): Int {
 					return when (searchAdapter?.getItemViewType(position)) {
 						ViewHolderType.SECTION_HEADER -> {
-							ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
+							if (searchAdapter?.getItemViewType(position - 1) != ViewHolderType.CURRENT_LOCATION) {
+								ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
+							} else 0
 						}
 						ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.SUGGESTION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
 							ResourceUtils.getDimensionPixelOffset(dimen.dimen_20)
 						}
+						ViewHolderType.CURRENT_LOCATION -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_extra)
 						else -> 0
 					}
 				}
 
 				override fun getBottomSpacing(): Int {
-					return when (position) {
-						(searchAdapter?.itemCount
-							?: 0) - 1 -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
+					return when (searchAdapter?.getItemViewType(position)) {
+						ViewHolderType.CURRENT_LOCATION -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_loose)
+						ViewHolderType.ADD_ADDRESS -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_extra)
 						else -> 0
 					}
 				}
 
 				override fun getLeftSpacing(): Int {
 					return when (searchAdapter?.getItemViewType(position)) {
-						ViewHolderType.SECTION_HEADER, ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.SUGGESTION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
+						ViewHolderType.SECTION_HEADER, ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.SUGGESTION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM, ViewHolderType.IMPORT_ADDRESS_BANNER -> {
 							ResourceUtils.getDimensionPixelOffset(dimen.dimen_12)
 						}
 						else -> 0
@@ -204,7 +207,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 
 				override fun getRightSpacing(): Int {
 					return when (searchAdapter?.getItemViewType(position)) {
-						ViewHolderType.SECTION_HEADER, ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.SUGGESTION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
+						ViewHolderType.SECTION_HEADER, ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.SUGGESTION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM, ViewHolderType.IMPORT_ADDRESS_BANNER -> {
 							ResourceUtils.getDimensionPixelOffset(dimen.dimen_12)
 						}
 						else -> 0
@@ -253,6 +256,26 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 				getString(R.string.confirm_location_title),
 				starterConfig?.source
 			)
+		}
+
+		viewModel.importHeaderData.observe(viewLifecycleOwner) {
+			it?.let {
+				binding.importButton.visibility = View.VISIBLE
+				binding.searchAddressTitle.text = it.title
+				binding.importButton.setButtonData(ButtonData().apply {
+					text = it.rightButtonText
+					prefixIcon = IconData(
+						_code = ICON_CODE_IMPORT, color = ColorData(
+							ColorName.RED, VariationType.VARIATION_500
+						), size = ResourceUtils.getDimensionPixelSize(dimen.dimen_16)
+					)
+					color = ColorData(ColorName.RED, VariationType.VARIATION_500)
+					type = ButtonType.TEXT
+					size = ButtonSize.SMALL
+				}, dimen.dimen_4)
+			} ?: kotlin.run {
+				binding.importButton.visibility = View.GONE
+			}
 		}
 
 		viewModel.loaderVisibilityLd.observe(viewLifecycleOwner) { showLoader ->
@@ -378,6 +401,10 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			}
 		})
 
+		binding.importButton.setOnClickListener {
+			onImportAddressClicked()
+		}
+
 		if (starterConfig?.sectionsConfig?.showErrorView == true) {
 			binding.buttonView.setOnClickListener {
 				fetchDeviceLocation()
@@ -398,6 +425,12 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	override fun onDeleteLocationClicked(data: Address) {
 		super.onDeleteLocationClicked(data)
 		viewModel.deleteUserAddress(data)
+	}
+
+	override fun onImportAddressClicked() {
+		super.onImportAddressClicked()
+		dismiss()
+		(activity as? IImportAddressCallback)?.onImportAddressClicked()
 	}
 
 	private fun setUpTitle() {
@@ -423,6 +456,8 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		fun newInstance(bundle: Bundle?) = SearchAddressBottomSheet().apply {
 			arguments = bundle ?: Bundle()
 		}
+
+		const val ICON_CODE_IMPORT = "ecdf"
 	}
 
 	override fun onEditLocationClicked(data: Address) {

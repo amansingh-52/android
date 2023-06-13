@@ -38,7 +38,7 @@ class CurrentLocationVH(
 			)
 			itemBinding.locationIcon.setPaddingDimens(paddingStartDimen = R.dimen.sushi_spacing_base)
 			itemBinding.locationSubtitle.visibility = View.GONE
-			itemBinding.bottomSeparator.visibility = View.VISIBLE
+			itemBinding.topSeparator.visibility = View.GONE
 
 			itemBinding.root.setOnClickListener {
 				interaction?.onDetectCurrentLocationClick(LocationSearchAdapter.FLOW_LOCATION_PAGE)

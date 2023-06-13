@@ -8,15 +8,17 @@ import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
-import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
+import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
+import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import kotlinx.coroutines.launch
 
 class UserAddressesViewModel(private val apiLocationRepo: LocationRepo): BaseViewModel() {
 
 	private val _userAddressesLiveData: MutableLiveData<AddressList> = MutableLiveData()
+	private var starterConfig = UserAddressStarterConfig(pageSource = SearchActivityStarterConfig.SOURCE_PROFILE)
 	val userAddressesLiveData: LiveData<AddressList>
 		get() = _userAddressesLiveData
 
@@ -32,19 +34,19 @@ class UserAddressesViewModel(private val apiLocationRepo: LocationRepo): BaseVie
 		viewModelScope.launch(apiCoroutineContext) {
 			when {
 				LoginSignUpUtils.isUserLoggedIn() -> {
-					val userAddressList = apiLocationRepo.fetchUserAddressList()
+					val userAddressList = apiLocationRepo.fetchUserAddressList(starterConfig.pageSource)
 					userAddressList.addresses?.map {
 						it.showBackground = true
 						it.addressType = ViewHolderType.SAVED_LOCATION_ITEM
-						it.showDistance = LocationHelper.canFetchDeviceLocation()
+						it.uiData?.shouldAnimate = (starterConfig.importedAddressIds.contains(it.id.toLong()))
 					}
+					AddressUtils.reorderImportedAddressesAndTrack(userAddressList, starterConfig.importedAddressIds)
 					_loadingErrorOverlayDataType.postValue(
-						if (userAddressList.addresses?.isNullOrEmpty() == true) LoadingErrorOverlayDataType.EMPTY(
+						if (userAddressList.addresses.isNullOrEmpty()) LoadingErrorOverlayDataType.EMPTY(
 							getScreenType()
 						)
 						else LoadingErrorOverlayDataType.NONE(getScreenType())
 					)
-
 					_userAddressesLiveData.postValue(userAddressList)
 				}
 			}
@@ -62,6 +64,10 @@ class UserAddressesViewModel(private val apiLocationRepo: LocationRepo): BaseVie
 				)
 			}
 		}
+	}
+
+	fun updateStarterConfig(config: UserAddressStarterConfig) {
+		starterConfig = config
 	}
 
 	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
