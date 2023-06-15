@@ -385,8 +385,8 @@ class AeroBarItemViewHolderV2(private val root: View) {
 		val eventProperties = HashMap<String, Any?>()
 		eventProperties[EVENT_NAME] = AnalyticsEvent.AerobarClicked.event
 		eventProperties[CLICK_SOURCE] = clickSource ?: AnalyticsDefaultValue.STRING.value
-		eventProperties[ORDER_STATE] = currentData?.orderState
-		eventProperties[ID] = currentData?.id
+		eventProperties[ORDER_STATE] = currentData?.title ?: AnalyticsDefaultValue.STRING.value
+		eventProperties[ID] = currentData?.id ?: AnalyticsDefaultValue.STRING.value
 		trackClick(eventProperties)
 	}
 }
