@@ -11,6 +11,7 @@ import com.grofers.blinkitanalytics.ImpressionAnalytics.Companion.viewShown
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.EventConstants.Key.Global.ORDER_STATE
 import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarData
+import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.Constants.ID
 import com.zomato.commons.helpers.getSafely
 
@@ -51,8 +52,8 @@ class AeroBarPagerAdapterV2(private val context: Context): PagerAdapter() {
 	private fun trackAerobarShown(data: AeroBarData?) {
 		val eventProperties = HashMap<String, Any?>()
 		eventProperties[Constants.EVENT_NAME] = AnalyticsEvent.AerobarShown.event
-		eventProperties[ORDER_STATE] = data?.orderState
-		eventProperties[ID] = data?.id
+		eventProperties[ID] = data?.id ?: AnalyticsDefaultValue.STRING.value
+		eventProperties[ORDER_STATE] = data?.title ?: AnalyticsDefaultValue.STRING.value
 		viewShown(eventProperties)
 	}
 
