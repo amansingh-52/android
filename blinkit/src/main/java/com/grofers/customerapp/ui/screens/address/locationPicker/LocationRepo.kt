@@ -24,7 +24,6 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressTextFieldView
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeheader.ImageTextSnippetDataTypeHeader
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
-import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.libraries.places.api.net.FindAutocompletePredictionsResponse
@@ -221,8 +220,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 
 	suspend fun fetchUserAddressList(pageSource: String?): AddressList {
 		return if (LocationHelper.canFetchDeviceLocation()) service.getUserAddressList(
-			currentLat = AddressAndLocationHelper.getCurrentLocation().latitude,
-			currentLong = AddressAndLocationHelper.getCurrentLocation().longitude,
+			currentLat = LocationHelper.currentDeviceLocation?.latitude,
+			currentLong = LocationHelper.currentDeviceLocation?.longitude,
 			source = pageSource
 		) else {
 			service.getUserAddressList(source = pageSource)

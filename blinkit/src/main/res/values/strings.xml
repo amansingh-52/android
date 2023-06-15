@@ -33,12 +33,19 @@
 	<string name="permission_off_title">Location permission is off</string>
 	<string name="permission_off_cta_text">Enable</string>
 	<string name="retry_text">Retry</string>
+	<string name="please_select_location">Please select delivery location or enable device location</string>
 	<string name="location_fetching_failed">Sorry, we were not able to detect your location</string>
 	<string name="location_off_description">Please enable device location for faster and hassle-free delivery</string>
+	<string name="permission_off_subtitle">Enable for a better delivery experience</string>
+	<string name="location_disabled">Device location not enabled</string>
 	<string name="continue_text">Continue</string>
 	<string name="terms">Terms of service</string>
 	<string name="privacy_policy">Privacy policy</string>
 	<string name="login_text">Login with</string>
+	<string-array name="pin_distance_text">
+		<item>Pin location is %1$s away from the saved address</item>
+		<item>Pin location is %1$s away from your location</item>
+	</string-array>
 	<string name="pin_threshold_warning">Your pin has moved away from the saved location. Please update your address or adjust the pin for accurate delivery</string>
 
 	<!-- Choose Location Screen-->
@@ -84,9 +91,9 @@
 	<string name="my_addresses_title">My addresses</string>
 	<string name="choose_import_addresses">Please select an address to import</string>
 	<string name="address_deleted">Address deleted</string>
-	<string name="select_a_location">Select location</string>
+	<string name="select_a_location">Select delivery location</string>
 	<string name="search_bar_hint">Start typing to search…</string>
-	<string name="use_current_location">Use current location</string>
+	<string name="use_current_location">Go to current location</string>
 	<string name="your_saved_addresses">Your saved addresses</string>
 	<string name="recent_locations">Recent locations</string>
 	<string name="dist_km">%1$s km away</string>

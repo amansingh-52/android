@@ -25,6 +25,22 @@
 		app:layout_constraintTop_toTopOf="parent"
 		app:vsb_hint="@string/search_bar_hint"/>
 
+	<include
+		android:id="@+id/location_off"
+		layout="@layout/location_off_layout"
+		android:visibility="gone"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/search_bar"/>
+
+	<View
+		android:id="@+id/shadow"
+		android:layout_width="match_parent"
+		android:layout_height="@dimen/sushi_spacing_mini"
+		android:background="@drawable/bg_shadow"
+		android:rotation="180"
+		app:layout_constraintTop_toBottomOf="@+id/location_off"/>
+
 	<androidx.constraintlayout.widget.ConstraintLayout
 		android:id="@+id/pin_message_layout"
 		android:layout_width="wrap_content"

@@ -17,6 +17,10 @@ data class SearchActivityStarterConfig(
 	}
 }
 
+enum class LocationWarningType {
+	DISABLED, FETCHING_FAILED
+}
+
 data class BaseAddressSectionConfig(
 	val showRecentSearches: Boolean = false,
 	val showCurrentLocation: Boolean = false,
@@ -25,6 +29,7 @@ data class BaseAddressSectionConfig(
 	val showSavedAddress: Boolean = true,
 	val title: String? = null,
 	val focusKeyboardOnLaunch: Boolean = false,
-	val showErrorView: Boolean = false,
-	val heightFactor: Float? = null
+	val warningType: LocationWarningType? = null,
+	val heightFactor: Float? = null,
+	val isDismissible: Boolean = true
 ): Serializable

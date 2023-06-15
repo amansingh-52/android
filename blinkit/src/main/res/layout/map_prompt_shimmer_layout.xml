@@ -11,7 +11,7 @@
 		android:id="@+id/s1"
 		android:layout_width="@dimen/size_52"
 		android:layout_height="@dimen/size_52"
-		android:layout_marginBottom="@dimen/margin_16"
+		android:layout_marginBottom="@dimen/margin_24"
 		app:layout_constraintBottom_toTopOf="@+id/s4"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toTopOf="parent"

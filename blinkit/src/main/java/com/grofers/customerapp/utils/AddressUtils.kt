@@ -40,6 +40,7 @@ import com.grofers.customerapp.ui.screens.address.common.models.SeeMoreData
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.map.models.DisplayHeuristicsModel
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
+import com.grofers.customerapp.ui.screens.address.searchAddress.LocationWarningType
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
@@ -74,7 +75,10 @@ import com.grofers.customerapp.R as BR
  */
 
 data class AddressRefreshPayload(
-	val address: Address?, val source: MapEntrySource?, val fetchConfigState: FetchConfigState
+	val address: Address?,
+	val source: MapEntrySource?,
+	val fetchConfigState: FetchConfigState,
+	val selectedAddress: Address? = null
 )
 
 object AddressUtils {
@@ -191,7 +195,22 @@ object AddressUtils {
 						showSavedAddress = true,
 						showAddressSuggestions = true,
 						showRecentSearches = true,
-						showAddNewAddress = false
+						showAddNewAddress = false,
+						warningType = getWarningType()
+					)
+				)
+			}
+			AddressSelectionType.SOURCE_LOCATION_DENIED -> {
+				SearchActivityStarterConfig(
+					source = source, sectionsConfig = BaseAddressSectionConfig(
+						showCurrentLocation = true,
+						showSavedAddress = true,
+						showAddressSuggestions = true,
+						showRecentSearches = true,
+						showAddNewAddress = false,
+						warningType = LocationWarningType.DISABLED,
+						isDismissible = false,
+						heightFactor = 0.8f
 					)
 				)
 			}
@@ -210,13 +229,13 @@ object AddressUtils {
 			AddressSelectionType.SOURCE_LOCATION_FETCHING_FAILURE -> {
 				SearchActivityStarterConfig(
 					source = source, pageSource = addressSelectionType.name, sectionsConfig = BaseAddressSectionConfig(
-						showCurrentLocation = false,
+						showCurrentLocation = true,
 						showSavedAddress = true,
 						showAddressSuggestions = true,
 						showRecentSearches = true,
 						showAddNewAddress = false,
 						focusKeyboardOnLaunch = false,
-						showErrorView = true,
+						warningType = LocationWarningType.FETCHING_FAILED,
 						heightFactor = 0.75f
 					)
 				)
@@ -236,8 +255,12 @@ object AddressUtils {
 		showAddNewAddress = true,
 		showSavedAddress = true,
 		showAddressSuggestions = false,
-		showCurrentLocation = false
+		showCurrentLocation = false,
+		warningType = getWarningType()
 	)
+
+	private fun getWarningType() =
+		if (!LocationHelper.canFetchDeviceLocation()) LocationWarningType.DISABLED else null
 
 	fun openSearchAddressScreenFromDeeplink(
 		context: Context,
@@ -442,7 +465,10 @@ object AddressUtils {
 	}
 
 	fun updateAppLocation(
-		address: Address?, source: MapEntrySource? = null, fetchConfigState: FetchConfigState
+		address: Address?,
+		source: MapEntrySource? = null,
+		fetchConfigState: FetchConfigState,
+		selectedAddress: Address? = null
 	) {
 		if (source == MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH || source == MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH) {
 			return
@@ -452,7 +478,10 @@ object AddressUtils {
 			ProcessLifecycleOwner.get().lifecycleScope.launch {
 				appAddressRefreshFlow.emit(
 					AddressRefreshPayload(
-						address = address, source = source, fetchConfigState = fetchConfigState
+						address = address,
+						source = source,
+						fetchConfigState = fetchConfigState,
+						selectedAddress = selectedAddress
 					)
 				)
 			}

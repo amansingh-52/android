@@ -14,8 +14,8 @@ class ImportAddressRepo: RetrofitRepo<ImportAddressService>(
 
 	suspend fun getImportedAddresses(): AddressList {
 		return if (LocationHelper.canFetchDeviceLocation()) service.getZomatoAddresses(
-			currentLat = AddressAndLocationHelper.getCurrentLocation().latitude,
-			currentLong = AddressAndLocationHelper.getCurrentLocation().longitude
+			currentLat = AddressAndLocationHelper.getSelectedAppLocation().latitude,
+			currentLong = AddressAndLocationHelper.getSelectedAppLocation().longitude
 		) else {
 			service.getZomatoAddresses()
 		}

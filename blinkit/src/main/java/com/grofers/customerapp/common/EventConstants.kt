@@ -30,6 +30,8 @@ class EventConstants {
 		const val LOCATION_SELECTED = "Location Selected"
 		const val PICK_LOCALITY_CLICKED = "Pick Locality${CLICKED_SUFFIX}"
 		const val MAP_WARNING_SHOWN = "Map Warning Shown"
+		const val LOCATION_DISABLED_WARNING_SHOWN = "Location Disabled Warning Shown"
+		const val LOCATION_DISABLED_WARNING_CLICKED = "Location Disabled Warning Clicked"
 		const val IMPORT_ADDRESS_VISIT = "Import Address Visit"
 		const val HTTP_ERROR = "Http Error"
 	}

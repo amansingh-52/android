@@ -136,8 +136,7 @@ object ConfigCall {
 		return fetchConfigState in listOf(
 			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS,
 			FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE,
-			FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION,
-			FetchConfigState.LOCATION_PERMISSION_ERROR
+			FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION
 		)
 	}
 
