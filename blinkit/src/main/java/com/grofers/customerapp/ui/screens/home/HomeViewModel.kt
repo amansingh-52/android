@@ -23,6 +23,9 @@ import com.google.gson.Gson
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.models.application.FetchConfigState
+import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarHelperV2
+import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarData
+import com.grofers.customerapp.ui.aerobar.v2.models.AerobarApiResponse
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.service.store.informationStripRuleset.actions.InformationStripRulesAction
@@ -36,7 +39,9 @@ import javax.inject.Inject
 @HiltViewModel
 class HomeViewModel @Inject constructor(): BaseViewModel() {
 
+	val showAerobarEventV2: MutableLiveData<Triple<Boolean, Boolean, Boolean>> = MutableLiveData()
 	val showAerobarEvent = SingleLiveEvent<Pair<Boolean, Boolean>>()
+
 	private val _shimmerBgVisibility = MutableLiveData<Boolean>()
 	val shimmerBgVisibility: LiveData<Boolean>
 		get() = _shimmerBgVisibility
@@ -48,6 +53,10 @@ class HomeViewModel @Inject constructor(): BaseViewModel() {
 	private val _referralAction = MutableLiveData<List<ActionItemData>?>()
 	val referralActionLD: LiveData<List<ActionItemData>?>
 		get() = _referralAction
+
+	private val _aerobarsData = MutableLiveData<Pair<ArrayList<AeroBarData?>, Long?>>()
+	val aerobarsData: LiveData<Pair<ArrayList<AeroBarData?>, Long?>>
+		get() = _aerobarsData
 
 	@Inject
 	lateinit var remoteConfigUtils: RemoteConfigUtils
@@ -68,8 +77,8 @@ class HomeViewModel @Inject constructor(): BaseViewModel() {
 			}
 			viewModelScope.launch(apiCoroutineContext) {
 				ConfigCall.fetchSecondaryConfig(
-                    PreferencesManager.get(CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS, "0")
-                )
+					PreferencesManager.get(CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS, "0")
+				)
 			}
 		}
 	}
@@ -202,6 +211,10 @@ class HomeViewModel @Inject constructor(): BaseViewModel() {
 		return missingLocationPermissionPromptData
 	}
 
+	fun showAerobarIfPossible(notified: Boolean = false, addDelayTransition: Boolean = false) {
+		showAerobarEventV2.postValue(Triple(true, notified, addDelayTransition))
+	}
+
 	fun showAerobarIfPossible(notified: Boolean = false) {
 		showAerobarEvent.postValue(Pair(true, notified))
 	}
@@ -221,6 +234,19 @@ class HomeViewModel @Inject constructor(): BaseViewModel() {
 	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
 		super.onErrorMain(apiRequestType, throwable)
 		_loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.ERROR(getScreenType(), null)
+	}
+
+	fun fetchAerobarData() {
+		viewModelScope.launch(Dispatchers.IO + exceptionHandlerForLogger) {
+			val aerobarDataApiResponse = homeRepository.fetchAerobarsData()
+			_aerobarsData.postValue(
+				Pair(
+					AeroBarHelperV2.getAeroBarDataFromApiData(
+						aerobarDataApiResponse.data?.aeroBarList, 0
+					), aerobarDataApiResponse.data?.pollingInterval
+				)
+			)
+		}
 	}
 
 	private fun getScreenType() = ScreenType.HOME_ACTIVITY

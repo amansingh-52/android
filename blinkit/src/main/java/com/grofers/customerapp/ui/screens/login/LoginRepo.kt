@@ -2,16 +2,14 @@ package com.grofers.customerapp.ui.screens.login
 
 import com.blinkit.blinkitCommonsKit.base.api.interfaces.BaseApiPageFetcher
 import com.blinkit.blinkitCommonsKit.models.ApiParams
-import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.grofers.customerapp.common.api.ApiConstants
 import com.grofers.customerapp.ui.screens.login.models.NumberVerification
 import com.grofers.customerapp.ui.screens.login.models.UserDetailResponse
 import com.grofers.customerapp.ui.screens.login.models.Verification
 import com.grofers.customerapp.utils.ApiUtils
-import com.grofers.quickdelivery.base.RetrofitRepo
+import com.blinkit.blinkitCommonsKit.network.RetrofitRepo
 
-class LoginRepo: BaseApiPageFetcher<Verification>,
-	RetrofitRepo<LoginApi>(LoginApi::class.java, NetworkConstants.BLINKIT_TAG) {
+class LoginRepo: BaseApiPageFetcher<Verification>, RetrofitRepo<LoginApi>(LoginApi::class.java) {
 
 	suspend fun verifyUser(phone: String): Verification {
 		return service.verifyUser(phone)

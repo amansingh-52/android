@@ -71,5 +71,9 @@
 	<dimen name="dimen_point_one">0.1dp</dimen>
 	<dimen name="fi_bs_submitted_Layout_height">348dp</dimen>
 	<dimen name="fi_bs_not_submitted_Layout_height">570dp</dimen>
-
+	<dimen name="aerobar_imageview_radius_dimentation">36dp</dimen>
+	<dimen name="aerobar_compound_button_min_width">112dp</dimen>
+	<dimen name="aerobar_action_icon_size">24dp</dimen>
+	<dimen name="aerobar_height">64dp</dimen>
+	<dimen name="title_subtext_icon_margin">-20dp</dimen>
 </resources>

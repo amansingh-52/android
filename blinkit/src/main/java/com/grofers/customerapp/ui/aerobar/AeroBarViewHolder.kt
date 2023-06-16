@@ -12,7 +12,8 @@ import com.grofers.customerapp.ui.aerobar.AeroBar.aeroBarDataArrayList
 import com.grofers.customerapp.ui.aerobar.AeroBar.aeroBarHeight
 import com.grofers.customerapp.ui.aerobar.AeroBar.hasInteractedOnce
 import com.grofers.customerapp.ui.aerobar.AeroBar.selectedPage
-import com.grofers.customerapp.ui.aerobar.indicator.CircleIndicator
+import com.grofers.customerapp.ui.aerobar.common.AutoTransitionViewPager
+import com.grofers.customerapp.ui.aerobar.common.indicator.CircleIndicator
 
 class AeroBarViewHolder(
 	private val root: View, private val aeroBarClickListener: AeroBarClickListener? = null

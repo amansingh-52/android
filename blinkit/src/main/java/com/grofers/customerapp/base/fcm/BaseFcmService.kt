@@ -34,7 +34,7 @@ import timber.log.Timber
 
 abstract class BaseFcmService: FirebaseMessagingService() {
 
-	protected val context: Context? = BlinkitApplication.applicationContext()
+	protected val context: Context? = BlinkitApplication.getApplicationContext()
 	protected var notificationPayload: HashMap<String, String> = hashMapOf()
 	protected var notificationBundle: Bundle = Bundle()
 

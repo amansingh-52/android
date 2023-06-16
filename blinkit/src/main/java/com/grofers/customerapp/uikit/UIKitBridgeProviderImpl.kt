@@ -41,7 +41,7 @@ object UIKitBridgeProviderImpl: UIKitBridgeProvider {
 	}
 
 	override fun getGsonInstance(): Gson? {
-		return BaseGsonParser.getGson(NetworkConstants.BLINKIT_TAG)
+		return BaseGsonParser.getGson(NetworkConstants.QUICK_DELIVERY_TAG)
 	}
 
 	override fun getLanguageWithoutRegionSuffix(): String {

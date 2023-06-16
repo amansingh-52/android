@@ -25,7 +25,7 @@ object NitroOverlayHelper {
 	): View {
 		return when (loadingErrorStateData.apiRequestType) {
 
-			ApiRequestType.DEFAULT, ApiRequestType.PARTIAL -> {
+			ApiRequestType.DEFAULT -> {
 				when (loadingErrorStateData.state) {
 
 					LoadingErrorState.LOADING -> {
@@ -215,7 +215,7 @@ object NitroOverlayHelper {
 		(view as? NitroOverlay<NitroOverlayData>)?.apply {
 			when (loadingErrorStateData.apiRequestType) {
 
-				ApiRequestType.DEFAULT, ApiRequestType.PARTIAL -> {
+				ApiRequestType.DEFAULT -> {
 					when (loadingErrorStateData.state) {
 
 						LoadingErrorState.LOADING -> {

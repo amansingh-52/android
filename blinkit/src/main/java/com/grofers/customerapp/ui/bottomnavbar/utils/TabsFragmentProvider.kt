@@ -10,7 +10,6 @@ import com.blinkit.commonWidgetizedUiKit.ui.view.fragment.CwFragment
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
-import com.grofers.quickdelivery.ui.screens.searchListing.views.SearchListingFragment
 
 /**
  * Created by sachin on 25/03/22.
@@ -26,8 +25,6 @@ object TabsFragmentProvider {
 				PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.FEED_PAGE_LAUNCH_TO_RENDER)
 				CwFragment.newInstance(CwFragment.getModel(pageUrl = CwConstants.Deeplink.FEED_DEEPLINK), true)
 			}
-
-			tabData.tabId == BottomTabIds.SEARCH_TAB.route -> SearchListingFragment.newInstance(bundle)
 
 			tabData.tabId == BottomTabIds.ACCOUNT_TAB.route -> ProfileFragment.newInstance(bundle)
 
