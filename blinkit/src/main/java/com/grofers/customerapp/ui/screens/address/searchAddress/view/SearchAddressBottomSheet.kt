@@ -132,10 +132,6 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	}
 
 	private fun setView() {
-		binding.searchBar.visibility = when (starterConfig?.sectionsConfig?.showAddressSuggestions) {
-			true -> View.VISIBLE
-			else -> View.GONE
-		}
 		binding.searchBar.setImeOptions(EditorInfo.IME_ACTION_DONE)
 		binding.searchBar.setHint(ResourceUtils.getString(R.string.search_bar_hint))
 		binding.searchBar.setEditTextFocus(starterConfig?.sectionsConfig?.focusKeyboardOnLaunch ?: false)
@@ -269,6 +265,11 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	private fun setObservers() {
 		viewModel.curatedAddressMapLiveData.observe(viewLifecycleOwner) { addressMap ->
 			setAdapterItems(addressMap)
+			binding.searchAddressTitle.setVisibility(true)
+			binding.searchBar.visibility = when (starterConfig?.sectionsConfig?.showAddressSuggestions) {
+				true -> View.VISIBLE
+				else -> View.GONE
+			}
 		}
 
 		viewModel.locationInfoLiveData.observe(viewLifecycleOwner) {
