@@ -269,6 +269,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				}
 			}
 
+			override fun getCurrentAddressId() = LocationHelper.getCurrentAddressId()
+
 			override fun addAerobar(aerobarData: AerobarData?) {
 				val aeroBarData = AeroBarData(AeroBarApiData())
 				aerobarData?.aerobar?.getSafely(0)?.let { aerobar ->
