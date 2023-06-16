@@ -5,7 +5,6 @@ import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
 import android.location.Location
-import android.location.LocationManager
 import android.net.Uri
 import android.os.Bundle
 import android.text.TextUtils
@@ -49,7 +48,6 @@ import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.PromptType
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
-import com.blinkit.blinkitCommonsKit.network.helpers.AccessTokenAndAuthKeyHelper
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
@@ -132,11 +130,11 @@ import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.SplashListener
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
-import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
 import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
 import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
@@ -175,7 +173,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	override val pageId: Int = UUID.randomUUID().toString().hashCode()
 
 	private var aeroBarApiDataCommunicatorV2: AeroBarApiDataCommunicatorV2? = null
-	private var locationManager: LocationManager? = null
 	private var selectedAddress: Address? = null
 	private var defaultNavigationBarColor = 0
 	private var entrySource: LoginEntrySource? = null
@@ -184,7 +181,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(this,
+	override val permissionRequester = BasePermissionRequester(
+		this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -549,7 +547,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 		lifecycleScope.launch {
 			AddressUtils.getAppAddressRefreshFlow().collectLatest {
-				fetchFeedAndConfigs(it.fetchConfigState, null, true)
+				fetchFeedAndConfigs(
+					it.fetchConfigState, it.selectedAddress, true
+				)
 			}
 		}
 
@@ -1014,6 +1014,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 			}
 			else -> actionData?.let { ActionManager.performAction(this, it) }
 		}
+	}
+
+	override fun handleClickActionEvents(actionDataList: List<ActionItemData>?) {
+		super.handleClickActionEvents(actionDataList)
+		ActionManager.performActions(this, actionDataList)
 	}
 
 	private fun handleCustomDeeplink(deeplinkValue: DeepLink) {

@@ -3,6 +3,7 @@ package com.grofers.customerapp.ui.screens.address.map
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.location.Location
+import android.location.LocationManager
 import android.os.Bundle
 import android.os.Handler
 import android.view.LayoutInflater
@@ -21,6 +22,7 @@ import com.blinkit.blinkitCommonsCode.common.address.common.models.DisplayAddres
 import com.blinkit.blinkitCommonsCode.common.address.map.models.Polygon
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsCode.common.models.geocode.Coordinate
+import com.blinkit.blinkitCommonsKit.base.gms.setHeight
 import com.blinkit.blinkitCommonsKit.base.interaction.constants.BlinkitInteractionSources
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
@@ -34,6 +36,7 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBar
 import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBarData
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
+import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -74,15 +77,23 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.ui.screens.cart.utils.CheckoutStripUtils.getDistanceFromLocation
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
+import com.zomato.sushilib.annotations.ColorName
+import com.zomato.ui.atomiclib.annotations.ButtonSize
+import com.zomato.ui.atomiclib.annotations.ButtonType
+import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
+import com.zomato.ui.atomiclib.data.ColorData
+import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawableWithStroke
 import com.zomato.ui.atomiclib.utils.setRoundedShape
 import com.zomato.ui.atomiclib.utils.setTextData
+import payments.zomato.setVisibility
 
 class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapClickSource { USE_MY_LOCATION,
 	CONFIRM_LOCATION,
@@ -101,6 +112,8 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		private const val POLYGON_FILL_COLOUR = 0x1A1991FF
 		private const val POLYGON_STROKE_COLOUR = 0xFF1991FF
 		private const val POLYGON_STROKE_WIDTH = 2F
+		private const val EDIT_ADDRESS_WARNING_THRESHOLD = 100
+		private const val PIN_DISTANCE_VISIBILITY_THRESHOLD = 20
 	}
 
 	// _curAddress variable refers to current state of address when map is opened
@@ -203,8 +216,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 			}
 			map.isMyLocationEnabled = LocationHelper.canFetchDeviceLocation()
 			map.setOnMyLocationChangeListener {
-				deviceLocation = it
-				updatePageAttributes()
+				onDeviceLocationUpdated(it)
 			}
 			map.setOnCameraIdleListener { onNewPinLocation() }
 			binding.promptLayout.doOnLayout {
@@ -213,6 +225,18 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 			}
 			setMapStartingLocation(0)
 		}
+	}
+
+	private fun onDeviceLocationUpdated(location: Location) {
+		deviceLocation = location
+		getDistanceFromPinText()?.let {
+			binding.mapLocalityView.subTitle2.text = it
+			binding.mapLocalityView.subTitle2.setVisibility(true)
+		} ?: kotlin.run {
+			binding.mapLocalityView.subTitle2.setVisibility(false)
+		}
+		LocationHelper.currentDeviceLocation = location
+		updatePageAttributes()
 	}
 
 	private fun onMapLocationChange(newBundle: Bundle?) {
@@ -309,7 +333,6 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 			background = ResourceUtils.getDrawable(R.color.white)
 			val padding = ResourceUtils.getDimensionPixelOffset(R.dimen.dimen_12)
 			setPadding(padding, 0, padding, padding)
-			elevation = ResourceUtils.getDimensionPixelOffset(R.dimen.dimen_4).toFloat()
 		}
 		binding.searchBar.setHint(ResourceUtils.getString(R.string.search_bar_hint))
 		binding.mapLocalityView.image.setRoundedShape(
@@ -327,6 +350,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 			override fun onSearchMicClicked(item: MicData?) {
 			}
 		})
+		setupLocationPermissionPrompt()
 		when (_mapEntrySource) {
 			MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH -> {
 				binding.mapLocalityView.enterAddress.text = getString(R.string.enter_complete_address)
@@ -338,6 +362,30 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 			else -> {
 				binding.mapLocalityView.enterAddress.text = getString(R.string.confirm_location)
 			}
+		}
+	}
+
+	private fun setupLocationPermissionPrompt() {
+		if (!LocationHelper.canFetchDeviceLocation()) {
+			binding.locationOff.locationPermissionPrompt.apply {
+				setVisibility(true)
+				setBackgroundColor(ResourceUtils.getColor(R.color.sushi_red_050))
+				setPadding(
+					ResourceUtils.getDimensionAsInt(R.dimen.sushi_spacing_base),
+					ResourceUtils.getDimensionAsInt(R.dimen.sushi_spacing_macro),
+					ResourceUtils.getDimensionAsInt(R.dimen.sushi_spacing_base),
+					ResourceUtils.getDimensionAsInt(R.dimen.sushi_spacing_macro)
+				)
+				isClickable = true
+				isFocusable = true
+			}
+			binding.locationOff.buttonView.setButtonData(ButtonData().apply {
+				text = ResourceUtils.getString(R.string.permission_off_cta_text)
+				type = ButtonType.SOLID
+				size = ButtonSize.SMALL
+				bgColor = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
+			})
+			trackWarningShown(hashMapOf(Constants.EVENT_NAME to EventConstants.Name.LOCATION_DISABLED_WARNING_SHOWN))
 		}
 	}
 
@@ -391,6 +439,15 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 			}
 		}
 
+		binding.locationOff.buttonView.setOnClickListener {
+			goToCurrentLocation()
+			trackWarningClicked(
+				hashMapOf(
+					Constants.EVENT_NAME to EventConstants.Name.LOCATION_DISABLED_WARNING_CLICKED
+				)
+			)
+		}
+
 		binding.useMyLocation.setOnClickListener {
 			trackMapClick(MapClickSource.USE_MY_LOCATION)
 			goToCurrentLocation()
@@ -403,6 +460,10 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		binding.nsaLayout.setLocationManually.setOnClickListener {
 			goToSearchActivity()
 		}
+	}
+
+	private fun trackWarningClicked(properties: HashMap<String, Any?>) {
+		InteractionAnalytics.trackClick(properties)
 	}
 
 	private fun onAddressSelectionCompleted() {
@@ -423,6 +484,9 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 					when {
 						isInResumedState() -> {
 							moveMapCamera(LatLng(location.latitude, location.longitude))
+							binding.locationOff.locationPermissionPrompt.setVisibility(false)
+							_googleMap?.isMyLocationEnabled = true
+							onDeviceLocationUpdated(location)
 						}
 					}
 				}
@@ -436,9 +500,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 					}
 				}
 
-				override fun hideLoader() {
-					moveMapCamera(getStartingLocation())
-				}
+				override fun hideLoader() {}
 
 				override fun failed() {}
 			}, LocationUpdateType.ONE_SHOT
@@ -469,9 +531,11 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 						ResourceUtils.getColor(R.color.sushi_cider_400),
 						ResourceUtils.getDimensionPixelOffset(R.dimen.dimen_point_five)
 					)
+					binding.mapLocalityView.background1.setHeight(ResourceUtils.getDimensionAsInt(R.dimen.dimen_20))
 					binding.mapLocalityView.warningInfo.visibleIf(true)
 				} else {
 					binding.mapLocalityView.warningInfo.visibleIf(false)
+					binding.mapLocalityView.background1.setHeight(ResourceUtils.getDimensionAsInt(R.dimen.dimen_12))
 					binding.promptShadow.visibleIf(true)
 					binding.mapLocalityView.root.background =
 						ResourceUtils.getDrawable(R.drawable.all_rounded_white_shadow_16)
@@ -577,13 +641,13 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		when (data.isServiceable) {
 			true -> {
 				_currentPolygon = null
-				_initialPinDropLocation?.let {
+				safeLet(_initialPinDropLocation, getLatLong()) { start, end ->
 					val distArray = FloatArray(1)
 					Location.distanceBetween(
-						it.latitude, it.longitude, data.coordinate.lat, data.coordinate.lon, distArray
+						start.latitude, start.longitude, end.latitude, end.longitude, distArray
 					)
-					if (distArray[0] > 250 && (_mapEntrySource == MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH || _mapEntrySource == MapEntrySource.EDIT_ADDRESS_WITH_REFRESH)) {
-						trackWarningShown()
+					if (distArray[0] > EDIT_ADDRESS_WARNING_THRESHOLD && (_mapEntrySource == MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH || _mapEntrySource == MapEntrySource.EDIT_ADDRESS_WITH_REFRESH)) {
+						trackWarningShown(hashMapOf(Constants.EVENT_NAME to EventConstants.Name.MAP_WARNING_SHOWN))
 						togglePromptVisibility(binding.mapLocalityView.root, true)
 					} else {
 						togglePromptVisibility(binding.mapLocalityView.root)
@@ -618,14 +682,14 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 			}
 			false -> {
 				togglePromptVisibility(binding.nsaLayout.root)
-				trackNSAShown(data)
+				trackNSAShown()
 			}
 		}
 		enableMapGestures()
 	}
 
-	private fun trackWarningShown() {
-		ImpressionAnalytics.viewShown(hashMapOf(Constants.EVENT_NAME to EventConstants.Name.MAP_WARNING_SHOWN))
+	private fun trackWarningShown(properties: HashMap<String, Any?>) {
+		ImpressionAnalytics.viewShown(properties)
 	}
 
 	private fun updateHeuristicsModel(title: String, subtitle: String) {
@@ -651,15 +715,15 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		}
 	}
 
-	private fun trackNSAShown(data: ApiLocationInfoResponse) {
+	private fun trackNSAShown() {
 		ImpressionAnalytics.viewShown(
 			hashMapOf(
 				Pair(
 					Constants.EVENT_NAME, AnalyticsEvent.NonServiceableAreaShown.event
 				), Pair(
-					Constants.LATITUDE, data.coordinate.lat
+					Constants.LATITUDE, getLatLong()?.latitude
 				), Pair(
-					Constants.LONGITUDE, data.coordinate.lon
+					Constants.LONGITUDE, getLatLong()?.longitude
 				)
 			)
 		)
@@ -693,6 +757,32 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 				)
 			)
 		}
+		getDistanceFromPinText()?.let {
+			binding.mapLocalityView.subTitle2.text = it
+			binding.mapLocalityView.subTitle2.setVisibility(true)
+		} ?: kotlin.run {
+			binding.mapLocalityView.subTitle2.setVisibility(false)
+		}
+	}
+
+	private fun getDistanceFromPinText(): String? {
+		if (getAddressId() != null) {
+			safeLet(_initialPinDropLocation, getLatLong()) { startLocation, endLocation ->
+				Location(LocationManager.GPS_PROVIDER).apply {
+					latitude = startLocation.latitude
+					longitude = startLocation.longitude
+				}.getDistanceFromLocation(endLocation.latitude, endLocation.longitude, PIN_DISTANCE_VISIBILITY_THRESHOLD)?.let {
+					return ResourceUtils.getStringArray(R.array.pin_distance_text)[0].format(it)
+				}
+			}
+		} else {
+			safeLet(deviceLocation, getLatLong()) { startLocation, endLocation ->
+				startLocation.getDistanceFromLocation(endLocation.latitude, endLocation.longitude, PIN_DISTANCE_VISIBILITY_THRESHOLD)?.let {
+					return ResourceUtils.getStringArray(R.array.pin_distance_text)[1].format(it)
+				}
+			}
+		}
+		return null
 	}
 
 	private fun getGoogleMapBundle(bundle: Bundle?): Bundle? {

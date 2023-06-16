@@ -28,6 +28,7 @@ import com.google.android.gms.location.LocationSettingsStatusCodes
 import com.google.android.gms.location.SettingsClient
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.common.EventConstants
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.models.LocationConfigs
 import com.grofers.customerapp.common.location.utils.SSIDLocationUtils
 import com.grofers.customerapp.utils.Utils
@@ -166,6 +167,7 @@ object DeviceLocation: LocationListener {
 		isFallbackLocationJobCompleted = false
 		context?.get()?.let { context ->
 			if (locationConfigs.useLocationFromCache && !isSkipCachedLocation) {
+				locationResultCallback?.showLoader()
 				CoroutineScope(Dispatchers.IO).launch {
 					SSIDLocationUtils.fetchCachedLocationIfPresent(context) {
 						it?.let { location ->
@@ -247,6 +249,7 @@ object DeviceLocation: LocationListener {
 	}
 
 	private fun requestForLocationIfEnabled() {
+		locationResultCallback?.showLoader()
 		mFusedLocationClient?.lastLocation?.apply {
 			addOnSuccessListener {
 				lastLocation = it
@@ -314,6 +317,7 @@ object DeviceLocation: LocationListener {
 		location: Location, locationFetchType: LocationFetchType = LocationFetchType.GPS
 	) {
 		trackDeviceLocationFetched(location, locationFetchType)
+		LocationHelper.currentDeviceLocation = location
 		locationResultCallback?.apply {
 			if (shouldReturnFetchedLocation()) {
 				hideLoader()

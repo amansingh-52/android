@@ -86,8 +86,8 @@ class NonServiceableViewFragment: BaseFragment<FragmentNonServiceViewBinding>() 
 
 	override fun getCustomScreenProperties(): HashMap<String, Any?> {
 		return hashMapOf(
-			Constants.LATITUDE to AddressAndLocationHelper.getCurrentLocation().latitude,
-			Constants.LONGITUDE to AddressAndLocationHelper.getCurrentLocation().longitude,
+			Constants.LATITUDE to AddressAndLocationHelper.getSelectedAppLocation().latitude,
+			Constants.LONGITUDE to AddressAndLocationHelper.getSelectedAppLocation().longitude,
 		)
 	}
 }

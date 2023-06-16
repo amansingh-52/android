@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-	xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
@@ -32,100 +31,68 @@
 
 	</RelativeLayout>
 
-	<androidx.constraintlayout.widget.ConstraintLayout
-		android:id="@+id/main_container"
+	<View
+		android:id="@+id/corner_round_bg"
 		android:layout_width="match_parent"
 		android:layout_height="0dp"
-		android:elevation="@dimen/size_52"
 		android:background="@drawable/qd_bottom_sheet_circular"
 		app:layout_constraintBottom_toBottomOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/crossButtonContainer">
+		app:layout_constraintTop_toBottomOf="@+id/crossButtonContainer"/>
 
-		<androidx.constraintlayout.widget.ConstraintLayout
-			android:id="@+id/error_view"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:padding="@dimen/qd_padding_16"
-			android:background="@drawable/circular_edf4ff_8dp"
-			android:visibility="gone"
-			app:layout_constraintStart_toStartOf="parent"
-			app:layout_constraintTop_toTopOf="parent"
-			tools:visibility="visible">
+	<include
+		android:id="@+id/error_view"
+		layout="@layout/location_off_layout"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="@+id/corner_round_bg"/>
 
-			<ImageView
-				android:id="@+id/location_off_icon"
-				android:layout_width="@dimen/size_48"
-				android:layout_height="@dimen/size_48"
-				android:src="@drawable/location_failed"
-				app:layout_constraintBottom_toBottomOf="parent"
-				app:layout_constraintStart_toStartOf="parent"
-				app:layout_constraintTop_toTopOf="parent"/>
+	<com.zomato.ui.atomiclib.atom.ZTextView
+		android:id="@+id/search_address_title"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:padding="@dimen/padding_12"
+		android:text="@string/select_a_location"
+		android:textColor="@color/sushi_black"
+		android:visibility="gone"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/error_view"
+		app:textViewType="BOLD_500"/>
 
-			<com.zomato.ui.atomiclib.atom.ZTextView
-				android:id="@+id/tv_error"
-				android:layout_width="0dp"
-				android:layout_height="wrap_content"
-				android:layout_marginHorizontal="@dimen/qd_margin_16"
-				android:text="@string/location_fetching_failed"
-				android:textColor="@color/black"
-				android:textSize="@dimen/font_size_mini"
-				android:maxLines="2"
-				android:fontFamily="@font/okra_bold"
-				app:layout_constraintBottom_toBottomOf="parent"
-				app:layout_constraintEnd_toStartOf="@+id/button_view"
-				app:layout_constraintStart_toEndOf="@id/location_off_icon"
-				app:layout_constraintTop_toTopOf="parent"/>
+	<com.zomato.ui.atomiclib.atom.ZButton
+		android:id="@+id/import_button"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginEnd="@dimen/margin_12"
+		android:paddingVertical="@dimen/padding_12"
+		android:visibility="gone"
+		app:layout_constraintBottom_toBottomOf="@+id/search_address_title"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="@+id/search_address_title"/>
 
-			<com.zomato.ui.atomiclib.atom.ZButtonWithLoader
-				android:id="@+id/button_view"
-				android:layout_width="wrap_content"
-				android:layout_height="wrap_content"
-				android:padding="@dimen/qd_padding_8"
-				app:buttonColor="@color/sushi_green_500"
-				app:layout_constraintBottom_toBottomOf="parent"
-				app:layout_constraintEnd_toEndOf="parent"
-				app:layout_constraintTop_toTopOf="parent"/>
+	<com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBar
+		android:id="@+id/search_bar"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:visibility="gone"
+		app:is_disabled="false"
+		app:layout_constraintTop_toBottomOf="@+id/search_address_title"
+		app:vsb_hint="@string/search_bar_hint"/>
 
-		</androidx.constraintlayout.widget.ConstraintLayout>
+	<androidx.recyclerview.widget.RecyclerView
+		android:id="@+id/rvSearchAddress"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/search_bar"/>
 
-		<com.zomato.ui.atomiclib.atom.ZTextView
-			android:id="@+id/search_address_title"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			android:padding="@dimen/padding_12"
-			android:text="@string/select_a_location"
-			android:textColor="@color/sushi_black"
-			app:layout_constraintStart_toStartOf="parent"
-			app:layout_constraintTop_toBottomOf="@+id/error_view"
-			app:textViewType="SEMIBOLD_600"/>
-
-		<com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBar
-			android:id="@+id/search_bar"
-			android:layout_width="match_parent"
-			android:layout_height="wrap_content"
-			app:is_disabled="false"
-			app:layout_constraintEnd_toEndOf="parent"
-			app:layout_constraintStart_toStartOf="parent"
-			app:layout_constraintTop_toBottomOf="@+id/search_address_title"
-			app:vsb_hint="@string/search_bar_hint"/>
-
-		<androidx.recyclerview.widget.RecyclerView
-			android:id="@+id/rvSearchAddress"
-			android:layout_width="match_parent"
-			android:layout_height="0dp"
-			app:layout_constraintBottom_toBottomOf="parent"
-			app:layout_constraintEnd_toEndOf="parent"
-			app:layout_constraintStart_toStartOf="parent"
-			app:layout_constraintTop_toBottomOf="@+id/search_bar"/>
-
-		<com.grofers.customerapp.ui.nitroerroroverlay.NitroOverlay
-			android:id="@+id/nitro_overlay"
-			android:layout_width="match_parent"
-			android:layout_height="0dp"
-			android:visibility="gone"
-			app:layout_constraintBottom_toBottomOf="parent"
-			app:layout_constraintTop_toBottomOf="@+id/search_bar"/>
-
-	</androidx.constraintlayout.widget.ConstraintLayout>
+	<com.grofers.customerapp.ui.nitroerroroverlay.NitroOverlay
+		android:id="@+id/nitro_overlay"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		android:visibility="gone"
+		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/search_bar"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

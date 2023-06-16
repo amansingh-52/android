@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
+import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
@@ -27,6 +28,7 @@ import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
+import com.grofers.customerapp.ui.screens.address.importAddress.IImportAddressCallback
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
@@ -60,7 +62,7 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 		}
 		ViewModelProvider(
 			requireActivity(), ViewModelProviderFactory(UserAddressesViewModel::class.java, supplier)
-		).get(UserAddressesViewModel::class.java)
+		)[UserAddressesViewModel::class.java]
 	}
 
 	override fun setup() {
@@ -108,17 +110,20 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 
 	private fun initObservers() {
 		viewModel.userAddressesLiveData.observe(viewLifecycleOwner) { addressList ->
-			if (!addressList.addresses.isNullOrEmpty()) {
+			addressList.addresses?.getNotEmpty()?.let {
 				val addressItems = arrayListOf<RecyclerViewDataInterface>().apply {
 					add(AddressUtils.addNewAddressItem)
+					addressList.importAddressData?.bannerData?.let {
+						add(AddressUtils.getImportAddressBanner(it))
+					}
 					add(AddressUtils.savedAddressHeader)
-					addAll(addressList.addresses ?: listOf())
+					addAll(it)
 				}
-				locationSearchAdapter?.let {
-					val diffResult = DiffUtil.calculateDiff(RecyclerViewDiffCallback(it.items, addressItems))
+				locationSearchAdapter?.let { adapter ->
+					val diffResult = DiffUtil.calculateDiff(RecyclerViewDiffCallback(adapter.items, addressItems))
 					locationSearchAdapter?.clearItems()
 					locationSearchAdapter?.setItems(addressItems)
-					diffResult.dispatchUpdatesTo(it)
+					diffResult.dispatchUpdatesTo(adapter)
 				}
 			}
 		}
@@ -220,6 +225,11 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 	override fun onDeleteLocationClicked(data: Address) {
 		super.onDeleteLocationClicked(data)
 		viewModel.deleteUserAddress(data.id.toString())
+	}
+
+	override fun onImportAddressClicked() {
+		super.onImportAddressClicked()
+		(activity as? IImportAddressCallback)?.onImportAddressClicked()
 	}
 
 	companion object {
