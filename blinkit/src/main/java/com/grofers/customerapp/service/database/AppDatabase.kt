@@ -15,15 +15,18 @@ import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.service.database.cart.CartDao
 import com.grofers.customerapp.service.database.cart.CartItem
 import com.grofers.customerapp.service.database.recentSearches.RecentLocationSearchesDao
+import com.grofers.customerapp.ui.aerobar.v2.db.AeroBarCoolDownDao
+import com.grofers.customerapp.ui.aerobar.v2.db.AeroBarCoolDownEntity
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import timber.log.Timber
 
-@Database(entities = [Address::class, CartItem::class], version = DB_VERSION, exportSchema = false)
+@Database(entities = [Address::class, CartItem::class, AeroBarCoolDownEntity::class], version = DB_VERSION, exportSchema = false)
 abstract class AppDatabase: RoomDatabase() {
 
 	abstract fun recentSearchesDao(): RecentLocationSearchesDao
 	abstract fun cartDao(): CartDao
+	abstract fun getAeroBarCoolDownDao(): AeroBarCoolDownDao
 
 	companion object {
 

@@ -4,10 +4,12 @@ import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationIn
 import com.blinkit.blinkitCommonsKit.models.FetchApiResponseModel
 import com.google.gson.JsonObject
 import com.grofers.customerapp.common.api.ApiConstants
+import com.grofers.customerapp.ui.aerobar.v2.models.AerobarApiResponse
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Query
+import retrofit2.http.QueryMap
 
 interface HomeApi {
 
@@ -22,4 +24,7 @@ interface HomeApi {
 	suspend fun getReferralAction(
 		@Body jsonObject: JsonObject? = null,
 	): FetchApiResponseModel
+
+	@GET("/v1/aerobar")
+	suspend fun fetchAerobarData(): AerobarApiResponse
 }

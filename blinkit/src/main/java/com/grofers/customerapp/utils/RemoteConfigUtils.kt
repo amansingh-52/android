@@ -8,6 +8,7 @@ import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonSyntaxException
 import com.google.gson.reflect.TypeToken
+import com.grofers.blinkitanalytics.base.init.AnalyticsInitConstants
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.location.models.LocationConfigs
@@ -75,10 +76,11 @@ class RemoteConfigUtils {
 		get() = firebaseRemoteConfig?.getString(Parameters.LINK_TERMS_AND_CONDITIONS)
 	val mapType: MapTypes
 		get() = MapTypes.GOOGLE_MAPS
-	val analyticsConfigCacheExpiryMillis: Long?
-		get() = if (firebaseRemoteConfig != null) firebaseRemoteConfig?.getLong(Parameters.ANALYTICS_CONFIG_CACHE_EXPIRY_TIME_MILLIS) else null
+	val analyticsConfigCacheExpiryMillis: Long
+		get() = firebaseRemoteConfig?.getLong(Parameters.ANALYTICS_CONFIG_CACHE_EXPIRY_TIME_MILLIS)
+			?: AnalyticsInitConstants.defaultConfigExpiryTime
 	val isKarmaSdkEnabled: Boolean
-		get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_KARMA_SDK_ENABLED) ?: false
+		get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_KARMA_SDK_ENABLED) ?: true
 	val isNotificationDeferEnabled: Boolean
 		get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_NOTIFICATION_DEFER_ENABLED) ?: false
 	val isLoginWithZEnabled: Boolean
@@ -167,6 +169,8 @@ class RemoteConfigUtils {
 			printCompressionConfigs
 		}
 	}
+
+	fun getConfigJsonString(parameterName: String?): String? = parameterName?.let { firebaseRemoteConfig?.getString(it) }
 
 	enum class MapTypes { GOOGLE_MAPS, MAP_MY_INDIA
 	}

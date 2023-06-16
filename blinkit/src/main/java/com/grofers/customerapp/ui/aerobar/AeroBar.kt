@@ -42,7 +42,8 @@ object AeroBar {
 
 	fun getAeroBarView(activity: Activity): View {
 		val view = LayoutInflater.from(activity).inflate(
-			R.layout.layout_aerobar, null
+			R.layout.
+			layout_aerobar, null
 		)
 		val blurView: BlurView = view.findViewById(R.id.aerobar_blur_view)
 		val root = activity.window.decorView.rootView as ViewGroup
@@ -135,7 +136,6 @@ object AeroBar {
 		 */
 		if (aeroBarObservables!!.size == 0) {
 			initiated = false
-			//            MqttClientProvider.Companion.getClient(context).unsubscribe(this);
 		}
 	}
 

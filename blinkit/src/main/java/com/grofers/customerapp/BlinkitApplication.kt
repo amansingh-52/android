@@ -6,30 +6,33 @@ import android.app.ActivityManager
 import android.app.Application
 import android.content.Context
 import android.content.Intent
-import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.os.Process
 import android.view.View
+import androidx.annotation.MainThread
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.startSubTrace
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.stopSubTrace
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
-import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants.ApplicationEndToHomeOnCreate
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants.ApplicationOnCreate
 import com.blinkit.blinkitCommonsKit.base.firebase.analytics.FirebaseAnalyticsLogger
 import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants
 import com.blinkit.blinkitCommonsKit.base.timber.DebugTree
 import com.blinkit.blinkitCommonsKit.base.timber.LoggerTree
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
-import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.LocationDetails
 import com.blinkit.blinkitCommonsKit.models.UserAddress
-import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
+import com.blinkit.blinkitCommonsKit.utils.BackgroundServiceManager
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil.ERROR_TRACKING_KEYS
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
@@ -39,21 +42,14 @@ import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.AppVersion
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
-import com.blinkit.commonWidgetizedUiKit.init.CwUiKitInitializer
-import com.blinkit.commonWidgetizedUiKit.init.interfaces.CwUiKitInitCallback
-import com.blinkit.commonWidgetizedUiKit.models.page.response.CwBasePageResponse
-import com.blinkit.commonWidgetizedUiKit.models.page.response.success.updater.payloads.base.ISnippetListUpdater
-import com.blinkit.commonWidgetizedUiKit.ui.view.adapterupdater.helpers.SnippetUpdateHelper.SnippetUpdatePayload
+import com.blinkit.blinkitCommonsKit.utils.runCatchingWithLog
 import com.blinkit.network.NetworkKit
 import com.blinkit.network.preferences.interfaces.NetworkKitPreferences
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.google.firebase.analytics.FirebaseAnalytics
-import com.google.firebase.remoteconfig.FirebaseRemoteConfig
-import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
-import com.google.gson.JsonElement
 import com.grofers.blinkitanalytics.InteractionAnalytics
-import com.grofers.blinkitanalytics.base.init.AnalyticsInitConstants
+import com.grofers.blinkitanalytics.base.AnalyticsClient
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
@@ -65,102 +61,82 @@ import com.grofers.customerapp.appupdate.InAppUpdateUtils
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
-import com.grofers.customerapp.common.BlinkitDatabaseManager
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.CommonLib.SharedPrefsKeys
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.deviceInfo.KarmaSdkBridgeImpl
-import com.grofers.customerapp.common.helpers.DbMigrationHelper
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.common.logoutCall.AppLogout
 import com.grofers.customerapp.devoptions.LeakCanaryInitializer
 import com.grofers.customerapp.network.BlinkitNetworkCommunicator
-import com.grofers.customerapp.network.BlinkitNetworkKit
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarApiData
 import com.grofers.customerapp.ui.aerobar.AeroBarData
+import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarCacheHelper
 import com.grofers.customerapp.ui.nitroerroroverlay.NitroOverlayHelper
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.support.utils.Constants
+import com.grofers.customerapp.ui.screens.support.utils.Constants.JUMBO_SYNC_DURATION
 import com.grofers.customerapp.ui.screens.support.utils.JumboAppCommunicatorImpl
 import com.grofers.customerapp.ui.screens.support.utils.ZomatoChatSdkImpl
 import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.uikit.PaymentSdkCommunicatorImpl
-import com.grofers.customerapp.uikit.initialize
+import com.grofers.customerapp.uikit.UIKitBridgeProviderImpl
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.SplashUtils
-import com.grofers.quickdelivery.QuickDeliveryLib
-import com.grofers.quickdelivery.base.PrefetchMediaHelper
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
-import com.grofers.quickdelivery.base.init.InitModel
 import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
 import com.grofers.quickdelivery.base.init.SdkInitListener
+import com.grofers.quickdelivery.base.init.UserDataModel
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
-import com.grofers.quickdelivery.common.helpers.InformationStripHelper
+import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.database.cart.CartItem
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
-import com.grofers.quickdelivery.ui.pagetransformer.UniversalPageTransformer
 import com.grofers.quickdelivery.ui.pagetransformer.transformers.cart_preview.CartPreviewPageTransformer
-import com.grofers.quickdelivery.ui.screens.emptysearch.EmptySearchUtils
-import com.grofers.quickdelivery.ui.snippets.SnippetCurator
-import com.grofers.quickdelivery.ui.snippets.updater.SnippetUpdater
 import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.commons.common.CoreKitMainAppCommunicator
-import com.zomato.commons.helpers.BasePreferencesManager
-import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
-import com.zomato.commons.network.HttpManager
-import com.zomato.commons.network.NetworkConfig
 import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
-import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
-import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
-import com.zomato.zimageloader.ZImageLoader
+import com.zomato.ui.lib.init.UIKit
 import dagger.hilt.EntryPoint
 import dagger.hilt.EntryPoints
 import dagger.hilt.InstallIn
 import dagger.hilt.android.HiltAndroidApp
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import payments.zomato.paymentkit.common.PaymentsGlobalStore
 import timber.log.Timber
-import java.lang.reflect.Type
 import java.util.concurrent.CancellationException
 import javax.inject.Inject
 
 @HiltAndroidApp
 class BlinkitApplication: Application(), Configuration.Provider,
 	CoreKitMainAppCommunicator by BlinkitNetworkCommunicator {
-
-	@EntryPoint
-	@InstallIn(SingletonComponent::class)
-	interface HiltWorkerFactoryEntryPoint {
-
-		fun workerFactory(): HiltWorkerFactory
-	}
 
 	@Inject
 	lateinit var remoteConfigUtils: RemoteConfigUtils
@@ -171,60 +147,64 @@ class BlinkitApplication: Application(), Configuration.Provider,
 	@Inject
 	lateinit var splashUtils: SplashUtils
 
-	private val quickDeliveryInitModel by lazy {
-		InitModel(
-			AddressAndLocationHelper.getCurrentLocation(),
-			UserDetails(
-				ContactDetails(
-					PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_PHONE, ""), ""
-				), PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_NAME, "")
-			),
-			null,
-			AddressAndLocationHelper.getCurrentAddress(),
-		)
+	init {
+		instance = this
 	}
 
-	private fun getAnalyticsConfigExpiryTime(): Long? {
-		val expiryTime: Long? = if (::remoteConfigUtils.isInitialized) {
-			remoteConfigUtils.analyticsConfigCacheExpiryMillis
+	override fun onCreate() {
+		if (isMainProcess().not()) return
+
+		ActivityLifecycleCallback.register(this)
+
+		super.onCreate()
+
+		startTrace(ApplicationOnCreate.NAME)
+
+		initLoggers()
+
+		initQuickDeliveryAndDependents()
+
+		initHostAppConstants()
+
+		initPreferences()
+
+		initAnalyticsMainThread()
+
+		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+
+		runBlocking {
+			val functionList = mutableListOf<suspend () -> Unit>().apply {
+				add { initGlobalAppStoreAndDependents() }
+				add { initRemoteConfigAndDependents() }
+				add { initDatabaseAndDependents() }
+				add { initUIKitAndDependents() }
+				add { initTransformersAndDependents() }
+				add { initAnalyticsAndDependents() }
+				add { initUserDataAndDependents() }
+				add { initSplashPrefetch() }
+				add { initCrashlyticsAndAnalyticsKeys() }
+				add { initPlaces() }
+				add { initLeakCanary() }
+			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.toMutableList()
+
+			functionList.add(launch(Dispatchers.Main.immediate) { runCatchingWithLog { initNetworkKitAndDependents() } })
+
+			functionList.joinAll()
+		}
+
+		stopTrace(ApplicationOnCreate.NAME)
+
+		startTrace(ApplicationEndToHomeOnCreate.NAME)
+		startSubTrace(ApplicationEndToHomeOnCreate.NAME, ApplicationEndToHomeOnCreate.APPLICATION_TO_SPLASH_ON_CREATE)
+	}
+
+	@MainThread
+	private fun initLoggers() {
+		FirebaseCrashLogger.init(true)
+		if (BuildConfig.DEBUG) {
+			Timber.plant(LoggerTree(), DebugTree())
 		} else {
-			AnalyticsInitConstants.defaultConfigExpiryTime
-		}
-		return expiryTime
-	}
-
-	private val analyticsInitModel by lazy {
-		var advId: String? = null
-		DeviceInfo.getAdvertisingId().let {
-			when {
-				it != DeviceInfo.DEFAULT -> advId = it
-			}
-		}
-		getAnalyticsConfigExpiryTime()?.let {
-			AnalyticsInitModel(it, advId)
-		}
-	}
-
-	private val cwUIKitInitCallback by lazy {
-		object: CwUiKitInitCallback {
-			override fun getDataFromType(type: String): Type? = SnippetCurator.getDataFromType(type)
-
-			override fun getSnippetUpdatePayload(
-				data: UniversalRvData, updaterData: Any, updaterCallback: (List<ActionItemData>) -> Unit
-			): SnippetUpdatePayload? = SnippetUpdater.getSnippetUpdatePayload(data, updaterData)
-
-			override suspend fun getTransformedPage(response: JsonElement, apiParams: ApiParams): CwBasePageResponse? =
-				UniversalPageTransformer().transformPage(response, apiParams)
-
-			override fun getSnippetListUpdaterForEmptySearch(storedSearchStrings: List<String>?): ISnippetListUpdater? =
-				EmptySearchUtils().getSnippetListUpdaterForEmptySearchSnippet(storedSearchStrings)
-
-			override fun getCartStripHeightChangeFlow(): Flow<Int> {
-				return merge(flow { emit(InformationStripHelper.getScreenBottomPadding()) },
-					InformationStripHelper
-						.getBottomContentHeight()
-						.map { InformationStripHelper.getScreenBottomPadding(it) })
-			}
+			Timber.plant(LoggerTree())
 		}
 	}
 
@@ -249,32 +229,25 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				Timber.i(logMessage)
 			}
 
-			override fun fetchCurrentMerchantId(): Int? {
-				return PreferencesManager.get(CommonLib.MERCHANT_ID, null).toIntOrNull()
-			}
-
-			override fun requestSdkInitialisation(listener: SdkInitListener) {
-			}
+			override fun requestSdkInitialisation(listener: SdkInitListener) {}
 
 			override fun getCompanyId(): String = "7"
 
-			override suspend fun getAccessToken(): String {
-				return PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null)
-			}
+			override fun isUserLoggedIn(): Boolean = LoginSignUpUtils.isUserLoggedIn()
+
+			override suspend fun getAccessToken(): String =
+				PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null)
 
 			override suspend fun fetchAccessToken(): String? {
 				AppLogout.logoutUser(false)
-				withContext(Dispatchers.Main) {
-					openLoginScreen(applicationContext(), true)
-				}
+				withContext(Dispatchers.Main) { openLoginScreen(this@BlinkitApplication, true) }
 				return null
 			}
 
-			override fun isUserLoggedIn(): Boolean = LoginSignUpUtils.isUserLoggedIn()
+			override fun fetchCurrentMerchantId(): Int? =
+				PreferencesManager.get(CommonLib.MERCHANT_ID, null).toIntOrNull()
 
-			override fun fetchCurrentAddress(): UserAddress? {
-				return null
-			}
+			override fun fetchCurrentAddress(): UserAddress? = AddressAndLocationHelper.getCurrentAddress()
 
 			override fun openAddressAdditionAndSelectionScreen(context: Context) {
 				AddressUtils.openSearchAddressScreenFromDeeplink(context)
@@ -292,9 +265,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				locationUpdateType: LocationUpdateType
 			) {
 				if (LocationHelper.canFetchDeviceLocation()) {
-					DeviceLocation.fetchDeviceLocation(
-						activity, locationResultCallback, locationUpdateType, null
-					)
+					DeviceLocation.fetchDeviceLocation(activity, locationResultCallback, locationUpdateType, null)
 				}
 			}
 
@@ -323,76 +294,56 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				AeroBar.removeAerobarAndNotify()
 			}
 
+			override fun getView(context: Context, loadingErrorStateData: LoadingErrorStateData): View =
+				NitroOverlayHelper.getLoadingErrorView(context, this@BlinkitApplication, loadingErrorStateData)
+
+			override fun setDataInView(view: View, loadingErrorStateData: LoadingErrorStateData) =
+				NitroOverlayHelper.setDataInExistingView(view, this@BlinkitApplication, loadingErrorStateData)
+
+			override fun sendAnalyticEvents(eventName: String, properties: Map<String, Any?>?) {}
+
 			override fun openHomeScreen(context: Context?, params: Map<String, Any>) {
 				context?.startActivity(Intent(context, HomeActivity::class.java).apply {
-					flags = FLAG_ACTIVITY_NEW_TASK
+					flags = Intent.FLAG_ACTIVITY_NEW_TASK
 					putExtra(CommonLib.BundleConstants.QUERY_PARAMS, HashMap(params))
 				})
 			}
 
-			override fun openProfileScreen(context: Context?) {
-				context?.let {
-					DeeplinkHelper().handleDeeplinkActionData(
-						it, BlinkitPageConstant.PROFILE.toDeeplink()
-					)
-				}
-			}
-
-			override fun getView(
-				context: Context, loadingErrorStateData: LoadingErrorStateData
-			): View {
-				return NitroOverlayHelper.getLoadingErrorView(
-					context, applicationContext, loadingErrorStateData
-				)
-			}
-
-			override fun setDataInView(view: View, loadingErrorStateData: LoadingErrorStateData) {
-				return NitroOverlayHelper.setDataInExistingView(
-					view, applicationContext, loadingErrorStateData
-				)
-			}
-
-			override fun sendAnalyticEvents(eventName: String, properties: Map<String, Any?>?) {
-			}
-
 			override fun openLoginScreen(context: Context?, accessTokenRefresh: Boolean) {
-				var source = LoginEntrySource.OTHERS
-				if (accessTokenRefresh) {
-					source = LoginEntrySource.ACCESS_TOKEN
-				}
+				val source = if (accessTokenRefresh) LoginEntrySource.ACCESS_TOKEN else LoginEntrySource.OTHERS
 				context?.startActivity(Intent(context, ActivityLogin::class.java).apply {
-					flags = FLAG_ACTIVITY_NEW_TASK
+					flags = Intent.FLAG_ACTIVITY_NEW_TASK
 					putExtra(CommonLib.BundleConstants.SOURCE, source)
 				})
 			}
 
-			override fun openSupportChatScreen(
-				context: Context?, type: String?, source: String?, orderId: String?
-			) {
-				val intent = Intent(context, CustomerSupportActivity::class.java).apply {
-					this.putExtra(CommonLib.BundleConstants.ORDER_ID, orderId)
-				}
-				intent.addFlags(FLAG_ACTIVITY_NEW_TASK)
-				startActivity(intent)
+			override fun openSupportChatScreen(context: Context?, type: String?, source: String?, orderId: String?) {
+				context?.startActivity(Intent(context, CustomerSupportActivity::class.java).apply {
+					flags = Intent.FLAG_ACTIVITY_NEW_TASK
+					putExtra(CommonLib.BundleConstants.ORDER_ID, orderId)
+				})
+			}
+
+			override fun openProfileScreen(context: Context?) {
+				context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.PROFILE.toDeeplink()) }
 			}
 
 			override fun openAboutUsScreen(context: Context?) {
 				context?.let {
-					DeeplinkHelper().handleDeeplinkActionData(
-						it, BlinkitPageConstant.ABOUT_US.toDeeplink()
-					)
+					DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.ABOUT_US.toDeeplink())
 				}
 			}
 
 			override fun openExternalDeeplink(context: Context?, webUrl: String?) {
 				if (context != null && webUrl != null) {
-					ChromeCustomTab.openCustomTab(
-						webUrl, context, remoteConfigUtils = remoteConfigUtils
-					)
+					ChromeCustomTab.openCustomTab(webUrl, context, remoteConfigUtils = remoteConfigUtils)
 				}
 			}
 
 			override fun getNonSupportedBlinkitDeeplinks() = remoteConfigUtils.nonSupportedBlinkitDeeplinks
+
+			override fun getRemoteConfigJsonString(parameterName: String?): String? =
+				remoteConfigUtils.getConfigJsonString(parameterName)
 
 			override fun checkForAppUpdate(entrySource: String?, onUpdateAvailable: (() -> Unit)?) {
 				inAppUpdateUtils.checkForUpdate(PrimaryConfigData(forceUpdate = false, updateRequired = true),
@@ -409,126 +360,30 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		}
 	}
 
-	init {
-		instance = this
+	@MainThread
+	private fun initQuickDeliveryAndDependents() {
+		startSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.QD_INIT)
+
+		QuickDeliveryLib.init(this, false, quickDeliveryCallback)
+
+		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.QD_INIT)
 	}
 
-	override fun getWorkManagerConfiguration(): Configuration =
-		Configuration.Builder().setExecutor(Dispatchers.Default.asExecutor()).setWorkerFactory(
-			EntryPoints.get(this, HiltWorkerFactoryEntryPoint::class.java).workerFactory()
-		).setTaskExecutor(Dispatchers.Default.asExecutor()).build()
-
-	override fun onCreate() {
-		if (isMainProcess()) {
-			ActivityLifecycleCallback.register(this)
-			super.onCreate()
-			startTracesForPerformanceMonitoring()
-
-			remoteConfigUtils.init()
-
-			FirebaseCrashLogger.init(true)
-			initLogger()
-
-			PreferencesManager.init(this)
-			// Needed for Android Libs to work. TODO: Migrate to Android Libs PreferencesManager
-			com.blinkit.preferences.PreferencesManager.init(this)
-
-			BasePreferencesManager.Initialize(this)
-
-			splashUtils.prefetchActiveSplashAd(this)
-
-			DeviceInfo.getAndroidId()
-
-			setUserIdInCrashLogger()
-
-			initFirebaseRemoteConfig()
-
-			DatabaseManager.init(applicationContext)
-
-			Places.initialize(applicationContext, getString(R.string.maps_api_key))
-
-			disableNightModeAppWide()
-
-			initialize(applicationContext as Application)
-			ResourceUtils.initialize(applicationContext)
-
-			initLocationAndAddress()
-
-			/* Preferences to be initialized before quick delivery lib init, since it initialized payments sdk
-			which reads values like phone number, etc from preferences */
-			initQuickDelivery()
-			QuickDeliveryLib.quickDeliveryProvider(quickDeliveryInitModel, quickDeliveryCallback)
-//            Network kit init to be done after interceptors have been setup in quick delivery lib init
-			initNetworkKit(this)
-//            Work manager init to be done after network kit init is done because this inits Device info which in turn required network kit
-			WorkManager.initialize(this, workManagerConfiguration)
-			PaymentsGlobalStore.initCommunicator(PaymentSdkCommunicatorImpl())
-
-			CwUiKitInitializer.init(cwUIKitInitCallback)
-			PrefetchMediaHelper.init(this)
-			fetchFirebaseInstanceId()
-			BlinkitAnalyticsLib.addHostClients(
-				listOf(
-					RudderClient(applicationContext),
-					FirebaseClient(applicationContext),
-					AppsFlyerClient(applicationContext),
-					ClevertapClient(applicationContext)
-				)
-			)
-			analyticsInitModel?.let { BlinkitAnalyticsLib.analyticsModelProvider(it) }
-
-			initDatabaseDataPrePopulation()
-
-			setCrashlyticsKeys()
-
-			ZImageLoader.initialise(this)
-
-			initialiseThirdPartyLibs()
-			initialiseZomatoChatSDK()
-
-			initKarmaSdk()
-
-			initLeakCanary()
-
-			// Should be last method of oncreate
-			stopTraceForOnCreate()
+	@MainThread
+	private fun initHostAppConstants() {
+		fun getClientRequestKey(): String {
+			return StringBuilder()
+				.append(CLIENT_REQUEST_KEY_PART_1)
+				.append(CLIENT_REQUEST_KEY_PART_2.reversed())
+				.append(CLIENT_REQUEST_KEY_PART_3)
+				.append(CLIENT_REQUEST_KEY_PART_4.reversed())
+				.toString()
 		}
-	}
 
-	private fun setUserIdInCrashLogger() {
-		PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }?.toString()?.let {
-			FirebaseCrashLogger.setUserId(it)
-		}
-	}
-
-	private fun initLogger() {
-		if (BuildConfig.DEBUG) {
-			Timber.plant(LoggerTree(), DebugTree())
-		} else {
-			Timber.plant(LoggerTree())
-		}
-	}
-
-	private fun initLeakCanary() {
-		if (BuildConfig.DEBUG) {
-			LeakCanaryInitializer.configureLeakCanary()
-		}
-	}
-
-	private fun initQuickDelivery() {
-		QuickDeliveryLib.init(applicationContext)
-		initBlinkitCommonsKit()
-	}
-
-	private fun getHostAppFlavor(): HostAppFlavor {
-		return HostAppFlavor.getHostAppFlavorFromValue(BuildConfig.FLAVOR)
-	}
-
-	private fun initBlinkitCommonsKit() {
 		HostAppHelper.setHostAppConstants(
 			HostAppConstants(
 				HostAppType.BLINKIT,
-				getHostAppFlavor(),
+				HostAppFlavor.getHostAppFlavorFromValue(BuildConfig.FLAVOR),
 				getClientRequestKey(),
 				AppVersion(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME),
 				AppVersion(BuildConfig.RN_BUNDLE_VERSION_CODE, BuildConfig.RN_BUNDLE_VERSION_NAME),
@@ -537,15 +392,235 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		)
 	}
 
+	@MainThread
+	private fun initPreferences() {
+		// Needed for Android Libs to work. TODO: Migrate to Android Libs PreferencesManager
+		com.blinkit.preferences.PreferencesManager.init(this)
+		QuickDeliveryLib.initPreferences()
+	}
+
+	@MainThread
+	private fun initAnalyticsMainThread() {
+		QuickDeliveryLib.initAnalyticsMainThread()
+	}
+
+	private fun initGlobalAppStoreAndDependents() {
+		startSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.APP_STORE)
+
+		QuickDeliveryLib.initGlobalAppStoreAndDependents()
+
+		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.APP_STORE)
+	}
+
+	private fun initRemoteConfigAndDependents() {
+		startSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.REMOTE_CONFIG)
+
+		remoteConfigUtils.init()
+		QuickDeliveryLib.initRemoteConfigAndDependents()
+		initKarmaSdk()
+
+		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.REMOTE_CONFIG)
+	}
+
+	private fun initDatabaseAndDependents() {
+		DatabaseManager.init(this)
+		AeroBarCacheHelper.init()
+		QuickDeliveryLib.initDatabaseAndDependents()
+	}
+
+	private fun initUIKitAndDependents() {
+		startSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.UI_KIT)
+
+		UIKit.initialize(this, QuickDeliveryLib.getUIKitBridgeProvider(UIKitBridgeProviderImpl))
+
+		QuickDeliveryLib.initUIKitAndDependents()
+
+		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.UI_KIT)
+	}
+
+	private fun initTransformersAndDependents() {
+		startSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.TRANSFORMERS)
+
+		QuickDeliveryLib.initTransformersAndDependents()
+
+		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.TRANSFORMERS)
+	}
+
+	@MainThread
+	private fun initNetworkKitAndDependents() {
+		startSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.NETWORK_KIT)
+
+		QuickDeliveryLib.initNetworkKitAndDependents()
+
+		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.NETWORK_KIT)
+
+		runBlocking {
+			val functionList = mutableListOf<suspend () -> Unit>().apply {
+				add { initWorkManagerAndDependents() }
+				add { PaymentsGlobalStore.initCommunicator(PaymentSdkCommunicatorImpl()) }
+			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.toMutableList()
+
+			functionList.addAll(mutableListOf<suspend () -> Unit>().apply {
+				add {
+					// Needed for Non Play-Store In App Updates of Android Libs to work. TODO: Migrate to Android Libs NetworkKit
+					NetworkKit.init(this@BlinkitApplication, object: NetworkKitPreferences {
+						override fun getAppVersionCode(): Int = BuildConfig.VERSION_CODE
+						override fun getAppVersionName(): String = BuildConfig.VERSION_NAME
+						override fun getAppClient(): String = NetworkConstants.HeaderValues.APP_CLIENT_VALUE
+						override fun isNotificationNetworkLoggingEnabled(): Boolean = false
+					})
+				}
+				add { BackgroundServiceManager.init() }
+			}.map { launch(Dispatchers.Main.immediate) { runCatchingWithLog { it.invoke() } } })
+
+			functionList.joinAll()
+		}
+	}
+
+	private fun initAnalyticsAndDependents() {
+		QuickDeliveryLib.initAnalyticsAndDependents()
+
+		startSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.ANALYTICS_CLIENTS)
+
+		runBlocking {
+			val clients = mutableListOf<Deferred<AnalyticsClient?>>().apply {
+				add(async(Dispatchers.IO) { runCatchingWithLog { RudderClient(applicationContext) } })
+				add(async(Dispatchers.IO) { runCatchingWithLog { FirebaseClient(applicationContext) } })
+				add(async(Dispatchers.IO) { runCatchingWithLog { AppsFlyerClient(applicationContext) } })
+				add(async(Dispatchers.IO) { runCatchingWithLog { ClevertapClient(applicationContext) } })
+			}.awaitAll()
+			BlinkitAnalyticsLib.addHostClients(clients.filterNotNull())
+		}
+
+		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.ANALYTICS_CLIENTS)
+
+		BlinkitAnalyticsLib.analyticsModelProvider(
+			AnalyticsInitModel(remoteConfigUtils.analyticsConfigCacheExpiryMillis,
+				DeviceInfo.getAdvertisingId().takeIf { it != DeviceInfo.DEFAULT })
+		)
+	}
+
+	private fun initUserDataAndDependents() {
+		val userDataModel = UserDataModel(
+			LocationDetails(
+				LocationHelper.getCurrentLat().toDoubleOrNull() ?: 0.0,
+				LocationHelper.getCurrentLong().toDoubleOrNull() ?: 0.0,
+				LocationHelper.getCurrentAddress()
+			),
+			UserAddress(
+				addressId = LocationHelper.getCurrentAddressId(), location = LocationDetails(
+					LocationHelper.getCurrentLat().toDoubleOrNull() ?: 0.0,
+					LocationHelper.getCurrentLong().toDoubleOrNull() ?: 0.0,
+					LocationHelper.getCurrentAddress()
+				), label = LocationHelper.getAddressLabel(), addressLineFirst = PreferencesManager.get(
+					SharedPrefsKeys.ADDRESS_LINE_FIRST, null
+				), recepientName = LocationHelper.getRecipientsName()
+			),
+			UserDetails(
+				ContactDetails(
+					PreferencesManager.get(SharedPrefsKeys.USER_PHONE, ""), ""
+				), PreferencesManager.get(SharedPrefsKeys.USER_NAME, "")
+			),
+		)
+
+		QuickDeliveryLib.initUserDataAndDependents(userDataModel)
+	}
+
+	override fun getWorkManagerConfiguration(): Configuration =
+		Configuration.Builder().setExecutor(Dispatchers.Default.asExecutor()).setWorkerFactory(
+			EntryPoints.get(this, HiltWorkerFactoryEntryPoint::class.java).workerFactory()
+		).setTaskExecutor(Dispatchers.Default.asExecutor()).build()
+
+	private fun initWorkManagerAndDependents() {
+		WorkManager.initialize(this@BlinkitApplication, workManagerConfiguration)
+
+		runBlocking {
+			mutableListOf<suspend () -> Unit>().apply {
+				add { initNotifications() }
+				add { initJumboAndDependents() }
+			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.joinAll()
+		}
+	}
+
+	private fun initSplashPrefetch() {
+		splashUtils.prefetchActiveSplashAd(this)
+	}
+
+	private fun initNotifications() {
+		BaseFcmService.initFcm(this)
+		ClevertapManager.init(this, remoteConfigUtils)
+	}
+
+	private fun initJumboAndDependents() {
+		Jumbo.initialize(JumboAppCommunicatorImpl(this))
+		if (Jumbo.isSessionValid().not()) {
+			Jumbo.updateSessionId()
+			Jumbo.scheduleJumboSyncService(JUMBO_SYNC_DURATION)
+		}
+
+		initChat()
+	}
+
+	private fun initCrashlyticsAndAnalyticsKeys() {
+		runBlocking {
+			mutableListOf<suspend () -> Unit>().apply {
+				add { fetchFirebaseInstanceId() }
+				add {
+					DeviceInfo.getAndroidId()
+					FirebaseAnalyticsLogger.setKey(
+						DeviceInfoConstants.ANDROID_ID, PreferencesManager.get(
+							DeviceInfoConstants.ANDROID_ID, NetworkConstants.HeaderValues.DEFAULT_VALUE
+						)
+					)
+				}
+				add {
+					PreferencesManager.getLong(SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }?.toString()?.let {
+						FirebaseCrashLogger.setUserId(it)
+						FirebaseAnalyticsLogger.setKey(SharedPrefsKeys.USER_ID, it)
+					}
+				}
+			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.joinAll()
+		}
+	}
+
+	private fun initKarmaSdk() {
+		if (remoteConfigUtils.isKarmaSdkEnabled) {
+			KarmaSdk.initialise(KarmaSdkBridgeImpl())
+		}
+	}
+
+	private fun initPlaces() {
+		Places.initialize(this, getString(R.string.maps_api_key))
+	}
+
+	private fun initLeakCanary() {
+		if (BuildConfig.DEBUG) {
+			LeakCanaryInitializer.configureLeakCanary()
+		}
+	}
+
+	private fun initChat() {
+		ChatSdk.initialize(this, ZomatoChatSdkImpl())
+	}
+
+	private fun fetchFirebaseInstanceId() {
+		FirebaseAnalytics.getInstance(this).appInstanceId.addOnCompleteListener { task ->
+			if (task.isSuccessful) {
+				task.result?.takeIf { PreferencesManager.get(Constants.FIREBASE_APP_INSTANCE_ID, null) != it }?.let {
+					PreferencesManager.putString(Constants.FIREBASE_APP_INSTANCE_ID, it)
+				} ?: run {
+					Timber.e(Throwable("userPseudoId is null"))
+				}
+			}
+		}
+	}
+
 	@SuppressLint("FirebaseCrashLoggerLogUsage")
 	private fun isMainProcess(): Boolean {
 		try {
 			(getSystemService(ACTIVITY_SERVICE) as? ActivityManager)?.let {
-				val processInfoList = it.runningAppProcesses
-				val mainProcessName = packageName
-				val processId = Process.myPid()
-				for (info in processInfoList) {
-					if (info.pid == processId && mainProcessName == info.processName) {
+				for (process in it.runningAppProcesses) {
+					if (process.pid == Process.myPid() && packageName == process.processName) {
 						return true
 					}
 				}
@@ -556,165 +631,22 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		return false
 	}
 
-	private fun initialiseThirdPartyLibs() {
-		BaseFcmService.initFcm(this)
-		ClevertapManager.init(this, remoteConfigUtils)
-	}
+	@EntryPoint
+	@InstallIn(SingletonComponent::class)
+	interface HiltWorkerFactoryEntryPoint {
 
-	private fun initialiseZomatoChatSDK() {
-		Jumbo.initialize(JumboAppCommunicatorImpl(applicationContext))
-		if (!Jumbo.isSessionValid()) {
-			Jumbo.updateSessionId()
-			Jumbo.scheduleJumboSyncService(Constants.JUMBO_SYNC_DURATION)
-		}
-		ResourceUtils.initialize(this)
-		ChatSdk.initialize(this, ZomatoChatSdkImpl())
-		HttpManager.useZomatoClient = false
-	}
-
-	fun fetchFirebaseInstanceId() {
-		FirebaseAnalytics.getInstance(applicationContext).appInstanceId.addOnCompleteListener { task ->
-			if (task.isSuccessful) {
-				val userPsuedoId = task.result
-				var firebaseAppInstanceId: String? = PreferencesManager.get(Constants.FIREBASE_APP_INSTANCE_ID, "")
-				userPsuedoId?.let {
-					if (firebaseAppInstanceId != userPsuedoId) {
-						firebaseAppInstanceId = userPsuedoId
-						PreferencesManager.putString(
-							Constants.FIREBASE_APP_INSTANCE_ID, userPsuedoId
-						)
-					}
-				} ?: run {
-					Timber.e(Throwable("userPsuedoId is null"))
-				}
-			}
-		}
-	}
-
-	private fun initLocationAndAddress() {
-		AddressAndLocationHelper.initLocationAndAddress(
-			LocationDetails(
-				LocationHelper.getCurrentLat().toDoubleOrNull() ?: 0.0,
-				LocationHelper.getCurrentLong().toDoubleOrNull() ?: 0.0,
-				LocationHelper.getCurrentAddress()
-			), UserAddress(
-				addressId = LocationHelper.getCurrentAddressId(), location = LocationDetails(
-					LocationHelper.getCurrentLat().toDoubleOrNull() ?: 0.0,
-					LocationHelper.getCurrentLong().toDoubleOrNull() ?: 0.0,
-					LocationHelper.getCurrentAddress()
-				), label = LocationHelper.getAddressLabel(), addressLineFirst = PreferencesManager.get(
-					CommonLib.SharedPrefsKeys.ADDRESS_LINE_FIRST, null
-				), recepientName = LocationHelper.getRecipientsName()
-			)
-		)
-	}
-
-	private fun startTracesForPerformanceMonitoring() {
-		startTrace(PerformanceTracesConstants.APPLICATION_ON_CREATE)
-	}
-
-	private fun stopTraceForOnCreate() {
-		stopTrace(PerformanceTracesConstants.APPLICATION_ON_CREATE)
-	}
-
-	private fun initNetworkKit(appContext: Context) {
-		BlinkitNetworkKit.initialize(appContext, NetworkConfig(NetworkPreferences.create()))
-		// Needed for Non Play-Store In App Updates of Android Libs to work. TODO: Migrate to Android Libs NetworkKit
-		NetworkKit.init(this, object: NetworkKitPreferences {
-			override fun getAppVersionCode(): Int = BuildConfig.VERSION_CODE
-			override fun getAppVersionName(): String = BuildConfig.VERSION_NAME
-			override fun getAppClient(): String = NetworkConstants.HeaderValues.APP_CLIENT_VALUE
-			override fun isNotificationNetworkLoggingEnabled(): Boolean = false
-		})
-	}
-
-	/**
-	 * Force disable Night mode across the app. Even if users have selected the night mode theme in their devices
-	 */
-	private fun disableNightModeAppWide() {
-		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-	}
-
-	private fun initFirebaseRemoteConfig() {
-		val firebaseRemoteConfig = FirebaseRemoteConfig.getInstance()
-		val configSettings: FirebaseRemoteConfigSettings = FirebaseRemoteConfigSettings.Builder().build()
-		firebaseRemoteConfig.setConfigSettingsAsync(configSettings)
-
-		//setting default values for config
-//        firebaseRemoteConfig.setDefaultsAsync(R.xml.remote_config_defaults)
-
-		//activating last fetched config
-		firebaseRemoteConfig.activate()
-	}
-
-	private fun getClientRequestKey(): String {
-		return StringBuilder()
-			.append(KEY_PART_1)
-			.append(KEY_PART_2.reversed())
-			.append(KEY_PART_3)
-			.append(KEY_PART_4.reversed())
-			.toString()
-	}
-
-	private fun initKarmaSdk() {
-		if (remoteConfigUtils.isKarmaSdkEnabled) {
-			KarmaSdk.initialise(KarmaSdkBridgeImpl())
-		}
-	}
-
-	private fun initDatabaseDataPrePopulation() {
-		CoroutineScope(Dispatchers.IO).launch {
-			if (!PreferencesManager.getBoolean(
-					CommonLib.SharedPrefsKeys.PRELOADED_CART_SYNCED, false
-				)
-			) {
-				BlinkitDatabaseManager.getAllCartItems().collect { cartItems ->
-					if (cartItems.isNotEmpty()) {
-						QuickDeliveryLib.getQuickDeliveryCommunicator().provideInitialCartData(
-							DbMigrationHelper.transformCartData(cartItems), ::clearCartDB
-						)
-					}
-				}
-			}
-
-		}
-	}
-
-	private fun clearCartDB(isOperationSuccessful: Boolean) {
-		if (isOperationSuccessful) {
-			BlinkitDatabaseManager.deleteCartData()
-			PreferencesManager.putBoolean(CommonLib.SharedPrefsKeys.PRELOADED_CART_SYNCED, true)
-		}
-	}
-
-	private fun setCrashlyticsKeys() {
-		var userId: String? = null
-		PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).let {
-			if (it != 0L) {
-				userId = it.toString()
-			}
-		}
-		val deviceId = PreferencesManager.get(
-			com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants.ANDROID_ID,
-			NetworkConstants.HeaderValues.DEFAULT_VALUE
-		)
-		userId?.let { FirebaseAnalyticsLogger.setKey(CommonLib.SharedPrefsKeys.USER_ID, it) }
-		FirebaseAnalyticsLogger.setKey(
-			com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants.ANDROID_ID, deviceId
-		)
+		fun workerFactory(): HiltWorkerFactory
 	}
 
 	companion object {
 
-		private const val KEY_PART_1 = "4e9f0f83-"
-		private const val KEY_PART_2 = "b674-dee4"
-		private const val KEY_PART_3 = "-9027-"
-		private const val KEY_PART_4 = "33b046cbf6f0"
+		private const val CLIENT_REQUEST_KEY_PART_1 = "4e9f0f83-"
+		private const val CLIENT_REQUEST_KEY_PART_2 = "b674-dee4"
+		private const val CLIENT_REQUEST_KEY_PART_3 = "-9027-"
+		private const val CLIENT_REQUEST_KEY_PART_4 = "33b046cbf6f0"
 
-		private var instance: BlinkitApplication? = null
+		private lateinit var instance: BlinkitApplication
 
-		fun applicationContext(): Context? {
-			return instance?.applicationContext
-		}
+		fun getApplicationContext(): Context = instance.applicationContext
 	}
 }

@@ -1,4 +1,4 @@
-package com.grofers.customerapp.ui.aerobar
+package com.grofers.customerapp.ui.aerobar.common
 
 import android.content.Context
 import android.util.AttributeSet

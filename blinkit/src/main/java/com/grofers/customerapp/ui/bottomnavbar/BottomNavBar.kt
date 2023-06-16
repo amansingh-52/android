@@ -23,7 +23,7 @@ import com.grofers.customerapp.ui.bottomnavbar.tabs.OnTabUnSelectedListener
 import com.grofers.customerapp.ui.bottomnavbar.tabs.TabView
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.grofers.quickdelivery.ui.screens.searchListing.views.SearchListingActivity
+import com.grofers.quickdelivery.ui.screens.search.views.SearchActivity
 import com.zomato.ui.atomiclib.utils.activity
 
 /**
@@ -128,7 +128,7 @@ class BottomNavBar @JvmOverloads constructor(
 				addView(TabView(context, tabData, shouldProceedWithLottieAnim(tabData)).apply {
 					tabClickedListener = OnClickListener {
 						if (tabData.tabId == BottomTabIds.SEARCH_TAB.route) {
-							val intent = Intent(context.activity(), SearchListingActivity::class.java)
+							val intent = Intent(context.activity(), SearchActivity::class.java)
 							context.startActivity(intent)
 						} else {
 							selectTab(tabData.position)

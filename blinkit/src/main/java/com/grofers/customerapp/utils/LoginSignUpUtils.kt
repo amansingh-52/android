@@ -33,6 +33,7 @@ import com.grofers.customerapp.base.roundedRectBgDrawableWithStrokeAndFeedback
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.databinding.ZomatoLoginCardLayoutBinding
 import com.grofers.customerapp.ui.aerobar.AeroBar
+import com.grofers.customerapp.ui.aerobar.v2.AeroBarV2
 import com.grofers.customerapp.ui.screens.login.FragmentLogin
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.commons.helpers.ResourceUtils
@@ -283,7 +284,7 @@ object LoginSignUpUtils {
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.AUTH_KEY)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.GAME_IDENTIFIER)
 		AeroBar.removeAerobarAndNotify()
-
+		AeroBarV2.clearAllAerobarAndObservables()
 		ProductUtils.clearNotifyMeData()
 		ChatSdk.resetChatSdk()
 	}
