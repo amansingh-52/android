@@ -146,7 +146,6 @@ import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.commons.polling.SubscriberChannel
-import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.utils.runSafely
@@ -370,9 +369,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		}
 
 		handleAppsflyerAppLink()
-		if (remoteConfigUtils.isKarmaSdkEnabled) {
-			KarmaSdk.pushDeviceInfo()
-		}
 	}
 
 	private fun handleNotificationAnalytics(deeplink: String?) {
