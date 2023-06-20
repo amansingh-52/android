@@ -67,7 +67,6 @@ import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
-import com.grofers.customerapp.common.deviceInfo.KarmaSdkBridgeImpl
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.common.logoutCall.AppLogout
@@ -109,7 +108,6 @@ import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.commons.common.CoreKitMainAppCommunicator
 import com.zomato.commons.helpers.getSafely
-import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.ZIconData
@@ -419,7 +417,6 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 		remoteConfigUtils.init()
 		QuickDeliveryLib.initRemoteConfigAndDependents()
-		initKarmaSdk()
 
 		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.REMOTE_CONFIG)
 	}
@@ -582,12 +579,6 @@ class BlinkitApplication: Application(), Configuration.Provider,
 					}
 				}
 			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.joinAll()
-		}
-	}
-
-	private fun initKarmaSdk() {
-		if (remoteConfigUtils.isKarmaSdkEnabled) {
-			KarmaSdk.initialise(KarmaSdkBridgeImpl())
 		}
 	}
 
