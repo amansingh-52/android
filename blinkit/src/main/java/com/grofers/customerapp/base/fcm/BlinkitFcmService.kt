@@ -22,6 +22,8 @@ class BlinkitFcmService: BaseFcmService() {
 		notificationPayload = HashMap(remoteMessage.data)
 		notificationBundle = notificationPayload.toBundle()
 
+		Timber.i("FCM Notification Received: $notificationPayload")
+
 		when {
 			NotificationUtil.isPayloadEmpty(notificationPayload) -> {
 				Timber.e(Throwable("fcm: isPayloadEmpty"))

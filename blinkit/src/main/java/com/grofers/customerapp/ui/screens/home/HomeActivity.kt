@@ -144,6 +144,7 @@ import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.commons.polling.SubscriberChannel
+import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.utils.runSafely
@@ -356,6 +357,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		}
 
 		intentDeeplink?.let {
+			Timber.i("App Launched with Deeplink $intentDeeplink")
 			Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.DEEPLINK.name)
 		} ?: Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.DEFAULT.name)
 
@@ -367,6 +369,14 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		}
 
 		handleAppsflyerAppLink()
+		if (remoteConfigUtils.isKarmaSdkEnabled) {
+			// TODO: Remove after Karma SDK Debugging
+			Timber.i(
+				"Karma SDK Push Info Called Intent Deeplink: $intentDeeplink. App Restart on Error: $isAppRestartOnError. " +
+					"Is from notification: ${DeeplinkSourceManager.isFromNotification(intent)}"
+			)
+			KarmaSdk.pushDeviceInfo()
+		}
 	}
 
 	private fun handleNotificationAnalytics(deeplink: String?) {

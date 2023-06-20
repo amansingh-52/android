@@ -114,6 +114,8 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 	}
 
 	fun handleNotification(payloadBundle: Bundle?) {
+		Timber.i("Clevertap Notification Received")
+
 		try {
 			if (payloadBundle == null) {
 				Timber.e(Throwable("Payload bundle is null"))

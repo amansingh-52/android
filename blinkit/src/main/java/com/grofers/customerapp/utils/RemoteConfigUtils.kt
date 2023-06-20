@@ -30,7 +30,8 @@ class RemoteConfigUtils {
 		firebaseRemoteConfig?.setDefaultsAsync(R.xml.remote_config_defaults)
 
 		//activating last fetched config
-		firebaseRemoteConfig?.activate()
+		firebaseRemoteConfig?.activate()?.addOnCompleteListener { Timber.i("Remote Config Activated") }
+
 		fetchFirebaseRemoteConfig()
 	}
 
@@ -48,8 +49,11 @@ class RemoteConfigUtils {
 		firebaseCacheExpiration?.let {
 			firebaseRemoteConfig
 				?.fetch(it)
-				?.addOnSuccessListener { onSuccess: Void? -> firebaseRemoteConfig?.activate() }
+				?.addOnSuccessListener { onSuccess: Void? ->
+					Timber.i("Remote Config Fetch Success")
+					firebaseRemoteConfig?.activate() }
 				?.addOnFailureListener { e: Exception? ->
+					Timber.i("Remote Config Fetch Failure")
 					firebaseRemoteConfig?.activate()
 					Timber.e(e)
 				}
