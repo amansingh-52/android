@@ -45,8 +45,6 @@ class LocationSuggestionsVH(
 		item_T?.let { suggestionData ->
 			setClickListeners(suggestionData)
 
-			itemBinding.delivers.visibility = View.GONE
-
 			val title = suggestionData.description?.replaceAfter(",", "")?.replace(",", "")
 			val subtitle = suggestionData.description?.substringAfter(", ")
 
@@ -80,9 +78,6 @@ class LocationSuggestionsVH(
 					), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.REGULAR_300
 				)
 			)
-
-			itemBinding.progress.visibility = View.GONE
-			itemBinding.btnShare.visibility = View.GONE
 			itemBinding.edit.visibility = View.GONE
 		}
 	}

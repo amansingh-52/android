@@ -54,16 +54,6 @@ class RecentLocationVH(
 		item_T?.let { addressDetail ->
 			setClickListeners(addressDetail)
 
-			itemBinding.delivers.setTextData(
-				ZTextData.create(
-					textData = TextData(
-						text = addressDetail.addressTag, font = TextSizeData(
-							weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_200
-						)
-					), textColorRes = R.color.sushi_blue_200, textViewType = ZTextViewType.SEMIBOLD_200
-				)
-			)
-
 			itemBinding.image.setImageData(
 				ZImageData.create(
 					ImageData(
@@ -92,9 +82,6 @@ class RecentLocationVH(
 					), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.REGULAR_300
 				)
 			)
-
-			itemBinding.progress.visibility = View.GONE
-			itemBinding.btnShare.visibility = View.GONE
 			itemBinding.edit.visibility = View.GONE
 		}
 	}

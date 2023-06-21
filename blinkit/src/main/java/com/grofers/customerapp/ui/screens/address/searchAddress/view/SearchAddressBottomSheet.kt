@@ -191,7 +191,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 							} else 0
 						}
 						ViewHolderType.SUGGESTION_ITEM -> {
-							if (searchAdapter?.getItemViewType(position - 1) != ViewHolderType.CURRENT_LOCATION) {
+							if (position > 0 && searchAdapter?.getItemViewType(position - 1) != ViewHolderType.CURRENT_LOCATION) {
 								ResourceUtils.getDimensionPixelOffset(dimen.dimen_20)
 							} else 0
 						}

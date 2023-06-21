@@ -116,7 +116,7 @@ class NoContentView @JvmOverloads constructor(
 			}
 			NoContentViewType.TYPE_NO_IMPORT_ADDRESS -> {
 				ncvData.imageDrawableId = R.drawable.no_address_to_import
-				ncvData.titleTextId = R.string.no_new_address
+				ncvData.titleTextId = R.string.youre_set
 				ncvData.subtitleTextId = R.string.no_new_address_action_text
 			}
 			NoContentViewType.TYPE_CUSTOM -> {

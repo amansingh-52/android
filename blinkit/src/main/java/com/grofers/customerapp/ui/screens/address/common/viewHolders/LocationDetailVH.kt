@@ -11,6 +11,7 @@ import androidx.core.view.setPadding
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.models.CheckboxState.CHECKED
 import com.blinkit.blinkitCommonsKit.models.CheckboxState.UNCHECKED
+import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
@@ -55,24 +56,15 @@ class LocationDetailVH(
 	private val animationDelay = 250L
 	private val strokeWidth = 2
 
-	fun getData(): Address? = currentData
+	init {
+		setClickListeners()
+	}
 
 	override fun setItem(item_T: Address?) {
 		item_T ?: return
 		currentData = item_T
 
 		currentData?.let { addressDetail ->
-			setClickListeners(addressDetail)
-
-			itemBinding.delivers.setTextData(
-				ZTextData.create(
-					textData = TextData(
-						text = addressDetail.addressTag, font = TextSizeData(
-							weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_200
-						)
-					), textColorRes = R.color.sushi_blue_200, textViewType = ZTextViewType.SEMIBOLD_200
-				)
-			)
 
 			if (addressDetail.showBackground == true) {
 				itemBinding.root.setPadding(ResourceUtils.getDimensionPixelSize(R.dimen.dimen_12))
@@ -80,7 +72,7 @@ class LocationDetailVH(
 			}
 
 			val cornerRadius = ResourceUtils.getDimension(R.dimen.size_12)
-			currentData?.uiData?.leftImage?.let {
+			addressDetail.uiData?.leftImage?.let {
 				itemBinding.image.setImageData(
 					ZImageData.create(
 						ImageData(url = it)
@@ -138,11 +130,13 @@ class LocationDetailVH(
 				)
 			}
 
-			itemBinding.progress.visibility = View.GONE
-
-			currentData?.uiData?.checkboxState?.let {
+			addressDetail.uiData?.checkboxState?.let {
 				itemBinding.edit.visibility = View.GONE
 				itemBinding.checkBox.visibility = View.VISIBLE
+				when (it) {
+					CHECKED.name -> itemBinding.checkBox.isChecked = true
+					UNCHECKED.name -> itemBinding.checkBox.isChecked = false
+				}
 			} ?: kotlin.run {
 				itemBinding.checkBox.visibility = View.GONE
 				itemBinding.edit.visibility = View.VISIBLE
@@ -153,8 +147,6 @@ class LocationDetailVH(
 					)
 				)
 			}
-
-			itemBinding.btnShare.visibility = View.GONE
 		}
 	}
 
@@ -173,16 +165,18 @@ class LocationDetailVH(
 	}
 
 	@SuppressLint("ResourceAsColor")
-	private fun setClickListeners(addressDetail: Address) {
+	private fun setClickListeners() {
 		itemBinding.edit.setOnClickListener { view ->
-			val isAddressItem = addressDetail.id != 0
+			val isAddressItem = currentData?.id != 0
 			val wrapper = ContextThemeWrapper(itemBinding.root.context, R.style.CustomPopupMenuBackground)
 			val popupMenu = PopupMenu(wrapper, view, Gravity.END)
 			popupMenu.inflate(R.menu.address_edit_options)
 			popupMenu.setOnMenuItemClickListener { item ->
 				val i = item.itemId
 				if (i == R.id.action_edit) {
-					interaction?.onEditLocationClicked(addressDetail)
+					safeLet(currentData, interaction) { data, handler ->
+						handler.onEditLocationClicked(data)
+					}
 				} else if (i == R.id.action_delete) {
 					ZCustomDialog.Builder(view.context).setMessage(
 						if (isAddressItem) ResourceUtils.getString(R.string.address_delete_ask) else ResourceUtils.getString(
@@ -195,7 +189,9 @@ class LocationDetailVH(
 					).setDialogClickListener(object: ZCustomDialog.DialogClickListener {
 						override fun onPositiveButtonClicked(zCustomDialog: ZCustomDialog) {
 							zCustomDialog.dismiss()
-							interaction?.onDeleteLocationClicked(addressDetail)
+							safeLet(currentData, interaction) { data, handler ->
+								handler.onDeleteLocationClicked(data)
+							}
 						}
 
 						override fun onNegativeButtonClicked(zCustomDialog: ZCustomDialog) {
@@ -206,12 +202,8 @@ class LocationDetailVH(
 				false
 			}
 			popupMenu.menu.findItem(R.id.action_delete).isVisible =
-				addressDetail.id != LocationHelper.getCurrentAddressId()
+				currentData?.id != LocationHelper.getCurrentAddressId()
 			popupMenu.show()
-		}
-
-		itemBinding.btnShare.setOnClickListener {
-			interaction?.onShareAddressClicked(addressDetail)
 		}
 
 		itemBinding.root.setOnTouchListener { v, event ->
@@ -232,7 +224,9 @@ class LocationDetailVH(
 			currentData?.uiData?.checkboxState?.let {
 				itemBinding.checkBox.performClick()
 			} ?: kotlin.run {
-				interaction?.onAddressClick(addressDetail)
+				safeLet(currentData, interaction) { data, handler ->
+					handler.onAddressClick(data)
+				}
 			}
 		}
 
