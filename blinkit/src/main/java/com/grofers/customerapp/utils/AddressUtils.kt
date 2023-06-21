@@ -259,8 +259,7 @@ object AddressUtils {
 		warningType = getWarningType()
 	)
 
-	private fun getWarningType() =
-		if (!LocationHelper.canFetchDeviceLocation()) LocationWarningType.DISABLED else null
+	private fun getWarningType() = if (!LocationHelper.canFetchDeviceLocation()) LocationWarningType.DISABLED else null
 
 	fun openSearchAddressScreenFromDeeplink(
 		context: Context,

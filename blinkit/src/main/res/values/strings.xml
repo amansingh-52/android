@@ -108,8 +108,8 @@
 	<string name="import_from_z">Import from Zomato</string>
 	<string name="add_new_address">Add new address</string>
 	<string name="try_again">Try again</string>
-	<string name="no_new_address">No saved address found</string>
-	<string name="no_new_address_action_text">We found no saved addresses on Zomato where we can serve you</string>
+	<string name="youre_set">You\'re all set</string>
+	<string name="no_new_address_action_text">We didn’t find any new saved  address on Zomato</string>
 
 	<string name="title_aboutUs">About Us</string>
 	<string name="wallet_balance">Balance ₹%s</string>

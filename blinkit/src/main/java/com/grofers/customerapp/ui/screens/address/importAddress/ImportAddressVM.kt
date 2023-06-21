@@ -91,7 +91,6 @@ class ImportAddressVM(private val repo: ImportAddressRepo): BaseViewModel() {
 				showBackground = true
 			}
 		} ?: mutableListOf())
-		snippetDataList.add(AddressUtils.addNewAddressItem)
 		return snippetDataList
 	}
 

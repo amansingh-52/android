@@ -25,12 +25,9 @@ import com.grofers.customerapp.R.dimen
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
-import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.databinding.FragmentImportAddressBinding
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter.LocationInteraction
-import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
-import com.grofers.customerapp.utils.AddressUtils
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
@@ -192,17 +189,6 @@ class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>()
 				}
 			}
 		}
-	}
-
-	override fun onAddAddressClick() {
-		super.onAddAddressClick()
-		val location = LocationHelper.getPreviousLatLng()
-		AddressUtils.openMapActivity(
-			activity, Address(
-				lat = location.latitude, lon = location.longitude
-			), MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, getString(R.string.add_address)
-		)
-		activity?.finish()
 	}
 
 	private fun setButton(buttonData: ButtonData) {
