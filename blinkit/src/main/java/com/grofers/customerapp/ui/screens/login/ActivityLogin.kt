@@ -52,11 +52,11 @@ import com.grofers.customerapp.ui.screens.support.utils.Constants.INTENT_DEEPLIN
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.FragmentTransitionUtil.getForwardAnimatedFragmentTransaction
 import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
+import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
 import com.truecaller.android.sdk.ITrueCallback
 import com.truecaller.android.sdk.TrueError
@@ -233,7 +233,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 					BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()
 					BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
 						UserModel(
-							verification.user?.id.toString()
+							verification.user?.id.toString(), androidId = DeviceInfo.getAndroidId()
 						)
 					)
 					trackLoginSuccessful(EventConstants.Key.Login.OTP)
@@ -446,7 +446,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 				BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()
 				BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
 					UserModel(
-						it.user?.id.toString()
+						it.user?.id.toString(), androidId = DeviceInfo.getAndroidId()
 					)
 				)
 				QuickDeliveryLib.refreshAccessToken(it.accessToken ?: "")
@@ -535,8 +535,11 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 }
 
 data class LoginModel(
-	override var requestCode: Int? = null, val source: LoginEntrySource?, val clientId: String? = null,
-	val deeplinkSource: String? = null, val intentDeeplink: String? = null
+	override var requestCode: Int? = null,
+	val source: LoginEntrySource?,
+	val clientId: String? = null,
+	val deeplinkSource: String? = null,
+	val intentDeeplink: String? = null
 ): Serializable, QDPageCustomModel() {
 
 	override val clazz: Class<*>

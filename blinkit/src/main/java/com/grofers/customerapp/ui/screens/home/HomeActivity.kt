@@ -91,6 +91,7 @@ import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
+import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.isAppFlyersLink
 import com.grofers.customerapp.common.models.application.FetchConfigState
@@ -181,8 +182,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(
-		this,
+	override val permissionRequester = BasePermissionRequester(this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -372,8 +372,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		if (remoteConfigUtils.isKarmaSdkEnabled) {
 			// TODO: Remove after Karma SDK Debugging
 			Timber.i(
-				"Karma SDK Push Info Called Intent Deeplink: $intentDeeplink. App Restart on Error: $isAppRestartOnError. " +
-					"Is from notification: ${DeeplinkSourceManager.isFromNotification(intent)}"
+				"Karma SDK Push Info Called Intent Deeplink: $intentDeeplink. App Restart on Error: $isAppRestartOnError. " + "Is from notification: ${
+					DeeplinkSourceManager.isFromNotification(
+						intent
+					)
+				}"
 			)
 			KarmaSdk.pushDeviceInfo()
 		}
@@ -752,7 +755,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				userId, PreferencesManager.getInt(
 					com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys.EXTERNAL_USER_ID,
 					0
-				).takeIf { it > 0 }?.toString()
+				).takeIf { it > 0 }?.toString(), androidId = DeviceInfo.getAndroidId()
 			)
 		)
 		BlinkitAnalyticsLibCommunicatorImpl.onFrontendAttributesChanged(
