@@ -524,7 +524,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 									address = Address(
 										lat = location.latitude, lon = location.longitude
 									),
-									fetchConfigState = FetchConfigState.LOCATION_PERMISSION_ERROR,
+									fetchConfigState = FetchConfigState.IN_SESSION_LOCATION_FETCH,
 									selectedAddress = selectedAddress
 								)
 								finishBottomSheetActivity()
