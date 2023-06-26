@@ -5,6 +5,8 @@ import android.view.View
 import android.view.ViewGroup
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.databinding.QdLayoutCrystalSnippetV2Type1Binding
+import com.blinkit.blinkitCommonsKit.models.CheckboxState
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.ItemAddressLoaderBinding
 import com.grofers.customerapp.databinding.ItemLocationErrorBinding
@@ -15,6 +17,7 @@ import com.grofers.customerapp.databinding.ItemSeeMoreBinding
 import com.grofers.customerapp.ui.screens.address.common.viewHolders.AddAddressVH
 import com.grofers.customerapp.ui.screens.address.common.viewHolders.CurrentLocationVH
 import com.grofers.customerapp.ui.screens.address.common.viewHolders.ErrorItemVH
+import com.grofers.customerapp.ui.screens.address.common.viewHolders.ImportAddressBannerVH
 import com.grofers.customerapp.ui.screens.address.common.viewHolders.LoaderVH
 import com.grofers.customerapp.ui.screens.address.common.viewHolders.LocationDetailVH
 import com.grofers.customerapp.ui.screens.address.common.viewHolders.LocationSectionHeaderVH
@@ -51,12 +54,20 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
 				ViewHolderType.SEE_MORE -> getSeeMoreItemVH(viewGroup)
 				ViewHolderType.RECENT_LOCATION_ITEM -> getRecentLocationItemVH(viewGroup)
 				ViewHolderType.SUGGESTION_ITEM -> getSuggestionItemVH(viewGroup)
+				ViewHolderType.IMPORT_ADDRESS_BANNER -> getImportBannerItemVH(viewGroup)
 				ViewHolderType.LOADER -> getLoaderVH(viewGroup)
 				else -> ItemViewHolder<Any, ItemViewModelInterface<Any>>(
 					View(viewGroup.context), null
 				)
 			}
 		}
+	}
+
+	private fun getImportBannerItemVH(parent: ViewGroup): ItemViewHolder<*, ItemViewModelInterface<*>> {
+		val layoutInflater = LayoutInflater.from(parent.context)
+		val view = layoutInflater.inflate(R.layout.qd_layout_crystal_snippet_v2_type_1, parent, false)
+		val binding = QdLayoutCrystalSnippetV2Type1Binding.bind(view)
+		return ItemViewHolder(binding.root, ImportAddressBannerVH(binding, interactionListener))
 	}
 
 	private fun getErrorTextVH(parent: ViewGroup): ItemViewHolder<*, out ItemViewModelInterface<*>> {
@@ -137,5 +148,9 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
 		fun onShareAddressClicked(data: Address) {}
 		fun onSeeMoreButtonClicked() {}
 		fun onSuggestedItemClicked(googlePLaceModal: GooglePlacesLocationObject) {}
+
+		fun onImportAddressClicked() {}
+
+		fun onImportCheckboxClicked(newState: CheckboxState, currentData: Address?) {}
 	}
 }

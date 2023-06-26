@@ -1,7 +1,10 @@
 package com.grofers.customerapp.ui.screens.address.searchAddress.view
 
+import android.app.Activity
 import android.content.Intent
+import android.os.Bundle
 import android.view.LayoutInflater
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
@@ -9,14 +12,18 @@ import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.base.BaseLocationActivity
+import com.grofers.customerapp.base.DEEPLINK_MODEL
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.openBottomSheet
 import com.grofers.customerapp.databinding.ActivitySearchAddressBinding
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
+import com.grofers.customerapp.ui.screens.address.importAddress.IImportAddressCallback
+import com.grofers.customerapp.ui.screens.address.importAddress.ImportAddressActivity
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
+import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource.QUICK_GROCERY_SCREEN
 import com.grofers.customerapp.utils.AddressUtils
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.Serializable
@@ -29,7 +36,7 @@ enum class SearchAddressScreenSource { QUICK_GROCERY_SCREEN, // cart and feed
 }
 
 @AndroidEntryPoint
-class SearchAddressActivity: BaseLocationActivity<ActivitySearchAddressBinding>() {
+class SearchAddressActivity: BaseLocationActivity<ActivitySearchAddressBinding>(), IImportAddressCallback {
 
 	@Inject
 	lateinit var placesClient: PlacesClient
@@ -42,18 +49,45 @@ class SearchAddressActivity: BaseLocationActivity<ActivitySearchAddressBinding>(
 		}
 		ViewModelProvider(
 			this, ViewModelProviderFactory(SearchAddressViewModel::class.java, supplier)
-		).get(
-			SearchAddressViewModel::class.java
-		)
+		)[SearchAddressViewModel::class.java]
 	}
+
+	private val starterConfig by lazy {
+		(intent.extras?.getSerializable(DEEPLINK_MODEL) as? SearchAddressActivityModel)?.starterConfig
+	}
+
+	private val getResultForImportAddress =
+		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+			if (result.resultCode == Activity.RESULT_OK) {
+				val importedIds = result.data?.getLongArrayExtra(CommonLib.BundleConstants.IMPORTED_ADDRESS_IDS)
+				openAddressBottomSheet(Bundle().apply {
+					putSerializable(
+						DEEPLINK_MODEL, SearchAddressActivityModel(
+							starterConfig = SearchActivityStarterConfig(
+								starterConfig?.source ?: QUICK_GROCERY_SCREEN,
+								starterConfig?.sectionsConfig ?: AddressUtils.getDefaultSectionConfig(),
+								importedIds?.toMutableList() ?: listOf(),
+								starterConfig?.pageSource,
+							)
+						)
+					)
+				})
+			} else {
+				openAddressBottomSheet()
+			}
+		}
 
 	override val bindingInflater: (LayoutInflater) -> ActivitySearchAddressBinding
 		get() = ActivitySearchAddressBinding::inflate
 
 	override fun setup() {
 		setOrientationPortrait()
+		openAddressBottomSheet()
+	}
+
+	private fun openAddressBottomSheet(bundle: Bundle? = null) {
 		supportFragmentManager.openBottomSheet(
-			SearchAddressBottomSheet.newInstance(intent.extras), SEARCH_ADDRESS_TAG
+			SearchAddressBottomSheet.newInstance(bundle ?: intent.extras), SEARCH_ADDRESS_TAG
 		)
 	}
 
@@ -94,10 +128,18 @@ class SearchAddressActivity: BaseLocationActivity<ActivitySearchAddressBinding>(
 
 			return SearchAddressActivityModel(
 				starterConfig = AddressUtils.getSearchActivityConfig(
-					selectionType, source ?: SearchAddressScreenSource.QUICK_GROCERY_SCREEN
+					selectionType, source ?: QUICK_GROCERY_SCREEN
 				)
 			)
 		}
+	}
+
+	override fun onImportAddressClicked() {
+		getResultForImportAddress.launch(
+			Intent(
+				this, ImportAddressActivity::class.java
+			)
+		)
 	}
 }
 

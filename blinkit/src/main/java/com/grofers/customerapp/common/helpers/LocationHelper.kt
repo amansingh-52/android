@@ -1,5 +1,6 @@
 package com.grofers.customerapp.common.helpers
 
+import android.location.Location
 import android.location.LocationManager
 import androidx.core.content.ContextCompat.getSystemService
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
@@ -13,10 +14,16 @@ import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.init.QuickDeliveryLib
+import kotlin.math.floor
 
 object LocationHelper {
 
 	val defaultLocation = LatLng(0.0, 0.0)
+
+	/*
+	Maintains current device location across session
+	 */
+	var currentDeviceLocation: Location? = null
 
 	private const val LONGITUDE = "longitude"
 	private const val LATITUDE = "latitude"
@@ -69,7 +76,7 @@ object LocationHelper {
 	}
 
 	fun isAddressEquator(latitude: Double, longitude: Double): Boolean {
-		return Math.floor(latitude) == 0.0 && Math.floor(longitude) == 0.0
+		return floor(latitude) == 0.0 && floor(longitude) == 0.0
 	}
 
 	fun getPreviousLatLng(): LatLng {
@@ -108,7 +115,7 @@ object LocationHelper {
 	fun isLocationProviderEnabled(): Boolean {
 		BlinkitApplication
 			.getApplicationContext()
-			?.let { getSystemService(it, LocationManager::class.java) }
+			.let { getSystemService(it, LocationManager::class.java) }
 			?.let { locationManager ->
 				try {
 					return locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER) || locationManager.isProviderEnabled(

@@ -25,7 +25,6 @@ import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarHelperV2
 import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarData
-import com.grofers.customerapp.ui.aerobar.v2.models.AerobarApiResponse
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.service.store.informationStripRuleset.actions.InformationStripRulesAction
@@ -181,7 +180,7 @@ class HomeViewModel @Inject constructor(): BaseViewModel() {
 			FetchConfigState.MANUAL_LOCATION_UPDATE, FetchConfigState.LOCATION_PERMISSION_ERROR -> {
 				AppRefreshHelper.triggerAppRefresh(
 					AppRefreshTrigger.MANUAL_LOCATION_CHANGE, LocationAndAddressAppRefresh(
-						AddressAndLocationHelper.getCurrentLocation(),
+						AddressAndLocationHelper.getSelectedAppLocation(),
 						AddressAndLocationHelper.getCurrentAddress(),
 						TRIGGERED
 					)

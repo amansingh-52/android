@@ -33,11 +33,13 @@ import com.zomato.ui.atomiclib.annotations.StringPriority
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.atom.IconFont
 import com.zomato.ui.atomiclib.atom.ZButton
-import com.zomato.ui.atomiclib.atom.ZCircularImageView
 import com.zomato.ui.atomiclib.atom.ZIconFontTextView
+import com.zomato.ui.atomiclib.atom.ZRoundedImageView
 import com.zomato.ui.atomiclib.atom.ZTextView
 import com.zomato.ui.atomiclib.atom.progress.progressView.ZProgressView
 import com.zomato.ui.atomiclib.data.IconData
+import com.zomato.ui.atomiclib.data.image.ImageData
+import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.ZTextData.Companion.create
 import com.zomato.ui.atomiclib.snippets.FeedbackRatingBar
@@ -45,13 +47,11 @@ import com.zomato.ui.atomiclib.snippets.FeedbackRatingBarData
 import com.zomato.ui.atomiclib.utils.UNSET
 import com.zomato.ui.atomiclib.utils.getColorFromAttr
 import com.zomato.ui.atomiclib.utils.getColorFromData
-import com.zomato.ui.atomiclib.utils.getResolvedPlaceHolderColor
 import com.zomato.ui.atomiclib.utils.setIconData
+import com.zomato.ui.atomiclib.utils.setImageDataWithVisibility
 import com.zomato.ui.atomiclib.utils.setMargin
 import com.zomato.ui.atomiclib.utils.setTalkbackText
 import com.zomato.ui.atomiclib.utils.setTextDataWithMarkdown
-import com.zomato.ui.lib.utils.ViewModelBindings
-import com.zomato.zimageloader.ZImageLoader
 import payments.zomato.ui.android.utils.ViewUtils
 
 class AeroBarItemViewHolderV2(private val root: View) {
@@ -61,7 +61,7 @@ class AeroBarItemViewHolderV2(private val root: View) {
 	private var title: ZTextView = root.findViewById(R.id.tv_title_aerobar)
 	private var subtext: ZTextView = root.findViewById(R.id.tv_subtext_aerobar)
 	private var actionContainer: View = root.findViewById(R.id.container_action_aerobar)
-	private var imageView: ZCircularImageView = root.findViewById(R.id.iv_aerobar)
+	private var imageView: ZRoundedImageView = root.findViewById(R.id.iv_aerobar)
 	private var leftIconAction: IconFont = root.findViewById(R.id.icon_left_action_aerobar)
 	private var rightIconAction: ZIconFontTextView = root.findViewById(R.id.icon_right_action_aerobar)
 	private var leftTextAction: ZButton = root.findViewById(R.id.tv_left_action_aerobar)
@@ -85,10 +85,6 @@ class AeroBarItemViewHolderV2(private val root: View) {
 	private var spacing6 = R.dimen.sushi_spacing_mini
 
 	init {
-		ViewModelBindings.clipView(
-			radiusContainer,
-			(ResourceUtils.getDimensionPixelOffset(R.dimen.aerobar_imageview_radius_dimentation) / 2).toFloat()
-		)
 		ratingBar.setData(
 			FeedbackRatingBarData(
 				0, R.dimen.size_21, spacing12, R.color.sushi_grey_600
@@ -162,13 +158,12 @@ class AeroBarItemViewHolderV2(private val root: View) {
 		}
 		if (data.imageUrl?.isNotEmpty() == true) {
 			imageView.visibility = View.VISIBLE
-			ZImageLoader.displayImageWithPlaceHolder(
-				imageView,
-				null,
-				data.imageUrl,
-				ZImageLoader.OPTION_DEFAULT,
-				getResolvedPlaceHolderColor(null, imageView, false)
+			val zImageData = ZImageData.create(
+				ImageData(
+					url = data.imageUrl ?: ""
+				)
 			)
+			imageView.setImageDataWithVisibility(zImageData)
 			if (data.type == AeroBarData.TYPE_STATIC_DATA) {
 				imageView.background = ResourceUtils.getDrawable(R.drawable.qd_circular_yellow_bg)
 			}

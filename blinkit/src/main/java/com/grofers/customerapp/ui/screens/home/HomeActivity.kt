@@ -5,7 +5,6 @@ import android.app.Activity
 import android.content.Intent
 import android.graphics.Color
 import android.location.Location
-import android.location.LocationManager
 import android.net.Uri
 import android.os.Bundle
 import android.text.TextUtils
@@ -49,7 +48,6 @@ import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.PromptType
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
-import com.blinkit.blinkitCommonsKit.network.helpers.AccessTokenAndAuthKeyHelper
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
@@ -132,11 +130,11 @@ import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.SplashListener
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
-import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
 import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
 import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
@@ -146,6 +144,7 @@ import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.commons.polling.SubscriberChannel
+import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.utils.runSafely
@@ -174,7 +173,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	override val pageId: Int = UUID.randomUUID().toString().hashCode()
 
 	private var aeroBarApiDataCommunicatorV2: AeroBarApiDataCommunicatorV2? = null
-	private var locationManager: LocationManager? = null
 	private var selectedAddress: Address? = null
 	private var defaultNavigationBarColor = 0
 	private var entrySource: LoginEntrySource? = null
@@ -183,7 +181,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(this,
+	override val permissionRequester = BasePermissionRequester(
+		this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -358,6 +357,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		}
 
 		intentDeeplink?.let {
+			Timber.i("App Launched with Deeplink $intentDeeplink")
 			Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.DEEPLINK.name)
 		} ?: Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.DEFAULT.name)
 
@@ -369,6 +369,14 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		}
 
 		handleAppsflyerAppLink()
+		if (remoteConfigUtils.isKarmaSdkEnabled) {
+			// TODO: Remove after Karma SDK Debugging
+			Timber.i(
+				"Karma SDK Push Info Called Intent Deeplink: $intentDeeplink. App Restart on Error: $isAppRestartOnError. " +
+					"Is from notification: ${DeeplinkSourceManager.isFromNotification(intent)}"
+			)
+			KarmaSdk.pushDeviceInfo()
+		}
 	}
 
 	private fun handleNotificationAnalytics(deeplink: String?) {
@@ -545,7 +553,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 		lifecycleScope.launch {
 			AddressUtils.getAppAddressRefreshFlow().collectLatest {
-				fetchFeedAndConfigs(it.fetchConfigState, null, true)
+				fetchFeedAndConfigs(
+					it.fetchConfigState, it.selectedAddress, true
+				)
 			}
 		}
 
@@ -1010,6 +1020,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 			}
 			else -> actionData?.let { ActionManager.performAction(this, it) }
 		}
+	}
+
+	override fun handleClickActionEvents(actionDataList: List<ActionItemData>?) {
+		super.handleClickActionEvents(actionDataList)
+		ActionManager.performActions(this, actionDataList)
 	}
 
 	private fun handleCustomDeeplink(deeplinkValue: DeepLink) {

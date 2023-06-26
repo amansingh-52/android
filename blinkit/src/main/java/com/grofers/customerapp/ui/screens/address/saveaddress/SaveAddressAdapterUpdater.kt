@@ -7,7 +7,6 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTag
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTagField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressTextFieldView
-import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.grofers.customerapp.utils.AddressUtils
 import com.zomato.commons.helpers.nonNull
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
@@ -31,7 +30,7 @@ class SaveAddressAdapterUpdater(private val updatedData: Any?): AdapterListUpdat
 									tag.tagText?.text.nonNull(),
 									tag.otherTextField != null,
 									tag.tagText?.text.nonNull(),
-									AddressAndLocationHelper.getAddressLabelImage(tag.labelId, true)
+									tag.image
 								)
 								universalRvData.shouldShake = false
 							}
