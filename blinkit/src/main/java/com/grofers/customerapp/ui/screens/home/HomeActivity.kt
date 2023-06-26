@@ -14,6 +14,7 @@ import androidx.activity.result.contract.ActivityResultContracts.StartActivityFo
 import androidx.activity.viewModels
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
+import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.appsflyer.AppsFlyerLib
 import com.appsflyer.deeplink.DeepLink
@@ -51,13 +52,16 @@ import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
+import com.blinkit.blinkitCommonsKit.utils.BackgroundServiceManager
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.NotificationPermissionState
 import com.blinkit.blinkitCommonsKit.utils.ScreenMetricsHelper
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
+import com.blinkit.blinkitCommonsKit.utils.extensions.removeAllDialogFragments
 import com.blinkit.blinkitCommonsKit.utils.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
@@ -91,6 +95,7 @@ import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
+import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.isAppFlyersLink
 import com.grofers.customerapp.common.models.application.FetchConfigState
@@ -197,9 +202,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		)
 	}
 
-	private val permissionFailureLocationResultCallback by lazy {
+	private val inSessionLocationResultCallback by lazy {
 		getDeviceLocationResultCallback(
-			FetchConfigState.LOCATION_PERMISSION_ERROR, FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE
+			FetchConfigState.IN_SESSION_LOCATION_FETCH, FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE
 		)
 	}
 
@@ -295,6 +300,15 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		updateAerobarVisibility()
 	}
 
+	private fun checkAndRefreshHome(isResumedFromBackground: Boolean) {
+		if (isResumedFromBackground && System.currentTimeMillis() - BackgroundServiceManager.appBackgroundTs >= AppRefreshHelper.DEFAULT_REFRESH_TIME) {
+			supportFragmentManager.removeAllDialogFragments()
+			QuickDeliveryLib.quickDeliverySDKCallback.openHomeScreen(
+				this, hashMapOf(SESSION_LOCATION_REFRESH to true)
+			)
+		}
+	}
+
 	private fun updateAerobarVisibility() {
 		if (updateAerobarVisibilityActionPending) {
 			binding.aerobarContainer.visibility = View.VISIBLE
@@ -372,8 +386,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		if (remoteConfigUtils.isKarmaSdkEnabled) {
 			// TODO: Remove after Karma SDK Debugging
 			Timber.i(
-				"Karma SDK Push Info Called Intent Deeplink: $intentDeeplink. App Restart on Error: $isAppRestartOnError. " +
-					"Is from notification: ${DeeplinkSourceManager.isFromNotification(intent)}"
+				"Karma SDK Push Info Called Intent Deeplink: $intentDeeplink. App Restart on Error: $isAppRestartOnError. " + "Is from notification: ${
+					DeeplinkSourceManager.isFromNotification(
+						intent
+					)
+				}"
 			)
 			KarmaSdk.pushDeviceInfo()
 		}
@@ -454,6 +471,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		newIntent?.getSerializable(CommonLib.BundleConstants.QUERY_PARAMS, HashMap::class.java)?.let {
 			if (it[BlinkitActionKey.PAGE_REFRESH].toString().toBoolean()) {
 				(supportFragmentManager.findFragmentByTag(TAG_FEED_FRAGMENT) as? PageRefreshCallback)?.refreshPage()
+			}
+			if (it[SESSION_LOCATION_REFRESH] == true) {
+				performLocationOrFeedFetch(inSessionLocationResultCallback)
 			}
 		}
 	}
@@ -601,7 +621,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 								else NoContentViewType.TYPE_NO_INTERNET
 							ncvTextButtonRefreshClickListener = OnButtonClickListener {
 								isAppRestartOnError = true
-								performLocationOrFeedFetch()
+								performLocationOrFeedFetch(appLaunchLocationResultCallback)
 							}
 						})
 					}
@@ -628,6 +648,10 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				splashUtils.handleSplashAdsData(t?.splashAds)
 			}
 		})
+
+		BackgroundServiceManager.isResumedFromBackgroundLd.observe(ProcessLifecycleOwner.get()) { isResumedFromBackground ->
+			checkAndRefreshHome(isResumedFromBackground)
+		}
 	}
 
 	private fun handleNonServiceableCase() {
@@ -674,7 +698,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 			FetchConfigState.MANUAL_LOCATION_UPDATE,
 			FetchConfigState.PROFILE_LOGIN,
 			FetchConfigState.LOGOUT,
-			FetchConfigState.LOCATION_PERMISSION_ERROR
+			FetchConfigState.IN_SESSION_LOCATION_FETCH
 		) || !PreferencesManager.getBoolean(
 			CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, true
 		) || LoginSignUpUtils.isUserLoggedIn()
@@ -730,10 +754,10 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		getResultForPhoneVerification.launch(loginIntent)
 	}
 
-	private fun performLocationOrFeedFetch() {
+	private fun performLocationOrFeedFetch(locationResultCallback: DeviceLocationResultCallback) {
 		if (LocationHelper.isPreviousLatLonPresent() && LocationHelper.canFetchDeviceLocation()) {
 			detectLocation(
-				appLaunchLocationResultCallback,
+				locationResultCallback,
 				if (remoteConfigUtils.accurateLocationEnabled() == true) LocationUpdateType.ACCURATE_LOCATION else LocationUpdateType.ONE_SHOT,
 				remoteConfigUtils.locationConfigData
 			)
@@ -752,7 +776,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				userId, PreferencesManager.getInt(
 					com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys.EXTERNAL_USER_ID,
 					0
-				).takeIf { it > 0 }?.toString()
+				).takeIf { it > 0 }?.toString(), androidId = DeviceInfo.getAndroidId()
 			)
 		)
 		BlinkitAnalyticsLibCommunicatorImpl.onFrontendAttributesChanged(
@@ -1016,7 +1040,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	override fun handleClickActionEvent(actionData: ActionItemData?) {
 		when (actionData?.actionType) {
 			Common.ENABLE_PERMISSION -> {
-				detectLocation(permissionFailureLocationResultCallback, LocationUpdateType.ONE_SHOT)
+				detectLocation(inSessionLocationResultCallback, LocationUpdateType.ONE_SHOT)
 			}
 			else -> actionData?.let { ActionManager.performAction(this, it) }
 		}
@@ -1072,6 +1096,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 		private const val TAG_FEED_FRAGMENT = "feed_fragment"
 		private const val SEARCH_ADDRESS_BOTTOM_SHEET_TAG = "SearchAddressBottomSheet"
+		private const val SESSION_LOCATION_REFRESH = "session_location_refresh"
 	}
 
 	override fun getViewVisibilityLD(): LiveData<Boolean> {
@@ -1089,7 +1114,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	}
 
 	override fun onAnimationStart() {
-		performLocationOrFeedFetch()
+		performLocationOrFeedFetch(appLaunchLocationResultCallback)
 	}
 
 	override fun onAnimationEnd() {

@@ -222,7 +222,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 					val map = hashMapOf<String, Any?>()
 					map.putAll(apiExceptionData.params)
 					map[com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME] = EventConstants.Name.HTTP_ERROR
-          map[EventConstants.Key.MESSAGE] =
+					map[EventConstants.Key.MESSAGE] =
 						apiExceptionData.throwable?.stackTraceToString() ?: AnalyticsDefaultValue.STRING.value
 					InteractionAnalytics.trackAction(map)
 				}

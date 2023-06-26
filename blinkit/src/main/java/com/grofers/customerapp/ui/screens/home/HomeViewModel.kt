@@ -177,7 +177,7 @@ class HomeViewModel @Inject constructor(): BaseViewModel() {
 
 	fun triggerAppRefresh(fetchConfigState: FetchConfigState) {
 		when (fetchConfigState) {
-			FetchConfigState.MANUAL_LOCATION_UPDATE, FetchConfigState.LOCATION_PERMISSION_ERROR -> {
+			FetchConfigState.MANUAL_LOCATION_UPDATE, FetchConfigState.IN_SESSION_LOCATION_FETCH -> {
 				AppRefreshHelper.triggerAppRefresh(
 					AppRefreshTrigger.MANUAL_LOCATION_CHANGE, LocationAndAddressAppRefresh(
 						AddressAndLocationHelper.getSelectedAppLocation(),
