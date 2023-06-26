@@ -102,7 +102,7 @@ ext {
 	fragmentVersion = '1.5.5'
 	appCompatVersion = '1.6.0'
 	androidxCoreVersion = '1.7.0' // don't update becuase of kotlin version dependency
-	materialVersion = '1.8.0'
+	materialVersion = '1.9.0'
 	recyclerViewVersion = '1.2.1'
 	kotlinStdLibVersion = '1.5.31'
 	flexboxLayoutVersion = '3.0.0'
