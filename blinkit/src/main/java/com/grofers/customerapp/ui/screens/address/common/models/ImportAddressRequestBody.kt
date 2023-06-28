@@ -20,4 +20,5 @@ data class AddressRequestBody(
 	@Expose @SerializedName("line1") val line1: String? = null,
 	@Expose @SerializedName("address_meta") val addressMeta: Map<String, Any?>? = null,
 	@Expose @SerializedName("display_address") val displayAddress: String? = null,
+	@Expose @SerializedName("corrected_location_info") val correctedLocationInfo: Map<String, Any>? = null,
 ): Serializable

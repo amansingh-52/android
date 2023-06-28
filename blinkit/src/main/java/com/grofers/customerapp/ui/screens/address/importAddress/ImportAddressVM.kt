@@ -130,7 +130,8 @@ class ImportAddressVM(private val repo: ImportAddressRepo): BaseViewModel() {
 					labelId = map.value.labelId,
 					landmark = map.value.landmark,
 					lat = map.value.lat,
-					lon = map.value.lon
+					lon = map.value.lon,
+					correctedLocationInfo = map.value.correctedLocationInfo
 				)
 			)
 		}
