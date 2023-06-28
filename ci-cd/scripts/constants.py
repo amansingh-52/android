@@ -109,7 +109,7 @@ SLACK_JIRA_ID_URL_PATTERN = "<https://grofers.atlassian.net/browse/{0}|{0}>"
 
 SLACK_TEAM_IDENTIFIER_MAPPING = [('PF', '*:computer: PLATFORM*'), ('FEED', '*:house: FEED & LAYOUT*'),
                                  ('PLP', '*:scroll: PRODUCT LISTING*'), ('SLP', '*:mag_right: SEARCH LISTING*'),
-                                 ('PDP', '*:apple: PRODUCT DETAILS*'), ('CART', '*:shopping_trolley: CART & PAYMENT*'),
+                                 ('PDP', '*:apple: PRODUCT DETAILS*'), ('CART', '*:shopping_trolley: CART, PROMO & PAYMENT*'),
                                  ('POX', '*:world_map: POST ORDER*'), ('OTHER', '*:technologist: OTHERS*')]
 
 SLACK_FILE_PATH_GLOBS = ['**/build/outputs/apk/**/**/*.apk']
