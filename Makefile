@@ -3,8 +3,8 @@ APPLICATION_ID_STAGING = com.grofers.customerapp.staging
 LIT_APPLICATION_ID = com.grofers.customerapp.lit
 LIT_APPLICATION_ID_STAGING = com.grofers.customerapp.lit.staging
 
-RUN_COMMAND = adb shell am start -n $(APPLICATION_ID)/com.grofers.customerapp.ui.screens.home.HomeActivity
-RUN_COMMAND_STAGING = adb shell am start -n $(APPLICATION_ID_STAGING)/com.grofers.customerapp.ui.screens.home.HomeActivity
+RUN_COMMAND = adb shell am start -n $(APPLICATION_ID)/com.grofers.customerapp.ui.screens.splash.SplashActivity
+RUN_COMMAND_STAGING = adb shell am start -n $(APPLICATION_ID_STAGING)/com.grofers.customerapp.ui.screens.splash.SplashActivity
 
 offline?=true
 variant?=iDD
@@ -21,6 +21,8 @@ endif
 
 ifeq ($(variant), iNR)
 	run_command=$(RUN_COMMAND)
+else ifeq ($(variant), iBR)
+    run_command=$(RUN_COMMAND)
 else ifeq ($(variant), iLR)
     run_command=$(RUN_COMMAND)
 else ifeq ($(variant), iDR)
