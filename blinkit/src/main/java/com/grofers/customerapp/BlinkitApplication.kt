@@ -425,7 +425,6 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 		remoteConfigUtils.init()
 		QuickDeliveryLib.initRemoteConfigAndDependents()
-		initKarmaSdk()
 
 		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.REMOTE_CONFIG)
 	}
@@ -588,14 +587,6 @@ class BlinkitApplication: Application(), Configuration.Provider,
 					}
 				}
 			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.joinAll()
-		}
-	}
-
-	private fun initKarmaSdk() {
-		if (remoteConfigUtils.isKarmaSdkEnabled) {
-			// TODO: Remove after Karma SDK Debugging
-			Timber.i("Karma SDK Init Called")
-			KarmaSdk.initialise(KarmaSdkBridgeImpl())
 		}
 	}
 
