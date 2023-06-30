@@ -103,6 +103,12 @@ android {
 			resValue "string", "xiaomi_app_key", XIAOMI_RELEASE_KEY
 			resValue "string", "xiaomi_app_id", XIAOMI_APP_ID
 		}
+		benchmark {
+
+			initWith release
+			signingConfig signingConfigs.debug
+			matchingFallbacks = ['release']
+		}
 	}
 
 	flavorDimensions "environment"
@@ -239,7 +245,7 @@ dependencies {
 	implementation "com.appsflyer:af-android-sdk:${rootConfiguration.appsFlyerVersion}"
 
 	// Rudder https://github.com/rudderlabs/rudder-sdk-android
-	implementation("com.rudderstack.android.sdk:core:1.0.8") {
+	implementation("com.rudderstack.android.sdk:core:${rootConfiguration.rudderVersion}") {
 		exclude group: 'com.google.code.gson', module: 'gson'
 	}
 
@@ -268,6 +274,7 @@ dependencies {
 
 	// Test Libs
 	testImplementation 'junit:junit:4.13.2'
-	androidTestImplementation 'androidx.test.ext:junit:1.1.5'
-	androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+	androidTestImplementation("androidx.test.ext:junit:${rootConfiguration.jUnitExtVersion}")
+	androidTestImplementation("androidx.test.espresso:espresso-core:${rootConfiguration.espressoVersion}")
+	implementation("androidx.profileinstaller:profileinstaller:${rootConfiguration.profileInstallerVersion}")
 }
