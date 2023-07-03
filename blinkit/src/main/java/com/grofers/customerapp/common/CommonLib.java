@@ -336,7 +336,7 @@ public class CommonLib {
 		 * The constant AMOUNT.
 		 */
 		public static final String AMOUNT = "amount";
-		public static final String SEARCH_PHRASE = "query";
+		public static final String SEARCH_PHRASE = "q";
 		public static final String DEEPLINK_URI = "deeplinked_uri";
 		public static final String DEEPLINK_TYPE = "type";
 		public static final String PRODUCT_ID = "productId";
