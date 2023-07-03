@@ -114,6 +114,11 @@ class NoContentView @JvmOverloads constructor(
 				ncvData.imageDrawableId = R.drawable.no_balance
 				ncvData.titleTextId = R.string.no_balance
 			}
+			NoContentViewType.TYPE_NO_IMPORT_ADDRESS -> {
+				ncvData.imageDrawableId = R.drawable.no_address_to_import
+				ncvData.titleTextId = R.string.youre_set
+				ncvData.subtitleTextId = R.string.no_new_address_action_text
+			}
 			NoContentViewType.TYPE_CUSTOM -> {
 				ncvData.imageUrl ?: run {
 					ncvData.imageDrawableId = R.drawable.empty_not_found

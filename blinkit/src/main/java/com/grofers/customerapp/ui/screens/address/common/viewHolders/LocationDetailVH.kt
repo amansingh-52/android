@@ -1,6 +1,7 @@
 package com.grofers.customerapp.ui.screens.address.common.viewHolders
 
 import android.annotation.SuppressLint
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
@@ -8,17 +9,23 @@ import android.widget.PopupMenu
 import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.view.setPadding
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
-import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
-import com.google.android.gms.maps.model.LatLng
+import com.blinkit.blinkitCommonsKit.models.CheckboxState.CHECKED
+import com.blinkit.blinkitCommonsKit.models.CheckboxState.UNCHECKED
+import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.utils.AddressUtils
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
+import com.zomato.ui.atomiclib.data.ColorData
+import com.zomato.ui.atomiclib.data.GradientColorData
+import com.zomato.ui.atomiclib.data.image.ImageData
+import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.data.text.ZIconData
@@ -26,7 +33,13 @@ import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.snippets.dialog.ZCustomDialog
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModel
 import com.zomato.ui.atomiclib.utils.setIconData
+import com.zomato.ui.atomiclib.utils.setImageData
 import com.zomato.ui.atomiclib.utils.setTextData
+import com.zomato.ui.lib.utils.setRoundedRectangleBackgroundDrawable
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.*
 
 /**
@@ -39,42 +52,48 @@ class LocationDetailVH(
 ): ItemViewModel<Address?>() {
 
 	private var currentData: Address? = null
-	private val MIN_DISTANCE_THRESHOLD = 0.1 // in kms
-	fun getData(): Address? = currentData
+	private val maxAnimCount = 4
+	private val animationDelay = 250L
+	private val strokeWidth = 2
+
+	init {
+		setClickListeners()
+	}
 
 	override fun setItem(item_T: Address?) {
+		item_T ?: return
 		currentData = item_T
 
 		currentData?.let { addressDetail ->
-			setClickListeners(addressDetail)
-
-			itemBinding.delivers.setTextData(
-				ZTextData.create(
-					textData = TextData(
-						text = addressDetail.addressTag, font = TextSizeData(
-							weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_200
-						)
-					), textColorRes = R.color.sushi_blue_200, textViewType = ZTextViewType.SEMIBOLD_200
-				)
-			)
 
 			if (addressDetail.showBackground == true) {
 				itemBinding.root.setPadding(ResourceUtils.getDimensionPixelSize(R.dimen.dimen_12))
 				itemBinding.root.background = ResourceUtils.getDrawable(R.drawable.qd_white_rounded_12dp)
 			}
 
-			itemBinding.image.setImageDrawable(
-				ResourceUtils.getDrawable(
-					AddressAndLocationHelper.getAddressLabelImage(
-						addressDetail.labelId
+			val cornerRadius = ResourceUtils.getDimension(R.dimen.size_12)
+			addressDetail.uiData?.leftImage?.let {
+				itemBinding.image.setImageData(
+					ZImageData.create(
+						ImageData(url = it)
 					)
 				)
-			)
+				itemBinding.image.setRoundedRectangleBackgroundDrawable(
+					gradientColorData = GradientColorData(
+						colors = listOf(
+							ColorData(type = ColorName.WHITE, tint = VariationType.VARIATION_900)
+						)
+					), cornerRadius = cornerRadius
+				)
+			}
+			if (addressDetail.uiData?.shouldAnimate == true) {
+				setBorderColorAnimation()
+			}
 
-			if (addressDetail.showDistance) {
+			addressDetail.uiData?.distance?.let {
 				itemBinding.distanceInfo.visibility = View.VISIBLE
-				itemBinding.distanceInfo.text = getDistance().first
-			} else {
+				itemBinding.distanceInfo.text = it
+			} ?: kotlin.run {
 				itemBinding.distanceInfo.visibility = View.GONE
 			}
 
@@ -111,54 +130,53 @@ class LocationDetailVH(
 				)
 			}
 
-			itemBinding.progress.visibility = View.GONE
-
-			itemBinding.edit.setIconData(
-				ZIconData.create(
-					icon = ResourceUtils.getString(R.string.icon_font_3_dot_vertical), colorRes = R.color.sushi_grey_500
+			addressDetail.uiData?.checkboxState?.let {
+				itemBinding.edit.visibility = View.GONE
+				itemBinding.checkBox.visibility = View.VISIBLE
+				when (it) {
+					CHECKED.name -> itemBinding.checkBox.isChecked = true
+					UNCHECKED.name -> itemBinding.checkBox.isChecked = false
+				}
+			} ?: kotlin.run {
+				itemBinding.checkBox.visibility = View.GONE
+				itemBinding.edit.visibility = View.VISIBLE
+				itemBinding.edit.setIconData(
+					ZIconData.create(
+						icon = ResourceUtils.getString(R.string.icon_font_3_dot_vertical),
+						colorRes = R.color.sushi_grey_500
+					)
 				)
-			)
-
-			itemBinding.btnShare.visibility = View.GONE
+			}
 		}
 	}
 
-	private fun getDistance(): Pair<String, Double> {
-		if (currentData == null) return Pair("", -1.0)
-
-		val currentLat = LocationHelper.getCurrentLat().toDoubleOrNull()
-		val currentLon = LocationHelper.getCurrentLong().toDoubleOrNull()
-
-		if (currentLat != null && currentLon != null && currentData?.lat != null && currentData?.lon != null) {
-			val dist: Double = AddressUtils.distanceBetweenInKm(
-				LatLng(currentLat, currentLon), LatLng(currentData?.lat ?: 0.0, currentData?.lon ?: 0.0)
-			)
-
-			return if (dist >= MIN_DISTANCE_THRESHOLD) {
-				Pair(
-					first = String.format(
-						ResourceUtils.getString(R.string.dist_km), dist.toString()
-					), second = dist
-				)
-			} else {
-				Pair(ResourceUtils.getString(R.string.current_location_text), dist)
+	private fun setBorderColorAnimation() {
+		(itemBinding.image.background as? GradientDrawable)?.let {
+			CoroutineScope(Dispatchers.Main).launch {
+				for (i in 0 until maxAnimCount) {
+					delay(animationDelay)
+					it.setStroke(strokeWidth, ResourceUtils.getColor(R.color.red))
+					delay(animationDelay)
+					it.setStroke(strokeWidth, ResourceUtils.getColor(R.color.white))
+				}
+				currentData?.uiData?.shouldAnimate = false
 			}
 		}
-
-		return Pair("", -1.0)
 	}
 
 	@SuppressLint("ResourceAsColor")
-	private fun setClickListeners(addressDetail: Address) {
+	private fun setClickListeners() {
 		itemBinding.edit.setOnClickListener { view ->
-			val isAddressItem = addressDetail.id != 0
+			val isAddressItem = currentData?.id != 0
 			val wrapper = ContextThemeWrapper(itemBinding.root.context, R.style.CustomPopupMenuBackground)
 			val popupMenu = PopupMenu(wrapper, view, Gravity.END)
 			popupMenu.inflate(R.menu.address_edit_options)
 			popupMenu.setOnMenuItemClickListener { item ->
 				val i = item.itemId
 				if (i == R.id.action_edit) {
-					interaction?.onEditLocationClicked(addressDetail)
+					safeLet(currentData, interaction) { data, handler ->
+						handler.onEditLocationClicked(data)
+					}
 				} else if (i == R.id.action_delete) {
 					ZCustomDialog.Builder(view.context).setMessage(
 						if (isAddressItem) ResourceUtils.getString(R.string.address_delete_ask) else ResourceUtils.getString(
@@ -171,7 +189,9 @@ class LocationDetailVH(
 					).setDialogClickListener(object: ZCustomDialog.DialogClickListener {
 						override fun onPositiveButtonClicked(zCustomDialog: ZCustomDialog) {
 							zCustomDialog.dismiss()
-							interaction?.onDeleteLocationClicked(addressDetail)
+							safeLet(currentData, interaction) { data, handler ->
+								handler.onDeleteLocationClicked(data)
+							}
 						}
 
 						override fun onNegativeButtonClicked(zCustomDialog: ZCustomDialog) {
@@ -182,12 +202,8 @@ class LocationDetailVH(
 				false
 			}
 			popupMenu.menu.findItem(R.id.action_delete).isVisible =
-				addressDetail.id != LocationHelper.getCurrentAddressId()
+				currentData?.id != LocationHelper.getCurrentAddressId()
 			popupMenu.show()
-		}
-
-		itemBinding.btnShare.setOnClickListener {
-			interaction?.onShareAddressClicked(addressDetail)
 		}
 
 		itemBinding.root.setOnTouchListener { v, event ->
@@ -205,7 +221,28 @@ class LocationDetailVH(
 		}
 
 		itemBinding.root.setOnClickListener {
-			interaction?.onAddressClick(addressDetail)
+			currentData?.uiData?.checkboxState?.let {
+				itemBinding.checkBox.performClick()
+			} ?: kotlin.run {
+				safeLet(currentData, interaction) { data, handler ->
+					handler.onAddressClick(data)
+				}
+			}
+		}
+
+		itemBinding.checkBox.setOnClickListener {
+			currentData?.uiData?.checkboxState?.let {
+				when (it) {
+					CHECKED.name -> {
+						interaction?.onImportCheckboxClicked(UNCHECKED, currentData)
+						currentData?.uiData?.checkboxState = UNCHECKED.name
+					}
+					UNCHECKED.name -> {
+						interaction?.onImportCheckboxClicked(CHECKED, currentData)
+						currentData?.uiData?.checkboxState = CHECKED.name
+					}
+				}
+			}
 		}
 	}
 

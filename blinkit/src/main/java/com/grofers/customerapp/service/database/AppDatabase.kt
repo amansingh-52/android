@@ -74,7 +74,8 @@ abstract class AppDatabase: RoomDatabase() {
 		private fun logDBException(apiExceptionData: ApiExceptionData) {
 			val map = hashMapOf<String, Any?>()
 			map[com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME] = EventConstants.Name.HTTP_ERROR
-			map[EventConstants.Key.Login.MESSAGE] = apiExceptionData.throwable?.stackTraceToString() ?: AnalyticsDefaultValue.STRING.value
+			map[EventConstants.Key.MESSAGE] =
+				apiExceptionData.throwable?.stackTraceToString() ?: AnalyticsDefaultValue.STRING.value
 			InteractionAnalytics.trackAction(map)
 			val logMessage = String.format(
 				"%s | %s | %s",

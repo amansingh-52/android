@@ -8,6 +8,7 @@ import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImp
 import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.configcall.ConfigCall
+import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import kotlinx.coroutines.Dispatchers
@@ -33,7 +34,7 @@ object AppLogout {
 			BlinkitAnalyticsLibCommunicatorImpl.onAppLogout()
 			BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
 				UserModel(
-					null
+					null, androidId = DeviceInfo.getAndroidId()
 				)
 			)
 			FirebaseCrashLogger.setUserId("null")

@@ -22,6 +22,8 @@ import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.Performance
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants.ApplicationOnCreate
 import com.blinkit.blinkitCommonsKit.base.firebase.analytics.FirebaseAnalyticsLogger
 import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
+import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.constants.UIEventType
+import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.constants.UIType
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants
 import com.blinkit.blinkitCommonsKit.base.timber.DebugTree
@@ -67,6 +69,7 @@ import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
+import com.grofers.customerapp.common.deviceInfo.KarmaSdkBridgeImpl
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.common.logoutCall.AppLogout
@@ -108,6 +111,7 @@ import com.library.zomato.jumbo2.Jumbo
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.commons.common.CoreKitMainAppCommunicator
 import com.zomato.commons.helpers.getSafely
+import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.ZIconData
@@ -152,6 +156,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 	override fun onCreate() {
 		if (isMainProcess().not()) return
 
+		FirebaseCrashLogger.dropUIBreadCrumb(this.javaClass.simpleName, UIType.APPLICATION, UIEventType.ON_CREATE_START)
+
 		ActivityLifecycleCallback.register(this)
 
 		super.onCreate()
@@ -194,6 +200,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 		startTrace(ApplicationEndToHomeOnCreate.NAME)
 		startSubTrace(ApplicationEndToHomeOnCreate.NAME, ApplicationEndToHomeOnCreate.APPLICATION_TO_SPLASH_ON_CREATE)
+
+		FirebaseCrashLogger.dropUIBreadCrumb(this.javaClass.simpleName, UIType.APPLICATION, UIEventType.ON_CREATE_END)
 	}
 
 	@MainThread
@@ -214,7 +222,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 					val map = hashMapOf<String, Any?>()
 					map.putAll(apiExceptionData.params)
 					map[com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME] = EventConstants.Name.HTTP_ERROR
-					map[EventConstants.Key.Login.MESSAGE] =
+					map[EventConstants.Key.MESSAGE] =
 						apiExceptionData.throwable?.stackTraceToString() ?: AnalyticsDefaultValue.STRING.value
 					InteractionAnalytics.trackAction(map)
 				}
@@ -266,6 +274,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 					DeviceLocation.fetchDeviceLocation(activity, locationResultCallback, locationUpdateType, null)
 				}
 			}
+
+			override fun getCurrentAddressId() = LocationHelper.getCurrentAddressId()
 
 			override fun addAerobar(aerobarData: AerobarData?) {
 				val aeroBarData = AeroBarData(AeroBarApiData())
@@ -415,6 +425,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 		remoteConfigUtils.init()
 		QuickDeliveryLib.initRemoteConfigAndDependents()
+		initKarmaSdk()
 
 		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.REMOTE_CONFIG)
 	}
@@ -577,6 +588,14 @@ class BlinkitApplication: Application(), Configuration.Provider,
 					}
 				}
 			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.joinAll()
+		}
+	}
+
+	private fun initKarmaSdk() {
+		if (remoteConfigUtils.isKarmaSdkEnabled) {
+			// TODO: Remove after Karma SDK Debugging
+			Timber.i("Karma SDK Init Called")
+			KarmaSdk.initialise(KarmaSdkBridgeImpl())
 		}
 	}
 

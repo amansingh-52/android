@@ -121,7 +121,7 @@
 			android:name=".ui.screens.NotificationActivity"
 			android:exported="false"
 			android:screenOrientation="portrait"/>
-		<!-- Truecaller SDK partner key -->		<meta-data
+		<!-- Truecaller SDK partner key -->        <meta-data
 		android:name="com.truecaller.android.sdk.PartnerKey"
 		android:value="@string/truecaller_key"/>
 
@@ -207,6 +207,12 @@
 			android:theme="@style/QDTheme.NoActionBar"
 			tools:node="merge"/>
 		<activity
+			android:name=".ui.screens.address.importAddress.ImportAddressActivity"
+			android:exported="false"
+			android:screenOrientation="portrait"
+			android:theme="@style/QDTheme.NoActionBar"
+			tools:node="merge"/>
+		<activity
 			android:name=".ui.screens.login.ActivityLogin"
 			android:exported="false"
 			android:screenOrientation="portrait"
@@ -261,6 +267,7 @@
 			<intent-filter android:label="@string/print_external_sharing_text">
 				<action android:name="android.intent.action.SEND"/>
 				<category android:name="android.intent.category.DEFAULT"/>
+
 				<data android:mimeType="image/jpeg"/>
 				<data android:mimeType="image/jpg"/>
 				<data android:mimeType="application/pdf"/>
@@ -268,6 +275,7 @@
 			<intent-filter android:label="@string/print_external_sharing_text">
 				<action android:name="android.intent.action.SEND_MULTIPLE"/>
 				<category android:name="android.intent.category.DEFAULT"/>
+
 				<data android:mimeType="image/jpeg"/>
 				<data android:mimeType="image/jpg"/>
 				<data android:mimeType="application/pdf"/>

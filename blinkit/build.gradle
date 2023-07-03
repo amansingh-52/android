@@ -14,11 +14,11 @@ def final defaultApplicationId = "com.grofers.customerapp"
 def final litApplicationId = "com.grofers.customerapp.lit"
 def final debugAppSuffix = ".staging"
 
-// Ex: (280150332) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 032/033 | PATCH VERSION: 2
+// Ex: (280150370) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 036/037 | PATCH VERSION: 0
 def final versionPrefix = 28
 def final versionMajor = 15
-def final versionMinor = 33
-def final versionPatch = 2
+def final versionMinor = 37
+def final versionPatch = 0
 
 def appVersionCode = versionPrefix * 10000000 + versionMajor * 10000 + versionMinor * 10 + versionPatch
 def appVersionName = "${versionMajor}.${versionMinor}.${versionPatch}"
@@ -102,6 +102,12 @@ android {
 			resValue "string", "clevertap_token", CLEVERTAP_RELEASE_TOKEN
 			resValue "string", "xiaomi_app_key", XIAOMI_RELEASE_KEY
 			resValue "string", "xiaomi_app_id", XIAOMI_APP_ID
+		}
+		benchmark {
+
+			initWith release
+			signingConfig signingConfigs.debug
+			matchingFallbacks = ['release']
 		}
 	}
 
@@ -239,7 +245,7 @@ dependencies {
 	implementation "com.appsflyer:af-android-sdk:${rootConfiguration.appsFlyerVersion}"
 
 	// Rudder https://github.com/rudderlabs/rudder-sdk-android
-	implementation("com.rudderstack.android.sdk:core:1.0.8") {
+	implementation("com.rudderstack.android.sdk:core:${rootConfiguration.rudderVersion}") {
 		exclude group: 'com.google.code.gson', module: 'gson'
 	}
 
@@ -268,6 +274,7 @@ dependencies {
 
 	// Test Libs
 	testImplementation 'junit:junit:4.13.2'
-	androidTestImplementation 'androidx.test.ext:junit:1.1.5'
-	androidTestImplementation 'androidx.test.espresso:espresso-core:3.5.1'
+	androidTestImplementation("androidx.test.ext:junit:${rootConfiguration.jUnitExtVersion}")
+	androidTestImplementation("androidx.test.espresso:espresso-core:${rootConfiguration.espressoVersion}")
+	implementation("androidx.profileinstaller:profileinstaller:${rootConfiguration.profileInstallerVersion}")
 }

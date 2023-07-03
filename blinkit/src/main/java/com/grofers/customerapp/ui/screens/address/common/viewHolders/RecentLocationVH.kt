@@ -2,6 +2,7 @@ package com.grofers.customerapp.ui.screens.address.common.viewHolders
 
 import android.view.View
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
@@ -11,14 +12,17 @@ import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
+import com.zomato.ui.atomiclib.data.image.ImageData
+import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModel
+import com.zomato.ui.atomiclib.utils.setImageData
+import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawable
 import com.zomato.ui.atomiclib.utils.setTextData
 import com.zomato.ui.lib.R
 import java.util.Locale
-import com.grofers.customerapp.R as BR
 
 class RecentLocationVH(
 	private val itemBinding: ItemLocationItemBinding,
@@ -27,23 +31,36 @@ class RecentLocationVH(
 
 	private var currentData: Address? = null
 
+	init {
+		val cornerRadius = ResourceUtils.getDimension(com.grofers.customerapp.R.dimen.size_12)
+		itemBinding.image.setPartiallyRoundedRectangleBackgroundDrawable(
+			backgroundColor = ResourceUtils.getColor(com.grofers.customerapp.R.color.sushi_grey_100),
+			cornerRadii = floatArrayOf(
+				cornerRadius,
+				cornerRadius,
+				cornerRadius,
+				cornerRadius,
+				cornerRadius,
+				cornerRadius,
+				cornerRadius,
+				cornerRadius
+			)
+		)
+	}
+
 	override fun setItem(item_T: Address?) {
 		currentData = item_T
 
 		item_T?.let { addressDetail ->
 			setClickListeners(addressDetail)
 
-			itemBinding.delivers.setTextData(
-				ZTextData.create(
-					textData = TextData(
-						text = addressDetail.addressTag, font = TextSizeData(
-							weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_200
-						)
-					), textColorRes = R.color.sushi_blue_200, textViewType = ZTextViewType.SEMIBOLD_200
+			itemBinding.image.setImageData(
+				ZImageData.create(
+					ImageData(
+						url = AddressAndLocationHelper.other_with_bg
+					)
 				)
 			)
-
-			itemBinding.image.setImageDrawable(ResourceUtils.getDrawable(BR.drawable.address_other_tag))
 
 			itemBinding.locationTitle.setTextData(
 				ZTextData.create(
@@ -65,9 +82,6 @@ class RecentLocationVH(
 					), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.REGULAR_300
 				)
 			)
-
-			itemBinding.progress.visibility = View.GONE
-			itemBinding.btnShare.visibility = View.GONE
 			itemBinding.edit.visibility = View.GONE
 		}
 	}

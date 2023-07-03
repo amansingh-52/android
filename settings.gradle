@@ -35,3 +35,4 @@ include ':app-update-playstore'
 project(':app-update-playstore').projectDir = new File(settingsDir, 'quick-delivery-sdk/android-libs/app-update-playstore')
 include ':app-update-nonplaystore'
 project(':app-update-nonplaystore').projectDir = new File(settingsDir, 'quick-delivery-sdk/android-libs/app-update-nonplaystore')
+include ':macrobenchmark'

@@ -1,7 +1,7 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 buildscript {
 	ext.kotlin_version = '1.6.21'
-	ext.android_plugin_version = '7.2.2'
+	ext.android_plugin_version = '7.3.1'
 	ext.firebasePluginVersion = '1.4.0'
 	ext.huaweiPlugin = '1.4.0.300'
 	ext.googleServicePlugin = '4.3.10'
@@ -90,6 +90,7 @@ ext {
 	compileSdkVersion = 33
 	minSdkVersion = 21
 	targetSdkVersion = 33
+	benchmarkMinSdkVersion = 24
 }
 
 ext {
@@ -101,7 +102,7 @@ ext {
 	fragmentVersion = '1.5.5'
 	appCompatVersion = '1.6.0'
 	androidxCoreVersion = '1.7.0' // don't update becuase of kotlin version dependency
-	materialVersion = '1.8.0'
+	materialVersion = '1.9.0'
 	recyclerViewVersion = '1.2.1'
 	kotlinStdLibVersion = '1.5.31'
 	flexboxLayoutVersion = '3.0.0'
@@ -115,20 +116,20 @@ ext {
 	mapsUtilsVersion = '0.5'
 	roomVersion = '2.5.0'
 	lifecycleVersion = '2.4.1'
-	rudderVersion = '1.0.8'
+	rudderVersion = '1.0.10'
 	cleverTapVersion = "4.7.0"
 	cleverTapPushTemplates = "1.0.1"
 	cleverTapXiaomiSdkVersion = "1.5.0"
 	branchVersion = '5.1.0'
 	placesVersion = '3.0.0'
 	gradleToolsVersion = '3.4.2'
-	paymentSDK = '2.5.3'
+	paymentSDK = '2.5.3.5'
 	imageLoaderVersion = '1.4.1'
 	jumbo2Version = '2.2.3'
 	mqttVersion = '0.4.2'
-	atomicUiKitVersion = '0.23.9.1'
+	atomicUiKitVersion = '0.23.9.2'
 	networkKitVersion = '0.14.5'
-	chatSdkVersion = '0.15.4.3'
+	chatSdkVersion = '0.15.4.6'
 	sushiVersion = '1.1.7'
 	leakCanaryVersion = '2.9.1'
 	zcommonsVersion = '0.3.6'
@@ -146,10 +147,15 @@ ext {
 	liveDataVersion = '2.5.1'
 	karmaVersion = '0.0.3'
 	droidFluxVersion = '0.2.0'
-	lintVersion = '30.2.2'
+	lintVersion = '30.3.1'
 	//  Lint Version is dependent of Gradle Plugin Version. If Gradle Plugin Version = X.Y.Z, then Lint Version = X+23.Y.Z.
 	locationKitVersion = '0.0.5'
 
 	jUnitVersion = '5.8.2'
 	mockkVersion = '1.13.2'
+
+	// profile
+	profileInstallerVersion = '1.3.1'
+	espressoVersion = '3.5.1'
+	jUnitExtVersion = '1.1.5'
 }

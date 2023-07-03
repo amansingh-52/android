@@ -1,20 +1,27 @@
 package com.grofers.customerapp.ui.screens.address.userAddresses.views
 
+import android.app.Activity
 import android.content.Intent
 import android.view.LayoutInflater
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
 import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
+import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.databinding.ActivityUserAddressesBinding
+import com.grofers.customerapp.ui.screens.address.importAddress.IImportAddressCallback
+import com.grofers.customerapp.ui.screens.address.importAddress.ImportAddressActivity
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
+import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
+import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressStarterConfig
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
 import com.grofers.quickdelivery.base.ViewBindingActivity
 import java.io.Serializable
 
-class UserAddressesActivity: ViewBindingActivity<ActivityUserAddressesBinding>() {
+class UserAddressesActivity: ViewBindingActivity<ActivityUserAddressesBinding>(), IImportAddressCallback {
 
 	private val viewModel: UserAddressesViewModel by lazy {
 		val supplier: Supplier<UserAddressesViewModel> = Supplier<UserAddressesViewModel> {
@@ -22,15 +29,40 @@ class UserAddressesActivity: ViewBindingActivity<ActivityUserAddressesBinding>()
 		}
 		ViewModelProvider(
 			this, ViewModelProviderFactory(UserAddressesViewModel::class.java, supplier)
-		).get(UserAddressesViewModel::class.java)
+		)[UserAddressesViewModel::class.java]
 	}
+
+	private val getResultForImportAddress =
+		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+			if (result.resultCode == Activity.RESULT_OK) {
+				val importedIds = result.data?.getLongArrayExtra(CommonLib.BundleConstants.IMPORTED_ADDRESS_IDS)
+				viewModel.updateStarterConfig(
+					UserAddressStarterConfig(
+						importedAddressIds = importedIds?.toMutableList() ?: listOf(),
+						pageSource = SearchActivityStarterConfig.SOURCE_PROFILE
+					)
+				)
+			} else {
+				viewModel.updateStarterConfig(
+					UserAddressStarterConfig(
+						importedAddressIds = listOf(), pageSource = SearchActivityStarterConfig.SOURCE_PROFILE
+					)
+				)
+			}
+		}
 
 	override val bindingInflater: (LayoutInflater) -> ActivityUserAddressesBinding
 		get() = ActivityUserAddressesBinding::inflate
 
 	override fun setup() {
+		openAddressesFragment()
+	}
+
+	private fun openAddressesFragment() {
 		supportFragmentManager.openFragment(
-			UserAddressesFragment.newInstance(), binding.fragmentContainer.id
+			UserAddressesFragment.newInstance(),
+			binding.fragmentContainer.id,
+			tag = UserAddressesFragment::class.simpleName
 		)
 	}
 
@@ -50,6 +82,14 @@ class UserAddressesActivity: ViewBindingActivity<ActivityUserAddressesBinding>()
 				requestCode = REQUEST_CODE
 			)
 		}
+	}
+
+	override fun onImportAddressClicked() {
+		getResultForImportAddress.launch(
+			Intent(
+				this, ImportAddressActivity::class.java
+			)
+		)
 	}
 }
 

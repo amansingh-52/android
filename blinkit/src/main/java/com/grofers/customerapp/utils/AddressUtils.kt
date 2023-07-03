@@ -9,18 +9,30 @@ import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
+import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
+import com.blinkit.blinkitCommonsKit.base.tracking.helpers.AnalyticsHelper
+import com.blinkit.blinkitCommonsKit.models.WidgetMeta
+import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
+import com.blinkit.commonWidgetizedUiKit.ui.repository.helper.tracking.TrackingRepoHelper
 import com.google.android.gms.maps.model.LatLng
+import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.base.BaseTrackingData
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
+import com.grofers.customerapp.ui.screens.address.common.models.AddressList
+import com.grofers.customerapp.ui.screens.address.common.models.BannerData
+import com.grofers.customerapp.ui.screens.address.common.models.ImportAddressBannerData
 import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIconData
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.common.models.SectionHeaderData
@@ -28,16 +40,22 @@ import com.grofers.customerapp.ui.screens.address.common.models.SeeMoreData
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.map.models.DisplayHeuristicsModel
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
+import com.grofers.customerapp.ui.screens.address.searchAddress.LocationWarningType
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
+import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.annotations.ColorName
+import com.zomato.ui.atomiclib.annotations.ButtonSize
+import com.zomato.ui.atomiclib.annotations.ButtonType
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.IconData
+import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.config.LayoutConfigData
+import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.data.text.ZIconData
@@ -57,7 +75,10 @@ import com.grofers.customerapp.R as BR
  */
 
 data class AddressRefreshPayload(
-	val address: Address?, val source: MapEntrySource?, val fetchConfigState: FetchConfigState
+	val address: Address?,
+	val source: MapEntrySource?,
+	val fetchConfigState: FetchConfigState,
+	val selectedAddress: Address? = null
 )
 
 object AddressUtils {
@@ -169,18 +190,33 @@ object AddressUtils {
 		return when (addressSelectionType) {
 			AddressSelectionType.SOURCE_FEED -> {
 				SearchActivityStarterConfig(
+					source = source, pageSource = addressSelectionType.name, sectionsConfig = BaseAddressSectionConfig(
+						showCurrentLocation = true,
+						showSavedAddress = true,
+						showAddressSuggestions = true,
+						showRecentSearches = true,
+						showAddNewAddress = false,
+						warningType = getWarningType()
+					)
+				)
+			}
+			AddressSelectionType.SOURCE_LOCATION_DENIED -> {
+				SearchActivityStarterConfig(
 					source = source, sectionsConfig = BaseAddressSectionConfig(
 						showCurrentLocation = true,
 						showSavedAddress = true,
 						showAddressSuggestions = true,
 						showRecentSearches = true,
-						showAddNewAddress = false
+						showAddNewAddress = false,
+						warningType = LocationWarningType.DISABLED,
+						isDismissible = false,
+						heightFactor = 0.8f
 					)
 				)
 			}
 			AddressSelectionType.SOURCE_MAP -> {
 				SearchActivityStarterConfig(
-					source = source, sectionsConfig = BaseAddressSectionConfig(
+					source = source, pageSource = addressSelectionType.name, sectionsConfig = BaseAddressSectionConfig(
 						showCurrentLocation = true,
 						showSavedAddress = false,
 						showAddressSuggestions = true,
@@ -192,31 +228,38 @@ object AddressUtils {
 			}
 			AddressSelectionType.SOURCE_LOCATION_FETCHING_FAILURE -> {
 				SearchActivityStarterConfig(
-					source = source, sectionsConfig = BaseAddressSectionConfig(
-						showCurrentLocation = false,
+					source = source, pageSource = addressSelectionType.name, sectionsConfig = BaseAddressSectionConfig(
+						showCurrentLocation = true,
 						showSavedAddress = true,
 						showAddressSuggestions = true,
 						showRecentSearches = true,
 						showAddNewAddress = false,
 						focusKeyboardOnLaunch = false,
-						showErrorView = true,
+						warningType = LocationWarningType.FETCHING_FAILED,
 						heightFactor = 0.75f
 					)
 				)
 			}
 			else -> {
 				SearchActivityStarterConfig(
-					source = source, sectionsConfig = BaseAddressSectionConfig(
-						showRecentSearches = false,
-						showAddNewAddress = true,
-						showSavedAddress = true,
-						showAddressSuggestions = false,
-						showCurrentLocation = false
-					)
+					source = source,
+					sectionsConfig = getDefaultSectionConfig(),
+					pageSource = addressSelectionType?.name,
 				)
 			}
 		}
 	}
+
+	fun getDefaultSectionConfig() = BaseAddressSectionConfig(
+		showRecentSearches = false,
+		showAddNewAddress = true,
+		showSavedAddress = true,
+		showAddressSuggestions = false,
+		showCurrentLocation = false,
+		warningType = getWarningType()
+	)
+
+	private fun getWarningType() = if (!LocationHelper.canFetchDeviceLocation()) LocationWarningType.DISABLED else null
 
 	fun openSearchAddressScreenFromDeeplink(
 		context: Context,
@@ -268,7 +311,7 @@ object AddressUtils {
 	)
 
 	val seeMoreItem: RecyclerViewDataInterface = SeeMoreData(
-		title = ResourceUtils.getString(R.string.see_more)
+		title = ResourceUtils.getString(BR.string.see_more_addresses)
 	)
 
 	val addNewAddressItem: RecyclerViewDataInterface = LocationTextIconData(
@@ -301,14 +344,50 @@ object AddressUtils {
 					weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
 				)
 			), textColorRes = R.color.sushi_green_700, textViewType = ZTextViewType.SEMIBOLD_400
-		), icon = ZIconData.create(
+		),
+		icon = ZIconData.create(
 			icon = ResourceUtils.getString(R.string.icon_font_plus),
 			colorRes = R.color.sushi_avacado_700,
 			size = ResourceUtils.getDimension(R.dimen.dimen_14).toInt()
-		), itemType = ViewHolderType.ADD_ADDRESS, layoutConfigData = LayoutConfigData(
-			paddingStart = R.dimen.dimen_12, paddingEnd = R.dimen.dimen_12
-		), showSeparator = true
+		),
+		itemType = ViewHolderType.ADD_ADDRESS,
+		iconLayoutConfigData = LayoutConfigData(marginStart = R.dimen.dimen_12, marginTop = R.dimen.dimen_12),
+		showSeparator = true
 	)
+
+	fun getImportAddressBanner(
+		bannerData: BannerData, bgColorRes: Int = R.color.sushi_color_white
+	): ImportAddressBannerData {
+		return ImportAddressBannerData(
+			title = TextData(
+				text = bannerData.title,
+				color = ColorData(type = ColorName.BLACK, tint = VariationType.VARIATION_900),
+				font = TextSizeData(weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_300)
+			), subtitle = TextData(
+				text = bannerData.subtitle,
+				color = ColorData(type = ColorName.GREY, tint = VariationType.VARIATION_600),
+				font = TextSizeData(weight = FontName.REGULAR, size = VariationType.VARIATION_100)
+			), button = bannerData.rightButtonText?.let {
+				ButtonData().apply {
+					text = bannerData.rightButtonText
+					type = ButtonType.TEXT
+					size = ButtonSize.MEDIUM
+					bgColor = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
+				}
+			}, image = ImageData(
+				url = bannerData.imageUrl ?: "",
+			), bgColorRes = bgColorRes
+		).apply {
+			trackingDataList = TrackingRepoHelper.getTrackingDataList(
+				BaseTrackingData(
+					impressionMap = hashMapOf(AnalyticsConstants.EVENT_NAME to AnalyticsEvent.BannerWidgetShown.event),
+					clickMap = hashMapOf(AnalyticsConstants.EVENT_NAME to AnalyticsEvent.BannerWidgetClicked.event),
+					widgetMeta = AnalyticsHelper.getWidgetTrackingMap(WidgetMeta(id = ScreenType.IMPORT_ADDRESS.name)),
+					entrySourceMap = AnalyticsHelper.getEntrySourceMap(WidgetMeta(id = ScreenType.IMPORT_ADDRESS.name))
+				)
+			)
+		}
+	}
 
 	fun openLaunchLocationSettingsDialog(
 		activity: FragmentActivity, noticeDialogListener: NoticeDialogListener
@@ -385,7 +464,10 @@ object AddressUtils {
 	}
 
 	fun updateAppLocation(
-		address: Address?, source: MapEntrySource? = null, fetchConfigState: FetchConfigState
+		address: Address?,
+		source: MapEntrySource? = null,
+		fetchConfigState: FetchConfigState,
+		selectedAddress: Address? = null
 	) {
 		if (source == MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH || source == MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH) {
 			return
@@ -395,7 +477,10 @@ object AddressUtils {
 			ProcessLifecycleOwner.get().lifecycleScope.launch {
 				appAddressRefreshFlow.emit(
 					AddressRefreshPayload(
-						address = address, source = source, fetchConfigState = fetchConfigState
+						address = address,
+						source = source,
+						fetchConfigState = fetchConfigState,
+						selectedAddress = selectedAddress
 					)
 				)
 			}
@@ -403,11 +488,42 @@ object AddressUtils {
 	}
 
 	fun getMandatoryPhoneFieldValidity(text: String?): Boolean {
-		return text?.length !in 0 until  CommonUtils.REQUIRED_PHONE_LENGTH
+		return text?.length !in 0 until CommonUtils.REQUIRED_PHONE_LENGTH
 	}
 
 	fun getOptionalPhoneFieldValidity(text: String?): Boolean {
 		return text?.length !in 1 until CommonUtils.REQUIRED_PHONE_LENGTH
+	}
+
+	fun reorderImportedAddressesAndTrack(response: AddressList, importedAddressIds: List<Long>?) {
+		val importedAddressList = mutableListOf<Address>()
+		val actualAddressList = mutableListOf<Address>()
+		val reorderedArray = mutableListOf<Address>()
+		response.addresses?.forEach { address ->
+			if (importedAddressIds?.find { it == address.id.toLong() } != null) {
+				importedAddressList.add(address)
+			} else {
+				actualAddressList.add(address)
+			}
+		}
+		importedAddressList.forEach {
+			trackAddressAdded(it)
+		}
+		reorderedArray.addAll(importedAddressList)
+		reorderedArray.addAll(actualAddressList)
+		response.addresses = reorderedArray
+	}
+
+	private fun trackAddressAdded(address: Address) {
+		val properties = hashMapOf<String, Any?>()
+		properties[Constants.EVENT_NAME] = AnalyticsEvent.DeliveryAddressAdded.event
+		properties[Constants.LATITUDE] = address.lat
+		properties[Constants.LONGITUDE] = address.lon
+		properties[Constants.LABEL] = address.labelId
+		properties[EventConstants.Key.ADDRESS_ID] = address.id
+		properties[EventConstants.Key.SOURCE] =
+			com.grofers.blinkitanalytics.events.models.EventConstants.Key.Login.ZOMATO
+		InteractionAnalytics.trackClick(properties)
 	}
 }
 

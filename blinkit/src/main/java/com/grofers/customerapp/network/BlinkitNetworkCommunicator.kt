@@ -29,11 +29,11 @@ object BlinkitNetworkCommunicator: CoreKitMainAppCommunicator {
 
 	override fun getIsCharlesProxyEnabled(): Boolean = HostAppHelper.isLoggingEnabled()
 
-	override fun getLatitudeForHeaders(): Double = AddressAndLocationHelper.getCurrentLocation().latitude
+	override fun getLatitudeForHeaders(): Double = AddressAndLocationHelper.getSelectedAppLocation().latitude
 
 	override fun getLoginCookieJar(): CookieJar? = null
 
-	override fun getLongitudeForHeaders(): Double = AddressAndLocationHelper.getCurrentLocation().longitude
+	override fun getLongitudeForHeaders(): Double = AddressAndLocationHelper.getSelectedAppLocation().longitude
 
 	override fun getPageName(url: HttpUrl): String = UrlUtils.getUrlWithoutLastNumericalPathSegment(url.encodedPath)
 

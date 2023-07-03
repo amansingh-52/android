@@ -16,7 +16,7 @@
 		android:visibility="visible"
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toTopOf="parent"/>
+		app:layout_constraintTop_toBottomOf="@+id/top_separator"/>
 
 	<com.zomato.ui.atomiclib.atom.ZTextView
 		android:id="@+id/location_item"
@@ -59,10 +59,9 @@
 		app:textViewType="MEDIUM_300"/>
 
 	<com.blinkit.blinkitCommonsKit.base.BNitroSeparator
-		android:id="@+id/bottom_separator"
+		android:id="@+id/top_separator"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:layout_marginTop="@dimen/margin_12"
-		app:layout_constraintTop_toBottomOf="@+id/location_subtitle"/>
+		app:layout_constraintTop_toTopOf="parent"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

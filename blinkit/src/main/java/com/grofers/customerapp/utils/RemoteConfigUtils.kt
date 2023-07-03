@@ -27,15 +27,26 @@ class RemoteConfigUtils {
 		firebaseRemoteConfig?.setConfigSettingsAsync(configSettings)
 
 		//setting default values for config
-		firebaseRemoteConfig?.setDefaultsAsync(R.xml.remote_config_defaults)
+		firebaseRemoteConfig
+			?.setDefaultsAsync(R.xml.remote_config_defaults)
+			?.addOnFailureListener { e -> Timber.i("Remote Config Defaults Error: ${e.message}") }
+			?.addOnSuccessListener { Timber.i("Remote Config Defaults set") }
 
 		//activating last fetched config
-		firebaseRemoteConfig?.activate()
+		activateRemoteConfig()
+
 		fetchFirebaseRemoteConfig()
 	}
 
 	fun init() {
 		initFirebaseRemoteConfig()
+	}
+
+	private fun activateRemoteConfig() {
+		firebaseRemoteConfig
+			?.activate()
+			?.addOnFailureListener { e -> Timber.i("Remote Config Activation Error: ${e.message}") }
+			?.addOnSuccessListener { Timber.i("Remote Config activated") }
 	}
 
 	private fun fetchFirebaseRemoteConfig() {
@@ -46,13 +57,14 @@ class RemoteConfigUtils {
 			Parameters.CACHE_EXPIRATION
 		)
 		firebaseCacheExpiration?.let {
-			firebaseRemoteConfig
-				?.fetch(it)
-				?.addOnSuccessListener { onSuccess: Void? -> firebaseRemoteConfig?.activate() }
-				?.addOnFailureListener { e: Exception? ->
-					firebaseRemoteConfig?.activate()
-					Timber.e(e)
-				}
+			firebaseRemoteConfig?.fetch(it)?.addOnSuccessListener {
+				Timber.i("Remote Config Fetch success")
+				activateRemoteConfig()
+			}?.addOnFailureListener { e ->
+				Timber.i("Remote Config Fetch Error: ${e.message}")
+				Timber.e(e)
+				activateRemoteConfig()
+			}
 		}
 	}
 
@@ -80,7 +92,11 @@ class RemoteConfigUtils {
 		get() = firebaseRemoteConfig?.getLong(Parameters.ANALYTICS_CONFIG_CACHE_EXPIRY_TIME_MILLIS)
 			?: AnalyticsInitConstants.defaultConfigExpiryTime
 	val isKarmaSdkEnabled: Boolean
-		get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_KARMA_SDK_ENABLED) ?: true
+		get() = firebaseRemoteConfig?.getValue(Parameters.IS_KARMA_SDK_ENABLED)?.let {
+			// TODO: Remove after Karma SDK Debugging
+			Timber.i("Karma SDK Source: ${it.source}, Value: ${it.asString()}")
+			it.takeUnless { it.source == FirebaseRemoteConfig.VALUE_SOURCE_STATIC }
+		}?.asBoolean() ?: true
 	val isNotificationDeferEnabled: Boolean
 		get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_NOTIFICATION_DEFER_ENABLED) ?: false
 	val isLoginWithZEnabled: Boolean
@@ -170,7 +186,8 @@ class RemoteConfigUtils {
 		}
 	}
 
-	fun getConfigJsonString(parameterName: String?): String? = parameterName?.let { firebaseRemoteConfig?.getString(it) }
+	fun getConfigJsonString(parameterName: String?): String? =
+		parameterName?.let { firebaseRemoteConfig?.getString(it) }
 
 	enum class MapTypes { GOOGLE_MAPS, MAP_MY_INDIA
 	}

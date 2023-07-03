@@ -27,10 +27,10 @@ import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.feedCall.AppFeedRepo
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.FetchConfigState
-import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.base.PrefetchMediaHelper
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.cart.appinformation.AppInformationRepository
+import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.store.informationStripRuleset.actions.InformationStripRulesAction
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.helpers.isNullOrEmpty
@@ -136,8 +136,7 @@ object ConfigCall {
 		return fetchConfigState in listOf(
 			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS,
 			FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE,
-			FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION,
-			FetchConfigState.LOCATION_PERMISSION_ERROR
+			FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION
 		)
 	}
 
@@ -147,7 +146,7 @@ object ConfigCall {
 			FetchConfigState.LOGOUT,
 			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS,
 			FetchConfigState.ONBOARDING_LOGIN,
-			FetchConfigState.LOCATION_PERMISSION_ERROR
+			FetchConfigState.IN_SESSION_LOCATION_FETCH
 		)
 	}
 

@@ -1,0 +1,57 @@
+plugins {
+    id 'com.android.test'
+    id 'org.jetbrains.kotlin.android'
+}
+
+def rootConfiguration = rootProject.ext
+
+android {
+    namespace 'com.blinkit.benchmark'
+	compileSdk rootConfiguration.compileSdkVersion
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_11
+        targetCompatibility = JavaVersion.VERSION_11
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_11.toString()
+    }
+
+    defaultConfig {
+        minSdk rootConfiguration.benchmarkMinSdkVersion
+        targetSdk rootConfiguration.targetSdkVersion
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildTypes {
+        benchmark {
+            debuggable = true
+            signingConfig = debug.signingConfig
+            matchingFallbacks = ["release"]
+        }
+    }
+
+    flavorDimensions += ["environment"]
+    productFlavors {
+        normal { dimension = "environment" }
+    }
+
+    targetProjectPath = ":blinkit"
+    experimentalProperties["android.experimental.self-instrumenting"] = true
+}
+
+dependencies {
+    implementation ("androidx.test.ext:junit:${rootConfiguration.jUnitExtVersion}")
+    implementation ("androidx.test.espresso:espresso-core:${rootConfiguration.espressoVersion}")
+    implementation 'androidx.test.uiautomator:uiautomator:2.2.0'
+    implementation 'androidx.benchmark:benchmark-macro-junit4:1.1.1'
+	implementation("androidx.profileinstaller:profileinstaller:${rootConfiguration.profileInstallerVersion}")
+}
+
+androidComponents {
+    beforeVariants(selector().all()) {
+        enable = buildType == "benchmark"
+    }
+}

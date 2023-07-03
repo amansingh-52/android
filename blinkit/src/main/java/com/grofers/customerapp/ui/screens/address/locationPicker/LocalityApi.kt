@@ -26,11 +26,15 @@ interface LocalityApi {
 		@Query(ApiConstants.Params.QUERY_PARAM_ADDRESS_ID) addressId: Int?,
 	): ApiLocationInfoResponse
 
-	@get:GET(Constants.GrofersApi.PATH_ADDRESSES_V3)
+	@get:GET(Constants.GrofersApi.PATH_ADDRESSES_V4)
 	val userAddresses: Call<AddressList>?
 
-	@GET(Constants.GrofersApi.PATH_ADDRESSES_V3)
-	suspend fun getUserAddressList(): AddressList
+	@GET(Constants.GrofersApi.PATH_ADDRESSES_V4)
+	suspend fun getUserAddressList(
+		@Query(ApiConstants.Params.CURRENT_LAT) currentLat: Double? = null,
+		@Query(ApiConstants.Params.CURRENT_LONG) currentLong: Double? = null,
+		@Query(ApiConstants.Params.SOURCE) source: String? = null
+	): AddressList
 
 	@DELETE("${Constants.GrofersApi.PATH_ADDRESSES_V3}/{addressId}")
 	suspend fun deleteUserAddress(@Path("addressId") addressID: String): Response<Any?>

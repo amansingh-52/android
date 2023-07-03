@@ -20,8 +20,12 @@ import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
+import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
+import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
+import com.blinkit.blinkitCommonsKit.utils.setDebounceClickListener
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.material.bottomsheet.BottomSheetBehavior
+import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
@@ -46,35 +50,34 @@ import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.No
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.address.common.models.LoaderItemData
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
+import com.grofers.customerapp.ui.screens.address.importAddress.IImportAddressCallback
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
+import com.grofers.customerapp.ui.screens.address.searchAddress.LocationWarningType
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.toAddressModel
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
+import com.grofers.quickdelivery.base.tracking.Constants
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
 import com.zomato.ui.atomiclib.annotations.ButtonType
-import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
-import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.ColorData
+import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
-import com.zomato.ui.atomiclib.data.text.TextData
-import com.zomato.ui.atomiclib.data.text.TextSizeData
-import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.molecules.VSearchBar
 import com.zomato.ui.atomiclib.utils.rv.data.SpacingConfiguration
 import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
 import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration.SpacingConfigurationProvider
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
-import com.zomato.ui.atomiclib.utils.setTextData
 import dagger.hilt.android.AndroidEntryPoint
+import payments.zomato.setVisibility
 import javax.inject.Inject
 import kotlin.math.abs
 
@@ -106,9 +109,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		}
 		ViewModelProvider(
 			requireActivity(), ViewModelProviderFactory(SearchAddressViewModel::class.java, supplier)
-		).get(
-			SearchAddressViewModel::class.java
-		)
+		)[SearchAddressViewModel::class.java]
 	}
 
 	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> BottomSheetSearchAddressBinding
@@ -119,7 +120,6 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		setupLayoutHeight()
 		setObservers()
 		setListener()
-		setUpTitle()
 		setView()
 		setupRecyclerview()
 		setupViewModelInfoAndFetch()
@@ -132,21 +132,31 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	}
 
 	private fun setView() {
-		binding.searchBar.visibility = when (starterConfig?.sectionsConfig?.showAddressSuggestions) {
-			true -> View.VISIBLE
-			else -> View.GONE
-		}
 		binding.searchBar.setImeOptions(EditorInfo.IME_ACTION_DONE)
 		binding.searchBar.setHint(ResourceUtils.getString(R.string.search_bar_hint))
 		binding.searchBar.setEditTextFocus(starterConfig?.sectionsConfig?.focusKeyboardOnLaunch ?: false)
-		if (starterConfig?.sectionsConfig?.showErrorView == true) {
-			binding.buttonView.setButtonData(ButtonData().apply {
-				text = ResourceUtils.getString(R.string.retry_text)
+		binding.crossButtonContainer.visibleIf(starterConfig?.sectionsConfig?.isDismissible == true)
+		starterConfig?.sectionsConfig?.warningType?.let {
+			binding.errorView.buttonView.setButtonData(ButtonData().apply {
+				text = if (it == LocationWarningType.FETCHING_FAILED) {
+					ResourceUtils.getString(R.string.retry_text)
+				} else {
+					ResourceUtils.getString(R.string.enable_cta)
+				}
 				type = ButtonType.SOLID
-				size = ButtonSize.MEDIUM
+				size = ButtonSize.SMALL
 				bgColor = ColorData(type = ColorName.GREEN, tint = VariationType.VARIATION_700)
 			})
-			binding.errorView.visibility = View.VISIBLE
+			binding.errorView.root.setVisibility(true)
+			if (it == LocationWarningType.FETCHING_FAILED) {
+				binding.errorView.tvSubtitle.setVisibility(false)
+				binding.errorView.tvTitle.text = ResourceUtils.getString(R.string.location_fetching_failed)
+			} else {
+				binding.errorView.tvSubtitle.setVisibility(true)
+				ImpressionAnalytics.viewShown(hashMapOf(Constants.EVENT_NAME to EventConstants.Name.LOCATION_DISABLED_WARNING_SHOWN))
+			}
+		} ?: kotlin.run {
+			binding.errorView.root.setVisibility(false)
 		}
 	}
 
@@ -176,26 +186,34 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 				override fun getTopSpacing(): Int {
 					return when (searchAdapter?.getItemViewType(position)) {
 						ViewHolderType.SECTION_HEADER -> {
-							ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
+							if (position > 0 && searchAdapter?.getItemViewType(position - 1) != ViewHolderType.CURRENT_LOCATION) {
+								ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
+							} else 0
 						}
-						ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.SUGGESTION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
+						ViewHolderType.SUGGESTION_ITEM -> {
+							if (position > 0 && searchAdapter?.getItemViewType(position - 1) != ViewHolderType.CURRENT_LOCATION) {
+								ResourceUtils.getDimensionPixelOffset(dimen.dimen_20)
+							} else 0
+						}
+						ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
 							ResourceUtils.getDimensionPixelOffset(dimen.dimen_20)
 						}
+						ViewHolderType.CURRENT_LOCATION -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_extra)
 						else -> 0
 					}
 				}
 
 				override fun getBottomSpacing(): Int {
-					return when (position) {
-						(searchAdapter?.itemCount
-							?: 0) - 1 -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
+					return when (searchAdapter?.getItemViewType(position)) {
+						ViewHolderType.CURRENT_LOCATION -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_loose)
+						ViewHolderType.ADD_ADDRESS -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_extra)
 						else -> 0
 					}
 				}
 
 				override fun getLeftSpacing(): Int {
 					return when (searchAdapter?.getItemViewType(position)) {
-						ViewHolderType.SECTION_HEADER, ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.SUGGESTION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
+						ViewHolderType.SECTION_HEADER, ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.SUGGESTION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM, ViewHolderType.IMPORT_ADDRESS_BANNER -> {
 							ResourceUtils.getDimensionPixelOffset(dimen.dimen_12)
 						}
 						else -> 0
@@ -204,7 +222,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 
 				override fun getRightSpacing(): Int {
 					return when (searchAdapter?.getItemViewType(position)) {
-						ViewHolderType.SECTION_HEADER, ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.SUGGESTION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
+						ViewHolderType.SECTION_HEADER, ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.SUGGESTION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM, ViewHolderType.IMPORT_ADDRESS_BANNER -> {
 							ResourceUtils.getDimensionPixelOffset(dimen.dimen_12)
 						}
 						else -> 0
@@ -218,8 +236,8 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 
 	override fun modifyBottomSheetBehaviour(mBehavior: BottomSheetBehavior<View>) {
 		super.modifyBottomSheetBehaviour(mBehavior)
-		isCancelable = true
-		mBehavior.isDraggable = true
+		isCancelable = starterConfig?.sectionsConfig?.isDismissible == true
+		mBehavior.isDraggable = starterConfig?.sectionsConfig?.isDismissible == true
 	}
 
 	override fun onBottomSheetCancel() {
@@ -228,8 +246,12 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	}
 
 	override fun onBottomSheetBackPress() {
-		super.onBottomSheetBackPress()
-		finishBottomSheetActivity()
+		if (starterConfig?.sectionsConfig?.isDismissible == true) {
+			super.onBottomSheetBackPress()
+			finishBottomSheetActivity()
+		} else {
+			context?.showToast(ResourceUtils.getString(R.string.please_select_location))
+		}
 	}
 
 	private fun setupLayoutHeight() {
@@ -243,6 +265,11 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	private fun setObservers() {
 		viewModel.curatedAddressMapLiveData.observe(viewLifecycleOwner) { addressMap ->
 			setAdapterItems(addressMap)
+			binding.searchAddressTitle.setVisibility(true)
+			binding.searchBar.visibility = when (starterConfig?.sectionsConfig?.showAddressSuggestions) {
+				true -> View.VISIBLE
+				else -> View.GONE
+			}
 		}
 
 		viewModel.locationInfoLiveData.observe(viewLifecycleOwner) {
@@ -255,24 +282,35 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			)
 		}
 
-		viewModel.loaderVisibilityLd.observe(viewLifecycleOwner) { showLoader ->
-			if (showLoader) {
-				if (starterConfig?.sectionsConfig?.showErrorView == true) {
-					binding.buttonView.showLoader(true)
-				} else {
-					viewModel.curatedAddressMapLiveData.postValue(viewModel.curatedAddressMapLiveData.value?.apply {
-						put(ViewHolderType.LOADER, arrayListOf(LoaderItemData(true)))
-					})
-				}
-			} else {
-				if (starterConfig?.sectionsConfig?.showErrorView == true) {
-					binding.buttonView.showLoader(false)
-				} else {
-					viewModel.curatedAddressMapLiveData.postValue(viewModel.curatedAddressMapLiveData.value?.apply {
-						remove(ViewHolderType.LOADER)
-					})
-				}
+		viewModel.importHeaderData.observe(viewLifecycleOwner) {
+			it?.let {
+				binding.importButton.visibility = View.VISIBLE
+				binding.searchAddressTitle.text = it.title
+				binding.importButton.setButtonData(ButtonData().apply {
+					text = it.rightButtonText
+					prefixIcon = IconData(
+						_code = ICON_CODE_IMPORT, color = ColorData(
+							ColorName.RED, VariationType.VARIATION_500
+						), size = ResourceUtils.getDimensionPixelSize(dimen.dimen_16)
+					)
+					color = ColorData(ColorName.RED, VariationType.VARIATION_500)
+					type = ButtonType.TEXT
+					size = ButtonSize.SMALL
+				}, dimen.dimen_4)
+			} ?: kotlin.run {
+				binding.searchAddressTitle.text = ResourceUtils.getString(R.string.select_a_location)
+				binding.importButton.visibility = View.GONE
 			}
+		}
+
+		viewModel.loaderVisibilityLd.observe(viewLifecycleOwner) { showLoader ->
+			viewModel.curatedAddressMapLiveData.postValue(viewModel.curatedAddressMapLiveData.value?.apply {
+				if (showLoader) {
+					put(ViewHolderType.LOADER, arrayListOf(LoaderItemData(true)))
+				} else {
+					remove(ViewHolderType.LOADER)
+				}
+			})
 		}
 
 		viewModel.loadingErrorOverlayDataType.observe(viewLifecycleOwner) {
@@ -366,6 +404,14 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			onBottomSheetCancel()
 		}
 
+		starterConfig?.sectionsConfig?.isDismissible?.takeUnless { it }?.let {
+			dialog?.window?.decorView
+				?.findViewById<View>(R.id.touch_outside)
+				?.setDebounceClickListener(DISMISS_BOTTOMSHEET_DEBOUNCE_THRESHOLD) {
+					context?.showToast(ResourceUtils.getString(R.string.please_select_location))
+				}
+		}
+
 		binding.searchBar.setOnTextChangeListener(object: VSearchBar.Listener {
 			override fun beforeTextChanged() {}
 
@@ -378,9 +424,16 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			}
 		})
 
-		if (starterConfig?.sectionsConfig?.showErrorView == true) {
-			binding.buttonView.setOnClickListener {
+		binding.importButton.setOnClickListener {
+			onImportAddressClicked()
+		}
+
+		starterConfig?.sectionsConfig?.warningType?.let { warningType ->
+			binding.errorView.buttonView.setOnClickListener {
 				fetchDeviceLocation()
+				if (warningType == LocationWarningType.DISABLED) {
+					InteractionAnalytics.trackClick(hashMapOf(Constants.EVENT_NAME to EventConstants.Name.LOCATION_DISABLED_WARNING_CLICKED))
+				}
 			}
 		}
 	}
@@ -400,16 +453,10 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		viewModel.deleteUserAddress(data)
 	}
 
-	private fun setUpTitle() {
-		binding.searchAddressTitle.setTextData(
-			ZTextData.create(
-				textData = TextData(
-					text = ResourceUtils.getString(R.string.select_a_location), font = TextSizeData(
-						weight = FontName.BOLD, size = VariationType.VARIATION_500
-					)
-				), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.SEMIBOLD_500
-			)
-		)
+	override fun onImportAddressClicked() {
+		super.onImportAddressClicked()
+		dismiss()
+		(activity as? IImportAddressCallback)?.onImportAddressClicked()
 	}
 
 	private fun areItemsEmpty(addressMap: HashMap<Int, ArrayList<RecyclerViewDataInterface>>) =
@@ -423,6 +470,9 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		fun newInstance(bundle: Bundle?) = SearchAddressBottomSheet().apply {
 			arguments = bundle ?: Bundle()
 		}
+
+		const val ICON_CODE_IMPORT = "ecdf"
+		const val DISMISS_BOTTOMSHEET_DEBOUNCE_THRESHOLD = 500L
 	}
 
 	override fun onEditLocationClicked(data: Address) {
@@ -449,24 +499,36 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	override fun onDetectCurrentLocationClick(flow: String) {
 		super.onDetectCurrentLocationClick(flow)
 		sendEvent(ViewHolderType.CURRENT_LOCATION)
-		fetchDeviceLocation()
+		fetchDeviceLocation(true)
 	}
 
-	private fun fetchDeviceLocation() {
+	private fun fetchDeviceLocation(getPreciseLocation: Boolean = false) {
 		(activity as? BaseLocationActivity<*>)?.detectLocation(
 			object: DeviceLocationResultCallback {
 				override fun gotLocation(location: Location) {
 					when {
 						isInResumedState() -> {
-							AddressUtils.openMapActivity(
-								activity,
-								Address(
-									lat = location.latitude, lon = location.longitude
-								),
-								MapEntrySource.USE_CURRENT_LOCATION,
-								ResourceUtils.getString(R.string.confirm_location_title),
-								searchAddressScreenSource = starterConfig?.source
-							)
+							if (getPreciseLocation) {
+								AddressUtils.openMapActivity(
+									activity,
+									Address(
+										lat = location.latitude, lon = location.longitude
+									),
+									MapEntrySource.USE_CURRENT_LOCATION,
+									ResourceUtils.getString(R.string.confirm_location_title),
+									searchAddressScreenSource = starterConfig?.source
+								)
+							} else {
+								val selectedAddress = LocationHelper.getSelectedAddress()
+								AddressUtils.updateAppLocation(
+									address = Address(
+										lat = location.latitude, lon = location.longitude
+									),
+									fetchConfigState = FetchConfigState.IN_SESSION_LOCATION_FETCH,
+									selectedAddress = selectedAddress
+								)
+								finishBottomSheetActivity()
+							}
 						}
 					}
 				}

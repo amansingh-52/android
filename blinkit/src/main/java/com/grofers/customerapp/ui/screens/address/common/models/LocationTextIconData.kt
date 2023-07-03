@@ -12,6 +12,7 @@ data class LocationTextIconData(
 	var icon: ZIconData? = null,
 	val itemType: Int,
 	val layoutConfigData: LayoutConfigData = LayoutConfigData(),
+	val iconLayoutConfigData: LayoutConfigData = LayoutConfigData(),
 	val bgResId: Int? = null,
 	val showSeparator: Boolean = false
 ): Serializable, RecyclerViewDataInterface {

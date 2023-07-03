@@ -161,7 +161,6 @@ abstract class BaseLocationActivity<VB: ViewBinding>: BaseActivity<VB>(), Notice
 	}
 
 	private fun requestLocation() {
-		deviceLocationResultCallback?.showLoader()
 		DeviceLocation.fetchDeviceLocation(
 			this, deviceLocationResultCallback, locationUpdateType, locationConfigs, isSkipCachedLocationUsage()
 		)
