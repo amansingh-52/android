@@ -13,7 +13,10 @@
 								"button_data": {
 									"size": "large",
 									"type": "solid",
-									"text": "Proceed",
+									"text": "Next",
+									"suffix_icon": {
+										"code": "e875"
+									},
 									"click_action": {
 										"blinkit_deeplink": {
 											"url": "grofers://cart"
