@@ -12,7 +12,10 @@ import android.view.LayoutInflater
 import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.activity.viewModels
+import androidx.lifecycle.DefaultLifecycleObserver
+import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -52,7 +55,6 @@ import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
-import com.blinkit.blinkitCommonsKit.utils.BackgroundServiceManager
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.NotificationPermissionState
 import com.blinkit.blinkitCommonsKit.utils.ScreenMetricsHelper
@@ -186,13 +188,15 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(
-		this,
+	override val permissionRequester = BasePermissionRequester(this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
 	private var intentDeeplink: String? = null
 	private var processedDeeplink: String? = null
+	private val resumedFromBackgroundLd = MutableLiveData(false)
+	private var _isInBackground = false
+	private var _appBackgroundTs = Long.MAX_VALUE
 
 	private val homeViewModel by viewModels<HomeViewModel>()
 
@@ -206,6 +210,24 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		getDeviceLocationResultCallback(
 			FetchConfigState.IN_SESSION_LOCATION_FETCH, FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE
 		)
+	}
+
+	private val backgroundToForegroundObserver by lazy {
+		object: DefaultLifecycleObserver {
+			override fun onStart(owner: LifecycleOwner) {
+				super.onStart(owner)
+				if (_isInBackground) {
+					checkAndRefreshHome()
+					_isInBackground = false
+				}
+			}
+
+			override fun onStop(owner: LifecycleOwner) {
+				super.onStop(owner)
+				_isInBackground = true
+				_appBackgroundTs = System.currentTimeMillis()
+			}
+		}
 	}
 
 	private fun getDeviceLocationResultCallback(
@@ -300,8 +322,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		updateAerobarVisibility()
 	}
 
-	private fun checkAndRefreshHome(isResumedFromBackground: Boolean) {
-		if (isResumedFromBackground && System.currentTimeMillis() - BackgroundServiceManager.appBackgroundTs >= AppRefreshHelper.DEFAULT_REFRESH_TIME) {
+	private fun checkAndRefreshHome() {
+		if (System.currentTimeMillis() - _appBackgroundTs >= AppRefreshHelper.DEFAULT_REFRESH_TIME) {
 			supportFragmentManager.removeAllDialogFragments()
 			QuickDeliveryLib.quickDeliverySDKCallback.openHomeScreen(
 				this, hashMapOf(SESSION_LOCATION_REFRESH to true)
@@ -649,9 +671,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 			}
 		})
 
-		BackgroundServiceManager.isResumedFromBackgroundLd.observe(ProcessLifecycleOwner.get()) { isResumedFromBackground ->
-			checkAndRefreshHome(isResumedFromBackground)
-		}
+		ProcessLifecycleOwner.get().lifecycle.addObserver(backgroundToForegroundObserver)
 	}
 
 	private fun handleNonServiceableCase() {
