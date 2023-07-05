@@ -13,7 +13,10 @@
 								"button_data": {
 									"size": "large",
 									"type": "solid",
-									"text": "Proceed",
+									"text": "Next",
+									"suffix_icon": {
+										"code": "e875"
+									},
 									"click_action": {
 										"blinkit_deeplink": {
 											"url": "grofers://cart"
@@ -354,6 +357,10 @@
 										"type": "grey"
 									}
 								},
+								"layout_config": {
+									"padding_left": 0,
+									"padding_right": 0
+								},
 								"image_url": "https://cdn.grofers.com/assets/eta-icons/30-mins-filled.png"
 							},
 							"widget_type": "cart_shipment_data"
@@ -402,6 +409,10 @@
 										"tint": "600",
 										"type": "grey"
 									}
+								},
+								"layout_config": {
+									"padding_left": 0,
+									"padding_right": 0
 								},
 								"image_url": "https://cdn.grofers.com/assets/eta-icons/30-mins-filled.png"
 							},
