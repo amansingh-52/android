@@ -108,6 +108,10 @@ import com.grofers.quickdelivery.service.database.cart.CartItem
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
 import com.grofers.quickdelivery.ui.pagetransformer.transformers.cart_preview.CartPreviewPageTransformer
 import com.library.zomato.jumbo2.Jumbo
+import com.pluto.Pluto
+import com.pluto.plugins.exceptions.PlutoExceptions
+import com.pluto.plugins.exceptions.PlutoExceptionsPlugin
+import com.pluto.plugins.layoutinspector.PlutoLayoutInspectorPlugin
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.commons.common.CoreKitMainAppCommunicator
 import com.zomato.commons.helpers.getSafely
@@ -195,6 +199,9 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			functionList.joinAll()
 		}
+
+		// "appLifecycle" object is registered for activity lifecycle callbacks therefore on main thread
+		initPluto()
 
 		stopTrace(ApplicationOnCreate.NAME)
 
@@ -608,6 +615,21 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			LeakCanaryInitializer.configureLeakCanary()
 		}
 	}
+
+	private fun initPluto() {
+		if (HostAppHelper.isLoggingEnabled()) {
+			if (BuildConfig.DEBUG) {
+				Pluto
+					.Installer(this)
+					.addPlugin(PlutoExceptionsPlugin("exceptions"))
+					.addPlugin(PlutoLayoutInspectorPlugin("layout-inspector"))
+					.install()
+			} else {
+				Pluto.Installer(this).addPlugin(PlutoExceptionsPlugin("exceptions")).install()
+			}
+		}
+	}
+
 
 	private fun initChat() {
 		ChatSdk.initialize(this, ZomatoChatSdkImpl())
