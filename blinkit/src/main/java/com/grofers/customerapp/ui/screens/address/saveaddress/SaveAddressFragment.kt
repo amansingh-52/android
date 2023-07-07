@@ -217,7 +217,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 	}
 
 	override fun getTheme(): Int {
-		return R.style.SaveAddressBottomSheetTheme
+		return R.style.CustomBottomSheetThemeColor600
 	}
 
 	private fun setClickListeners() {
