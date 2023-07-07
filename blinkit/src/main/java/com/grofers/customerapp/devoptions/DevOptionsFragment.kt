@@ -19,15 +19,20 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues.PREPROD_DEFAULT_ID
+import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.logoutCall.AppLogout
 import com.grofers.customerapp.databinding.DeeplinkFragmentBinding
 import com.grofers.customerapp.databinding.LayoutDevOptionsBinding
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.zomato.chatsdk.chatuikit.helpers.hideKeyboard
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.getScreenWidth
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import payments.zomato.setText
 import kotlin.system.exitProcess
 
@@ -79,7 +84,9 @@ class DevOptionsFragment: DialogFragment() { companion object {
 		binding.submitBtn.setOnClickListener {
 			val activity: Activity? = activity
 			if (activity != null) {
-				LoginSignUpUtils.logoutUser(true)
+				CoroutineScope(Dispatchers.IO).launch(ExceptionHandlerHelper.defaultExceptionHandler) {
+					AppLogout.logoutUser(true)
+				}
 				saveEnvironment()
 				LeakCanaryInitializer.configureLeakCanary()
 				val intent = activity.packageManager.getLaunchIntentForPackage(activity.packageName)
