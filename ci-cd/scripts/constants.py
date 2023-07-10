@@ -63,6 +63,12 @@ BRANCH_CUT_SUB_REPOSITORY_PR_BODY_TEMPLATE = """# Summary
 {0}"""
 
 #
+# Version Validity
+#
+RELEASE_TRACK_BETA = "beta"
+RELEASE_TRACK_PROD = "production"
+
+#
 # Release Utils
 #
 BETA_RELEASE_PATTERN = "beta"
@@ -75,10 +81,10 @@ PULL_REQUEST_PATTERN = "\((#\d+)\)"
 # Message Validity
 #
 INVALID_CHANGELOG_MESSAGE_LIST = [
-    'merge', 'merging', 'conflict', 'sync',
-    'version bump', 'bump version',
-    'branch cut',
-    'ci cd', 'ci-cd'
+	'merge', 'merging', 'conflict', 'sync',
+	'version bump', 'bump version',
+	'branch cut',
+	'ci cd', 'ci-cd'
 ]
 
 VALID_MESSAGE_TEAM_IDENTIFIERS = ['PF', 'FEED', 'PLP', 'SLP', 'PDP', 'CART', 'POX', 'OTHER']
