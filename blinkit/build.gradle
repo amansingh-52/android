@@ -280,7 +280,7 @@ dependencies {
 
 	// Test Libs
 	testImplementation 'junit:junit:4.13.2'
-  androidTestImplementation("androidx.test.ext:junit:${rootConfiguration.jUnitExtVersion}")
+    androidTestImplementation("androidx.test.ext:junit:${rootConfiguration.jUnitExtVersion}")
 	androidTestImplementation("androidx.test.espresso:espresso-core:${rootConfiguration.espressoVersion}")
 	implementation("androidx.profileinstaller:profileinstaller:${rootConfiguration.profileInstallerVersion}")
 
