@@ -131,6 +131,12 @@ android {
 
 			dimension "environment"
 
+			dependencies {
+				devImplementation 'com.plutolib:pluto:2.1.3'
+				devImplementation 'com.plutolib.plugins:exceptions:2.1.3'
+				devImplementation 'com.plutolib.plugins:layout-inspector:2.1.3'
+			}
+
 			proguardFiles 'devrelease-proguard-rules.pro'
 
 			buildConfigField("boolean", "ENABLE_VARYS", "true")
@@ -274,7 +280,20 @@ dependencies {
 
 	// Test Libs
 	testImplementation 'junit:junit:4.13.2'
-	androidTestImplementation("androidx.test.ext:junit:${rootConfiguration.jUnitExtVersion}")
+  androidTestImplementation("androidx.test.ext:junit:${rootConfiguration.jUnitExtVersion}")
 	androidTestImplementation("androidx.test.espresso:espresso-core:${rootConfiguration.espressoVersion}")
 	implementation("androidx.profileinstaller:profileinstaller:${rootConfiguration.profileInstallerVersion}")
+
+	debugImplementation 'com.plutolib:pluto:2.1.3'
+	debugImplementation 'com.plutolib.plugins:exceptions:2.1.3'
+	debugImplementation 'com.plutolib.plugins:layout-inspector:2.1.3'
+	releaseImplementation 'com.plutolib:pluto-no-op:2.1.3'
+	releaseImplementation 'com.plutolib.plugins:exceptions-no-op:2.1.3'
+	releaseImplementation 'com.plutolib.plugins:layout-inspector-no-op:2.1.3'
+}
+
+configurations.devImplementation {
+	exclude group: 'com.plutolib', module: 'pluto-no-op'
+	exclude group: 'com.plutolib.plugins', module: 'exceptions-no-op'
+	exclude group: 'com.plutolib.plugins', module: 'layout-inspector-no-op'
 }

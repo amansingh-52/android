@@ -123,7 +123,7 @@ ext {
 	branchVersion = '5.1.0'
 	placesVersion = '3.0.0'
 	gradleToolsVersion = '3.4.2'
-	paymentSDK = '2.5.3.5'
+	paymentSDK = '2.5.3.9'
 	imageLoaderVersion = '1.4.1'
 	jumbo2Version = '2.2.3'
 	mqttVersion = '0.4.2'
