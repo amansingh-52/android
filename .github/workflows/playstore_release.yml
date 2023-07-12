@@ -156,6 +156,10 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r ci-cd/py_requirements.txt
 
+      - name: Fail if version is incorrect
+        run: |
+          python ci-cd/scripts/check_version_validity.py
+
       - name: Fail if release is not required
         run: |
           python ci-cd/scripts/is_release_required.py
