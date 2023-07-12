@@ -22,7 +22,7 @@ PR_TITLE_PATTERN = '([A-Z-]+) \| (.*) '
 
 PR_TEAM_IDENTIFIER_PATTERN = '([A-Z-]+) \|'
 
-PR_VALID_TEAM_IDENTIFIERS = ['CI-CD', 'PF', 'FEED', 'PLP', 'SLP', 'PDP', 'CART', 'POX', 'OTHER']
+PR_VALID_TEAM_IDENTIFIERS = ['CI-CD', 'PF', 'FEED', 'PLP', 'SLP', 'PDP', 'CART', 'POX', 'PAAS', 'OTHER']
 
 #
 # GitHub Utils
@@ -87,7 +87,7 @@ INVALID_CHANGELOG_MESSAGE_LIST = [
 	'ci cd', 'ci-cd'
 ]
 
-VALID_MESSAGE_TEAM_IDENTIFIERS = ['PF', 'FEED', 'PLP', 'SLP', 'PDP', 'CART', 'POX', 'OTHER']
+VALID_MESSAGE_TEAM_IDENTIFIERS = ['PF', 'FEED', 'PLP', 'SLP', 'PDP', 'CART', 'POX', 'PAAS', 'OTHER']
 
 #
 # GitHub Releases
@@ -116,7 +116,7 @@ SLACK_JIRA_ID_URL_PATTERN = "<https://grofers.atlassian.net/browse/{0}|{0}>"
 SLACK_TEAM_IDENTIFIER_MAPPING = [('PF', '*:computer: PLATFORM*'), ('FEED', '*:house: FEED & LAYOUT*'),
                                  ('PLP', '*:scroll: PRODUCT LISTING*'), ('SLP', '*:mag_right: SEARCH LISTING*'),
                                  ('PDP', '*:apple: PRODUCT DETAILS*'), ('CART', '*:shopping_trolley: CART & PAYMENT*'),
-                                 ('POX', '*:world_map: POST ORDER*'), ('OTHER', '*:technologist: OTHERS*')]
+                                 ('POX', '*:world_map: POST ORDER*'), ('PAAS', '*:printer: PAAS*'), ('OTHER', '*:technologist: OTHERS*')]
 
 SLACK_FILE_PATH_GLOBS = ['**/build/outputs/apk/**/**/*.apk']
 
