@@ -186,6 +186,9 @@ class RemoteConfigUtils {
 		}
 	}
 
+	val isViewCachingEnabled: Boolean
+		get() = firebaseRemoteConfig?.getBoolean(Parameters.IS_VIEW_CACHING_ENABLED) ?: false
+
 	fun getConfigJsonString(parameterName: String?): String? =
 		parameterName?.let { firebaseRemoteConfig?.getString(it) }
 
@@ -216,5 +219,6 @@ class RemoteConfigUtils {
 		const val NON_SUPPORTED_BLINKIT_DEEPLINKS = "non_supported_blinkit_deeplinks"
 		const val SPLASH_TYPE = "splash_type"
 		const val PRINT_COMPRESSION_CONFIG = "print_compression_config"
+		const val IS_VIEW_CACHING_ENABLED = "is_view_caching_enabled"
 	}
 }

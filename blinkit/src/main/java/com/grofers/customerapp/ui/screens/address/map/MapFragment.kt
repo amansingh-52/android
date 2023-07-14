@@ -37,6 +37,7 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBarData
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
+import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
@@ -567,7 +568,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	private fun openAddEditAddressBottomSheet() {
 		val dialogFragment = SaveAddressFragment()
 		dialogFragment.arguments = AddressUtils.getAddressBundle(_curAddress, _mapEntrySource, displayHeuristicsModel)
-		dialogFragment.show(childFragmentManager, "map")
+		dialogFragment.showSafely(childFragmentManager, "map")
 	}
 
 	private fun setObservers() {

@@ -52,6 +52,12 @@ import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.PromptType
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
+import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper
+import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper.ViewCacheData
+import com.blinkit.blinkitCommonsKit.ui.cache.helpers.HeaderCacheHelper
+import com.blinkit.blinkitCommonsKit.ui.cache.helpers.ProductCardTypeUnboundedCacheHelper
+import com.blinkit.blinkitCommonsKit.ui.cache.helpers.PromiseTimeCacheHelper
+import com.blinkit.blinkitCommonsKit.ui.cache.helpers.SearchBarCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
@@ -60,10 +66,14 @@ import com.blinkit.blinkitCommonsKit.utils.NotificationPermissionState
 import com.blinkit.blinkitCommonsKit.utils.ScreenMetricsHelper
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
+import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppRefresh
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState.LOADING
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger.MANUAL_LOCATION_CHANGE
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.blinkit.blinkitCommonsKit.utils.extensions.removeAllDialogFragments
+import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.blinkit.blinkitCommonsKit.utils.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
@@ -188,7 +198,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(this,
+	override val permissionRequester = BasePermissionRequester(
+		this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -199,6 +210,15 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private var _appBackgroundTs = Long.MAX_VALUE
 
 	private val homeViewModel by viewModels<HomeViewModel>()
+
+	private val viewCacheDataList by lazy {
+		listOf(
+			ViewCacheData(ProductCardTypeUnboundedCacheHelper(), 9),
+			ViewCacheData(HeaderCacheHelper(), 5),
+			ViewCacheData(PromiseTimeCacheHelper(), 1),
+			ViewCacheData(SearchBarCacheHelper(), 1),
+		)
+	}
 
 	private val appLaunchLocationResultCallback by lazy {
 		getDeviceLocationResultCallback(
@@ -273,7 +293,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 					DEEPLINK_MODEL,
 					SearchAddressActivityModel(starterConfig = AddressUtils.getSearchActivityConfig(AddressSelectionType.SOURCE_LOCATION_FETCHING_FAILURE))
 				)
-			}).show(supportFragmentManager, SEARCH_ADDRESS_BOTTOM_SHEET_TAG)
+			}).showSafely(supportFragmentManager, SEARCH_ADDRESS_BOTTOM_SHEET_TAG)
 		}
 	}
 
@@ -541,6 +561,12 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		defaultNavigationBarColor = window.navigationBarColor
 		window.navigationBarColor = ResourceUtils.getColor(R.color.splash_color)
 		splashUtils.startSplash(this, binding.splash, this)
+
+		val isViewCachingEnabled = remoteConfigUtils.isViewCachingEnabled
+		Timber.i("View Caching Enabled: $isViewCachingEnabled")
+		if (isViewCachingEnabled) {
+			ViewListCacheHelper.cache(this, viewCacheDataList, lifecycleScope)
+		}
 	}
 
 	private fun setUpObservers() {
@@ -595,9 +621,14 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 		lifecycleScope.launch {
 			AddressUtils.getAppAddressRefreshFlow().collectLatest {
-				fetchFeedAndConfigs(
-					it.fetchConfigState, it.selectedAddress, true
+				AppRefreshHelper.triggerAppRefresh(
+					MANUAL_LOCATION_CHANGE, LocationAndAddressAppRefresh(
+						AddressAndLocationHelper.getSelectedAppLocation(),
+						AddressAndLocationHelper.getCurrentAddress(),
+						LOADING
+					)
 				)
+				fetchFeedAndConfigs(it.fetchConfigState, it.selectedAddress, true)
 			}
 		}
 
@@ -880,7 +911,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 	private fun startOnboardingAddressBottomSheet() {
 		binding.shimmerBackground.visibility = View.VISIBLE
-		LocationSearchFragment().show(supportFragmentManager, "location")
+		LocationSearchFragment().showSafely(supportFragmentManager, "location")
 	}
 
 	private fun onFeedShown() {
@@ -955,6 +986,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		BlinkitAnalyticsLibCommunicatorImpl.onDestroy()
 		AeroBar.removeAeroBarObservables(this)
 		AeroBarV2.removeAeroBarObservables(this)
+		ViewListCacheHelper.clear(viewCacheDataList)
 	}
 
 	override fun onAeroBarAboutToBeShown() {

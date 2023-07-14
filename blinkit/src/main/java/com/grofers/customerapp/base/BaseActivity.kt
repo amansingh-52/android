@@ -15,6 +15,7 @@ import androidx.fragment.app.Fragment
 import androidx.viewbinding.ViewBinding
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
+import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.google.android.gms.appindexing.AppIndex
 import com.google.android.gms.common.ConnectionResult
 import com.google.android.gms.common.api.GoogleApiClient
@@ -43,8 +44,6 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 	var isActivityStopped = false
 		protected set
 	private var activityDestroyed = false
-	var isInstanceStateRestored = false
-		private set
 	private var screenEntrySource: String? = null
 	protected var fragmentContainerID = 0
 	protected var mGoogleApiClient: GoogleApiClient? = null
@@ -55,7 +54,6 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 		super.onCreate(savedInstanceState)
 		if (savedState == null) savedState = intent.extras
 		populateAttrsFromBundle(savedState)
-		isInstanceStateRestored = true
 	}
 
 	private fun populateAttrsFromBundle(savedInstanceState: Bundle?) {
@@ -97,7 +95,6 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 
 	override fun onStart() {
 		super.onStart()
-		isInstanceStateRestored = true
 		activityDestroyed = false
 		isActivityStopped = false
 	}
@@ -108,12 +105,10 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 
 	override fun onPostResume() {
 		super.onPostResume()
-		isInstanceStateRestored = true
 	}
 
 	override fun onStop() {
 		isActivityStopped = true
-		isInstanceStateRestored = false
 		super.onStop()
 	}
 
@@ -121,16 +116,14 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 		super.onSaveInstanceState(outState)
 		outState.putString(CommonLib.BundleConstants.SCREEN_UUID, uniqueId)
 		outState.putString(CommonLib.BundleConstants.ENTRY_SOURCE, screenEntrySource)
-		isInstanceStateRestored = false
 	}
 
 	override fun onRestoreInstanceState(savedInstanceState: Bundle) {
 		super.onRestoreInstanceState(savedInstanceState)
-		isInstanceStateRestored = true
 	}
 
 	override fun loadFragment(bundle: Bundle?, fragmentId: Int, tag: String?) {
-		if (!isInstanceStateRestored) return
+		if (supportFragmentManager.isStateSaved) return
 		when (fragmentId) {
 			ID_DEEPLINK_NOT_VALID -> {
 			}
@@ -155,7 +148,7 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 	}
 
 	fun showDialog(dialogFragment: DialogFragment, tag: String?) {
-		if (canHandleFragmentTransaction() && !dialogFragment.isAdded) dialogFragment.show(
+		if (!dialogFragment.isAdded) dialogFragment.showSafely(
 			supportFragmentManager, tag
 		)
 	}
@@ -258,10 +251,6 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 	override fun onConnected(bundle: Bundle?) {}
 	override fun onConnectionSuspended(i: Int) {}
 	override fun onConnectionFailed(connectionResult: ConnectionResult) {}
-
-	protected fun canHandleFragmentTransaction(): Boolean {
-		return !CommonUtils.checkIfActivityIsDestroyed(this) && isInstanceStateRestored
-	}
 
 	companion object {
 
