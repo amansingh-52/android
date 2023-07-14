@@ -25,7 +25,9 @@ import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.models.AppRefreshData
 import com.blinkit.blinkitCommonsKit.utils.enumValueOrNull
+import com.blinkit.blinkitCommonsKit.utils.extensions.FragmentStackMethod.REPLACE
 import com.blinkit.blinkitCommonsKit.utils.extensions.getQueryParams
+import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -325,36 +327,30 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 		currentId = fragmentId
 		when (fragmentId) {
 			ID_NU_LOGIN -> {
-				if (canHandleFragmentTransaction()) {
-					val fragment = FragmentLogin()
-					phone?.let { bundle?.putString(CommonLib.BundleConstants.PHONE, it) }
-					fragment.arguments = bundle
-					supportFragmentManager.beginTransaction().replace(R.id.login_container, fragment, tag).commit()
-				}
+				val fragment = FragmentLogin()
+				phone?.let { bundle?.putString(CommonLib.BundleConstants.PHONE, it) }
+				fragment.arguments = bundle
+				supportFragmentManager.openFragment(fragment, R.id.login_container, REPLACE, false, tag)
 			}
 			ID_COMPLETE_REGISTRATION -> {
-				if (canHandleFragmentTransaction()) {
-					verificationBundle = bundle
-					val fragment = FragmentCompleteRegistration()
-					fragment.setConfigureStatusBarCallback(this)
-					bundle?.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
-					bundle?.putBoolean(
-						CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, oneTapOtpRequest
-					)
-					fragment.arguments = bundle
-					getForwardAnimatedFragmentTransaction(
-						supportFragmentManager
-					).replace(R.id.login_container, fragment, tag).addToBackStack(tag).commit()
-				}
+				verificationBundle = bundle
+				val fragment = FragmentCompleteRegistration()
+				fragment.setConfigureStatusBarCallback(this)
+				bundle?.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
+				bundle?.putBoolean(
+					CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, oneTapOtpRequest
+				)
+				fragment.arguments = bundle
+				getForwardAnimatedFragmentTransaction(
+					supportFragmentManager
+				).replace(R.id.login_container, fragment, tag).addToBackStack(tag).commit()
 			}
 			ID_ABOUT_US_DETAIL -> {
-				if (canHandleFragmentTransaction()) {
-					val url = bundle?.getString(CommonLib.BundleConstants.URL)
-					url?.let {
-						ChromeCustomTab.openCustomTab(
-							url, this, remoteConfigUtils = remoteConfigUtils
-						)
-					}
+				val url = bundle?.getString(CommonLib.BundleConstants.URL)
+				url?.let {
+					ChromeCustomTab.openCustomTab(
+						url, this, remoteConfigUtils = remoteConfigUtils
+					)
 				}
 			}/*
             CommonLib.ID_SERVER_ERROR ->

@@ -87,7 +87,7 @@ class SearchAddressActivity: BaseLocationActivity<ActivitySearchAddressBinding>(
 
 	private fun openAddressBottomSheet(bundle: Bundle? = null) {
 		supportFragmentManager.openBottomSheet(
-			SearchAddressBottomSheet.newInstance(bundle ?: intent.extras), SEARCH_ADDRESS_TAG
+			this, SearchAddressBottomSheet.newInstance(bundle ?: intent.extras), SEARCH_ADDRESS_TAG
 		)
 	}
 

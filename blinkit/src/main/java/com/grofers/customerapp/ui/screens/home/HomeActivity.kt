@@ -73,6 +73,7 @@ import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigge
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.blinkit.blinkitCommonsKit.utils.extensions.removeAllDialogFragments
+import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.blinkit.blinkitCommonsKit.utils.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
@@ -292,7 +293,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 					DEEPLINK_MODEL,
 					SearchAddressActivityModel(starterConfig = AddressUtils.getSearchActivityConfig(AddressSelectionType.SOURCE_LOCATION_FETCHING_FAILURE))
 				)
-			}).show(supportFragmentManager, SEARCH_ADDRESS_BOTTOM_SHEET_TAG)
+			}).showSafely(supportFragmentManager, SEARCH_ADDRESS_BOTTOM_SHEET_TAG)
 		}
 	}
 
@@ -910,7 +911,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 	private fun startOnboardingAddressBottomSheet() {
 		binding.shimmerBackground.visibility = View.VISIBLE
-		LocationSearchFragment().show(supportFragmentManager, "location")
+		LocationSearchFragment().showSafely(supportFragmentManager, "location")
 	}
 
 	private fun onFeedShown() {
