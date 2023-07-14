@@ -60,7 +60,10 @@ import com.blinkit.blinkitCommonsKit.utils.NotificationPermissionState
 import com.blinkit.blinkitCommonsKit.utils.ScreenMetricsHelper
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
+import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppRefresh
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState.LOADING
+import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger.MANUAL_LOCATION_CHANGE
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.blinkit.blinkitCommonsKit.utils.extensions.removeAllDialogFragments
@@ -188,7 +191,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(this,
+	override val permissionRequester = BasePermissionRequester(
+		this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -595,6 +599,13 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 		lifecycleScope.launch {
 			AddressUtils.getAppAddressRefreshFlow().collectLatest {
+				AppRefreshHelper.triggerAppRefresh(
+					MANUAL_LOCATION_CHANGE, LocationAndAddressAppRefresh(
+						AddressAndLocationHelper.getSelectedAppLocation(),
+						AddressAndLocationHelper.getCurrentAddress(),
+						LOADING
+					)
+				)
 				fetchFeedAndConfigs(
 					it.fetchConfigState, it.selectedAddress, true
 				)
