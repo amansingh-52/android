@@ -620,14 +620,14 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		}
 
 		lifecycleScope.launch {
-			AppRefreshHelper.triggerAppRefresh(
-				MANUAL_LOCATION_CHANGE, LocationAndAddressAppRefresh(
-					AddressAndLocationHelper.getSelectedAppLocation(),
-					AddressAndLocationHelper.getCurrentAddress(),
-					LOADING
-				)
-			)
 			AddressUtils.getAppAddressRefreshFlow().collectLatest {
+				AppRefreshHelper.triggerAppRefresh(
+					MANUAL_LOCATION_CHANGE, LocationAndAddressAppRefresh(
+						AddressAndLocationHelper.getSelectedAppLocation(),
+						AddressAndLocationHelper.getCurrentAddress(),
+						LOADING
+					)
+				)
 				fetchFeedAndConfigs(it.fetchConfigState, it.selectedAddress, true)
 			}
 		}
