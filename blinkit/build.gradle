@@ -14,11 +14,11 @@ def final defaultApplicationId = "com.grofers.customerapp"
 def final litApplicationId = "com.grofers.customerapp.lit"
 def final debugAppSuffix = ".staging"
 
-// Ex: (280150373) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 036/037 | PATCH VERSION: 3
+// Ex: (280150411) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 040/041 | PATCH VERSION: 1
 def final versionPrefix = 28
 def final versionMajor = 15
-def final versionMinor = 37
-def final versionPatch = 3
+def final versionMinor = 41
+def final versionPatch = 1
 
 def appVersionCode = versionPrefix * 10000000 + versionMajor * 10000 + versionMinor * 10 + versionPatch
 def appVersionName = "${versionMajor}.${versionMinor}.${versionPatch}"
@@ -130,6 +130,12 @@ android {
 			getIsDefault().set(true)
 
 			dimension "environment"
+
+			dependencies {
+				devImplementation 'com.plutolib:pluto:2.1.3'
+				devImplementation 'com.plutolib.plugins:exceptions:2.1.3'
+				devImplementation 'com.plutolib.plugins:layout-inspector:2.1.3'
+			}
 
 			proguardFiles 'devrelease-proguard-rules.pro'
 
@@ -274,7 +280,20 @@ dependencies {
 
 	// Test Libs
 	testImplementation 'junit:junit:4.13.2'
-	androidTestImplementation("androidx.test.ext:junit:${rootConfiguration.jUnitExtVersion}")
+    androidTestImplementation("androidx.test.ext:junit:${rootConfiguration.jUnitExtVersion}")
 	androidTestImplementation("androidx.test.espresso:espresso-core:${rootConfiguration.espressoVersion}")
 	implementation("androidx.profileinstaller:profileinstaller:${rootConfiguration.profileInstallerVersion}")
+
+	debugImplementation 'com.plutolib:pluto:2.1.3'
+	debugImplementation 'com.plutolib.plugins:exceptions:2.1.3'
+	debugImplementation 'com.plutolib.plugins:layout-inspector:2.1.3'
+	releaseImplementation 'com.plutolib:pluto-no-op:2.1.3'
+	releaseImplementation 'com.plutolib.plugins:exceptions-no-op:2.1.3'
+	releaseImplementation 'com.plutolib.plugins:layout-inspector-no-op:2.1.3'
+}
+
+configurations.devImplementation {
+	exclude group: 'com.plutolib', module: 'pluto-no-op'
+	exclude group: 'com.plutolib.plugins', module: 'exceptions-no-op'
+	exclude group: 'com.plutolib.plugins', module: 'layout-inspector-no-op'
 }

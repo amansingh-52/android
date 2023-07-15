@@ -60,12 +60,6 @@
      private javax.net.ssl.SSLSocketFactory delegate;
 }
 
-# Prevent proguard from stripping interface information from TypeAdapterFactory,
-# JsonSerializer, JsonDeserializer instances (so they can be used in @JsonAdapter)
--keep class * implements com.google.gson.TypeAdapterFactory
--keep class * implements com.google.gson.JsonSerializer
--keep class * implements com.google.gson.JsonDeserializer
-
 -keepattributes Exceptions, InnerClasses
 
 -keep public class com.application.zomato.newRestaurant.editorialReview.model.data.** {
@@ -96,10 +90,6 @@
 -optimizations !method/removal/parameter,code/simplification/variable,method/inlining/*
 # To broaden access modifiers of classes and class members
 -allowaccessmodification
-
-# gson
--keep class sun.misc.Unsafe { *; }
--keep class com.google.gson.examples.android.model.** { *; }
 
 -dontwarn okhttp3.**
 -dontwarn okio.**
@@ -161,12 +151,6 @@
 
 # Need this for now as R8 crashes the app with no-args constructor exception while parsing the json string into model classes
 -keepclassmembers,allowobfuscation class * {public <init>(...);}
-
-# Require this rule to keep classes unobfuscated having serializable fields ( @Serializable annotated)
--keepclassmembers,allowobfuscation class * {
- @com.google.gson.annotations.SerializedName <fields>;
-
-}
 
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 -keepclasseswithmembers class * { native <methods>;
@@ -280,15 +264,6 @@
 -keepnames class okhttp3.internal.publicsuffix.PublicSuffixDatabase
 
 -keepattributes *Annotation*
-
-##---------------Begin: proguard configuration for Gson  ----------
-# Gson uses generic type information stored in a class file when working with fields. Proguard
-# removes such information by default, so configure it to keep all of it.
--keepattributes Signature
-
-# Gson specific classes
--keep class sun.misc.Unsafe { *; }
--keep class com.google.gson.stream.** { *; }
 
 -keepclassmembers enum * { *; }
 
@@ -531,12 +506,6 @@
 -dontwarn com.google.firebase.messaging.RemoteMessage
 -keep class com.google.firebase.messaging.RemoteMessage
 
-# Proguard config for GSON
-# Ref : https://google-gson.googlecode.com/svn/trunk/examples/android-proguard-example/proguard.cfg
-# Gson uses generic type information stored in a class file when working with fields. Proguard
-# removes such information by default, so configure it to keep all of it.
--keepattributes Signature
-
 # Proguard for Calligraphy
 # Keep calligraphy classes when calligraphy is included as a dependency
 -keep class uk.co.chrishenx.calligraphy.** { *; }
@@ -682,3 +651,38 @@
 }
 
 -dontwarn com.appsflyer.**
+
+
+##---------------Begin: proguard configuration for Gson  ----------
+# Gson uses generic type information stored in a class file when working with fields. Proguard
+# removes such information by default, so configure it to keep all of it.
+# Ref : https://github.com/google/gson/blob/main/examples/android-proguard-example/proguard.cfg
+-keepattributes Signature
+
+# For using GSON @Expose annotation
+-keepattributes *Annotation*
+
+# Gson specific classes
+-dontwarn sun.misc.**
+-keep class sun.misc.Unsafe { *; }
+-keep class com.google.gson.stream.** { *; }
+-keep class com.google.gson.examples.android.model.** { *; }
+
+# Prevent proguard from stripping interface information from TypeAdapter, TypeAdapterFactory,
+# JsonSerializer, JsonDeserializer instances (so they can be used in @JsonAdapter)
+-keep class * extends com.google.gson.TypeAdapter
+-keep class * implements com.google.gson.TypeAdapterFactory
+-keep class * implements com.google.gson.JsonSerializer
+-keep class * implements com.google.gson.JsonDeserializer
+
+# Prevent R8 from leaving Data object members always null
+# Require this rule to keep classes unobfuscated having serializable fields ( @Serializable annotated)
+-keepclassmembers,allowobfuscation class * {
+	@com.google.gson.annotations.SerializedName <fields>;
+}
+
+# Retain generic signatures of TypeToken and its subclasses with R8 version 3.0 and higher.
+-keep,allowobfuscation,allowshrinking class com.google.gson.reflect.TypeToken
+-keep,allowobfuscation,allowshrinking class * extends com.google.gson.reflect.TypeToken
+
+##---------------End: proguard configuration for Gson  ----------
