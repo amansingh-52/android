@@ -372,6 +372,10 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			}
 
 			override suspend fun getPrintCompressionConfigData() = remoteConfigUtils.getPrintCompressionConfigData()
+
+			override fun openAddAddressScreen(context: Context) {
+				AddressUtils.openAddAddressScreen(context)
+			}
 		}
 	}
 

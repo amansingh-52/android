@@ -8,6 +8,7 @@ import androidx.viewpager.widget.PagerAdapter
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsEvent
 import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.grofers.blinkitanalytics.ImpressionAnalytics.Companion.viewShown
+import com.grofers.blinkitanalytics.events.models.EventConstants.Key.Global.AEROBAR_ID
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.EventConstants.Key.Global.ORDER_STATE
 import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarData
@@ -52,8 +53,8 @@ class AeroBarPagerAdapterV2(private val context: Context): PagerAdapter() {
 	private fun trackAerobarShown(data: AeroBarData?) {
 		val eventProperties = HashMap<String, Any?>()
 		eventProperties[Constants.EVENT_NAME] = AnalyticsEvent.AerobarShown.event
-		eventProperties[ID] = data?.id ?: AnalyticsDefaultValue.STRING.value
 		eventProperties[ORDER_STATE] = data?.title ?: AnalyticsDefaultValue.STRING.value
+		eventProperties[AEROBAR_ID] = data?.id ?: AnalyticsDefaultValue.STRING.value
 		viewShown(eventProperties)
 	}
 

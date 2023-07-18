@@ -12,6 +12,7 @@ import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsEvent
 import com.blinkit.blinkitCommonsKit.tracking.Constants.CLICK_SOURCE
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.grofers.blinkitanalytics.InteractionAnalytics.trackClick
+import com.grofers.blinkitanalytics.events.models.EventConstants.Key.Global.AEROBAR_ID
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib.BundleConstants.RATING
 import com.grofers.customerapp.common.EventConstants.Key.Global.ORDER_STATE
@@ -379,9 +380,9 @@ class AeroBarItemViewHolderV2(private val root: View) {
 	private fun trackAerobarClicked(clickSource: String?) {
 		val eventProperties = HashMap<String, Any?>()
 		eventProperties[EVENT_NAME] = AnalyticsEvent.AerobarClicked.event
+		eventProperties[AEROBAR_ID] = currentData?.id ?: AnalyticsDefaultValue.STRING.value
 		eventProperties[CLICK_SOURCE] = clickSource ?: AnalyticsDefaultValue.STRING.value
 		eventProperties[ORDER_STATE] = currentData?.title ?: AnalyticsDefaultValue.STRING.value
-		eventProperties[ID] = currentData?.id ?: AnalyticsDefaultValue.STRING.value
 		trackClick(eventProperties)
 	}
 }
