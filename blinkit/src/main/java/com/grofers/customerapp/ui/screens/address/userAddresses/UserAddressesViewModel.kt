@@ -8,6 +8,7 @@ import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
@@ -38,9 +39,13 @@ class UserAddressesViewModel(private val apiLocationRepo: LocationRepo): BaseVie
 					userAddressList.addresses?.map {
 						it.showBackground = true
 						it.addressType = ViewHolderType.SAVED_LOCATION_ITEM
-						it.uiData?.shouldAnimate = (starterConfig.importedAddressIds.contains(it.id.toLong()))
+						it.uiData?.shouldAnimate = (starterConfig.importedAddressIds?.contains(it.id.toLong()) == true)
 					}
-					AddressUtils.reorderImportedAddressesAndTrack(userAddressList, starterConfig.importedAddressIds)
+					AddressUtils.reorderAddressesAndTrack(
+						userAddressList, starterConfig.importedAddressIds ?: listOf(
+							LocationHelper.getCurrentAddressId().toLong()
+						)
+					)
 					_loadingErrorOverlayDataType.postValue(
 						if (userAddressList.addresses.isNullOrEmpty()) LoadingErrorOverlayDataType.EMPTY(
 							getScreenType()

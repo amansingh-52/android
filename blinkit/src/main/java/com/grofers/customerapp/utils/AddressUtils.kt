@@ -36,15 +36,14 @@ import com.grofers.customerapp.ui.screens.address.common.models.ImportAddressBan
 import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIconData
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.common.models.SectionHeaderData
-import com.grofers.customerapp.ui.screens.address.common.models.SeeMoreData
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.map.models.DisplayHeuristicsModel
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.LocationWarningType
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
-import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource.QUICK_GROCERY_SCREEN
+import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
@@ -89,8 +88,6 @@ object AddressUtils {
 	fun getAppAddressRefreshFlow(): SharedFlow<AddressRefreshPayload> {
 		return appAddressRefreshFlow
 	}
-
-	const val MAX_SAVED_ADDRESS_TO_SHOW = 3
 
 	fun getDisplayString(address: Address?): String {
 		val displayString = arrayListOf<String>()
@@ -324,10 +321,6 @@ object AddressUtils {
 		)
 	)
 
-	val seeMoreItem: RecyclerViewDataInterface = SeeMoreData(
-		title = ResourceUtils.getString(BR.string.see_more_addresses)
-	)
-
 	val addNewAddressItem: RecyclerViewDataInterface = LocationTextIconData(
 		title = ZTextData.create(
 			textData = TextData(
@@ -509,21 +502,21 @@ object AddressUtils {
 		return text?.length !in 1 until CommonUtils.REQUIRED_PHONE_LENGTH
 	}
 
-	fun reorderImportedAddressesAndTrack(response: AddressList, importedAddressIds: List<Long>?) {
-		val importedAddressList = mutableListOf<Address>()
+	fun reorderAddressesAndTrack(response: AddressList, highlightedAddresses: List<Long>) {
+		val highlightedAddressList = mutableListOf<Address>()
 		val actualAddressList = mutableListOf<Address>()
 		val reorderedArray = mutableListOf<Address>()
 		response.addresses?.forEach { address ->
-			if (importedAddressIds?.find { it == address.id.toLong() } != null) {
-				importedAddressList.add(address)
+			if (highlightedAddresses.find { it == address.id.toLong() } != null) {
+				highlightedAddressList.add(address)
 			} else {
 				actualAddressList.add(address)
 			}
 		}
-		importedAddressList.forEach {
+		highlightedAddressList.forEach {
 			trackAddressAdded(it)
 		}
-		reorderedArray.addAll(importedAddressList)
+		reorderedArray.addAll(highlightedAddressList)
 		reorderedArray.addAll(actualAddressList)
 		response.addresses = reorderedArray
 	}
