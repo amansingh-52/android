@@ -44,6 +44,7 @@ import com.grofers.customerapp.ui.screens.address.searchAddress.LocationWarningT
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
+import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource.QUICK_GROCERY_SCREEN
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
@@ -260,6 +261,19 @@ object AddressUtils {
 	)
 
 	private fun getWarningType() = if (!LocationHelper.canFetchDeviceLocation()) LocationWarningType.DISABLED else null
+
+	fun openAddAddressScreen(context: Context, source: SearchAddressScreenSource? = QUICK_GROCERY_SCREEN) {
+		val location = LocationHelper.getPreviousLatLng()
+		openMapActivity(
+			context,
+			Address(
+				lat = location.latitude, lon = location.longitude
+			),
+			MapEntrySource.ADD_ADDRESS_WITH_REFRESH,
+			ResourceUtils.getString(com.grofers.customerapp.R.string.add_address),
+			searchAddressScreenSource = source
+		)
+	}
 
 	fun openSearchAddressScreenFromDeeplink(
 		context: Context,

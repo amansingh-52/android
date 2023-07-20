@@ -38,7 +38,7 @@ class ProfileViewModel @Inject constructor(
 
 	override fun onUserLogout() {}
 
-	override fun onAddressChange(locationAndAddress: LocationAndAddress) {}
+	override fun onAddressChanged(locationAndAddress: LocationAndAddress) {}
 
 	fun fetchLogoutResponse() {
 		viewModelScope.launch(exceptionLoggingCoroutineContext) {

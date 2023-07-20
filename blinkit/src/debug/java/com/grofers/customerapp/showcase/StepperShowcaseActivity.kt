@@ -13,9 +13,9 @@ import com.blinkit.blinkitCommonsKit.ui.customviews.stepper.constants.StepperSub
 import com.blinkit.blinkitCommonsKit.ui.customviews.stepper.constants.StepperSubtextPosition.OVERLAPPING
 import com.blinkit.blinkitCommonsKit.ui.customviews.stepper.interfaces.StepperInteraction
 import com.blinkit.blinkitCommonsKit.ui.customviews.stepper.models.StepperData
-import com.blinkit.blinkitCommonsKit.ui.customviews.stepper.models.StepperData.NonZeroCountConfig
+import com.blinkit.blinkitCommonsKit.ui.customviews.stepper.models.StepperData.NonZeroLayoutConfig
 import com.blinkit.blinkitCommonsKit.ui.customviews.stepper.models.StepperData.SubtextData
-import com.blinkit.blinkitCommonsKit.ui.customviews.stepper.models.StepperData.ZeroCountConfig
+import com.blinkit.blinkitCommonsKit.ui.customviews.stepper.models.StepperData.ZeroLayoutConfig
 import com.grofers.customerapp.databinding.ActivityStepperShowcaseBinding
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.FontName
@@ -55,8 +55,8 @@ class StepperShowcaseActivity: ViewBindingActivity<ActivityStepperShowcaseBindin
 				SMALL,
 				99,
 				100,
-				zeroCountConfig = ZeroCountConfig(style = FILL),
-				nonZeroCountConfig = NonZeroCountConfig(style = FILL)
+				zeroLayoutConfig = ZeroLayoutConfig(style = FILL),
+				nonZeroLayoutConfig = NonZeroLayoutConfig(style = FILL)
 			)
 		)
 		binding.stepperFillSmall.setInteraction(getStepperInteraction(binding.stepperFillSmall))
@@ -66,8 +66,8 @@ class StepperShowcaseActivity: ViewBindingActivity<ActivityStepperShowcaseBindin
 				MEDIUM,
 				0,
 				5,
-				zeroCountConfig = ZeroCountConfig(style = FILL),
-				nonZeroCountConfig = NonZeroCountConfig(style = OUTLINE)
+				zeroLayoutConfig = ZeroLayoutConfig(style = FILL),
+				nonZeroLayoutConfig = NonZeroLayoutConfig(style = OUTLINE)
 			)
 		)
 		binding.stepperFillMedium.setInteraction(getStepperInteraction(binding.stepperFillMedium))
@@ -77,8 +77,8 @@ class StepperShowcaseActivity: ViewBindingActivity<ActivityStepperShowcaseBindin
 				SMALL,
 				0,
 				5,
-				zeroCountConfig = ZeroCountConfig(style = OUTLINE),
-				nonZeroCountConfig = NonZeroCountConfig(style = OUTLINE)
+				zeroLayoutConfig = ZeroLayoutConfig(style = OUTLINE),
+				nonZeroLayoutConfig = NonZeroLayoutConfig(style = OUTLINE)
 			)
 		)
 		binding.stepperOutlineSmall.setInteraction(getStepperInteraction(binding.stepperOutlineSmall))
@@ -88,20 +88,20 @@ class StepperShowcaseActivity: ViewBindingActivity<ActivityStepperShowcaseBindin
 				MEDIUM,
 				0,
 				5,
-				zeroCountConfig = ZeroCountConfig(style = OUTLINE),
-				nonZeroCountConfig = NonZeroCountConfig(style = FILL)
+				zeroLayoutConfig = ZeroLayoutConfig(style = OUTLINE),
+				nonZeroLayoutConfig = NonZeroLayoutConfig(style = FILL)
 			)
 		)
 		binding.stepperOutlineMedium.setInteraction(getStepperInteraction(binding.stepperOutlineMedium))
 
 		binding.stepperCustomSmall.setData(
 			StepperData(
-				SMALL, 0, 5, zeroCountConfig = ZeroCountConfig(
+				SMALL, 0, 5, zeroLayoutConfig = ZeroLayoutConfig(
 					style = CUSTOM,
 					text = TextData("BUY NOW", color = ColorData(ColorName.CORN, VariationType.VARIATION_900)),
 					bgColor = ColorData(ColorName.CIDER, VariationType.VARIATION_50),
 					borderColor = ColorData(ColorName.CORN, VariationType.VARIATION_900),
-				), nonZeroCountConfig = NonZeroCountConfig(
+				), nonZeroLayoutConfig = NonZeroLayoutConfig(
 					style = CUSTOM,
 					text = TextData("5", color = ColorData(ColorName.CORN, VariationType.VARIATION_900)),
 					iconColor = ColorData(ColorName.CORN, VariationType.VARIATION_900),
@@ -114,12 +114,12 @@ class StepperShowcaseActivity: ViewBindingActivity<ActivityStepperShowcaseBindin
 
 		binding.stepperCustomMedium.setData(
 			StepperData(
-				MEDIUM, 0, 5, zeroCountConfig = ZeroCountConfig(
+				MEDIUM, 0, 5, zeroLayoutConfig = ZeroLayoutConfig(
 					style = CUSTOM,
 					text = TextData("BUY NOW", color = ColorData(ColorName.CORN, VariationType.VARIATION_900)),
 					bgColor = ColorData(ColorName.CIDER, VariationType.VARIATION_50),
 					borderColor = ColorData(ColorName.CORN, VariationType.VARIATION_900)
-				), nonZeroCountConfig = NonZeroCountConfig(
+				), nonZeroLayoutConfig = NonZeroLayoutConfig(
 					style = CUSTOM,
 					text = TextData(null, color = ColorData(ColorName.CORN, VariationType.VARIATION_900)),
 					iconColor = ColorData(ColorName.CORN, VariationType.VARIATION_900),
@@ -136,8 +136,8 @@ class StepperShowcaseActivity: ViewBindingActivity<ActivityStepperShowcaseBindin
 				0,
 				5,
 				true,
-				zeroCountConfig = ZeroCountConfig(style = FILL),
-				nonZeroCountConfig = NonZeroCountConfig(style = FILL)
+				zeroLayoutConfig = ZeroLayoutConfig(style = FILL),
+				nonZeroLayoutConfig = NonZeroLayoutConfig(style = FILL)
 			)
 		)
 		binding.stepperFillSmallFullWidth.setInteraction(getStepperInteraction(binding.stepperFillSmallFullWidth))
@@ -148,15 +148,15 @@ class StepperShowcaseActivity: ViewBindingActivity<ActivityStepperShowcaseBindin
 				0,
 				5,
 				true,
-				zeroCountConfig = ZeroCountConfig(style = OUTLINE),
-				nonZeroCountConfig = NonZeroCountConfig(style = OUTLINE)
+				zeroLayoutConfig = ZeroLayoutConfig(style = OUTLINE),
+				nonZeroLayoutConfig = NonZeroLayoutConfig(style = OUTLINE)
 			)
 		)
 		binding.stepperOutlineMediumFullWidth.setInteraction(getStepperInteraction(binding.stepperOutlineMediumFullWidth))
 
 		binding.stepperOutlineSmallSubtext.setData(
 			StepperData(
-				SMALL, 0, 5, zeroCountConfig = ZeroCountConfig(
+				SMALL, 0, 5, zeroLayoutConfig = ZeroLayoutConfig(
 					style = OUTLINE, subtext = SubtextData(
 						TextData(
 							"69 options",
@@ -164,7 +164,7 @@ class StepperShowcaseActivity: ViewBindingActivity<ActivityStepperShowcaseBindin
 							font = TextSizeData(FontName.MEDIUM, VariationType.VARIATION_50)
 						), OVERLAPPING
 					)
-				), nonZeroCountConfig = NonZeroCountConfig(
+				), nonZeroLayoutConfig = NonZeroLayoutConfig(
 					style = OUTLINE, subtext = SubtextData(
 						TextData(
 							"ABBA JABBA",
@@ -179,7 +179,7 @@ class StepperShowcaseActivity: ViewBindingActivity<ActivityStepperShowcaseBindin
 
 		binding.stepperFillMediumSubtext.setData(
 			StepperData(
-				MEDIUM, 0, 5, zeroCountConfig = ZeroCountConfig(
+				MEDIUM, 0, 5, zeroLayoutConfig = ZeroLayoutConfig(
 					style = FILL, subtext = SubtextData(
 						TextData(
 							"ABBA JABBA",
@@ -187,7 +187,7 @@ class StepperShowcaseActivity: ViewBindingActivity<ActivityStepperShowcaseBindin
 							font = TextSizeData(FontName.MEDIUM, VariationType.VARIATION_100)
 						), BOTTOM
 					)
-				), nonZeroCountConfig = NonZeroCountConfig(
+				), nonZeroLayoutConfig = NonZeroLayoutConfig(
 					style = FILL, subtext = SubtextData(
 						TextData(
 							"ABBA JABBA",
@@ -202,7 +202,7 @@ class StepperShowcaseActivity: ViewBindingActivity<ActivityStepperShowcaseBindin
 
 		binding.stepperCustomSmallWithSuffixIcon.setData(
 			StepperData(
-				SMALL, 0, 5, zeroCountConfig = ZeroCountConfig(
+				SMALL, 0, 5, zeroLayoutConfig = ZeroLayoutConfig(
 					style = CUSTOM,
 					text = TextData(
 						"BUY NOW",
@@ -215,7 +215,7 @@ class StepperShowcaseActivity: ViewBindingActivity<ActivityStepperShowcaseBindin
 					),
 					bgColor = ColorData(ColorName.CIDER, VariationType.VARIATION_50),
 					borderColor = ColorData(ColorName.CORN, VariationType.VARIATION_900),
-				), nonZeroCountConfig = NonZeroCountConfig(
+				), nonZeroLayoutConfig = NonZeroLayoutConfig(
 					style = CUSTOM,
 					text = TextData("5", color = ColorData(ColorName.CORN, VariationType.VARIATION_900)),
 					iconColor = ColorData(ColorName.CORN, VariationType.VARIATION_900),
@@ -228,7 +228,7 @@ class StepperShowcaseActivity: ViewBindingActivity<ActivityStepperShowcaseBindin
 
 		binding.stepperCustomMediumWithPrefixIcon.setData(
 			StepperData(
-				MEDIUM, 0, 5, zeroCountConfig = ZeroCountConfig(
+				MEDIUM, 0, 5, zeroLayoutConfig = ZeroLayoutConfig(
 					style = CUSTOM,
 					text = TextData(
 						"BUY NOW",
@@ -241,7 +241,7 @@ class StepperShowcaseActivity: ViewBindingActivity<ActivityStepperShowcaseBindin
 					),
 					bgColor = ColorData(ColorName.CIDER, VariationType.VARIATION_50),
 					borderColor = ColorData(ColorName.CORN, VariationType.VARIATION_900)
-				), nonZeroCountConfig = NonZeroCountConfig(
+				), nonZeroLayoutConfig = NonZeroLayoutConfig(
 					style = CUSTOM,
 					text = TextData(null, color = ColorData(ColorName.CORN, VariationType.VARIATION_900)),
 					iconColor = ColorData(ColorName.CORN, VariationType.VARIATION_900),

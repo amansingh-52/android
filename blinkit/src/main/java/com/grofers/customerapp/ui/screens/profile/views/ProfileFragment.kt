@@ -35,6 +35,7 @@ import com.blinkit.blinkitCommonsKit.ui.spacing.SpacingHelper
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.ShareUtils.PlayStore.openPlayStoreForBlinkit
 import com.blinkit.blinkitCommonsKit.utils.ShareUtils.PlayStore.shareApp
+import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandler
 import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandlerForResult
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -219,7 +220,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 							context?.let { shareApp(it) }
 						}
 						ITEM_FEEDING_INDIA_RECEIPT -> {
-							FeedingIndiaReceiptBottomSheet.getInstance().show(
+							FeedingIndiaReceiptBottomSheet.getInstance().showSafely(
 								parentFragmentManager, FeedingIndiaReceiptBottomSheet.TAG
 							)
 						}
