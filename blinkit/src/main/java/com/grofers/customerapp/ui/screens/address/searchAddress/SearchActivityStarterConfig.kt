@@ -6,7 +6,7 @@ import java.io.Serializable
 data class SearchActivityStarterConfig(
 	val source: SearchAddressScreenSource,
 	val sectionsConfig: BaseAddressSectionConfig,
-	val importedAddressIds: List<Long> = mutableListOf(),
+	val importedAddressIds: List<Long>? = null,
 	val pageSource: String? = SOURCE_OTHERS,
 ): Serializable {
 

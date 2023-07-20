@@ -68,7 +68,10 @@ class SearchAddressViewModel(
 					addressHashMap[ViewHolderType.IMPORT_ADDRESS_BANNER] =
 						arrayListOf(AddressUtils.getImportAddressBanner(it, R.color.sushi_grey_100))
 				} ?: importHeaderData.postValue(userAddresses.importAddressData?.headerData)
-				AddressUtils.reorderImportedAddressesAndTrack(userAddresses, starterConfig?.importedAddressIds)
+				AddressUtils.reorderAddressesAndTrack(
+					userAddresses,
+					starterConfig?.importedAddressIds ?: listOf(LocationHelper.getCurrentAddressId().toLong())
+				)
 				addressHashMap[ViewHolderType.SAVED_LOCATION_ITEM] = ArrayList(userAddresses.addresses ?: listOf())
 				_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
 				curatedAddressMapLiveData.postValue(addressHashMap)
@@ -191,27 +194,11 @@ class SearchAddressViewModel(
 
 		if (addressMap.containsKey(ViewHolderType.SAVED_LOCATION_ITEM) && addressMap[ViewHolderType.SAVED_LOCATION_ITEM].isValidList()) {
 			searchAddressItems.add(AddressUtils.savedAddressHeader)
-			var savedAddresses = addressMap[ViewHolderType.SAVED_LOCATION_ITEM] ?: listOf()
-			when {
-				!showAllSavedAddress && savedAddresses.size > AddressUtils.MAX_SAVED_ADDRESS_TO_SHOW -> {
-					savedAddresses = savedAddresses.subList(0, AddressUtils.MAX_SAVED_ADDRESS_TO_SHOW)
-					savedAddresses.forEach {
-						(it as? Address)?.apply {
-							showBackground = false
-						}
-					}
-					searchAddressItems.addAll(savedAddresses)
-					searchAddressItems.add(AddressUtils.seeMoreItem)
-				}
-				else -> {
-					savedAddresses.forEach {
-						(it as? Address)?.apply {
-							showBackground = false
-						}
-					}
-					searchAddressItems.addAll(savedAddresses)
-				}
+			val savedAddresses = addressMap[ViewHolderType.SAVED_LOCATION_ITEM] ?: listOf()
+			savedAddresses.forEach {
+				(it as? Address)?.showBackground = false
 			}
+			searchAddressItems.addAll(savedAddresses)
 		}
 
 		if (addressMap.containsKey(ViewHolderType.RECENT_LOCATION_ITEM) && addressMap[ViewHolderType.RECENT_LOCATION_ITEM].isValidList()) {
