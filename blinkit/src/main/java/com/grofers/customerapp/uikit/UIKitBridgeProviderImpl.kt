@@ -20,7 +20,7 @@ import java.lang.reflect.Type
 
 object UIKitBridgeProviderImpl: UIKitBridgeProvider {
 
-	override fun getAction(type: String): Type? {
+	override fun getAction(type: String, deserializerType: String?): Type? {
 		return null
 	}
 

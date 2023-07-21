@@ -1,17 +1,17 @@
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 buildscript {
-	ext.kotlin_version = '1.6.21'
-	ext.android_plugin_version = '7.3.1'
+	ext.kotlin_version = '1.8.21'
+	ext.android_plugin_version = '7.4.2'
 	ext.firebasePluginVersion = '1.4.0'
 	ext.huaweiPlugin = '1.4.0.300'
-	ext.googleServicePlugin = '4.3.10'
+	ext.googleServicePlugin = '4.3.13'
 	ext.firebaseCrashlyticsGradle = '2.8.1'
-	ext.hiltAndroidGradlePlugin = '2.40.1'
+	ext.hiltAndroidGradlePlugin = '2.44'
 	ext.firebasePerfGradlePlugin = '1.4.1'
 	ext.junitPluginVersion = '1.8.2.0'
 	ext.projectPath = projectDir
-	ext.supportedDebugBuildResConfigs = providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().isPresent() ?
-		providers.gradleProperty('supportedDebugBuildResConfigs').forUseAtConfigurationTime().get().split(",") :
+	ext.supportedDebugBuildResConfigs = providers.gradleProperty('supportedDebugBuildResConfigs').isPresent() ?
+		providers.gradleProperty('supportedDebugBuildResConfigs').get().split(",") :
 		null
 	repositories {
 		google()
@@ -38,10 +38,6 @@ allprojects {
 			credentials {
 				username = "Zomato"
 				password = System.getenv("READ_ARTIFACTS_TOKEN")
-			}
-			content {
-				includeGroup "paymentsAndroidSDK"
-				includeGroupByRegex "com\\.zomato.*"
 			}
 		}
 		maven { url 'https://developer.huawei.com/repo/' }
@@ -114,7 +110,7 @@ ext {
 	legacySupportVersion = '1.0.0'
 	mapVersion = '18.1.0'
 	mapsUtilsVersion = '0.5'
-	roomVersion = '2.5.0'
+	roomVersion = '2.5.1'
 	lifecycleVersion = '2.4.1'
 	rudderVersion = '1.0.10'
 	cleverTapVersion = "4.7.0"
@@ -123,17 +119,16 @@ ext {
 	branchVersion = '5.1.0'
 	placesVersion = '3.0.0'
 	gradleToolsVersion = '3.4.2'
-	paymentSDK = '2.5.3.9'
-	imageLoaderVersion = '1.4.1'
-	jumbo2Version = '2.2.3'
-	mqttVersion = '0.4.2'
-	atomicUiKitVersion = '0.23.9.2'
-	networkKitVersion = '0.14.5'
-	chatSdkVersion = '0.15.4.6'
-	sushiVersion = '1.1.7'
+	paymentSDK = '2.9.5'
+	imageLoaderVersion = '1.4.8'
+	jumbo2Version = '2.4.0'
+	atomicUiKitVersion = '0.30.3'
+	networkKitVersion = '0.16.6'
+	chatSdkVersion = '0.18.2'
+	sushiVersion = '1.2.3'
 	leakCanaryVersion = '2.9.1'
-	zcommonsVersion = '0.3.6'
-	kotlinxCoroutineVersion = '1.6.0'
+	zcommonsVersion = '0.5.6'
+	kotlinxCoroutineVersion = '1.6.4'
 	// latest version is 1.6.0 but due to kotlin_version being 1.4.0 cant be more than this
 	blurviewLibVersion = '1.6.6'
 	branchVersion = '5.1.0'
@@ -142,14 +137,12 @@ ext {
 	installReferrerVersion = '2.2'
 	appsFlyerVersion = '6.3.2'
 	playCorelibVersion = '1.10.3'
-	blurviewLibVersion = '1.6.6'
 	androidCoreKtxVersion = '1.7.0'
 	liveDataVersion = '2.5.1'
 	karmaVersion = '0.0.3'
 	droidFluxVersion = '0.2.0'
-	lintVersion = '30.3.1'
-	//  Lint Version is dependent of Gradle Plugin Version. If Gradle Plugin Version = X.Y.Z, then Lint Version = X+23.Y.Z.
-	locationKitVersion = '0.0.5'
+	lintVersion = '30.4.2' //  Lint Version is dependent of Gradle Plugin Version. If Gradle Plugin Version = X.Y.Z, then Lint Version = X+23.Y.Z.
+	locationKitVersion = '0.0.8'
 
 	jUnitVersion = '5.8.2'
 	mockkVersion = '1.13.2'

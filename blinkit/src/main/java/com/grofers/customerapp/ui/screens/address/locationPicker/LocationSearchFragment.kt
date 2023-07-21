@@ -161,6 +161,7 @@ class LocationSearchFragment: BaseBottomSheetFragment<LocationSearchFragmentBind
 					setVisibility(binding.locationRecyclerView, false)
 					setVisibility(binding.noAddressView, true)
 				}
+				else -> {}
 			}
 		}
 

@@ -21,6 +21,7 @@ import com.blinkit.commonWidgetizedUiKit.ui.repository.helper.tracking.TrackingR
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.BaseTrackingData
+import com.grofers.customerapp.R
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
@@ -61,14 +62,12 @@ import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
-import com.zomato.ui.lib.R
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import java.lang.Double.NEGATIVE_INFINITY
 import java.lang.Double.POSITIVE_INFINITY
 import java.util.Locale
-import com.grofers.customerapp.R as BR
 
 /**
  * Created by Himanshu Yadav
@@ -290,7 +289,7 @@ object AddressUtils {
 	val currentLocationItem: RecyclerViewDataInterface = LocationTextIconData(
 		title = ZTextData.create(
 			textData = TextData(
-				text = ResourceUtils.getString(BR.string.use_current_location), font = TextSizeData(
+				text = ResourceUtils.getString(R.string.use_current_location), font = TextSizeData(
 					weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
 				)
 			), textColorRes = R.color.sushi_green_700, textViewType = ZTextViewType.SEMIBOLD_400
@@ -304,7 +303,7 @@ object AddressUtils {
 	val savedAddressHeader: RecyclerViewDataInterface = SectionHeaderData(
 		title = ZTextData.create(
 			textData = TextData(
-				text = ResourceUtils.getString(BR.string.your_saved_addresses), font = TextSizeData(
+				text = ResourceUtils.getString(R.string.your_saved_addresses), font = TextSizeData(
 					weight = FontName.MEDIUM, size = VariationType.VARIATION_300
 				), color = ColorData(type = ColorName.GREY, tint = VariationType.VARIATION_600)
 			), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.BOLD_500
@@ -314,7 +313,7 @@ object AddressUtils {
 	val recentSearchesHeader: RecyclerViewDataInterface = SectionHeaderData(
 		title = ZTextData.create(
 			textData = TextData(
-				text = ResourceUtils.getString(BR.string.recent_locations), font = TextSizeData(
+				text = ResourceUtils.getString(R.string.recent_locations), font = TextSizeData(
 					weight = FontName.MEDIUM, size = VariationType.VARIATION_300
 				), color = ColorData(type = ColorName.GREY, tint = VariationType.VARIATION_600)
 			), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.BOLD_500
@@ -324,7 +323,7 @@ object AddressUtils {
 	val addNewAddressItem: RecyclerViewDataInterface = LocationTextIconData(
 		title = ZTextData.create(
 			textData = TextData(
-				text = ResourceUtils.getString(BR.string.add_new_address), font = TextSizeData(
+				text = ResourceUtils.getString(R.string.add_new_address), font = TextSizeData(
 					weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
 				)
 			), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.REGULAR_400
@@ -335,7 +334,7 @@ object AddressUtils {
 			)
 		),
 		itemType = ViewHolderType.ADD_ADDRESS,
-		bgResId = BR.drawable.qd_white_rounded_12dp,
+		bgResId = R.drawable.qd_white_rounded_12dp,
 		layoutConfigData = LayoutConfigData(
 			paddingTop = R.dimen.sushi_spacing_base,
 			paddingBottom = R.dimen.sushi_spacing_base,
@@ -347,7 +346,7 @@ object AddressUtils {
 	val addNewAddressItemV2: RecyclerViewDataInterface = LocationTextIconData(
 		title = ZTextData.create(
 			textData = TextData(
-				text = ResourceUtils.getString(BR.string.add_new_address), font = TextSizeData(
+				text = ResourceUtils.getString(R.string.add_new_address), font = TextSizeData(
 					weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
 				)
 			), textColorRes = R.color.sushi_green_700, textViewType = ZTextViewType.SEMIBOLD_400
