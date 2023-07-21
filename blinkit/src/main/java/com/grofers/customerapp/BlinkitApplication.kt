@@ -486,7 +486,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 					NetworkKit.init(this@BlinkitApplication, object: NetworkKitPreferences {
 						override fun getAppVersionCode(): Int = BuildConfig.VERSION_CODE
 						override fun getAppVersionName(): String = BuildConfig.VERSION_NAME
-						override fun getAppClient(): String = NetworkConstants.HeaderValues.APP_CLIENT_VALUE
+						override fun getAppClient(): String = NetworkConstants.HeaderValues.CLIENT_ID
 						override fun isNotificationNetworkLoggingEnabled(): Boolean = false
 					})
 				}

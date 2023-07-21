@@ -374,6 +374,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 						})
 					}
 				}
+				else -> {}
 			}
 		}
 	}
