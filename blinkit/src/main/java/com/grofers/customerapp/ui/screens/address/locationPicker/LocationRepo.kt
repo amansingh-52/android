@@ -185,6 +185,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 					when (it1.addresses?.isNotEmpty()) {
 						true -> it.resumeWith(Result.success(it1))
 						false -> it.resumeWith(Result.failure(Throwable(LocationConstants.EMPTY_ADDRESS_LIST)))
+						else -> {}
 					}
 					return
 				}

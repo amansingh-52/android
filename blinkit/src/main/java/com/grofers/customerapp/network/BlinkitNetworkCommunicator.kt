@@ -6,6 +6,7 @@ import android.os.Bundle
 import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
 import com.blinkit.blinkitCommonsKit.network.QuickDeliveryNetworkKit
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
@@ -13,10 +14,12 @@ import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
+import com.library.zomato.jumbo2.tables.AuthMetrics.RenewTokenFlowType
 import com.zomato.commons.common.CoreKitMainAppCommunicator
 import com.zomato.commons.network.NetworkConfig
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
+import okhttp3.Interceptor
 import okhttp3.Request
 import okhttp3.Response
 import timber.log.Timber
@@ -38,6 +41,7 @@ object BlinkitNetworkCommunicator: CoreKitMainAppCommunicator {
 	override fun getPageName(url: HttpUrl): String = UrlUtils.getUrlWithoutLastNumericalPathSegment(url.encodedPath)
 
 	override fun getRuntimeHeaders(): HashMap<String, String>? = null
+	override fun isDynamicOAuthRenewTokenFlowEnabled(): Boolean = false
 
 	override fun parsingFailureDetected(e: Throwable) {
 		Timber.e(e)
@@ -47,6 +51,10 @@ object BlinkitNetworkCommunicator: CoreKitMainAppCommunicator {
 		QuickDeliveryNetworkKit.init(
 			BlinkitApplication.getApplicationContext(), NetworkConfig(NetworkPreferences.create())
 		)
+	}
+
+	override fun getAppType(): String {
+		return HeaderValues.CLIENT_ID
 	}
 
 	override fun getAppVersion(): String = BuildConfig.VERSION_NAME
@@ -88,8 +96,9 @@ object BlinkitNetworkCommunicator: CoreKitMainAppCommunicator {
 	override fun shouldEnableHappyEyeBalls(): Boolean = false // TODO: discuss on this
 
 	override fun isTestBuild(): Boolean = BuildConfig.DEBUG
-	override fun renewTokenIfRequired() {}
+	override fun renewTokenIfRequired(flowType: RenewTokenFlowType?) {}
 
 	override fun startFirebasePerfTrace(request: Request) {}
 	override fun stopFirebasePerfTrace(request: Request, response: Response) {}
+	override fun tokenRefreshInterceptor(tag: String): Interceptor?= null
 }

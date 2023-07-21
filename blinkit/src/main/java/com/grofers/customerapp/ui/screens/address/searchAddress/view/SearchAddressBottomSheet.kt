@@ -374,6 +374,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 						})
 					}
 				}
+				else -> {}
 			}
 		}
 	}
@@ -559,24 +560,35 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		super.onAddressClick(data)
 		sendEvent(data.type)
 		when (data.type) {
-			ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
-				when (starterConfig?.source) {
-					SearchAddressScreenSource.BASE_APP_MAP_SCREEN -> {
-						AddressUtils.openMapActivity(
-							activity,
-							data,
-							MapEntrySource.RECENT_SEARCHES,
-							getString(R.string.confirm_location_title),
-							searchAddressScreenSource = starterConfig?.source
-						)
-					}
-					else -> {
-						AddressUtils.updateAppLocation(
-							address = data, fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE
-						)
-						finishBottomSheetActivity()
-					}
+			ViewHolderType.SAVED_LOCATION_ITEM -> {
+				data.takeIf { it.id == LocationHelper.getCurrentAddressId() }?.let {
+					finishBottomSheetActivity()
+				} ?: kotlin.run {
+					proceedToUpdateAddress(data)
 				}
+			}
+			ViewHolderType.RECENT_LOCATION_ITEM -> {
+				proceedToUpdateAddress(data)
+			}
+		}
+	}
+
+	private fun proceedToUpdateAddress(data: Address) {
+		when (starterConfig?.source) {
+			SearchAddressScreenSource.BASE_APP_MAP_SCREEN -> {
+				AddressUtils.openMapActivity(
+					activity,
+					data,
+					MapEntrySource.RECENT_SEARCHES,
+					getString(R.string.confirm_location_title),
+					searchAddressScreenSource = starterConfig?.source
+				)
+			}
+			else -> {
+				AddressUtils.updateAppLocation(
+					address = data, fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE
+				)
+				finishBottomSheetActivity()
 			}
 		}
 	}

@@ -21,6 +21,7 @@ import com.blinkit.commonWidgetizedUiKit.ui.repository.helper.tracking.TrackingR
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.BaseTrackingData
+import com.grofers.customerapp.R
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
@@ -36,15 +37,14 @@ import com.grofers.customerapp.ui.screens.address.common.models.ImportAddressBan
 import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIconData
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.common.models.SectionHeaderData
-import com.grofers.customerapp.ui.screens.address.common.models.SeeMoreData
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.map.models.DisplayHeuristicsModel
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.LocationWarningType
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
-import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource.QUICK_GROCERY_SCREEN
+import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
@@ -62,14 +62,12 @@ import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
-import com.zomato.ui.lib.R
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import java.lang.Double.NEGATIVE_INFINITY
 import java.lang.Double.POSITIVE_INFINITY
 import java.util.Locale
-import com.grofers.customerapp.R as BR
 
 /**
  * Created by Himanshu Yadav
@@ -89,8 +87,6 @@ object AddressUtils {
 	fun getAppAddressRefreshFlow(): SharedFlow<AddressRefreshPayload> {
 		return appAddressRefreshFlow
 	}
-
-	const val MAX_SAVED_ADDRESS_TO_SHOW = 3
 
 	fun getDisplayString(address: Address?): String {
 		val displayString = arrayListOf<String>()
@@ -293,7 +289,7 @@ object AddressUtils {
 	val currentLocationItem: RecyclerViewDataInterface = LocationTextIconData(
 		title = ZTextData.create(
 			textData = TextData(
-				text = ResourceUtils.getString(BR.string.use_current_location), font = TextSizeData(
+				text = ResourceUtils.getString(R.string.use_current_location), font = TextSizeData(
 					weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
 				)
 			), textColorRes = R.color.sushi_green_700, textViewType = ZTextViewType.SEMIBOLD_400
@@ -307,7 +303,7 @@ object AddressUtils {
 	val savedAddressHeader: RecyclerViewDataInterface = SectionHeaderData(
 		title = ZTextData.create(
 			textData = TextData(
-				text = ResourceUtils.getString(BR.string.your_saved_addresses), font = TextSizeData(
+				text = ResourceUtils.getString(R.string.your_saved_addresses), font = TextSizeData(
 					weight = FontName.MEDIUM, size = VariationType.VARIATION_300
 				), color = ColorData(type = ColorName.GREY, tint = VariationType.VARIATION_600)
 			), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.BOLD_500
@@ -317,21 +313,17 @@ object AddressUtils {
 	val recentSearchesHeader: RecyclerViewDataInterface = SectionHeaderData(
 		title = ZTextData.create(
 			textData = TextData(
-				text = ResourceUtils.getString(BR.string.recent_locations), font = TextSizeData(
+				text = ResourceUtils.getString(R.string.recent_locations), font = TextSizeData(
 					weight = FontName.MEDIUM, size = VariationType.VARIATION_300
 				), color = ColorData(type = ColorName.GREY, tint = VariationType.VARIATION_600)
 			), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.BOLD_500
 		)
 	)
 
-	val seeMoreItem: RecyclerViewDataInterface = SeeMoreData(
-		title = ResourceUtils.getString(BR.string.see_more_addresses)
-	)
-
 	val addNewAddressItem: RecyclerViewDataInterface = LocationTextIconData(
 		title = ZTextData.create(
 			textData = TextData(
-				text = ResourceUtils.getString(BR.string.add_new_address), font = TextSizeData(
+				text = ResourceUtils.getString(R.string.add_new_address), font = TextSizeData(
 					weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
 				)
 			), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.REGULAR_400
@@ -342,7 +334,7 @@ object AddressUtils {
 			)
 		),
 		itemType = ViewHolderType.ADD_ADDRESS,
-		bgResId = BR.drawable.qd_white_rounded_12dp,
+		bgResId = R.drawable.qd_white_rounded_12dp,
 		layoutConfigData = LayoutConfigData(
 			paddingTop = R.dimen.sushi_spacing_base,
 			paddingBottom = R.dimen.sushi_spacing_base,
@@ -354,7 +346,7 @@ object AddressUtils {
 	val addNewAddressItemV2: RecyclerViewDataInterface = LocationTextIconData(
 		title = ZTextData.create(
 			textData = TextData(
-				text = ResourceUtils.getString(BR.string.add_new_address), font = TextSizeData(
+				text = ResourceUtils.getString(R.string.add_new_address), font = TextSizeData(
 					weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
 				)
 			), textColorRes = R.color.sushi_green_700, textViewType = ZTextViewType.SEMIBOLD_400
@@ -509,21 +501,21 @@ object AddressUtils {
 		return text?.length !in 1 until CommonUtils.REQUIRED_PHONE_LENGTH
 	}
 
-	fun reorderImportedAddressesAndTrack(response: AddressList, importedAddressIds: List<Long>?) {
-		val importedAddressList = mutableListOf<Address>()
+	fun reorderAddressesAndTrack(response: AddressList, highlightedAddresses: List<Long>) {
+		val highlightedAddressList = mutableListOf<Address>()
 		val actualAddressList = mutableListOf<Address>()
 		val reorderedArray = mutableListOf<Address>()
 		response.addresses?.forEach { address ->
-			if (importedAddressIds?.find { it == address.id.toLong() } != null) {
-				importedAddressList.add(address)
+			if (highlightedAddresses.find { it == address.id.toLong() } != null) {
+				highlightedAddressList.add(address)
 			} else {
 				actualAddressList.add(address)
 			}
 		}
-		importedAddressList.forEach {
+		highlightedAddressList.forEach {
 			trackAddressAdded(it)
 		}
-		reorderedArray.addAll(importedAddressList)
+		reorderedArray.addAll(highlightedAddressList)
 		reorderedArray.addAll(actualAddressList)
 		response.addresses = reorderedArray
 	}

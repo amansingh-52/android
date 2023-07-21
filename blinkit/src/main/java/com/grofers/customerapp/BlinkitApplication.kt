@@ -93,6 +93,7 @@ import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.uikit.PaymentSdkCommunicatorImpl
 import com.grofers.customerapp.uikit.UIKitBridgeProviderImpl
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.quickdelivery.utils.DevicePerformanceClassifier
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.SplashUtils
@@ -109,7 +110,6 @@ import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
 import com.grofers.quickdelivery.ui.pagetransformer.transformers.cart_preview.CartPreviewPageTransformer
 import com.library.zomato.jumbo2.Jumbo
 import com.pluto.Pluto
-import com.pluto.plugins.exceptions.PlutoExceptions
 import com.pluto.plugins.exceptions.PlutoExceptionsPlugin
 import com.pluto.plugins.layoutinspector.PlutoLayoutInspectorPlugin
 import com.zomato.chatsdk.init.ChatSdk
@@ -193,6 +193,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				add { initCrashlyticsAndAnalyticsKeys() }
 				add { initPlaces() }
 				add { initLeakCanary() }
+				add { initDevicePerformanceClassifier() }
 			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.toMutableList()
 
 			functionList.add(launch(Dispatchers.Main.immediate) { runCatchingWithLog { initNetworkKitAndDependents() } })
@@ -485,7 +486,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 					NetworkKit.init(this@BlinkitApplication, object: NetworkKitPreferences {
 						override fun getAppVersionCode(): Int = BuildConfig.VERSION_CODE
 						override fun getAppVersionName(): String = BuildConfig.VERSION_NAME
-						override fun getAppClient(): String = NetworkConstants.HeaderValues.APP_CLIENT_VALUE
+						override fun getAppClient(): String = NetworkConstants.HeaderValues.CLIENT_ID
 						override fun isNotificationNetworkLoggingEnabled(): Boolean = false
 					})
 				}
@@ -618,6 +619,10 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		if (BuildConfig.DEBUG) {
 			LeakCanaryInitializer.configureLeakCanary()
 		}
+	}
+
+	private fun initDevicePerformanceClassifier() {
+		DevicePerformanceClassifier.initialize(this)
 	}
 
 	private fun initPluto() {
