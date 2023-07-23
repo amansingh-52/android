@@ -11,15 +11,16 @@ import androidx.work.ListenableWorker
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
 import com.blinkit.blinkitCommonsCode.common.models.geocode.Coordinate
+import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.grofers.customerapp.R
 
 fun FragmentManager.openBottomSheet(
-	bottomSheet: BottomSheetDialogFragment, tag: String? = null
+	context: Context?, bottomSheet: BottomSheetDialogFragment, tag: String? = null
 
 ) {
-	bottomSheet.show(this, tag)
+	bottomSheet.showSafely(this, tag)
 }
 
 fun Context?.showGrofersToast(

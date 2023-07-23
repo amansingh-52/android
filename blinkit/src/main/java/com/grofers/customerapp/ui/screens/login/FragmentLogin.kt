@@ -46,6 +46,7 @@ import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.getQueryParams
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
+import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
@@ -545,7 +546,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	private fun showPhoneLoginBottomSheet(args: Bundle? = null) {
 		isShowingBottomSheet = true
-		PhoneLoginBottomSheetFragment.newInstance(this@FragmentLogin, args).show(
+		PhoneLoginBottomSheetFragment.newInstance(this@FragmentLogin, args).showSafely(
 			childFragmentManager, PhoneLoginBottomSheetFragment.PHONE_LOGIN_BOTTOM_SHEET_TAG
 		)
 	}

@@ -11,6 +11,7 @@ import com.blinkit.blinkitCommonsKit.models.base.QDBottomSheetModel
 import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
+import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.grofers.customerapp.common.deeplink.BlinkitModelFetcher
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
@@ -89,7 +90,7 @@ class DeeplinkHelper {
 			}
 			is QDBottomSheetModel -> {
 				(context as? FragmentActivity)?.let { fragmentActivity ->
-					model.bottomSheetDialogFragment.show(
+					model.bottomSheetDialogFragment.showSafely(
 						fragmentActivity.supportFragmentManager, model.bottomSheetDialogFragment.tag
 					)
 				}
