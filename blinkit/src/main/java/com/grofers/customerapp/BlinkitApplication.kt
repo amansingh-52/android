@@ -215,7 +215,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 	@MainThread
 	private fun initLoggers() {
 		FirebaseCrashLogger.init(true)
-		if (BuildConfig.DEBUG) {
+		if (BuildConfig.DEBUG || BuildConfig.FLAVOR == HostAppFlavor.DEV.flavor) {
 			Timber.plant(LoggerTree(), DebugTree())
 		} else {
 			Timber.plant(LoggerTree())
@@ -638,7 +638,6 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			}
 		}
 	}
-
 
 	private fun initChat() {
 		ChatSdk.initialize(this, ZomatoChatSdkImpl())

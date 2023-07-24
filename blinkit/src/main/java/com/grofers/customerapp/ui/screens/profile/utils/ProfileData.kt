@@ -1,5 +1,7 @@
 package com.grofers.customerapp.ui.screens.profile.utils
 
+import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
+import com.grofers.customerapp.R
 import com.grofers.customerapp.ui.screens.profile.models.ProfileBottomSection
 import com.grofers.customerapp.ui.screens.profile.models.ProfileBottomSectionItem
 import com.grofers.customerapp.ui.screens.profile.models.ProfileListingItem
@@ -11,13 +13,19 @@ import com.grofers.customerapp.ui.screens.profile.models.SideBarItem
 import com.grofers.customerapp.ui.screens.profile.models.SideMenuData
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionBarItemData
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarData
+import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment.Companion.ITEM_DEV_OPTIONS
 import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.ui.atomiclib.data.IconData
+import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.utils.notNull
 
 class ProfileData(val sections: List<ProfileSections>?) { companion object {
 
 	const val ACTION_ITEMS = "action_items"
+
+	private const val DEV_OPTIONS_TEXT = "Dev options"
 
 	fun create(data: SideMenuData): ProfileData {
 		val sections = ArrayList<ProfileSections>()
@@ -71,6 +79,7 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 						cleverTapTrackingDataList = it.cleverTapTrackingDataList
 					}
 				}
+				getDevOptionsListingItem()?.let { items.add(it) }
 				profileSections.add(
 					ProfileSections(
 						"section", ProfileListingSectionData(TextData(section.title?.text), items)
@@ -80,6 +89,16 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 
 		}
 		return profileSections
+	}
+
+	private fun getDevOptionsListingItem(): ProfileListingItem? = takeIf { HostAppHelper.isLoggingEnabled() }?.let {
+		ProfileListingItem(
+			IconData(ResourceUtils.getString(R.string.qd_icon_font_logout)),
+			TextData(DEV_OPTIONS_TEXT),
+			null,
+			null,
+			ActionItemData(ITEM_DEV_OPTIONS)
+		)
 	}
 
 	fun getBottomSection(bottomSections: List<SideBarItem>): ProfileSections {
