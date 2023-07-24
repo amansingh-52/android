@@ -272,6 +272,7 @@ object LoginSignUpUtils {
 	}
 
 	fun logoutUser() {
+		/** Use remove now for the objects which are critically important to be removed from the pref before the api call*/
 		PreferencesManager.removeNow(CommonLib.SharedPrefsKeys.USER_ID)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.SHOW_ONBOARDING)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_PHONE)
