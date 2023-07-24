@@ -243,11 +243,11 @@
 	</LinearLayout>
 
 		<LinearLayout
+			android:id="@+id/leak_canary_container"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:orientation="horizontal"
 			android:paddingStart="@dimen/sushi_spacing_base"
-			android:paddingTop="@dimen/sushi_spacing_extra"
 			android:paddingEnd="@dimen/sushi_spacing_base"
 			android:paddingBottom="@dimen/sushi_spacing_macro">
 
