@@ -296,8 +296,5 @@ object LoginSignUpUtils {
 				)
 			),
 		)
-		AeroBar.removeAerobarAndNotify()
-		AeroBarV2.clearAllAerobarAndObservables()
-		ProductUtils.clearNotifyMeData()
 	}
 }
