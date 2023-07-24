@@ -275,24 +275,24 @@ object LoginSignUpUtils {
 	}
 
 	fun logoutUser() {
-		PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_ID)
+		PreferencesManager.popNow(CommonLib.SharedPrefsKeys.USER_ID)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.SHOW_ONBOARDING)
-		PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_PHONE)
+		PreferencesManager.popNow(CommonLib.SharedPrefsKeys.USER_PHONE)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_NAME)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_EMAIL)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_IMAGE)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.ORDER_ID)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.WALLET_ID)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.REORDER_ELIGIBLE)
-		PreferencesManager.remove(CommonLib.SharedPrefsKeys.AUTH_KEY)
+		PreferencesManager.popNow(CommonLib.SharedPrefsKeys.AUTH_KEY)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.GAME_IDENTIFIER)
-		PreferencesManager.remove(LocationHelper.CURRENT_ADDRESS_ID)
+		PreferencesManager.popNow(LocationHelper.CURRENT_ADDRESS_ID)
 		QuickDeliveryLib.setNewAddress(
 			UserAddress(
 				addressId = -1,
 				label = null,
 				location = LocationDetails(
-					latitude = LocationHelper.getCurrentLat().toDouble(), longitude = LocationHelper.getCurrentLong().toDouble()
+					latitude = LocationHelper.getCurrentLat().toDouble(), longitude = LocationHelper.getCurrentLong().toDouble(), displayLocation = LocationHelper.getCurrentAddress()
 				)
 			),
 		)

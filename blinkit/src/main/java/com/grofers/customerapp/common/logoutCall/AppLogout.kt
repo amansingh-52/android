@@ -29,7 +29,7 @@ object AppLogout {
 		}
 		if (isLogoutSuccessful && LoginSignUpUtils.isUserLoggedIn()) {
 			QuickDeliveryLib.logout()
-			PreferencesManager.remove(NetworkConstants.Headers.ACCESS_TOKEN)
+			PreferencesManager.popNow(NetworkConstants.Headers.ACCESS_TOKEN)
 			PreferencesManager.remove(Constants.SharedPrefsKeys.FEEDING_INDIA_BOTTOM_SHEET_STATE_SUBMITTED)
 			ConfigCall.invalidate()
 			LoginSignUpUtils.logoutUser()
