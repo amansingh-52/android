@@ -305,7 +305,10 @@ class DevOptionsFragment: DialogFragment() { companion object {
 
 	private fun wireUpWidgets() {
 		if (LoginSignUpUtils.isUserLoggedIn()) {
+			binding.userIdContainer.visibility = View.VISIBLE
 			binding.userIdNumber.text = PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).toString()
+		} else {
+			binding.userIdContainer.visibility = View.GONE
 		}
 		if (PreferencesManager.getBoolean(Constants.Common.DEV_APP_VERSION_CHECKED, false)) {
 			binding.appVersionSwitch.isChecked = true
@@ -314,7 +317,12 @@ class DevOptionsFragment: DialogFragment() { companion object {
 			binding.appVersion.text = version
 		}
 		setEnvironment()
-		binding.leakCanarySwitch.isChecked = LeakCanaryInitializer.getLeakCanaryEnabledStatus()
+		if (BuildConfig.DEBUG) {
+			binding.leakCanaryContainer.visibility = View.VISIBLE
+			binding.leakCanarySwitch.isChecked = LeakCanaryInitializer.getLeakCanaryEnabledStatus()
+		} else {
+			binding.leakCanaryContainer.visibility = View.GONE
+		}
 		binding.snippetTypeSwitch.isChecked = PreferencesManager.getBoolean(Constants.Common.SHOW_SNIPPET_TYPE, false)
 	}
 
