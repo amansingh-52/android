@@ -20,7 +20,6 @@ import androidx.fragment.app.Fragment
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.models.LocationDetails
 import com.blinkit.blinkitCommonsKit.models.UserAddress
-import com.blinkit.blinkitCommonsKit.utils.product.ProductUtils
 import com.google.android.gms.auth.api.credentials.CredentialPickerConfig
 import com.google.android.gms.auth.api.credentials.Credentials
 import com.google.android.gms.auth.api.credentials.HintRequest
@@ -35,8 +34,6 @@ import com.grofers.customerapp.base.roundedRectBgDrawableWithStrokeAndFeedback
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.databinding.ZomatoLoginCardLayoutBinding
-import com.grofers.customerapp.ui.aerobar.AeroBar
-import com.grofers.customerapp.ui.aerobar.v2.AeroBarV2
 import com.grofers.customerapp.ui.screens.login.FragmentLogin
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.zomato.commons.helpers.ResourceUtils
@@ -275,18 +272,18 @@ object LoginSignUpUtils {
 	}
 
 	fun logoutUser() {
-		PreferencesManager.popNow(CommonLib.SharedPrefsKeys.USER_ID)
+		PreferencesManager.removeNow(CommonLib.SharedPrefsKeys.USER_ID)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.SHOW_ONBOARDING)
-		PreferencesManager.popNow(CommonLib.SharedPrefsKeys.USER_PHONE)
+		PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_PHONE)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_NAME)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_EMAIL)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_IMAGE)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.ORDER_ID)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.WALLET_ID)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.REORDER_ELIGIBLE)
-		PreferencesManager.popNow(CommonLib.SharedPrefsKeys.AUTH_KEY)
+		PreferencesManager.removeNow(CommonLib.SharedPrefsKeys.AUTH_KEY)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.GAME_IDENTIFIER)
-		PreferencesManager.popNow(LocationHelper.CURRENT_ADDRESS_ID)
+		PreferencesManager.removeNow(LocationHelper.CURRENT_ADDRESS_ID)
 		QuickDeliveryLib.setNewAddress(
 			UserAddress(
 				addressId = -1,
