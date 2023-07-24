@@ -18,6 +18,8 @@ import android.view.ViewOutlineProvider
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.models.LocationDetails
+import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.utils.product.ProductUtils
 import com.google.android.gms.auth.api.credentials.CredentialPickerConfig
 import com.google.android.gms.auth.api.credentials.Credentials
@@ -31,11 +33,12 @@ import com.grofers.customerapp.R.string
 import com.grofers.customerapp.base.interfaces.ChangeFragment
 import com.grofers.customerapp.base.roundedRectBgDrawableWithStrokeAndFeedback
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.databinding.ZomatoLoginCardLayoutBinding
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.v2.AeroBarV2
 import com.grofers.customerapp.ui.screens.login.FragmentLogin
-import com.zomato.chatsdk.init.ChatSdk
+import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.CornerRadiusData
 import com.zomato.ui.atomiclib.utils.clipView
@@ -271,7 +274,7 @@ object LoginSignUpUtils {
 
 	}
 
-	fun logoutUser(deleteCart: Boolean) {
+	fun logoutUser() {
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_ID)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.SHOW_ONBOARDING)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_PHONE)
@@ -283,9 +286,18 @@ object LoginSignUpUtils {
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.REORDER_ELIGIBLE)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.AUTH_KEY)
 		PreferencesManager.remove(CommonLib.SharedPrefsKeys.GAME_IDENTIFIER)
+		PreferencesManager.remove(LocationHelper.CURRENT_ADDRESS_ID)
+		QuickDeliveryLib.setNewAddress(
+			UserAddress(
+				addressId = -1,
+				label = null,
+				location = LocationDetails(
+					latitude = LocationHelper.getCurrentLat().toDouble(), longitude = LocationHelper.getCurrentLong().toDouble()
+				)
+			),
+		)
 		AeroBar.removeAerobarAndNotify()
 		AeroBarV2.clearAllAerobarAndObservables()
 		ProductUtils.clearNotifyMeData()
-		ChatSdk.resetChatSdk()
 	}
 }
