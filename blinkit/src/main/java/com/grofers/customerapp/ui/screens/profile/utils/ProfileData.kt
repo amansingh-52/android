@@ -36,7 +36,7 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 			sections.addAll(getSections(this))
 		}
 		data.bottomSections?.apply {
-			sections.addAll(getSections(this))
+			sections.addAll(getSections(this, true))
 		}
 		return ProfileData(sections)
 	}
@@ -52,7 +52,7 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 		)
 	}
 
-	fun getSections(sections: List<Section>): List<ProfileSections> {
+	fun getSections(sections: List<Section>, addDevOptions: Boolean = false): List<ProfileSections> {
 		val profileSections = ArrayList<ProfileSections>()
 		sections.forEach { section ->
 			if (section.items.isNullOrEmpty()) {
@@ -79,7 +79,7 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 						cleverTapTrackingDataList = it.cleverTapTrackingDataList
 					}
 				}
-				getDevOptionsListingItem()?.let { items.add(it) }
+				getDevOptionsListingItem()?.takeIf { addDevOptions }?.let { items.add(it) }
 				profileSections.add(
 					ProfileSections(
 						"section", ProfileListingSectionData(TextData(section.title?.text), items)
