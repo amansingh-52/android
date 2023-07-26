@@ -193,9 +193,7 @@ object ConfigCall {
 		appConfigRefreshFlow.emit(Pair(configData, fetchConfigState))
 		addEnabledFeaturesInAnalytics(configData)
 		PreferencesManager.putString(CommonLib.MERCHANT_ID, configData.merchantId.toString())
-		configData.merchantId?.let { merchantId ->
-			QuickDeliveryLib.provideMerchantId(merchantId)
-		}
+
 		configData.searchConfig?.let {
 			QuickDeliveryLib.provideSearchBarHint(it)
 		}
