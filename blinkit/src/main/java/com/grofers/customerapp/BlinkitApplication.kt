@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.Application
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
 import android.os.Process
@@ -93,6 +94,7 @@ import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.uikit.PaymentSdkCommunicatorImpl
 import com.grofers.customerapp.uikit.UIKitBridgeProviderImpl
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.utils.AppIconUtil
 import com.grofers.quickdelivery.utils.DevicePerformanceClassifier
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
@@ -194,6 +196,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				add { initPlaces() }
 				add { initLeakCanary() }
 				add { initDevicePerformanceClassifier() }
+				add { initAppIconUtil() }
 			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.toMutableList()
 
 			functionList.add(launch(Dispatchers.Main.immediate) { runCatchingWithLog { initNetworkKitAndDependents() } })
@@ -643,6 +646,10 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		ChatSdk.initialize(this, ZomatoChatSdkImpl())
 	}
 
+	private fun initAppIconUtil() {
+		AppIconUtil.initialize(this)
+	}
+
 	private fun fetchFirebaseInstanceId() {
 		FirebaseAnalytics.getInstance(this).appInstanceId.addOnCompleteListener { task ->
 			if (task.isSuccessful) {
@@ -669,6 +676,14 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			FirebaseCrashLogger.logException(Throwable("isMainProcess: ${e.message}"))
 		}
 		return false
+	}
+
+	override fun onTrimMemory(level: Int) {
+		super.onTrimMemory(level)
+		// gets this Callback when the UI gets hidden, to avoid app kill experience while app icon switch
+		if (level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+			AppIconUtil.setAppIcon(this, remoteConfigUtils.appIcon)
+		}
 	}
 
 	@EntryPoint

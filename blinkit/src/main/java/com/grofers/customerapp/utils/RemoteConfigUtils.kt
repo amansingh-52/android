@@ -1,7 +1,9 @@
 package com.grofers.customerapp.utils
 
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeUploadFile.PrintCompressionConfigData
+import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.google.gson.Gson
@@ -12,8 +14,11 @@ import com.grofers.blinkitanalytics.base.init.AnalyticsInitConstants
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.location.models.LocationConfigs
+import com.grofers.customerapp.common.models.appIcons.AppIcon
+import com.grofers.customerapp.common.models.appIcons.toAppIcon
 import com.grofers.customerapp.common.models.cart.DialogBoxData
 import com.grofers.customerapp.common.models.notification.NotificationChannels
+import com.grofers.customerapp.utils.RemoteConfigUtils.Parameters.APP_ICON
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -88,6 +93,11 @@ class RemoteConfigUtils {
 		get() = firebaseRemoteConfig?.getString(Parameters.LINK_TERMS_AND_CONDITIONS)
 	val mapType: MapTypes
 		get() = MapTypes.GOOGLE_MAPS
+	val appIcon: AppIcon
+		get() = if (HostAppHelper.isLoggingEnabled()) {
+			PreferencesManager.get(APP_ICON, firebaseRemoteConfig?.getString(APP_ICON)).toAppIcon()
+		} else firebaseRemoteConfig?.getString(APP_ICON).toAppIcon()
+
 	val analyticsConfigCacheExpiryMillis: Long
 		get() = firebaseRemoteConfig?.getLong(Parameters.ANALYTICS_CONFIG_CACHE_EXPIRY_TIME_MILLIS)
 			?: AnalyticsInitConstants.defaultConfigExpiryTime
@@ -220,5 +230,6 @@ class RemoteConfigUtils {
 		const val SPLASH_TYPE = "splash_type"
 		const val PRINT_COMPRESSION_CONFIG = "print_compression_config"
 		const val IS_VIEW_CACHING_ENABLED = "is_view_caching_enabled"
+		const val APP_ICON = "app_icon"
 	}
 }
