@@ -52,6 +52,7 @@ import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.PromptType
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
+import com.blinkit.blinkitCommonsKit.store.volatileData.modifiers.OneTimeIdentifierModifier
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper.ViewCacheData
 import com.blinkit.blinkitCommonsKit.ui.cache.helpers.HeaderCacheHelper
@@ -396,6 +397,13 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		registerReceivers()
 		setUpViews()
 		inAppUpdateUtils.init(this)
+		try {
+			GlobalAppStore.getStore().addOwnerScopedStateModifier(
+				this, OneTimeIdentifierModifier()
+			)
+		} catch (e: Exception) {
+			Timber.e(e)
+		}
 	}
 
 	override fun onCreate(savedInstanceState: Bundle?) {
