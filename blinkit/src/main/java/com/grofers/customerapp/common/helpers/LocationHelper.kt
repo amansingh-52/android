@@ -27,7 +27,7 @@ object LocationHelper {
 
 	private const val LONGITUDE = "longitude"
 	private const val LATITUDE = "latitude"
-	private const val CURRENT_ADDRESS_ID = "current_address_id"
+	const val CURRENT_ADDRESS_ID = "current_address_id"
 	private const val CURRENT_ADDRESS = "current_address"
 	private const val ADDRESS_LABEL = "address_label"
 	private const val RECIPIENTS_NAME = "recipients_name"

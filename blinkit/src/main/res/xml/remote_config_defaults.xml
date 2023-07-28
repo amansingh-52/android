@@ -475,4 +475,8 @@
 		<key>is_view_caching_enabled</key>
 		<value>false</value>
 	</entry>
+	<entry>
+		<key>app_icon</key>
+		<value>DEFAULT</value>
+	</entry>
 </defaultsMap>

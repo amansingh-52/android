@@ -111,40 +111,13 @@
 		android:theme="@style/QDTheme.NoActionBar"
 		tools:replace="android:supportsRtl,android:allowBackup,android:theme,android:fullBackupContent"
 		tools:targetApi="S">
-		<provider
-			android:name="androidx.core.content.FileProvider"
-			android:authorities="${applicationId}.provider;${applicationId}.fileprovider;${applicationId}.chatFileProvider"
-			android:exported="false"
-			android:grantUriPermissions="true"
-			tools:replace="android:authorities">
-			<meta-data
-				android:name="android.support.FILE_PROVIDER_PATHS"
-				android:resource="@xml/provider_paths"/>
-		</provider>
-		<activity
-			android:name=".ui.screens.NotificationActivity"
-			android:exported="false"
-			android:screenOrientation="portrait"/>
-		<!-- Truecaller SDK partner key -->        <meta-data
-		android:name="com.truecaller.android.sdk.PartnerKey"
-		android:value="@string/truecaller_key"/>
 
-		<activity
-			android:name=".ui.screens.profile.views.ProfileActivity"
-			android:exported="false"
-			android:screenOrientation="portrait"/>
 		<activity
 			android:name=".ui.screens.splash.SplashActivity"
 			android:exported="true"
 			android:launchMode="singleTop"
 			android:screenOrientation="portrait"
 			android:theme="@style/SplashTheme">
-			<intent-filter>
-				<action android:name="android.intent.action.MAIN"/>
-
-				<category android:name="android.intent.category.DEFAULT" />
-				<category android:name="android.intent.category.LAUNCHER"/>
-			</intent-filter>
 			<intent-filter>
 				<action android:name="com.grofers.customerapp.IS_BLINKIT_INSTALLED"/>
 
@@ -198,6 +171,62 @@
 			</intent-filter>
 
 		</activity>
+
+		<!-- if activity-alias EnabledState is enabled, change Default Icon from AppIcon and Remote config default value Too -->
+		<activity-alias
+			android:enabled="true"
+			android:name="com.grofers.customerapp.DEFAULT"
+			android:targetActivity=".ui.screens.splash.SplashActivity"
+			android:icon="@mipmap/ic_launcher"
+			android:label="@string/app_name"
+			android:exported="true">
+
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.DEFAULT" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+
+		<!-- if activity-alias EnabledState is enabled, change Default Icon from AppIcon and Remote config default value Too -->
+		<activity-alias
+			android:enabled="false"
+			android:name="com.grofers.customerapp.HFS"
+			android:targetActivity=".ui.screens.splash.SplashActivity"
+			android:icon="@mipmap/ic_launcher_hfs"
+			android:label="@string/app_name"
+			android:exported="true">
+
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN" />
+				<category android:name="android.intent.category.DEFAULT" />
+				<category android:name="android.intent.category.LAUNCHER" />
+			</intent-filter>
+		</activity-alias>
+
+		<provider
+			android:name="androidx.core.content.FileProvider"
+			android:authorities="${applicationId}.provider;${applicationId}.fileprovider;${applicationId}.chatFileProvider"
+			android:exported="false"
+			android:grantUriPermissions="true"
+			tools:replace="android:authorities">
+			<meta-data
+				android:name="android.support.FILE_PROVIDER_PATHS"
+				android:resource="@xml/provider_paths"/>
+		</provider>
+		<activity
+			android:name=".ui.screens.NotificationActivity"
+			android:exported="false"
+			android:screenOrientation="portrait"/>
+		<!-- Truecaller SDK partner key -->        <meta-data
+		android:name="com.truecaller.android.sdk.PartnerKey"
+		android:value="@string/truecaller_key"/>
+
+		<activity
+			android:name=".ui.screens.profile.views.ProfileActivity"
+			android:exported="false"
+			android:screenOrientation="portrait"/>
+
 		<activity
 			android:name=".ui.screens.home.HomeActivity"
 			android:exported="false"

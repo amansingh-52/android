@@ -24,9 +24,11 @@ import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.logoutCall.AppLogout
+import com.grofers.customerapp.common.models.appIcons.AppIcon
 import com.grofers.customerapp.databinding.DeeplinkFragmentBinding
 import com.grofers.customerapp.databinding.LayoutDevOptionsBinding
 import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.grofers.customerapp.utils.RemoteConfigUtils.Parameters.APP_ICON
 import com.zomato.chatsdk.chatuikit.helpers.hideKeyboard
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.getScreenWidth
@@ -48,6 +50,7 @@ class DevOptionsFragment: DialogFragment() { companion object {
 	private var version: String? = null
 	private var stagingServer: String? = null
 	private var preprodId: Int = 1
+	private var appIcon: String = AppIcon.getDefaultEnabledIcon().key
 
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 		super.onViewCreated(view, savedInstanceState)
@@ -77,6 +80,7 @@ class DevOptionsFragment: DialogFragment() { companion object {
 		setStagingServerSwitch()
 		setCanarySwitch()
 		setPreprodSwitch()
+		setAppIconSwitch()
 		setOnResetButtonClickListener()
 	}
 
@@ -88,6 +92,7 @@ class DevOptionsFragment: DialogFragment() { companion object {
 					AppLogout.logoutUser(true)
 				}
 				saveEnvironment()
+				saveAppIcon()
 				LeakCanaryInitializer.configureLeakCanary()
 				val intent = activity.packageManager.getLaunchIntentForPackage(activity.packageName)
 				activity.finishAffinity() // Finishes all activities.
@@ -95,6 +100,10 @@ class DevOptionsFragment: DialogFragment() { companion object {
 				exitProcess(0)
 			}
 		}
+	}
+
+	private fun saveAppIcon() {
+		PreferencesManager.putStringNow(APP_ICON,appIcon)
 	}
 
 	private fun setDeepLinkClickListener() {
@@ -305,7 +314,10 @@ class DevOptionsFragment: DialogFragment() { companion object {
 
 	private fun wireUpWidgets() {
 		if (LoginSignUpUtils.isUserLoggedIn()) {
+			binding.userIdContainer.visibility = View.VISIBLE
 			binding.userIdNumber.text = PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, 0).toString()
+		} else {
+			binding.userIdContainer.visibility = View.GONE
 		}
 		if (PreferencesManager.getBoolean(Constants.Common.DEV_APP_VERSION_CHECKED, false)) {
 			binding.appVersionSwitch.isChecked = true
@@ -314,7 +326,12 @@ class DevOptionsFragment: DialogFragment() { companion object {
 			binding.appVersion.text = version
 		}
 		setEnvironment()
-		binding.leakCanarySwitch.isChecked = LeakCanaryInitializer.getLeakCanaryEnabledStatus()
+		if (BuildConfig.DEBUG) {
+			binding.leakCanaryContainer.visibility = View.VISIBLE
+			binding.leakCanarySwitch.isChecked = LeakCanaryInitializer.getLeakCanaryEnabledStatus()
+		} else {
+			binding.leakCanaryContainer.visibility = View.GONE
+		}
 		binding.snippetTypeSwitch.isChecked = PreferencesManager.getBoolean(Constants.Common.SHOW_SNIPPET_TYPE, false)
 	}
 
@@ -387,6 +404,32 @@ class DevOptionsFragment: DialogFragment() { companion object {
 			Constants.Common.PREF_KEY_IS_LEAK_CANARY_ENABLED, binding.leakCanarySwitch.isChecked
 		)
 	}
+
+
+	private fun setAppIconSwitch() {
+		val iconList = AppIcon.values().map { it.key }
+		binding.appIconDropDown.adapter = ArrayAdapter(
+			requireContext(), android.R.layout.simple_spinner_item, iconList)
+
+		appIcon = PreferencesManager.get(APP_ICON,appIcon)
+
+		binding.appIconDropDown.setSelection(
+			iconList.indexOf(appIcon)
+		)
+
+		binding.appIconDropDown.onItemSelectedListener = object: AdapterView.OnItemSelectedListener {
+			override fun onItemSelected(
+				parent: AdapterView<*>?, view: View?, position: Int, id: Long
+			) {
+				appIcon = (binding.appIconDropDown.adapter.getItem(position) as? String) ?: appIcon
+			}
+
+			override fun onNothingSelected(parent: AdapterView<*>?) {
+			}
+		}
+
+	}
+
 
 	private fun getChangedAppVersion(): Int {
 		PreferencesManager.get(
