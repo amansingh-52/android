@@ -560,14 +560,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		super.onAddressClick(data)
 		sendEvent(data.type)
 		when (data.type) {
-			ViewHolderType.SAVED_LOCATION_ITEM -> {
-				data.takeIf { it.id == LocationHelper.getCurrentAddressId() }?.let {
-					finishBottomSheetActivity()
-				} ?: kotlin.run {
-					proceedToUpdateAddress(data)
-				}
-			}
-			ViewHolderType.RECENT_LOCATION_ITEM -> {
+			ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
 				proceedToUpdateAddress(data)
 			}
 		}
