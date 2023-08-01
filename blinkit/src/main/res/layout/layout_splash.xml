@@ -29,21 +29,13 @@
 		app:lottie_autoPlay="true"
 		app:lottie_fileName="animations/lottie/splash.json"/>
 
-	<androidx.constraintlayout.widget.Group
-		android:id="@+id/splash_bottom_group"
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:visibility="gone"
-		app:constraint_referenced_ids="splash_bottom_image,splash_bottom_title,splash_bottom_subtitle"
-		tools:visibility="visible"/>
-
 	<com.zomato.ui.atomiclib.atom.ZRoundedImageView
 		android:id="@+id/splash_bottom_image"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginHorizontal="@dimen/sushi_spacing_extra"
 		android:layout_marginBottom="@dimen/sushi_spacing_base"
-		android:scaleType="centerInside"
+		android:scaleType="centerCrop"
 		android:visibility="gone"
 		app:layout_constraintBottom_toTopOf="@id/splash_bottom_title"
 		app:layout_constraintEnd_toEndOf="parent"
