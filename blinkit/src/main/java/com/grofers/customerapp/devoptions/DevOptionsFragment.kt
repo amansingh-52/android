@@ -29,6 +29,7 @@ import com.grofers.customerapp.databinding.DeeplinkFragmentBinding
 import com.grofers.customerapp.databinding.LayoutDevOptionsBinding
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils.Parameters.APP_ICON
+import com.pluto.utilities.extensions.capitalizeText
 import com.zomato.chatsdk.chatuikit.helpers.hideKeyboard
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.getScreenWidth
@@ -103,7 +104,7 @@ class DevOptionsFragment: DialogFragment() { companion object {
 	}
 
 	private fun saveAppIcon() {
-		PreferencesManager.putStringNow(APP_ICON,appIcon)
+		PreferencesManager.putStringNow(APP_ICON, appIcon.uppercase())
 	}
 
 	private fun setDeepLinkClickListener() {
@@ -405,17 +406,15 @@ class DevOptionsFragment: DialogFragment() { companion object {
 		)
 	}
 
-
 	private fun setAppIconSwitch() {
-		val iconList = AppIcon.values().map { it.key }
+		val iconList = AppIcon.values().map { it.key.lowercase().capitalizeText() }
 		binding.appIconDropDown.adapter = ArrayAdapter(
-			requireContext(), android.R.layout.simple_spinner_item, iconList)
-
-		appIcon = PreferencesManager.get(APP_ICON,appIcon)
-
-		binding.appIconDropDown.setSelection(
-			iconList.indexOf(appIcon)
+			requireContext(), android.R.layout.simple_spinner_item, iconList
 		)
+
+		appIcon = PreferencesManager.get(APP_ICON, appIcon).lowercase().capitalizeText()
+
+		binding.appIconDropDown.setSelection(iconList.indexOf(appIcon))
 
 		binding.appIconDropDown.onItemSelectedListener = object: AdapterView.OnItemSelectedListener {
 			override fun onItemSelected(
@@ -427,7 +426,6 @@ class DevOptionsFragment: DialogFragment() { companion object {
 			override fun onNothingSelected(parent: AdapterView<*>?) {
 			}
 		}
-
 	}
 
 
