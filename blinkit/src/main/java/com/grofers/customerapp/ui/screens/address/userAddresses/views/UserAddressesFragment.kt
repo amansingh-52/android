@@ -201,6 +201,7 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 						})
 					}
 				}
+				else -> {}
 			}
 		}
 	}
