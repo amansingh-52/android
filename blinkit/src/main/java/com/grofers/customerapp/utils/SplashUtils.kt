@@ -203,8 +203,7 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 		if (isAnimationEnded || activeSplashAd == null || splashAdBitmap == null) return
 
 		try {
-			binding.splashBottomGroup.visibility = View.VISIBLE
-
+			binding.splashBottomImage.visibility = View.VISIBLE
 			binding.splashBottomImage.setImageBitmap(splashAdBitmap)
 			val defaultSize = ResourceUtils.getDimensionPixelOffset(R.dimen.size_72)
 			binding.splashBottomImage.setLayoutSize(
