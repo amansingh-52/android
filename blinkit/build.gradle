@@ -14,11 +14,11 @@ def final defaultApplicationId = "com.grofers.customerapp"
 def final litApplicationId = "com.grofers.customerapp.lit"
 def final debugAppSuffix = ".staging"
 
-// Ex: (280150432) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 042/043 | PATCH VERSION: 2
+// Ex: (280150470) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 046/047 | PATCH VERSION: 0
 def final versionPrefix = 28
 def final versionMajor = 15
-def final versionMinor = 43
-def final versionPatch = 2
+def final versionMinor = 47
+def final versionPatch = 0
 
 def appVersionCode = versionPrefix * 10000000 + versionMajor * 10000 + versionMinor * 10 + versionPatch
 def appVersionName = "${versionMajor}.${versionMinor}.${versionPatch}"
@@ -266,15 +266,14 @@ dependencies {
 	implementation "com.github.Dimezis:BlurView:version-${rootConfiguration.blurviewLibVersion}"
 
 	// Zomato Libs
-	implementation "com.zomato.atomicuikit:snippetlib-release:${rootConfiguration.atomicUiKitVersion}"
-	implementation "com.zomato.atomicuikit:atomicuikit-release:${rootConfiguration.atomicUiKitVersion}"
-	implementation "com.zomato.sushilib:sushilib-android:${rootConfiguration.sushiVersion}"
-	implementation "com.zomato:imageloader-release:${rootConfiguration.imageLoaderVersion}"
-	implementation("com.zomato.commons:network-kit-release:${rootConfiguration.networkKitVersion}")
-	implementation "com.zomato.android:zcommons-release:${rootConfiguration.zcommonsVersion}"
-	implementation "paymentsAndroidSDK:paymentkit-release:${rootConfiguration.paymentSDK}"
-	implementation "com.zomato.mqtt:mqtt-sdk-android-release:${rootConfiguration.mqttVersion}"
-	implementation "com.zomato.chat:chatsdk-gms-release:${rootConfiguration.chatSdkVersion}"
+	implementation "com.zomato.kits:snippetlib-release:${rootConfiguration.atomicUiKitVersion}"
+	implementation "com.zomato.kits:atomicuikit-release:${rootConfiguration.atomicUiKitVersion}"
+	implementation "com.zomato.kits:sushilib-release:${rootConfiguration.sushiVersion}"
+	implementation "com.zomato.kits:imageloader-release:${rootConfiguration.imageLoaderVersion}"
+	implementation("com.zomato.kits:network-kit-release:${rootConfiguration.networkKitVersion}")
+	implementation "com.zomato.kits:zcommons-release:${rootConfiguration.zcommonsVersion}"
+	implementation "paymentsandroidsdk:paymentkit-release:${rootConfiguration.paymentSDK}"
+	implementation "com.zomato.kits:chatsdk-release:${rootConfiguration.chatSdkVersion}"
 	implementation "com.zomato.karma:karma-release:$rootConfiguration.karmaVersion"
 	debugImplementation "com.squareup.leakcanary:leakcanary-android:$rootConfiguration.leakCanaryVersion"
 

@@ -395,6 +395,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 						})
 					}
 				}
+				else -> {}
 			}
 		}
 	}

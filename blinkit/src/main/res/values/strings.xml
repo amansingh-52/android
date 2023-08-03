@@ -168,6 +168,7 @@
 	<string name="mft_server">MFT server</string>
 	<string name="mft_server_name">MFT server name</string>
 	<string name="preprod">Pre-Prod</string>
+	<string name="app_icon">App Icon</string>
 	<string name="canary">Canary</string>
 	<string name="show_snippet">Show snippet type</string>
 	<string name="network">Network</string>

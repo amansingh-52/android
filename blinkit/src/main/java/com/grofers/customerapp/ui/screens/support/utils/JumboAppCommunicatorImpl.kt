@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants.ADV_ID
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants.CITY_ID
@@ -23,7 +24,7 @@ class JumboAppCommunicatorImpl(private val context: Context): JumboAppCommunicat
 	}
 
 	override fun getAppType(): String {
-		return BuildConfig.BUILD_TYPE
+		return HeaderValues.CLIENT_ID
 	}
 
 	override fun getDeviceId(): String {
@@ -75,4 +76,6 @@ class JumboAppCommunicatorImpl(private val context: Context): JumboAppCommunicat
 	override fun getJumboUrl(): String {
 		return Constants.JUMBO_URL
 	}
+
+	override fun shouldDisableSSLPinningMetrics(): Boolean= true
 }

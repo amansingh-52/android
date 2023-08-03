@@ -13,7 +13,6 @@ import com.grofers.customerapp.databinding.ItemLocationErrorBinding
 import com.grofers.customerapp.databinding.ItemLocationHeaderBinding
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
 import com.grofers.customerapp.databinding.ItemLocationTextIconBinding
-import com.grofers.customerapp.databinding.ItemSeeMoreBinding
 import com.grofers.customerapp.ui.screens.address.common.viewHolders.AddAddressVH
 import com.grofers.customerapp.ui.screens.address.common.viewHolders.CurrentLocationVH
 import com.grofers.customerapp.ui.screens.address.common.viewHolders.ErrorItemVH
@@ -23,7 +22,6 @@ import com.grofers.customerapp.ui.screens.address.common.viewHolders.LocationDet
 import com.grofers.customerapp.ui.screens.address.common.viewHolders.LocationSectionHeaderVH
 import com.grofers.customerapp.ui.screens.address.common.viewHolders.LocationSuggestionsVH
 import com.grofers.customerapp.ui.screens.address.common.viewHolders.RecentLocationVH
-import com.grofers.customerapp.ui.screens.address.common.viewHolders.SeeMoreVH
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.rv.ItemViewHolder
@@ -51,7 +49,6 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
 				ViewHolderType.ADD_ADDRESS -> getAddAddressFieldVH(viewGroup)
 				ViewHolderType.SECTION_HEADER -> getSectionHeaderVH(viewGroup)
 				ViewHolderType.SAVED_LOCATION_ITEM -> getLocationItemVH(viewGroup)
-				ViewHolderType.SEE_MORE -> getSeeMoreItemVH(viewGroup)
 				ViewHolderType.RECENT_LOCATION_ITEM -> getRecentLocationItemVH(viewGroup)
 				ViewHolderType.SUGGESTION_ITEM -> getSuggestionItemVH(viewGroup)
 				ViewHolderType.IMPORT_ADDRESS_BANNER -> getImportBannerItemVH(viewGroup)
@@ -125,13 +122,6 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
 		val view = layoutInflater.inflate(R.layout.item_location_item, parent, false)
 		val binding = ItemLocationItemBinding.bind(view)
 		return ItemViewHolder(binding.root, LocationSuggestionsVH(binding, interactionListener))
-	}
-
-	private fun getSeeMoreItemVH(parent: ViewGroup): ItemViewHolder<*, *> {
-		val layoutInflater = LayoutInflater.from(parent.context)
-		val view = layoutInflater.inflate(R.layout.item_see_more, parent, false)
-		val binding = ItemSeeMoreBinding.bind(view)
-		return ItemViewHolder(binding.root, SeeMoreVH(binding, interactionListener))
 	}
 
 	private fun getSidePadding(): Int = ResourceUtils.getDimensionPixelOffset(R.dimen.nitro_side_padding)
