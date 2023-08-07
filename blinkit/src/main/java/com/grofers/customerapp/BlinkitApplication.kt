@@ -123,6 +123,8 @@ import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.lib.init.UIKit
+import com.zomato.zimageloader.CrossFadeConfig
+import com.zomato.zimageloader.NetworkClientCommunicator
 import dagger.hilt.EntryPoint
 import dagger.hilt.EntryPoints
 import dagger.hilt.InstallIn
@@ -137,6 +139,7 @@ import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
 import payments.zomato.paymentkit.common.PaymentsGlobalStore
 import timber.log.Timber
 import java.util.concurrent.CancellationException
@@ -144,7 +147,7 @@ import javax.inject.Inject
 
 @HiltAndroidApp
 class BlinkitApplication: Application(), Configuration.Provider,
-	CoreKitMainAppCommunicator by BlinkitNetworkCommunicator {
+	CoreKitMainAppCommunicator by BlinkitNetworkCommunicator, NetworkClientCommunicator {
 
 	@Inject
 	lateinit var remoteConfigUtils: RemoteConfigUtils
@@ -704,4 +707,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 		fun getApplicationContext(): Context = instance.applicationContext
 	}
+
+	override fun getOkHttpClient(): OkHttpClient = OkHttpClient()
+
+	override fun getCrossFadeConfig(): CrossFadeConfig = CrossFadeConfig(true, 400)
 }
