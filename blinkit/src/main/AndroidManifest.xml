@@ -175,7 +175,7 @@
 		<!-- if activity-alias EnabledState is enabled, change Default Icon from AppIcon and Remote config default value Too -->
 		<activity-alias
 			android:name="com.grofers.customerapp.DEFAULT"
-			android:enabled="false"
+			android:enabled="true"
 			android:targetActivity=".ui.screens.splash.SplashActivity"
 			android:icon="@mipmap/ic_launcher"
 			android:roundIcon="@mipmap/ic_launcher_round"
@@ -193,7 +193,7 @@
 		<!-- if activity-alias EnabledState is enabled, change Default Icon from AppIcon and Remote config default value Too -->
 		<activity-alias
 			android:name="com.grofers.customerapp.HFS"
-			android:enabled="true"
+			android:enabled="false"
 			android:targetActivity=".ui.screens.splash.SplashActivity"
 			android:icon="@mipmap/ic_launcher_hfs"
 			android:roundIcon="@mipmap/ic_launcher_hfs_round"

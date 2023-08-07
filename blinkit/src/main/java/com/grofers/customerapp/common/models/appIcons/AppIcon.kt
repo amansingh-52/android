@@ -17,7 +17,7 @@ enum class AppIcon(val key: String) {
 	companion object {
 
 		// Need to update this and Remote Config Default value if Default Icon changed from Manifest
-		fun getDefaultEnabledIcon() = HFS
+		fun getDefaultEnabledIcon() = DEFAULT
 	}
 
 	fun isEnabled(applicationContext: Context): Boolean {
