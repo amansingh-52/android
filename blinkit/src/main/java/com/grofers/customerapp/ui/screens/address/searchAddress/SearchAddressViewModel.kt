@@ -171,13 +171,11 @@ class SearchAddressViewModel(
 		addressMap: HashMap<Int, ArrayList<RecyclerViewDataInterface>>
 	): List<RecyclerViewDataInterface> {
 		val searchAddressItems: ArrayList<RecyclerViewDataInterface> = arrayListOf()
-		when {
-			starterConfig?.sectionsConfig?.showCurrentLocation == true -> {
-				searchAddressItems.add(AddressUtils.currentLocationItem)
-			}
-			starterConfig?.sectionsConfig?.showAddNewAddress == true -> {
-				searchAddressItems.add(AddressUtils.addNewAddressItemV2)
-			}
+		if (starterConfig?.sectionsConfig?.showCurrentLocation == true) {
+			searchAddressItems.add(AddressUtils.currentLocationItem)
+		}
+		if (starterConfig?.sectionsConfig?.showAddNewAddress == true) {
+			searchAddressItems.add(AddressUtils.addNewAddressItemV2)
 		}
 
 		addressMap[ViewHolderType.IMPORT_ADDRESS_BANNER]?.let { searchAddressItems.addAll(it) }

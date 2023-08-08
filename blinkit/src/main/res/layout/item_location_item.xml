@@ -3,7 +3,8 @@
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
-	android:layout_height="wrap_content">
+	android:layout_height="wrap_content"
+	android:stateListAnimator="@animator/sushi_text_button_click_animator">
 
 	<com.zomato.ui.atomiclib.atom.ZRoundedImageView
 		android:id="@+id/image"
@@ -11,7 +12,7 @@
 		android:layout_height="@dimen/size_48"
 		android:padding="@dimen/padding_2"
 		android:scaleType="centerInside"
-		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintBottom_toTopOf="@+id/bottom_barrier"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toTopOf="parent"/>
 
@@ -23,7 +24,7 @@
 		android:layout_marginTop="@dimen/margin_2"
 		android:ellipsize="end"
 		android:maxLines="1"
-		app:layout_constraintEnd_toStartOf="@+id/distance_info"
+		app:layout_constraintEnd_toStartOf="@+id/title_label"
 		app:layout_constraintHorizontal_bias="0"
 		app:layout_constraintHorizontal_chainStyle="packed"
 		app:layout_constraintStart_toEndOf="@+id/image"
@@ -34,14 +35,12 @@
 		tools:visibility="visible"/>
 
 	<com.zomato.ui.atomiclib.atom.ZTextView
-		android:id="@+id/distance_info"
+		android:id="@+id/title_label"
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="@dimen/margin_4"
 		android:ellipsize="end"
 		android:maxLines="1"
-		android:paddingTop="@dimen/sushi_spacing_micro"
-		android:textColor="@color/sushi_teal_600"
 		android:visibility="gone"
 		app:layout_constraintEnd_toEndOf="@+id/end_barrier"
 		app:layout_constraintEnd_toStartOf="@+id/end_barrier"
@@ -75,6 +74,13 @@
 		app:barrierDirection="start"
 		app:constraint_referenced_ids="edit,check_box"/>
 
+	<androidx.constraintlayout.widget.Barrier
+		android:id="@+id/bottom_barrier"
+		android:layout_width="wrap_content"
+		android:layout_height="match_parent"
+		app:barrierDirection="bottom"
+		app:constraint_referenced_ids="image,location_subtitle"/>
+
 	<com.zomato.ui.atomiclib.atom.ZIconFontTextView
 		android:id="@+id/edit"
 		android:layout_width="wrap_content"
@@ -89,7 +95,7 @@
 		android:textColor="?attr/themeColor500"
 		android:textSize="@dimen/sushi_textsize_200"
 		android:visibility="gone"
-		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintBottom_toTopOf="@id/bottom_barrier"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintTop_toTopOf="parent"/>
 
@@ -100,9 +106,19 @@
 		android:background="@android:color/transparent"
 		android:buttonTint="?attr/themeColor500"
 		android:visibility="gone"
-		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintBottom_toTopOf="@id/bottom_barrier"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintTop_toTopOf="parent"
 		tools:visibility="visible"/>
+
+	<ViewStub
+		android:id="@+id/view_stub_bottom_container"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout="@layout/address_warning_layout"
+		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="@+id/bottom_barrier"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
