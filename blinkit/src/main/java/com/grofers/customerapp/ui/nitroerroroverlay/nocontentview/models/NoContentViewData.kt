@@ -4,6 +4,8 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.zomato.ui.atomiclib.data.button.ButtonData
+import com.zomato.ui.atomiclib.data.image.ImageData
+import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.init.AtomicUiKit
 import com.zomato.ui.atomiclib.utils.INVALID_INT
 
@@ -16,9 +18,9 @@ data class NoContentViewData(
 
 	@DrawableRes var imageDrawableId: Int? = null,
 
-	var titleText: String? = null,
+	var titleText: TextData? = null,
 
-	var subtitleText: String? = null,
+	var subtitleText: TextData? = null,
 
 	var solidButtonText: String? = null,
 
@@ -26,9 +28,9 @@ data class NoContentViewData(
 
 	var bgColor: Int? = null,
 
-	var imageUrl: String? = null,
-
 	var textButtonData: ButtonData? = null,
+
+	var imageData : ImageData? = null
 ) {
 
 	@StringRes
@@ -36,7 +38,7 @@ data class NoContentViewData(
 		set(value) {
 			if (value != null && value != INVALID_INT) {
 				field = value
-				titleText = AtomicUiKit.getString(value)
+				titleText = TextData(text = AtomicUiKit.getString(value))
 			}
 		}
 
@@ -45,7 +47,7 @@ data class NoContentViewData(
 		set(value) {
 			if (value != null && value != INVALID_INT) {
 				field = value
-				subtitleText = AtomicUiKit.getString(value)
+				subtitleText = TextData(text = AtomicUiKit.getString(value))
 			}
 		}
 
