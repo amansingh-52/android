@@ -133,6 +133,7 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
+import com.grofers.customerapp.ui.screens.address.invalidaddress.InvalidAddressBottomSheet
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSearchFragment
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSelectedListener
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
@@ -289,12 +290,12 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		}
 	}
 
-	private fun openSearchAddressBottomSheet() {
+	private fun openSearchAddressBottomSheet(addressSelectionType: AddressSelectionType) {
 		if (isInResumedState()) {
 			SearchAddressBottomSheet.newInstance(Bundle().apply {
 				putSerializable(
 					DEEPLINK_MODEL,
-					SearchAddressActivityModel(starterConfig = AddressUtils.getSearchActivityConfig(AddressSelectionType.SOURCE_LOCATION_FETCHING_FAILURE))
+					SearchAddressActivityModel(starterConfig = AddressUtils.getSearchActivityConfig(addressSelectionType))
 				)
 			}).showSafely(supportFragmentManager, SEARCH_ADDRESS_BOTTOM_SHEET_TAG)
 		}
@@ -862,7 +863,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 	private fun redirectToHome(refreshConfigData: Pair<PrimaryConfigData, FetchConfigState>) {
 		updateAutoSelectedAddress(refreshConfigData.first)
-		checkAndShowSearchAddressBottomSheet(refreshConfigData.second)
+		checkAndShowSearchAddressBottomSheet(refreshConfigData.second, refreshConfigData.first.nearestAddresses)
 		setupFeed(refreshConfigData.second)
 		HomeAerobarHelper.setupAerobar(this, refreshConfigData.first)
 		fetchReferralActions()
@@ -870,9 +871,13 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		checkForUpdates(refreshConfigData.first)
 	}
 
-	private fun checkAndShowSearchAddressBottomSheet(fetchConfigState: FetchConfigState) {
-		if (fetchConfigState == FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE) {
-			openSearchAddressBottomSheet()
+	private fun checkAndShowSearchAddressBottomSheet(
+		fetchConfigState: FetchConfigState, nearestAddresses: List<Address>?
+	) {
+		when  (fetchConfigState) {
+			FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE -> openSearchAddressBottomSheet(AddressSelectionType.SOURCE_LOCATION_FETCHING_FAILURE)
+			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS -> AddressUtils.checkAndShowInvalidAddressPopup(supportFragmentManager, nearestAddresses)
+			else -> {}
 		}
 	}
 
@@ -1054,6 +1059,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 			MapActivity.ADDRESS_CHANGED -> {
 				if (requestCode == MapActivity.REQUEST_CODE) {
 					(supportFragmentManager.findFragmentByTag(SEARCH_ADDRESS_BOTTOM_SHEET_TAG) as? BottomSheetDialogFragment)?.dismiss()
+					(supportFragmentManager.findFragmentByTag(InvalidAddressBottomSheet::class.simpleName) as? BottomSheetDialogFragment)?.dismiss()
 				}
 			}
 			else -> {

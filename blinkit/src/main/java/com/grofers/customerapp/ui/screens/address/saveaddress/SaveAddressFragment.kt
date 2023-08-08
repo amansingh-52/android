@@ -18,11 +18,13 @@ import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHa
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.interaction.constants.BlinkitInteractionSources
 import com.blinkit.blinkitCommonsKit.base.rv.RendererListHelper
-import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
+import com.blinkit.blinkitCommonsKit.models.LayoutConfig
 import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.ui.customviews.adapter.BlinkitUniversalAdapter
 import com.blinkit.blinkitCommonsKit.ui.interaction.BlinkitSnippetInteractionProvider
+import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetDataType6
+import com.blinkit.blinkitCommonsKit.ui.spacing.SpacingConfigExtProvider
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
@@ -41,6 +43,7 @@ import com.grofers.customerapp.databinding.SaveAddressFragmentBinding
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
+import com.grofers.customerapp.ui.screens.address.map.MapUtil
 import com.grofers.customerapp.ui.screens.address.map.SaveAddressViewModel
 import com.grofers.customerapp.ui.screens.address.map.models.DisplayHeuristicsModel
 import com.grofers.customerapp.utils.AddressUtils
@@ -51,13 +54,16 @@ import com.zomato.commons.helpers.nonNull
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
 import com.zomato.ui.atomiclib.annotations.ButtonType
+import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.data.ColorData
+import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.button.ButtonData
-import com.zomato.ui.atomiclib.init.AtomicUiKit
+import com.zomato.ui.atomiclib.data.text.TextData
+import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
-import com.zomato.ui.atomiclib.utils.rv.data.SpacingConfiguration
+import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
 import com.zomato.ui.atomiclib.utils.rv.helper.SpanLayoutConfigGridLayoutManager
 import com.zomato.ui.atomiclib.utils.setRoundedShape
@@ -84,7 +90,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
 			when (result.resultCode) {
 				Activity.RESULT_OK -> {
-					(binding.rvView.adapter as? UniversalAdapter)?.let {
+					getAdapter()?.let {
 						val contactDetails = CommonUtils.queryContactDetailsFromContentResolver(activity, result.data)
 						if (contactDetails.phoneNumber?.length == 10) {
 							SaveAddressAdapterUpdater(contactDetails).updateAdapter(it)
@@ -160,27 +166,15 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		binding.root.layoutParams = params
 	}
 
-	private val rvDecor = SpacingConfigDecoration(object: SpacingConfigDecoration.SpacingConfigurationProvider {
-		override fun getSpacingConfiguration(
-			position: Int, view: View, parent: RecyclerView
-		): SpacingConfiguration {
-			return object: SpacingConfiguration {
-				override fun getTopSpacing(): Int {
-					return 0
-				}
-
-				override fun getBottomSpacing(): Int {
-					return AtomicUiKit.getDimensionPixelOffset(R.dimen.padding_8)
-				}
-			}
-		}
-	})
+	override fun getSpacingHelper(adapter: UniversalAdapter) = SaveAddressSpacingHelper(adapter)
 
 	private fun setupRvView() {
 		binding.rvView.let { rv ->
 			rv.layoutManager = SpanLayoutConfigGridLayoutManager(context)
-			rv.addItemDecoration(rvDecor)
-			rv.adapter = BlinkitUniversalAdapter(RendererListHelper.getCommonVerticalRendererList(viewModel))
+			BlinkitUniversalAdapter(RendererListHelper.getCommonVerticalRendererList(viewModel)).also {
+				rv.adapter = it
+				rv.addItemDecoration(SpacingConfigDecoration(getSpacingConfigProvider(it)))
+			}
 		}
 	}
 
@@ -235,12 +229,14 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 				}
 			} else {
 				viewModel.shakeButtonOrMsg(true)
-				(binding.rvView.adapter as? UniversalAdapter)?.let {
+				getAdapter()?.let {
 					SaveAddressAdapterUpdater(true).updateAdapter(it)
 				}
 			}
 		}
 	}
+
+	private fun getAdapter() = (binding.rvView.adapter as? UniversalAdapter)
 
 	private fun enterAddressDetailClicked() {
 		val properties = hashMapOf<String, Any?>()
@@ -271,7 +267,12 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 
 		viewModel.addressFieldsLd.observe(viewLifecycleOwner) {
 			it?.let {
-				(binding.rvView.adapter as? UniversalAdapter)?.setItems(it)
+				val itemsList = mutableListOf<UniversalRvData>()
+				if (MapUtil().isEditAddressFlow(_mapEntrySource)) {
+					itemsList.add(getEditInfoSnippet())
+				}
+				itemsList.addAll(it)
+				getAdapter()?.setItems(itemsList)
 			}
 		}
 
@@ -280,7 +281,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		}
 
 		viewModel.notifyTagSnippetChangeLd.observe(viewLifecycleOwner) { locationTag ->
-			(binding.rvView.adapter as? UniversalAdapter)?.let { adapter ->
+			getAdapter()?.let { adapter ->
 				SaveAddressAdapterUpdater(locationTag).updateAdapter(adapter)
 			}
 		}
@@ -311,6 +312,32 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		InteractionAnalytics.trackClick(properties)
 	}
 
+	private fun getEditInfoSnippet(): UniversalRvData {
+		return CrystalSnippetDataType6(
+			bgColor = ColorData(type = ColorName.RED, tint = VariationType.VARIATION_50),
+			leftIconData = IconData(
+				ICON_CODE_INFO,
+				color = ColorData(ColorName.RED, VariationType.VARIATION_500),
+				fontSize = VariationType.VARIATION_400
+			),
+			title = TextData(
+				ResourceUtils.getString(R.string.edit_address_info_msg),
+				color = ColorData(type = ColorName.RED, tint = VariationType.VARIATION_500),
+				font = TextSizeData(weight = FontName.MEDIUM, size = VariationType.VARIATION_200)
+			),
+			textContainerLayoutConfig = LayoutConfig(marginTop = 0, marginBottom = 0, marginRight = 0, marginLeft = 0),
+			parentLayoutConfig = LayoutConfig(
+				paddingTop = ResourceUtils.getDimensionPixelSize(R.dimen.padding_8),
+				paddingBottom = ResourceUtils.getDimensionPixelSize(R.dimen.padding_8),
+				paddingLeft = ResourceUtils.getDimensionPixelSize(R.dimen.padding_12),
+				paddingRight = ResourceUtils.getDimensionPixelSize(R.dimen.padding_12)
+			)
+		).apply {
+			topRadius = INFO_SNIPPET_RADIUS
+			bottomRadius = INFO_SNIPPET_RADIUS
+		}
+	}
+
 	private fun onAddressSelectionCompleted(address: Address) {
 		AddressUtils.updateAppLocation(
 			address, _mapEntrySource, FetchConfigState.MANUAL_LOCATION_UPDATE
@@ -323,9 +350,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		(activity as? AppCompatActivity)?.finish()
 	}
 
-	override fun getBaseViewModel(): BaseViewModel? {
-		return null
-	}
+	override fun getBaseViewModel() = null
 
 	override fun getCustomScreenProperties(): HashMap<String, Any?> {
 		return hashMapOf(Constants.LABEL to viewModel.getSelectedTagText())
@@ -338,6 +363,8 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 	companion object {
 
 		private const val SCROLL_OFFSET = 50
+		private const val ICON_CODE_INFO = "e805"
+		private const val INFO_SNIPPET_RADIUS = 8f
 	}
 
 	override fun <T> get(clazz: Class<T>): T? {
