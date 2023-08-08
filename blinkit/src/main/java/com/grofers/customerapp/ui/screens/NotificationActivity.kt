@@ -21,6 +21,7 @@ import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.models.NoContentViewData
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.zomato.ui.atomiclib.data.text.TextData
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -77,8 +78,8 @@ class NotificationActivity: BaseActivity<ActivityNotificationBinding>(), CTInbox
 				ncvData = NoContentViewData(
 					NoContentViewType.TYPE_CUSTOM,
 					imageDrawableId = R.drawable.no_notification,
-					titleText = noNotificationData.title,
-					subtitleText = noNotificationData.subTitle
+					titleText = TextData(text = noNotificationData.title),
+					subtitleText = TextData(text = noNotificationData.subTitle)
 				)
 			})
 		}

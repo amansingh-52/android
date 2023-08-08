@@ -17,6 +17,7 @@ import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.No
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
+import com.zomato.ui.atomiclib.data.text.TextData
 
 object NitroOverlayHelper {
 
@@ -101,9 +102,9 @@ object NitroOverlayHelper {
 								}
 								ncvData.bgColor =
 									loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
-								ncvData.imageUrl = loadingErrorStateData.imageUrl
-								ncvData.titleText = loadingErrorStateData.heading?.text
-								ncvData.subtitleText = loadingErrorStateData.subHeading?.text
+								ncvData.imageData = loadingErrorStateData.imageData
+								ncvData.titleText = loadingErrorStateData.heading
+								ncvData.subtitleText = loadingErrorStateData.subHeading
 								ncvData.textButtonData = loadingErrorStateData.textButtonData
 
 							})
@@ -292,9 +293,9 @@ object NitroOverlayHelper {
 								}
 								ncvData.bgColor =
 									loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
-								ncvData.imageUrl = loadingErrorStateData.imageUrl
-								ncvData.titleText = loadingErrorStateData.heading?.text
-								ncvData.subtitleText = loadingErrorStateData.subHeading?.text
+								ncvData.imageData = loadingErrorStateData.imageData
+								ncvData.titleText = loadingErrorStateData.heading
+								ncvData.subtitleText = loadingErrorStateData.subHeading
 								ncvData.textButtonData = loadingErrorStateData.textButtonData
 							})
 						}
