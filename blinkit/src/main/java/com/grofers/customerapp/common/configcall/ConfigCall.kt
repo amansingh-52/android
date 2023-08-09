@@ -96,7 +96,7 @@ object ConfigCall {
 				NetworkConstants.Headers.LATITUDE to LocationHelper.getCurrentLat(),
 				NetworkConstants.Headers.LONGITUDE to LocationHelper.getCurrentLong()
 			),
-			HostAppHelper.getApiAppVersion()?.toString().orEmpty(),
+			HostAppHelper.getAppVersionCode()?.toString().orEmpty(),
 			shouldFetchAddressInConfig,
 			previousLat,
 			previousLon

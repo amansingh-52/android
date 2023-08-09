@@ -2,7 +2,6 @@ package com.grofers.customerapp.ui.webviews
 
 import android.content.ActivityNotFoundException
 import android.content.Context
-import android.content.Intent
 import android.net.Uri
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
@@ -12,6 +11,7 @@ import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.GrofersToast
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper
 import com.zomato.commons.helpers.ResourceUtils
 import timber.log.Timber
 
@@ -37,6 +37,8 @@ object ChromeCustomTab {
 			} else {
 				GrofersToast(context).showToastMessage(ResourceUtils.getString(R.string.unknown_url))
 				Timber.e(IllegalStateException(url))
+				QDDeeplinkHelper.trackDeeplinkFailure(url)
+
 			}
 		}
 	}
