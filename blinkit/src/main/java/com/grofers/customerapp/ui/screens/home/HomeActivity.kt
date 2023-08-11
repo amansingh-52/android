@@ -373,7 +373,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 	override fun onRestart() {
 		super.onRestart()
-		splashUtils.stopSplash(binding.splash, isFeedShown)
+		splashUtils.stopSplash(this, binding.splash, isFeedShown)
 	}
 
 	private fun registerReceivers() {
@@ -576,7 +576,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private fun setUpViews() {
 		QuickDeliveryLib.stackManager.startStack(QuickDeliveryLib.SDK_ROOT_STACK)
 		defaultNavigationBarColor = window.navigationBarColor
-		window.navigationBarColor = ResourceUtils.getColor(R.color.splash_color)
 		splashUtils.startSplash(this, binding.splash, this)
 
 		val isViewCachingEnabled = remoteConfigUtils.isViewCachingEnabled
@@ -938,12 +937,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private fun onFeedShown() {
 		currentStatusBarConfig?.takeIf { !isFeedShown }?.let { configureStatusBar(it) }
 		isFeedShown = true
-		splashUtils.stopSplash(binding.splash, isFeedShown)
-		window.navigationBarColor = Color.parseColor(
-			String.format(
-				"#%06X", 0xFFFFFF and defaultNavigationBarColor
-			)
-		)
+		splashUtils.stopSplash(this, binding.splash, isFeedShown)
+		window.navigationBarColor = Color.parseColor(String.format("#%06X", 0xFFFFFF and defaultNavigationBarColor))
 	}
 
 	private fun fetchReferralActions() {
@@ -1002,7 +997,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	}
 
 	override fun onDestroy() {
-		splashUtils.stopSplash(binding.splash, isFeedShown)
+		splashUtils.stopSplash(this, binding.splash, isFeedShown)
 		super.onDestroy()
 		BlinkitAnalyticsLibCommunicatorImpl.onDestroy()
 		AeroBar.removeAeroBarObservables(this)
