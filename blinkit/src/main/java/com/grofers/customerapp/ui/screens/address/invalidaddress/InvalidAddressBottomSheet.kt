@@ -21,7 +21,6 @@ import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
 import com.grofers.customerapp.R.dimen
 import com.grofers.customerapp.base.BaseBottomSheetFragment
-import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants
 import com.grofers.customerapp.databinding.InvalidAddressBottomSheetBinding
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
@@ -63,17 +62,13 @@ class InvalidAddressBottomSheet: BaseBottomSheetFragment<InvalidAddressBottomShe
 		}
 	}
 
-	override fun getPeekHeight(): Int {
-		return (CommonLib.getScreenHeight(context) * HEIGHT_FACTOR).toInt()
-	}
-
 	override fun getTheme(): Int {
 		return R.style.CustomBottomSheetThemeColor600
 	}
 
 	private fun setupRvView() {
 		binding.rvView.let { rv ->
-			rv.layoutManager = object : LinearLayoutManager(context) {
+			rv.layoutManager = object: LinearLayoutManager(context) {
 				override fun canScrollVertically(): Boolean {
 					return false
 				}
@@ -83,7 +78,10 @@ class InvalidAddressBottomSheet: BaseBottomSheetFragment<InvalidAddressBottomShe
 				BlinkitSnippetInteractionProvider(BlinkitInteractionSources.INVALID_ADDRESS) {
 				override fun onFooterButtonClicked(data: CrystalSnippetDataType6?) {
 					AddressUtils.openMapActivity(
-						context, _curAddress, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH, ResourceUtils.getString(R.string.edit_address_title)
+						context,
+						_curAddress,
+						MapEntrySource.EDIT_ADDRESS_WITH_REFRESH,
+						ResourceUtils.getString(R.string.edit_address_title)
 					)
 				}
 			})).apply {
@@ -143,8 +141,6 @@ class InvalidAddressBottomSheet: BaseBottomSheetFragment<InvalidAddressBottomShe
 	}
 
 	companion object {
-
-		private const val HEIGHT_FACTOR = 0.5
 
 		fun newInstance(address: Address) = InvalidAddressBottomSheet().apply {
 			arguments = Bundle().apply {
