@@ -62,15 +62,18 @@ class SearchAddressViewModel(
 				userAddresses.addresses?.map {
 					it.showBackground = false
 					it.addressType = ViewHolderType.SAVED_LOCATION_ITEM
-					it.uiData?.shouldAnimate = (starterConfig?.importedAddressIds?.contains(it.id.toLong()) == true)
+					it.uiData?.shouldAnimate = (starterConfig?.highlightedAddressIds?.contains(it.id.toLong()) == true)
 				}
 				userAddresses.importAddressData?.bannerData?.let {
 					addressHashMap[ViewHolderType.IMPORT_ADDRESS_BANNER] =
 						arrayListOf(AddressUtils.getImportAddressBanner(it, R.color.sushi_grey_100))
 				} ?: importHeaderData.postValue(userAddresses.importAddressData?.headerData)
-				AddressUtils.reorderAddressesAndTrack(
+				if (starterConfig?.areZAddressesImported == true) {
+					AddressUtils.trackZAddressesAdded(userAddresses, starterConfig?.highlightedAddressIds)
+				}
+				AddressUtils.reorderAddresses(
 					userAddresses,
-					starterConfig?.importedAddressIds ?: listOf(LocationHelper.getCurrentAddressId().toLong())
+					starterConfig?.highlightedAddressIds ?: listOf(LocationHelper.getCurrentAddressId().toLong())
 				)
 				addressHashMap[ViewHolderType.SAVED_LOCATION_ITEM] = ArrayList(userAddresses.addresses ?: listOf())
 				_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
