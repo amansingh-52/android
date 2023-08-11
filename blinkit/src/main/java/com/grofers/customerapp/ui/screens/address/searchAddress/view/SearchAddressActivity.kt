@@ -67,6 +67,7 @@ class SearchAddressActivity: BaseLocationActivity<ActivitySearchAddressBinding>(
 								starterConfig?.source ?: QUICK_GROCERY_SCREEN,
 								starterConfig?.sectionsConfig ?: AddressUtils.getDefaultSectionConfig(),
 								importedIds?.toMutableList() ?: listOf(),
+								true,
 								starterConfig?.pageSource,
 							)
 						)

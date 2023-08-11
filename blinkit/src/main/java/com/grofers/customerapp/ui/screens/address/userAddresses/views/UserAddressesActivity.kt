@@ -38,14 +38,15 @@ class UserAddressesActivity: ViewBindingActivity<ActivityUserAddressesBinding>()
 				val importedIds = result.data?.getLongArrayExtra(CommonLib.BundleConstants.IMPORTED_ADDRESS_IDS)
 				viewModel.updateStarterConfig(
 					UserAddressStarterConfig(
-						importedAddressIds = importedIds?.toMutableList() ?: listOf(),
-						pageSource = SearchActivityStarterConfig.SOURCE_PROFILE
+						highlightedAddressIds = importedIds?.toMutableList() ?: listOf(),
+						pageSource = SearchActivityStarterConfig.SOURCE_PROFILE,
+						areZAddressesImported = true
 					)
 				)
 			} else {
 				viewModel.updateStarterConfig(
 					UserAddressStarterConfig(
-						importedAddressIds = listOf(), pageSource = SearchActivityStarterConfig.SOURCE_PROFILE
+						highlightedAddressIds = listOf(), pageSource = SearchActivityStarterConfig.SOURCE_PROFILE
 					)
 				)
 			}
