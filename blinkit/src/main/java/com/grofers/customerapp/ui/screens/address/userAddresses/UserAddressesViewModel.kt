@@ -39,10 +39,14 @@ class UserAddressesViewModel(private val apiLocationRepo: LocationRepo): BaseVie
 					userAddressList.addresses?.map {
 						it.showBackground = true
 						it.addressType = ViewHolderType.SAVED_LOCATION_ITEM
-						it.uiData?.shouldAnimate = (starterConfig.importedAddressIds?.contains(it.id.toLong()) == true)
+						it.uiData?.shouldAnimate =
+							(starterConfig.highlightedAddressIds?.contains(it.id.toLong()) == true)
 					}
-					AddressUtils.reorderAddressesAndTrack(
-						userAddressList, starterConfig.importedAddressIds ?: listOf(
+					if (starterConfig.areZAddressesImported) {
+						AddressUtils.trackZAddressesAdded(userAddressList, starterConfig.highlightedAddressIds)
+					}
+					AddressUtils.reorderAddresses(
+						userAddressList, starterConfig.highlightedAddressIds ?: listOf(
 							LocationHelper.getCurrentAddressId().toLong()
 						)
 					)

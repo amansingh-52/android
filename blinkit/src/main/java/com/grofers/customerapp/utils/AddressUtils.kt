@@ -519,7 +519,7 @@ object AddressUtils {
 		return text?.length !in 1 until CommonUtils.REQUIRED_PHONE_LENGTH
 	}
 
-	fun reorderAddressesAndTrack(response: AddressList, highlightedAddresses: List<Long>) {
+	fun reorderAddresses(response: AddressList, highlightedAddresses: List<Long>) {
 		val highlightedAddressList = mutableListOf<Address>()
 		val actualAddressList = mutableListOf<Address>()
 		val reorderedArray = mutableListOf<Address>()
@@ -530,24 +530,24 @@ object AddressUtils {
 				actualAddressList.add(address)
 			}
 		}
-		highlightedAddressList.forEach {
-			trackAddressAdded(it)
-		}
 		reorderedArray.addAll(highlightedAddressList)
 		reorderedArray.addAll(actualAddressList)
 		response.addresses = reorderedArray
 	}
 
-	private fun trackAddressAdded(address: Address) {
-		val properties = hashMapOf<String, Any?>()
-		properties[Constants.EVENT_NAME] = AnalyticsEvent.DeliveryAddressAdded.event
-		properties[Constants.LATITUDE] = address.lat
-		properties[Constants.LONGITUDE] = address.lon
-		properties[Constants.LABEL] = address.labelId
-		properties[EventConstants.Key.ADDRESS_ID] = address.id
-		properties[EventConstants.Key.SOURCE] =
-			com.grofers.blinkitanalytics.events.models.EventConstants.Key.Login.ZOMATO
-		InteractionAnalytics.trackClick(properties)
+	fun trackZAddressesAdded(response: AddressList, importedAddressIds: List<Long>?) {
+		response.addresses?.filter { importedAddressIds?.contains(it.id.toLong()) == true }?.forEach {
+			InteractionAnalytics.trackAction(
+				hashMapOf(
+					Constants.EVENT_NAME to AnalyticsEvent.DeliveryAddressAdded.event,
+					Constants.LATITUDE to it.lat,
+					Constants.LONGITUDE to it.lon,
+					Constants.LABEL to it.labelId,
+					EventConstants.Key.ADDRESS_ID to it.id,
+					EventConstants.Key.SOURCE to com.grofers.blinkitanalytics.events.models.EventConstants.Key.Login.ZOMATO
+				)
+			)
+		}
 	}
 
 	fun checkAndShowInvalidAddressPopup(fragmentManager: FragmentManager, addresses: List<Address>?) {
