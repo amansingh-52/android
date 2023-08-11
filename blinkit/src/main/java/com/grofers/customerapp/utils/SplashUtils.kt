@@ -4,10 +4,17 @@ import android.animation.Animator
 import android.content.Context
 import android.graphics.Bitmap
 import android.view.View
+import android.widget.ImageView.ScaleType
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import com.airbnb.lottie.LottieAnimationView
 import com.blinkit.blinkitCommonsCode.common.models.splash.SplashAdData
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.utils.ActivityWindowUtil.hideStatusAndNavigationBars
+import com.blinkit.blinkitCommonsKit.utils.ActivityWindowUtil.showNavigationBar
+import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
+import com.blinkit.blinkitCommonsKit.utils.extensions.setConstraints
 import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.GlideException
@@ -16,6 +23,7 @@ import com.bumptech.glide.request.target.Target
 import com.google.gson.reflect.TypeToken
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.customerapp.BlinkitApplication
+import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.LayoutSplashBinding
 import com.grofers.quickdelivery.base.PrefetchMediaHelper
 import com.grofers.quickdelivery.base.ViewBindingActivity
@@ -25,7 +33,6 @@ import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.dpToPX
 import com.zomato.ui.atomiclib.utils.setLayoutSize
 import com.zomato.ui.atomiclib.utils.setTextData
-import com.zomato.ui.lib.R
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -93,33 +100,31 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 	}
 
 	fun startSplash(activity: ViewBindingActivity<*>, binding: LayoutSplashBinding, listener: SplashListener) {
+		activity.hideStatusAndNavigationBars()
+
 		this.splashListener = listener
 
 		isAnimationStarted = false
 		isAnimationEnded = false
 
 		binding.root.visibility = View.VISIBLE
-		when (splashType) {
-			SplashType.LOTTIE.name -> {
-				binding.lottieSplash.visibility = View.VISIBLE
-				addLottieListener(binding, activity)
+		safeLet(activeSplashAd, splashAdBitmap) { splashAd, bitmap ->
+			when (splashAd.placement) {
+				SplashAdData.ImagePlacement.FULLSCREEN -> showFullScreenSplashAd(activity, binding, splashAd, bitmap)
+				SplashAdData.ImagePlacement.BOTTOM -> showBottomSplashAd(activity, binding, splashAd, bitmap)
+				else -> showDefaultSplash(activity, binding)
 			}
-			else -> {
-				binding.blinkitSplashImage.visibility = View.VISIBLE
-			}
-		}
-
-		showSplashAds(binding)
+		} ?: run { showDefaultSplash(activity, binding) }
 
 		activity.lifecycleScope.launch {
 			delay(100)
 			animationStarted()
 			delay(getMaxAnimationDelay())
-			animationEnded(activity, binding)
+			animationEnded(activity, binding.lottieSplash)
 		}
 	}
 
-	fun stopSplash(binding: LayoutSplashBinding, isFeedShown: Boolean) {
+	fun stopSplash(activity: ViewBindingActivity<*>, binding: LayoutSplashBinding, isFeedShown: Boolean) {
 		if (!isFeedShown && !isAnimationEnded) {
 			splashListener?.onAnimationEnd()
 			isAnimationEnded = true
@@ -134,6 +139,7 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 				binding.blinkitSplashImage.visibility = View.GONE
 			}
 		}
+		activity.showNavigationBar()
 	}
 
 	fun handleSplashAdsData(ads: List<SplashAdData>? = null) {
@@ -163,18 +169,18 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 		else -> SPLASH_IMAGE_DELAY
 	}
 
-	private fun addLottieListener(binding: LayoutSplashBinding, activity: ViewBindingActivity<*>) {
-		binding.lottieSplash.addAnimatorListener(object: Animator.AnimatorListener {
+	private fun addLottieListener(activity: ViewBindingActivity<*>, lottie: LottieAnimationView) {
+		lottie.addAnimatorListener(object: Animator.AnimatorListener {
 			override fun onAnimationStart(p0: Animator) {
 				animationStarted()
 			}
 
 			override fun onAnimationEnd(p0: Animator) {
-				animationEnded(activity, binding)
+				animationEnded(activity, lottie)
 			}
 
 			override fun onAnimationCancel(p0: Animator) {
-				animationEnded(activity, binding)
+				animationEnded(activity, lottie)
 			}
 
 			override fun onAnimationRepeat(p0: Animator) {
@@ -189,44 +195,90 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 		}
 	}
 
-	private fun animationEnded(activity: ViewBindingActivity<*>, binding: LayoutSplashBinding) {
+	private fun animationEnded(activity: ViewBindingActivity<*>, lottie: LottieAnimationView) {
 		if (!isAnimationEnded) {
 			activity.lifecycleScope.launchWhenResumed {
-				binding.lottieSplash.removeAllAnimatorListeners()
+				lottie.removeAllAnimatorListeners()
 				splashListener?.onAnimationEnd()
 				isAnimationEnded = true
 			}
 		}
+		activity.showNavigationBar()
 	}
 
-	private fun showSplashAds(binding: LayoutSplashBinding) {
-		if (isAnimationEnded || activeSplashAd == null || splashAdBitmap == null) return
+	private fun showDefaultSplash(activity: ViewBindingActivity<*>, binding: LayoutSplashBinding) {
+		when (splashType) {
+			SplashType.LOTTIE.name -> {
+				with(binding.lottieSplash) {
+					visibility = View.VISIBLE
+
+					setConstraints { bottomToTopOf = binding.splashBottomImage.id }
+
+					addLottieListener(activity, this)
+				}
+				binding.blinkitSplashImage.visibility = View.GONE
+			}
+			else -> {
+				with(binding.blinkitSplashImage) {
+					visibility = View.VISIBLE
+
+					setConstraints { bottomToTopOf = binding.splashBottomImage.id }
+
+					scaleType = ScaleType.CENTER_INSIDE
+					setImageResource(R.drawable.blinkit_splash)
+				}
+				binding.lottieSplash.visibility = View.GONE
+			}
+		}
+	}
+
+	private fun showFullScreenSplashAd(
+		activity: ViewBindingActivity<*>, binding: LayoutSplashBinding, splashAd: SplashAdData, bitmap: Bitmap
+	) {
+		try {
+			with(binding.blinkitSplashImage) {
+				visibility = View.VISIBLE
+
+				setConstraints { bottomToBottomOf = ConstraintLayout.LayoutParams.PARENT_ID }
+
+				scaleType = ScaleType.CENTER_CROP
+				setImageBitmap(bitmap)
+			}
+
+			ImpressionAnalytics.viewShown(splashAd.trackingData?.impressionMap)
+		} catch (e: Exception) {
+			Timber.e(e)
+
+			showDefaultSplash(activity, binding)
+		}
+	}
+
+	private fun showBottomSplashAd(
+		activity: ViewBindingActivity<*>, binding: LayoutSplashBinding, splashAd: SplashAdData, bitmap: Bitmap
+	) {
+		showDefaultSplash(activity, binding)
 
 		try {
-			binding.splashBottomImage.visibility = View.VISIBLE
-			binding.splashBottomImage.setImageBitmap(splashAdBitmap)
-			val defaultSize = ResourceUtils.getDimensionPixelOffset(R.dimen.size_72)
-			binding.splashBottomImage.setLayoutSize(
-				activeSplashAd?.image?.width?.dpToPX() ?: defaultSize,
-				activeSplashAd?.image?.height?.dpToPX() ?: defaultSize
-			)
+			with(binding.splashBottomImage) {
+				visibility = View.VISIBLE
+
+				setImageBitmap(bitmap)
+
+				val defaultSize = ResourceUtils.getDimensionPixelOffset(R.dimen.size_72)
+				setLayoutSize(
+					splashAd.image?.width?.dpToPX() ?: defaultSize, splashAd.image?.height?.dpToPX() ?: defaultSize
+				)
+			}
 
 			binding.splashBottomTitle.setTextData(
-				ZTextData.create(
-					ZTextViewType.EXTRABOLD_500,
-					activeSplashAd?.title,
-					textColorRes = R.color.sushi_black,
-				)
-			)
-			binding.splashBottomSubtitle.setTextData(
-				ZTextData.create(
-					ZTextViewType.MEDIUM_200,
-					activeSplashAd?.subtitle,
-					textColorRes = R.color.sushi_grey_900,
-				)
+				ZTextData.create(ZTextViewType.EXTRABOLD_500, splashAd.title, textColorRes = R.color.sushi_black)
 			)
 
-			ImpressionAnalytics.viewShown(activeSplashAd?.trackingData?.impressionMap)
+			binding.splashBottomSubtitle.setTextData(
+				ZTextData.create(ZTextViewType.MEDIUM_200, splashAd.subtitle, textColorRes = R.color.sushi_grey_900)
+			)
+
+			ImpressionAnalytics.viewShown(splashAd.trackingData?.impressionMap)
 		} catch (e: Exception) {
 			Timber.e(e)
 		}
