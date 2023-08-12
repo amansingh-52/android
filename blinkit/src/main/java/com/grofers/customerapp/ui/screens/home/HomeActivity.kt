@@ -64,6 +64,7 @@ import com.blinkit.blinkitCommonsKit.ui.cache.helpers.SearchBarCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
+import com.blinkit.blinkitCommonsKit.utils.ActivityWindowUtil.showStatusAndNavigationBars
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.NotificationPermissionState
 import com.blinkit.blinkitCommonsKit.utils.ScreenMetricsHelper
@@ -301,6 +302,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	}
 
 	private val getResultForPhoneVerification = registerForActivityResult(StartActivityForResult()) { result ->
+		showStatusAndNavigationBars()
 		when (result.resultCode) {
 			Activity.RESULT_OK -> {
 				Utils.putAttributeInAppLaunchTraces(
@@ -372,7 +374,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 	override fun onRestart() {
 		super.onRestart()
-		splashUtils.stopSplash(this, binding.splash, isFeedShown)
+		splashUtils.stopSplash(binding.splash, isFeedShown)
 	}
 
 	private fun registerReceivers() {
@@ -896,10 +898,12 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				startActivityLogin(LoginEntrySource.APP_LAUNCH)
 			}
 			AddressAndLocationHelper.checkIfLocationAbsent() -> {
+				showStatusAndNavigationBars()
 				onFeedShown()
 				startOnboardingAddressBottomSheet()
 			}
 			else -> {
+				showStatusAndNavigationBars()
 				onFeedShown()
 			}
 		}
@@ -932,7 +936,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private fun onFeedShown() {
 		currentStatusBarConfig?.takeIf { !isFeedShown }?.let { configureStatusBar(it) }
 		isFeedShown = true
-		splashUtils.stopSplash(this, binding.splash, isFeedShown)
+		splashUtils.stopSplash(binding.splash, isFeedShown)
 		window.navigationBarColor = Color.parseColor(String.format("#%06X", 0xFFFFFF and defaultNavigationBarColor))
 	}
 
@@ -992,7 +996,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	}
 
 	override fun onDestroy() {
-		splashUtils.stopSplash(this, binding.splash, isFeedShown)
+		splashUtils.stopSplash(binding.splash, isFeedShown)
 		super.onDestroy()
 		BlinkitAnalyticsLibCommunicatorImpl.onDestroy()
 		AeroBar.removeAeroBarObservables(this)
