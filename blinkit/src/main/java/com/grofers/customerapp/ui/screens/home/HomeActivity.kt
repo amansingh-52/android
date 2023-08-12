@@ -64,6 +64,7 @@ import com.blinkit.blinkitCommonsKit.ui.cache.helpers.SearchBarCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
+import com.blinkit.blinkitCommonsKit.utils.ActivityWindowUtil.showStatusAndNavigationBars
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.NotificationPermissionState
 import com.blinkit.blinkitCommonsKit.utils.ScreenMetricsHelper
@@ -301,6 +302,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	}
 
 	private val getResultForPhoneVerification = registerForActivityResult(StartActivityForResult()) { result ->
+		showStatusAndNavigationBars()
 		when (result.resultCode) {
 			Activity.RESULT_OK -> {
 				Utils.putAttributeInAppLaunchTraces(
@@ -575,7 +577,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private fun setUpViews() {
 		QuickDeliveryLib.stackManager.startStack(QuickDeliveryLib.SDK_ROOT_STACK)
 		defaultNavigationBarColor = window.navigationBarColor
-		window.navigationBarColor = ResourceUtils.getColor(R.color.splash_color)
 		splashUtils.startSplash(this, binding.splash, this)
 
 		val isViewCachingEnabled = remoteConfigUtils.isViewCachingEnabled
@@ -897,10 +898,12 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				startActivityLogin(LoginEntrySource.APP_LAUNCH)
 			}
 			AddressAndLocationHelper.checkIfLocationAbsent() -> {
+				showStatusAndNavigationBars()
 				onFeedShown()
 				startOnboardingAddressBottomSheet()
 			}
 			else -> {
+				showStatusAndNavigationBars()
 				onFeedShown()
 			}
 		}
@@ -934,11 +937,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		currentStatusBarConfig?.takeIf { !isFeedShown }?.let { configureStatusBar(it) }
 		isFeedShown = true
 		splashUtils.stopSplash(binding.splash, isFeedShown)
-		window.navigationBarColor = Color.parseColor(
-			String.format(
-				"#%06X", 0xFFFFFF and defaultNavigationBarColor
-			)
-		)
+		window.navigationBarColor = Color.parseColor(String.format("#%06X", 0xFFFFFF and defaultNavigationBarColor))
 	}
 
 	private fun fetchReferralActions() {

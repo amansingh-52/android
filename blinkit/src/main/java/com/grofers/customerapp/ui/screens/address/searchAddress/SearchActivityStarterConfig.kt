@@ -6,7 +6,8 @@ import java.io.Serializable
 data class SearchActivityStarterConfig(
 	val source: SearchAddressScreenSource,
 	val sectionsConfig: BaseAddressSectionConfig,
-	val importedAddressIds: List<Long>? = null,
+	val highlightedAddressIds: List<Long>? = null,
+	val areZAddressesImported: Boolean = false,
 	val pageSource: String? = SOURCE_OTHERS,
 ): Serializable {
 
@@ -17,8 +18,7 @@ data class SearchActivityStarterConfig(
 	}
 }
 
-enum class LocationWarningType {
-	DISABLED, FETCHING_FAILED
+enum class LocationWarningType { DISABLED, FETCHING_FAILED
 }
 
 data class BaseAddressSectionConfig(
