@@ -12,7 +12,6 @@ import com.airbnb.lottie.LottieAnimationView
 import com.blinkit.blinkitCommonsCode.common.models.splash.SplashAdData
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.ActivityWindowUtil.hideStatusAndNavigationBars
-import com.blinkit.blinkitCommonsKit.utils.ActivityWindowUtil.showNavigationBar
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.setConstraints
 import com.bumptech.glide.Glide
@@ -124,7 +123,7 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 		}
 	}
 
-	fun stopSplash(activity: ViewBindingActivity<*>, binding: LayoutSplashBinding, isFeedShown: Boolean) {
+	fun stopSplash(binding: LayoutSplashBinding, isFeedShown: Boolean) {
 		if (!isFeedShown && !isAnimationEnded) {
 			splashListener?.onAnimationEnd()
 			isAnimationEnded = true
@@ -139,7 +138,6 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 				binding.blinkitSplashImage.visibility = View.GONE
 			}
 		}
-		activity.showNavigationBar()
 	}
 
 	fun handleSplashAdsData(ads: List<SplashAdData>? = null) {
@@ -203,7 +201,6 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 				isAnimationEnded = true
 			}
 		}
-		activity.showNavigationBar()
 	}
 
 	private fun showDefaultSplash(activity: ViewBindingActivity<*>, binding: LayoutSplashBinding) {
