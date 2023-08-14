@@ -3,7 +3,6 @@ package com.grofers.customerapp.ui.screens.address.common.viewHolders
 import android.annotation.SuppressLint
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
-import android.view.MotionEvent
 import android.view.View
 import android.widget.PopupMenu
 import androidx.appcompat.view.ContextThemeWrapper
@@ -12,8 +11,10 @@ import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.models.CheckboxState.CHECKED
 import com.blinkit.blinkitCommonsKit.models.CheckboxState.UNCHECKED
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
+import com.blinkit.blinkitCommonsKit.utils.extensions.setClickability
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.databinding.AddressWarningLayoutBinding
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.utils.AddressUtils
@@ -34,12 +35,15 @@ import com.zomato.ui.atomiclib.snippets.dialog.ZCustomDialog
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModel
 import com.zomato.ui.atomiclib.utils.setIconData
 import com.zomato.ui.atomiclib.utils.setImageData
+import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawable
+import com.zomato.ui.atomiclib.utils.setRoundedShape
 import com.zomato.ui.atomiclib.utils.setTextData
 import com.zomato.ui.lib.utils.setRoundedRectangleBackgroundDrawable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import payments.zomato.setVisibility
 import java.util.*
 
 /**
@@ -55,9 +59,11 @@ class LocationDetailVH(
 	private val maxAnimCount = 4
 	private val animationDelay = 250L
 	private val strokeWidth = 2
+	private val INVALID_KEY = "is_invalid"
+	private var warningLayoutBinding: AddressWarningLayoutBinding? = null
 
 	init {
-		setClickListeners()
+		setListeners()
 	}
 
 	override fun setItem(item_T: Address?) {
@@ -90,23 +96,26 @@ class LocationDetailVH(
 				setBorderColorAnimation()
 			}
 
-			addressDetail.uiData?.distance?.let {
-				itemBinding.distanceInfo.visibility = View.VISIBLE
-				itemBinding.distanceInfo.text = it
-			} ?: kotlin.run {
-				itemBinding.distanceInfo.visibility = View.GONE
-			}
+			updateTitleLabel(addressDetail)
 
-			itemBinding.locationTitle.setTextData(
-				ZTextData.create(
-					textData = TextData(
-						text = addressDetail.label?.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() },
-						font = TextSizeData(
-							weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
-						)
-					), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.SEMIBOLD_400
+			val titleData = TextData(
+				text = addressDetail.label?.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() },
+				font = TextSizeData(
+					weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
 				)
 			)
+
+			if (isInvalid(addressDetail)) {
+				showWarningTooltip(addressDetail)
+				titleData.color = ColorData(ColorName.GREY, VariationType.VARIATION_600)
+				itemBinding.root.setClickability(false)
+			} else {
+				titleData.color = ColorData(ColorName.BLACK, VariationType.VARIATION_900)
+				warningLayoutBinding?.root?.setVisibility(false)
+				itemBinding.root.setClickability(true)
+			}
+
+			itemBinding.locationTitle.setTextData(titleData)
 
 			if (addressDetail.label.isNullOrEmpty()) {
 				itemBinding.locationSubtitle.setTextData(
@@ -150,6 +159,62 @@ class LocationDetailVH(
 		}
 	}
 
+	private fun showWarningTooltip(addressDetail: Address) {
+		warningLayoutBinding?.root?.also {
+			warningLayoutBinding?.bottomContainerText?.text = addressDetail.uiData?.cancellationWarningText
+		} ?: kotlin.run {
+			val view = itemBinding.viewStubBottomContainer.inflate()
+			val radius = ResourceUtils.getDimension(R.dimen.size_8)
+			warningLayoutBinding?.bottomContainerBg?.apply {
+				setPartiallyRoundedRectangleBackgroundDrawable(
+					ResourceUtils.getColor(R.color.sushi_red_100),
+					floatArrayOf(radius, radius, radius, radius, radius, radius, radius, radius)
+				)
+			}
+			view.apply {
+				setOnClickListener {
+					interaction?.onEditLocationClicked(addressDetail)
+				}
+			}
+		}
+		warningLayoutBinding?.root?.setVisibility(true)
+	}
+
+	private fun updateTitleLabel(addressDetail: Address) {
+		addressDetail.uiData?.cancellationWarningText?.let {
+			itemBinding.titleLabel.setTextData(
+				textData = TextData(
+					text = ResourceUtils.getString(R.string.inactive),
+					color = ColorData(ColorName.GREY, VariationType.VARIATION_500),
+					font = TextSizeData(FontName.BOLD, VariationType.VARIATION_50)
+				)
+			)
+			itemBinding.titleLabel.setPadding(
+				ResourceUtils.getDimensionPixelSize(R.dimen.dimen_4),
+				ResourceUtils.getDimensionPixelSize(R.dimen.dimen_4),
+				ResourceUtils.getDimensionPixelSize(R.dimen.dimen_4),
+				ResourceUtils.getDimensionPixelSize(R.dimen.dimen_4)
+			)
+			itemBinding.titleLabel.setRoundedShape(
+				ResourceUtils.getColor(R.color.sushi_grey_200),
+				ResourceUtils.getDimension(R.dimen.dimen_4),
+				ResourceUtils.getDimension(R.dimen.dimen_4)
+			)
+		} ?: addressDetail.uiData?.distance?.let {
+			itemBinding.titleLabel.setTextData(
+				textData = TextData(
+					text = it,
+					color = ColorData(ColorName.TEAL, VariationType.VARIATION_600),
+					font = TextSizeData(FontName.MEDIUM, VariationType.VARIATION_100)
+				)
+			)
+			itemBinding.titleLabel.setPadding(0, ResourceUtils.getDimensionPixelSize(R.dimen.dimen_4), 0, 0)
+			itemBinding.titleLabel.background = null
+		} ?: kotlin.run {
+			itemBinding.titleLabel.visibility = View.GONE
+		}
+	}
+
 	private fun setBorderColorAnimation() {
 		(itemBinding.image.background as? GradientDrawable)?.let {
 			CoroutineScope(Dispatchers.Main).launch {
@@ -165,7 +230,7 @@ class LocationDetailVH(
 	}
 
 	@SuppressLint("ResourceAsColor")
-	private fun setClickListeners() {
+	private fun setListeners() {
 		itemBinding.edit.setOnClickListener { view ->
 			val isAddressItem = currentData?.id != 0
 			val wrapper = ContextThemeWrapper(itemBinding.root.context, R.style.CustomPopupMenuBackground)
@@ -206,23 +271,11 @@ class LocationDetailVH(
 			popupMenu.show()
 		}
 
-		itemBinding.root.setOnTouchListener { v, event ->
-			if (v == null) true
-			when (event.action) {
-
-				MotionEvent.ACTION_DOWN -> animateFadeOut()
-				MotionEvent.ACTION_UP -> {
-					animateFadeIn()
-					v.performClick()
-				}
-				MotionEvent.ACTION_MOVE, MotionEvent.ACTION_CANCEL -> animateFadeIn()
-			}
-			true
-		}
-
 		itemBinding.root.setOnClickListener {
 			currentData?.uiData?.checkboxState?.let {
 				itemBinding.checkBox.performClick()
+			} ?: currentData?.takeIf { isInvalid(it) }?.let {
+				return@setOnClickListener
 			} ?: kotlin.run {
 				safeLet(currentData, interaction) { data, handler ->
 					handler.onAddressClick(data)
@@ -244,13 +297,14 @@ class LocationDetailVH(
 				}
 			}
 		}
+
+		itemBinding.viewStubBottomContainer.setOnInflateListener { _, inflated ->
+			warningLayoutBinding = AddressWarningLayoutBinding.bind(inflated)
+			warningLayoutBinding?.bottomContainerText?.text = currentData?.uiData?.cancellationWarningText
+		}
 	}
 
-	private fun animateFadeOut() {
-		itemBinding.root.alpha = 0.7f
-	}
-
-	private fun animateFadeIn() {
-		itemBinding.root.alpha = 1.0f
+	private fun isInvalid(addressDetail: Address): Boolean {
+		return addressDetail.addressMeta?.get(INVALID_KEY) == true
 	}
 }

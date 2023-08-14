@@ -353,7 +353,7 @@ class FeedingIndiaReceiptBottomSheet :
             binding.noContentView.visibleIf(true)
             binding.noContentView.setItem(
                 NoContentViewData(
-                    ncvType = NoContentViewType.TYPE_SOMETHING_WRONG, subtitleText = errorMessage
+                    ncvType = NoContentViewType.TYPE_SOMETHING_WRONG, subtitleText = TextData(text = errorMessage)
                 )
             )
         } else {

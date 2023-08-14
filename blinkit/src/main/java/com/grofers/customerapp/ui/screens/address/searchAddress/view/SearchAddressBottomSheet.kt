@@ -178,20 +178,24 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		})
 	}
 
+	private fun getItemAt(position: Int) =
+		searchAdapter?.takeIf { position >= 0 && position < it.items.size }?.getItemViewType(position)
+
 	private val rvDecor = SpacingConfigDecoration(object: SpacingConfigurationProvider {
 		override fun getSpacingConfiguration(
 			position: Int, view: View, parent: RecyclerView
 		): SpacingConfiguration {
 			return object: SpacingConfiguration {
 				override fun getTopSpacing(): Int {
-					return when (searchAdapter?.getItemViewType(position)) {
+					val prevItem = getItemAt(position - 1)
+					return when (getItemAt(position)) {
 						ViewHolderType.SECTION_HEADER -> {
-							if (position > 0 && searchAdapter?.getItemViewType(position - 1) != ViewHolderType.CURRENT_LOCATION) {
+							if (prevItem != ViewHolderType.CURRENT_LOCATION) {
 								ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
 							} else 0
 						}
 						ViewHolderType.SUGGESTION_ITEM -> {
-							if (position > 0 && searchAdapter?.getItemViewType(position - 1) != ViewHolderType.CURRENT_LOCATION) {
+							if (prevItem != ViewHolderType.CURRENT_LOCATION) {
 								ResourceUtils.getDimensionPixelOffset(dimen.dimen_20)
 							} else 0
 						}
@@ -204,15 +208,20 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 				}
 
 				override fun getBottomSpacing(): Int {
-					return when (searchAdapter?.getItemViewType(position)) {
-						ViewHolderType.CURRENT_LOCATION -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_loose)
+					val nextItem = getItemAt(position + 1)
+					return when (getItemAt(position)) {
+						ViewHolderType.CURRENT_LOCATION -> {
+							if (nextItem == ViewHolderType.ADD_ADDRESS) {
+								ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_extra)
+							} else ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_loose)
+						}
 						ViewHolderType.ADD_ADDRESS -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_extra)
 						else -> 0
 					}
 				}
 
 				override fun getLeftSpacing(): Int {
-					return when (searchAdapter?.getItemViewType(position)) {
+					return when (getItemAt(position)) {
 						ViewHolderType.SECTION_HEADER, ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.SUGGESTION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM, ViewHolderType.IMPORT_ADDRESS_BANNER -> {
 							ResourceUtils.getDimensionPixelOffset(dimen.dimen_12)
 						}
@@ -221,7 +230,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 				}
 
 				override fun getRightSpacing(): Int {
-					return when (searchAdapter?.getItemViewType(position)) {
+					return when (getItemAt(position)) {
 						ViewHolderType.SECTION_HEADER, ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.SUGGESTION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM, ViewHolderType.IMPORT_ADDRESS_BANNER -> {
 							ResourceUtils.getDimensionPixelOffset(dimen.dimen_12)
 						}

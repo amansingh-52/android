@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	android:stateListAnimator="@animator/sushi_text_button_click_animator"
+	tools:ignore="MissingDefaultResource">
+
+	<View
+		android:id="@+id/triangle"
+		android:layout_width="@dimen/size_12"
+		android:layout_height="@dimen/size_12"
+		android:background="@color/sushi_red_100"
+		android:rotation="225"
+		android:translationX="@dimen/size_56"
+		android:translationY="@dimen/padding_6"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintBottom_toTopOf="@+id/bottom_container_bg"/>
+
+	<View
+		android:id="@+id/bottom_container_bg"
+		android:layout_width="0dp"
+		android:layout_height="0dp"
+		app:layout_constraintBottom_toBottomOf="@+id/bottom_container_text"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="@+id/bottom_container_text"/>
+
+	<com.zomato.ui.atomiclib.atom.ZTextView
+		android:id="@+id/bottom_container_text"
+		tools:text="I have picked up your order, and I am on the way to your location"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_margin="@dimen/margin_12"
+		android:paddingVertical="@dimen/padding_12"
+		android:textColor="@color/sushi_red_500"
+		android:textSize="@dimen/sushi_textsize_100"
+		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintEnd_toStartOf="@id/bottom_container_button"
+		app:layout_constraintHorizontal_chainStyle="packed"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/triangle"
+		app:textFontWeight="medium"
+		app:textViewType="MEDIUM_200"/>
+
+	<com.zomato.ui.atomiclib.atom.ZButton
+		android:id="@+id/bottom_container_button"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginRight="@dimen/sushi_spacing_base"
+		android:paddingHorizontal="@dimen/radius_8dp"
+		android:clickable="false"
+		android:focusable="false"
+		android:text="@string/edit_text"
+		android:textColor="@color/sushi_green_700"
+		app:textViewType="SEMIBOLD_200"
+		app:buttonType="solid"
+		app:buttonColor="@color/white"
+		app:buttonDimension="small"
+		app:layout_constraintBottom_toBottomOf="@+id/bottom_container_text"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toEndOf="@id/bottom_container_text"
+		app:layout_constraintTop_toTopOf="@+id/bottom_container_text"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>
