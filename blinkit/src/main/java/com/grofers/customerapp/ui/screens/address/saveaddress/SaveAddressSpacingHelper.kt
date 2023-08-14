@@ -23,6 +23,9 @@ class SaveAddressSpacingHelper(val adapter: UniversalAdapter): SpacingHelper() {
 	}
 
 	override fun getConditionalBottomSpacing(position: Int): Int {
-		return AtomicUiKit.getDimensionPixelOffset(dimen.padding_8)
+		if (adapter.getItemAt(position) is CrystalSnippetDataType6) {
+			return AtomicUiKit.getDimensionPixelOffset(dimen.padding_8)
+		}
+		return 0
 	}
 }

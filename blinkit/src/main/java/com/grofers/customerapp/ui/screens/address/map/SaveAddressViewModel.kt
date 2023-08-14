@@ -6,6 +6,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateFormFieldSnippetType2
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.interaction.BaseBlinkitSnippetInteractionProvider
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsEvent
@@ -26,6 +27,10 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.action.ActionItemData
+import com.zomato.ui.atomiclib.data.radiobutton.RadioButtonLayoutData
+import com.zomato.ui.atomiclib.data.text.TextData
+import com.zomato.ui.lib.data.formfieldtype2.FormFieldDataType2
+import com.zomato.ui.lib.data.textfield.FormFieldConstants
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import com.blinkit.blinkitCommonsKit.tracking.Constants as TrackingConstants
@@ -50,6 +55,11 @@ class SaveAddressViewModel(
 	val addressFieldsLd = repo.addressFieldsLd
 	private val _locationInfoLd = MutableLiveData<ApiLocationInfoResponse>()
 	private var _locationInfoJob: Job? = null
+	val updateSnippetActionLd: LiveData<MutableList<ActionItemData>?>
+		get() = _updateSnippetActionLd
+	private val _updateSnippetActionLd = MutableLiveData<MutableList<ActionItemData>?>()
+	private var selectedFormFieldData: FormFieldDataType2? = null
+	private var previousSelectedRadioButtonId: String? = null
 
 	fun getLocationInfo(latLng: LatLng, addressId: Int?) {
 		_locationInfoJob?.cancel()
@@ -113,17 +123,34 @@ class SaveAddressViewModel(
 		toastMessageLd.value = ""
 	}
 
+	private fun requestContact(identifier: String?) {
+		trackFieldClicked(identifier, AddressTextFieldView.INPUT_FIELD_PHONE_ID)
+		handleClickActionEvent(
+			ActionItemData(
+				actionData = PermissionRationaleData(
+					true,
+					PermissionRationaleType.CONTACT,
+					title = ResourceUtils.getString(com.blinkit.blinkitCommonsKit.R.string.contacts_permission_title),
+					description = ResourceUtils.getString(com.blinkit.blinkitCommonsKit.R.string.contacts_permission_description),
+					deniedDescription = ResourceUtils.getString(com.blinkit.blinkitCommonsKit.R.string.contacts_permission_denied_description)
+				)
+			)
+		)
+	}
+
 	override fun onAddressTagTextChanged(tag: AddressTag, value: String) {
 		repo.updateTagValue(tag, value)
 	}
 
-	override fun onLocationFieldTextChanged(identifier: String, text: String) {
-		repo.saveAddressInputFields(identifier, text)
+	override fun onLocationFieldTextChanged(field: AddressField?) {
+		field?.let {
+			repo.saveAddressInputFields(field.identifier, field.text, field.optional, field.isHidden)
+		}
 	}
 
 	override fun onAddressTagStateChanged(tag: AddressTag, selected: Boolean) {
 		trackTagSelected(tag)
-		repo.updateTag(tag, selected)
+		repo.updateTag(tag, selected, selectedFormFieldData)
 	}
 
 	override fun onAddressTagTextCrossClicked(identifier: String?, text: String) {
@@ -157,19 +184,49 @@ class SaveAddressViewModel(
 			?: AnalyticsDefaultValue.STRING.value
 	}
 
+	fun getSelectedAddressFlow(
+		formFieldDataType2: FormFieldDataType2? = selectedFormFieldData ?: repo.initialRadioButtonData
+	): String {
+		return ((formFieldDataType2?.inputFields?.firstOrNull { it.type == FormFieldConstants.RADIO_BUTTON_LAYOUT }?.formFieldData as? RadioButtonLayoutData)?.items?.firstOrNull {
+			it.isDefaultSelected == true
+		}?.titleData?.text ?: AnalyticsDefaultValue.STRING.value)
+	}
+
+	fun getSelectedOtherText(): TextData? {
+		return repo.initialLocationTag?.tags?.firstOrNull { it.isSelected == true }?.otherTextField?.value
+	}
+
 	override fun onAddressFieldContactClicked(field: AddressField?) {
-		trackFieldClicked(field?.identifier, AddressTextFieldView.INPUT_FIELD_PHONE_ID)
-		handleClickActionEvent(
-			ActionItemData(
-				actionData = PermissionRationaleData(
-					true,
-					PermissionRationaleType.CONTACT,
-					title = ResourceUtils.getString(com.blinkit.blinkitCommonsKit.R.string.contacts_permission_title),
-					description = ResourceUtils.getString(com.blinkit.blinkitCommonsKit.R.string.contacts_permission_description),
-					deniedDescription = ResourceUtils.getString(com.blinkit.blinkitCommonsKit.R.string.contacts_permission_denied_description)
-				)
-			)
-		)
+		requestContact(field?.identifier)
+	}
+
+	private fun getSelectedRadioOptionId(formFieldUpdateAction: UpdateFormFieldSnippetType2?): String? {
+		return formFieldUpdateAction?.radioButtonState?.firstOrNull { it.isSelected == true }?.checkBoxId
+	}
+
+	override fun onFormFieldType2SnippetInteracted(
+		currentData: FormFieldDataType2?, clickAction: ActionItemData?, secondaryClickActions: List<ActionItemData>?
+	) {
+
+		var currentSelectedId: String? = null
+		val list = mutableListOf<ActionItemData>()
+		clickAction?.let { list.add(it) }
+		secondaryClickActions?.let { list.addAll(it) }
+		list.forEach {
+			(it.actionData as? UpdateFormFieldSnippetType2)?.let { actionData ->
+				currentSelectedId = getSelectedRadioOptionId(actionData)
+			}
+		}
+
+		// Added this check as onFormFieldType2Snippet send an interactions callback for default values
+		// Since in Address Flow we always have default values and don't want its actions to trigger
+		if (selectedFormFieldData != null && previousSelectedRadioButtonId != currentSelectedId) {
+			_updateSnippetActionLd.postValue(list)
+		}
+
+		// current value update
+		selectedFormFieldData = currentData
+		previousSelectedRadioButtonId = currentSelectedId
 	}
 
 	private fun trackTagSelected(tag: AddressTag) {

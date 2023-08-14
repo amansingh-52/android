@@ -1,279 +1,433 @@
 {
+	"default_template_id": 21,
+	"form_field_snippet_type_2": {
+		"id": "check_box",
+		"input_fields": [
+			{
+				"id": "check_box",
+				"radio_button_layout": {
+					"id": "check_box",
+					"items": [
+						{
+							"icon_color": {
+								"tint": "700",
+								"type": "green"
+							},
+							"id": "left_check_box",
+							"is_checked": true,
+							"secondary_click_actions": [
+								{
+									"data": {
+										"is_optional": false,
+										"should_show": true
+									},
+									"type": "update_location_tags"
+								},
+								{
+									"data": {
+										"id": "check_box",
+										"radio_button_state": [
+											{
+												"checkbox_id": "left_check_box",
+												"is_selected": true
+											},
+											{
+												"checkbox_id": "right_check_box",
+												"is_selected": false
+											}
+										]
+									},
+									"type": "update_form_field_snippet_type_2"
+								},
+								{
+									"data": {
+										"input_fields": [
+											{
+												"id": "phone",
+												"textfield": {
+													"error_text": {
+														"text": "Please enter 10 digit Receiver's Phone"
+													},
+													"id": "phone",
+													"input_type": "numeric",
+													"is_hidden": true,
+													"is_inactive": false,
+													"is_optional": true,
+													"placeholder": {
+														"text": "Receiver's Phone *"
+													}
+												},
+												"type": "textfield"
+											},
+											{
+												"id": "sender_name",
+												"textfield": {
+													"error_text": {
+														"text": "Please enter the Sender's Name"
+													},
+													"id": "sender_name",
+													"input_type": "text",
+													"is_hidden": true,
+													"is_inactive": false,
+													"is_optional": true,
+													"placeholder": {
+														"text": "Sender's Name *"
+													}
+												},
+												"type": "textfield"
+											},
+											{
+												"id": "label",
+												"label": {
+													"color": {
+														"tint": "500",
+														"type": "grey"
+													},
+													"font": {
+														"size": "200",
+														"weight": "medium"
+													}
+												},
+												"type": "label"
+											}
+										]
+									},
+									"type": "update_address_form_field"
+								}
+							],
+							"title": {
+								"color": {
+									"tint": "900",
+									"type": "black"
+								},
+								"font": {
+									"size": "300",
+									"weight": "medium"
+								},
+								"text": "Myself"
+							}
+						},
+						{
+							"icon_color": {
+								"tint": "700",
+								"type": "green"
+							},
+							"id": "right_check_box",
+							"is_checked": false,
+							"secondary_click_actions": [
+								{
+									"data": {
+										"is_optional": true,
+										"should_show": false
+									},
+									"type": "update_location_tags"
+								},
+								{
+									"data": {
+										"id": "check_box",
+										"radio_button_state": [
+											{
+												"checkbox_id": "left_check_box",
+												"is_selected": false
+											},
+											{
+												"checkbox_id": "right_check_box",
+												"is_selected": true
+											}
+										]
+									},
+									"type": "update_form_field_snippet_type_2"
+								},
+								{
+									"data": {
+										"input_fields": [
+											{
+												"id": "phone",
+												"textfield": {
+													"error_text": {
+														"text": "Please enter 10 digit Receiver's Phone"
+													},
+													"id": "phone",
+													"input_type": "numeric",
+													"is_hidden": false,
+													"is_inactive": false,
+													"is_optional": false,
+													"placeholder": {
+														"text": "Receiver's Phone *"
+													}
+												},
+												"type": "textfield"
+											},
+											{
+												"id": "sender_name",
+												"textfield": {
+													"error_text": {
+														"text": "Please enter the Sender's Name"
+													},
+													"id": "sender_name",
+													"input_type": "text",
+													"is_hidden": false,
+													"is_inactive": false,
+													"is_optional": false,
+													"placeholder": {
+														"text": "Sender's Name *"
+													}
+												},
+												"type": "textfield"
+											},
+											{
+												"id": "label",
+												"label": {
+													"color": {
+														"tint": "500",
+														"type": "grey"
+													},
+													"font": {
+														"size": "200",
+														"weight": "medium"
+													},
+													"text": "Add receiver's address"
+												},
+												"type": "label"
+											}
+										]
+									},
+									"type": "update_address_form_field"
+								}
+							],
+							"title": {
+								"color": {
+									"tint": "900",
+									"type": "black"
+								},
+								"font": {
+									"size": "300",
+									"weight": "medium"
+								},
+								"text": "Someone else"
+							}
+						}
+					]
+				},
+				"type": "radio_button_layout"
+			}
+		],
+		"title": {
+			"color": {
+				"tint": "900",
+				"type": "black"
+			},
+			"font": {
+				"size": "300",
+				"weight": "medium"
+			},
+			"text": "Who you are ordering for?"
+		}
+	},
+	"template_mapping": [
+		{
+			"field_id": "tags",
+			"field_value": "Home",
+			"template_id": 21
+		},
+		{
+			"field_id": "tags",
+			"field_value": "Work",
+			"template_id": 21
+		},
+		{
+			"field_id": "tags",
+			"field_value": "Hotel",
+			"template_id": 21
+		},
+		{
+			"field_id": "tags",
+			"field_value": "Other",
+			"template_id": 21
+		}
+	],
 	"templates": [
 		{
 			"fields": [
 				{
-					"type": "location_tags",
 					"id": "tags",
 					"location_tags": {
+						"error_text": {
+							"text": "Please select your address type"
+						},
+						"is_hidden": false,
 						"is_optional": false,
 						"tags": [
 							{
+								"image": {
+									"url": "https://cdn.grofers.com/assets/ui/address/address_home_location.png"
+								},
 								"is_selected": true,
+								"label_id": "HOME",
 								"title": {
 									"text": "Home"
 								}
 							},
 							{
+								"image": {
+									"url": "https://cdn.grofers.com/assets/ui/address/address_work_location.png"
+								},
 								"is_selected": false,
+								"label_id": "WORK",
 								"title": {
 									"text": "Work"
 								}
 							},
 							{
+								"image": {
+									"url": "https://cdn.grofers.com/assets/ui/address/address_hotel_location.png"
+								},
 								"is_selected": false,
+								"label_id": "HOTEL",
 								"title": {
 									"text": "Hotel"
 								}
 							},
 							{
-								"is_selected": false,
-								"title": {
-									"text": "Friends & Family"
-								}
-							},
-							{
-								"other_textfield": {
-									"is_optional": true,
-									"input_type": "text",
-									"is_inactive": false,
-									"placeholder": null
+								"image": {
+									"url": "https://cdn.grofers.com/assets/ui/address/address_other_location.png"
 								},
 								"is_selected": false,
+								"label_id": "OTHER",
+								"other_textfield": {
+									"input_type": "text",
+									"is_inactive": false,
+									"is_optional": true
+								},
 								"title": {
 									"text": "Other"
 								}
 							}
 						],
-						"error_text": {
-							"text": "Please select your address type"
-						},
 						"title": {
 							"text": "Save address as *"
 						}
-					}
-				},
-				{
-					"textfield": {
-						"is_optional": false,
-						"input_type": "text",
-						"is_inactive": false,
-						"placeholder": {
-							"text": "Receiver's Name *"
-						},
-						"error_text": {
-							"text": "Please enter the Receiver's Name"
-						}
 					},
-					"type": "textfield",
-					"id": "name"
+					"type": "location_tags"
 				},
 				{
+					"id": "phone",
 					"textfield": {
-						"is_optional": false,
-						"input_type": "text",
-						"is_inactive": false,
-						"placeholder": {
-							"text": "Complete address *"
-						},
 						"error_text": {
-							"text": "Please enter your complete address details"
-						}
-					},
-					"type": "textfield",
-					"id": "address"
-				},
-				{
-					"textfield": {
-						"is_optional": true,
-						"input_type": "alphanumeric",
-						"is_inactive": false,
-						"placeholder": {
-							"text": "Floor (optional)"
+							"text": "Please enter 10 digit Receiver's Phone"
 						},
-						"error_text": {
-							"text": ""
-						}
-					},
-					"type": "textfield",
-					"id": "floor"
-				},
-				{
-					"textfield": {
-						"is_optional": true,
-						"input_type": "text",
-						"is_inactive": false,
-						"placeholder": {
-							"text": "Nearby landmark (optional)"
-						},
-						"error_text": {
-							"text": ""
-						}
-					},
-					"type": "textfield",
-					"id": "landmark"
-				}
-			],
-			"id": 1
-		},
-		{
-			"fields": [
-				{
-					"type": "location_tags",
-					"id": "tags",
-					"location_tags": {
-						"is_optional": false,
-						"tags": [
-							{
-								"is_selected": false,
-								"title": {
-									"text": "Home"
-								}
-							},
-							{
-								"is_selected": false,
-								"title": {
-									"text": "Work"
-								}
-							},
-							{
-								"is_selected": false,
-								"title": {
-									"text": "Hotel"
-								}
-							},
-							{
-								"is_selected": true,
-								"title": {
-									"text": "Friends & Family"
-								}
-							},
-							{
-								"other_textfield": {
-									"is_optional": true,
-									"input_type": "text",
-									"is_inactive": false,
-									"placeholder": null
-								},
-								"is_selected": false,
-								"title": {
-									"text": "Other"
-								}
-							}
-						],
-						"error_text": {
-							"text": "Please select your address type"
-						},
-						"title": {
-							"text": "Save address as *"
-						}
-					}
-				},
-				{
-					"textfield": {
-						"is_optional": false,
-						"input_type": "text",
-						"is_inactive": false,
-						"placeholder": {
-							"text": "Receiver's Name *"
-						},
-						"error_text": {
-							"text": "Please enter the Receiver's Name"
-						}
-					},
-					"type": "textfield",
-					"id": "name"
-				},
-				{
-					"textfield": {
-						"is_optional": false,
+						"id": "phone",
 						"input_type": "numeric",
+						"is_hidden": true,
 						"is_inactive": false,
+						"is_optional": true,
 						"placeholder": {
 							"text": "Receiver's Phone *"
-						},
-						"error_text": {
-							"text": "Please enter the 10 digit Receiver's Phone"
 						}
 					},
-					"type": "textfield",
-					"id": "phone"
+					"type": "textfield"
 				},
 				{
+					"id": "name",
 					"textfield": {
-						"is_optional": false,
-						"input_type": "text",
-						"is_inactive": false,
-						"placeholder": {
-							"text": "Complete address *"
+						"error_text": {
+							"text": "Please enter the Receiver's Name"
 						},
+						"id": "name",
+						"input_type": "text",
+						"is_hidden": false,
+						"is_inactive": false,
+						"is_optional": false,
+						"placeholder": {
+							"text": "Receiver's Name *"
+						}
+					},
+					"type": "textfield"
+				},
+				{
+					"id": "sender_name",
+					"textfield": {
+						"error_text": {
+							"text": "Please enter the Sender's Name"
+						},
+						"id": "sender_name",
+						"input_type": "text",
+						"is_hidden": true,
+						"is_inactive": false,
+						"is_optional": true,
+						"placeholder": {
+							"text": "Sender's Name *"
+						}
+					},
+					"type": "textfield"
+				},
+				{
+					"id": "label",
+					"label": {
+						"color": {
+							"tint": "500",
+							"type": "grey"
+						},
+						"font": {
+							"size": "200",
+							"weight": "medium"
+						}
+					},
+					"type": "label"
+				},
+				{
+					"id": "address",
+					"textfield": {
 						"error_text": {
 							"text": "Please enter your complete address details"
+						},
+						"id": "address",
+						"input_type": "text",
+						"is_hidden": false,
+						"is_inactive": false,
+						"is_optional": false,
+						"placeholder": {
+							"text": "Complete address *"
 						}
 					},
-					"type": "textfield",
-					"id": "address"
+					"type": "textfield"
 				},
 				{
+					"id": "floor",
 					"textfield": {
-						"is_optional": true,
+						"error_text": {
+							"text": null
+						},
+						"id": "floor",
 						"input_type": "alphanumeric",
+						"is_hidden": false,
 						"is_inactive": false,
+						"is_optional": true,
 						"placeholder": {
 							"text": "Floor (optional)"
-						},
-						"error_text": {
-							"text": ""
 						}
 					},
-					"type": "textfield",
-					"id": "floor"
+					"type": "textfield"
 				},
 				{
+					"id": "landmark",
 					"textfield": {
-						"is_optional": true,
+						"error_text": {
+							"text": null
+						},
+						"id": "landmark",
 						"input_type": "text",
+						"is_hidden": false,
 						"is_inactive": false,
+						"is_optional": true,
 						"placeholder": {
 							"text": "Nearby landmark (optional)"
-						},
-						"error_text": {
-							"text": ""
 						}
 					},
-					"type": "textfield",
-					"id": "landmark"
+					"type": "textfield"
 				}
 			],
-			"id": 11
+			"id": 21
 		}
-	],
-	"template_mapping": [
-		{
-			"field_value": "Home",
-			"field_id": "tags",
-			"template_id": 1
-		},
-		{
-			"field_value": "Work",
-			"field_id": "tags",
-			"template_id": 1
-		},
-		{
-			"field_value": "Hotel",
-			"field_id": "tags",
-			"template_id": 1
-		},
-		{
-			"field_value": "Friends & Family",
-			"field_id": "tags",
-			"template_id": 11
-		},
-		{
-			"field_value": "Other",
-			"field_id": "tags",
-			"template_id": 1
-		}
-	],
-	"default_template_id": 1
+	]
 }
