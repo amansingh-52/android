@@ -1,7 +1,6 @@
 package com.grofers.customerapp.utils
 
 import android.content.Context
-import android.location.Location
 import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentManager
@@ -126,16 +125,6 @@ object AddressUtils {
 			Address.LABEL_OFFICE.lowercase(Locale.getDefault()) -> ResourceUtils.getString(R.string.icon_font_office_bag)
 			else -> ResourceUtils.getString(R.string.icon_font_location)
 		}
-	}
-
-	fun distanceBetweenInKm(latLong1: LatLng, latLong2: LatLng): Double {
-		val distInMetersArray = FloatArray(1)
-		Location.distanceBetween(
-			latLong1.latitude, latLong1.longitude, latLong2.latitude, latLong2.longitude, distInMetersArray
-		)
-
-		val distInKM = distInMetersArray[0].times(0.001)
-		return String.format("%.2f", distInKM).toDoubleOrNull() ?: 0.0
 	}
 
 	fun getAddressBundle(

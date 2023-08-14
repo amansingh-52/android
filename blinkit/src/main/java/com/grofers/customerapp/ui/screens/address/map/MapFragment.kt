@@ -36,6 +36,8 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.MicData
 import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBar
 import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBarData
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper.getDistanceFromLocationInMetres
+import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper.getDistanceFromLocationText
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
@@ -79,7 +81,6 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.grofers.quickdelivery.ui.screens.cart.utils.CheckoutStripUtils.getDistanceFromLocation
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.sushilib.annotations.ColorName
@@ -88,7 +89,6 @@ import com.zomato.ui.atomiclib.annotations.ButtonType
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.ColorData
-import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.data.text.TextData
@@ -374,8 +374,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		val cornerRadius = ResourceUtils.getDimension(R.dimen.size_8)
 		binding.mapLocalityView.bgView.apply {
 			setPartiallyRoundedRectangleBackgroundDrawable(
-				ResourceUtils.getColor(R.color.sushi_green_700),
-				floatArrayOf(
+				ResourceUtils.getColor(R.color.sushi_green_700), floatArrayOf(
 					cornerRadius,
 					cornerRadius,
 					cornerRadius,
@@ -680,11 +679,11 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 			true -> {
 				_currentPolygon = null
 				safeLet(_initialPinDropLocation, getLatLong()) { start, end ->
-					val distArray = FloatArray(1)
-					Location.distanceBetween(
-						start.latitude, start.longitude, end.latitude, end.longitude, distArray
-					)
-					if (distArray[0] > EDIT_ADDRESS_WARNING_THRESHOLD && (_mapEntrySource == MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH || _mapEntrySource == MapEntrySource.EDIT_ADDRESS_WITH_REFRESH)) {
+					val distance = Location(null).apply {
+						latitude = start.latitude
+						longitude = start.longitude
+					}.getDistanceFromLocationInMetres(end.latitude, end.longitude)
+					if (distance > EDIT_ADDRESS_WARNING_THRESHOLD && (_mapEntrySource == MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH || _mapEntrySource == MapEntrySource.EDIT_ADDRESS_WITH_REFRESH)) {
 						trackWarningShown(hashMapOf(Constants.EVENT_NAME to EventConstants.Name.MAP_WARNING_SHOWN))
 						togglePromptVisibility(binding.mapLocalityView.root, true)
 					} else {
@@ -809,7 +808,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 				Location(LocationManager.GPS_PROVIDER).apply {
 					latitude = startLocation.latitude
 					longitude = startLocation.longitude
-				}.getDistanceFromLocation(
+				}.getDistanceFromLocationText(
 					endLocation.latitude, endLocation.longitude, PIN_DISTANCE_VISIBILITY_THRESHOLD
 				)?.let {
 					return ResourceUtils.getStringArray(R.array.pin_distance_text)[0].format(it)
@@ -817,7 +816,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 			}
 		} else {
 			safeLet(deviceLocation, getLatLong()) { startLocation, endLocation ->
-				startLocation.getDistanceFromLocation(
+				startLocation.getDistanceFromLocationText(
 					endLocation.latitude, endLocation.longitude, PIN_DISTANCE_VISIBILITY_THRESHOLD
 				)?.let {
 					return ResourceUtils.getStringArray(R.array.pin_distance_text)[1].format(it)
