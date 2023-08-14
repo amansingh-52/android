@@ -4,6 +4,7 @@ import android.content.Context
 import android.location.Location
 import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
+import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
@@ -17,6 +18,7 @@ import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
+import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.blinkit.commonWidgetizedUiKit.ui.repository.helper.tracking.TrackingRepoHelper
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -37,6 +39,7 @@ import com.grofers.customerapp.ui.screens.address.common.models.ImportAddressBan
 import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIconData
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.common.models.SectionHeaderData
+import com.grofers.customerapp.ui.screens.address.invalidaddress.InvalidAddressBottomSheet
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.map.models.DisplayHeuristicsModel
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
@@ -83,6 +86,7 @@ data class AddressRefreshPayload(
 object AddressUtils {
 
 	private val appAddressRefreshFlow = MutableSharedFlow<AddressRefreshPayload>()
+	private const val INVALID_KEY = "is_invalid"
 
 	fun getAppAddressRefreshFlow(): SharedFlow<AddressRefreshPayload> {
 		return appAddressRefreshFlow
@@ -233,6 +237,20 @@ object AddressUtils {
 						showAddNewAddress = false,
 						focusKeyboardOnLaunch = false,
 						warningType = LocationWarningType.FETCHING_FAILED,
+						heightFactor = 0.75f
+					)
+				)
+			}
+			AddressSelectionType.SOURCE_INVALID_ADDRESS -> {
+				SearchActivityStarterConfig(
+					source = source, pageSource = addressSelectionType.name, sectionsConfig = BaseAddressSectionConfig(
+						showCurrentLocation = true,
+						showSavedAddress = true,
+						showAddressSuggestions = true,
+						showRecentSearches = true,
+						showAddNewAddress = true,
+						focusKeyboardOnLaunch = false,
+						isDismissible = false,
 						heightFactor = 0.75f
 					)
 				)
@@ -530,6 +548,18 @@ object AddressUtils {
 				)
 			)
 		}
+	}
+
+	fun checkAndShowInvalidAddressPopup(fragmentManager: FragmentManager, addresses: List<Address>?) {
+		addresses?.firstOrNull { isInvalidAddress(it) }?.let {
+			InvalidAddressBottomSheet
+				.newInstance(it)
+				.showSafely(fragmentManager, InvalidAddressBottomSheet::class.simpleName)
+		}
+	}
+
+	private fun isInvalidAddress(address: Address): Boolean {
+		return address.addressMeta?.get(INVALID_KEY) == true
 	}
 }
 

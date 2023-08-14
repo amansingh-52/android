@@ -3,6 +3,7 @@ package com.grofers.customerapp.ui.nitroerroroverlay.nocontentview
 import android.content.Context
 import android.util.AttributeSet
 import android.view.LayoutInflater
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.annotation.StyleRes
 import com.grofers.customerapp.R
@@ -18,14 +19,14 @@ import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.button.ButtonData
-import com.zomato.ui.atomiclib.data.image.ImageData
-import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.INVALID_INT
+import com.zomato.ui.atomiclib.utils.dpToPX
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModelInterface
 import com.zomato.ui.atomiclib.utils.setImageData
+import com.zomato.ui.atomiclib.utils.setLayoutSize
 import com.zomato.ui.atomiclib.utils.setTextData
 
 /**
@@ -120,7 +121,7 @@ class NoContentView @JvmOverloads constructor(
 				ncvData.subtitleTextId = R.string.no_new_address_action_text
 			}
 			NoContentViewType.TYPE_CUSTOM -> {
-				ncvData.imageUrl ?: run {
+				ncvData.imageData ?: run {
 					ncvData.imageDrawableId = R.drawable.empty_not_found
 				}
 
@@ -157,12 +158,20 @@ class NoContentView @JvmOverloads constructor(
 				visibility = VISIBLE
 				setImageResource(it)
 			}
-		} ?: ncvData.imageUrl?.let { imageUrl ->
+		} ?: ncvData.imageData?.let {
 			binding.ncvImage.apply {
 				visibility = VISIBLE
-				setImageData(ZImageData.create(ImageData(imageUrl)))
+				this.setLayoutSize(
+					it.width?.dpToPX() ?: ViewGroup.LayoutParams.WRAP_CONTENT, it.height?.dpToPX() ?: ViewGroup.LayoutParams.WRAP_CONTENT
+				)
+				setImageData(it)
 			}
-		} ?: run { binding.ncvImage.visibility = GONE }
+		} ?: run {
+			this.setLayoutSize(
+				ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
+			)
+			binding.ncvImage.visibility = GONE
+		}
 
 		ncvData.bgColor.let {
 			binding.ncvLlContainer.setBackgroundColor(
@@ -173,14 +182,14 @@ class NoContentView @JvmOverloads constructor(
 		ncvData.titleText?.let {
 			binding.ncvTitle.apply {
 				visibility = VISIBLE
-				setTextData(ZTextData.create(ZTextViewType.MEDIUM_700, TextData(it)))
+				setTextData(ZTextData.create(ZTextViewType.MEDIUM_700, it))
 			}
 		} ?: run { binding.ncvTitle.visibility = GONE }
 
 		ncvData.subtitleText?.let {
 			binding.ncvSubtitle.apply {
 				visibility = VISIBLE
-				setTextData(ZTextData.create(ZTextViewType.REGULAR_300, TextData(it)))
+				setTextData(ZTextData.create(ZTextViewType.REGULAR_300, it))
 			}
 		} ?: run { binding.ncvSubtitle.visibility = GONE }
 
@@ -198,6 +207,12 @@ class NoContentView @JvmOverloads constructor(
 
 		ncvData.textButtonData?.let {
 			binding.ncvTextButton.setButtonDataWithVisibility(it)
+			binding.ncvTextButton.setPadding(
+				ResourceUtils.getDimensionAsInt(R.dimen.dimen_10),
+				binding.ncvTextButton.paddingTop,
+				ResourceUtils.getDimensionAsInt(R.dimen.dimen_10),
+				binding.ncvTextButton.paddingBottom
+			)
 		} ?: run {
 			ncvData.textButtonText?.let {
 				binding.ncvTextButton.apply {
