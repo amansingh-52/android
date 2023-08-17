@@ -156,6 +156,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		super.afterViewCreated()
 		unpackArguments()
 		updateViews()
+		observeContainerHeightChanges()
 		setupLayoutHeight()
 		setupRvView()
 		setClickListeners()
@@ -214,6 +215,15 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 
 	override fun getTheme(): Int {
 		return R.style.CustomBottomSheetThemeColor600
+	}
+
+	private fun observeContainerHeightChanges(){
+		dialog?.findViewById<FrameLayout>(com.zomato.sushilib.R.id.design_bottom_sheet)?.also {
+			it.viewTreeObserver?.addOnGlobalLayoutListener {
+				bottomSheetHeightPx = it.height.toFloat()
+				setupLayoutHeight()
+			}
+		}
 	}
 
 	private fun setClickListeners() {
