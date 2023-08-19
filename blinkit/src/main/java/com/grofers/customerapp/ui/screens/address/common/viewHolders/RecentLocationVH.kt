@@ -3,8 +3,6 @@ package com.grofers.customerapp.ui.screens.address.common.viewHolders
 import android.view.View
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
-import com.google.android.gms.maps.model.LatLng
-import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.utils.AddressUtils
@@ -84,25 +82,6 @@ class RecentLocationVH(
 			)
 			itemBinding.edit.visibility = View.GONE
 		}
-	}
-
-	private fun getDistance(): String {
-		if (currentData == null) return ""
-
-		val currentLat = LocationHelper.getCurrentLat().toDoubleOrNull()
-		val currentLon = LocationHelper.getCurrentLong().toDoubleOrNull()
-
-		if (currentLat != null && currentLon != null && currentData?.lat != null && currentData?.lon != null) {
-			val dist = AddressUtils.distanceBetweenInKm(
-				LatLng(currentLat, currentLon), LatLng(currentData?.lat ?: 0.0, currentData?.lon ?: 0.0)
-			)
-
-			return String.format(
-				ResourceUtils.getString(com.grofers.customerapp.R.string.dist_km), dist.toString()
-			)
-		}
-
-		return ""
 	}
 
 	private fun setClickListeners(addressDetail: Address) {

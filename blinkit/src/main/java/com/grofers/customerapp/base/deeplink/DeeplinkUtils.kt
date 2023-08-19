@@ -6,6 +6,8 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
+import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper.trackDeeplinkFailure
+import com.zomato.commons.helpers.isNullOrEmpty
 import com.zomato.ui.atomiclib.utils.getSafely
 import timber.log.Timber
 
@@ -41,7 +43,7 @@ object DeeplinkUtils {
 		return Uri.parse(deepLink)?.let { webUri ->
 			val pathList = webUri.pathSegments
 
-			if (pathList.isNullOrEmpty()) getUriForHome()
+			if (pathList.isNullOrEmpty()) openDefaultUri(deepLink)
 
 			when {
 				isSearchUri(webUri) -> {
@@ -86,12 +88,16 @@ object DeeplinkUtils {
 					getWebFullUri(webUri)
 				}
 				else -> {
-					getUriForHome()
+					openDefaultUri(deepLink)
 				}
 			}
-		} ?: getUriForHome()
+		} ?: openDefaultUri(deepLink)
 	}
 
+	private fun openDefaultUri(deepLink: String) :Uri {
+		trackDeeplinkFailure(deepLink)
+		return getUriForHome()
+	}
 	private fun isLinkSupportedForWebFull(pathList: List<String>?): Boolean {
 		return !SUPPORTED_ROUTES_MAP.containsValue(pathList.getSafely(0))
 	}
