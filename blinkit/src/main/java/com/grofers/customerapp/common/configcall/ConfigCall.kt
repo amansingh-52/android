@@ -4,8 +4,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsCode.common.configCall.ConfigRepo
-import com.blinkit.blinkitCommonsCode.common.models.PrefetchMediaData
-import com.blinkit.blinkitCommonsCode.common.models.PrefetchMediaType
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
 import com.blinkit.blinkitCommonsKit.base.api.Constants
@@ -265,14 +263,6 @@ object ConfigCall {
 				FirebaseCrashLogger.setKey(map.key, map.value)
 			}
 			PrefetchMediaHelper.cacheMedia(secondaryConfigData.prefetchMediaData)
-			PrefetchMediaHelper.cacheMedia(
-				listOf(
-					PrefetchMediaData(
-						mediaType = PrefetchMediaType.VIDEO,
-						urls = listOf("https://cdn.grofers.com/assets/video/cart_share_flow_video.mp4")
-					)
-				)
-			)
 		}
 	}
 
