@@ -1,23 +1,15 @@
 package com.grofers.customerapp.ui.screens.address.saveaddress
 
 import android.text.TextUtils
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateFormFieldSnippetType2
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateLocationTagActionData
+import com.blinkit.blinkitCommonsCode.common.address.common.models.LocationTag
 import com.blinkit.blinkitCommonsKit.models.ContactData
-import com.blinkit.blinkitCommonsKit.models.FormField
-import com.blinkit.blinkitCommonsKit.models.LocationTag
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTag
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTagField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressTextFieldView
-import com.blinkit.blinkitCommonsKit.ui.snippets.typeheader.ImageTextSnippetDataTypeHeader
-import com.grofers.customerapp.R
 import com.grofers.customerapp.utils.AddressUtils
 import com.zomato.commons.helpers.nonNull
-import com.zomato.ui.atomiclib.data.config.LayoutConfigData
-import com.zomato.ui.atomiclib.data.radiobutton.RadioButtonLayoutData
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
-import com.zomato.ui.lib.data.formfieldtype2.FormFieldDataType2
 import com.zomato.ui.lib.data.interfaces.AdapterListUpdateProcessor
 
 class SaveAddressAdapterUpdater(private val updatedData: Any?): AdapterListUpdateProcessor {
@@ -53,14 +45,6 @@ class SaveAddressAdapterUpdater(private val updatedData: Any?): AdapterListUpdat
 							adapter.notifyItemChanged(index)
 						}
 					}
-					// update location tag, to show tags and update title
-					(updatedData as? UpdateLocationTagActionData)?.let {
-						universalRvData.isOptional = it.isOptional ?: false
-						universalRvData.showTags = it.shouldShow
-						it.title?.let { title -> universalRvData.title = title }
-						universalRvData.tagText = it.otherText?.text ?: ""
-						adapter.notifyItemChanged(index)
-					}
 				}
 				is AddressField -> {
 					(updatedData as? Boolean)?.let {
@@ -70,7 +54,7 @@ class SaveAddressAdapterUpdater(private val updatedData: Any?): AdapterListUpdat
 						}
 					}
 					(updatedData as? ContactData)?.let {
-						when (universalRvData.identifier.lowercase()) {
+						when(universalRvData.identifier.lowercase()) {
 							AddressTextFieldView.INPUT_FIELD_PHONE_ID -> {
 								universalRvData.text = it.phoneNumber.nonNull()
 								universalRvData.shouldShake = false
@@ -81,48 +65,6 @@ class SaveAddressAdapterUpdater(private val updatedData: Any?): AdapterListUpdat
 									universalRvData.text = it.name.nonNull()
 									universalRvData.shouldShake = false
 									adapter.notifyItemChanged(index)
-								}
-							}
-						}
-					}
-					// updating template fields
-					(updatedData as? FormField)?.let {
-						if (universalRvData.identifier == it.id) {
-							universalRvData.optional = it.textfield?.isOptional ?: false
-							universalRvData.isHidden = it.textfield?.isHidden ?: false
-							adapter.notifyItemChanged(index)
-						}
-					}
-				}
-				is ImageTextSnippetDataTypeHeader -> {
-					(updatedData as? FormField)?.let {
-						if (it.id == universalRvData.identificationData?.id) {
-							val isLabelExist = (it.label?.text.isNullOrEmpty())
-							universalRvData.titleData.apply {
-								this?.text = it.label?.text
-							}
-							universalRvData.layoutConfigData = LayoutConfigData(
-								paddingTop = if (!isLabelExist) R.dimen.sushi_spacing_extra else R.dimen.sushi_spacing_femto,
-								paddingBottom = if (!isLabelExist) R.dimen.sushi_spacing_mini else R.dimen.sushi_spacing_femto,
-								paddingStart = if (!isLabelExist) R.dimen.sushi_spacing_base else R.dimen.sushi_spacing_femto,
-								paddingEnd = if (!isLabelExist) R.dimen.sushi_spacing_base else R.dimen.sushi_spacing_femto
-							)
-							adapter.notifyItemChanged(index)
-						}
-					}
-				}
-				is FormFieldDataType2 -> {
-					(updatedData as? UpdateFormFieldSnippetType2)?.let {
-						if (it.id == universalRvData.id) {
-							universalRvData.inputFields?.forEach { formField ->
-								(formField.formFieldData as? RadioButtonLayoutData)?.let { radioButtonLayoutData ->
-									it.radioButtonState?.forEach { radioButtonState ->
-										radioButtonLayoutData.items?.forEach { radioButtonData ->
-											if (radioButtonState.checkBoxId == radioButtonData.id) {
-												radioButtonData.isDefaultSelected = radioButtonState.isSelected
-											}
-										}
-									}
 								}
 							}
 						}

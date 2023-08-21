@@ -14,9 +14,6 @@ import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateAddressFormFieldActionData
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateFormFieldSnippetType2
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateLocationTagActionData
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHandler
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.interaction.constants.BlinkitInteractionSources
@@ -27,6 +24,7 @@ import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.ui.customviews.adapter.BlinkitUniversalAdapter
 import com.blinkit.blinkitCommonsKit.ui.interaction.BlinkitSnippetInteractionProvider
 import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetDataType6
+import com.blinkit.blinkitCommonsKit.ui.spacing.SpacingConfigExtProvider
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
@@ -87,8 +85,6 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		bottomSheetHeightPx = CommonLib.getScreenHeight(context) * heightFactor
 		return super.onCreateView(inflater, container, savedInstanceState)
 	}
-
-	override fun getSpacingHelper(adapter: UniversalAdapter) = SaveAddressSpacingHelper(adapter)
 
 	private val getResultForFetchingContacts =
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -156,6 +152,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		super.afterViewCreated()
 		unpackArguments()
 		updateViews()
+		observeContainerHeightChanges()
 		setupLayoutHeight()
 		setupRvView()
 		setClickListeners()
@@ -169,6 +166,8 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		params.height = bottomSheetHeightPx.toInt()
 		binding.root.layoutParams = params
 	}
+
+	override fun getSpacingHelper(adapter: UniversalAdapter) = SaveAddressSpacingHelper(adapter)
 
 	private fun setupRvView() {
 		binding.rvView.let { rv ->
@@ -214,6 +213,15 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 
 	override fun getTheme(): Int {
 		return R.style.CustomBottomSheetThemeColor600
+	}
+
+	private fun observeContainerHeightChanges(){
+		dialog?.findViewById<FrameLayout>(com.zomato.sushilib.R.id.design_bottom_sheet)?.also {
+			it.viewTreeObserver?.addOnGlobalLayoutListener {
+				bottomSheetHeightPx = it.height.toFloat()
+				setupLayoutHeight()
+			}
+		}
 	}
 
 	private fun setClickListeners() {
@@ -294,32 +302,6 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 				requireContext().showToast(it)
 			}
 		}
-		viewModel.updateSnippetActionLd.observe(viewLifecycleOwner) { actionItemDataList ->
-			actionItemDataList?.forEach { actionItemData ->
-				when (val data = actionItemData.actionData) {
-					is UpdateLocationTagActionData -> {
-						getAdapter()?.let {
-							data.otherText = viewModel.getSelectedOtherText()
-							SaveAddressAdapterUpdater(data).updateAdapter(it)
-						}
-					}
-					is UpdateAddressFormFieldActionData -> {
-						getAdapter()?.let {
-							data.inputFields?.forEach { formField ->
-								SaveAddressAdapterUpdater(formField).updateAdapter(it)
-							}
-						}
-					}
-					is UpdateFormFieldSnippetType2 -> {
-						getAdapter()?.let {
-							scrollRvToPosition(0)
-							SaveAddressAdapterUpdater(data).updateAdapter(it)
-							trackRadioButtonClicked()
-						}
-					}
-				}
-			}
-		}
 	}
 
 	private fun scrollRvToPosition(pos: Int) {
@@ -337,17 +319,6 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		properties[Constants.LATITUDE] = _curAddress?.lat
 		properties[Constants.LONGITUDE] = _curAddress?.lon
 		properties[Constants.LABEL] = viewModel.getSelectedTagText()
-		properties[Constants.ADDRESS_TYPE] = viewModel.getSelectedAddressFlow()
-		InteractionAnalytics.trackClick(properties)
-	}
-
-	private fun trackRadioButtonClicked() {
-		val properties = hashMapOf<String, Any?>()
-		properties[Constants.EVENT_NAME] = AnalyticsEvent.RadioButtonClicked.event
-		properties[Constants.LATITUDE] = _curAddress?.lat
-		properties[Constants.LONGITUDE] = _curAddress?.lon
-		properties[Constants.LABEL] = viewModel.getSelectedTagText()
-		properties[Constants.ADDRESS_TYPE] = viewModel.getSelectedAddressFlow()
 		InteractionAnalytics.trackClick(properties)
 	}
 
@@ -392,9 +363,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 	override fun getBaseViewModel() = null
 
 	override fun getCustomScreenProperties(): HashMap<String, Any?> {
-		return hashMapOf(
-			Constants.LABEL to viewModel.getSelectedTagText(), Constants.ADDRESS_TYPE to viewModel.getSelectedAddressFlow()
-		)
+		return hashMapOf(Constants.LABEL to viewModel.getSelectedTagText())
 	}
 
 	override fun getScreenType(): ScreenType {

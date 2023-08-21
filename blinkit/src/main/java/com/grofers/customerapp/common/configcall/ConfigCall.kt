@@ -31,6 +31,7 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.quickdelivery.base.PrefetchMediaHelper
 import com.grofers.quickdelivery.base.cart.CartDataProvider
+import com.grofers.quickdelivery.base.cart.InstantCartHelper
 import com.grofers.quickdelivery.base.cart.appinformation.AppInformationRepository
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.store.informationStripRuleset.actions.InformationStripRulesAction
@@ -164,6 +165,7 @@ object ConfigCall {
 		} else {
 			handleServiceableConfig(configData, feedData, fetchConfigState, feedApiParams)
 		}
+		InstantCartHelper.init()
 	}
 
 	private suspend fun handleNsaConfig(selectedAddress: Address?) {
