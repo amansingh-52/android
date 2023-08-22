@@ -46,6 +46,7 @@ import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.AppVersion
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
 import com.blinkit.blinkitCommonsKit.utils.runCatchingWithLog
+import com.blinkit.deviceperformancemanager.DevicePerformanceManager
 import com.blinkit.network.NetworkKit
 import com.blinkit.network.preferences.interfaces.NetworkKitPreferences
 import com.clevertap.android.sdk.ActivityLifecycleCallback
@@ -95,7 +96,6 @@ import com.grofers.customerapp.uikit.PaymentSdkCommunicatorImpl
 import com.grofers.customerapp.uikit.UIKitBridgeProviderImpl
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.AppIconUtil
-import com.grofers.quickdelivery.utils.DevicePerformanceClassifier
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.SplashUtils
@@ -198,7 +198,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				add { initCrashlyticsAndAnalyticsKeys() }
 				add { initPlaces() }
 				add { initLeakCanary() }
-				add { initDevicePerformanceClassifier() }
+				add { initDevicePerformanceManager() }
 				add { initAppIconUtil() }
 			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.toMutableList()
 
@@ -627,8 +627,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		}
 	}
 
-	private fun initDevicePerformanceClassifier() {
-		DevicePerformanceClassifier.initialize(this)
+	private fun initDevicePerformanceManager() {
+		DevicePerformanceManager.init(this)
 	}
 
 	private fun initPluto() {

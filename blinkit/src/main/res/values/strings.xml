@@ -176,9 +176,15 @@
 	<string name="canary">Canary</string>
 	<string name="show_snippet">Show snippet type</string>
 	<string name="network">Network</string>
+	<string name="device_performance">Device Performance</string>
 	<string name="app_version">App version</string>
 	<string name="dev_options">Dev options</string>
 	<string name="user_id">User id</string>
+	<string name="cpu_performance">CPU Performance</string>
+	<string name="memory_performance">Memory Performance</string>
+	<string name="storage_performance">Storage Performance</string>
+	<string name="network_performance">Network Performance</string>
+	<string name="battery_performance">Battery Performance</string>
 	<string name="leak_canary">Leak canary</string>
 	<string name="submit">Submit</string>
 	<string name="deeplink">Deeplink</string>

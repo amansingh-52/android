@@ -13,6 +13,8 @@ include ':blinkit-commons-kit'
 project(':blinkit-commons-kit').projectDir = new File(settingsDir, 'quick-delivery-sdk/blinkit-commons-kit')
 include ':blinkit-commons-code'
 project(':blinkit-commons-code').projectDir = new File(settingsDir, 'quick-delivery-sdk/blinkit-commons-code')
+include ':device-performance-manager'
+project(':device-performance-manager').projectDir = new File(settingsDir, 'quick-delivery-sdk/device-performance-manager')
 
 include ':lint-rules'
 project(':lint-rules').projectDir = new File(settingsDir, 'quick-delivery-sdk/lint-rules')
