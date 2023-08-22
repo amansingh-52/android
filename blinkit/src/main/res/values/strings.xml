@@ -45,9 +45,9 @@
 	<string name="inactive">Inactive</string>
 	<string-array name="pin_distance_text">
 		<item>Pin location is %1$s away from the saved address</item>
-		<item>Pin location is %1$s away from your location</item>
+		<item>Pin location is %1$s away from your current location</item>
 	</string-array>
-	<string name="pin_threshold_warning">Your pin has moved away from the saved location. Please update your address or adjust the pin for accurate delivery</string>
+	<string name="pin_threshold_warning">Your pin has moved far away from the saved location</string>
 
 	<!-- Choose Location Screen-->
 	<string name="set_location_manually">Set location manually</string>

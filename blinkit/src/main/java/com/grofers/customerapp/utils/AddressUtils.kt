@@ -547,7 +547,7 @@ object AddressUtils {
 		}
 	}
 
-	private fun isInvalidAddress(address: Address): Boolean {
+	fun isInvalidAddress(address: Address): Boolean {
 		return address.addressMeta?.get(INVALID_KEY) == true
 	}
 }
