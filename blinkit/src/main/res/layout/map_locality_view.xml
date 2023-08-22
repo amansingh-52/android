@@ -3,20 +3,19 @@
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
-	android:layout_height="wrap_content"
-	android:paddingTop="@dimen/dimen_16">
+	android:layout_height="wrap_content">
 
 	<com.zomato.ui.atomiclib.atom.ZTextView
 		android:id="@+id/warning_info"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:ellipsize="end"
-		android:maxLines="3"
+		android:maxLines="1"
 		android:paddingHorizontal="@dimen/padding_12"
-		android:paddingBottom="@dimen/padding_12"
 		android:text="@string/pin_threshold_warning"
 		android:textColor="@color/sushi_cider_700"
 		android:textSize="@dimen/font_size_xmedium"
+		android:gravity="center"
 		android:visibility="gone"
 		app:layout_constraintBottom_toTopOf="@+id/background_1"
 		app:layout_constraintStart_toStartOf="parent"

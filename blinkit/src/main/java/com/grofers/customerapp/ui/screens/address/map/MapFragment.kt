@@ -88,7 +88,6 @@ import com.zomato.ui.atomiclib.annotations.ButtonType
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.ColorData
-import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.data.text.TextData
@@ -118,6 +117,8 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		private const val POLYGON_STROKE_WIDTH = 2F
 		private const val EDIT_ADDRESS_WARNING_THRESHOLD = 100
 		private const val PIN_DISTANCE_VISIBILITY_THRESHOLD = 20
+		private const val VALID = "VALID"
+		private const val INVALID = "INVALID"
 	}
 
 	// _curAddress variable refers to current state of address when map is opened
@@ -374,8 +375,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		val cornerRadius = ResourceUtils.getDimension(R.dimen.size_8)
 		binding.mapLocalityView.bgView.apply {
 			setPartiallyRoundedRectangleBackgroundDrawable(
-				ResourceUtils.getColor(R.color.sushi_green_700),
-				floatArrayOf(
+				ResourceUtils.getColor(R.color.sushi_green_700), floatArrayOf(
 					cornerRadius,
 					cornerRadius,
 					cornerRadius,
@@ -560,17 +560,27 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 				binding.nsaLayout.root.visibleIf(false)
 				if (isWarningActive) {
 					binding.promptShadow.visibleIf(false)
+					binding.mapLocalityView.apply {
+						root.setPadding(0,0,0,0)
+						warningInfo.setPadding(
+							ResourceUtils.getDimensionPixelSize(R.dimen.padding_12),
+							ResourceUtils.getDimensionPixelSize(R.dimen.padding_6),
+							ResourceUtils.getDimensionPixelSize(R.dimen.padding_12),
+							ResourceUtils.getDimensionPixelSize(R.dimen.padding_6),
+						)
+					}
 					binding.mapLocalityView.root.setPartiallyRoundedRectangleBackgroundDrawableWithStroke(
 						ResourceUtils.getColor(R.color.sushi_cider_100),
 						floatArrayOf(radius, radius, radius, radius, 0f, 0f, 0f, 0f),
 						ResourceUtils.getColor(R.color.sushi_cider_400),
 						ResourceUtils.getDimensionPixelOffset(R.dimen.dimen_point_five)
 					)
-					binding.mapLocalityView.background1.setHeight(ResourceUtils.getDimensionAsInt(R.dimen.dimen_20))
+					binding.mapLocalityView.background1.setHeight(ResourceUtils.getDimensionPixelSize(R.dimen.qd_padding_20))
 					binding.mapLocalityView.warningInfo.visibleIf(true)
 				} else {
+					binding.mapLocalityView.root.setPadding(0,ResourceUtils.getDimensionPixelSize(R.dimen.sushi_spacing_base),0,0)
+					binding.mapLocalityView.background1.setHeight(ResourceUtils.getDimensionPixelSize(R.dimen.sushi_spacing_base))
 					binding.mapLocalityView.warningInfo.visibleIf(false)
-					binding.mapLocalityView.background1.setHeight(ResourceUtils.getDimensionAsInt(R.dimen.dimen_12))
 					binding.promptShadow.visibleIf(true)
 					binding.mapLocalityView.root.background =
 						ResourceUtils.getDrawable(R.drawable.all_rounded_white_shadow_16)
@@ -948,8 +958,13 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		return hashMapOf(
 			EventConstants.Key.ADDRESS_ID to (_curAddress?.id ?: AnalyticsDefaultValue.NUMBER.value),
 			EventConstants.Key.DEVICE_LAT to (deviceLocation?.latitude ?: 0.0),
-			EventConstants.Key.DEVICE_LON to (deviceLocation?.longitude ?: 0.0)
+			EventConstants.Key.DEVICE_LON to (deviceLocation?.longitude ?: 0.0),
+			EventConstants.Key.STATE to getAddressState(_curAddress)
 		)
+	}
+
+	private fun getAddressState(address: Address?): String? = address?.let {
+		address.addressMeta?.let { if (AddressUtils.isInvalidAddress(address)) INVALID else VALID }
 	}
 
 	override fun getScreenType(): ScreenType {
