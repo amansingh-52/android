@@ -11,7 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import com.airbnb.lottie.LottieAnimationView
 import com.blinkit.blinkitCommonsCode.common.models.splash.SplashAdData
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.utils.ActivityWindowUtil.hideStatusAndNavigationBars
+import com.blinkit.blinkitCommonsKit.utils.ActivityWindowUtil.hideNavigationBar
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.setConstraints
 import com.bumptech.glide.Glide
@@ -99,7 +99,7 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 	}
 
 	fun startSplash(activity: ViewBindingActivity<*>, binding: LayoutSplashBinding, listener: SplashListener) {
-		activity.hideStatusAndNavigationBars()
+		activity.hideNavigationBar()
 
 		this.splashListener = listener
 

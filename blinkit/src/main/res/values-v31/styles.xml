@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-	<style name="SplashTheme" parent="@style/Theme.AppCompat.Light.NoActionBar.Dark">
+	<style name="SplashTheme" parent="@style/QDTheme.NoActionBar">
 		<item name="android:windowBackground">@drawable/splash</item>
 		<item name="android:windowSplashScreenBackground">@color/splash_color</item>
-		<item name="android:navigationBarColor">@color/GRO3</item>
+		<item name="android:navigationBarColor">@color/splash_color</item>
 		<item name="android:windowSplashScreenAnimatedIcon">@color/color_transparent</item>
 	</style>
 </resources>
