@@ -24,7 +24,6 @@ import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.ui.customviews.adapter.BlinkitUniversalAdapter
 import com.blinkit.blinkitCommonsKit.ui.interaction.BlinkitSnippetInteractionProvider
 import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetDataType6
-import com.blinkit.blinkitCommonsKit.ui.spacing.SpacingConfigExtProvider
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
@@ -95,9 +94,9 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 						if (contactDetails.phoneNumber?.length == 10) {
 							SaveAddressAdapterUpdater(contactDetails).updateAdapter(it)
 						} else if (contactDetails.phoneNumber != "-1" && contactDetails.phoneNumber?.length in 1..CommonUtils.REQUIRED_PHONE_LENGTH) {
-							context?.showToast(ResourceUtils.getString(com.grofers.quickdelivery.R.string.pick_valid_contact))
+							showToast(ResourceUtils.getString(com.grofers.quickdelivery.R.string.pick_valid_contact))
 						} else {
-							context?.showToast(ResourceUtils.getString(com.grofers.quickdelivery.R.string.something_went_wrong_please_try_again))
+							showToast(ResourceUtils.getString(com.grofers.quickdelivery.R.string.something_went_wrong_please_try_again))
 						}
 					}
 				}
@@ -215,7 +214,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		return R.style.CustomBottomSheetThemeColor600
 	}
 
-	private fun observeContainerHeightChanges(){
+	private fun observeContainerHeightChanges() {
 		dialog?.findViewById<FrameLayout>(com.zomato.sushilib.R.id.design_bottom_sheet)?.also {
 			it.viewTreeObserver?.addOnGlobalLayoutListener {
 				bottomSheetHeightPx = it.height.toFloat()
@@ -299,7 +298,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		viewModel.toastMessageLd.observe(viewLifecycleOwner) {
 			it.getNotEmpty()?.let {
 				binding.saveAddress.showLoader(false)
-				requireContext().showToast(it)
+				showToast(it)
 			}
 		}
 	}

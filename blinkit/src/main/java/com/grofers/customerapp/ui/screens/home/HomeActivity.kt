@@ -1014,6 +1014,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 	override fun onDestroy() {
 		splashUtils.stopSplash(binding.splash, isFeedShown)
+		ProcessLifecycleOwner.get().lifecycle.removeObserver(backgroundToForegroundObserver)
 		super.onDestroy()
 		BlinkitAnalyticsLibCommunicatorImpl.onDestroy()
 		AeroBar.removeAeroBarObservables(this)

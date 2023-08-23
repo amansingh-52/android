@@ -77,7 +77,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 	private var isOTPAutoDetect = false
 	private var verifyPhoneCallback: VerifyPhoneCallback? = null
 	private var statusBarCallbackCallback: StatusBarCallback? = null
-	private var isReceiverRegistered : Boolean = false
+	private var isReceiverRegistered: Boolean = false
 
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 		unpackBundle(savedInstanceState)
@@ -101,13 +101,13 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 		loginVM?.requestOtpLd?.observe(viewLifecycleOwner) { (_, _, message1, isSuccess, isSmsSent, _) ->
 			if (isSuccess) {
 				message1?.let {
-					context?.showToast(it)
+					showToast(it)
 				}
 				smsSent = true
 				updateOtpTextLength()
 			}
 			if (!isSuccess || !isSmsSent) {
-				context?.showToast(getString(R.string.unable_to_request_otp))
+				showToast(getString(R.string.unable_to_request_otp))
 			}
 			binding.progress.visibility = View.GONE
 
@@ -384,7 +384,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 				isOTPAutoDetect = true
 			} else {
 				binding.progress.visibility = View.GONE
-				context?.showToast(getString(R.string.cant_read_otp))
+				showToast(getString(R.string.cant_read_otp))
 			}
 		}
 	}
@@ -418,7 +418,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 					CommonStatusCodes.TIMEOUT -> {
 						// Waiting for SMS timed out (5 minutes)
 						binding.progress.visibility = View.GONE
-						context?.showToast(getString(R.string.request_timed_out))
+						showToast(getString(R.string.request_timed_out))
 					}
 				}
 			}

@@ -8,7 +8,6 @@ import android.os.Looper
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
-import android.widget.Toast
 import androidx.core.util.Supplier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
@@ -474,7 +473,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 			} else {
 				showGrofersToast(
 					ResourceUtils.getString(
-						R.string.verification_failed, Toast.LENGTH_SHORT
+						R.string.verification_failed
 					)
 				)
 			}
