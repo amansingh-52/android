@@ -79,6 +79,7 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.blinkit.blinkitCommonsKit.utils.extensions.removeAllDialogFragments
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
+import com.blinkit.blinkitCommonsKit.utils.extensions.toLong
 import com.blinkit.blinkitCommonsKit.utils.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
@@ -107,6 +108,7 @@ import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.CommonLib.BundleConstants
 import com.grofers.customerapp.common.CommonLib.SharedPrefsKeys.APP_LAUNCH_TO_FEED_RENDER_COUNT
 import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.configcall.ConfigCall
@@ -157,6 +159,7 @@ import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper.trackDeeplinkFailure
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
 import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
@@ -476,10 +479,12 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 					Timber.i("Deep link found")
 				}
 				DeepLinkResult.Status.NOT_FOUND -> {
+					trackDeeplinkFailure(it.deepLink.toString())
 					Timber.e(Throwable("Deep link not found : $it + $intentDeeplink"))
 					return@subscribeForDeepLink
 				}
 				else -> {
+					trackDeeplinkFailure(it.deepLink.toString())
 					Timber.tag("Appsflyer Error").e(DeeplinkException(it.error.name))
 					return@subscribeForDeepLink
 				}
@@ -499,6 +504,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 					}
 				}
 			} catch (e: java.lang.Exception) {
+				trackDeeplinkFailure(it.deepLink.toString())
 				Timber.e(Throwable("Appsflyer DeepLink object parsing error : ${e.message}"))
 				return@subscribeForDeepLink
 			}
@@ -717,6 +723,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				}
 				ProfileBanner.referralProperties = t?.referralProperties
 				splashUtils.handleSplashAdsData(t?.splashAds)
+				PreferencesManager.putLong(BundleConstants.CITY_ID,
+					t?.backendAnalyticsAttributes?.get(BundleConstants.CITY_ID).toLong() ?: 0
+				)
 			}
 		})
 
