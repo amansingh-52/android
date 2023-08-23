@@ -18,7 +18,7 @@ import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.ui.webviews.QDCustomTabModel
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.init.QuickDeliveryLib
-import com.grofers.quickdelivery.common.deeplink.NonSupportedDeeplinkHelper
+import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper.onDeepLinkSupported
 
 /**
  * Created by shubhamgupta on 11/04/22
@@ -31,16 +31,18 @@ class DeeplinkHelper {
 	fun handleDeeplinkActionData(
 		context: Context, deeplink: String, extraParams: Map<String, Any>? = null
 	) {
-		BlinkitModelFetcher.getCustomIntent(context, deeplink)?.let {
-			val isSupportedDeeplink =
-				NonSupportedDeeplinkHelper.checkForNonSupportedDeepLink(context, deeplink, extraParams)
-			if (isSupportedDeeplink.not()) return
-			fireDeeplink(context, customIntent = it)
-		} ?: BlinkitModelFetcher.getModel(deeplink, extraParams)?.let {
-			val isSupportedDeeplink =
-				NonSupportedDeeplinkHelper.checkForNonSupportedDeepLink(context, deeplink, extraParams)
-			if (isSupportedDeeplink.not()) return
-			fireDeeplink(context, model = it)
+		BlinkitModelFetcher.getCustomIntent(context, deeplink)?.also {
+
+			onDeepLinkSupported(context, deeplink, extraParams) {
+				fireDeeplink(context, customIntent = it)
+			}
+
+		} ?: BlinkitModelFetcher.getModel(deeplink, extraParams)?.also {
+
+			onDeepLinkSupported(context, deeplink, extraParams) {
+				fireDeeplink(context, model = it)
+			}
+
 		} ?: QuickDeliveryLib.handleDeeplink(context, deeplink)
 	}
 
@@ -52,13 +54,13 @@ class DeeplinkHelper {
 
 	private fun fireDeeplink(
 		context: Context, model: QDBaseModel? = null, customIntent: Intent? = null
-	) {
+	) : Boolean {
 		if (customIntent != null) {
 			context.startActivity(customIntent)
-			return
+			return true
 		}
 
-		if (ignoreDeeplink(context, model)) return
+		if (ignoreDeeplink(context, model)) return false
 
 		when (model) {
 			is QDCustomTabModel -> {
@@ -96,6 +98,7 @@ class DeeplinkHelper {
 				}
 			}
 		}
+		return true
 	}
 
 	fun openNativeDeeplink(

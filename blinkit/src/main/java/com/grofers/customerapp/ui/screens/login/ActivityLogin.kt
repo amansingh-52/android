@@ -55,6 +55,7 @@ import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.FragmentTransitionUtil.getForwardAnimatedFragmentTransaction
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
+import com.grofers.quickdelivery.base.cart.InstantCartHelper
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
@@ -467,6 +468,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 						}
 					)
 				)
+				InstantCartHelper.removeInstantCartData()
 				finish()
 				DeeplinkHelper().handleDeeplinkPostLogin(this)
 			} else {

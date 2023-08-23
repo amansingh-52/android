@@ -43,7 +43,7 @@ class InvalidAddressTransformer {
 				color = ColorData(ColorName.GREY, VariationType.VARIATION_700)
 				font = TextSizeData(FontName.REGULAR, VariationType.VARIATION_200)
 			},
-			subTitleLayoutConfig = LayoutConfigData(marginTop = R.dimen.dimen_4),
+			subtitleLayoutConfig = LayoutConfigData(marginTop = R.dimen.dimen_4),
 		), CrystalSnippetDataType6(leftImage = ImageData(
 			url = address.uiData?.leftImage ?: "",
 			height = 54,
