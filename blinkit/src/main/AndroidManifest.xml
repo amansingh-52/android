@@ -272,6 +272,7 @@
 			android:exported="false"
 			android:launchMode="singleTask"
 			android:screenOrientation="portrait"
+			android:theme="@style/QDTheme.NoActionBar"
 			tools:node="merge"/>
 		<activity
 			android:name=".ui.screens.address.map.MapActivity"

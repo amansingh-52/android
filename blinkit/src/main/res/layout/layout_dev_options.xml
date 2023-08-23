@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-	xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
@@ -16,7 +15,7 @@
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toTopOf="parent">
 
-		<!-- NETWORK INFO --><com.zomato.ui.atomiclib.atom.ZTextView
+		<!-- NETWORK INFO -->        <com.zomato.ui.atomiclib.atom.ZTextView
 		android:layout_width="match_parent"
 		android:layout_marginTop="@dimen/sushi_spacing_base"
 		android:layout_height="wrap_content"
@@ -157,7 +156,7 @@
 			android:text="@string/network"
 			app:textViewType="SEMIBOLD_400"/>
 
-		<!-- Beta Version--><LinearLayout
+		<!-- Beta Version-->        <LinearLayout
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:orientation="horizontal"
@@ -202,6 +201,171 @@
 				android:textIsSelectable="false"/>
 		</LinearLayout>
 
+		<!-- DEVICE PERFORMANCE -->        <com.zomato.ui.atomiclib.atom.ZTextView
+		android:id="@+id/device_performance"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:layout_marginStart="@dimen/sushi_spacing_base"
+		android:layout_marginTop="@dimen/sushi_spacing_macro"
+		android:layout_marginBottom="@dimen/sushi_spacing_macro"
+		android:text="@string/device_performance"
+		app:textViewType="SEMIBOLD_400"/>
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal"
+			android:paddingBottom="@dimen/sushi_spacing_macro"
+			android:paddingStart="@dimen/sushi_spacing_base"
+			android:paddingEnd="@dimen/sushi_spacing_base"
+			android:weightSum="100">
+
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_weight="40"
+				android:ellipsize="end"
+				android:singleLine="true"
+				android:text="@string/cpu_performance"/>
+
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:id="@+id/cpu_performance_name"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="start"
+				android:layout_weight="60"
+				android:ellipsize="end"
+				android:gravity="end"
+				android:paddingStart="@dimen/sushi_spacing_base"
+				android:paddingEnd="@dimen/sushi_spacing_base"
+				android:singleLine="true"
+				android:textIsSelectable="true"/>
+		</LinearLayout>
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal"
+			android:paddingBottom="@dimen/sushi_spacing_macro"
+			android:paddingStart="@dimen/sushi_spacing_base"
+			android:paddingEnd="@dimen/sushi_spacing_base"
+			android:weightSum="100">
+
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_weight="40"
+				android:ellipsize="end"
+				android:singleLine="true"
+				android:text="@string/memory_performance"/>
+
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:id="@+id/memory_performance_name"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="start"
+				android:layout_weight="60"
+				android:ellipsize="end"
+				android:gravity="end"
+				android:paddingStart="@dimen/sushi_spacing_base"
+				android:paddingEnd="@dimen/sushi_spacing_base"
+				android:singleLine="true"
+				android:textIsSelectable="true"/>
+		</LinearLayout>
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal"
+			android:paddingBottom="@dimen/sushi_spacing_macro"
+			android:paddingStart="@dimen/sushi_spacing_base"
+			android:paddingEnd="@dimen/sushi_spacing_base"
+			android:weightSum="100">
+
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_weight="40"
+				android:ellipsize="end"
+				android:singleLine="true"
+				android:text="@string/storage_performance"/>
+
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:id="@+id/storage_performance_name"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="start"
+				android:layout_weight="60"
+				android:ellipsize="end"
+				android:gravity="end"
+				android:paddingStart="@dimen/sushi_spacing_base"
+				android:paddingEnd="@dimen/sushi_spacing_base"
+				android:singleLine="true"
+				android:textIsSelectable="true"/>
+		</LinearLayout>
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal"
+			android:paddingBottom="@dimen/sushi_spacing_macro"
+			android:paddingStart="@dimen/sushi_spacing_base"
+			android:paddingEnd="@dimen/sushi_spacing_base"
+			android:weightSum="100">
+
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_weight="40"
+				android:ellipsize="end"
+				android:singleLine="true"
+				android:text="@string/network_performance"/>
+
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:id="@+id/network_performance_name"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="start"
+				android:layout_weight="60"
+				android:ellipsize="end"
+				android:gravity="end"
+				android:paddingStart="@dimen/sushi_spacing_base"
+				android:paddingEnd="@dimen/sushi_spacing_base"
+				android:singleLine="true"
+				android:textIsSelectable="true"/>
+		</LinearLayout>
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal"
+			android:paddingBottom="@dimen/sushi_spacing_macro"
+			android:paddingStart="@dimen/sushi_spacing_base"
+			android:paddingEnd="@dimen/sushi_spacing_base"
+			android:weightSum="100">
+
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_weight="40"
+				android:ellipsize="end"
+				android:singleLine="true"
+				android:text="@string/battery_performance"/>
+
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:id="@+id/battery_performance_name"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="start"
+				android:layout_weight="60"
+				android:ellipsize="end"
+				android:gravity="end"
+				android:paddingStart="@dimen/sushi_spacing_base"
+				android:paddingEnd="@dimen/sushi_spacing_base"
+				android:singleLine="true"
+				android:textIsSelectable="true"/>
+		</LinearLayout>
+
 		<com.zomato.ui.atomiclib.atom.ZTextView
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
@@ -210,7 +374,8 @@
 			android:layout_marginBottom="@dimen/sushi_spacing_base"
 			android:text="@string/dev_options"
 			app:textViewType="SEMIBOLD_400"/>
-		<!-- UserId --><LinearLayout
+
+		<!-- UserId -->        <LinearLayout
 		android:id="@+id/user_id_container"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
@@ -265,6 +430,7 @@
 				android:text="@string/app_icon"/>
 
 		</LinearLayout>
+
 		<LinearLayout
 			android:id="@+id/leak_canary_container"
 			android:layout_width="match_parent"
@@ -281,7 +447,7 @@
 				android:layout_weight="1"
 				android:text="@string/leak_canary"/>
 
-			<Switch
+			<androidx.appcompat.widget.SwitchCompat
 				android:id="@+id/leak_canary_switch"
 				android:layout_width="match_parent"
 				android:layout_height="wrap_content"
@@ -344,4 +510,5 @@
 		</LinearLayout>
 
 	</LinearLayout>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -84,6 +84,8 @@ class EventConstants {
 		const val DEVICE_LAT = "device_lat"
 
 		const val DEVICE_LON = "device_lon"
+
+		const val STATE = "state"
 	}
 
 	object Value {

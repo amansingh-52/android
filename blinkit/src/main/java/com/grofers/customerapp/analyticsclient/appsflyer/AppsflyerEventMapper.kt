@@ -7,6 +7,7 @@ import com.grofers.blinkitanalytics.base.mapper.EventNameMapper
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
+import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import org.json.JSONArray
 import org.json.JSONObject
@@ -20,11 +21,14 @@ class AppsflyerEventMapper: EventNameMapper<String> {
 
 	private var eventNameMappingConfig: HashMap<String, String> = HashMap()
 
+	private val AF_APP_LAUNCH = "af_app_launch"
+
 	init {
 		// Event Name Mapping
 		eventNameMappingConfig[EventConstants.Name.PRODUCT_ADDED] = AFInAppEventType.ADD_TO_CART
 		eventNameMappingConfig[EventConstants.Name.PRODUCT_VIEWED] = AFInAppEventType.CONTENT_VIEW
 		eventNameMappingConfig[EventConstants.Name.ORDER_ACKNOWLEDGED] = AFInAppEventType.PURCHASE
+		eventNameMappingConfig[AnalyticsEvent.AppLaunch.event] = AF_APP_LAUNCH
 
 		//  Generic Property Mapping
 		propertyMapperConfig[EventConstants.Key.CURRENCY] = AFInAppEventParameterName.CURRENCY
