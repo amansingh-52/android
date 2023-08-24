@@ -67,6 +67,7 @@ import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
 import com.blinkit.blinkitCommonsKit.utils.ActivityWindowUtil.showStatusAndNavigationBars
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.NotificationPermissionState
+import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.ScreenMetricsHelper
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
@@ -587,9 +588,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		defaultNavigationBarColor = window.navigationBarColor
 		splashUtils.startSplash(this, binding.splash, this)
 
-		val isViewCachingEnabled = remoteConfigUtils.isViewCachingEnabled
-		Timber.i("View Caching Enabled: $isViewCachingEnabled")
-		if (isViewCachingEnabled) {
+		if (CommonUtils.isViewCacheEnabled(PageConstant.FEED)) {
 			ViewListCacheHelper.cache(this, viewCacheDataList, lifecycleScope)
 		}
 	}

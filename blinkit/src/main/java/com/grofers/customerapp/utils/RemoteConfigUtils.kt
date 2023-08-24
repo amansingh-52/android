@@ -1,5 +1,6 @@
 package com.grofers.customerapp.utils
 
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.deserializer.BlinkitGenericActionData
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeUploadFile.PrintCompressionConfigData
@@ -202,6 +203,17 @@ class RemoteConfigUtils {
 	fun getConfigJsonString(parameterName: String?): String? =
 		parameterName?.let { firebaseRemoteConfig?.getString(it) }
 
+	val viewCacheEnabledPages: List<String>?
+		get() {
+			val value = firebaseRemoteConfig?.getString(Parameters.VIEW_CACHE_ENABLED_PAGES)
+			return try {
+				Gson().fromJson(value, object: TypeToken<List<String>>() {}.type)
+			} catch (e: Exception) {
+				e.printStackTrace()
+				listOf()
+			}
+		}
+
 	enum class MapTypes { GOOGLE_MAPS, MAP_MY_INDIA
 	}
 
@@ -231,5 +243,6 @@ class RemoteConfigUtils {
 		const val PRINT_COMPRESSION_CONFIG = "print_compression_config"
 		const val IS_VIEW_CACHING_ENABLED = "is_view_caching_enabled"
 		const val APP_ICON = "app_icon"
+		const val VIEW_CACHE_ENABLED_PAGES = "view_cache_enabled_pages"
 	}
 }
