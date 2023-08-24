@@ -169,6 +169,7 @@ dependencies {
 	implementation project(':network')
 	implementation project(':preferences')
 	implementation project(':app-update-core')
+	implementation project(':device-performance-manager')
 
 	implementation project(':quick-delivery-sdk')
 	implementation project(':blinkit-analytics')

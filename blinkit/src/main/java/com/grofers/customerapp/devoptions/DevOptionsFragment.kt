@@ -15,12 +15,15 @@ import android.widget.ArrayAdapter
 import android.widget.FrameLayout
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues.PREPROD_DEFAULT_ID
 import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.capitalizeText
+import com.blinkit.deviceperformancemanager.DevicePerformanceManager
+import com.blinkit.deviceperformancemanager.constants.PerformanceClass
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
@@ -35,6 +38,7 @@ import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.getScreenWidth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import payments.zomato.setText
 import kotlin.system.exitProcess
@@ -72,6 +76,13 @@ class DevOptionsFragment: DialogFragment() { companion object {
 		super.onActivityCreated(savedInstanceState)
 		wireUpWidgets()
 		wireUpActions()
+
+		viewLifecycleOwner.lifecycleScope.launch {
+			while (true) {
+				setDevicePerformanceTypes()
+				delay(5000)
+			}
+		}
 	}
 
 	private fun wireUpActions() {
@@ -320,6 +331,7 @@ class DevOptionsFragment: DialogFragment() { companion object {
 		} else {
 			binding.userIdContainer.visibility = View.GONE
 		}
+		setDevicePerformanceTypes()
 		if (PreferencesManager.getBoolean(Constants.Common.DEV_APP_VERSION_CHECKED, false)) {
 			binding.appVersionSwitch.isChecked = true
 			version = PreferencesManager.get(Constants.Common.DEV_APP_VERSION, "")
@@ -334,6 +346,14 @@ class DevOptionsFragment: DialogFragment() { companion object {
 			binding.leakCanaryContainer.visibility = View.GONE
 		}
 		binding.snippetTypeSwitch.isChecked = PreferencesManager.getBoolean(Constants.Common.SHOW_SNIPPET_TYPE, false)
+	}
+
+	private fun setDevicePerformanceTypes() {
+		binding.cpuPerformanceName.text = DevicePerformanceManager.getPerformanceType(PerformanceClass.CPU).name
+		binding.memoryPerformanceName.text = DevicePerformanceManager.getPerformanceType(PerformanceClass.MEMORY).name
+		binding.storagePerformanceName.text = DevicePerformanceManager.getPerformanceType(PerformanceClass.STORAGE).name
+		binding.networkPerformanceName.text = DevicePerformanceManager.getPerformanceType(PerformanceClass.NETWORK).name
+		binding.batteryPerformanceName.text = DevicePerformanceManager.getPerformanceType(PerformanceClass.BATTERY).name
 	}
 
 	private fun setEnvironment() {

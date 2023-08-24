@@ -127,6 +127,7 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 		if (!isFeedShown && !isAnimationEnded) {
 			splashListener?.onAnimationEnd()
 			isAnimationEnded = true
+			this.splashListener = null
 		}
 		binding.root.visibility = View.GONE
 		when (splashType) {

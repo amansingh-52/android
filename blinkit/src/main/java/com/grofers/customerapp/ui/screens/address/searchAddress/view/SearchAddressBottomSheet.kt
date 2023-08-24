@@ -259,7 +259,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			super.onBottomSheetBackPress()
 			finishBottomSheetActivity()
 		} else {
-			context?.showToast(ResourceUtils.getString(R.string.please_select_location))
+			showToast(ResourceUtils.getString(R.string.please_select_location))
 		}
 	}
 
@@ -418,7 +418,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			dialog?.window?.decorView
 				?.findViewById<View>(R.id.touch_outside)
 				?.setDebounceClickListener(DISMISS_BOTTOMSHEET_DEBOUNCE_THRESHOLD) {
-					context?.showToast(ResourceUtils.getString(R.string.please_select_location))
+					showToast(ResourceUtils.getString(R.string.please_select_location))
 				}
 		}
 
@@ -558,7 +558,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 				override fun failed() {
 					if (isInResumedState()) {
 						viewModel.showLoader(false)
-						context?.showGrofersToast(ResourceUtils.getString(R.string.location_fetch_failed))
+						showGrofersToast(ResourceUtils.getString(R.string.location_fetch_failed))
 					}
 				}
 			}, LocationUpdateType.ONE_SHOT
@@ -590,6 +590,9 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 				AddressUtils.updateAppLocation(
 					address = data, fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE
 				)
+				viewModel.fetchOfseDetailPrefData {
+					AddressUtils.performOfseActions(context = context, actions = data.uiData?.ofseActions, it, data.id)
+				}
 				finishBottomSheetActivity()
 			}
 		}

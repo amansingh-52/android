@@ -56,7 +56,7 @@ import com.blinkit.blinkitCommonsKit.models.PromptType
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.store.volatileData.modifiers.OneTimeIdentifierModifier
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper
-import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper.ViewCacheData
+import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper.ViewCacheHelperData
 import com.blinkit.blinkitCommonsKit.ui.cache.helpers.HeaderCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.helpers.ProductCardTypeUnboundedCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.helpers.PromiseTimeCacheHelper
@@ -67,6 +67,7 @@ import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
 import com.blinkit.blinkitCommonsKit.utils.ActivityWindowUtil.showStatusAndNavigationBars
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.NotificationPermissionState
+import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.ScreenMetricsHelper
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
@@ -188,7 +189,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	ILogoutInteractor, ViewStateListener, AerobarLayoutListener, ILoginInteractor, InteractionClickHandler, Provider,
 	GenericActionsCallback, SplashListener, IPermissionRequestHandler, PageRenderingLifecycleCallback,
 	ICwPageLevelComponents, PageIdProvider, ILoadingStateNotifier, AppUpdateListener by InAppUpdateAnalyticsHelper(),
-	BackPressPropagator, AeroBarApiDataCommunicatorV2, AeroBarCommunicatorV2, AeroBarObservableV2, DialogLifecycleObserver {
+	BackPressPropagator, AeroBarApiDataCommunicatorV2, AeroBarCommunicatorV2, AeroBarObservableV2,
+	DialogLifecycleObserver {
 
 	@Inject
 	lateinit var inAppUpdateUtils: InAppUpdateUtils
@@ -221,10 +223,10 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 	private val viewCacheDataList by lazy {
 		listOf(
-			ViewCacheData(ProductCardTypeUnboundedCacheHelper(), 9),
-			ViewCacheData(HeaderCacheHelper(), 5),
-			ViewCacheData(PromiseTimeCacheHelper(), 1),
-			ViewCacheData(SearchBarCacheHelper(), 1),
+			ViewCacheHelperData(PromiseTimeCacheHelper(), 1),
+			ViewCacheHelperData(SearchBarCacheHelper(), 1),
+			ViewCacheHelperData(ProductCardTypeUnboundedCacheHelper(), 9, 15),
+			ViewCacheHelperData(HeaderCacheHelper(), 5, 8),
 		)
 	}
 
@@ -586,9 +588,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		defaultNavigationBarColor = window.navigationBarColor
 		splashUtils.startSplash(this, binding.splash, this)
 
-		val isViewCachingEnabled = remoteConfigUtils.isViewCachingEnabled
-		Timber.i("View Caching Enabled: $isViewCachingEnabled")
-		if (isViewCachingEnabled) {
+		if (CommonUtils.isViewCacheEnabled(PageConstant.FEED)) {
 			ViewListCacheHelper.cache(this, viewCacheDataList, lifecycleScope)
 		}
 	}
@@ -652,6 +652,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 						LOADING
 					)
 				)
+				QuickDeliveryLib.quickDeliverySDKCallback.onAddressChanged()
 				fetchFeedAndConfigs(it.fetchConfigState, it.selectedAddress, true)
 			}
 		}
@@ -723,8 +724,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				}
 				ProfileBanner.referralProperties = t?.referralProperties
 				splashUtils.handleSplashAdsData(t?.splashAds)
-				PreferencesManager.putLong(BundleConstants.CITY_ID,
-					t?.backendAnalyticsAttributes?.get(BundleConstants.CITY_ID).toLong() ?: 0
+				PreferencesManager.putLong(
+					BundleConstants.CITY_ID, t?.backendAnalyticsAttributes?.get(BundleConstants.CITY_ID).toLong() ?: 0
 				)
 			}
 		})
@@ -884,9 +885,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private fun checkAndShowSearchAddressBottomSheet(
 		fetchConfigState: FetchConfigState, nearestAddresses: List<Address>?
 	) {
-		when  (fetchConfigState) {
+		when (fetchConfigState) {
 			FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE -> openSearchAddressBottomSheet(AddressSelectionType.SOURCE_LOCATION_FETCHING_FAILURE)
-			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS -> AddressUtils.checkAndShowInvalidAddressPopup(supportFragmentManager, nearestAddresses)
+			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS -> AddressUtils.checkAndShowInvalidAddressPopup(
+				supportFragmentManager, nearestAddresses
+			)
 			else -> {}
 		}
 	}
@@ -1011,11 +1014,17 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 	override fun onDestroy() {
 		splashUtils.stopSplash(binding.splash, isFeedShown)
+		ProcessLifecycleOwner.get().lifecycle.removeObserver(backgroundToForegroundObserver)
 		super.onDestroy()
 		BlinkitAnalyticsLibCommunicatorImpl.onDestroy()
 		AeroBar.removeAeroBarObservables(this)
 		AeroBarV2.removeAeroBarObservables(this)
-		ViewListCacheHelper.clear(viewCacheDataList)
+		ViewListCacheHelper.clear(this, viewCacheDataList)
+	}
+
+	override fun onLowMemory() {
+		super.onLowMemory()
+		ViewListCacheHelper.clear(this, viewCacheDataList)
 	}
 
 	override fun onAeroBarAboutToBeShown() {
