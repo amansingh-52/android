@@ -163,12 +163,15 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		setObservers()
 	}
 
-	private fun setupLayoutHeight() {
-		val params = FrameLayout.LayoutParams(
-			RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT
-		)
-		params.height = bottomSheetHeightPx.toInt()
-		binding.root.layoutParams = params
+	private fun setupLayoutHeight(customHeight: Int? = null) {
+		val expectedHeight = customHeight ?: bottomSheetHeightPx.toInt()
+		if (binding.root.layoutParams.height != expectedHeight) {
+			val params = FrameLayout.LayoutParams(
+				RecyclerView.LayoutParams.MATCH_PARENT, RecyclerView.LayoutParams.WRAP_CONTENT
+			)
+			params.height = expectedHeight
+			binding.root.layoutParams = params
+		}
 	}
 
 	private fun setupRvView() {
@@ -220,8 +223,12 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 	private fun observeContainerHeightChanges() {
 		dialog?.findViewById<FrameLayout>(com.zomato.sushilib.R.id.design_bottom_sheet)?.also {
 			it.viewTreeObserver?.addOnGlobalLayoutListener {
-				bottomSheetHeightPx = it.height.toFloat()
-				setupLayoutHeight()
+				val hasTopSpacing = it.top > 0
+				if (!hasTopSpacing) {
+					setupLayoutHeight(it.height)
+				} else {
+					setupLayoutHeight()
+				}
 			}
 		}
 	}
