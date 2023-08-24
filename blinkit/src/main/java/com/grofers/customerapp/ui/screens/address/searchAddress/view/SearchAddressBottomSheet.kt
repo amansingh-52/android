@@ -590,6 +590,9 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 				AddressUtils.updateAppLocation(
 					address = data, fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE
 				)
+				viewModel.fetchOfseDetailPrefData {
+					AddressUtils.performOfseActions(context = context, actions = data.uiData?.ofseActions, it, data.id)
+				}
 				finishBottomSheetActivity()
 			}
 		}

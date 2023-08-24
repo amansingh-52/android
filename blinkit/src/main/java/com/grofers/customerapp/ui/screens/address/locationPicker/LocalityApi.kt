@@ -2,6 +2,7 @@ package com.grofers.customerapp.ui.screens.address.locationPicker
 
 import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.grofers.customerapp.common.api.ApiConstants
 import com.grofers.customerapp.service.api.Constants
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
@@ -31,8 +32,8 @@ interface LocalityApi {
 
 	@GET(Constants.GrofersApi.PATH_ADDRESSES_V4)
 	suspend fun getUserAddressList(
-		@Query(ApiConstants.Params.CURRENT_LAT) currentLat: Double? = null,
-		@Query(ApiConstants.Params.CURRENT_LONG) currentLong: Double? = null,
+		@Query(NetworkConstants.Headers.CURRENT_LAT) currentLat: Double? = null,
+		@Query(NetworkConstants.Headers.CURRENT_LONG) currentLong: Double? = null,
 		@Query(ApiConstants.Params.SOURCE) source: String? = null
 	): AddressList
 

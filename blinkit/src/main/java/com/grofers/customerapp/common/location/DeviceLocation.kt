@@ -15,6 +15,7 @@ import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.Performance
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationFetchType
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.ResolvableApiException
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -317,7 +318,7 @@ object DeviceLocation: LocationListener {
 		location: Location, locationFetchType: LocationFetchType = LocationFetchType.GPS
 	) {
 		trackDeviceLocationFetched(location, locationFetchType)
-		LocationHelper.currentDeviceLocation = location
+		AddressAndLocationHelper.currentDeviceLocation = location
 		locationResultCallback?.apply {
 			if (shouldReturnFetchedLocation()) {
 				hideLoader()

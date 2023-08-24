@@ -12,6 +12,7 @@ import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
 import com.blinkit.blinkitCommonsKit.base.tracking.helpers.AnalyticsHelper
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.WidgetMeta
 import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
@@ -47,6 +48,7 @@ import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivitySt
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource.QUICK_GROCERY_SCREEN
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
+import com.grofers.quickdelivery.common.preferences.models.AddressIdState
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
@@ -56,6 +58,7 @@ import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.IconData
+import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.config.LayoutConfigData
 import com.zomato.ui.atomiclib.data.image.ImageData
@@ -549,6 +552,18 @@ object AddressUtils {
 
 	fun isInvalidAddress(address: Address): Boolean {
 		return address.addressMeta?.get(INVALID_KEY) == true
+	}
+
+	fun performOfseActions(
+		context: Context?, actions: List<ActionItemData>?, ofseBottomSheetData: HashMap<Int, AddressIdState>?, addressId: Int
+	) {
+		if (ofseBottomSheetData == null || ofseBottomSheetData[addressId]?.isOfseBottomSheetShown != true) {
+			performActions(context, actions)
+		}
+	}
+
+	private fun performActions(context: Context?, actions: List<ActionItemData>?) {
+		BlinkitCommonsKitInit.blinkitCommonsKitCallback.performActions(context, actions)
 	}
 }
 

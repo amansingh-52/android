@@ -28,8 +28,6 @@ object Params {
 	const val QUERY_PARAM_POI = "poi"
 	const val QUERY_PARAM_ADDRESS_ID = "address_id"
 	const val CLIENT_ID = "client_id"
-	const val CURRENT_LAT = "cur_lat"
-	const val CURRENT_LONG = "cur_lon"
 	const val SOURCE = "source"
 }
 

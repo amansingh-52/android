@@ -99,6 +99,7 @@ import com.grofers.customerapp.utils.AppIconUtil
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.SplashUtils
+import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
@@ -382,6 +383,10 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			override fun openAddAddressScreen(context: Context) {
 				AddressUtils.openAddAddressScreen(context)
+			}
+
+			override fun onAddressChanged() {
+				CartDataProvider.resetOfseContactId()
 			}
 		}
 	}

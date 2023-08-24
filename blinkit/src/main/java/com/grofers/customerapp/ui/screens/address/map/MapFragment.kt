@@ -241,7 +241,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		} ?: kotlin.run {
 			binding.mapLocalityView.subTitle2.setVisibility(false)
 		}
-		LocationHelper.currentDeviceLocation = location
+		AddressAndLocationHelper.currentDeviceLocation = location
 		updatePageAttributes()
 	}
 

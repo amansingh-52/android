@@ -653,6 +653,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 						LOADING
 					)
 				)
+				QuickDeliveryLib.quickDeliverySDKCallback.onAddressChanged()
 				fetchFeedAndConfigs(it.fetchConfigState, it.selectedAddress, true)
 			}
 		}
