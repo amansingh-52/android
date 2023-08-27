@@ -19,7 +19,6 @@ import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constant
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
-import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.R
 import com.grofers.customerapp.R.dimen
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
@@ -100,7 +99,7 @@ class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>()
 		viewModel.importAddressResponseLd.observe(viewLifecycleOwner) {
 			if (it.success == false) {
 				it.message?.let {
-					BlinkitApplication.getApplicationContext().showToast(it)
+					showToast(it)
 				}
 				activity?.finish()
 			} else {
@@ -131,14 +130,10 @@ class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>()
 			Timber.e(it)
 			when (it) {
 				is IOException -> {
-					BlinkitApplication
-						.getApplicationContext()
-						.showToast(ResourceUtils.getString(R.string.no_internet_subtitle))
+					showToast(ResourceUtils.getString(R.string.no_internet_subtitle))
 				}
 				else -> {
-					BlinkitApplication
-						.getApplicationContext()
-						.showToast(ResourceUtils.getString(R.string.something_went_wrong_please_try_again))
+					showToast(ResourceUtils.getString(R.string.something_went_wrong_please_try_again))
 				}
 			}
 			activity?.finish()
@@ -148,7 +143,7 @@ class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>()
 			if (viewModel.importedAddressesMapLd.value?.isNotEmpty() == true) {
 				viewModel.submitImportedAddresses()
 			} else {
-				context?.showToast(ResourceUtils.getString(R.string.choose_import_addresses))
+				showToast(ResourceUtils.getString(R.string.choose_import_addresses))
 			}
 		}
 

@@ -1,7 +1,6 @@
 package com.grofers.customerapp.showcase
 
 import android.view.LayoutInflater
-import android.widget.Toast
 import com.blinkit.blinkitCommonsKit.base.ui.activity.ViewBindingActivity
 import com.blinkit.blinkitCommonsKit.ui.customviews.stepper.Stepper
 import com.blinkit.blinkitCommonsKit.ui.customviews.stepper.constants.StepperSize.MEDIUM
@@ -17,6 +16,7 @@ import com.blinkit.blinkitCommonsKit.ui.customviews.stepper.models.StepperData.N
 import com.blinkit.blinkitCommonsKit.ui.customviews.stepper.models.StepperData.SubtextData
 import com.blinkit.blinkitCommonsKit.ui.customviews.stepper.models.StepperData.ZeroLayoutConfig
 import com.grofers.customerapp.databinding.ActivityStepperShowcaseBinding
+import com.zomato.android.zmediakit.utils.showToast
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
@@ -42,9 +42,7 @@ class StepperShowcaseActivity: ViewBindingActivity<ActivityStepperShowcaseBindin
 			}
 
 			override fun onIncrementFail(actions: List<ActionItemData>) {
-				Toast
-					.makeText(this@StepperShowcaseActivity, "Bas kar bhai. Kitna add karega", Toast.LENGTH_SHORT)
-					.show()
+				showToast("increment failed")
 			}
 		}
 	}

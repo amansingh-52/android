@@ -1,6 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.importAddress
 
-import com.grofers.customerapp.common.api.ApiConstants
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.grofers.customerapp.service.api.Constants
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.common.models.ImportAddressRequestBody
@@ -14,8 +14,8 @@ interface ImportAddressService {
 
 	@GET(Constants.GrofersApi.PATH_Z_ADDRESSES)
 	suspend fun getZomatoAddresses(
-		@Query(ApiConstants.Params.CURRENT_LAT) currentLat: Double? = null,
-		@Query(ApiConstants.Params.CURRENT_LONG) currentLong: Double? = null
+		@Query(NetworkConstants.Headers.CURRENT_LAT) currentLat: Double? = null,
+		@Query(NetworkConstants.Headers.CURRENT_LONG) currentLong: Double? = null
 	): AddressList
 
 	@POST(Constants.GrofersApi.PATH_Z_ADDRESSES)

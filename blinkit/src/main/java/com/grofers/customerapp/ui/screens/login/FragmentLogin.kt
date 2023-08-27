@@ -9,18 +9,13 @@ import android.graphics.Typeface
 import android.location.Location
 import android.net.Uri
 import android.os.Build
-import android.os.Build.VERSION
-import android.os.Build.VERSION_CODES
 import android.os.Bundle
 import android.text.Editable
-import android.text.SpannableStringBuilder
-import android.text.Spanned
 import android.text.TextUtils
 import android.text.TextWatcher
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.view.ViewOutlineProvider
 import android.view.ViewTreeObserver
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
@@ -151,7 +146,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 					loginVM?.verifyZlogin(it, null)
 				} ?: run {
 					loginVM?.setButtonLoader(false)
-					activity.showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
+					showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
 				}
 			} else if (result.resultCode == Activity.RESULT_CANCELED) {
 				loginVM?.setButtonLoader(false)
@@ -175,7 +170,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 					binding.zomatoLoginCard.shimmer.visibility = View.VISIBLE
 					fetchZDetails()
 				} ?: run {
-					activity.showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
+					showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
 				}
 			} else {
 				setDefaultScreen()
@@ -420,7 +415,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				val enteredPhoneNumber = editable.toString()
 				setCrossButtonVisibility(enteredPhoneNumber.length)
 				if (enteredPhoneNumber.length > CommonLib.PHONE_NUMBER_LENGTH) {
-					context?.showGrofersToast(getString(R.string.only_enter_ten_digits))
+					showGrofersToast(getString(R.string.only_enter_ten_digits))
 					editable?.delete(
 						CommonLib.PHONE_NUMBER_LENGTH, CommonLib.PHONE_NUMBER_LENGTH + 1
 					)
@@ -668,7 +663,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 			loginVM?.setShowLoaderValue(true)
 			zomatoConsentScreenLauncher.launch(intent)
 		} else {
-			activity.showGrofersToast(ResourceUtils.getString(R.string.emptycases_no_internet))
+			showGrofersToast(ResourceUtils.getString(R.string.emptycases_no_internet))
 		}
 	}
 
@@ -699,7 +694,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 			)
 			true
 		} else {
-			context?.showGrofersToast("Please enter a valid phone number of 10 digits")
+			showGrofersToast("Please enter a valid phone number of 10 digits")
 			false
 		}
 	}
@@ -733,7 +728,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 						(childFragmentManager.findFragmentByTag(PhoneLoginBottomSheetFragment.PHONE_LOGIN_BOTTOM_SHEET_TAG) as? PhoneLoginBottomSheetFragment)?.dismiss()
 						onGetOtpAction(null)
 					} ?: run {
-						context?.showGrofersToast("Please try again with a different mobile number")
+						showGrofersToast("Please try again with a different mobile number")
 						if (binding.clPhone.root.visibility == View.VISIBLE) {
 							binding.clPhone.inputPhone.setSelection(
 								binding.clPhone.inputPhone.text?.length ?: 0
@@ -811,12 +806,12 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				}
 			} else {
 				loginVM?.setButtonLoader(false)
-				activity.showGrofersToast(verification?.message)
+				showGrofersToast(verification?.message)
 			}
 		}
 		loginVM?.isErrorLd?.observe(this) {
 			if (it) {
-				activity.showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
+				showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
 			}
 		}
 		val deeplinkFlow = GlobalAppStore.getStore().subscribe(requireActivity()) {

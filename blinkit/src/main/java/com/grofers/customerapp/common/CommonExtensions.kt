@@ -14,6 +14,7 @@ import com.blinkit.blinkitCommonsCode.common.models.geocode.Coordinate
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.R
 
 fun FragmentManager.openBottomSheet(
@@ -23,12 +24,12 @@ fun FragmentManager.openBottomSheet(
 	bottomSheet.showSafely(this, tag)
 }
 
-fun Context?.showGrofersToast(
+fun showGrofersToast(
 	message: String?, duration: Int = Toast.LENGTH_SHORT, gravity: Int? = null
 ) {
 	if (message.isNullOrEmpty()) return
 
-	this?.let { ctx ->
+	BlinkitApplication.getApplicationContext().let { ctx ->
 		GrofersToast(ctx).apply {
 			gravity?.let {
 				showToastMessage(message, duration, gravity)

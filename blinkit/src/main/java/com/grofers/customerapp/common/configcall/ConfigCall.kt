@@ -263,6 +263,7 @@ object ConfigCall {
 			it.userLogProperties?.forEach { map ->
 				FirebaseCrashLogger.setKey(map.key, map.value)
 			}
+			PrefetchMediaHelper.cacheMedia(secondaryConfigData.prefetchMediaData)
 		}
 	}
 

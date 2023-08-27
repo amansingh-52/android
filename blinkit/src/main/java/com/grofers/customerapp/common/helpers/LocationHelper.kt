@@ -20,11 +20,6 @@ object LocationHelper {
 
 	val defaultLocation = LatLng(0.0, 0.0)
 
-	/*
-	Maintains current device location across session
-	 */
-	var currentDeviceLocation: Location? = null
-
 	private const val LONGITUDE = "longitude"
 	private const val LATITUDE = "latitude"
 	const val CURRENT_ADDRESS_ID = "current_address_id"

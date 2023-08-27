@@ -168,8 +168,8 @@ class LocationSearchFragment: BaseBottomSheetFragment<LocationSearchFragmentBind
 		viewModel.apiFailureLd.observe(viewLifecycleOwner) {
 			dismiss()
 			when (it) {
-				is IOException -> context?.showGrofersToast(getString(R.string.emptycases_no_internet))
-				else -> context?.showGrofersToast(getString(R.string.something_went_wrong_try_again))
+				is IOException -> showGrofersToast(getString(R.string.emptycases_no_internet))
+				else -> showGrofersToast(getString(R.string.something_went_wrong_try_again))
 			}
 		}
 	}
@@ -186,7 +186,7 @@ class LocationSearchFragment: BaseBottomSheetFragment<LocationSearchFragmentBind
 
 				override fun failed() {
 					if (isInResumedState()) {
-						(activity as? HomeActivity)?.showGrofersToast(ResourceUtils.getString(R.string.location_fetch_failed))
+						showGrofersToast(ResourceUtils.getString(R.string.location_fetch_failed))
 					}
 				}
 

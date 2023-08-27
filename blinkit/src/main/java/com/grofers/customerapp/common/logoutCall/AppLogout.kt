@@ -3,6 +3,7 @@ package com.grofers.customerapp.common.logoutCall
 import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.utils.product.ProductUtils
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
@@ -14,6 +15,7 @@ import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.v2.AeroBarV2
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.init.QuickDeliveryLib
+import com.grofers.quickdelivery.service.database.preferences.PreferencesDBManager
 import com.zomato.chatsdk.init.ChatSdk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -31,6 +33,8 @@ object AppLogout {
 			QuickDeliveryLib.logout()
 			PreferencesManager.removeNow(NetworkConstants.Headers.ACCESS_TOKEN)
 			PreferencesManager.remove(Constants.SharedPrefsKeys.FEEDING_INDIA_BOTTOM_SHEET_STATE_SUBMITTED)
+			QuickDeliveryLib.preferencesDBManager.removeItemSuspending(SharedPrefsKeys.CART_SHARE_ICON_PREF_NAME)
+			QuickDeliveryLib.preferencesDBManager.removeItemSuspending(SharedPrefsKeys.OFSE_DETAIL_PAGE_DISMISSED_PREF_NAME)
 			ConfigCall.invalidate()
 			LoginSignUpUtils.logoutUser()
 			withContext(Dispatchers.Main) {
