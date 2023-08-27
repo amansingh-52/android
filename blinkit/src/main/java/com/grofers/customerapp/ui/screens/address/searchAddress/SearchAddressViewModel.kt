@@ -7,6 +7,7 @@ import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
@@ -19,7 +20,10 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePl
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.isValidList
+import com.grofers.quickdelivery.common.preferences.models.AddressIdState
+import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -213,6 +217,14 @@ class SearchAddressViewModel(
 	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
 		super.onErrorMain(apiRequestType, throwable)
 		_loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.ERROR(getScreenType(), null)
+	}
+
+	fun fetchOfseDetailPrefData(callback: (HashMap<Int, AddressIdState>?) -> Unit) {
+		viewModelScope.launch(Dispatchers.IO + exceptionHandlerForLogger) {
+			val data =
+				QuickDeliveryLib.preferencesDBManager.getObject<HashMap<Int, AddressIdState>>(SharedPrefsKeys.OFSE_DETAIL_PAGE_DISMISSED_PREF_NAME)
+			callback.invoke(data)
+		}
 	}
 
 	private fun getScreenType() = ScreenType.SEARCH_ADDRESS

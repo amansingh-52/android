@@ -7,16 +7,16 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import com.blinkit.blinkitCommonsCode.common.address.common.models.AddressTemplate
 import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
-import com.blinkit.blinkitCommonsCode.common.address.common.models.Field
 import com.blinkit.blinkitCommonsCode.common.address.common.models.FieldTemplate
-import com.blinkit.blinkitCommonsCode.common.address.common.models.FieldType
-import com.blinkit.blinkitCommonsCode.common.address.common.models.LocationTag
-import com.blinkit.blinkitCommonsCode.common.address.common.models.TextField
 import com.blinkit.blinkitCommonsCode.common.address.map.models.Polygon
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.api.BaseRepository
 import com.blinkit.blinkitCommonsKit.base.api.interfaces.RvListHolder
 import com.blinkit.blinkitCommonsKit.models.ApiParams
+import com.blinkit.blinkitCommonsKit.models.FieldType
+import com.blinkit.blinkitCommonsKit.models.FormField
+import com.blinkit.blinkitCommonsKit.models.LocationTag
+import com.blinkit.blinkitCommonsKit.models.TextField
 import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTag
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTagField
@@ -24,6 +24,7 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressTextFieldView
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeheader.ImageTextSnippetDataTypeHeader
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
+import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.libraries.places.api.net.FindAutocompletePredictionsResponse
@@ -45,17 +46,15 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import com.zomato.commons.common.SingleLiveEvent
-import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.helpers.nonNull
-import com.zomato.sushilib.annotations.ColorName
-import com.zomato.ui.atomiclib.annotations.FontName
-import com.zomato.ui.atomiclib.annotations.VariationType
-import com.zomato.ui.atomiclib.data.ColorData
+import com.zomato.ui.atomiclib.data.IdentificationData
 import com.zomato.ui.atomiclib.data.config.LayoutConfigData
 import com.zomato.ui.atomiclib.data.inputtext.ZInputTypeData.Companion.INPUT_TYPE_NUMBER
+import com.zomato.ui.atomiclib.data.radiobutton.RadioButtonLayoutData
 import com.zomato.ui.atomiclib.data.text.TextData
-import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
+import com.zomato.ui.lib.data.formfieldtype2.FormFieldDataType2
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -83,6 +82,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 	var selectedFieldTemplate: FieldTemplate? = null
 	val addressFieldsLd = MutableLiveData<List<UniversalRvData>>()
 	var initialLocationTag: LocationTag? = null
+	val initialRadioButtonData
+		get() = finalAddressTemplate?.radioButtonData
 
 	val searchResultsLd: LiveData<List<GooglePlacesLocationObject>>
 		get() = _searchResultsLd
@@ -129,8 +130,9 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 				Timber.e(Throwable("Address template data missing in location info"))
 				finalAddressTemplate = getDefaultAddressTemplate()
 			}
-			poiIdentifierTag = getPoiIdentifierTag(finalAddressTemplate)
-			transformTemplates()
+			poiIdentifierTag =
+				getPoiIdentifierTag(finalAddressTemplate) ?: getFirstPoiIdentifierTag(finalAddressTemplate)
+			postAddressFields(finalAddressTemplate?.radioButtonData)
 			currentPolygon = locationInfo.poiData?.polygons?.firstOrNull { it.isInside }
 		}
 		return locationInfo
@@ -150,6 +152,14 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 			addressTemplateData.fieldTemplates?.firstOrNull { it.id == selectedTemplateId }?.fields?.firstOrNull {
 				it.locationTag != null
 			}?.locationTag?.tags?.firstOrNull { it.isSelected == true && it.otherTextField == null }?.tagText?.text
+		}
+	}
+
+	private fun getFirstPoiIdentifierTag(addressTemplateData: AddressTemplate?): String? {
+		return addressTemplateData?.selectedTemplateId?.let { selectedTemplateId ->
+			addressTemplateData.fieldTemplates?.firstOrNull { it.id == selectedTemplateId }?.fields?.firstOrNull {
+				it.locationTag != null
+			}?.locationTag?.tags?.getSafely(0)?.tagText?.text
 		}
 	}
 
@@ -221,8 +231,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 
 	suspend fun fetchUserAddressList(pageSource: String?): AddressList {
 		return if (LocationHelper.canFetchDeviceLocation()) service.getUserAddressList(
-			currentLat = LocationHelper.currentDeviceLocation?.latitude,
-			currentLong = LocationHelper.currentDeviceLocation?.longitude,
+			currentLat = AddressAndLocationHelper.currentDeviceLocation?.latitude,
+			currentLong = AddressAndLocationHelper.currentDeviceLocation?.longitude,
 			source = pageSource
 		) else {
 			service.getUserAddressList(source = pageSource)
@@ -263,9 +273,21 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		return recentSearchesDao.getAll()
 	}
 
-	private fun transformTemplates() {
+	private fun updateRadioButtonSelection(formFieldDataType2: FormFieldDataType2?): FormFieldDataType2? {
+		val selectedCompoundButtonId = formFieldDataType2?.inputData?.get(formFieldDataType2.id)
+		formFieldDataType2?.inputFields?.forEach { formField ->
+			(formField.formFieldData as? RadioButtonLayoutData)?.let { radioButtonLayout ->
+				radioButtonLayout.items?.forEach { item ->
+					item.isDefaultSelected = (item.id == selectedCompoundButtonId)
+				}
+			}
+		}
+		return formFieldDataType2
+	}
+
+	private fun transformTemplates(): List<UniversalRvData>? {
 		val itemsList = mutableListOf<UniversalRvData>()
-		if (finalAddressTemplate == null) return
+		if (finalAddressTemplate == null) return null
 		finalAddressTemplate?.selectedTemplateId?.let { templateId ->
 			selectedFieldTemplate = finalAddressTemplate?.fieldTemplates?.firstOrNull { it.id == templateId }
 			if (initialLocationTag == null) {
@@ -277,12 +299,13 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 					FieldType.LOCATION_TAGS.value -> {
 						val tagsList = mutableListOf<AddressTag>()
 						val addressTagField = AddressTagField(
-							tagsList,
-							"",
-							field.locationTag?.title?.text.nonNull(),
-							field.locationTag?.isOptional ?: false,
-							field.id.nonNull(),
-							field.locationTag?.errorText?.text
+							list = tagsList,
+							tagText = "",
+							title = field.locationTag?.title,
+							isOptional = field.locationTag?.isOptional ?: false,
+							identifier = field.id.nonNull(),
+							errorMessage = field.locationTag?.errorText?.text,
+							showTags = field.locationTag?.isHidden?.not() ?: true
 						).apply {
 							shouldShake = false
 						}
@@ -306,24 +329,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 							)
 						}
 						addressTagField.selectedAddressTag = selectedTag
+
 						itemsList.add(addressTagField)
-						itemsList.add(
-							ImageTextSnippetDataTypeHeader(
-								titleData = TextData(
-									text = ResourceUtils.getString(R.string.enter_complete_address),
-									font = TextSizeData(
-										weight = FontName.MEDIUM, size = VariationType.VARIATION_200
-									),
-									color = ColorData(
-										type = ColorName.GREY, VariationType.VARIATION_700
-									)
-								), layoutConfigData = LayoutConfigData(
-									paddingTop = R.dimen.sushi_spacing_mini,
-									paddingBottom = R.dimen.sushi_spacing_nano,
-									paddingStart = R.dimen.sushi_spacing_base
-								)
-							)
-						)
 					}
 					FieldType.TEXTFIELD.value -> {
 						val addressField = AddressField(
@@ -348,13 +355,40 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 								true -> CommonUtils.REQUIRED_PHONE_LENGTH
 								else -> null
 							},
+							isHidden = field.textfield?.isHidden ?: false
 						).apply {
 							shouldShake = false
 						}
 						itemsList.add(addressField)
 					}
+					FieldType.LABEL.value -> {
+						field.label.let {
+							val isLabelEmpty = (it?.text.isNullOrEmpty())
+							itemsList.add(
+								ImageTextSnippetDataTypeHeader(
+									titleData = it,
+									identificationData = IdentificationData(id = field.id, comparisonHash = null),
+									layoutConfigData = LayoutConfigData(
+										paddingTop = if (!isLabelEmpty) R.dimen.sushi_spacing_extra else R.dimen.sushi_spacing_femto,
+										paddingBottom = if (!isLabelEmpty) R.dimen.sushi_spacing_mini else R.dimen.sushi_spacing_femto,
+										paddingStart = if (!isLabelEmpty) R.dimen.sushi_spacing_base else R.dimen.sushi_spacing_femto,
+										paddingEnd = if (!isLabelEmpty) R.dimen.sushi_spacing_base else R.dimen.sushi_spacing_femto
+									)
+								)
+							)
+						}
+					}
 				}
 			}
+		}
+		return itemsList
+	}
+
+	private fun postAddressFields(radioButtonData: FormFieldDataType2?) {
+		val itemsList = mutableListOf<UniversalRvData>()
+		radioButtonData?.also { itemsList.add(it) }
+		transformTemplates()?.also {
+			itemsList.addAll(it)
 		}
 		addressFieldsLd.postValue(itemsList)
 	}
@@ -363,7 +397,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		fieldsValidityStateLd.value = areTextFieldsValid() && areTagFieldsValid()
 	}
 
-	private fun isPhoneFieldValid(field: Field): Boolean {
+	private fun isPhoneFieldValid(field: FormField): Boolean {
 		return when (field.textfield?.isOptional) {
 			true -> AddressUtils.getOptionalPhoneFieldValidity(field.textfield?.value?.text)
 			false -> AddressUtils.getMandatoryPhoneFieldValidity(field.textfield?.value?.text)
@@ -371,7 +405,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		}
 	}
 
-	private fun isDefaultFieldValid(field: Field): Boolean {
+	private fun isDefaultFieldValid(field: FormField): Boolean {
 		field.textfield?.takeIf { it.isOptional == false }?.apply {
 			if (TextUtils.isEmpty(value?.text)) {
 				return false
@@ -389,7 +423,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		return true
 	}
 
-	private fun isSpecificFieldValid(field: Field): Boolean {
+	private fun isSpecificFieldValid(field: FormField): Boolean {
 		return when (field.id?.lowercase()) {
 			AddressTextFieldView.INPUT_FIELD_PHONE_ID -> {
 				isPhoneFieldValid(field)
@@ -411,7 +445,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		return true
 	}
 
-	fun updateTag(newTag: AddressTag, selected: Boolean) {
+	fun updateTag(newTag: AddressTag, selected: Boolean, formFieldDataType: FormFieldDataType2?) {
 		if (selected) {
 			initialLocationTag?.tags?.forEach { tag ->
 				tag.takeIf { tag.tagText?.text == newTag.identifier }?.apply {
@@ -422,7 +456,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 			}
 			checkValidity()
 			if (!isTemplateFilledPartially()) {
-				updateSelectedTemplate()
+				updateSelectedTemplate(getTemplateId(), formFieldDataType)
 			} else {
 				notifyTagSnippetChangeLd.value = Pair(initialLocationTag, false)
 			}
@@ -465,7 +499,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		}
 	}
 
-	private fun checkAndScrollToField(field: Field) {
+	private fun checkAndScrollToField(field: FormField) {
 		val idx = addressFieldsLd.value?.indexOfFirst {
 			when (it) {
 				is AddressField -> {
@@ -480,14 +514,16 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		}
 	}
 
-	fun saveAddressInputFields(identifier: String, text: String) {
-		updateFields(identifier, text)
+	fun saveAddressInputFields(identifier: String, text: String, isOptional: Boolean, isHidden: Boolean) {
+		updateFields(identifier, text, isOptional, isHidden)
 		checkValidity()
 	}
 
-	private fun updateFields(identifier: String, text: String) {
+	private fun updateFields(identifier: String, text: String, isOptional: Boolean, isHidden: Boolean) {
 		selectedFieldTemplate?.fields?.firstOrNull { identifier == it.id }?.apply {
 			textfield?.let {
+				it.isOptional = isOptional
+				it.isHidden = isHidden
 				it.value?.let { textdata ->
 					textdata.text = text
 				} ?: kotlin.run {
@@ -510,7 +546,19 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 			?.run { true } ?: false
 	}
 
-	private fun updateSelectedTemplate() {
+	private fun updateSelectedTemplate(newTemplateId: Int?, formFieldDataType: FormFieldDataType2?) {
+		// if same template is selected again, let's not reload template
+		if (finalAddressTemplate?.selectedTemplateId == newTemplateId) {
+			notifyTagSnippetChangeLd.postValue(Pair(initialLocationTag, false))
+			return
+		}
+		finalAddressTemplate?.selectedTemplateId = newTemplateId
+		finalAddressTemplate?.let {
+			postAddressFields(updateRadioButtonSelection(formFieldDataType))
+		}
+	}
+
+	private fun getTemplateId(): Int? {
 		val selectedTag = initialLocationTag?.tags?.firstOrNull { it.isSelected == true }
 		val newTemplateId =
 			finalAddressTemplate?.fieldTemplateMapping?.firstOrNull { it.fieldValue == selectedTag?.tagText?.text }?.templateId
@@ -519,14 +567,6 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 			?.let {
 				it.locationTag = initialLocationTag
 			}
-		// if same template is selected again, let's not reload template
-		if (finalAddressTemplate?.selectedTemplateId == newTemplateId) {
-			notifyTagSnippetChangeLd.postValue(Pair(initialLocationTag, false))
-			return
-		}
-		finalAddressTemplate?.selectedTemplateId = newTemplateId
-		finalAddressTemplate?.let {
-			transformTemplates()
-		}
+		return newTemplateId
 	}
 }

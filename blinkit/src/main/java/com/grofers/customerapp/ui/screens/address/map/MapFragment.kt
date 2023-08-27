@@ -241,7 +241,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		} ?: kotlin.run {
 			binding.mapLocalityView.subTitle2.setVisibility(false)
 		}
-		LocationHelper.currentDeviceLocation = location
+		AddressAndLocationHelper.currentDeviceLocation = location
 		updatePageAttributes()
 	}
 
@@ -252,7 +252,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 
 	private fun getCameraPositionFromMap(recursionCount: Int): CameraPosition? {
 		if (recursionCount >= RECURSION_MAX_COUNT) {
-			context?.showGrofersToast("unable to fetch device location")
+			showGrofersToast("unable to fetch device location")
 			return null
 		}
 		if (_googleMap?.cameraPosition == null) {
@@ -301,7 +301,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 
 	private fun setMapStartingLocation(recursionCount: Int) {
 		if (recursionCount >= RECURSION_MAX_COUNT) {
-			context?.showGrofersToast("Something bad happened please retry")
+			showGrofersToast("Something bad happened please retry")
 			return
 		}
 		try {

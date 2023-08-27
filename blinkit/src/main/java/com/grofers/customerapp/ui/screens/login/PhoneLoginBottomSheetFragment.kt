@@ -136,7 +136,7 @@ class PhoneLoginBottomSheetFragment: BaseBottomSheetFragment<FragmentPhoneLoginB
 				val enteredPhoneNumber = editable.toString()
 				binding.icCross.visibleIf(enteredPhoneNumber.isNotEmpty())
 				if (enteredPhoneNumber.length > CommonLib.PHONE_NUMBER_LENGTH) {
-					context?.showGrofersToast(getString(R.string.only_enter_ten_digits))
+					showGrofersToast(getString(R.string.only_enter_ten_digits))
 					editable?.delete(
 						CommonLib.PHONE_NUMBER_LENGTH, CommonLib.PHONE_NUMBER_LENGTH + 1
 					)

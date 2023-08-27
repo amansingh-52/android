@@ -14,10 +14,10 @@ def final defaultApplicationId = "com.grofers.customerapp"
 def final litApplicationId = "com.grofers.customerapp.lit"
 def final debugAppSuffix = ".staging"
 
-// Ex: (280150530) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 052/053 | PATCH VERSION: 0
+// Ex: (280150550) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 054/055 | PATCH VERSION: 0
 def final versionPrefix = 28
 def final versionMajor = 15
-def final versionMinor = 53
+def final versionMinor = 55
 def final versionPatch = 0
 
 def appVersionCode = versionPrefix * 10000000 + versionMajor * 10000 + versionMinor * 10 + versionPatch
@@ -169,6 +169,7 @@ dependencies {
 	implementation project(':network')
 	implementation project(':preferences')
 	implementation project(':app-update-core')
+	implementation project(':device-performance-manager')
 
 	implementation project(':quick-delivery-sdk')
 	implementation project(':blinkit-analytics')

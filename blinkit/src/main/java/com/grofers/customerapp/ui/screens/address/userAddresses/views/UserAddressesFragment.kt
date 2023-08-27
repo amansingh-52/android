@@ -133,9 +133,9 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 				locationSearchAdapter?.removeItem(locationSearchAdapter?.items?.find {
 					(it as? Address)?.id == deletedId.toInt()
 				})
-				context.showGrofersToast(getString(R.string.address_deleted))
+				showGrofersToast(getString(R.string.address_deleted))
 			} ?: run {
-				context.showGrofersToast(getString(R.string.error_try_again))
+				showGrofersToast(getString(R.string.error_try_again))
 			}
 		}
 
