@@ -26,6 +26,7 @@ import com.blinkit.blinkitCommonsKit.models.LayoutConfig
 import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.ui.customviews.adapter.BlinkitUniversalAdapter
 import com.blinkit.blinkitCommonsKit.ui.interaction.BlinkitSnippetInteractionProvider
+import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
 import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetDataType6
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
@@ -64,6 +65,7 @@ import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
+import com.zomato.ui.atomiclib.utils.executeAfterAllRvAnimationsAreFinished
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
@@ -159,7 +161,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		observeContainerHeightChanges()
 		setupLayoutHeight()
 		setupRvView()
-		setClickListeners()
+		setListeners()
 		setObservers()
 	}
 
@@ -233,7 +235,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		}
 	}
 
-	private fun setClickListeners() {
+	private fun setListeners() {
 		binding.crossButton.setOnClickListener {
 			dismiss()
 		}
@@ -251,6 +253,19 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 				getAdapter()?.let {
 					SaveAddressAdapterUpdater(true).updateAdapter(it)
 				}
+			}
+		}
+		binding.rvView.executeAfterAllRvAnimationsAreFinished {
+			focusFirstEmptyField()
+		}
+	}
+
+	private fun focusFirstEmptyField() {
+		getAdapter()?.let { adapter ->
+			adapter.getItems().filterIsInstance<AddressField>().firstOrNull { !it.optional && it.text.isBlank() }?.let {
+				adapter.updateItem(it.apply {
+					shouldFocus = true
+				})
 			}
 		}
 	}
@@ -410,7 +425,8 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 
 	override fun getCustomScreenProperties(): HashMap<String, Any?> {
 		return hashMapOf(
-			Constants.LABEL to viewModel.getSelectedTagText(), Constants.ADDRESS_TYPE to viewModel.getSelectedAddressFlow()
+			Constants.LABEL to viewModel.getSelectedTagText(),
+			Constants.ADDRESS_TYPE to viewModel.getSelectedAddressFlow()
 		)
 	}
 
