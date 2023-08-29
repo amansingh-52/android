@@ -38,8 +38,9 @@ class UserAddressesViewModel(private val apiLocationRepo: LocationRepo): BaseVie
 					val userAddressList = apiLocationRepo.fetchUserAddressList(starterConfig.pageSource)
 					userAddressList.addresses?.map {
 						it.showBackground = true
+						it.uiData?.animateOnTouch = false
 						it.addressType = ViewHolderType.SAVED_LOCATION_ITEM
-						it.uiData?.shouldAnimate =
+						it.uiData?.showBorderAnimation =
 							(starterConfig.highlightedAddressIds?.contains(it.id.toLong()) == true)
 					}
 					if (starterConfig.areZAddressesImported) {
