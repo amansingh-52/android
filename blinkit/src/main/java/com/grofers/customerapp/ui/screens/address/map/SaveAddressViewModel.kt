@@ -118,6 +118,7 @@ class SaveAddressViewModel(
 				}
 				is AddressField -> {
 					it.shouldShake = false
+					it.shouldFocus = false
 				}
 			}
 		}
