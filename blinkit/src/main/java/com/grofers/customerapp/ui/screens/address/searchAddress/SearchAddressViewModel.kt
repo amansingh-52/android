@@ -66,7 +66,8 @@ class SearchAddressViewModel(
 				userAddresses.addresses?.map {
 					it.showBackground = false
 					it.addressType = ViewHolderType.SAVED_LOCATION_ITEM
-					it.uiData?.shouldAnimate = (starterConfig?.highlightedAddressIds?.contains(it.id.toLong()) == true)
+					it.uiData?.showBorderAnimation =
+						(starterConfig?.highlightedAddressIds?.contains(it.id.toLong()) == true)
 				}
 				userAddresses.importAddressData?.bannerData?.let {
 					addressHashMap[ViewHolderType.IMPORT_ADDRESS_BANNER] =

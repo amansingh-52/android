@@ -10,6 +10,8 @@ import androidx.core.view.setPadding
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.models.CheckboxState.CHECKED
 import com.blinkit.blinkitCommonsKit.models.CheckboxState.UNCHECKED
+import com.blinkit.blinkitCommonsKit.ui.animation.AnimationType
+import com.blinkit.blinkitCommonsKit.utils.extensions.getAnimationStateListener
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.setClickability
 import com.grofers.customerapp.R
@@ -77,6 +79,13 @@ class LocationDetailVH(
 				itemBinding.root.background = ResourceUtils.getDrawable(R.drawable.qd_white_rounded_12dp)
 			}
 
+			if (addressDetail.uiData?.animateOnTouch == true) {
+				itemBinding.root.stateListAnimator =
+					AnimationType.ALPHA_EFFECT.getAnimationStateListener(itemBinding.root.context)
+			} else {
+				itemBinding.root.stateListAnimator = null
+			}
+
 			val cornerRadius = ResourceUtils.getDimension(R.dimen.size_12)
 			addressDetail.uiData?.leftImage?.let {
 				itemBinding.image.setImageData(
@@ -92,7 +101,7 @@ class LocationDetailVH(
 					), cornerRadius = cornerRadius
 				)
 			}
-			if (addressDetail.uiData?.shouldAnimate == true) {
+			if (addressDetail.uiData?.showBorderAnimation == true) {
 				setBorderColorAnimation()
 			}
 
@@ -224,7 +233,7 @@ class LocationDetailVH(
 					delay(animationDelay)
 					it.setStroke(strokeWidth, ResourceUtils.getColor(R.color.white))
 				}
-				currentData?.uiData?.shouldAnimate = false
+				currentData?.uiData?.showBorderAnimation = false
 			}
 		}
 	}
