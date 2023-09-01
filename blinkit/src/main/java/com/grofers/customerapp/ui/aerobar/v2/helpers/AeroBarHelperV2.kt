@@ -9,7 +9,6 @@ import android.widget.FrameLayout
 import androidx.core.view.isVisible
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils.checkIfActivityIsDestroyed
 import com.grofers.customerapp.base.BaseActivity
-import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.common.AerobarLayoutListener
 import com.grofers.customerapp.ui.aerobar.v2.AeroBarV2
 import com.grofers.customerapp.ui.aerobar.v2.AeroBarViewHolderV2
@@ -19,6 +18,7 @@ import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarCoolDownHelper.putDa
 import com.grofers.customerapp.ui.aerobar.v2.interfaces.AeroBarClickListener
 import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarApiDataV2
 import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarData
+import com.grofers.customerapp.ui.aerobar.v2.models.AerobarItem
 import com.grofers.quickdelivery.base.action.ActionManager.performAction
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.lib.data.action.DeeplinkActionData
@@ -27,6 +27,8 @@ object AeroBarHelperV2 {
 
 	private const val DEFAULT_DELAY = 150L
 	private var isVisibilityForceUpdated = false
+	var isNonDismissibleAeroBarVisible = false
+		private set
 
 	/**
 	 * Need helper functions for deeplinks
@@ -85,7 +87,7 @@ object AeroBarHelperV2 {
 	}
 
 	fun updateAeroBarVisibility(activity: BaseActivity<*>?, isAeroBarVisible: Boolean?) {
-		if (!AeroBar.shouldShowAeroBar() || activity == null) {
+		if (!AeroBarV2.shouldShowAeroBar() || activity == null) {
 			return
 		}
 		getRootView(activity)?.let { rootView ->
@@ -155,6 +157,7 @@ object AeroBarHelperV2 {
 		if (aerobarView != null) {
 			rootView.removeView(aerobarView)
 			activity.notShownYet = true
+			isNonDismissibleAeroBarVisible = false
 		}
 	}
 
@@ -163,10 +166,12 @@ object AeroBarHelperV2 {
 	): ArrayList<AeroBarData?> {
 		val dataArrayList = ArrayList<AeroBarData?>()
 		aerobarList?.let {
+			val combinedValidAeroBarList = mutableListOf<AerobarItem>()
 			for ((_, maxToShow, aerobarItems) in aerobarList) {
 				val listAfterCheckingMaxShowCount = getValidAerobars(
 					aerobarItems, maxToShow
 				)
+				combinedValidAeroBarList.addAll(listAfterCheckingMaxShowCount)
 				for (apiData in listAfterCheckingMaxShowCount) {
 					val aeroBarData = AeroBarData(AeroBarData.TYPE_API_DATA)
 					aeroBarData.cloneFromAeroBarItemData(apiData)
@@ -251,6 +256,9 @@ object AeroBarHelperV2 {
 					}
 					dataArrayList.add(aeroBarData)
 				}
+			}
+			isNonDismissibleAeroBarVisible = combinedValidAeroBarList.any { aeroBarItem ->
+				aeroBarItem.isRightIconAction().not()
 			}
 		}
 		return dataArrayList

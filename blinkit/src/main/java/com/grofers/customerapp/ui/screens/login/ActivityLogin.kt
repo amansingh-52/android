@@ -17,7 +17,8 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager.putLongNow
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager.putStringNow
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
-import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
+import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
+import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState
@@ -537,7 +538,7 @@ data class LoginModel(
 	val clientId: String? = null,
 	val deeplinkSource: String? = null,
 	val intentDeeplink: String? = null
-): Serializable, QDPageCustomModel() {
+): QDPageModel, IRequestCodeProvider {
 
 	override val clazz: Class<*>
 		get() = ActivityLogin::class.java

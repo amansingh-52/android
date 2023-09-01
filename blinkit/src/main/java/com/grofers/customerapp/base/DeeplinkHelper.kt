@@ -6,11 +6,12 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
+import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
 import com.blinkit.blinkitCommonsKit.models.base.QDBaseModel
 import com.blinkit.blinkitCommonsKit.models.base.QDBottomSheetModel
-import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
+import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.grofers.customerapp.common.deeplink.BlinkitModelFetcher
 import com.grofers.customerapp.ui.screens.home.HomeActivity
@@ -54,7 +55,7 @@ class DeeplinkHelper {
 
 	private fun fireDeeplink(
 		context: Context, model: QDBaseModel? = null, customIntent: Intent? = null
-	) : Boolean {
+	): Boolean {
 		if (customIntent != null) {
 			context.startActivity(customIntent)
 			return true
@@ -63,6 +64,7 @@ class DeeplinkHelper {
 		if (ignoreDeeplink(context, model)) return false
 
 		when (model) {
+
 			is QDCustomTabModel -> {
 				model.url?.let {
 					ChromeCustomTab.openCustomTab(
@@ -70,26 +72,22 @@ class DeeplinkHelper {
 					)
 				}
 			}
-			is QDPageCustomModel -> {
-				val intent = Intent(context, model.clazz).apply {
-					putExtras(Bundle().apply {
-						putSerializable(DEEPLINK_MODEL, model)
-					})
-				}
 
-				model.requestCode?.let {
-					(context as? FragmentActivity)?.startActivityForResult(intent, it)
-				} ?: run {
-					context.startActivity(intent)
-				}
-			}
 			is QDPageModel -> {
 				val bundle = Bundle()
 				bundle.putSerializable(DEEPLINK_MODEL, model)
 				val intent = Intent(context, model.clazz)
 				intent.putExtras(bundle)
-				context.startActivity(intent)
+
+				safeLet(
+					(model as? IRequestCodeProvider)?.requestCode, (context as? FragmentActivity)
+				) { requestCode, fragmentActivity ->
+					fragmentActivity.startActivityForResult(intent, requestCode)
+				} ?: run {
+					context.startActivity(intent)
+				}
 			}
+
 			is QDBottomSheetModel -> {
 				(context as? FragmentActivity)?.let { fragmentActivity ->
 					model.bottomSheetDialogFragment.showSafely(
