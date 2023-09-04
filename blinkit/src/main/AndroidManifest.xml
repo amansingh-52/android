@@ -143,6 +143,7 @@
 				<data android:host="@string/host_blinkit_com"/>
 				<data android:host="*.grofers.com"/>
 				<data android:host="*.blinkit.com"/>
+				<data android:path="/"/>
 				<data android:pathPrefix="/cln"/>
 				<data android:pathPrefix="/s"/>
 				<data android:pathPrefix="/brand"/>

@@ -43,7 +43,7 @@ object DeeplinkUtils {
 		return Uri.parse(deepLink)?.let { webUri ->
 			val pathList = webUri.pathSegments
 
-			if (pathList.isNullOrEmpty()) openDefaultUri(deepLink)
+			if (pathList.isNullOrEmpty()) return openDefaultUri(deepLink)
 
 			when {
 				isSearchUri(webUri) -> {
