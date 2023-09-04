@@ -4,7 +4,8 @@ import android.app.Activity
 import android.content.Intent
 import android.view.LayoutInflater
 import androidx.activity.result.contract.ActivityResultContracts
-import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
+import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
+import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.models.application.FetchConfigState
@@ -73,7 +74,7 @@ class ProfileActivity: ViewBindingActivity<ActivityProfileBinding>(), ILoginInte
 
 	data class ProfileModel(
 		override var requestCode: Int? = null, val showToolbar: Boolean? = null
-	): Serializable, QDPageCustomModel() {
+	): QDPageModel, IRequestCodeProvider {
 
 		override val clazz: Class<*>
 			get() = ProfileActivity::class.java
