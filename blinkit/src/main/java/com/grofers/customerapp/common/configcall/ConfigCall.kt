@@ -191,7 +191,6 @@ object ConfigCall {
 				)
 			}
 		}
-		PrefetchMediaHelper.cacheMedia(configData.prefetchMediaData)
 		appConfigRefreshFlow.emit(Pair(configData, fetchConfigState))
 		addEnabledFeaturesInAnalytics(configData)
 		PreferencesManager.putString(CommonLib.MERCHANT_ID, configData.merchantId.toString())
