@@ -23,9 +23,7 @@ import com.zomato.commons.helpers.ListUtils
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.polling.SubscriberChannel
-import com.zomato.ui.atomiclib.utils.setupBlurViewWithApiVersionCheck
 import com.zomato.ui.lib.utils.ViewUtilConstant.INVALID_POSITION
-import eightbitlab.com.blurview.BlurView
 import java.util.Stack
 
 object AeroBarV2 {
@@ -67,11 +65,6 @@ object AeroBarV2 {
 
 	fun getAeroBarView(activity: Activity): View {
 		val view = LayoutInflater.from(activity).inflate(R.layout.layout_aerobar_v2, null)
-		val blurView = view.findViewById<BlurView>(R.id.aerobar_blur_view)
-		val root = activity.window.decorView.rootView as? ViewGroup
-		if (root != null) {
-			blurView.setupBlurViewWithApiVersionCheck(root).setBlurRadius(BLUR_RADIUS)
-		}
 		val layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, aeroBarHeight)
 		layoutParams.gravity = Gravity.BOTTOM
 		view.layoutParams = layoutParams
