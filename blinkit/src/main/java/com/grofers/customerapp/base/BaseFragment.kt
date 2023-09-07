@@ -12,19 +12,17 @@ import com.grofers.customerapp.common.GrofersToast
 
 abstract class BaseFragment<VB: ViewBinding>: ViewBindingFragment<VB>() {
 
-	protected var mContext: Context? = null
 	private var mChangeFragment: ChangeFragment? = null
-	protected var grofersToast: GrofersToast? = null
+	private var grofersToast: GrofersToast? = null
 	private var uniqueId: String? = null
 
-	//    private var screenEntrySource: String? = null
+
 	protected val baseFragmentLoader: ChangeFragment?
 		get() = mChangeFragment
 
 	override fun onAttach(context: Context) {
-		mContext = context
 		super.onAttach(context)
-		grofersToast = GrofersToast(mContext)
+		grofersToast = GrofersToast(context)
 		mChangeFragment = when (context) {
 			is ChangeFragment -> context
 			else -> null
@@ -37,26 +35,18 @@ abstract class BaseFragment<VB: ViewBinding>: ViewBindingFragment<VB>() {
 	}
 
 	protected fun hideKeyboard(view: View) {
-		(mContext?.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.let {
-			it.hideSoftInputFromWindow(view.windowToken, 0)
-		}
+		(context?.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.hideSoftInputFromWindow(view.windowToken, 0)
 	}
 
 	protected fun showKeyboard(view: View) {
 		view.postDelayed({
 			view.requestFocus()
-			(mContext?.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.let {
-				it.showSoftInput(view, InputMethodManager.RESULT_UNCHANGED_SHOWN)
-			}
+			(context?.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.showSoftInput(view, InputMethodManager.RESULT_UNCHANGED_SHOWN)
 		}, 50)
 	}
 
 	fun onBackPressed(): Boolean {
 		return true
-	}
-
-	override fun getContext(): Context? {
-		return mContext
 	}
 
 	override fun onViewStateRestored(savedInstanceState: Bundle?) {
