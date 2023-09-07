@@ -5,7 +5,6 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
-import android.view.View
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.interaction.constants.BlinkitInteractionSources

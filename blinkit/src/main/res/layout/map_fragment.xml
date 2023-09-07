@@ -22,8 +22,7 @@
 		android:layout_height="wrap_content"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toTopOf="parent"
-		app:vsb_hint="@string/search_bar_hint"/>
+		app:layout_constraintTop_toTopOf="parent"/>
 
 	<include
 		android:id="@+id/location_off"
@@ -54,11 +53,11 @@
 			android:id="@+id/pin_message_text_layout"
 			android:layout_width="@dimen/sushi_spacing_femto"
 			android:layout_height="wrap_content"
+			android:layout_marginBottom="@dimen/negative_point_eight"
 			android:background="@drawable/rounded_rectangle_background_black"
 			android:gravity="center"
 			android:orientation="vertical"
 			android:padding="@dimen/padding_8"
-			android:layout_marginBottom="-0.8dp"
 			app:layout_constraintBottom_toTopOf="@+id/triangle_view"
 			app:layout_constraintStart_toStartOf="parent"
 			app:layout_constraintWidth_max="@dimen/size_252"
@@ -116,8 +115,7 @@
 		android:clickable="true"
 		android:elevation="@dimen/size_5"
 		android:focusable="true"
-		android:gravity="center"
-		android:paddingHorizontal="@dimen/dimen_14"
+		android:paddingHorizontal="@dimen/sushi_spacing_base"
 		android:paddingVertical="@dimen/sushi_spacing_macro"
 		android:visibility="gone"
 		app:layout_constraintBottom_toTopOf="@+id/prompt_layout"
@@ -155,9 +153,10 @@
 	<View
 		android:id="@+id/prompt_shadow"
 		android:layout_width="match_parent"
-		android:layout_height="@dimen/dimen_16"
+		android:layout_height="@dimen/dimen_20"
 		android:background="@drawable/bg_shadow"
-		app:layout_constraintTop_toBottomOf="@id/use_my_location"/>
+		android:translationY="@dimen/size_8"
+		app:layout_constraintBottom_toTopOf="@id/prompt_layout"/>
 
 	<LinearLayout
 		android:id="@+id/prompt_layout"
@@ -166,6 +165,8 @@
 		android:clickable="true"
 		android:focusable="true"
 		android:orientation="vertical"
+		android:animateLayoutChanges="true"
+		android:background="@drawable/all_rounded_white_shadow_16"
 		app:layout_constraintBottom_toBottomOf="parent">
 
 		<include

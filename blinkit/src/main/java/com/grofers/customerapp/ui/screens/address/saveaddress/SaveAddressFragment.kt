@@ -29,7 +29,6 @@ import com.blinkit.blinkitCommonsKit.ui.interaction.BlinkitSnippetInteractionPro
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
 import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetDataType6
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
-import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
@@ -48,12 +47,10 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.map.MapUtil
 import com.grofers.customerapp.ui.screens.address.map.SaveAddressViewModel
-import com.grofers.customerapp.ui.screens.address.map.models.DisplayHeuristicsModel
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.zomato.commons.helpers.ResourceUtils
-import com.zomato.commons.helpers.nonNull
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
 import com.zomato.ui.atomiclib.annotations.ButtonType
@@ -70,16 +67,19 @@ import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
 import com.zomato.ui.atomiclib.utils.rv.helper.SpanLayoutConfigGridLayoutManager
-import com.zomato.ui.atomiclib.utils.setRoundedShape
-
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
+@AndroidEntryPoint
 class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>(), IPermissionRequestHandler,
 	InteractionClickHandler {
 
 	private var bottomSheetHeightPx = 0f
 	private var _curAddress: Address? = null
 	private var _mapEntrySource: MapEntrySource? = null
-	private var displayHeuristicsModel: DisplayHeuristicsModel? = null
 	private var heightFactor = 0.65f
+
+	@Inject
+	lateinit var mapUtil: MapUtil
 	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> SaveAddressFragmentBinding
 		get() = SaveAddressFragmentBinding::inflate
 
@@ -150,8 +150,6 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 	private fun unpackArguments() {
 		_curAddress = arguments?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address
 		_mapEntrySource = arguments?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as? MapEntrySource
-		displayHeuristicsModel =
-			arguments?.getSerializable(CommonLib.BundleConstants.DISPLAY_HEURISTICS) as? DisplayHeuristicsModel
 	}
 
 	override fun afterViewCreated() {
@@ -197,25 +195,10 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 			size = ButtonSize.LARGE
 			bgColor = ColorData(type = ColorName.GREEN, tint = VariationType.VARIATION_700)
 		})
-		binding.image.setRoundedShape(
-			ResourceUtils.getColor(R.color.sushi_grey_100),
-			ResourceUtils.getDimensionPixelOffset(R.dimen.padding_8).toFloat(),
-			ResourceUtils.getDimensionPixelOffset(R.dimen.padding_8).toFloat()
-		)
-		if (_mapEntrySource in listOf(
-				MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH
+		binding.title.text =
+			if (mapUtil.isEditAddressFlow(_mapEntrySource)) ResourceUtils.getString(R.string.edit_address_header) else ResourceUtils.getString(
+				R.string.enter_complete_address
 			)
-		) {
-			binding.image.setImageDrawable(
-				ResourceUtils.getDrawable(
-					AddressAndLocationHelper.getAddressLabelPin(
-						_curAddress?.labelId
-					)
-				)
-			)
-		}
-		binding.title.text = displayHeuristicsModel?.title ?: _curAddress?.displayLineFirst.nonNull()
-		binding.subTitle.text = displayHeuristicsModel?.subtitle ?: _curAddress?.displayLineSecond.nonNull()
 	}
 
 	override fun getTheme(): Int {
@@ -295,7 +278,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 	private fun setObservers() {
 		viewModel.addEditAddressLd.observe(viewLifecycleOwner) {
 			binding.saveAddress.showLoader(false)
-			trackDeliveryAddressAdded()
+			trackDeliveryAddressAdded(it)
 			onAddressSelectionCompleted(it)
 		}
 
@@ -363,12 +346,13 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		)
 	}
 
-	private fun trackDeliveryAddressAdded() {
+	private fun trackDeliveryAddressAdded(address: Address) {
 		val properties = hashMapOf<String, Any?>()
 		properties[Constants.EVENT_NAME] = AnalyticsEvent.DeliveryAddressAdded.event
-		properties[Constants.LATITUDE] = _curAddress?.lat
-		properties[Constants.LONGITUDE] = _curAddress?.lon
-		properties[Constants.LABEL] = viewModel.getSelectedTagText()
+		properties[Constants.LATITUDE] = address.lat
+		properties[Constants.LONGITUDE] = address.lon
+		properties[Constants.LABEL] = address.label
+		properties[EventConstants.Key.ADDRESS_ID] = address.id
 		properties[Constants.ADDRESS_TYPE] = viewModel.getSelectedAddressFlow()
 		InteractionAnalytics.trackClick(properties)
 	}

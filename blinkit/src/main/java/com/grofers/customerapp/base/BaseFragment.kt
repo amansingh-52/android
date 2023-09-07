@@ -22,8 +22,8 @@ abstract class BaseFragment<VB: ViewBinding>: ViewBindingFragment<VB>() {
 		get() = mChangeFragment
 
 	override fun onAttach(context: Context) {
-		super.onAttach(context)
 		mContext = context
+		super.onAttach(context)
 		grofersToast = GrofersToast(mContext)
 		mChangeFragment = when (context) {
 			is ChangeFragment -> context

@@ -1,12 +1,16 @@
 package com.grofers.customerapp.ui.screens.address.searchAddress.view
 
 import android.annotation.SuppressLint
+import android.app.Activity
 import android.content.Context
 import android.location.Location
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
@@ -56,11 +60,13 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePl
 import com.grofers.customerapp.ui.screens.address.searchAddress.LocationWarningType
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
+import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.toAddressModel
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.zomato.commons.helpers.KeyboardUtil
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.sushilib.annotations.ColorName
@@ -72,12 +78,15 @@ import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.molecules.VSearchBar
+import com.zomato.ui.atomiclib.utils.executeAfterAllRvAnimationsAreFinished
 import com.zomato.ui.atomiclib.utils.rv.data.SpacingConfiguration
 import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
 import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration.SpacingConfigurationProvider
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
+import com.zomato.ui.atomiclib.utils.showKeyBoard
 import dagger.hilt.android.AndroidEntryPoint
 import payments.zomato.setVisibility
+import timber.log.Timber
 import javax.inject.Inject
 import kotlin.math.abs
 
@@ -132,9 +141,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	}
 
 	private fun setView() {
-		binding.searchBar.setImeOptions(EditorInfo.IME_ACTION_DONE)
-		binding.searchBar.setHint(ResourceUtils.getString(R.string.search_bar_hint))
-		binding.searchBar.setEditTextFocus(starterConfig?.sectionsConfig?.focusKeyboardOnLaunch ?: false)
+		setupSearchBar()
 		binding.crossButtonContainer.visibleIf(starterConfig?.sectionsConfig?.isDismissible == true)
 		starterConfig?.sectionsConfig?.warningType?.let {
 			binding.errorView.buttonView.setButtonData(ButtonData().apply {
@@ -160,6 +167,15 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		}
 	}
 
+	private fun setupSearchBar() {
+		binding.searchBar.setImeOptions(EditorInfo.IME_ACTION_DONE)
+		binding.searchBar.setHint(ResourceUtils.getString(R.string.search_street_area))
+		starterConfig?.sectionsConfig?.focusKeyboardOnLaunch?.takeIf { it }?.let {
+			dialog?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING or WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+			binding.searchBar.requestFocus()
+		}
+	}
+
 	@SuppressLint("ClickableViewAccessibility")
 	private fun setupRecyclerview() {
 		searchAdapter = LocationSearchAdapter(this)
@@ -167,12 +183,10 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		binding.rvSearchAddress.adapter = searchAdapter
 		binding.rvSearchAddress.addItemDecoration(rvDecor)
 		binding.rvSearchAddress.addOnScrollListener(object: RecyclerView.OnScrollListener() {
-			override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
-				super.onScrolled(recyclerView, dx, dy)
-				if (abs(dy) > 10) {
-					(activity?.getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager)?.hideSoftInputFromWindow(
-						recyclerView.windowToken, 0
-					)
+			override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+				super.onScrollStateChanged(recyclerView, newState)
+				if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+					KeyboardUtil.hideKeyBoard(activity, binding.searchBar)
 				}
 			}
 		})
