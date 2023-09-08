@@ -68,7 +68,6 @@ import com.blinkit.blinkitCommonsKit.utils.ActivityWindowUtil.showStatusAndNavig
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.NotificationPermissionState
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
-import com.blinkit.blinkitCommonsKit.utils.ScreenMetricsHelper
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppRefresh
@@ -95,7 +94,6 @@ import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.interfaces.ICwPageLevel
 import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.setStatusBarType
 import com.blinkit.commonWidgetizedUiKit.utils.getPageNameFromUrl
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.identification.model.SessionLaunchModel
@@ -159,7 +157,6 @@ import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
-import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper.trackDeeplinkFailure
 import com.grofers.quickdelivery.init.QuickDeliveryLib
@@ -390,15 +387,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 	private fun trackAppLaunch() {
 		updateUserAnalyticsAttributes()
-		InteractionAnalytics.trackAction(hashMapOf(Pair(Constants.EVENT_NAME, AnalyticsEvent.AppLaunch.event)))
-		InteractionAnalytics.trackAction(
-			hashMapOf(
-				Pair(Constants.EVENT_NAME, AnalyticsEvent.AppLaunchDeviceDetails.event),
-				Pair(Constants.DATA1, ScreenMetricsHelper.fontScale.toString()),
-				Pair(Constants.DATA2, ScreenMetricsHelper.zoomScale.toString()),
-				Pair(Constants.DATA4, ScreenMetricsHelper.defaultDensity.toString())
-			)
-		)
+		Utils.trackAppLaunchEvents()
 	}
 
 	override fun setup() {
