@@ -7,7 +7,8 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
-import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
+import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
+import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.databinding.ActivityUserAddressesBinding
@@ -96,7 +97,7 @@ class UserAddressesActivity: ViewBindingActivity<ActivityUserAddressesBinding>()
 
 data class UserAddressModel(
 	override var requestCode: Int? = null
-): Serializable, QDPageCustomModel() {
+): Serializable, QDPageModel, IRequestCodeProvider {
 
 	override val clazz: Class<*>
 		get() = UserAddressesActivity::class.java

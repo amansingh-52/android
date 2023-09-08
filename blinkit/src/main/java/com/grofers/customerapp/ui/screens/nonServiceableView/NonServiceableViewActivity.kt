@@ -2,7 +2,8 @@ package com.grofers.customerapp.ui.screens.nonServiceableView
 
 import android.view.LayoutInflater
 import androidx.lifecycle.lifecycleScope
-import com.blinkit.blinkitCommonsKit.models.base.QDPageCustomModel
+import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
+import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.databinding.ActivityNonServiceViewBinding
@@ -44,7 +45,7 @@ class NonServiceableViewActivity: ViewBindingActivity<ActivityNonServiceViewBind
 
 data class NonServiceableModel(
 	override var requestCode: Int? = null,
-): Serializable, QDPageCustomModel() {
+): Serializable, QDPageModel, IRequestCodeProvider {
 
 	override val clazz: Class<*>
 		get() = NonServiceableViewActivity::class.java
