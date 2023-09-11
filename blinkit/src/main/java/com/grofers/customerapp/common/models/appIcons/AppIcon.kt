@@ -8,7 +8,7 @@ import com.grofers.customerapp.BlinkitApplication
 
 enum class AppIcon(val key: String) {
 
-	DEFAULT("DEFAULT"), HFS("HFS"), INDEPENDENCE("INDEPENDENCE"), RAKHI("RAKHI");
+	DEFAULT("DEFAULT"), HFS("HFS");
 
 	val componentName by lazy {
 		ComponentName(BlinkitApplication.getApplicationContext(), "$PLAY_STORE_PACKAGE_NAME.$key")

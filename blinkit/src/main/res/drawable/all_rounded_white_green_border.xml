@@ -6,8 +6,8 @@
 			<solid android:color="@color/white"/>
 			<corners android:radius="@dimen/qd_margin_8"/>
 			<stroke
-				android:width="@dimen/qd_padding_1"
-				android:color="@color/GRG1"/>
+				android:width="@dimen/dimen_point_seven"
+				android:color="@color/sushi_green_700"/>
 		</shape>
 	</item>
 </layer-list>

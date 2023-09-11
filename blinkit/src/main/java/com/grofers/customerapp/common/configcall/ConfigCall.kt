@@ -65,9 +65,9 @@ object ConfigCall {
 		return appConfigRefreshFlow
 	}
 
-	private val secondaryMutableConfigData = MutableLiveData<SecondaryConfigData?>()
+	private val secondaryMutableConfigData = MutableLiveData<Pair<SecondaryConfigData?, FetchConfigState>?>()
 
-	val secondaryConfigData: LiveData<SecondaryConfigData?>
+	val secondaryConfigData: LiveData<Pair<SecondaryConfigData?, FetchConfigState>?>
 		get() = secondaryMutableConfigData
 
 	@DelicateCoroutinesApi
@@ -133,13 +133,7 @@ object ConfigCall {
 		}
 	}
 
-	private fun shouldFetchFeedInParallelWithConfig(fetchConfigState: FetchConfigState): Boolean {
-		return fetchConfigState in listOf(
-			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS,
-			FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE,
-			FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION
-		)
-	}
+	private fun shouldFetchFeedInParallelWithConfig(fetchConfigState: FetchConfigState) = fetchConfigState.isAppLaunchConfigState()
 
 	private fun shouldFetchAddressInConfig(fetchConfigState: FetchConfigState): Boolean {
 		return fetchConfigState in listOf(
@@ -171,7 +165,7 @@ object ConfigCall {
 		LocationHelper.saveAddress(selectedAddress)
 		fetchPrimaryConfigAndFeed(FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION, null)
 		fetchSecondaryConfig(
-			PreferencesManager.get(CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS, "0")
+			FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION, PreferencesManager.get(CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS, "0")
 		)
 		refetchLocationChangeConfigCount++
 	}
@@ -191,7 +185,6 @@ object ConfigCall {
 				)
 			}
 		}
-		PrefetchMediaHelper.cacheMedia(configData.prefetchMediaData)
 		appConfigRefreshFlow.emit(Pair(configData, fetchConfigState))
 		addEnabledFeaturesInAnalytics(configData)
 		PreferencesManager.putString(CommonLib.MERCHANT_ID, configData.merchantId.toString())
@@ -256,10 +249,10 @@ object ConfigCall {
 		BlinkitAnalyticsLibCommunicatorImpl.onBackendAttributesChanged(analyticsMap)
 	}
 
-	suspend fun fetchSecondaryConfig(params: String) {
+	suspend fun fetchSecondaryConfig(fetchConfigState: FetchConfigState, params: String) {
 		val secondaryConfigData = configRepo.fetchSecondaryConfig(params)
 		secondaryConfigData?.let {
-			secondaryMutableConfigData.postValue(secondaryConfigData)
+			secondaryMutableConfigData.postValue(Pair(secondaryConfigData, fetchConfigState))
 			it.userLogProperties?.forEach { map ->
 				FirebaseCrashLogger.setKey(map.key, map.value)
 			}

@@ -8,50 +8,19 @@
 	app:layout_constraintStart_toStartOf="parent"
 	app:layout_constraintTop_toTopOf="parent">
 
-	<com.zomato.ui.atomiclib.atom.ZRoundedImageView
-		android:id="@+id/image"
-		android:layout_width="@dimen/size_52"
-		android:layout_height="@dimen/size_52"
-		android:layout_margin="@dimen/margin_12"
-		android:elevation="0.01dp"
-		android:padding="@dimen/padding_8"
-		android:scaleType="centerInside"
-		android:src="@drawable/location_map_pin"
-		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toTopOf="parent"/>
-
 	<com.zomato.ui.atomiclib.atom.ZTextView
 		android:id="@+id/title"
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
 		android:ellipsize="end"
 		android:maxLines="1"
+		android:paddingVertical="@dimen/padding_12"
 		android:paddingStart="@dimen/padding_12"
-		android:paddingTop="@dimen/qd_padding_16"
 		android:textColor="@color/qd_black_1C1C1C"
-		app:layout_constraintBottom_toTopOf="@+id/sub_title"
-		app:layout_constraintEnd_toStartOf="@+id/cross_button"
-		app:layout_constraintStart_toEndOf="@+id/image"
-		app:layout_constraintTop_toTopOf="@+id/image"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="parent"
 		app:layout_constraintVertical_chainStyle="packed"
 		app:textViewType="BOLD_500"/>
-
-	<com.zomato.ui.atomiclib.atom.ZTextView
-		android:id="@+id/sub_title"
-		android:layout_width="0dp"
-		android:layout_height="wrap_content"
-		android:elevation="@dimen/sushi_spacing_micro"
-		android:ellipsize="end"
-		android:maxLines="2"
-		android:paddingStart="@dimen/padding_12"
-		android:paddingTop="@dimen/padding_4"
-		android:paddingBottom="@dimen/qd_padding_16"
-		android:textColor="@color/qd_black_1C1C1C"
-		app:layout_constraintBottom_toBottomOf="@+id/image"
-		app:layout_constraintEnd_toEndOf="@id/title"
-		app:layout_constraintStart_toStartOf="@+id/title"
-		app:layout_constraintTop_toBottomOf="@+id/title"
-		app:textViewType="REGULAR_100"/>
 
 	<com.zomato.ui.atomiclib.atom.ZIconFontTextView
 		android:id="@+id/cross_button"
@@ -59,7 +28,7 @@
 		android:layout_height="wrap_content"
 		android:backgroundTint="@color/sushi_black"
 		android:paddingHorizontal="@dimen/qd_padding_16"
-		android:paddingVertical="@dimen/qd_padding_16"
+		android:paddingVertical="@dimen/padding_12"
 		android:text="@string/icon_font_cross"
 		android:textColor="@color/sushi_grey_700"
 		android:textSize="@dimen/sushi_textsize_800"
@@ -70,8 +39,7 @@
 		android:id="@+id/separator"
 		android:layout_width="match_parent"
 		android:layout_height="1dp"
-		android:layout_marginTop="@dimen/margin_12"
-		app:layout_constraintTop_toBottomOf="@id/image"/>
+		app:layout_constraintTop_toBottomOf="@id/title"/>
 
 	<androidx.recyclerview.widget.RecyclerView
 		android:id="@+id/rv_view"

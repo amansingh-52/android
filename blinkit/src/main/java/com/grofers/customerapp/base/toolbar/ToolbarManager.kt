@@ -1,7 +1,7 @@
 package com.grofers.customerapp.base.toolbar
 
-import android.content.ContextWrapper
 import android.view.MenuItem
+import androidx.fragment.app.FragmentActivity
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.FragmentToolbarBaseBinding
 import com.grofers.quickdelivery.base.ViewBindingActivity
@@ -14,7 +14,7 @@ class ToolbarManager(
 	private var fragmentToolbar: FragmentToolbar, private var container: FragmentToolbarBaseBinding
 ) {
 
-	fun prepareToolbar() {
+	fun prepareToolbar(activity: FragmentActivity?) {
 		if (fragmentToolbar.resId != FragmentToolbar.NO_TOOLBAR) {
 			val fragmentToolbar = container.toolbar
 
@@ -41,7 +41,7 @@ class ToolbarManager(
 
 			if (this.fragmentToolbar.homeDefaultAction) {
 				container.toolbarLayout.ivToolbarLeft.setOnClickListener {
-					((container.root.context as? ContextWrapper)?.baseContext as? ViewBindingActivity<*>)?.onBackPressed()
+					(activity as? ViewBindingActivity<*>)?.onBackPressed()
 				}
 			}
 		}

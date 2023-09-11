@@ -209,42 +209,6 @@
 			</intent-filter>
 		</activity-alias>
 
-		<!-- if activity-alias EnabledState is enabled, change Default Icon from AppIcon and Remote config default value Too -->
-		<activity-alias
-			android:name="com.grofers.customerapp.INDEPENDENCE"
-			android:enabled="false"
-			android:targetActivity=".ui.screens.splash.SplashActivity"
-			android:icon="@mipmap/ic_launcher_independence"
-			android:roundIcon="@mipmap/ic_launcher_independence_round"
-			android:label="@string/app_name"
-			android:exported="true">
-
-			<intent-filter>
-				<action android:name="android.intent.action.MAIN"/>
-
-				<category android:name="android.intent.category.DEFAULT"/>
-				<category android:name="android.intent.category.LAUNCHER"/>
-			</intent-filter>
-		</activity-alias>
-
-		<!-- if activity-alias EnabledState is enabled, change Default Icon from AppIcon and Remote config default value Too -->
-		<activity-alias
-			android:name="com.grofers.customerapp.RAKHI"
-			android:enabled="false"
-			android:targetActivity=".ui.screens.splash.SplashActivity"
-			android:icon="@mipmap/ic_launcher_rakhi"
-			android:roundIcon="@mipmap/ic_launcher_rakhi_round"
-			android:label="@string/app_name"
-			android:exported="true">
-
-			<intent-filter>
-				<action android:name="android.intent.action.MAIN"/>
-
-				<category android:name="android.intent.category.DEFAULT"/>
-				<category android:name="android.intent.category.LAUNCHER"/>
-			</intent-filter>
-		</activity-alias>
-
 		<provider
 			android:name="androidx.core.content.FileProvider"
 			android:authorities="${applicationId}.provider;${applicationId}.fileprovider;${applicationId}.chatFileProvider"

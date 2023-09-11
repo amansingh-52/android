@@ -268,8 +268,6 @@ public class CommonLib {
 
 		public static final String RATING = "rating";
 
-		public static final String DISPLAY_HEURISTICS = "display_heuristics";
-
 		public static final String FETCH_CONFIG_STATE = "fetch_config_state";
 
 		public static final String IMPORTED_ADDRESS_IDS = "imported_address_ids";

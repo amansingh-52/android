@@ -114,7 +114,6 @@ import timber.log.Timber
 
 class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener {
 
-	private var isPhoneInputFocused = false
 	private var mPhone = CommonLib.EMPTY_STRING
 	private var loginVM: LoginVM? = null
 	private var lottieProgress = 0f
@@ -370,7 +369,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				return@setOnFocusChangeListener
 			}
 			if (activity != null && TextUtils.isEmpty(binding.clPhone.inputPhone.text) && isSimCardPresent(
-					mContext
+					context
 				) && !LoginSignUpUtils.isPhoneHintShown
 			) {
 				binding.clPhone.inputPhone.showSoftInputOnFocus = false
@@ -519,7 +518,12 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				showZLoginView()
 				loginVM?.fetchUserDetailsLd?.value?.data?.userDetails?.let { setZDetails(it) }
 				phoneNumber?.let {
-					showPhoneLoginBottomSheet(Bundle().apply { putString(PhoneLoginBottomSheetFragment.PHONE_NUMBER, it) })
+					showPhoneLoginBottomSheet(Bundle().apply {
+						putString(
+							PhoneLoginBottomSheetFragment.PHONE_NUMBER,
+							it
+						)
+					})
 				}
 			}
 		}
@@ -632,7 +636,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	private fun isTrueCallerPresent(): Boolean {
 		(activity as? ActivityLogin)?.let {
 			return CommonLib.isPackageInstalled(
-				getString(R.string.package_name_truecaller), mContext
+				getString(R.string.package_name_truecaller), context
 			) && getTruecallerSdkManager()?.getTruecallerSdkInstanceSafely(
 				it, it, it.remoteConfigUtils
 			)?.isUsable ?: false
@@ -879,12 +883,13 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 		ViewCompat.setWindowInsetsAnimationCallback(binding.root, deferringInsetsListener)
 		ViewCompat.setOnApplyWindowInsetsListener(binding.root, deferringInsetsListener)
 
-		ViewCompat.setWindowInsetsAnimationCallback(binding.clPhone.continueButton, TranslateDeferringInsetsAnimationCallback(
-			view = binding.bgView,
-			persistentInsetTypes = WindowInsetsCompat.Type.systemBars(),
-			deferredInsetTypes = WindowInsetsCompat.Type.ime(),
-			dispatchMode = WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE
-		) { valueAnimate() })
+		ViewCompat.setWindowInsetsAnimationCallback(binding.clPhone.continueButton,
+			TranslateDeferringInsetsAnimationCallback(
+				view = binding.bgView,
+				persistentInsetTypes = WindowInsetsCompat.Type.systemBars(),
+				deferredInsetTypes = WindowInsetsCompat.Type.ime(),
+				dispatchMode = WindowInsetsAnimationCompat.Callback.DISPATCH_MODE_CONTINUE_ON_SUBTREE
+			) { valueAnimate() })
 
 		ViewCompat.setWindowInsetsAnimationCallback(
 			binding.clPhone.inputPhone, ControlFocusInsetsAnimationCallback(binding.clPhone.inputPhone)
