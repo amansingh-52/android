@@ -101,6 +101,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	lateinit var remoteConfigUtils: RemoteConfigUtils
 
 	private var searchAdapter: LocationSearchAdapter? = null
+	private var searchQuery = ""
 
 	private val starterConfig by lazy {
 		(arguments?.getSerializable(DEEPLINK_MODEL) as? SearchAddressActivityModel)?.starterConfig
@@ -440,10 +441,12 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			override fun beforeTextChanged() {}
 
 			override fun onTextChanged(text: String) {
+				searchQuery = text
 				viewModel.onSearchQueryChanged(text)
 			}
 
 			override fun onTextCleared(clearedText: String) {
+				searchQuery = ""
 				viewModel.onClearSearchResults()
 			}
 		})
@@ -635,9 +638,9 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		}
 		InteractionAnalytics.trackClick(
 			hashMapOf(
-				Pair(
-					"event_name", eventName
-				), Pair(EventConstants.Key.EVENT_SOURCE_IDENTIFIER, clickSource)
+				Constants.EVENT_NAME to eventName,
+				EventConstants.Key.EVENT_SOURCE_IDENTIFIER to clickSource,
+				Constants.SEARCH_INPUT_KEYWORD to searchQuery
 			)
 		)
 	}
@@ -665,9 +668,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		return ScreenEventName.PickLocality.event
 	}
 
-	override fun getCustomScreenProperties(): HashMap<String, Any?>? {
-		return null
-	}
+	override fun getCustomScreenProperties() = null
 
 	override fun getScreenType(): ScreenType {
 		return ScreenType.SearchAddressBottomSheet
