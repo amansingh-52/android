@@ -34,6 +34,7 @@ import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.models.LocationDetails
 import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
+import com.blinkit.blinkitCommonsKit.network.interceptor.ImageInterceptor
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
 import com.blinkit.blinkitCommonsKit.utils.BackgroundServiceManager
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
@@ -715,7 +716,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		fun getApplicationContext(): Context = instance.applicationContext
 	}
 
-	override fun getOkHttpClient(): OkHttpClient = OkHttpClient()
+	override fun getOkHttpClient(): OkHttpClient =
+		OkHttpClient.Builder().addInterceptor(ImageInterceptor()).build()
 
 	override fun getCrossFadeConfig(): CrossFadeConfig = CrossFadeConfig(true, 400)
 }
