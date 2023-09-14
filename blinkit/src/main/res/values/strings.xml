@@ -47,7 +47,6 @@
 		<item>Pin location is %1$s away from the saved address</item>
 		<item>Pin location is %1$s away from your current location</item>
 	</string-array>
-	<string name="pin_threshold_warning">Your pin has moved far away from the saved location</string>
 
 	<!-- Choose Location Screen-->
 	<string name="set_location_manually">Set location manually</string>
@@ -102,6 +101,7 @@
 	<string name="otp_verification_title">OTP verification</string>
 	<string name="confirm_location_title">Confirm location</string>
 	<string name="edit_address_title">Edit address</string>
+	<string name="edit_address_header">Edit address details</string>
 	<string name="save_address">Save address</string>
 	<string name="import_addresses">Import addresses</string>
 	<string name="import_address">Import address</string>
@@ -110,7 +110,11 @@
 	<string name="add_new_address">Add new address</string>
 	<string name="try_again">Try again</string>
 	<string name="youre_set">You\'re all set!</string>
+	<string name="search_street_area">Search for area, street name…</string>
+	<string name="delivering_to">Delivering your order to</string>
+	<string name="change_cta">Change</string>
 	<string name="no_new_address_action_text">We didn’t find any new saved  address on Zomato</string>
+	<string name="getting_pin_location">Getting your pin location…</string>
 
 	<string name="title_aboutUs">About Us</string>
 	<string name="wallet_balance">Balance ₹%s</string>
@@ -131,11 +135,13 @@
 	<string name="bullet">\u2022</string>
 	<string name="your_order_will_be_delivered_here">Your order will be delivered here</string>
 	<string name="move_pin_to_exact_location">Move pin to your exact location</string>
+	<string name="move_pin_adjust_location">Move the pin to adjust your location</string>
 	<string name="edit_address_pin_msg">Please set the pin at the right location for a hassle free delivery experience</string>
 	<string name="edit_address_info_msg">Please check address details for a hassle free delivery experience</string>
 	<string name="please_edit_address">Please edit your address</string>
 	<string name="enter_the_verification_code_sent_to">Enter the verification code sent to</string>
 	<string name="waiting_for_location">Waiting for location</string>
+	<string name="enter_complete_address">Enter complete address</string>
 
 	<string name="icon_home_line">E828</string>
 
@@ -145,7 +151,7 @@
 	<string name="share_app_message">Download Blinkit app at %s</string>
 	<string name="my_inbox">My notifications</string>
 	<string name="verification_failed">Verification failed</string>
-	<string name="enter_complete_address">Enter complete address</string>
+	<string name="confirm_location_and_proceed">Confirm location &amp; proceed</string>
 	<string name="edit_address_details">Update the pin &amp; proceed</string>
 	<string-array name="qd_shimmer_phrases_array">
 		<item>Everything you need, delivered in minutes</item>

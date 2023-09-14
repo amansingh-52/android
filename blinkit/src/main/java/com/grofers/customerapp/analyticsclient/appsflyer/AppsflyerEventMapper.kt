@@ -35,6 +35,12 @@ class AppsflyerEventMapper: EventNameMapper<String> {
 		propertyMapperConfig[EventConstants.Key.ORDER_ID] = AFInAppEventParameterName.ORDER_ID
 		propertyMapperConfig[EventConstants.Key.PRODUCT_ID] = AFInAppEventParameterName.CONTENT_ID
 		propertyMapperConfig[EventConstants.Key.QUANTITY] = AFInAppEventParameterName.QUANTITY
+		propertyMapperConfig[Constants.BRAND] = AFInAppEventParameterName.PARAM_1
+		propertyMapperConfig[Constants.L0_CATEGORY] = AFInAppEventParameterName.PARAM_2
+		propertyMapperConfig[Constants.L1_CATEGORY] = AFInAppEventParameterName.PARAM_3
+		propertyMapperConfig[Constants.L2_CATEGORY] = AFInAppEventParameterName.PARAM_4
+		propertyMapperConfig[Constants.PTYPE] = AFInAppEventParameterName.PARAM_5
+		propertyMapperConfig[Constants.PRICE] = AFInAppEventParameterName.PRICE
 	}
 
 	override fun getEventName(key: String): String? {

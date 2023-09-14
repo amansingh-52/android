@@ -129,8 +129,6 @@ ext {
 	leakCanaryVersion = '2.9.1'
 	zcommonsVersion = '0.5.6'
 	kotlinxCoroutineVersion = '1.6.4'
-	// latest version is 1.6.0 but due to kotlin_version being 1.4.0 cant be more than this
-	blurviewLibVersion = '1.6.6'
 	branchVersion = '5.1.0'
 	hiltVersion = '1.0.0'
 	timberVersion = '5.0.1'

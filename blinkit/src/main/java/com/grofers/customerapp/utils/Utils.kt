@@ -5,9 +5,15 @@ import android.net.Uri
 import android.provider.Settings
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
+import com.blinkit.blinkitCommonsKit.utils.ScreenMetricsHelper
+import com.blinkit.deviceperformancemanager.DevicePerformanceManager
+import com.blinkit.deviceperformancemanager.constants.PerformanceClass
+import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.views.CustomDialogBox
+import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
+import com.grofers.quickdelivery.base.tracking.Constants
 
 object Utils {
 
@@ -38,6 +44,31 @@ object Utils {
 		)
 		PerformanceMonitoringManager.putAttribute(
 			PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE, attribute, value
+		)
+	}
+
+	fun trackAppLaunchEvents() {
+		InteractionAnalytics.trackAction(hashMapOf(Constants.EVENT_NAME to AnalyticsEvent.AppLaunch.event))
+
+		InteractionAnalytics.trackAction(
+			hashMapOf(
+				Constants.EVENT_NAME to AnalyticsEvent.AppLaunchDeviceDetails.event,
+
+				Constants.CPU_LEVEL to DevicePerformanceManager.getPerformanceType(PerformanceClass.CPU).name,
+				Constants.MEMORY_LEVEL to DevicePerformanceManager.getPerformanceType(PerformanceClass.MEMORY).name,
+				Constants.STORAGE_LEVEL to DevicePerformanceManager.getPerformanceType(PerformanceClass.STORAGE).name,
+				Constants.NETWORK_LEVEL to DevicePerformanceManager.getPerformanceType(PerformanceClass.NETWORK).name,
+				Constants.BATTERY_LEVEL to DevicePerformanceManager.getPerformanceType(PerformanceClass.BATTERY).name,
+
+				Constants.HEIGHT_IN_PX to ScreenMetricsHelper.screenHeight.toString(),
+				Constants.WIDTH_IN_PX to ScreenMetricsHelper.screenWidth.toString(),
+
+				Constants.FONT_SCALE to ScreenMetricsHelper.fontScale.toString(),
+				Constants.ZOOM_SCALE to ScreenMetricsHelper.zoomScale.toString(),
+
+				Constants.DEFAULT_DENSITY to ScreenMetricsHelper.defaultDensity.toString(),
+				Constants.CURRENT_DENSITY to ScreenMetricsHelper.screenDensityDpi.toString()
+			)
 		)
 	}
 }

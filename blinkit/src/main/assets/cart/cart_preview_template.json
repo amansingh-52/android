@@ -23,9 +23,11 @@
 										},
 										"type": "blinkit_deeplink"
 									},
-									"secondary_click_actions": [{
-										"type": "dismiss_bottom_sheet"
-									}]
+									"secondary_click_actions": [
+										{
+											"type": "dismiss_bottom_sheet"
+										}
+									]
 								},
 								"expanded_state": true
 							},
@@ -432,6 +434,16 @@
 				"ttl": {
 					"resume": 90000000
 				}
+			},
+			"is_diff_util_enabled": true
+		},
+		"subscribers": {
+			"PDP_DISMISS": {
+				"common_actions": [
+					{
+						"type": "refresh_page"
+					}
+				]
 			}
 		},
 		"tracking": {

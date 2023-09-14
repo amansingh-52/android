@@ -13,6 +13,8 @@ class FirebaseClient(val context: Context): AnalyticsClient {
 
 	private lateinit var firebaseAnalytics: FirebaseAnalytics
 
+	private lateinit var firebaseEventCreator: FirebaseEventMapper
+
 	override fun key(): String {
 		return Destination.FIREBASE.name
 	}
@@ -23,6 +25,7 @@ class FirebaseClient(val context: Context): AnalyticsClient {
 
 	override fun init() {
 		firebaseAnalytics = FirebaseAnalytics.getInstance(context)
+		firebaseEventCreator = FirebaseEventMapper()
 	}
 
 	override fun screen(
@@ -46,7 +49,10 @@ class FirebaseClient(val context: Context): AnalyticsClient {
 		pTraits: CommonAnalyticsAttributes,
 		tableNames: List<String>?
 	) {
-		firebaseAnalytics.logEvent(getFormattedEventName(eventName), null)
+		firebaseAnalytics.logEvent(
+			firebaseEventCreator.getEventName(eventName) ?: getFormattedEventName(eventName),
+			firebaseEventCreator.getModifiedPropertyBundle(eventName, eventProperties)
+		)
 	}
 
 	private fun getFormattedEventName(eventName: String): String {

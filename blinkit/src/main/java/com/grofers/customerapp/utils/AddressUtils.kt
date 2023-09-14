@@ -131,13 +131,12 @@ object AddressUtils {
 	}
 
 	fun getAddressBundle(
-		address: Address?, entrySource: MapEntrySource?, displayHeuristicsModel: DisplayHeuristicsModel
+		address: Address?, entrySource: MapEntrySource?
 	): Bundle? {
 		address?.let {
 			val bundle = Bundle()
 			bundle.putSerializable(CommonLib.BundleConstants.ADDRESS, address)
 			bundle.putSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE, entrySource)
-			bundle.putSerializable(CommonLib.BundleConstants.DISPLAY_HEURISTICS, displayHeuristicsModel)
 			return bundle
 		} ?: run {
 			return null
@@ -555,7 +554,10 @@ object AddressUtils {
 	}
 
 	fun performOfseActions(
-		context: Context?, actions: List<ActionItemData>?, ofseBottomSheetData: HashMap<Int, AddressIdState>?, addressId: Int
+		context: Context?,
+		actions: List<ActionItemData>?,
+		ofseBottomSheetData: HashMap<Int, AddressIdState>?,
+		addressId: Int
 	) {
 		if (ofseBottomSheetData == null || ofseBottomSheetData[addressId]?.isOfseBottomSheetShown != true) {
 			performActions(context, actions)

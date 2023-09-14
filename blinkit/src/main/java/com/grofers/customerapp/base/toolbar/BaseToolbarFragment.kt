@@ -28,7 +28,7 @@ abstract class BaseToolbarFragment<VB: ViewBinding>: BaseFragment<VB>() {
 		toolbarManager = ToolbarManager(
 			fragmentToolbar, requireNotNull(_toolbarBinding) as FragmentToolbarBaseBinding
 		)
-		toolbarManager.prepareToolbar()
+		toolbarManager.prepareToolbar(activity)
 		setScreenTitle(getInitialScreenTitle())
 		return requireNotNull(_toolbarBinding).root as LinearLayout
 	}

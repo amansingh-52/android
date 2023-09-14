@@ -1,16 +1,15 @@
 package com.grofers.customerapp.ui.screens.address.map
 
-import android.view.View
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.MapFragmentBinding
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
-import com.zomato.ui.atomiclib.atom.ZTextView
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawable
 import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawableWithStroke
 import com.zomato.ui.atomiclib.utils.setTextData
+import payments.zomato.setVisibility
 
 class MapUtil {
 
@@ -41,24 +40,15 @@ class MapUtil {
 	}
 
 	fun updateTooltipView(binding: MapFragmentBinding, isFirstMapOpen: Boolean, mapEntrySource: MapEntrySource?) {
-		val cornerRadius = ResourceUtils.getDimension(R.dimen.dimen_10)
-		if (isEditAddressFlow(mapEntrySource) && isFirstMapOpen) {
-			binding.pinSubtitle.visibility = View.GONE
-			binding.pinMessageTextLayout.setPartiallyRoundedRectangleBackgroundDrawableWithStroke(
-				backgroundColor = ResourceUtils.getColor(R.color.sushi_red_100),
-				cornerRadii = floatArrayOf(
-					cornerRadius,
-					cornerRadius,
-					cornerRadius,
-					cornerRadius,
-					cornerRadius,
-					cornerRadius,
-					cornerRadius,
-					cornerRadius
-				),
-				strokeColor = ResourceUtils.getColor(R.color.sushi_red_300),
-				strokeWidth = ResourceUtils.getDimensionPixelOffset(R.dimen.separator_height)
-			)
+		val isEditAddressFlow = isEditAddressFlow(mapEntrySource)
+		setBackground(binding, isEditAddressFlow, isFirstMapOpen)
+		setTriangleView(binding, isEditAddressFlow, isFirstMapOpen)
+		setTitle(binding, isEditAddressFlow, isFirstMapOpen)
+		setSubtitle(binding, isEditAddressFlow, isFirstMapOpen)
+	}
+
+	private fun setTitle(binding: MapFragmentBinding, isEditAddressFlow: Boolean, isFirstMapOpen: Boolean) {
+		if (isEditAddressFlow && isFirstMapOpen) {
 			binding.pinTitle.setTextData(
 				ZTextData.create(
 					text = ResourceUtils.getString(R.string.edit_address_pin_msg),
@@ -66,36 +56,35 @@ class MapUtil {
 					textViewType = ZTextViewType.MEDIUM_100
 				)
 			)
-			binding.triangleView.apply {
-				rotation = 180f
-				setBackgroundResource(R.drawable.ic_bottom_triangle_red)
-			}
-		} else {
-			binding.pinMessageTextLayout.setPartiallyRoundedRectangleBackgroundDrawable(
-				backgroundColor = ResourceUtils.getColor(R.color.sushi_black), cornerRadii = floatArrayOf(
-					cornerRadius,
-					cornerRadius,
-					cornerRadius,
-					cornerRadius,
-					cornerRadius,
-					cornerRadius,
-					cornerRadius,
-					cornerRadius
+		} else if (isEditAddressFlow) {
+			binding.pinTitle.setTextData(
+				ZTextData.create(
+					text = ResourceUtils.getString(R.string.your_order_will_be_delivered_here),
+					textColorRes = R.color.white,
+					textViewType = ZTextViewType.MEDIUM_100
 				)
 			)
-			setPinTitleUi(mapEntrySource, binding)
-			setPinSubtitleUi(mapEntrySource, binding)
-			binding.triangleView.apply {
-				rotation = 0f
-				setBackgroundResource(R.drawable.ic_bottom_triangle_black)
-			}
+		} else if (isFirstMapOpen) {
+			binding.pinTitle.setTextData(
+				ZTextData.create(
+					text = ResourceUtils.getString(R.string.move_pin_adjust_location),
+					textColorRes = R.color.white,
+					textViewType = ZTextViewType.MEDIUM_100
+				)
+			)
+		} else {
+			binding.pinTitle.setTextData(
+				ZTextData.create(
+					text = ResourceUtils.getString(R.string.your_order_will_be_delivered_here),
+					textColorRes = R.color.white,
+					textViewType = ZTextViewType.REGULAR_200
+				)
+			)
 		}
 	}
 
-	private fun setPinSubtitleUi(mapEntrySource: MapEntrySource?, binding: MapFragmentBinding) {
-		if (isEditAddressFlow(mapEntrySource)) {
-			binding.pinSubtitle.visibility = View.GONE
-		} else {
+	private fun setSubtitle(binding: MapFragmentBinding, isEditAddressFlow: Boolean, isFirstMapOpen: Boolean) {
+		if (!isEditAddressFlow && !isFirstMapOpen) {
 			binding.pinSubtitle.setTextData(
 				ZTextData.create(
 					text = ResourceUtils.getString(R.string.move_pin_to_exact_location),
@@ -103,25 +92,47 @@ class MapUtil {
 					textViewType = ZTextViewType.REGULAR_100
 				)
 			)
+		} else {
+			binding.pinSubtitle.setVisibility(false)
 		}
 	}
 
-	private fun setPinTitleUi(mapEntrySource: MapEntrySource?, binding: MapFragmentBinding) {
-		if (isEditAddressFlow(mapEntrySource)) {
-			binding.pinTitle.setTextData(
-				ZTextData.create(
-					text = ResourceUtils.getString(R.string.your_order_will_be_delivered_here),
-					textColorRes = R.color.white,
-					textViewType = ZTextViewType.REGULAR_100
-				)
+	private fun setTriangleView(binding: MapFragmentBinding, isEditAddressFlow: Boolean, isFirstMapOpen: Boolean) {
+		if (isEditAddressFlow && isFirstMapOpen) {
+			binding.triangleView.apply {
+				rotation = 180f
+				setBackgroundResource(R.drawable.ic_bottom_triangle_red)
+			}
+		} else {
+			binding.triangleView.apply {
+				rotation = 0f
+				setBackgroundResource(R.drawable.ic_bottom_triangle_black)
+			}
+		}
+	}
+
+	private fun setBackground(binding: MapFragmentBinding, editAddressFlow: Boolean, isFirstMapOpen: Boolean) {
+		val cornerRadius = ResourceUtils.getDimension(R.dimen.dimen_10)
+		val cornerRadii = floatArrayOf(
+			cornerRadius,
+			cornerRadius,
+			cornerRadius,
+			cornerRadius,
+			cornerRadius,
+			cornerRadius,
+			cornerRadius,
+			cornerRadius
+		)
+		if (editAddressFlow && isFirstMapOpen) {
+			binding.pinMessageTextLayout.setPartiallyRoundedRectangleBackgroundDrawableWithStroke(
+				backgroundColor = ResourceUtils.getColor(R.color.sushi_red_100),
+				cornerRadii = cornerRadii,
+				strokeColor = ResourceUtils.getColor(R.color.sushi_red_300),
+				strokeWidth = ResourceUtils.getDimensionPixelOffset(R.dimen.separator_height)
 			)
 		} else {
-			binding.pinTitle.setTextData(
-				ZTextData.create(
-					text = ResourceUtils.getString(R.string.your_order_will_be_delivered_here),
-					textColorRes = R.color.white,
-					textViewType = ZTextViewType.MEDIUM_200
-				)
+			binding.pinMessageTextLayout.setPartiallyRoundedRectangleBackgroundDrawable(
+				backgroundColor = ResourceUtils.getColor(R.color.sushi_black), cornerRadii = cornerRadii
 			)
 		}
 	}

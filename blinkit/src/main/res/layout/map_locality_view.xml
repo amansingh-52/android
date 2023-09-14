@@ -3,116 +3,141 @@
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
-	android:layout_height="wrap_content">
+	android:layout_height="wrap_content"
+	android:padding="@dimen/padding_12">
 
 	<com.zomato.ui.atomiclib.atom.ZTextView
-		android:id="@+id/warning_info"
+		android:id="@+id/heading"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:ellipsize="end"
 		android:maxLines="1"
-		android:paddingHorizontal="@dimen/padding_12"
-		android:text="@string/pin_threshold_warning"
-		android:textColor="@color/sushi_cider_700"
-		android:textSize="@dimen/font_size_xmedium"
-		android:gravity="center"
-		android:visibility="gone"
-		app:layout_constraintBottom_toTopOf="@+id/background_1"
+		android:text="@string/delivering_to"
+		android:textColor="@color/black"
 		app:layout_constraintStart_toStartOf="parent"
-		app:textViewType="MEDIUM_200"/>
-
-	<View
-		android:id="@+id/background_1"
-		android:layout_width="match_parent"
-		android:layout_height="@dimen/dimen_12"
-		android:background="@color/white"
-		app:layout_constraintBottom_toTopOf="@+id/background_2"/>
-
-	<View
-		android:id="@+id/background_2"
-		android:layout_width="match_parent"
-		android:layout_height="0dp"
-		android:background="@color/white"
-		app:layout_constraintBottom_toBottomOf="parent"
-		app:layout_constraintTop_toTopOf="@+id/image"/>
+		app:layout_constraintTop_toTopOf="parent"
+		app:textViewType="BOLD_400"
+		tools:text="Delivering to"/>
 
 	<com.zomato.ui.atomiclib.atom.ZRoundedImageView
 		android:id="@+id/image"
-		android:layout_width="@dimen/size_52"
-		android:layout_height="@dimen/size_52"
-		android:layout_marginBottom="@dimen/margin_20"
-		android:elevation="0.01dp"
-		android:padding="@dimen/padding_8"
+		android:layout_width="@dimen/size_40"
+		android:layout_height="@dimen/size_40"
+		android:layout_marginStart="@dimen/margin_8"
 		android:scaleType="centerInside"
 		android:src="@drawable/location_map_pin"
-		app:layout_constraintBottom_toTopOf="@+id/bg_view"
-		app:layout_constraintStart_toStartOf="@id/bg_view"/>
+		app:layout_constraintBottom_toBottomOf="@+id/subtitle"
+		app:layout_constraintStart_toStartOf="@+id/heuristics_bg"
+		app:layout_constraintTop_toTopOf="@+id/title"/>
 
 	<com.zomato.ui.atomiclib.atom.ZTextView
 		android:id="@+id/title"
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
-		android:layout_marginHorizontal="@dimen/margin_12"
+		android:layout_marginHorizontal="@dimen/margin_8"
+		android:layout_marginTop="@dimen/margin_8"
 		android:ellipsize="end"
 		android:maxLines="1"
-		app:layout_constraintBottom_toTopOf="@+id/sub_title"
-		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintBottom_toTopOf="@+id/subtitle"
+		app:layout_constraintEnd_toStartOf="@id/btn_change"
 		app:layout_constraintStart_toEndOf="@+id/image"
-		app:layout_constraintTop_toTopOf="@+id/image"
+		app:layout_constraintTop_toTopOf="@+id/heuristics_bg"
 		app:layout_constraintVertical_chainStyle="packed"
 		app:textViewType="BOLD_400"
 		tools:text="Pioneer square"/>
 
 	<com.zomato.ui.atomiclib.atom.ZTextView
-		android:id="@+id/sub_title"
+		android:id="@+id/subtitle"
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
-		android:layout_marginEnd="@dimen/margin_12"
+		android:layout_marginTop="@dimen/margin_2"
+		android:layout_marginEnd="@dimen/margin_8"
 		android:ellipsize="end"
 		android:maxLines="2"
-		android:paddingTop="@dimen/padding_2"
-		app:layout_constraintBottom_toTopOf="@+id/sub_title2"
-		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintEnd_toEndOf="@+id/title"
 		app:layout_constraintStart_toStartOf="@+id/title"
 		app:layout_constraintTop_toBottomOf="@+id/title"
 		app:textViewType="REGULAR_100"
-		tools:text="Golf course ext road, sector 62, gurugram, haryana"/>
-
-	<com.zomato.ui.atomiclib.atom.ZTextView
-		android:id="@+id/sub_title2"
-		android:layout_width="0dp"
-		android:layout_height="wrap_content"
-		android:layout_marginEnd="@dimen/margin_12"
-		android:ellipsize="end"
-		android:maxLines="2"
-		android:paddingTop="@dimen/padding_2"
-		android:textColor="@color/sushi_orange_500"
-		app:layout_constraintBottom_toBottomOf="@+id/image"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toStartOf="@+id/sub_title"
-		app:layout_constraintTop_toBottomOf="@+id/sub_title"
-		app:textViewType="REGULAR_100"
-		tools:text="Golf course ext road, sector 62, gurugram, haryana"/>
+		tools:text="Golf course ext road, sector 62, gurugram, Delhi India"/>
 
 	<View
-		android:id="@+id/bg_view"
+		android:id="@+id/separator"
+		android:layout_width="match_parent"
+		android:layout_height="@dimen/divider_view_height"
+		android:layout_marginTop="@dimen/margin_8"
+		android:background="@color/sushi_grey_200"
+		android:visibility="invisible"
+		app:layout_constraintBottom_toTopOf="@+id/subtitle2"
+		app:layout_constraintTop_toBottomOf="@+id/subtitle"
+		tools:visibility="visible"/>
+
+	<androidx.constraintlayout.widget.Barrier
+		android:id="@+id/bottom_barrier"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		app:barrierDirection="bottom"
+		app:constraint_referenced_ids="subtitle2,subtitle"/>
+
+	<com.zomato.ui.atomiclib.atom.ZTextView
+		android:id="@+id/subtitle2"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="@dimen/margin_12"
+		android:layout_marginVertical="@dimen/margin_6"
+		android:ellipsize="end"
+		android:maxLines="1"
+		android:textColor="@color/sushi_orange_500"
+		android:visibility="gone"
+		app:layout_constraintBottom_toBottomOf="@+id/heuristics_bg"
+		app:layout_constraintEnd_toEndOf="@+id/heuristics_bg"
+		app:layout_constraintStart_toStartOf="@+id/heuristics_bg"
+		app:layout_constraintTop_toBottomOf="@+id/separator"
+		app:textViewType="REGULAR_100"
+		tools:text="Golf course ext road, sector 62, gurugram, haryana"
+		tools:visibility="visible"/>
+
+	<View
+		android:id="@+id/heuristics_bg"
 		android:layout_width="match_parent"
 		android:layout_height="0dp"
-		android:layout_marginHorizontal="@dimen/margin_12"
-		app:layout_constraintTop_toTopOf="@+id/enter_address"
-		app:layout_constraintBottom_toBottomOf="@+id/enter_address"/>
+		android:layout_marginTop="@dimen/margin_12"
+		android:layout_marginBottom="@dimen/margin_16"
+		android:background="@color/BLU5"
+		android:elevation="-0.1dp"
+		app:layout_constraintBottom_toTopOf="@+id/button_bg_view"
+		app:layout_constraintTop_toBottomOf="@+id/heading"/>
+
+	<com.zomato.ui.atomiclib.atom.ZTextView
+		android:id="@+id/btn_change"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="@dimen/sushi_spacing_base"
+		android:paddingHorizontal="@dimen/padding_12"
+		android:paddingVertical="@dimen/padding_6"
+		android:text="@string/change_cta"
+		android:textColor="@color/sushi_green_700"
+		app:layout_constraintBottom_toBottomOf="@+id/subtitle"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="@+id/title"
+		app:textViewType="SEMIBOLD_200"/>
+
+	<View
+		android:id="@+id/button_bg_view"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		app:layout_constraintBottom_toBottomOf="@+id/enter_address"
+		app:layout_constraintTop_toTopOf="@+id/enter_address"/>
 
 	<com.zomato.ui.atomiclib.atom.ZTextView
 		android:id="@+id/enter_address"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:maxLines="1"
-		android:textColor="@color/white"
-		android:layout_marginBottom="@dimen/margin_12"
 		android:paddingVertical="@dimen/margin_12"
-		app:layout_constraintStart_toStartOf="parent"
+		android:textColor="@color/white"
 		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toBottomOf="@+id/bottom_barrier"
 		app:textViewType="MEDIUM_500"
 		tools:text="Golf course ext road, sector 62, gurugram, haryana"/>
 
@@ -120,11 +145,11 @@
 		android:id="@+id/button_suffix_icon"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
+		android:layout_marginStart="@dimen/margin_4"
+		android:gravity="center_vertical"
 		android:text="@string/icon_font_right_triangle"
 		android:textColor="@color/sushi_white"
-		android:layout_marginStart="@dimen/margin_4"
 		android:textSize="@dimen/font_icon_size_13"
-		android:gravity="center_vertical"
 		app:layout_constraintBottom_toBottomOf="@id/enter_address"
 		app:layout_constraintStart_toEndOf="@id/enter_address"
 		app:layout_constraintTop_toTopOf="@id/enter_address"/>
