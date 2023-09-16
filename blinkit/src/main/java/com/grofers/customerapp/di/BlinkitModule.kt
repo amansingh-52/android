@@ -6,6 +6,7 @@ import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.appupdate.InAppUpdateUtils
 import com.grofers.customerapp.common.GrofersToast
 import com.grofers.customerapp.common.deviceInfo.DeviceInfoRepo
+import com.grofers.customerapp.ui.screens.address.map.MapUtil
 import com.grofers.customerapp.ui.screens.home.HomeRepository
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.SplashUtils
@@ -69,4 +70,10 @@ object BlinkitModule {
 	fun providesPlacesClient(@ApplicationContext context: Context): PlacesClient {
 		return Places.createClient(context)
 	}
+
+	@Provides
+	fun providesMapUtil(): MapUtil {
+		return MapUtil()
+	}
+
 }

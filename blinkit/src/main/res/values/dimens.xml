@@ -66,6 +66,7 @@
 	<dimen name="b_progressview_size_mini">16dp</dimen>
 	<dimen name="size_48">48dp</dimen>
 	<dimen name="qd_negative_90">-90dp</dimen>
+	<dimen name="negative_point_eight">-0.8dp</dimen>
 	<dimen name="qd_size_64">64dp</dimen>
 	<dimen name="size_100">100dp</dimen>
 	<dimen name="dimen_point_one">0.1dp</dimen>

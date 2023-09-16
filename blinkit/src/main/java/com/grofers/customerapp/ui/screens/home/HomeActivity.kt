@@ -68,7 +68,6 @@ import com.blinkit.blinkitCommonsKit.utils.ActivityWindowUtil.showStatusAndNavig
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.NotificationPermissionState
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
-import com.blinkit.blinkitCommonsKit.utils.ScreenMetricsHelper
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppRefresh
@@ -110,6 +109,7 @@ import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants
+import com.grofers.customerapp.common.CommonLib.MERCHANT_ID
 import com.grofers.customerapp.common.CommonLib.SharedPrefsKeys.APP_LAUNCH_TO_FEED_RENDER_COUNT
 import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.configcall.ConfigCall
@@ -389,15 +389,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 	private fun trackAppLaunch() {
 		updateUserAnalyticsAttributes()
-		InteractionAnalytics.trackAction(hashMapOf(Pair(Constants.EVENT_NAME, AnalyticsEvent.AppLaunch.event)))
-		InteractionAnalytics.trackAction(
-			hashMapOf(
-				Pair(Constants.EVENT_NAME, AnalyticsEvent.AppLaunchDeviceDetails.event),
-				Pair(Constants.DATA1, ScreenMetricsHelper.fontScale.toString()),
-				Pair(Constants.DATA2, ScreenMetricsHelper.zoomScale.toString()),
-				Pair(Constants.DATA4, ScreenMetricsHelper.defaultDensity.toString())
-			)
-		)
+		Utils.trackAppLaunchEvents()
 	}
 
 	override fun setup() {
@@ -715,18 +707,23 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		}
 
 		//Please Do not change this to lambda expression "https://stackoverflow.com/questions/47025233/android-lifecycle-library-cannot-add-the-same-observer-with-different-lifecycle"
-		ConfigCall.secondaryConfigData.observe(this, object: Observer<SecondaryConfigData?> {
-			override fun onChanged(t: SecondaryConfigData?) {
-				t?.backendAnalyticsAttributes?.let { backendAnalyticsAttributes ->
+		ConfigCall.secondaryConfigData.observe(this, object: Observer<Pair<SecondaryConfigData?, FetchConfigState>?> {
+			override fun onChanged(t: Pair<SecondaryConfigData?, FetchConfigState>?) {
+				t?.first?.backendAnalyticsAttributes?.let { backendAnalyticsAttributes ->
 					BlinkitAnalyticsLibCommunicatorImpl.onBackendAttributesChanged(
 						backendAnalyticsAttributes
 					)
 				}
-				ProfileBanner.referralProperties = t?.referralProperties
-				splashUtils.handleSplashAdsData(t?.splashAds)
+				ProfileBanner.referralProperties = t?.first?.referralProperties
+				splashUtils.handleSplashAdsData(t?.first?.splashAds)
 				PreferencesManager.putLong(
-					BundleConstants.CITY_ID, t?.backendAnalyticsAttributes?.get(BundleConstants.CITY_ID).toLong() ?: 0
+					BundleConstants.CITY_ID, t?.first?.backendAnalyticsAttributes?.get(BundleConstants.CITY_ID).toLong() ?: 0
 				)
+
+                 //   Fire Alternate App Launch event when backend traits are available
+				if (t.shouldFireAppLaunchTraitTracking()){
+					InteractionAnalytics.trackAction(hashMapOf(Pair(Constants.EVENT_NAME, AnalyticsEvent.AppLaunchTraits.event)))
+				}
 			}
 		})
 
@@ -1300,4 +1297,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		}
 		else -> super.handleAction(actionItem)
 	}
+
+
+	private fun Pair<SecondaryConfigData?, FetchConfigState>?.shouldFireAppLaunchTraitTracking() =
+		this?.second?.isAppLaunchConfigState() == true &&
+			// adding this check to handle the case of non serviceability where merchant id is null
+			this.first?.backendAnalyticsAttributes?.get(MERCHANT_ID) != null
+
 }

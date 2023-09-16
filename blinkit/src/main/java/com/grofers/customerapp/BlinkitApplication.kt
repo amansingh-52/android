@@ -83,6 +83,7 @@ import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarApiData
 import com.grofers.customerapp.ui.aerobar.AeroBarData
 import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarCacheHelper
+import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarHelperV2
 import com.grofers.customerapp.ui.nitroerroroverlay.NitroOverlayHelper
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
@@ -391,6 +392,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			}
 
 			override fun getViewCacheEnabledPages(): List<String>? = remoteConfigUtils.viewCacheEnabledPages
+
+			override fun isNonDismissibleAeroBarVisible(): Boolean = AeroBarHelperV2.isNonDismissibleAeroBarVisible
 		}
 	}
 
