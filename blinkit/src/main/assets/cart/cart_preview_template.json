@@ -224,7 +224,7 @@
 										"tint": "700",
 										"type": "red"
 									},
-									"text": "Sorry! 0 item is not in stock",
+									"text": "0 item is not in stock",
 									"font": {
 										"weight": "extrabold",
 										"size": "500"
