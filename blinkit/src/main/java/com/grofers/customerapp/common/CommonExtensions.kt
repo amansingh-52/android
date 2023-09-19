@@ -86,3 +86,7 @@ fun String?.isAppFlyersLink(context: Context?): Boolean {
 	val appsFlyerHostArray = context?.resources?.getStringArray(R.array.host_apps_flyer_app_links)
 	return appsFlyerHostArray?.contains(host) ?: false
 }
+
+fun Long.toHoursFromMillis(): Float {
+	return this.toFloat() / (1000 * 60 * 60)
+}
