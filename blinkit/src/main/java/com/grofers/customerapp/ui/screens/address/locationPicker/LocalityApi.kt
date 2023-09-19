@@ -1,6 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.locationPicker
 
-import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
+import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.grofers.customerapp.common.api.ApiConstants
@@ -20,11 +20,14 @@ interface LocalityApi {
 
 	@GET("v1/location_info")
 	suspend fun getLocationInfo(
-		@Query(ApiConstants.Params.QUERY_PARAM_PLACE_ID) placeID: String?,
-		@Query(ApiConstants.Params.QUERY_PARAM_LATITUDE) lat: String?,
-		@Query(ApiConstants.Params.QUERY_PARAM_LONGITUDE) lon: String?,
-		@Query(ApiConstants.Params.QUERY_PARAM_POI) poi: Boolean?,
-		@Query(ApiConstants.Params.QUERY_PARAM_ADDRESS_ID) addressId: Int?,
+        @Query(ApiConstants.Params.QUERY_PARAM_PLACE_ID) placeID: String?,
+        @Query(ApiConstants.Params.QUERY_PARAM_LATITUDE) lat: String?,
+        @Query(ApiConstants.Params.QUERY_PARAM_LONGITUDE) lon: String?,
+        @Query(ApiConstants.Params.QUERY_PARAM_POI) poi: Boolean?,
+        @Query(ApiConstants.Params.QUERY_PARAM_ADDRESS_ID) addressId: Int?,
+        @Query(ApiConstants.Params.QUERY_PARAM_TITLE) title: String?,
+        @Query(ApiConstants.Params.QUERY_PARAM_DESCRIPTION) description: String?,
+        @Query(ApiConstants.Params.QUERY_PARAM_IS_PIN_MOVED) isPinMoved: Boolean?,
 	): ApiLocationInfoResponse
 
 	@get:GET(Constants.GrofersApi.PATH_ADDRESSES_V4)

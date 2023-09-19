@@ -4,25 +4,27 @@ import android.os.Bundle
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateFormFieldSnippetType2
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.interaction.BaseBlinkitSnippetInteractionProvider
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsEvent
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTag
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTagField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressTextFieldView
+import com.blinkit.blinkitCommonsKit.ui.snippets.typebuttonandicon.TextSnippetDataTypeButtonAndIcon
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
 import com.blinkit.blinkitCommonsKit.utils.permissions.PermissionRationaleData
 import com.blinkit.blinkitCommonsKit.utils.permissions.PermissionRationaleType
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.R
+import com.grofers.customerapp.ui.screens.address.common.models.LocationInfoQuery
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.zomato.commons.helpers.ResourceUtils
@@ -44,12 +46,18 @@ class SaveAddressViewModel(
 	val saveButtonTextLd = MutableLiveData<String?>()
 	val fieldsValidityStateLd = repo.fieldsValidityStateLd
 	val scrollRvToErrorEventLd = repo.scrollRvToErrorEventLd
+	var initialHeuristics: String? = null
+		private set
 	val mapLocationChangeLd: LiveData<Bundle?>
 		get() = _mapLocationChangeLd
 	private val _mapLocationChangeLd = MutableLiveData<Bundle?>()
 	val addEditAddressLd: MutableLiveData<Address>
 		get() = _addEditAddressLd
 	private val _addEditAddressLd = MutableLiveData<Address>()
+
+	val changeButtonClickedLd: LiveData<Boolean>
+		get() = _changeButtonClickedLd
+	private val _changeButtonClickedLd = MutableLiveData<Boolean>()
 	val locationInfoLd: LiveData<ApiLocationInfoResponse>
 		get() = _locationInfoLd
 	val addressFieldsLd = repo.addressFieldsLd
@@ -61,17 +69,25 @@ class SaveAddressViewModel(
 	private var selectedFormFieldData: FormFieldDataType2? = null
 	private var selectedRadioButtonId: String? = null
 
-	fun getLocationInfo(latLng: LatLng, addressId: Int?) {
+	fun getLocationInfo(latLng: LatLng, addressId: Int?, isPinMoved: Boolean = false) {
 		_locationInfoJob?.cancel()
 		_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(ScreenType.ADD_ADDRESS))
 		_locationInfoJob = viewModelScope.launch(apiCoroutineContext) {
 			val locationInfo = repo.getLocationInfo(
-				null, latLng.latitude.toString(), latLng.longitude.toString(), true, addressId
+				LocationInfoQuery(
+					placeId = null,
+					lat = latLng.latitude.toString(),
+					lon = latLng.longitude.toString(),
+					poi = true,
+					addressId = addressId,
+					isPinMoved = isPinMoved
+				)
 			)
 			_locationInfoLd.postValue(locationInfo)
 			locationInfo.addressTemplateData?.let {
 				saveButtonTextLd.postValue(it.primaryButton?.text)
 			}
+			initialHeuristics = repo.getCurrentHeuristics()
 		}
 	}
 
@@ -101,14 +117,9 @@ class SaveAddressViewModel(
 		}
 	}
 
-	fun storeSuggestedAddress(address: Address?) {
-		viewModelScope.launch(apiCoroutineContext) {
-			val locationExists = repo.checkIfLocationExistsInDB(address)
-			if (locationExists.not()) {
-				address?.let { repo.storeRecentLocationSearch(it) }
-			}
-		}
-	}
+	fun getCurrentHeuristics() = repo.getCurrentHeuristics()
+
+	fun getInvalidFields() = repo.getInvalidFieldIds()
 
 	fun resetFields() {
 		addressFieldsLd.value?.forEach {
@@ -123,6 +134,7 @@ class SaveAddressViewModel(
 			}
 		}
 		toastMessageLd.value = ""
+		_changeButtonClickedLd.value = false
 	}
 
 	private fun requestContact(identifier: String?) {
@@ -156,8 +168,18 @@ class SaveAddressViewModel(
 	}
 
 	override fun onAddressTagTextCrossClicked(identifier: String?, text: String) {
-		trackFieldClicked(identifier, "cross")
+		trackFieldClicked(identifier, KEY_CROSS)
 		repo.selectInitialTemplateTag()
+	}
+
+	override fun onTypeButtonClicked(currentData: TextSnippetDataTypeButtonAndIcon?) = onHeuristicsButtonClicked()
+
+	override fun onTextSnippetTypeButtonAndIconClicked(currentData: TextSnippetDataTypeButtonAndIcon?) =
+		onHeuristicsButtonClicked()
+
+	private fun onHeuristicsButtonClicked() {
+		trackFieldClicked(LocationRepo.KEY_HEURISTICS, KEY_CHANGE)
+		_changeButtonClickedLd.value = true
 	}
 
 	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
@@ -166,15 +188,15 @@ class SaveAddressViewModel(
 	}
 
 	override fun onAddressFieldFocussed(field: AddressField?) {
-		trackFieldClicked(field?.identifier, "text")
+		trackFieldClicked(field?.identifier, KEY_TEXT)
 	}
 
 	override fun onAddressTagFieldFocussed(field: AddressField?) {
-		trackFieldClicked(field?.identifier, "text")
+		trackFieldClicked(field?.identifier, KEY_TEXT)
 	}
 
 	override fun onAddressFieldCrossClicked(field: AddressField?) {
-		trackFieldClicked(field?.identifier, "cross")
+		trackFieldClicked(field?.identifier, KEY_CROSS)
 	}
 
 	fun shakeButtonOrMsg(shakeTag: Boolean) {
@@ -255,5 +277,8 @@ class SaveAddressViewModel(
 	companion object {
 
 		const val KEY_POSTAL_CODE = "postal_code"
+		const val KEY_CROSS = "cross"
+		const val KEY_TEXT = "text"
+		const val KEY_CHANGE = "change"
 	}
 }

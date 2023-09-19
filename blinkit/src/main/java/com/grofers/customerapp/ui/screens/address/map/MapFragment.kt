@@ -18,17 +18,17 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.util.Supplier
 import androidx.core.view.doOnLayout
 import androidx.lifecycle.ViewModelProvider
-import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
-import com.blinkit.blinkitCommonsCode.common.address.common.models.DisplayAddressModel
-import com.blinkit.blinkitCommonsCode.common.address.map.models.Polygon
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
-import com.blinkit.blinkitCommonsCode.common.models.geocode.Coordinate
 import com.blinkit.blinkitCommonsKit.base.interaction.constants.BlinkitInteractionSources
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
+import com.blinkit.blinkitCommonsKit.models.address.Coordinate
+import com.blinkit.blinkitCommonsKit.models.address.DisplayAddressModel
+import com.blinkit.blinkitCommonsKit.models.address.Polygon
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.interaction.BlinkitSnippetInteractionProvider
 import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.MicData
@@ -71,7 +71,6 @@ import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
-import com.grofers.customerapp.ui.screens.address.map.models.DisplayHeuristicsModel
 import com.grofers.customerapp.ui.screens.address.saveaddress.SaveAddressFragment
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
@@ -99,12 +98,10 @@ import payments.zomato.setVisibility
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapClickSource { USE_MY_LOCATION,
-	CONFIRM_LOCATION,
-	ENTER_ADDRESS_DETAILS,
-	SEARCH_BAR,
-	CHANGE_CTA
-}
+class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
+
+	enum class MapClickSource { USE_MY_LOCATION, CONFIRM_LOCATION, ENTER_ADDRESS_DETAILS, SEARCH_BAR, CHANGE_CTA
+	}
 
 	companion object {
 
@@ -125,19 +122,21 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	// _curAddress variable refers to current state of address when map is opened
 	// this variable is very sensitive and should not be mutated irresponsibly
 	private var _curAddress: Address? = null
-	private var _isFirstMapOpen = false
+	private var _isFirstPinDrop = false
 	private var _markerHeight = 0
 	private var _currentPolygon: Polygon? = null
 	private var _googleMap: GoogleMap? = null
 	private var _mapEntrySource: MapEntrySource? = null
 	private var _initialPinDropLocation: LatLng? = null
-	private var displayHeuristicsModel = DisplayHeuristicsModel("", "")
+	private var displayAddressModel = DisplayAddressModel("", "")
 	private lateinit var decelerateInterpolator: DecelerateInterpolator
 	private lateinit var poiMarker: BitmapDescriptor
 	private lateinit var tooltipLayerView: FrameLayout
 	private lateinit var _mapView: MapView
 
-	@Inject lateinit var mapUtil: MapUtil
+	@Inject
+	lateinit var mapUtil: MapUtil
+
 	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> MapFragmentBinding
 		get() = MapFragmentBinding::inflate
 
@@ -181,7 +180,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	}
 
 	private fun setupMapView(bundle: Bundle?) {
-		_isFirstMapOpen = true
+		_isFirstPinDrop = true
 		_mapView = MapView(requireContext())
 		val layoutParams = FrameLayout.LayoutParams(
 			FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT
@@ -274,12 +273,14 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 			)
 		) {
 			trackPinShift(currentLatLng)
-			viewModel.getLocationInfo(currentLatLng, getAddressId())
+			viewModel.getLocationInfo(
+				currentLatLng, getAddressId(), _isFirstPinDrop.not()
+			)
 		}
 	}
 
 	private fun getLatLong(): LatLng? {
-		return if (_isFirstMapOpen) {
+		return if (_isFirstPinDrop) {
 			getStartingLocation()
 		} else {
 			getCameraPositionFromMap(0)?.target
@@ -384,7 +385,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		binding.searchBar.setInteraction(object: QdSearchBar.SearchBarInteraction {
 			override fun onSearchBarClicked(item: QdSearchBarData?) {
 				trackMapClick(MapClickSource.SEARCH_BAR)
-				goToSearchActivity()
+				openSearchAddressActivity(ResourceUtils.getString(R.string.change_location))
 			}
 
 			override fun onSearchMicClicked(item: MicData?) {
@@ -511,7 +512,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 
 		binding.mapLocalityView.btnChange.setOnClickListener {
 			trackMapClick(MapClickSource.CHANGE_CTA)
-			goToSearchActivity()
+			openSearchAddressActivity(ResourceUtils.getString(R.string.change_location))
 		}
 
 		binding.locationOff.buttonView.setOnClickListener {
@@ -533,7 +534,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		}
 
 		binding.nsaLayout.setLocationManually.setOnClickListener {
-			goToSearchActivity()
+			openSearchAddressActivity()
 		}
 	}
 
@@ -542,9 +543,6 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	}
 
 	private fun onAddressSelectionCompleted() {
-		if (_mapEntrySource == MapEntrySource.SEARCH_SUGGESTION) {
-			viewModel.storeSuggestedAddress(_curAddress)
-		}
 		AddressUtils.updateAppLocation(
 			address = _curAddress, source = _mapEntrySource, FetchConfigState.MANUAL_LOCATION_UPDATE
 		)
@@ -608,10 +606,14 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 		}
 	}
 
-	private fun goToSearchActivity() {
+	private fun openSearchAddressActivity(title: String = ResourceUtils.getString(R.string.change_location)) {
 		activity?.let {
 			AddressUtils.openSearchAddressScreenFromDeeplink(
-				it, AddressSelectionType.SOURCE_MAP, SearchAddressScreenSource.BASE_APP_MAP_SCREEN
+				it,
+				AddressSelectionType.SOURCE_MAP,
+				SearchAddressScreenSource.BASE_APP_MAP_SCREEN,
+				title,
+				getAddressId()
 			)
 		}
 	}
@@ -664,6 +666,12 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 				else -> {}
 			}
 		}
+
+		viewModel.changeButtonClickedLd.observe(viewLifecycleOwner) { changeButtonClicked ->
+			if (changeButtonClicked) {
+				openSearchAddressActivity(ResourceUtils.getString(R.string.change_location))
+			}
+		}
 	}
 
 	private fun updateCurrentAddress(
@@ -691,7 +699,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	private fun updatePOIAndMapView(data: ApiLocationInfoResponse) {
 		clearOverlays()
 		mapUtil.updateTooltipView(
-			binding, _isFirstMapOpen, _mapEntrySource
+			binding, _isFirstPinDrop, _mapEntrySource
 		)
 		when (data.isServiceable) {
 			true -> {
@@ -717,7 +725,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 					}
 				}
 				if (_currentPolygon == null) {
-					updateHeuristicsModel(data.displayAddress.title, data.displayAddress.description)
+					updateHeuristicsModel(data.displayAddress.title ?: "", data.displayAddress.description ?: "")
 					updateDisplayLocality()
 					updateCurrentAddress(
 						data, data.displayAddress
@@ -737,11 +745,11 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	}
 
 	private fun updateHeuristicsModel(title: String, subtitle: String) {
-		displayHeuristicsModel.title = mapUtil.getTitleBasedOnPriority(
-			_mapEntrySource, title, _isFirstMapOpen, _curAddress?.label
+		displayAddressModel.title = mapUtil.getTitleBasedOnPriority(
+			_mapEntrySource, title, _isFirstPinDrop, _curAddress?.label
 		)
-		displayHeuristicsModel.subtitle = mapUtil.getSubtitleBasedOnPriority(
-			_mapEntrySource, subtitle, _isFirstMapOpen, _curAddress?.displayAddressLine
+		displayAddressModel.description = mapUtil.getSubtitleBasedOnPriority(
+			_mapEntrySource, subtitle, _isFirstPinDrop, _curAddress?.displayAddressLine
 		)
 	}
 
@@ -750,12 +758,12 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 	is displayed else it will create anomalies
 	 */
 	private fun enableMapGestures() {
-		if (_isFirstMapOpen) {
+		if (_isFirstPinDrop) {
 			_googleMap?.uiSettings?.apply {
 				isScrollGesturesEnabled = true
 				isZoomGesturesEnabled = true
 			}
-			_isFirstMapOpen = false
+			_isFirstPinDrop = false
 		}
 	}
 
@@ -787,7 +795,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 			setTextData(
 				ZTextData.create(
 					ZTextViewType.SEMIBOLD_400, TextData(
-						displayHeuristicsModel.title
+						displayAddressModel.title
 					), textColorRes = R.color.sushi_black
 				)
 			)
@@ -796,7 +804,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() { enum class MapCli
 			setTextData(
 				ZTextData.create(
 					ZTextViewType.REGULAR_300, TextData(
-						displayHeuristicsModel.subtitle,
+						displayAddressModel.description,
 					), textColorRes = R.color.sushi_grey_800
 				)
 			)

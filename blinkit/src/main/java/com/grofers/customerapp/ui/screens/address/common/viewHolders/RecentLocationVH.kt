@@ -5,7 +5,6 @@ import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
-import com.grofers.customerapp.utils.AddressUtils
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
@@ -20,7 +19,6 @@ import com.zomato.ui.atomiclib.utils.setImageData
 import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawable
 import com.zomato.ui.atomiclib.utils.setTextData
 import com.zomato.ui.lib.R
-import java.util.Locale
 
 class RecentLocationVH(
 	private val itemBinding: ItemLocationItemBinding,
@@ -63,7 +61,7 @@ class RecentLocationVH(
 			itemBinding.locationTitle.setTextData(
 				ZTextData.create(
 					textData = TextData(
-						text = addressDetail.label?.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() },
+						text = addressDetail.displayLineFirst,
 						font = TextSizeData(
 							weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
 						)
@@ -74,9 +72,7 @@ class RecentLocationVH(
 			itemBinding.locationSubtitle.setTextData(
 				ZTextData.create(
 					textData = TextData(
-						text = AddressUtils.getDisplayString(addressDetail), font = TextSizeData(
-							weight = FontName.REGULAR, size = VariationType.VARIATION_300
-						)
+						text = addressDetail.displayLineSecond,
 					), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.REGULAR_300
 				)
 			)
