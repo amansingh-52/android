@@ -119,7 +119,7 @@ ext {
 	branchVersion = '5.1.0'
 	placesVersion = '3.0.0'
 	gradleToolsVersion = '3.4.2'
-	paymentSDK = '2.9.5.2'
+	paymentSDK = '3.2.5'
 	imageLoaderVersion = '1.5.1'
 	jumbo2Version = '2.4.7'
 	atomicUiKitVersion = '0.34.2'
