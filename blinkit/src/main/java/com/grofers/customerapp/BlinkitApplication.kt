@@ -127,6 +127,7 @@ import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.lib.init.UIKit
 import com.zomato.zimageloader.CrossFadeConfig
+import com.zomato.zimageloader.GlideApp
 import com.zomato.zimageloader.NetworkClientCommunicator
 import dagger.hilt.EntryPoint
 import dagger.hilt.EntryPoints
@@ -694,9 +695,28 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 	override fun onTrimMemory(level: Int) {
 		super.onTrimMemory(level)
-		// gets this Callback when the UI gets hidden, to avoid app kill experience while app icon switch
-		if (level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
-			AppIconUtil.setAppIcon(this, remoteConfigUtils.appIcon)
+		try {
+			// gets this Callback when the UI gets hidden, to avoid app kill experience while app icon switch
+			if (level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+				AppIconUtil.setAppIcon(this, remoteConfigUtils.appIcon)
+			}
+
+			if (isMainProcess() && QuickDeliveryLib.stackManager.isAppLaunched()) {
+				GlideApp.get(this).onTrimMemory(level)
+			}
+		} catch (e: Exception) {
+			Timber.e(e)
+		}
+	}
+
+	override fun onLowMemory() {
+		super.onLowMemory()
+		try {
+			if (isMainProcess()) {
+				GlideApp.get(this).onLowMemory()
+			}
+		} catch (e: Exception) {
+			Timber.e(e)
 		}
 	}
 
