@@ -6,7 +6,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.view.View
 import android.widget.FrameLayout
-import com.blinkit.blinkitCommonsCode.common.address.map.models.Polygon
+import com.blinkit.blinkitCommonsKit.models.address.Polygon
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.OnSuccessListener

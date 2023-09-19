@@ -92,10 +92,10 @@
 	<string name="choose_import_addresses">Please select an address to import</string>
 	<string name="address_deleted">Address deleted</string>
 	<string name="select_a_location">Select delivery location</string>
-	<string name="search_bar_hint">Start typing to search…</string>
+	<string name="change_location">Change delivery location</string>
 	<string name="use_current_location">Go to current location</string>
 	<string name="your_saved_addresses">Your saved addresses</string>
-	<string name="recent_locations">Recent locations</string>
+	<string name="recent_locations">Recently searched locations</string>
 	<string name="dist_km">%1$s km away</string>
 	<string name="see_more_addresses">See more addresses</string>
 	<string name="otp_verification_title">OTP verification</string>
@@ -110,7 +110,7 @@
 	<string name="add_new_address">Add new address</string>
 	<string name="try_again">Try again</string>
 	<string name="youre_set">You\'re all set!</string>
-	<string name="search_street_area">Search for area, street name…</string>
+	<string name="search_street_area">Search for a new area, locality…</string>
 	<string name="delivering_to">Delivering your order to</string>
 	<string name="change_cta">Change</string>
 	<string name="no_new_address_action_text">We didn’t find any new saved  address on Zomato</string>

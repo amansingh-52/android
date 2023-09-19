@@ -23,6 +23,10 @@ class PaymentSdkCommunicatorImpl: PaymentSdkCommunicator {
 		return ResourceUtils.getString(R.string.gcm_defaultSenderId).toLong()
 	}
 
+	override fun getPaymentSuccessfulAudioSoundResourceID(): Int? {
+		return null
+	}
+
 	override fun getPaymentsClient(
 		context: Context, serviceType: String, countryId: String
 	): PaymentsFunctions? {

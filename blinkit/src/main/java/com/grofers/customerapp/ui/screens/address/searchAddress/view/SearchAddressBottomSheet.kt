@@ -1,18 +1,13 @@
 package com.grofers.customerapp.ui.screens.address.searchAddress.view
 
 import android.annotation.SuppressLint
-import android.app.Activity
-import android.content.Context
 import android.location.Location
 import android.os.Bundle
-import android.os.Handler
-import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
-import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
@@ -60,10 +55,8 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePl
 import com.grofers.customerapp.ui.screens.address.searchAddress.LocationWarningType
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
-import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
-import com.grofers.customerapp.utils.toAddressModel
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.zomato.commons.helpers.KeyboardUtil
@@ -78,17 +71,13 @@ import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.molecules.VSearchBar
-import com.zomato.ui.atomiclib.utils.executeAfterAllRvAnimationsAreFinished
 import com.zomato.ui.atomiclib.utils.rv.data.SpacingConfiguration
 import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
 import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration.SpacingConfigurationProvider
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
-import com.zomato.ui.atomiclib.utils.showKeyBoard
 import dagger.hilt.android.AndroidEntryPoint
 import payments.zomato.setVisibility
-import timber.log.Timber
 import javax.inject.Inject
-import kotlin.math.abs
 
 @AndroidEntryPoint
 class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddressBinding>(),
@@ -166,6 +155,8 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		} ?: kotlin.run {
 			binding.errorView.root.setVisibility(false)
 		}
+		binding.searchAddressTitle.text =
+			starterConfig?.sectionsConfig?.title ?: ResourceUtils.getString(R.string.select_a_location)
 	}
 
 	private fun setupSearchBar() {
@@ -206,7 +197,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 					return when (getItemAt(position)) {
 						ViewHolderType.SECTION_HEADER -> {
 							if (prevItem != ViewHolderType.CURRENT_LOCATION) {
-								ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
+								ResourceUtils.getDimensionPixelOffset(dimen.dimen_20)
 							} else 0
 						}
 						ViewHolderType.SUGGESTION_ITEM -> {
@@ -215,7 +206,11 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 							} else 0
 						}
 						ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
-							ResourceUtils.getDimensionPixelOffset(dimen.dimen_20)
+							if (prevItem != ViewHolderType.SECTION_HEADER) {
+								ResourceUtils.getDimensionPixelOffset(dimen.dimen_20)
+							} else {
+								ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
+							}
 						}
 						ViewHolderType.CURRENT_LOCATION -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_extra)
 						else -> 0
@@ -297,13 +292,22 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		}
 
 		viewModel.locationInfoLiveData.observe(viewLifecycleOwner) {
+			val address = Address(
+				lat = it.coordinate.lat,
+				lon = it.coordinate.lon,
+				displayLineFirst = it.displayAddress.title,
+				displayLineSecond = it.displayAddress.description
+			)
 			AddressUtils.openMapActivity(
 				activity,
-				it.toAddressModel(),
+				address,
 				MapEntrySource.SEARCH_SUGGESTION,
 				getString(R.string.confirm_location_title),
 				starterConfig?.source
 			)
+			if (it.isServiceable) {
+				viewModel.storeSuggestedAddress(address)
+			}
 		}
 
 		viewModel.importHeaderData.observe(viewLifecycleOwner) {
@@ -645,10 +649,14 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		)
 	}
 
-	override fun onSuggestedItemClicked(googlePLaceModal: GooglePlacesLocationObject) {
-		super.onSuggestedItemClicked(googlePLaceModal)
+	override fun onSuggestedItemClicked(
+		googlePlaceModel: GooglePlacesLocationObject?
+	) {
+		super.onSuggestedItemClicked(googlePlaceModel)
 		sendEvent(ViewHolderType.SUGGESTION_ITEM)
-		viewModel.fetchLocationInfo(googlePLaceModal, ViewHolderType.SUGGESTION_ITEM)
+		googlePlaceModel?.let {
+			viewModel.fetchLocationInfo(it)
+		}
 	}
 
 	override fun onStop() {

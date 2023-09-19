@@ -224,8 +224,8 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 			dismiss()
 		}
 		binding.saveAddress.setOnClickListener {
+			enterAddressDetailClicked()
 			if (viewModel.fieldsValidityStateLd.value == true) {
-				enterAddressDetailClicked()
 				_curAddress?.let { address ->
 					_mapEntrySource?.let {
 						binding.saveAddress.showLoader(true)
@@ -234,6 +234,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 				}
 			} else {
 				viewModel.shakeButtonOrMsg(true)
+				focusFirstEmptyField()
 				getAdapter()?.let {
 					SaveAddressAdapterUpdater(true).updateAdapter(it)
 				}
@@ -263,6 +264,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		properties[Constants.LATITUDE] = _curAddress?.lat
 		properties[Constants.LONGITUDE] = _curAddress?.lon
 		properties[Constants.LABEL] = viewModel.getSelectedTagText()
+		properties[Constants.INVALID_IDS] = viewModel.getInvalidFields().toString()
 		InteractionAnalytics.trackClick(properties)
 	}
 
@@ -336,6 +338,12 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 				}
 			}
 		}
+
+		viewModel.changeButtonClickedLd.observe(viewLifecycleOwner) { changeButtonClicked ->
+			if (changeButtonClicked) {
+				dismiss()
+			}
+		}
 	}
 
 	private fun scrollRvToPosition(pos: Int) {
@@ -355,6 +363,8 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		properties[Constants.LABEL] = address.label
 		properties[EventConstants.Key.ADDRESS_ID] = address.id
 		properties[Constants.ADDRESS_TYPE] = viewModel.getSelectedAddressFlow()
+		properties[Constants.OLD_LOCALITY] = viewModel.initialHeuristics
+		properties[Constants.NEW_LOCALITY] = viewModel.getCurrentHeuristics()
 		InteractionAnalytics.trackClick(properties)
 	}
 

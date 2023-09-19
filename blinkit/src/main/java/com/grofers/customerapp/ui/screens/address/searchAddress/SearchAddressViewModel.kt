@@ -4,19 +4,22 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
-import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
+import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.ui.screens.address.common.models.HeaderData
+import com.grofers.customerapp.ui.screens.address.common.models.LocationInfoQuery
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
+import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.isValidList
@@ -91,6 +94,7 @@ class SearchAddressViewModel(
 				apiRepo.fetchRecentSearches().collect { list ->
 					if (list.isValidList()) {
 						list.map { it.addressType = ViewHolderType.RECENT_LOCATION_ITEM }
+						recentSearches.clear()
 						recentSearches.addAll(list)
 						addressHashMap[ViewHolderType.RECENT_LOCATION_ITEM] = ArrayList(recentSearches)
 						_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
@@ -120,6 +124,16 @@ class SearchAddressViewModel(
 		}
 	}
 
+	fun storeSuggestedAddress(address: Address?) {
+		address ?: return
+		viewModelScope.launch(apiCoroutineContext) {
+			val locationExists = apiRepo.checkIfLocationExistsInDB(address)
+			if (locationExists.not()) {
+				address.let { apiRepo.storeRecentLocationSearch(it) }
+			}
+		}
+	}
+
 	fun onSearchQueryChanged(query: String) {
 		val lenQuery = query.length
 		when {
@@ -138,10 +152,23 @@ class SearchAddressViewModel(
 		})
 	}
 
-	fun fetchLocationInfo(googlePlaces: GooglePlacesLocationObject, viewHolderType: Int) {
+	fun fetchLocationInfo(googlePlaces: GooglePlacesLocationObject) {
 		viewModelScope.launch(apiCoroutineContext) {
 			showLoader(true)
-			val itemLocationInfo = apiRepo.getLocationInfo(googlePlaces.placeId, null, null, null)
+			val displayAddress = AddressUtils.getDisplayAddressModelFromDescription(googlePlaces.description)
+			val itemLocationInfo = apiRepo.getLocationInfo(
+				LocationInfoQuery(
+					placeId = googlePlaces.placeId,
+					lat = null,
+					lon = null,
+					poi = true,
+					title = displayAddress?.title,
+					description = displayAddress?.description,
+					isPinMoved = starterConfig?.source == SearchAddressScreenSource.BASE_APP_MAP_SCREEN,
+					addressId = starterConfig?.addressId
+				)
+			)
+			KeyValueCacheUtils.setLocationInfo(itemLocationInfo)
 			_locationInfoLiveData.postValue(itemLocationInfo)
 		}
 	}
