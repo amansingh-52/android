@@ -20,6 +20,7 @@ def final versionMajor = 15
 def final versionMinor = 60
 def final versionPatch = 0
 
+// if this logic is updated, need to update template logic in Utils for DisplayAppVersion
 def appVersionCode = versionPrefix * 10000000 + versionMajor * 10000 + versionMinor * 10 + versionPatch
 def appVersionName = "${versionMajor}.${versionMinor}.${versionPatch}"
 

@@ -2,26 +2,29 @@ package com.grofers.customerapp.appupdate
 
 import android.content.Context
 import androidx.fragment.app.FragmentActivity
-import com.blinkit.appupdate.core.interfaces.AppUpdateMeta
-import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 import javax.inject.Inject
 
 class InAppUpdateUtils @Inject constructor(private val applicationContext: Context) {
 
-	fun init(activity: FragmentActivity) {
-		// no-op
-	}
-
 	fun checkForUpdate(
-		config: PrimaryConfigData,
-		ignoreChecks: Boolean = false,
-		meta: AppUpdateMeta? = null,
-		onUpdateAvailable: (() -> Unit) = {}
+		activity: FragmentActivity, appUpdateData: InAppUpdateData
 	) {
-		// no-op
+        // no-op
 	}
 
 	fun handleActivityResult(requestCode: Int, resultCode: Int) {
 		// no-op
+	}
+
+	fun setAvailableAppVersionCode(config: InAppUpdateConfigData) {
+		// no-op
+	}
+
+	companion object {
+
+		var availableAppVersionCode: Int? = null
+			private set
 	}
 }

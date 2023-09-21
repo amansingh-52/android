@@ -53,6 +53,7 @@ object ConfigCall {
 	private val configRepo by lazy { ConfigRepo() }
 	private var appPrimaryConfigData: PrimaryConfigData? = null
 	const val SHOW_FAVOURITES = "show-favourites"
+	const val SHOW_IN_APP_UPDATE = "show_in_app_update"
 
 	val getAppPrimaryConfigData: PrimaryConfigData?
 		get() = appPrimaryConfigData

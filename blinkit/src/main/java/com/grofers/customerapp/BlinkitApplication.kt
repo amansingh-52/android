@@ -11,10 +11,12 @@ import android.os.Process
 import android.view.View
 import androidx.annotation.MainThread
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
-import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.startSubTrace
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.stopSubTrace
@@ -63,7 +65,6 @@ import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
 import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
 import com.grofers.customerapp.analyticsclient.rudder.RudderClient
-import com.grofers.customerapp.appupdate.BlinkitAppUpdateMeta
 import com.grofers.customerapp.appupdate.InAppUpdateUtils
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.BaseFcmService
@@ -71,6 +72,7 @@ import com.grofers.customerapp.base.fcm.ClevertapManager
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.SharedPrefsKeys
 import com.grofers.customerapp.common.EventConstants
+import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
@@ -374,11 +376,12 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			override fun getRemoteConfigJsonString(parameterName: String?): String? =
 				remoteConfigUtils.getConfigJsonString(parameterName)
 
-			override fun checkForAppUpdate(entrySource: String?, onUpdateAvailable: (() -> Unit)?) {
-				inAppUpdateUtils.checkForUpdate(PrimaryConfigData(forceUpdate = false, updateRequired = true),
-					ignoreChecks = true,
-					meta = BlinkitAppUpdateMeta(entrySource),
-					onUpdateAvailable = onUpdateAvailable ?: {})
+			override fun checkForAppUpdate(fragmentActivity: FragmentActivity?, inAppUpdateData: InAppUpdateData) {
+				fragmentActivity ?: return
+
+				inAppUpdateUtils.checkForUpdate(
+					fragmentActivity, inAppUpdateData
+				)
 			}
 
 			override fun onCartItemUpdated(items: List<CartItem>?) {
@@ -398,6 +401,9 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			override fun getViewCacheEnabledPages(): List<String>? = remoteConfigUtils.viewCacheEnabledPages
 
 			override fun isNonDismissibleAeroBarVisible(): Boolean = AeroBarHelperV2.isNonDismissibleAeroBarVisible
+
+			override fun getInAppUpdateConfigFromSdk(): InAppUpdateConfigData? =
+				ConfigCall.getAppPrimaryConfigData?.extractInAppUpdateConfigData()
 		}
 	}
 
