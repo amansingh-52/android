@@ -23,12 +23,12 @@ object DeviceInfo {
 	private const val ADV_ID = "adv_id"
 	private const val IP_ADDRESS = "ip_address"
 	private const val IS_LIMIT_ENABLED = "adv_track"
-	const val REGISTRATION_ID = "registration_id"
 	private const val APP_VERSION = "app_version"
 	private val currentDeviceInfoParams: HashMap<String, String>? = null
-
 	private var isDeviceInfoToBeUpdated = false
 	private val TOPICS = arrayOf("global")
+	const val REGISTRATION_ID = "registration_id"
+	const val PREF_KEY_JUMBO_ADV_ID = "jumbo_adv_id"
 
 	fun getRegistrationId(): String {
 		return PreferencesManager.get(REGISTRATION_ID, DEFAULT)
@@ -68,6 +68,18 @@ object DeviceInfo {
 
 	fun setAdvertisingId(advId: String?) {
 		PreferencesManager.putString(ADV_ID, advId)
+	}
+
+	/*
+	Setting advertising id only once here
+	and to be used only for jumbo tracking
+	we shouldn't send this to BE as it can
+	have random id as well
+	 */
+	fun setJumboAdvertisingId(advId: String) {
+		if (PreferencesManager.get(PREF_KEY_JUMBO_ADV_ID, null).isEmpty()) {
+			PreferencesManager.putStringNow(PREF_KEY_JUMBO_ADV_ID, advId)
+		}
 	}
 
 	fun setIsLimitTrackingEnabled(isLimitTrackingEnabled: Boolean) {
@@ -187,5 +199,9 @@ object DeviceInfo {
 
 	fun hasDeviceInfoParamsChanged(newDeviceInfoParams: Map<String, String>): Boolean {
 		return currentDeviceInfoParams == null || currentDeviceInfoParams != newDeviceInfoParams
+	}
+
+	fun isAdvertisingIdValid(deviceAdvertisingId: String?): Boolean {
+		return (deviceAdvertisingId.isNullOrEmpty() || deviceAdvertisingId.all { it == '0' || it == '-' }).not()
 	}
 }
