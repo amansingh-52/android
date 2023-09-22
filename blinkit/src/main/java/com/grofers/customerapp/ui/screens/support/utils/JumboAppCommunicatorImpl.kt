@@ -3,15 +3,15 @@ package  com.grofers.customerapp.ui.screens.support.utils
 import android.content.Context
 import android.content.SharedPreferences
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants.ADV_ID
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues
+import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants.CITY_ID
+import com.grofers.customerapp.common.deviceInfo.DeviceInfo.PREF_KEY_JUMBO_ADV_ID
 import com.grofers.customerapp.utils.NetworkUtils
 import com.library.zomato.jumbo2.JumboAppCommunicator
 import com.zomato.commons.helpers.BasePreferencesManager
-import java.util.UUID
 
 class JumboAppCommunicatorImpl(private val context: Context): JumboAppCommunicator {
 
@@ -27,9 +27,7 @@ class JumboAppCommunicatorImpl(private val context: Context): JumboAppCommunicat
 		return HeaderValues.CLIENT_ID
 	}
 
-	override fun getDeviceId(): String {
-		return PreferencesManager.get(ADV_ID, UUID.randomUUID().toString())
-	}
+	override fun getDeviceId() = PreferencesManager.get(PREF_KEY_JUMBO_ADV_ID, null).getNotEmpty()
 
 	override fun getUserId(): String {
 		return PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, -1).toString()
@@ -77,5 +75,5 @@ class JumboAppCommunicatorImpl(private val context: Context): JumboAppCommunicat
 		return Constants.JUMBO_URL
 	}
 
-	override fun shouldDisableSSLPinningMetrics(): Boolean= true
+	override fun shouldDisableSSLPinningMetrics(): Boolean = true
 }
