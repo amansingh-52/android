@@ -15,6 +15,7 @@ import com.clevertap.android.sdk.pushnotification.PushConstants
 import com.clevertap.android.sdk.pushnotification.amp.CTPushAmpListener
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.events.models.EventConstants.Key.Clevertap.MSG_PUSH
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.EventConstants
@@ -86,6 +87,17 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 
 	fun registerPushNotification(registrationId: String) {
 		cleverTapAPI?.pushFcmRegistrationId(registrationId, true)
+	}
+
+	fun getUserNotificationPermissionMap() =
+		mutableMapOf<String, Any?>(MSG_PUSH to cleverTapAPI?.isPushPermissionGranted).takeIf {
+			(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+		}
+
+	fun setNotificationPermissionGrantedStatus() {
+		getUserNotificationPermissionMap()?.let {
+			cleverTapAPI?.pushProfile(it)
+		}
 	}
 
 	private fun updateClevertapNotificationChannels(
