@@ -58,6 +58,7 @@ import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.PermissionType
 import com.grofers.blinkitanalytics.base.AnalyticsClient
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
@@ -404,6 +405,15 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			override fun getInAppUpdateConfigFromSdk(): InAppUpdateConfigData? =
 				ConfigCall.getAppPrimaryConfigData?.extractInAppUpdateConfigData()
+
+			override fun onPermissionInteracted(permissionType: PermissionType, isPermissionGranted: Boolean) {
+				when (permissionType) {
+					PermissionType.NOTIFICATION -> {
+						ClevertapManager.setNotificationPermissionGrantedStatus()
+					}
+					else -> {}
+				}
+			}
 		}
 	}
 
