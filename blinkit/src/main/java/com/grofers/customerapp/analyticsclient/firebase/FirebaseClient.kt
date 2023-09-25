@@ -71,7 +71,7 @@ class FirebaseClient(val context: Context): AnalyticsClient {
 		return eventName.lowercase(Locale.getDefault()).replace(" ", "_")
 	}
 
-	override fun login() {
+	override fun login(pTraits: CommonAnalyticsAttributes) {
 	}
 
 	override fun reset() {}

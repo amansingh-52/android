@@ -107,7 +107,7 @@ class RudderClient(val context: Context): AnalyticsClient {
 		}
 	}
 
-	override fun login() {
+	override fun login(pTraits: CommonAnalyticsAttributes) {
 		// no-op
 	}
 
