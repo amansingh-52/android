@@ -12,6 +12,7 @@ import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.google.android.libraries.places.api.net.PlacesClient
+import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DEEPLINK_MODEL
 import com.grofers.customerapp.common.CommonLib
@@ -26,6 +27,7 @@ import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivitySt
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource.QUICK_GROCERY_SCREEN
 import com.grofers.customerapp.utils.AddressUtils
+import com.zomato.commons.helpers.ResourceUtils
 import dagger.hilt.android.AndroidEntryPoint
 import java.io.Serializable
 import javax.inject.Inject
@@ -128,9 +130,14 @@ class SearchAddressActivity: BaseLocationActivity<ActivitySearchAddressBinding>(
 				null
 			}
 
+			val title = (params[CommonLib.BundleConstants.TITLE] as? String)
+				?: ResourceUtils.getString(R.string.select_a_location)
+
+			val addressId = (params[CommonLib.BundleConstants.ADDRESS_ID] as? String)
+
 			return SearchAddressActivityModel(
 				starterConfig = AddressUtils.getSearchActivityConfig(
-					selectionType, source ?: QUICK_GROCERY_SCREEN
+					selectionType, source ?: QUICK_GROCERY_SCREEN, title, addressId
 				)
 			)
 		}

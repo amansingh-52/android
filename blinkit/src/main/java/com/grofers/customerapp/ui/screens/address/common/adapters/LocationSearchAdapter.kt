@@ -34,8 +34,6 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
 
 	companion object {
 
-		const val ACTION_TYPE_USE_CURRENT_LOCATION = "use_current_location"
-		const val FLOW_SEARCH = "search"
 		const val FLOW_LOCATION_PAGE = "location_page"
 	}
 
@@ -137,7 +135,7 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
 		fun onDeleteLocationClicked(data: Address) {}
 		fun onShareAddressClicked(data: Address) {}
 		fun onSeeMoreButtonClicked() {}
-		fun onSuggestedItemClicked(googlePLaceModal: GooglePlacesLocationObject) {}
+		fun onSuggestedItemClicked(googlePlaceModel: GooglePlacesLocationObject?) {}
 
 		fun onImportAddressClicked() {}
 

@@ -2,11 +2,13 @@ package com.grofers.customerapp.appupdate
 
 import android.content.Context
 import androidx.fragment.app.FragmentActivity
+import com.blinkit.appupdate.core.configuration.MandatoryUpdateConfiguration
 import com.blinkit.appupdate.core.configuration.OptionalUpdateConfiguration
 import com.blinkit.appupdate.core.interfaces.AppUpdateMeta
 import com.blinkit.appupdate.playstore.PlayStoreAppUpdateManager
 import com.blinkit.appupdate.playstore.evaluator.DefaultPlayStoreAppUpdateEvaluator
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
+import com.grofers.customerapp.common.toHoursFromMillis
 import javax.inject.Inject
 
 class InAppUpdateUtils @Inject constructor(private val applicationContext: Context) {
@@ -28,8 +30,10 @@ class InAppUpdateUtils @Inject constructor(private val applicationContext: Conte
 				isMandatoryUpdate = config.forceUpdate, isOptionalUpdate = config.updateRequired
 			), OptionalUpdateConfiguration(
 				ignoreChecks,
-				config.softUpdateThresholdInMs ?: OptionalUpdateConfiguration.DEFAULT_APP_UPDATE_THRESHOLD_IN_MILLIS
-			), meta, onUpdateAvailable
+				config.softUpdateThresholdInMs?.toHoursFromMillis()
+					?: OptionalUpdateConfiguration.DEFAULT_APP_UPDATE_THRESHOLD_IN_HOURS,
+				false
+			), MandatoryUpdateConfiguration(), meta, onUpdateAvailable
 		)
 	}
 

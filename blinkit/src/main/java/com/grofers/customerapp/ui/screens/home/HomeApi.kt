@@ -1,6 +1,6 @@
 package com.grofers.customerapp.ui.screens.home
 
-import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
+import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsKit.models.FetchApiResponseModel
 import com.google.gson.JsonObject
 import com.grofers.customerapp.common.api.ApiConstants
@@ -9,7 +9,6 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Query
-import retrofit2.http.QueryMap
 
 interface HomeApi {
 
