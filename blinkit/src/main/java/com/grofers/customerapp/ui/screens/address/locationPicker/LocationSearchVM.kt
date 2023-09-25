@@ -8,7 +8,7 @@ import androidx.lifecycle.Observer
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
+import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.rv.updater.SetClearItemsAdapterUpdater
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseRvDataHolderImpl
@@ -20,6 +20,7 @@ import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
+import com.grofers.customerapp.ui.screens.address.common.models.LocationInfoQuery
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.tracking.Constants
@@ -204,7 +205,9 @@ class LocationSearchVM(
 	override fun onDeviceLocationFetched(location: Location) {
 		viewModelScope.launch(Dispatchers.IO + defaultExceptionHandler) {
 			val locationInfoResponse: ApiLocationInfoResponse = repo.getLocationInfo(
-				null, location.latitude.toString(), location.longitude.toString(), null
+				LocationInfoQuery(
+					placeId = null, lat = location.latitude.toString(), lon = location.longitude.toString()
+				)
 			)
 			withContext(Dispatchers.Main) {
 				doSuccess(locationInfoResponse)
@@ -226,7 +229,6 @@ class LocationSearchVM(
 	private fun doSuccess(locationInfoResponse: ApiLocationInfoResponse) {
 		_deviceLocationInfoLd.value = getAddressFromLocationInfo(locationInfoResponse)
 	}
-
 
 	private fun getAddressFromLocationInfo(locationInfoResponse: ApiLocationInfoResponse): Address {
 		return Address(
@@ -268,7 +270,8 @@ class LocationSearchVM(
 	}
 
 	class Factory(
-		private val repo: LocationRepo, private val params: HashMap<String, Any?>?,
+		private val repo: LocationRepo,
+		private val params: HashMap<String, Any?>?,
 		private val placesClient: PlacesClient
 	): ViewModelProvider.Factory {
 
@@ -298,8 +301,11 @@ class LocationSearchVM(
 				val loc1 = (clickAction.actionData as? GooglePlacesLocationObject)
 				sendClickEvent(EventConstants.Value.SEARCH_RESULT)
 				viewModelScope.launch(Dispatchers.IO + defaultExceptionHandler) {
-					val locationInfoResponse: ApiLocationInfoResponse =
-						repo.getLocationInfo(loc1?.placeId, null, null, null)
+					val locationInfoResponse: ApiLocationInfoResponse = repo.getLocationInfo(
+						LocationInfoQuery(
+							placeId = loc1?.placeId, lat = null, lon = null
+						)
+					)
 					withContext(Dispatchers.Main) {
 						_suggestionSelectionEventLd.value = getAddressFromLocationInfo(locationInfoResponse)
 					}

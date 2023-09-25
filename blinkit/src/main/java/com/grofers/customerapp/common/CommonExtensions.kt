@@ -10,7 +10,7 @@ import androidx.work.Constraints
 import androidx.work.ListenableWorker
 import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequest
-import com.blinkit.blinkitCommonsCode.common.models.geocode.Coordinate
+import com.blinkit.blinkitCommonsKit.models.address.Coordinate
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -85,4 +85,8 @@ fun String?.isAppFlyersLink(context: Context?): Boolean {
 	val host = uri.host
 	val appsFlyerHostArray = context?.resources?.getStringArray(R.array.host_apps_flyer_app_links)
 	return appsFlyerHostArray?.contains(host) ?: false
+}
+
+fun Long.toHoursFromMillis(): Float {
+	return this.toFloat() / (1000 * 60 * 60)
 }

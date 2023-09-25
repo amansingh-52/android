@@ -29,24 +29,25 @@ class BlinkitFcmService: BaseFcmService() {
 				Timber.e(Throwable("fcm: isPayloadEmpty"))
 			}
 			NotificationUtil.isAppsflyerPayload(notificationBundle) -> {
-				Timber.e(Throwable("fcm: isAppsflyerPayload $notificationBundle"))
+				Timber.i(Throwable("fcm: isAppsflyerPayload $notificationBundle"))
 			}
 			NotificationUtil.isCleverTapPayload(notificationBundle) -> {
-				Timber.e(Throwable("fcm: isCleverTapPayload $notificationBundle"))
+				Timber.i(Throwable("fcm: isCleverTapPayload $notificationBundle"))
 				ClevertapManager.handleNotification(notificationBundle)
 			}
 			NotificationUtil.isZomatoChatNotification(notificationPayload) -> {
-				Timber.e(Throwable("fcm: isZomatoChatNotification $notificationBundle"))
+				Timber.i(Throwable("fcm: isZomatoChatNotification $notificationBundle"))
 				showZomatoChatNotification(notificationPayload)
 			}
 			NotificationUtil.isNotValidPayload(notificationPayload) -> {
 				Timber.e(Throwable("fcm: isNotValidPayload $notificationBundle"))
 			}
 			NotificationUtil.shouldShowNotification(notificationPayload) -> {
-				Timber.e(Throwable("fcm: shouldShowNotification $notificationBundle"))
+				Timber.i(Throwable("fcm: shouldShowNotification $notificationBundle"))
 				showDefaultNotification(notificationPayload)
 			}
 			else -> {
+				Timber.e(Throwable("fcm: Payload NoMatch $notificationBundle"))
 			}
 		}
 	}

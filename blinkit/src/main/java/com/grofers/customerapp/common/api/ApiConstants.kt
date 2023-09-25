@@ -27,6 +27,9 @@ object Params {
 	const val QUERY_PARAM_LONGITUDE = "lon"
 	const val QUERY_PARAM_POI = "poi"
 	const val QUERY_PARAM_ADDRESS_ID = "address_id"
+	const val QUERY_PARAM_TITLE = "title"
+	const val QUERY_PARAM_DESCRIPTION = "description"
+	const val QUERY_PARAM_IS_PIN_MOVED = "is_pin_moved"
 	const val CLIENT_ID = "client_id"
 	const val SOURCE = "source"
 }

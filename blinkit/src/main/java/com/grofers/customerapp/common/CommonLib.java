@@ -266,6 +266,10 @@ public class CommonLib {
 
 		public static final String MAP_TITLE = "map_title";
 
+		public static final String TITLE = "title";
+
+		public static final String ADDRESS_ID = "address_id";
+
 		public static final String RATING = "rating";
 
 		public static final String FETCH_CONFIG_STATE = "fetch_config_state";

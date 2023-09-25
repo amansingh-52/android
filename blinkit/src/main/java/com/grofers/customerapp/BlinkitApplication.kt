@@ -25,6 +25,8 @@ import com.blinkit.blinkitCommonsKit.base.firebase.analytics.FirebaseAnalyticsLo
 import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
 import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.constants.UIEventType
 import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.constants.UIType
+import com.blinkit.blinkitCommonsKit.base.performance.DeviceClassificationType
+import com.blinkit.blinkitCommonsKit.base.performance.getDeviceClassificationCount
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants
 import com.blinkit.blinkitCommonsKit.base.timber.DebugTree
@@ -54,6 +56,7 @@ import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.PermissionType
 import com.grofers.blinkitanalytics.base.AnalyticsClient
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
@@ -127,6 +130,7 @@ import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.lib.init.UIKit
 import com.zomato.zimageloader.CrossFadeConfig
+import com.zomato.zimageloader.GlideApp
 import com.zomato.zimageloader.NetworkClientCommunicator
 import dagger.hilt.EntryPoint
 import dagger.hilt.EntryPoints
@@ -184,6 +188,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 		initPreferences()
 
+		initRemoteConfig()
+
 		initAnalyticsMainThread()
 
 		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
@@ -191,7 +197,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		runBlocking {
 			val functionList = mutableListOf<suspend () -> Unit>().apply {
 				add { initGlobalAppStoreAndDependents() }
-				add { initRemoteConfigAndDependents() }
+				add { initRemoteConfigDependents() }
 				add { initDatabaseAndDependents() }
 				add { initUIKitAndDependents() }
 				add { initTransformersAndDependents() }
@@ -201,7 +207,6 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				add { initCrashlyticsAndAnalyticsKeys() }
 				add { initPlaces() }
 				add { initLeakCanary() }
-				add { initDevicePerformanceManager() }
 				add { initAppIconUtil() }
 			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.toMutableList()
 
@@ -394,6 +399,15 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			override fun getViewCacheEnabledPages(): List<String>? = remoteConfigUtils.viewCacheEnabledPages
 
 			override fun isNonDismissibleAeroBarVisible(): Boolean = AeroBarHelperV2.isNonDismissibleAeroBarVisible
+
+			override fun onPermissionInteracted(permissionType: PermissionType, isPermissionGranted: Boolean) {
+				when (permissionType) {
+					PermissionType.NOTIFICATION -> {
+						ClevertapManager.setNotificationPermissionGrantedStatus()
+					}
+					else -> {}
+				}
+			}
 		}
 	}
 
@@ -437,6 +451,16 @@ class BlinkitApplication: Application(), Configuration.Provider,
 	}
 
 	@MainThread
+	private fun initRemoteConfig() {
+		startSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.REMOTE_CONFIG)
+
+		remoteConfigUtils.init()
+		QuickDeliveryLib.initRemoteConfig()
+
+		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.REMOTE_CONFIG)
+	}
+
+	@MainThread
 	private fun initAnalyticsMainThread() {
 		QuickDeliveryLib.initAnalyticsMainThread()
 	}
@@ -449,14 +473,9 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.APP_STORE)
 	}
 
-	private fun initRemoteConfigAndDependents() {
-		startSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.REMOTE_CONFIG)
-
-		remoteConfigUtils.init()
-		QuickDeliveryLib.initRemoteConfigAndDependents()
+	private fun initRemoteConfigDependents() {
+		QuickDeliveryLib.initRemoteConfigDependents()
 		initKarmaSdk()
-
-		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.REMOTE_CONFIG)
 	}
 
 	private fun initDatabaseAndDependents() {
@@ -467,6 +486,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 	private fun initUIKitAndDependents() {
 		startSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.UI_KIT)
+
+		initDevicePerformanceManager()
 
 		UIKit.initialize(this, QuickDeliveryLib.getUIKitBridgeProvider(UIKitBridgeProviderImpl))
 
@@ -639,7 +660,11 @@ class BlinkitApplication: Application(), Configuration.Provider,
 	}
 
 	private fun initDevicePerformanceManager() {
+		startSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.DEVICE_PERFORMANCE)
+
 		DevicePerformanceManager.init(this)
+
+		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.DEVICE_PERFORMANCE)
 	}
 
 	private fun initPluto() {
@@ -694,9 +719,28 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 	override fun onTrimMemory(level: Int) {
 		super.onTrimMemory(level)
-		// gets this Callback when the UI gets hidden, to avoid app kill experience while app icon switch
-		if (level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
-			AppIconUtil.setAppIcon(this, remoteConfigUtils.appIcon)
+		try {
+			// gets this Callback when the UI gets hidden, to avoid app kill experience while app icon switch
+			if (level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+				AppIconUtil.setAppIcon(this, remoteConfigUtils.appIcon)
+			}
+
+			if (isMainProcess() && QuickDeliveryLib.stackManager.isAppLaunched()) {
+				GlideApp.get(this).onTrimMemory(level)
+			}
+		} catch (e: Exception) {
+			Timber.e(e)
+		}
+	}
+
+	override fun onLowMemory() {
+		super.onLowMemory()
+		try {
+			if (isMainProcess()) {
+				GlideApp.get(this).onLowMemory()
+			}
+		} catch (e: Exception) {
+			Timber.e(e)
 		}
 	}
 
@@ -719,8 +763,10 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		fun getApplicationContext(): Context = instance.applicationContext
 	}
 
-	override fun getOkHttpClient(): OkHttpClient =
-		OkHttpClient.Builder().addInterceptor(ImageInterceptor()).build()
+	override fun getOkHttpClient(): OkHttpClient = OkHttpClient.Builder().addInterceptor(ImageInterceptor()).build()
 
 	override fun getCrossFadeConfig(): CrossFadeConfig = CrossFadeConfig(true, 400)
+
+	override fun getDiskCacheSizeInMbs(): Int =
+		getDeviceClassificationCount(DeviceClassificationType.ImageCacheSizeInMbs).toInt()
 }

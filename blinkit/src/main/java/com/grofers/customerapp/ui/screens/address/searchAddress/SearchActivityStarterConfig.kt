@@ -9,6 +9,7 @@ data class SearchActivityStarterConfig(
 	val highlightedAddressIds: List<Long>? = null,
 	val areZAddressesImported: Boolean = false,
 	val pageSource: String? = SOURCE_OTHERS,
+	val addressId: Int? = null
 ): Serializable {
 
 	companion object {

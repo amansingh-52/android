@@ -7,13 +7,13 @@ import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
-import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
 import com.blinkit.blinkitCommonsKit.base.tracking.helpers.AnalyticsHelper
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.WidgetMeta
+import com.blinkit.blinkitCommonsKit.models.address.DisplayAddressModel
 import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
@@ -41,7 +41,6 @@ import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.common.models.SectionHeaderData
 import com.grofers.customerapp.ui.screens.address.invalidaddress.InvalidAddressBottomSheet
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
-import com.grofers.customerapp.ui.screens.address.map.models.DisplayHeuristicsModel
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.LocationWarningType
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
@@ -177,7 +176,9 @@ object AddressUtils {
 
 	fun getSearchActivityConfig(
 		addressSelectionType: AddressSelectionType? = null,
-		source: SearchAddressScreenSource = SearchAddressScreenSource.QUICK_GROCERY_SCREEN
+		source: SearchAddressScreenSource = QUICK_GROCERY_SCREEN,
+		title: String = ResourceUtils.getString(R.string.select_a_location),
+		addressId: String? = null
 	): SearchActivityStarterConfig {
 		return when (addressSelectionType) {
 			AddressSelectionType.SOURCE_FEED -> {
@@ -214,8 +215,10 @@ object AddressUtils {
 						showAddressSuggestions = true,
 						showRecentSearches = true,
 						showAddNewAddress = false,
-						focusKeyboardOnLaunch = true
-					)
+						focusKeyboardOnLaunch = true,
+						title = title
+					),
+					addressId = addressId?.toIntOrNull()
 				)
 			}
 			AddressSelectionType.SOURCE_LOCATION_FETCHING_FAILURE -> {
@@ -280,16 +283,28 @@ object AddressUtils {
 		)
 	}
 
+	fun getDisplayAddressModelFromDescription(description: String?): DisplayAddressModel? {
+		val title = description?.replaceAfter(",", "")?.replace(",", "")?.getNotEmpty() ?: description
+		val subtitle = description?.substringAfter(", ")
+		return DisplayAddressModel(
+			title = title ?: "", description = subtitle ?: ""
+		)
+	}
+
 	fun openSearchAddressScreenFromDeeplink(
 		context: Context,
 		addressSelectionType: AddressSelectionType? = null,
-		source: SearchAddressScreenSource = SearchAddressScreenSource.QUICK_GROCERY_SCREEN
+		source: SearchAddressScreenSource = QUICK_GROCERY_SCREEN,
+		title: String = ResourceUtils.getString(R.string.select_a_location),
+		addressId: Int? = null
 	) {
 		DeeplinkHelper().handleDeeplinkActionData(
 			context, BlinkitPageConstant.SEARCH_ADDRESS.toDeeplink(
 				hashMapOf(
 					CommonLib.BundleConstants.ADDRESS_SELECTION_TYPE to (addressSelectionType?.toString() ?: ""),
-					CommonLib.BundleConstants.SOURCE to source.toString()
+					CommonLib.BundleConstants.SOURCE to source.toString(),
+					CommonLib.BundleConstants.TITLE to title,
+					CommonLib.BundleConstants.ADDRESS_ID to addressId.toString(),
 				)
 			)
 		)
@@ -568,10 +583,3 @@ object AddressUtils {
 		BlinkitCommonsKitInit.blinkitCommonsKitCallback.performActions(context, actions)
 	}
 }
-
-fun ApiLocationInfoResponse.toAddressModel() = Address(
-	lat = coordinate.lat,
-	lon = coordinate.lon,
-	displayLineFirst = displayAddress.addressLine,
-	displayLineSecond = displayAddress.description
-)

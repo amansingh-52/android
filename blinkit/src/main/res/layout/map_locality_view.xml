@@ -30,18 +30,31 @@
 		app:layout_constraintStart_toStartOf="@+id/heuristics_bg"
 		app:layout_constraintTop_toTopOf="@+id/title"/>
 
+	<View
+		android:id="@+id/dummy_top_view"
+		android:layout_width="match_parent"
+		android:layout_height="@dimen/size_12"
+		app:layout_constraintBottom_toTopOf="@+id/top_barrier"
+		app:layout_constraintTop_toTopOf="@+id/heuristics_bg"/>
+
+	<androidx.constraintlayout.widget.Barrier
+		android:id="@+id/top_barrier"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		app:barrierDirection="top"
+		app:constraint_referenced_ids="image,title"/>
+
 	<com.zomato.ui.atomiclib.atom.ZTextView
 		android:id="@+id/title"
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
 		android:layout_marginHorizontal="@dimen/margin_8"
-		android:layout_marginTop="@dimen/margin_8"
 		android:ellipsize="end"
 		android:maxLines="1"
 		app:layout_constraintBottom_toTopOf="@+id/subtitle"
 		app:layout_constraintEnd_toStartOf="@id/btn_change"
 		app:layout_constraintStart_toEndOf="@+id/image"
-		app:layout_constraintTop_toTopOf="@+id/heuristics_bg"
+		app:layout_constraintTop_toBottomOf="@+id/dummy_top_view"
 		app:layout_constraintVertical_chainStyle="packed"
 		app:textViewType="BOLD_400"
 		tools:text="Pioneer square"/>
@@ -64,7 +77,7 @@
 		android:id="@+id/separator"
 		android:layout_width="match_parent"
 		android:layout_height="@dimen/divider_view_height"
-		android:layout_marginTop="@dimen/margin_8"
+		android:layout_marginTop="@dimen/margin_12"
 		android:background="@color/sushi_grey_200"
 		android:visibility="invisible"
 		app:layout_constraintBottom_toTopOf="@+id/subtitle2"

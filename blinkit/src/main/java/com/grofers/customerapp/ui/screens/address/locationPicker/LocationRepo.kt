@@ -5,10 +5,10 @@ import android.text.TextUtils
 import android.view.inputmethod.EditorInfo
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.blinkit.blinkitCommonsCode.common.address.common.models.AddressTemplate
-import com.blinkit.blinkitCommonsCode.common.address.common.models.ApiLocationInfoResponse
-import com.blinkit.blinkitCommonsCode.common.address.common.models.FieldTemplate
-import com.blinkit.blinkitCommonsCode.common.address.map.models.Polygon
+import com.blinkit.blinkitCommonsKit.models.address.AddressTemplate
+import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
+import com.blinkit.blinkitCommonsKit.models.address.FieldTemplate
+import com.blinkit.blinkitCommonsKit.models.address.Polygon
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.api.BaseRepository
 import com.blinkit.blinkitCommonsKit.base.api.interfaces.RvListHolder
@@ -17,14 +17,19 @@ import com.blinkit.blinkitCommonsKit.models.FieldType
 import com.blinkit.blinkitCommonsKit.models.FormField
 import com.blinkit.blinkitCommonsKit.models.LocationTag
 import com.blinkit.blinkitCommonsKit.models.TextField
+import com.blinkit.blinkitCommonsKit.models.address.DisplayAddressModel
 import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
+import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
+import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.LOCATION_INFO
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTag
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTagField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressTextFieldView
+import com.blinkit.blinkitCommonsKit.ui.snippets.typebuttonandicon.TextSnippetDataTypeButtonAndIcon
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeheader.ImageTextSnippetDataTypeHeader
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.libraries.places.api.net.FindAutocompletePredictionsResponse
@@ -39,6 +44,7 @@ import com.grofers.customerapp.service.database.recentSearches.RecentLocationSea
 import com.grofers.customerapp.service.location.LocationProvider
 import com.grofers.customerapp.service.location.LocationService
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
+import com.grofers.customerapp.ui.screens.address.common.models.LocationInfoQuery
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.address.locationPicker.models.SaveAddressResponse
 import com.grofers.customerapp.utils.AddressUtils
@@ -48,11 +54,17 @@ import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import com.zomato.commons.common.SingleLiveEvent
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.helpers.nonNull
+import com.zomato.sushilib.annotations.ColorName
+import com.zomato.ui.atomiclib.annotations.FontName
+import com.zomato.ui.atomiclib.annotations.VariationType
+import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.IdentificationData
 import com.zomato.ui.atomiclib.data.config.LayoutConfigData
+import com.zomato.ui.atomiclib.data.image.Border
 import com.zomato.ui.atomiclib.data.inputtext.ZInputTypeData.Companion.INPUT_TYPE_NUMBER
 import com.zomato.ui.atomiclib.data.radiobutton.RadioButtonLayoutData
 import com.zomato.ui.atomiclib.data.text.TextData
+import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 import com.zomato.ui.lib.data.formfieldtype2.FormFieldDataType2
 import kotlinx.coroutines.CancellableContinuation
@@ -76,6 +88,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 	private var poiIdentifierTag: String? = null
 	private var currentPolygon: Polygon? = null
 	private var finalAddressTemplate: AddressTemplate? = getDefaultAddressTemplate()
+	private var displayAddressModel: DisplayAddressModel? = null
 	val notifyTagSnippetChangeLd = MutableLiveData<Pair<LocationTag?, Boolean>?>(null)
 	val fieldsValidityStateLd = MutableLiveData<Boolean>()
 	val scrollRvToErrorEventLd = SingleLiveEvent<Int>()
@@ -106,22 +119,33 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 	}
 
 	suspend fun getLocationInfo(
-		id: String?,
-		lat: String?,
-		lon: String?,
-		poi: Boolean?,
-		addressId: Int? = null,
+		locationInfoQuery: LocationInfoQuery
 	): ApiLocationInfoResponse {
 		_loaderViewLd.postValue(true)
-		if (id?.isNotEmpty() == true) {
+		if (locationInfoQuery.placeId?.isNotEmpty() == true) {
 			locationService.resetAutoCompleteSessionToken()
 		}
-		val locationInfo = service.getLocationInfo(id, lat, lon, poi, addressId)/*
-        if location info is not a place id api and
-        user is moving pin inside the same polygon
-        don't set address template
-         */
-		if (id == null && !isLatLonInsideCurrentPolygon(lat, lon)) {
+		val locationInfo = KeyValueCacheUtils.getLocationInfo() ?: run {
+			service.getLocationInfo(
+				locationInfoQuery.placeId,
+				locationInfoQuery.lat,
+				locationInfoQuery.lon,
+				locationInfoQuery.poi,
+				locationInfoQuery.addressId,
+				locationInfoQuery.title,
+				locationInfoQuery.description,
+				locationInfoQuery.isPinMoved
+			)
+		}
+		KeyValueCacheUtils.removeKeyValueData(LOCATION_INFO)
+		displayAddressModel = locationInfo.displayAddress
+		// if location info is not a place id api and
+		// user is moving pin inside the same polygon
+		// don't set address template
+		if (locationInfoQuery.placeId == null && isLatLonInsideCurrentPolygon(
+				locationInfoQuery.lat, locationInfoQuery.lon
+			).not()
+		) {
 			notifyTagSnippetChangeLd.postValue(null)
 			initialLocationTag = null
 			locationInfo.addressTemplateData?.let {
@@ -141,7 +165,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 	private fun isLatLonInsideCurrentPolygon(lat: String?, lon: String?): Boolean {
 		if (lat == null || lon == null) return false
 		return currentPolygon?.let {
-			AddressUtils.isPointInsidePolygon(LatLng(lat.toDouble(), lon.toDouble()),
+			AddressUtils.isPointInsidePolygon(
+				LatLng(lat.toDouble(), lon.toDouble()),
 				it.coordinates.map { LatLng(it.latitude, it.longitude) })
 		} ?: false
 	}
@@ -258,8 +283,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		return service.saveUserAddress(address)
 	}
 
-	suspend fun storeRecentLocationSearch(address: Address): Long {
-		return recentSearchesDao.insertLocations(address)
+	suspend fun storeRecentLocationSearch(address: Address) {
+		return recentSearchesDao.replaceNewLocationWithOldOnes(address)
 	}
 
 	suspend fun checkIfLocationExistsInDB(address: Address?): Boolean {
@@ -283,6 +308,9 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		}
 		return formFieldDataType2
 	}
+
+	fun getCurrentHeuristics() =
+		selectedFieldTemplate?.fields?.firstOrNull { it.id == KEY_HEURISTICS }?.textfield?.value?.text?.getNotEmpty()
 
 	private fun transformTemplates(): List<UniversalRvData>? {
 		val itemsList = mutableListOf<UniversalRvData>()
@@ -360,6 +388,28 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 							shouldFocus = false
 						}
 						itemsList.add(addressField)
+					}
+					FieldType.TEXTBOX.value -> {
+						itemsList.add(
+							TextSnippetDataTypeButtonAndIcon(
+								titleData = TextData(
+									text = field.textBox?.value?.text ?: displayAddressModel?.addressLine,
+									maxLines = field.textBox?.value?.maxLines ?: 3,
+									color = ColorData(ColorName.BLACK, VariationType.VARIATION_900),
+									font = TextSizeData(FontName.MEDIUM, VariationType.VARIATION_300)
+								), rightButtonData = field.textBox?.rightButton?.apply {
+									layoutConfig = LayoutConfigData(paddingEnd = R.dimen.sushi_spacing_base)
+								}, border = Border(
+									width = 1f,
+									colors = arrayListOf(ColorData(ColorName.GREY, VariationType.VARIATION_400)),
+									radius = 8f,
+								), floatingLabel = TextData(
+									text = field.textBox?.placeholder?.text,
+									color = ColorData(ColorName.GREY, VariationType.VARIATION_900),
+									font = TextSizeData(FontName.MEDIUM, VariationType.VARIATION_100)
+								)
+							)
+						)
 					}
 					FieldType.LABEL.value -> {
 						field.label.let {
@@ -499,6 +549,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		}
 	}
 
+	fun getInvalidFieldIds() = selectedFieldTemplate?.fields?.filter { isSpecificFieldValid(it).not() }?.map { it.id }
+
 	private fun checkAndScrollToField(field: FormField) {
 		val idx = addressFieldsLd.value?.indexOfFirst {
 			when (it) {
@@ -568,5 +620,10 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 				it.locationTag = initialLocationTag
 			}
 		return newTemplateId
+	}
+
+	companion object {
+
+		const val KEY_HEURISTICS = "heuristics"
 	}
 }
