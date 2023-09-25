@@ -34,26 +34,26 @@ import timber.log.Timber
 
 abstract class BaseFcmService: FirebaseMessagingService() {
 
-	protected val context: Context? = BlinkitApplication.getApplicationContext()
-	protected var notificationPayload: HashMap<String, String> = hashMapOf()
-	protected var notificationBundle: Bundle = Bundle()
+	protected val context: Context = BlinkitApplication.getApplicationContext()
+	protected var payloadMap: HashMap<String, String> = hashMapOf()
+	protected var payloadBundle: Bundle = Bundle()
 
 	protected fun showNotification(pendingIntent: PendingIntent, cancelIntent: PendingIntent) {
-		val notificationManager = context?.getSystemService(NOTIFICATION_SERVICE) as? NotificationManager
+		val notificationManager = context.getSystemService(NOTIFICATION_SERVICE) as? NotificationManager
 		NotificationUtil.setNotificationManager(notificationManager)
 
-		val title = notificationPayload[TITLE]
-		val message = notificationPayload[MESSAGE]
-		val imageUrl = notificationPayload[IMAGE_URL]
+		val title = payloadMap[TITLE]
+		val message = payloadMap[MESSAGE]
+		val imageUrl = payloadMap[IMAGE_URL]
 		val summeryTitle =
-			if (notificationPayload[SUMMARY_TITLE].isNullOrEmpty()) title else notificationPayload[SUMMARY_TITLE]
+			if (payloadMap[SUMMARY_TITLE].isNullOrEmpty()) title else payloadMap[SUMMARY_TITLE]
 		val summeryText =
-			if (notificationPayload[SUMMARY_TEXT].isNullOrEmpty()) message else notificationPayload[SUMMARY_TEXT]
-		val notificationType = notificationPayload[TYPE_ID]?.toIntOrNull() ?: 0
-		val notificationChannelId = notificationPayload[CHANNEL_ID] ?: ""
+			if (payloadMap[SUMMARY_TEXT].isNullOrEmpty()) message else payloadMap[SUMMARY_TEXT]
+		val notificationType = payloadMap[TYPE_ID]?.toIntOrNull() ?: 0
+		val notificationChannelId = payloadMap[CHANNEL_ID] ?: ""
 		val listType = object: TypeToken<List<NotificationActions?>?>() {}.type
 		val actions = Gson().fromJson<ArrayList<NotificationActions>>(
-			notificationPayload[ACTIONS], listType
+			payloadMap[ACTIONS], listType
 		)
 
 		fun loadImageBitmap(url: String?) = try {
@@ -69,7 +69,7 @@ abstract class BaseFcmService: FirebaseMessagingService() {
 			null
 		}
 
-		context?.let { ctx ->
+		context.let { ctx ->
 			when (uploadedImageBitmap) {
 				null -> {
 					val mBuilder: NotificationCompat.Builder = NotificationCompat
@@ -100,7 +100,7 @@ abstract class BaseFcmService: FirebaseMessagingService() {
 					if (actions != null) {
 						for (action in actions) {
 							NotificationUtil.getPendingIntentForUri(
-								notificationBundle, notificationType, false
+								payloadBundle, notificationType, false
 							)?.let {
 								mBuilder.addAction(R.mipmap.ic_launcher, action.text, it)
 							}
@@ -141,7 +141,7 @@ abstract class BaseFcmService: FirebaseMessagingService() {
 				}
 			}
 			DeeplinkSourceManager.notificationViewed(
-				notificationType, notificationBundle.toHashMap()
+				notificationType, payloadBundle.toHashMap()
 			)
 		}
 	}

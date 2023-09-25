@@ -9,20 +9,22 @@ import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
+import com.clevertap.android.pushtemplates.PushTemplateNotificationHandler
 import com.clevertap.android.sdk.CleverTapAPI
+import com.clevertap.android.sdk.interfaces.NotificationHandler
 import com.clevertap.android.sdk.pushnotification.CTPushNotificationListener
 import com.clevertap.android.sdk.pushnotification.PushConstants
 import com.clevertap.android.sdk.pushnotification.amp.CTPushAmpListener
-import com.grofers.blinkitanalytics.ImpressionAnalytics
-import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.clevertap.android.sdk.pushnotification.fcm.CTFcmMessageHandler
+import com.google.firebase.messaging.RemoteMessage
 import com.grofers.blinkitanalytics.events.models.EventConstants.Key.Clevertap.MSG_PUSH
+import com.grofers.blinkitanalytics.events.models.EventConstants.Key.Clevertap.REMOTE_MESSAGE
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.BuildConfig
-import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.models.notification.NotificationChannels
-import com.grofers.customerapp.common.toHashMap
+import com.grofers.customerapp.common.toStringMap
 import com.grofers.customerapp.utils.RemoteConfigUtils
-import com.grofers.quickdelivery.base.tracking.Constants
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
 import kotlin.math.ceil
@@ -30,9 +32,6 @@ import kotlin.math.pow
 
 private const val DEFAULT_GROUP_ID = "default"
 private const val DEFAULT_GROUP_NAME = "Grofers"
-private const val CAMPAIGN_ID = "campaign_id"
-private const val NOTIFICATION_TYPE = "notification_type"
-private const val WZRK_ID = "wzrk_id"
 const val CHANNEL_ID_OTHERS = "others"
 
 object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
@@ -41,6 +40,7 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 	@SuppressLint("StaticFieldLeak")
 	private var cleverTapAPI: CleverTapAPI? = null
 
+	private val clevertapAnalyticsHandler by lazy { ClevertapAnalyticsHandler() }
 	private lateinit var remoteConfigUtils: RemoteConfigUtils
 
 	fun init(appContext: BlinkitApplication, remoteConfigUtils: RemoteConfigUtils) {
@@ -52,19 +52,66 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 		initNotificationChannels(appContext.applicationContext, remoteConfigUtils)
 		disableGDPRCompliance()
 		cleverTapAPI?.ctPushAmpListener = this
+
+		(PushTemplateNotificationHandler() as? NotificationHandler)?.let { CleverTapAPI.setNotificationHandler(it) }
 	}
 
 	override fun onNotificationClickedPayloadReceived(payload: HashMap<String, Any?>) {
 		try {
-			notificationClicked(getEventProperties(payload))
+			clevertapAnalyticsHandler.notificationClicked(payload)
 		} catch (e: Throwable) {
 			Timber.e(e)
 		}
 	}
 
-	private fun notificationClicked(properties: HashMap<String, Any?>) {
-		properties[Constants.EVENT_NAME] = EventConstants.Name.CLEVERTAP_NOTIFICATION_CLICKED
-		InteractionAnalytics.trackClick(properties)
+	override fun onPushAmpPayloadReceived(extras: Bundle?) {
+		extras?.let {
+			handlePushAmpNotifications(it)
+		}
+	}
+
+	fun registerPushNotification(registrationId: String) {
+		cleverTapAPI?.pushFcmRegistrationId(registrationId, true)
+	}
+
+	fun getUserNotificationPermissionMap() =
+		mutableMapOf<String, Any?>(MSG_PUSH to cleverTapAPI?.isPushPermissionGranted).takeIf {
+			(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+		}
+
+	fun setNotificationPermissionGrantedStatus() {
+		getUserNotificationPermissionMap()?.let {
+			cleverTapAPI?.pushProfile(it)
+		}
+	}
+
+	fun handleNotification(remotePayload: RemoteMessage? = null, payload: Map<String, String>? = null) {
+		val remotePayloadMap = payload?.toMutableMap() ?: remotePayload?.data?.toMutableMap() ?: mutableMapOf()
+
+		try {
+			if (remotePayloadMap.isEmpty()) {
+				Timber.e(Throwable("CT payload is empty"))
+				return
+			}
+
+			when {
+				NotificationUtil.ignoreCTPayload(remotePayloadMap) -> {
+					Timber.e(Throwable("Ignore CT payload: $remotePayloadMap"))
+				}
+				else -> {
+					remotePayloadMap[BaseFcmService.CT_NOTIFICATION_DEEPLINK] =
+						NotificationUtil.getUpdatedDeeplink(remotePayloadMap)
+
+					if (remoteConfigUtils.isNotificationDeferEnabled) {
+						enqueueNotifications(remoteMessage = remotePayload, remotePayloadMap = remotePayloadMap.toMap())
+					} else {
+						triggerClevertapNotification(BlinkitApplication.getApplicationContext(), remotePayload)
+					}
+				}
+			}
+		} catch (e: Exception) {
+			Timber.e(Throwable("handleNotification: $remotePayloadMap", e))
+		}
 	}
 
 	private fun initNotificationChannels(
@@ -83,21 +130,6 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 	private fun disableGDPRCompliance() {
 		cleverTapAPI?.setOptOut(false)
 		cleverTapAPI?.enableDeviceNetworkInfoReporting(true)
-	}
-
-	fun registerPushNotification(registrationId: String) {
-		cleverTapAPI?.pushFcmRegistrationId(registrationId, true)
-	}
-
-	fun getUserNotificationPermissionMap() =
-		mutableMapOf<String, Any?>(MSG_PUSH to cleverTapAPI?.isPushPermissionGranted).takeIf {
-			(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-		}
-
-	fun setNotificationPermissionGrantedStatus() {
-		getUserNotificationPermissionMap()?.let {
-			cleverTapAPI?.pushProfile(it)
-		}
 	}
 
 	private fun updateClevertapNotificationChannels(
@@ -120,93 +152,80 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 		}
 	}
 
+	private fun handlePushAmpNotifications(payload: Bundle?) {
+		try {
+			payload?.toStringMap()?.let {
+				handleNotification(payload = it)
+			}
+		} catch (e: Exception) {
+			Timber.e(Throwable("handlePushAmpNotifications: $payload", e))
+		}
+	}
+
+	private fun enqueueNotifications(remoteMessage: RemoteMessage? = null, remotePayloadMap: Map<String, String>) {
+		val delayForPNs = getDelayIntervalForPNs()
+		BlinkitApplication.getApplicationContext().let {
+			val data = Data.Builder()
+
+			CommonUtils.serializeToString(remoteMessage)?.also { serializedPayload ->
+				data.putString(REMOTE_MESSAGE, serializedPayload)
+			} ?: run {
+				data.putAll(remotePayloadMap.toMap())
+			}
+
+			val notificationDeferWork = OneTimeWorkRequest
+				.Builder(NotificationDeferWorker::class.java)
+				.setInitialDelay(delayForPNs, TimeUnit.SECONDS)
+				.setInputData(data.build())
+				.build()
+			WorkManager.getInstance(it).enqueue(notificationDeferWork)
+		}
+	}
+
+	// To handle both pushTemplates and pushNotifications
+	private fun triggerClevertapNotification(context: Context, remoteMessage: RemoteMessage?) {
+		remoteMessage ?: return
+
+		CTFcmMessageHandler().createNotification(context, remoteMessage)
+		clevertapAnalyticsHandler.notificationViewed(remoteMessage.data)
+	}
+
+	// To handle only pushNotifications
+	private fun triggerClevertapNotification(context: Context, payload: Bundle?) {
+		payload ?: return
+
+		CleverTapAPI.createNotification(context, payload)
+		clevertapAnalyticsHandler.notificationViewed(payload.toStringMap())
+	}
+
 	// Slowly increasing time function up to 5 mins with an interval of 30 secs
 	private fun getDelayIntervalForPNs(): Long {
 		return ceil((0..1000).random().toDouble().pow(1 / 3.toDouble())).toInt() * 30L
 	}
 
-	fun handleNotification(payloadBundle: Bundle?) {
-		Timber.i("Clevertap Notification Received")
+	class NotificationDeferWorker constructor(
+		private val ctx: Context,
+		params: WorkerParameters,
+	): CoroutineWorker(ctx, params) {
 
-		try {
-			if (payloadBundle == null) {
-				Timber.e(Throwable("Payload bundle is null"))
-				return
-			}
-
-			when {
-				NotificationUtil.ignoreCTPayload(payloadBundle) -> {
-					Timber.e(Throwable("Ignore payload: $payloadBundle"))
-				}
-				else -> {
-					payloadBundle.putString(
-						BaseFcmService.CT_NOTIFICATION_DEEPLINK,
-						NotificationUtil.getUpdatedDeeplink(payloadBundle.toHashMap())
-					)
-					if (remoteConfigUtils.isNotificationDeferEnabled) {
-						val delayForPNs = getDelayIntervalForPNs()
-						BlinkitApplication.getApplicationContext().let {
-							val data = Data.Builder()
-							data.putAll(payloadBundle.toHashMap())
-
-							val notificationDeferWork = OneTimeWorkRequest
-								.Builder(NotificationDeferWorker::class.java)
-								.setInitialDelay(delayForPNs, TimeUnit.SECONDS)
-								.setInputData(data.build())
-								.build()
-							WorkManager.getInstance(it).enqueue(notificationDeferWork)
+		override suspend fun doWork(): Result {
+			CommonUtils.convertStringToObject<RemoteMessage>(inputData.getString(REMOTE_MESSAGE))?.also {
+				triggerClevertapNotification(ctx, it)
+			} ?: run {
+				val payloadBundle = Bundle()
+				inputData.keyValueMap.forEach { entry ->
+					if (entry.key != REMOTE_MESSAGE) {
+						(entry.value as? String)?.let {
+							payloadBundle.putString(entry.key, it)
+						} ?: kotlin.run {
+							Timber.e(Throwable("The value was not string for the key - " + entry.key))
 						}
-					} else {
-						CleverTapAPI.createNotification(
-							BlinkitApplication.getApplicationContext(), payloadBundle
-						)
-						notificationViewed(getEventProperties(payloadBundle.toHashMap()))
 					}
 				}
+				triggerClevertapNotification(ctx, payloadBundle)
 			}
-		} catch (e: Exception) {
-			Timber.e(Throwable("handleNotification: $payloadBundle"))
+
+			return Result.success()
 		}
-	}
-
-	override fun onPushAmpPayloadReceived(extras: Bundle?) {
-		extras?.let {
-			handleNotification(it)
-			Timber.e(Throwable("onPushAmpPayloadReceived: $extras"))
-		}
-	}
-}
-
-private fun getEventProperties(payload: HashMap<String, Any?>): HashMap<String, Any?> {
-	val properties = HashMap<String, Any?>()
-	properties[CAMPAIGN_ID] = payload[WZRK_ID].toString().split("_").toTypedArray()[0]
-	properties[NOTIFICATION_TYPE] = EventConstants.Value.NotificationType.PUSH
-	return properties
-}
-
-private fun notificationViewed(properties: HashMap<String, Any?>) {
-	properties[Constants.EVENT_NAME] = EventConstants.Name.CLEVERTAP_NOTIFICATION_VIEWED
-	ImpressionAnalytics.viewShown(properties)
-}
-
-class NotificationDeferWorker constructor(
-	private val ctx: Context,
-	params: WorkerParameters,
-): CoroutineWorker(ctx, params) {
-
-	override suspend fun doWork(): Result {
-		val payloadBundle = Bundle()
-		inputData.keyValueMap.forEach { entry ->
-			(entry.value as? String)?.let {
-				payloadBundle.putString(entry.key, it)
-			} ?: kotlin.run {
-				Timber.e(Throwable("The value was not string for the key - " + entry.key))
-			}
-		}
-		CleverTapAPI.createNotification(
-			ctx, payloadBundle
-		)
-		notificationViewed(getEventProperties(payloadBundle.toHashMap()))
-		return Result.success()
 	}
 }

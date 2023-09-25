@@ -178,7 +178,7 @@ dependencies {
 	implementation project(':blinkit-commons-code')
 	implementation project(':common-widgetized-ui-kit')
 	implementation(name: 'droid-flux', ext: 'aar')
-	implementation(name: 'MiPush_SDK_Client_5_1_1-G_3rd', ext: 'aar')
+	implementation(name: 'MiPush_SDK_Client_5_1_5-G_3rd', ext: 'aar')
 	implementation 'com.google.firebase:firebase-config-ktx:21.2.1'
 
 	// Core
@@ -278,7 +278,7 @@ dependencies {
 
 	// Test Libs
 	testImplementation 'junit:junit:4.13.2'
-    androidTestImplementation("androidx.test.ext:junit:${rootConfiguration.jUnitExtVersion}")
+	androidTestImplementation("androidx.test.ext:junit:${rootConfiguration.jUnitExtVersion}")
 	androidTestImplementation("androidx.test.espresso:espresso-core:${rootConfiguration.espressoVersion}")
 	implementation("androidx.profileinstaller:profileinstaller:${rootConfiguration.profileInstallerVersion}")
 
