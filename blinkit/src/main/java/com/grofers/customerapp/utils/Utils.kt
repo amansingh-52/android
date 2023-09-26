@@ -51,12 +51,11 @@ object Utils {
 		// 280150531
 		val visibleVersion = this % 10000000   // 0150531
 		val major = visibleVersion / 10000     // 015
-		val minor = (visibleVersion % 10000) / 10     // 053
-		val patch = (visibleVersion % 10)      // 1
+		val minor = ((visibleVersion % 10000) / 10)   // 053
+		val patch = (visibleVersion % 10)  // 1
 
-		return "v$major.$minor.$patch".trim('.', '0') // v15.53.1
+		return "v$major.$minor.$patch"  // v15.53.1
 	}
-
 
 	fun trackAppLaunchEvents() {
 		InteractionAnalytics.trackAction(hashMapOf(Constants.EVENT_NAME to AnalyticsEvent.AppLaunch.event))
