@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.profile.models
 
+import com.blinkit.blinkitCommonsKit.base.data.IconDataV2
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionBarItemData
@@ -37,11 +38,13 @@ data class SideMenuData(
 )
 
 data class SideBarItem(
-	@SerializedName("title") @Expose val title: TextData?, @SerializedName("tag") @Expose val tag: TagData?,
-	@SerializedName("deeplink") @Expose val deeplink: String?,
+	@SerializedName("title") @Expose val title: TextData?,
+	@SerializedName("tag") @Expose val tag: TagData?,
+	@SerializedName("deeplink") @Expose val deeplink: String? = null,
 	@SerializedName("click_action") @Expose val clickAction: ActionItemData?,
-	@SerializedName("icon") @Expose val iconData: IconData?
-): BaseTrackingData()
+	@SerializedName("icon") @Expose val iconData: IconData? = null,
+	@SerializedName("right_icon") @Expose val rightIcon: IconDataV2? = null
+): BaseTrackingData(),Serializable
 
 data class Section(
 	@SerializedName("type") @Expose val type: String?, @SerializedName("image") @Expose val image: ImageData?,
@@ -49,7 +52,7 @@ data class Section(
 	@SerializedName("tag") @Expose val tagData: TagData?,
 	@SerializedName("rating_snippet") @Expose val ratingSnippetItemData: RatingSnippetItemData? = null,
 	@SerializedName("click_action") @Expose val clickAction: ActionItemData?,
-	@SerializedName("items") @Expose val items: List<SideBarItem>?
+	@SerializedName("items") @Expose var items: List<SideBarItem>?
 ): BaseSnippetData()
 
 data class FooterData(
@@ -75,7 +78,7 @@ data class ProfileListingSectionData(
 
 data class ProfileListingItem(
 	val icon: IconData?, val title: TextData?, val tag: TagData?, val deeplink: String?,
-	val clickAction: ActionItemData?
+	val clickAction: ActionItemData?, val rightIcon: IconDataV2? = null,
 ): BaseTrackingData()
 
 // ZButtonItemData

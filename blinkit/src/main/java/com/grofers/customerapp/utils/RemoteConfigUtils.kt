@@ -1,6 +1,5 @@
 package com.grofers.customerapp.utils
 
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.deserializer.BlinkitGenericActionData
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeUploadFile.PrintCompressionConfigData
@@ -98,7 +97,8 @@ class RemoteConfigUtils {
 		get() = if (HostAppHelper.isLoggingEnabled()) {
 			PreferencesManager.get(APP_ICON, firebaseRemoteConfig?.getString(APP_ICON)).toAppIcon()
 		} else firebaseRemoteConfig?.getString(APP_ICON).toAppIcon()
-
+	val showInAppUpdate: Boolean?
+		get() =  firebaseRemoteConfig?.getBoolean(Parameters.SHOW_APP_UPDATE_IN_PROFILE)
 	val analyticsConfigCacheExpiryMillis: Long
 		get() = firebaseRemoteConfig?.getLong(Parameters.ANALYTICS_CONFIG_CACHE_EXPIRY_TIME_MILLIS)
 			?: AnalyticsInitConstants.defaultConfigExpiryTime
@@ -244,5 +244,6 @@ class RemoteConfigUtils {
 		const val IS_VIEW_CACHING_ENABLED = "is_view_caching_enabled"
 		const val APP_ICON = "app_icon"
 		const val VIEW_CACHE_ENABLED_PAGES = "view_cache_enabled_pages"
+		const val SHOW_APP_UPDATE_IN_PROFILE = "show_app_update_in_profile"
 	}
 }

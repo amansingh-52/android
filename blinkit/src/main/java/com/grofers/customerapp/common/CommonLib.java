@@ -248,6 +248,7 @@ public class CommonLib {
 		public static final String ACQUIRE_MEDIUM = "acquire_medium";
 
 		public static final String ADDRESS_LINE_FIRST = "address_line_first";
+
 	}
 
 	public static class DialogConstants {

@@ -14,40 +14,42 @@ import com.zomato.chatsdk.notification.ChatSdkNotificationUtil
 import com.zomato.commons.helpers.toBundle
 import timber.log.Timber
 
+private const val TAG = "FCM"
+
 class BlinkitFcmService: BaseFcmService() {
 
 	override fun onMessageReceived(remoteMessage: RemoteMessage) {
 		super.onMessageReceived(remoteMessage)
 
-		notificationPayload = HashMap(remoteMessage.data)
-		notificationBundle = notificationPayload.toBundle()
+		payloadMap = HashMap(remoteMessage.data)
+		payloadBundle = payloadMap.toBundle()
 
-		Timber.i("FCM Notification Received: $notificationPayload")
+		Timber.i("$TAG $payloadMap")
 
 		when {
-			NotificationUtil.isPayloadEmpty(notificationPayload) -> {
-				Timber.e(Throwable("fcm: isPayloadEmpty"))
+			NotificationUtil.isPayloadEmpty(payloadMap) -> {
+				Timber.e(Throwable("$TAG: isPayloadEmpty"))
 			}
-			NotificationUtil.isAppsflyerPayload(notificationBundle) -> {
-				Timber.i(Throwable("fcm: isAppsflyerPayload $notificationBundle"))
+			NotificationUtil.isAppsflyerPayload(payloadBundle) -> {
+				Timber.i("$TAG: isAppsflyerPayload $payloadBundle")
 			}
-			NotificationUtil.isCleverTapPayload(notificationBundle) -> {
-				Timber.i(Throwable("fcm: isCleverTapPayload $notificationBundle"))
-				ClevertapManager.handleNotification(notificationBundle)
+			NotificationUtil.isCleverTapPayload(payloadBundle) -> {
+				Timber.i("$TAG: isCleverTapPayload $payloadBundle")
+				ClevertapManager.handleNotification(remotePayload = remoteMessage)
 			}
-			NotificationUtil.isZomatoChatNotification(notificationPayload) -> {
-				Timber.i(Throwable("fcm: isZomatoChatNotification $notificationBundle"))
-				showZomatoChatNotification(notificationPayload)
+			NotificationUtil.isZomatoChatNotification(payloadMap) -> {
+				Timber.i("$TAG: isZomatoChatNotification $payloadBundle")
+				showZomatoChatNotification(payloadMap)
 			}
-			NotificationUtil.isNotValidPayload(notificationPayload) -> {
-				Timber.e(Throwable("fcm: isNotValidPayload $notificationBundle"))
+			NotificationUtil.isNotValidPayload(payloadMap) -> {
+				Timber.e(Throwable("$TAG: isNotValidPayload $payloadBundle"))
 			}
-			NotificationUtil.shouldShowNotification(notificationPayload) -> {
-				Timber.i(Throwable("fcm: shouldShowNotification $notificationBundle"))
-				showDefaultNotification(notificationPayload)
+			NotificationUtil.shouldShowNotification(payloadMap) -> {
+				Timber.i("$TAG: shouldShowNotification $payloadBundle")
+				showDefaultNotification(payloadMap)
 			}
 			else -> {
-				Timber.e(Throwable("fcm: Payload NoMatch $notificationBundle"))
+				Timber.e(Throwable("$TAG: Payload NoMatch $payloadBundle"))
 			}
 		}
 	}
@@ -92,7 +94,7 @@ class BlinkitFcmService: BaseFcmService() {
 
 		pendingIntent?.let {
 			val cancelNotificationIntent = Intent(context, CancelNotificationService::class.java)
-			context?.startService(cancelNotificationIntent)
+			context.startService(cancelNotificationIntent)
 			val cancelIntent = PendingIntent.getActivity(
 				context, 0, cancelNotificationIntent, NotificationUtil.getNotificationFlag
 			)

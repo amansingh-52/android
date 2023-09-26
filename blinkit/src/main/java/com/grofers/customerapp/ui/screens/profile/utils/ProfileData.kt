@@ -1,20 +1,22 @@
 package com.grofers.customerapp.ui.screens.profile.utils
 
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
+import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.R
-import com.grofers.customerapp.ui.screens.profile.models.ProfileBottomSection
-import com.grofers.customerapp.ui.screens.profile.models.ProfileBottomSectionItem
+import com.grofers.customerapp.appupdate.InAppUpdateUtils
 import com.grofers.customerapp.ui.screens.profile.models.ProfileListingItem
 import com.grofers.customerapp.ui.screens.profile.models.ProfileListingSectionData
 import com.grofers.customerapp.ui.screens.profile.models.ProfileSections
 import com.grofers.customerapp.ui.screens.profile.models.ProfileTagSection
 import com.grofers.customerapp.ui.screens.profile.models.Section
-import com.grofers.customerapp.ui.screens.profile.models.SideBarItem
 import com.grofers.customerapp.ui.screens.profile.models.SideMenuData
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionBarItemData
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarData
+import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment.Companion.ITEM_DEV_OPTIONS
 import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.customerapp.utils.Utils.displayVersionName
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.action.ActionItemData
@@ -27,21 +29,41 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 
 	private const val DEV_OPTIONS_TEXT = "Dev options"
 
-	fun create(data: SideMenuData): ProfileData {
+	fun create(data: SideMenuData, remoteConfigUtils: RemoteConfigUtils): ProfileData {
 		val sections = ArrayList<ProfileSections>()
-		data.actionBarItems?.apply {
+
+		val updatedData = updateSideMenuData(data, remoteConfigUtils)
+
+		updatedData.actionBarItems?.apply {
 			sections.add(getActionItems(this))
 		}
-		data.sections?.apply {
+		updatedData.sections?.apply {
 			sections.addAll(getSections(this))
 		}
-		data.bottomSections?.apply {
+		updatedData.bottomSections?.apply {
 			sections.addAll(getSections(this, true))
 		}
 		return ProfileData(sections)
 	}
 
-	fun getActionItems(data: List<ActionBarItemData>): ProfileSections {
+	private fun updateSideMenuData(data: SideMenuData, remoteConfigUtils: RemoteConfigUtils): SideMenuData {
+
+		data.sections?.forEach { section ->
+			section.items = section.items?.mapNotNull { item ->
+				when (item.title?.text) {
+					ProfileFragment.ITEM_APP_UPDATE_AVAILABLE -> {
+						if (isAppUpdateAvailable() && remoteConfigUtils.showInAppUpdate == true) item.apply {
+							tag?.tagText?.text = InAppUpdateUtils.availableAppVersionCode?.displayVersionName()
+						} else null
+					}
+					else -> item
+				}
+			}
+		}
+		return data
+	}
+
+	private fun getActionItems(data: List<ActionBarItemData>): ProfileSections {
 		if (LoginSignUpUtils.isUserLoggedIn()) {
 			return ProfileSections(
 				ACTION_ITEMS, ActionItemsBarData(data, bgColor = "#EDF4FF")
@@ -52,7 +74,7 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 		)
 	}
 
-	fun getSections(sections: List<Section>, addDevOptions: Boolean = false): List<ProfileSections> {
+	private fun getSections(sections: List<Section>, addDevOptions: Boolean = false): List<ProfileSections> {
 		val profileSections = ArrayList<ProfileSections>()
 		sections.forEach { section ->
 			if (section.items.isNullOrEmpty()) {
@@ -71,9 +93,9 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 				}
 			} else {
 				val items = mutableListOf<ProfileListingItem>()
-				section.items.mapTo(items) {
+				section.items?.mapTo(items) {
 					ProfileListingItem(
-						it.iconData, it.title, it.tag, it.deeplink, it.clickAction
+						it.iconData, it.title, it.tag, it.deeplink, it.clickAction, it.rightIcon
 					).apply {
 						trackingDataList = it.trackingDataList
 						cleverTapTrackingDataList = it.cleverTapTrackingDataList
@@ -101,12 +123,6 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 		)
 	}
 
-	fun getBottomSection(bottomSections: List<SideBarItem>): ProfileSections {
-		val items = mutableListOf<ProfileBottomSectionItem>()
-		bottomSections.mapTo(items) {
-			ProfileBottomSectionItem(it.title, it.clickAction)
-		}
-		return ProfileSections("section", ProfileBottomSection(items))
-	}
+	private fun isAppUpdateAvailable() = InAppUpdateUtils.availableAppVersionCode != null
 }
 }
