@@ -85,9 +85,16 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 		}
 	}
 
-	fun handleNotification(remotePayload: RemoteMessage? = null, payload: Map<String, String>? = null) {
+	fun checkAndHandleNotification(remotePayload: RemoteMessage? = null, payload: Map<String, String>? = null) {
 		val remotePayloadMap = payload?.toMutableMap() ?: remotePayload?.data?.toMutableMap() ?: mutableMapOf()
+		if (Build.VERSION.SDK_INT < Build.VERSION_CODES.P) {
+			handleNotification(remotePayloadMap = remotePayloadMap)
+		} else {
+			handleNotification(remotePayload, remotePayloadMap)
+		}
+	}
 
+	private fun handleNotification(remotePayload: RemoteMessage? = null, remotePayloadMap: MutableMap<String, String>) {
 		try {
 			if (remotePayloadMap.isEmpty()) {
 				Timber.e(Throwable("CT payload is empty"))
@@ -102,9 +109,11 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 					remotePayloadMap[BaseFcmService.CT_NOTIFICATION_DEEPLINK] =
 						NotificationUtil.getUpdatedDeeplink(remotePayloadMap)
 
+					var isNotificationEnqueued = false
 					if (remoteConfigUtils.isNotificationDeferEnabled) {
-						enqueueNotifications(remoteMessage = remotePayload, remotePayloadMap = remotePayloadMap.toMap())
-					} else {
+						isNotificationEnqueued = enqueueNotifications(remotePayload, remotePayloadMap.toMap())
+					}
+					if (isNotificationEnqueued.not()) {
 						triggerClevertapNotification(BlinkitApplication.getApplicationContext(), remotePayload)
 					}
 				}
@@ -155,31 +164,35 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 	private fun handlePushAmpNotifications(payload: Bundle?) {
 		try {
 			payload?.toStringMap()?.let {
-				handleNotification(payload = it)
+				checkAndHandleNotification(payload = it)
 			}
 		} catch (e: Exception) {
 			Timber.e(Throwable("handlePushAmpNotifications: $payload", e))
 		}
 	}
 
-	private fun enqueueNotifications(remoteMessage: RemoteMessage? = null, remotePayloadMap: Map<String, String>) {
+	private fun enqueueNotifications(
+		remoteMessage: RemoteMessage? = null, remotePayloadMap: Map<String, String>
+	): Boolean = try {
 		val delayForPNs = getDelayIntervalForPNs()
-		BlinkitApplication.getApplicationContext().let {
-			val data = Data.Builder()
+		val data = Data.Builder()
 
-			CommonUtils.serializeToString(remoteMessage)?.also { serializedPayload ->
-				data.putString(REMOTE_MESSAGE, serializedPayload)
-			} ?: run {
-				data.putAll(remotePayloadMap.toMap())
-			}
-
-			val notificationDeferWork = OneTimeWorkRequest
-				.Builder(NotificationDeferWorker::class.java)
-				.setInitialDelay(delayForPNs, TimeUnit.SECONDS)
-				.setInputData(data.build())
-				.build()
-			WorkManager.getInstance(it).enqueue(notificationDeferWork)
+		CommonUtils.serializeToString(remoteMessage)?.also { serializedPayload ->
+			data.putString(REMOTE_MESSAGE, serializedPayload)
+		} ?: run {
+			data.putAll(remotePayloadMap.toMap())
 		}
+
+		val notificationDeferWork = OneTimeWorkRequest
+			.Builder(NotificationDeferWorker::class.java)
+			.setInitialDelay(delayForPNs, TimeUnit.SECONDS)
+			.setInputData(data.build())
+			.build()
+		WorkManager.getInstance(BlinkitApplication.getApplicationContext()).enqueue(notificationDeferWork)
+		true
+	} catch (t: Throwable) {
+		Timber.e(t)
+		false
 	}
 
 	// To handle both pushTemplates and pushNotifications
