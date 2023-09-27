@@ -35,7 +35,7 @@ class BlinkitFcmService: BaseFcmService() {
 			}
 			NotificationUtil.isCleverTapPayload(payloadBundle) -> {
 				Timber.i("$TAG: isCleverTapPayload $payloadBundle")
-				ClevertapManager.handleNotification(remotePayload = remoteMessage)
+				ClevertapManager.checkAndHandleNotification(remotePayload = remoteMessage)
 			}
 			NotificationUtil.isZomatoChatNotification(payloadMap) -> {
 				Timber.i("$TAG: isZomatoChatNotification $payloadBundle")
