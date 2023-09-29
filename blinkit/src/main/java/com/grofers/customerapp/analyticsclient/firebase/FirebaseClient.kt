@@ -7,6 +7,10 @@ import com.grofers.blinkitanalytics.base.AnalyticsClient
 import com.grofers.blinkitanalytics.base.Destination
 import com.grofers.blinkitanalytics.events.models.EventConstants.Key.Global
 import com.grofers.blinkitanalytics.identification.CommonAnalyticsAttributes
+import com.grofers.customerapp.BuildConfig
+import com.grofers.customerapp.utils.AppInfoUtils.getAppInstalledList
+import com.grofers.quickdelivery.base.tracking.Constants.APP_INSTALLED
+import com.grofers.quickdelivery.base.tracking.Constants.FLAVOR
 import java.util.Locale
 
 class FirebaseClient(val context: Context): AnalyticsClient {
@@ -26,6 +30,14 @@ class FirebaseClient(val context: Context): AnalyticsClient {
 	override fun init() {
 		firebaseAnalytics = FirebaseAnalytics.getInstance(context)
 		firebaseEventCreator = FirebaseEventMapper()
+		setDefaultParameters()
+	}
+
+	private fun setDefaultParameters() {
+		firebaseAnalytics.setDefaultEventParameters(Bundle().apply {
+			putString(APP_INSTALLED, getAppInstalledList().joinToString(","))
+			putString(FLAVOR, BuildConfig.FLAVOR)
+		})
 	}
 
 	override fun screen(
@@ -59,7 +71,7 @@ class FirebaseClient(val context: Context): AnalyticsClient {
 		return eventName.lowercase(Locale.getDefault()).replace(" ", "_")
 	}
 
-	override fun login() {
+	override fun login(pTraits: CommonAnalyticsAttributes) {
 	}
 
 	override fun reset() {}

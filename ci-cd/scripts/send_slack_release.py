@@ -94,7 +94,7 @@ MESSAGE_TEMPLATE_END = """
                     "emoji": true
                 }},
                 "style": "primary",
-                "url": "https://redash-queries.grofers.com/dashboard/device-app-versions"
+                "url": "https://reports.grofer.io/dashboard/device-app-versions"
             }},
             {{
                 "type": "button",

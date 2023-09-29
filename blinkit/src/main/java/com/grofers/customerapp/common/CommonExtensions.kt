@@ -70,6 +70,8 @@ fun Bundle.toHashMap(): HashMap<String, Any?> {
 	return map
 }
 
+fun Bundle.toStringMap(): Map<String, String> = this.toHashMap().map { e -> e.key to e.value.toString() }.toMap()
+
 fun builderOneTimeRequest(clazz: Class<out ListenableWorker>): OneTimeWorkRequest {
 	return OneTimeWorkRequest.Builder(clazz).setConstraints(requiresInternet()).build()
 }

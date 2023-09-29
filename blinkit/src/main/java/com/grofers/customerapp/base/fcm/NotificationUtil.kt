@@ -62,18 +62,14 @@ object NotificationUtil {
 		return notificationBundle.containsKey("af-uinstall-tracking")
 	}
 
-	fun ignoreCTPayload(notificationBundle: Bundle): Boolean =
-		notificationBundle.getString(BaseFcmService.CT_NOTIFICATION_TITLE, "").isEmpty() || notificationBundle
-			.getString(BaseFcmService.CT_NOTIFICATION_BODY, "")
-			.isEmpty()
+	fun ignoreCTPayload(payload: Map<String, String>): Boolean =
+		payload[BaseFcmService.CT_NOTIFICATION_TITLE].isNullOrEmpty() || payload[BaseFcmService.CT_NOTIFICATION_BODY].isNullOrEmpty()
 
-	fun getUpdatedDeeplink(payloadMap: HashMap<String, Any?>): String {
-		var deeplink = payloadMap[BaseFcmService.CT_NOTIFICATION_DEEPLINK]
-		if (deeplink == null) {
-			deeplink = "$DEEPLINK_PROVIDER$deeplink"
-		}
+	fun getUpdatedDeeplink(payloadMap: Map<String, String>): String {
+		val deeplink =
+			payloadMap[BaseFcmService.CT_NOTIFICATION_DEEPLINK].takeIf { it.isNullOrEmpty() } ?: DEEPLINK_PROVIDER
 		val campaignId = payloadMap[BaseFcmService.CT_NOTIFICATION_CAMPAIGN_ID].toString()
-		val uriBuilder = Uri.parse(deeplink.toString()).buildUpon()
+		val uriBuilder = Uri.parse(deeplink).buildUpon()
 		uriBuilder.appendQueryParameter(BaseFcmService.CAMPAIGN_ID, campaignId)
 
 		return uriBuilder.build().toString()
