@@ -32,6 +32,8 @@ object Params {
 	const val QUERY_PARAM_IS_PIN_MOVED = "is_pin_moved"
 	const val CLIENT_ID = "client_id"
 	const val SOURCE = "source"
+	const val ALTERNATE_RECEIVER_NUMBER = "receiver_number"
+	const val ALTERNATE_RECEIVER_NAME = "receiver_name"
 }
 
 	/**

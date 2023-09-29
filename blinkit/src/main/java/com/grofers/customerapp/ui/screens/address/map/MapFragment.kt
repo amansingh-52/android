@@ -25,6 +25,7 @@ import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsKit.models.address.Coordinate
 import com.blinkit.blinkitCommonsKit.models.address.DisplayAddressModel
@@ -100,7 +101,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 
-	enum class MapClickSource { USE_MY_LOCATION, CONFIRM_LOCATION, ENTER_ADDRESS_DETAILS, SEARCH_BAR, CHANGE_CTA
+	enum class MapClickSource { USE_MY_LOCATION, CONFIRM_LOCATION, ENTER_ADDRESS_DETAILS, SEARCH_BAR, CHANGE_CTA, SEARCH_SUGGESTION
 	}
 
 	companion object {
@@ -495,6 +496,12 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 		)
 	}
 
+	private fun confirmLocationClicked() {
+		trackMapClick(MapClickSource.CONFIRM_LOCATION)
+		LocationHelper.onLocationChanged(_curAddress)
+		onAddressSelectionCompleted()
+	}
+
 	private fun setClickListeners() {
 		binding.mapLocalityView.buttonBgView.setOnClickListener {
 			when (_mapEntrySource) {
@@ -502,10 +509,12 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 					trackMapClick(MapClickSource.ENTER_ADDRESS_DETAILS)
 					openAddEditAddressBottomSheet()
 				}
+				MapEntrySource.SEARCH_SUGGESTION -> {
+					BlinkitCommonsKitInit.blinkitCommonsKitCallback.performActions(context, viewModel.locationInfoLd.value?.uiData?.actions)
+					confirmLocationClicked()
+				}
 				else -> {
-					trackMapClick(MapClickSource.CONFIRM_LOCATION)
-					LocationHelper.onLocationChanged(_curAddress)
-					onAddressSelectionCompleted()
+					confirmLocationClicked()
 				}
 			}
 		}

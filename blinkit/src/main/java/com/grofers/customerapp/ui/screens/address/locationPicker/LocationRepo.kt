@@ -12,6 +12,8 @@ import com.blinkit.blinkitCommonsKit.models.address.Polygon
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.api.BaseRepository
 import com.blinkit.blinkitCommonsKit.base.api.interfaces.RvListHolder
+import com.blinkit.blinkitCommonsKit.base.globalStore.formData.models.FormElement
+import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.FieldType
 import com.blinkit.blinkitCommonsKit.models.FormField
@@ -30,6 +32,7 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.typeheader.ImageTextSnippetData
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
+import com.blinkit.blinkitCommonsKit.utils.formData.FormDataUtils
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.libraries.places.api.net.FindAutocompletePredictionsResponse
@@ -50,6 +53,7 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.SaveAddr
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.ui.screens.ofse.view.OfseV2Fragment
 import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import com.zomato.commons.common.SingleLiveEvent
 import com.zomato.commons.helpers.getSafely
@@ -125,16 +129,30 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		if (locationInfoQuery.placeId?.isNotEmpty() == true) {
 			locationService.resetAutoCompleteSessionToken()
 		}
+		var alternateReceiverName: String? = null
+		var alternatePhoneNumber: String? = null
+		if (locationInfoQuery.addressId == null) {
+			val formData =
+				FormDataUtils.getFormRequestBody(formIds = listOf(OfseV2Fragment.OFSE_INPUT_BOTTOMSHEET_FORM_CLIENT))[OfseV2Fragment.OFSE_INPUT_BOTTOMSHEET_FORM_CLIENT]
+			alternateReceiverName =
+				(formData?.get(OfseV2Fragment.OFSE_INPUT_RECEIVER_NAME) as? FormElement)?.data as? String
+
+			alternatePhoneNumber =
+				(formData?.get(OfseV2Fragment.OFSE_INPUT_RECEIVER_NUMBER) as? FormElement)?.data as? String
+		}
+
 		val locationInfo = KeyValueCacheUtils.getLocationInfo() ?: run {
 			service.getLocationInfo(
-				locationInfoQuery.placeId,
-				locationInfoQuery.lat,
-				locationInfoQuery.lon,
-				locationInfoQuery.poi,
-				locationInfoQuery.addressId,
-				locationInfoQuery.title,
-				locationInfoQuery.description,
-				locationInfoQuery.isPinMoved
+				placeID = locationInfoQuery.placeId,
+				lat = locationInfoQuery.lat,
+				lon = locationInfoQuery.lon,
+				poi = locationInfoQuery.poi,
+				addressId = locationInfoQuery.addressId,
+				title = locationInfoQuery.title,
+				description = locationInfoQuery.description,
+				isPinMoved = locationInfoQuery.isPinMoved,
+				alternateReceiverName = alternateReceiverName,
+				alternateReceiverNumber = alternatePhoneNumber
 			)
 		}
 		KeyValueCacheUtils.removeKeyValueData(LOCATION_INFO)
