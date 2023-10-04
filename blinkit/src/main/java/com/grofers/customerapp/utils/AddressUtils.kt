@@ -16,6 +16,7 @@ import com.blinkit.blinkitCommonsKit.models.WidgetMeta
 import com.blinkit.blinkitCommonsKit.models.address.DisplayAddressModel
 import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
+import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
@@ -217,8 +218,7 @@ object AddressUtils {
 						showAddNewAddress = false,
 						focusKeyboardOnLaunch = true,
 						title = title
-					),
-					addressId = addressId?.toIntOrNull()
+					), addressId = addressId?.toIntOrNull()
 				)
 			}
 			AddressSelectionType.SOURCE_LOCATION_FETCHING_FAILURE -> {
@@ -550,7 +550,9 @@ object AddressUtils {
 					Constants.LONGITUDE to it.lon,
 					Constants.LABEL to it.labelId,
 					EventConstants.Key.ADDRESS_ID to it.id,
-					EventConstants.Key.SOURCE to com.grofers.blinkitanalytics.events.models.EventConstants.Key.Login.ZOMATO
+					EventConstants.Key.SOURCE to com.grofers.blinkitanalytics.events.models.EventConstants.Key.Login.ZOMATO,
+					EventConstants.Key.DEVICE_LAT to (AddressAndLocationHelper.currentDeviceLocation?.latitude ?: 0.0),
+					EventConstants.Key.DEVICE_LON to (AddressAndLocationHelper.currentDeviceLocation?.longitude ?: 0.0),
 				)
 			)
 		}
