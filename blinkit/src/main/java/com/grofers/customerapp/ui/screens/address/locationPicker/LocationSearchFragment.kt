@@ -166,7 +166,6 @@ class LocationSearchFragment: BaseBottomSheetFragment<LocationSearchFragmentBind
 		}
 
 		viewModel.apiFailureLd.observe(viewLifecycleOwner) {
-			dismiss()
 			when (it) {
 				is IOException -> showGrofersToast(getString(R.string.emptycases_no_internet))
 				else -> showGrofersToast(getString(R.string.something_went_wrong_try_again))
