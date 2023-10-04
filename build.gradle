@@ -113,9 +113,9 @@ ext {
 	roomVersion = '2.5.1'
 	lifecycleVersion = '2.4.1'
 	rudderVersion = '1.0.10'
-	cleverTapVersion = "4.7.0"
-	cleverTapPushTemplates = "1.0.1"
-	cleverTapXiaomiSdkVersion = "1.5.0"
+	cleverTapVersion = "5.2.0"
+	cleverTapPushTemplates = "1.1.0"
+	cleverTapXiaomiSdkVersion = "1.5.3"
 	branchVersion = '5.1.0'
 	placesVersion = '3.0.0'
 	gradleToolsVersion = '3.4.2'

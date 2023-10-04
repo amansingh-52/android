@@ -30,6 +30,9 @@ import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
 import com.blinkit.blinkitCommonsKit.ui.setCallback
 import com.blinkit.blinkitCommonsKit.ui.setToolbarTitle
 import com.blinkit.blinkitCommonsKit.ui.snippets.separator.SnippetSeparatorVR
+import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetDataType6
+import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetType6Interaction
+import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetViewRendererType6
 import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemVR
 import com.blinkit.blinkitCommonsKit.ui.spacing.SpacingHelper
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
@@ -71,6 +74,7 @@ import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.Profile
 import com.grofers.customerapp.ui.screens.profile.utils.ProfileBanner
 import com.grofers.customerapp.ui.screens.profile.utils.ProfileSpacingHelper
 import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
@@ -94,6 +98,7 @@ import com.zomato.ui.lib.utils.rv.viewrenderer.TextIconItemViewRenderer
 import com.zomato.ui.lib.utils.rv.viewrenderer.TextTagItemViewRenderer
 import dagger.hilt.android.AndroidEntryPoint
 import java.lang.ref.WeakReference
+import javax.inject.Inject
 import com.grofers.quickdelivery.base.tracking.Constants as TrackConstants
 
 @AndroidEntryPoint
@@ -101,6 +106,9 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 	ManageInstrumentInteractions by PaymentActionMapper, IntentHandler {
 
 	override lateinit var intentHandlerForResult: IntentHandlerForResult
+
+	@Inject
+	lateinit var remoteConfigUtils: RemoteConfigUtils
 
 	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentProfileBinding
 		get() = FragmentProfileBinding::inflate
@@ -122,7 +130,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 
 	private val viewModel: ProfileViewModel by lazy {
 		val supplier: Supplier<ProfileViewModel> = Supplier<ProfileViewModel> {
-			ProfileViewModel(ProfileRepository())
+			ProfileViewModel(ProfileRepository(remoteConfigUtils))
 		}
 		ViewModelProvider(
 			this, ViewModelProviderFactory(ProfileViewModel::class.java, supplier)
@@ -175,6 +183,18 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 			ZTextVR(),
 			ZTextViewItemVR(),
 			ProfileFooterVR(),
+			CrystalSnippetViewRendererType6(object : CrystalSnippetType6Interaction{
+				override fun onCrystalSnippetType6Clicked(data: CrystalSnippetDataType6?) {
+					super.onCrystalSnippetType6Clicked(data)
+					data?.clickAction?.let {
+					customAttributes[EventConstants.Key.CLICK_SOURCE] = "app update available"
+					InteractionAnalytics.trackClick(customAttributes)
+						ActionManager.performAction(
+							context.activity(), it
+						)
+					}
+				}
+			}),
 			ImageTextViewRendererType13(object: ZImageTextSnippetType13.ImageTextSnippetInteractionType13 {
 				override fun OnImageTextSnippetClicked13(data: ImageTextSnippetDataType13) {
 					data.clickAction?.let {
@@ -185,6 +205,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 			}),
 			TextIconItemViewRenderer(object: TextIconItemViewRenderer.TextIconItemInteraction {
 				override fun onItemClicked(data: TextListingData) {
+
 					when (data.title?.text) {
 						ITEM_ADDRESS_BOOK -> {
 							customAttributes[EventConstants.Key.CLICK_SOURCE] = "address book"
@@ -298,6 +319,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 		const val ITEM_RATE_US = "Rate us on the Play Store"
 		const val ITEM_ABOUT = "About us"
 		const val ITEM_LOGOUT = "Log out"
+		const val ITEM_APP_UPDATE_AVAILABLE = "App update available"
 		const val ITEM_FEEDING_INDIA_RECEIPT = "Get Feeding India receipt"
 		const val ITEM_SHARE_APP = "Share the app"
 		const val ITEM_YOUR_ORDERS = "Your orders"
@@ -306,6 +328,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 		const val TITLE_YOUR_INFORMATION = "YOUR INFORMATION"
 		const val ITEM_NOTIFICATION_PREFERENCES = "Notification preferences"
 		const val ITEM_DEV_OPTIONS = "Dev options"
+		const val APP_UPDATE_SOURCE_PROFILE = "Profile"
 
 		fun newInstance(bundle: Bundle?) = ProfileFragment().apply {
 			arguments = bundle ?: Bundle()

@@ -1,22 +1,34 @@
 package com.grofers.customerapp.ui.screens.profile.utils
 
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.BlinkitDeeplinkActionData
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData.Companion.getDefaultInAppUpdateConfigData
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData.Companion.getInAppUpdateActionItem
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.SnackBarData
+import com.blinkit.blinkitCommonsKit.models.LayoutConfig
+import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetDataType6
 import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextItemData
 import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemRendererData
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.configcall.ConfigCall.SHOW_FAVOURITES
 import com.grofers.customerapp.ui.screens.profile.models.ProfileBottomSection
+import com.grofers.customerapp.ui.screens.profile.models.ProfileListingItem
 import com.grofers.customerapp.ui.screens.profile.models.ProfileListingSectionData
 import com.grofers.customerapp.ui.screens.profile.models.ProfileTagSection
 import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItemsBarData
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterData
+import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment.Companion.ITEM_YOUR_FAVOURITE
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment.Companion.TITLE_YOUR_INFORMATION
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.sushilib.annotations.ColorName
+import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
+import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.action.ActionItemData
+import com.zomato.ui.atomiclib.data.image.Border
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
@@ -40,15 +52,22 @@ class CurateProfileData { companion object {
 				}
 
 				is ProfileListingSectionData -> {
-					result.add(getSectionHeading(data.title))
+					data.title?.text?.let {
+						result.add(getSectionHeading(data.title))
+					}
 					result.addAll(data.items.map {
-						TextListingData(
-							TextData(it.title?.text),
-							it.icon,
-							it.tag,
-							ActionItemData(actionData = BlinkitDeeplinkActionData(it.deeplink)),
-							null
-						)
+						if (it.title?.text == ProfileFragment.ITEM_APP_UPDATE_AVAILABLE) {
+							getInAppUpdateItem(it)
+						} else {
+							TextListingData(
+								TextData(it.title?.text),
+								it.icon,
+								it.tag,
+								ActionItemData(actionData = BlinkitDeeplinkActionData(it.deeplink)),
+								null
+							)
+						}
+
 					})
 					//TODO: REMOVE THIS ONCE PROFILE IS BE DRIVEN
 					if (data.title?.text == TITLE_YOUR_INFORMATION) {
@@ -115,4 +134,18 @@ class CurateProfileData { companion object {
 			)
 		)
 	}
+
+	private fun getInAppUpdateItem(item: ProfileListingItem) = CrystalSnippetDataType6(
+		title = item.title, leftIconData = item.icon, titleTag = item.tag, border = Border(
+			colors = arrayListOf(ColorData(ColorName.GREY, VariationType.VARIATION_200)), width = 1f
+		), corner = 12f, titleTagLayoutConfig = LayoutConfig(
+			marginLeft = 48
+		), rightIconData = item.rightIcon, clickAction = getInAppUpdateActionItem(
+			inAppUpdateData = InAppUpdateData(
+				config = getDefaultInAppUpdateConfigData(),
+				source = ProfileFragment.APP_UPDATE_SOURCE_PROFILE,
+				snackBarData = SnackBarData.getDefaultSnackBarData()
+			)
+		)
+	)
 }
