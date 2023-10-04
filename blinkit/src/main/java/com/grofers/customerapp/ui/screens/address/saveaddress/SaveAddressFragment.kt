@@ -29,6 +29,7 @@ import com.blinkit.blinkitCommonsKit.ui.interaction.BlinkitSnippetInteractionPro
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
 import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetDataType6
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
+import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
@@ -265,6 +266,8 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		properties[Constants.LONGITUDE] = _curAddress?.lon
 		properties[Constants.LABEL] = viewModel.getSelectedTagText()
 		properties[Constants.INVALID_IDS] = viewModel.getInvalidFields()
+		properties[EventConstants.Key.DEVICE_LAT] = AddressAndLocationHelper.currentDeviceLocation?.latitude ?: 0.0
+		properties[EventConstants.Key.DEVICE_LON] = AddressAndLocationHelper.currentDeviceLocation?.longitude ?: 0.0
 		InteractionAnalytics.trackClick(properties)
 	}
 
@@ -365,6 +368,8 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		properties[Constants.ADDRESS_TYPE] = viewModel.getSelectedAddressFlow()
 		properties[Constants.OLD_LOCALITY] = viewModel.initialHeuristics
 		properties[Constants.NEW_LOCALITY] = viewModel.getCurrentHeuristics()
+		properties[EventConstants.Key.DEVICE_LAT] = AddressAndLocationHelper.currentDeviceLocation?.latitude ?: 0.0
+		properties[EventConstants.Key.DEVICE_LON] = AddressAndLocationHelper.currentDeviceLocation?.longitude ?: 0.0
 		InteractionAnalytics.trackClick(properties)
 	}
 
