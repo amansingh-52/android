@@ -15,6 +15,7 @@ import com.blinkit.blinkitCommonsKit.base.api.interfaces.RvListHolder
 import com.blinkit.blinkitCommonsKit.base.globalStore.formData.models.FormElement
 import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
 import com.blinkit.blinkitCommonsKit.models.ApiParams
+import com.blinkit.blinkitCommonsKit.models.EmptyAddressException
 import com.blinkit.blinkitCommonsKit.models.FieldType
 import com.blinkit.blinkitCommonsKit.models.FormField
 import com.blinkit.blinkitCommonsKit.models.LocationTag
@@ -236,7 +237,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 				response.body()?.let { it1 ->
 					when (it1.addresses?.isNotEmpty()) {
 						true -> it.resumeWith(Result.success(it1))
-						false -> it.resumeWith(Result.failure(Throwable(LocationConstants.EMPTY_ADDRESS_LIST)))
+						false -> it.resumeWith(Result.failure(EmptyAddressException))
 						else -> {}
 					}
 					return

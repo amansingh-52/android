@@ -12,6 +12,7 @@ import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.rv.updater.SetClearItemsAdapterUpdater
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseRvDataHolderImpl
+import com.blinkit.blinkitCommonsKit.models.EmptyAddressException
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextItemData
 import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemRendererData
@@ -243,7 +244,7 @@ class LocationSearchVM(
 
 	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
 		throwable?.let {
-			when (throwable.message == LocationConstants.EMPTY_ADDRESS_LIST) {
+			when (throwable is EmptyAddressException) {
 				true -> {
 					_isListEmptyLd.value = true
 					universalListUpdateEvent.value = SetClearItemsAdapterUpdater(emptyList())
