@@ -133,7 +133,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		var alternatePhoneNumber: String? = null
 		if (locationInfoQuery.addressId == null) {
 			val formData =
-				FormDataUtils.getFormRequestBody(formIds = listOf(OfseFragment.OFSE_INPUT_BOTTOMSHEET_FORM_CLIENT))[OfseFragment.OFSE_INPUT_BOTTOMSHEET_FORM_CLIENT]
+				FormDataUtils.getFormRequestBody(formIds = listOf(OfseFragment.OFSE_INPUT_BOTTOMSHEET_FORM_LOCAL))[OfseFragment.OFSE_INPUT_BOTTOMSHEET_FORM_LOCAL]
 			alternateReceiverName =
 				(formData?.get(OfseFragment.OFSE_INPUT_RECEIVER_NAME) as? FormElement)?.data as? String
 

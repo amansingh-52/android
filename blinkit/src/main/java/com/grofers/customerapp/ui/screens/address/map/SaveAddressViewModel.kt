@@ -19,7 +19,6 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressTextFieldView
 import com.blinkit.blinkitCommonsKit.ui.snippets.typebuttonandicon.TextSnippetDataTypeButtonAndIcon
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
-import com.blinkit.blinkitCommonsKit.utils.formData.FormDataUtils
 import com.blinkit.blinkitCommonsKit.utils.permissions.PermissionRationaleData
 import com.blinkit.blinkitCommonsKit.utils.permissions.PermissionRationaleType
 import com.google.android.gms.maps.model.LatLng
@@ -27,8 +26,8 @@ import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.R
 import com.grofers.customerapp.ui.screens.address.common.models.LocationInfoQuery
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
+import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
-import com.grofers.quickdelivery.ui.screens.ofse.view.OfseFragment
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.radiobutton.RadioButtonLayoutData
@@ -113,7 +112,7 @@ class SaveAddressViewModel(
 			}
 			if (saveAddressResponse.success == true) {
 				saveAddressResponse.address?.let {
-					FormDataUtils.resetFormData(OfseFragment.OFSE_INPUT_BOTTOMSHEET_FORM_CLIENT)
+					CartDataProvider.resetOfseFormData()
 					_addEditAddressLd.postValue(it)
 				}
 			}
