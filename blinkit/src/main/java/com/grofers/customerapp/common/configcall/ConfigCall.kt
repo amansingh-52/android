@@ -134,14 +134,14 @@ object ConfigCall {
 		}
 	}
 
-	private fun shouldFetchFeedInParallelWithConfig(fetchConfigState: FetchConfigState) = fetchConfigState.isAppLaunchConfigState()
+	private fun shouldFetchFeedInParallelWithConfig(fetchConfigState: FetchConfigState) = fetchConfigState.isOldUserAppLaunchConfigState()
 
 	private fun shouldFetchAddressInConfig(fetchConfigState: FetchConfigState): Boolean {
 		return fetchConfigState in listOf(
 			FetchConfigState.PROFILE_LOGIN,
 			FetchConfigState.LOGOUT,
 			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS,
-			FetchConfigState.ONBOARDING_LOGIN,
+			FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN,
 			FetchConfigState.IN_SESSION_LOCATION_FETCH
 		)
 	}
