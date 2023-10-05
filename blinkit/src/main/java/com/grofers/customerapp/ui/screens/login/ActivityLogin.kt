@@ -284,7 +284,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 			)
 			intent.putExtra(
 				CommonLib.BundleConstants.FETCH_CONFIG_STATE, when (loginArgumentsModel.source) {
-					LoginEntrySource.APP_LAUNCH -> FetchConfigState.ONBOARDING_LOGIN
+					LoginEntrySource.APP_LAUNCH -> FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
 					else -> FetchConfigState.PROFILE_LOGIN
 				}
 			)
@@ -463,7 +463,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 				setResult(
 					RESULT_OK, Intent().putExtra(
 						CommonLib.BundleConstants.FETCH_CONFIG_STATE, when (loginArgumentsModel.source) {
-							LoginEntrySource.APP_LAUNCH -> FetchConfigState.ONBOARDING_LOGIN
+							LoginEntrySource.APP_LAUNCH -> FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
 							else -> FetchConfigState.PROFILE_LOGIN
 						}
 					)

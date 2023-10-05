@@ -124,19 +124,19 @@ class LocationSearchFragment: BaseBottomSheetFragment<LocationSearchFragmentBind
 		viewModel.addressSelectionEventLd.observe(viewLifecycleOwner) {
 			LocationHelper.onLocationChanged(it)
 			dismiss()
-			locationSelectedListener?.startFetchingConfig(fetchConfigState = FetchConfigState.ONBOARDING_LOCATION)
+			locationSelectedListener?.startFetchingConfig(fetchConfigState = FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOCATION)
 		}
 
 		viewModel.suggestionSelectionEventLd.observe(viewLifecycleOwner) {
 			LocationHelper.onLocationChanged(it)
 			dismiss()
-			locationSelectedListener?.startFetchingConfig(fetchConfigState = FetchConfigState.ONBOARDING_LOCATION)
+			locationSelectedListener?.startFetchingConfig(fetchConfigState = FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOCATION)
 		}
 
 		viewModel.deviceLocationInfoLd.observe(viewLifecycleOwner) {
 			LocationHelper.onLocationChanged(it)
 			dismiss()
-			locationSelectedListener?.startFetchingConfig(fetchConfigState = FetchConfigState.ONBOARDING_LOCATION)
+			locationSelectedListener?.startFetchingConfig(fetchConfigState = FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOCATION)
 		}
 
 		viewModel.progressViewLd.observe(viewLifecycleOwner) {
