@@ -28,7 +28,7 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.ui.screens.address.common.models.LocationInfoQuery
 import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
-import com.grofers.quickdelivery.ui.screens.ofse.view.OfseV2Fragment
+import com.grofers.quickdelivery.ui.screens.ofse.view.OfseFragment
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.radiobutton.RadioButtonLayoutData
@@ -113,7 +113,7 @@ class SaveAddressViewModel(
 			}
 			if (saveAddressResponse.success == true) {
 				saveAddressResponse.address?.let {
-					FormDataUtils.resetFormData(OfseV2Fragment.OFSE_INPUT_BOTTOMSHEET_FORM_CLIENT)
+					FormDataUtils.resetFormData(OfseFragment.OFSE_INPUT_BOTTOMSHEET_FORM_CLIENT)
 					_addEditAddressLd.postValue(it)
 				}
 			}

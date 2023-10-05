@@ -13,7 +13,6 @@ import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.api.BaseRepository
 import com.blinkit.blinkitCommonsKit.base.api.interfaces.RvListHolder
 import com.blinkit.blinkitCommonsKit.base.globalStore.formData.models.FormElement
-import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.EmptyAddressException
 import com.blinkit.blinkitCommonsKit.models.FieldType
@@ -55,7 +54,6 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.ui.screens.ofse.view.OfseFragment
-import com.grofers.quickdelivery.ui.screens.ofse.view.OfseV2Fragment
 import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import com.zomato.commons.common.SingleLiveEvent
 import com.zomato.commons.helpers.getSafely
@@ -135,12 +133,12 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		var alternatePhoneNumber: String? = null
 		if (locationInfoQuery.addressId == null) {
 			val formData =
-				FormDataUtils.getFormRequestBody(formIds = listOf(OfseFragment.OFSE_INPUT_BOTTOMSHEET_FORM_CLIENT))[OfseV2Fragment.OFSE_INPUT_BOTTOMSHEET_FORM_CLIENT]
+				FormDataUtils.getFormRequestBody(formIds = listOf(OfseFragment.OFSE_INPUT_BOTTOMSHEET_FORM_CLIENT))[OfseFragment.OFSE_INPUT_BOTTOMSHEET_FORM_CLIENT]
 			alternateReceiverName =
-				(formData?.get(OfseV2Fragment.OFSE_INPUT_RECEIVER_NAME) as? FormElement)?.data as? String
+				(formData?.get(OfseFragment.OFSE_INPUT_RECEIVER_NAME) as? FormElement)?.data as? String
 
 			alternatePhoneNumber =
-				(formData?.get(OfseV2Fragment.OFSE_INPUT_RECEIVER_NUMBER) as? FormElement)?.data as? String
+				(formData?.get(OfseFragment.OFSE_INPUT_RECEIVER_NUMBER) as? FormElement)?.data as? String
 		}
 
 		val locationInfo = KeyValueCacheUtils.getLocationInfo() ?: run {
