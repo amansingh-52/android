@@ -53,6 +53,7 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.SaveAddr
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.ui.screens.ofse.view.OfseFragment
 import com.grofers.quickdelivery.ui.screens.ofse.view.OfseV2Fragment
 import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import com.zomato.commons.common.SingleLiveEvent
@@ -133,7 +134,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		var alternatePhoneNumber: String? = null
 		if (locationInfoQuery.addressId == null) {
 			val formData =
-				FormDataUtils.getFormRequestBody(formIds = listOf(OfseV2Fragment.OFSE_INPUT_BOTTOMSHEET_FORM_CLIENT))[OfseV2Fragment.OFSE_INPUT_BOTTOMSHEET_FORM_CLIENT]
+				FormDataUtils.getFormRequestBody(formIds = listOf(OfseFragment.OFSE_INPUT_BOTTOMSHEET_FORM_CLIENT))[OfseV2Fragment.OFSE_INPUT_BOTTOMSHEET_FORM_CLIENT]
 			alternateReceiverName =
 				(formData?.get(OfseV2Fragment.OFSE_INPUT_RECEIVER_NAME) as? FormElement)?.data as? String
 
