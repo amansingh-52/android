@@ -16,6 +16,7 @@ import dagger.assisted.AssistedInject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
+import java.util.UUID
 
 @HiltWorker
 class RegistrationWorker @AssistedInject constructor(
@@ -32,6 +33,10 @@ class RegistrationWorker @AssistedInject constructor(
 				DeviceInfo.setAdvertisingId(adInfo.id)
 				DeviceInfo.setIsLimitTrackingEnabled(adInfo.isLimitAdTrackingEnabled)
 			}
+
+			DeviceInfo.setJumboAdvertisingId((adInfo?.id.takeIf { DeviceInfo.isAdvertisingIdValid(it) } ?: UUID
+				.randomUUID()
+				.toString()))
 
 			if (!sentToken) {
 				withContext(Dispatchers.IO + exceptionHandler) {

@@ -61,7 +61,7 @@ class AppsFlyerClient(val context: Context): AnalyticsClient {
 		}
 	}
 
-	override fun login() {
+	override fun login(pTraits: CommonAnalyticsAttributes) {
 	}
 
 	override fun reset() {

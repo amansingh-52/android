@@ -2,6 +2,59 @@
 	"side_menu_data": {
 		"sections": [
 			{
+				"items": [
+					{
+						"title": {
+							"text": "App update available"
+						},
+						"icon": {
+							"code": "e841",
+							"bg_color": {
+								"tint": "100",
+								"type": "grey"
+							},
+							"color": {
+								"tint": "500",
+								"type": "grey"
+							},
+							"font_size": "15"
+
+						},
+						"right_icon": {
+							"code": "e92f",
+							"color": {
+								"tint": "500",
+								"type": "grey"
+							},
+							"font_size": "700"
+						},
+						"tag": {
+							"title": {
+								"font": {
+									"size": "200",
+									"weight": "medium"
+								},
+								"color": {
+									"tint": "500",
+									"type": "teal"
+								}
+							},
+							"border_color": {
+								"tint": "100",
+								"type": "teal"
+							},
+							"corner_radius": 4,
+							"bg_color": {
+								"tint": "100",
+								"type": "teal"
+							},
+							"size" : "small",
+							"font_size": "18"
+						}
+					}
+				]
+			},
+			{
 				"title": {
 					"text": "YOUR INFORMATION"
 				},

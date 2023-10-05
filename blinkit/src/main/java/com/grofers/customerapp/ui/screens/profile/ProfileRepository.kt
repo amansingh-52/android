@@ -15,6 +15,7 @@ import com.grofers.customerapp.ui.screens.profile.utils.CurateProfileData
 import com.grofers.customerapp.ui.screens.profile.utils.ProfileBanner
 import com.grofers.customerapp.ui.screens.profile.utils.ProfileData
 import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.base.tracking.SnippetTrackingMeta
@@ -28,7 +29,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-class ProfileRepository @Inject constructor(): BaseRepository<ProfileResponse, ProfileApi>(ProfileApi::class.java) {
+class ProfileRepository @Inject constructor(private val remoteConfigUtils: RemoteConfigUtils): BaseRepository<ProfileResponse, ProfileApi>(ProfileApi::class.java) {
 
 	override suspend fun fetchPageDataFromApi(
 		apiParams: ApiParams?, forceRefresh: Boolean
@@ -42,7 +43,7 @@ class ProfileRepository @Inject constructor(): BaseRepository<ProfileResponse, P
 
 	override fun transformData(data: ProfileResponse): RvListHolder {
 		val transformItems: MutableList<UniversalRvData>? =
-			data.sideMenuData?.let { CurateProfileData().curateData(ProfileData.create(it)) }
+			data.sideMenuData?.let { CurateProfileData().curateData(ProfileData.create(it, remoteConfigUtils)) }
 		if (ProfileBanner.referralProperties != null && LoginSignUpUtils.isUserLoggedIn()) {
 			transformItems?.add(
 				0, getReferralBanner()
