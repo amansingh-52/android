@@ -319,7 +319,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				)
 				onLoginSuccess(
 					intent?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
-						?: FetchConfigState.ONBOARDING_LOGIN
+						?: FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
 				)
 			}
 
@@ -1071,7 +1071,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 			ActivityLogin.RESULT_LOGIN_SUCCESS -> {
 				onLoginSuccess(
 					intent?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
-						?: FetchConfigState.ONBOARDING_LOGIN
+						?: FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
 				)
 			}
 			ProfileActivity.RESULT_LOGIN_SUCCESSFUL -> {
@@ -1313,7 +1313,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		}
 		else -> super.handleAction(actionItem)
 	}
-
 
 	private fun Pair<SecondaryConfigData?, FetchConfigState>?.shouldFireAppLaunchTraitTracking() =
 		this?.second?.isAppLaunchConfigState() == true &&
