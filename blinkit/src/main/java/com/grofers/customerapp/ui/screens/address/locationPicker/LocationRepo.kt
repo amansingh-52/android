@@ -53,6 +53,7 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.SaveAddr
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.ui.screens.ofse.view.OfseFragment
 import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import com.zomato.commons.common.SingleLiveEvent
@@ -129,17 +130,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		if (locationInfoQuery.placeId?.isNotEmpty() == true) {
 			locationService.resetAutoCompleteSessionToken()
 		}
-		var alternateReceiverName: String? = null
-		var alternatePhoneNumber: String? = null
-		if (locationInfoQuery.addressId == null) {
-			val formData =
-				FormDataUtils.getFormRequestBody(formIds = listOf(OfseFragment.OFSE_INPUT_BOTTOMSHEET_FORM_LOCAL))[OfseFragment.OFSE_INPUT_BOTTOMSHEET_FORM_LOCAL]
-			alternateReceiverName =
-				(formData?.get(OfseFragment.OFSE_INPUT_RECEIVER_NAME) as? FormElement)?.data as? String
 
-			alternatePhoneNumber =
-				(formData?.get(OfseFragment.OFSE_INPUT_RECEIVER_NUMBER) as? FormElement)?.data as? String
-		}
+		val ofseData = CartDataProvider.getOfseContactData(locationInfoQuery.addressId)
 
 		val locationInfo = KeyValueCacheUtils.getLocationInfo() ?: run {
 			service.getLocationInfo(
@@ -151,8 +143,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 				title = locationInfoQuery.title,
 				description = locationInfoQuery.description,
 				isPinMoved = locationInfoQuery.isPinMoved,
-				alternateReceiverName = alternateReceiverName,
-				alternateReceiverNumber = alternatePhoneNumber
+				alternateReceiverName = ofseData?.receiverName,
+				alternateReceiverNumber = ofseData?.receiverPhone
 			)
 		}
 		KeyValueCacheUtils.removeKeyValueData(LOCATION_INFO)
