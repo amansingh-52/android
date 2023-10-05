@@ -12,7 +12,6 @@ import com.blinkit.blinkitCommonsKit.models.address.Polygon
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.api.BaseRepository
 import com.blinkit.blinkitCommonsKit.base.api.interfaces.RvListHolder
-import com.blinkit.blinkitCommonsKit.base.globalStore.formData.models.FormElement
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.EmptyAddressException
 import com.blinkit.blinkitCommonsKit.models.FieldType
@@ -32,7 +31,6 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.typeheader.ImageTextSnippetData
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
-import com.blinkit.blinkitCommonsKit.utils.formData.FormDataUtils
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.tasks.OnSuccessListener
 import com.google.android.libraries.places.api.net.FindAutocompletePredictionsResponse
@@ -54,7 +52,6 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.cart.CartDataProvider
-import com.grofers.quickdelivery.ui.screens.ofse.view.OfseFragment
 import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import com.zomato.commons.common.SingleLiveEvent
 import com.zomato.commons.helpers.getSafely
@@ -143,8 +140,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 				title = locationInfoQuery.title,
 				description = locationInfoQuery.description,
 				isPinMoved = locationInfoQuery.isPinMoved,
-				alternateReceiverName = ofseData?.receiverName,
-				alternateReceiverNumber = ofseData?.receiverPhone
+				receiverName = ofseData?.receiverName,
+				receiverNumber = ofseData?.receiverPhone
 			)
 		}
 		KeyValueCacheUtils.removeKeyValueData(LOCATION_INFO)

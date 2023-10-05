@@ -102,7 +102,7 @@ import com.grofers.blinkitanalytics.events.models.EventConstants as EventConstan
 @AndroidEntryPoint
 class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 
-	enum class MapClickSource { USE_MY_LOCATION, CONFIRM_LOCATION, ENTER_ADDRESS_DETAILS, SEARCH_BAR, CHANGE_CTA, SEARCH_SUGGESTION
+	enum class MapClickSource { USE_MY_LOCATION, CONFIRM_LOCATION, ENTER_ADDRESS_DETAILS, SEARCH_BAR, CHANGE_CTA
 	}
 
 	companion object {

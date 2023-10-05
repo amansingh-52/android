@@ -28,8 +28,8 @@ interface LocalityApi {
         @Query(ApiConstants.Params.QUERY_PARAM_TITLE) title: String?,
         @Query(ApiConstants.Params.QUERY_PARAM_DESCRIPTION) description: String?,
         @Query(ApiConstants.Params.QUERY_PARAM_IS_PIN_MOVED) isPinMoved: Boolean?,
-		@Query(ApiConstants.Params.ALTERNATE_RECEIVER_NAME) alternateReceiverName: String? = null,
-		@Query(ApiConstants.Params.ALTERNATE_RECEIVER_NUMBER) alternateReceiverNumber: String? = null,
+		@Query(ApiConstants.Params.RECEIVER_NAME) receiverName: String? = null,
+		@Query(ApiConstants.Params.RECEIVER_NUMBER) receiverNumber: String? = null,
 	): ApiLocationInfoResponse
 
 	@get:GET(Constants.GrofersApi.PATH_ADDRESSES_V4)
