@@ -26,12 +26,15 @@ import com.appsflyer.deeplink.DeepLinkResult
 import com.blinkit.appupdate.core.interfaces.AppUpdateListener
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsCode.common.address.models.locationPicker.LocationInfo
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
 import com.blinkit.blinkitCommonsKit.base.DialogLifecycleObserver
 import com.blinkit.blinkitCommonsKit.base.ILoadingStateNotifier
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.BlinkitActionKey
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData.Companion.getInAppUpdateActionItem
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.SnackBarData.Companion.getDefaultSnackBarData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateAeroBarVisibilityData
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHandler
@@ -316,7 +319,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				)
 				onLoginSuccess(
 					intent?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
-						?: FetchConfigState.ONBOARDING_LOGIN
+						?: FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
 				)
 			}
 
@@ -399,7 +402,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		PerformanceMonitoringManager.stopTrace(ApplicationEndToHomeOnCreate.NAME)
 		registerReceivers()
 		setUpViews()
-		inAppUpdateUtils.init(this)
 		try {
 			GlobalAppStore.getStore().addOwnerScopedStateModifier(
 				this, OneTimeIdentifierModifier()
@@ -877,6 +879,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		fetchReferralActions()
 		handleNativeDeeplink()
 		checkForUpdates(refreshConfigData.first)
+		setAvailableAppUpdateVersionCode(refreshConfigData.first)
 	}
 
 	private fun checkAndShowSearchAddressBottomSheet(
@@ -924,7 +927,20 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	}
 
 	private fun checkForUpdates(config: PrimaryConfigData) {
-		inAppUpdateUtils.checkForUpdate(config)
+
+		ActionManager.performAction(
+			context = this,
+			action = getInAppUpdateActionItem(
+				InAppUpdateData(
+					config = config.extractInAppUpdateConfigData(),
+					snackBarData = getDefaultSnackBarData()
+				)
+			)
+		)
+	}
+
+	private fun setAvailableAppUpdateVersionCode(config: PrimaryConfigData) {
+		inAppUpdateUtils.setAvailableAppVersionCode(config = config.extractInAppUpdateConfigData())
 	}
 
 	private fun isLoginScreenDeeplink(): Boolean {
@@ -1055,7 +1071,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 			ActivityLogin.RESULT_LOGIN_SUCCESS -> {
 				onLoginSuccess(
 					intent?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
-						?: FetchConfigState.ONBOARDING_LOGIN
+						?: FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
 				)
 			}
 			ProfileActivity.RESULT_LOGIN_SUCCESSFUL -> {
@@ -1297,7 +1313,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		}
 		else -> super.handleAction(actionItem)
 	}
-
 
 	private fun Pair<SecondaryConfigData?, FetchConfigState>?.shouldFireAppLaunchTraitTracking() =
 		this?.second?.isAppLaunchConfigState() == true &&

@@ -96,6 +96,7 @@ import com.zomato.ui.atomiclib.utils.setTextData
 import dagger.hilt.android.AndroidEntryPoint
 import payments.zomato.setVisibility
 import javax.inject.Inject
+import com.grofers.blinkitanalytics.events.models.EventConstants as EventConstant2
 
 @AndroidEntryPoint
 class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
@@ -243,7 +244,6 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 			binding.mapLocalityView.separator.visibility = View.INVISIBLE
 			binding.mapLocalityView.subtitle2.setVisibility(false)
 		}
-		updatePageAttributes()
 	}
 
 	private fun onMapLocationChange(newBundle: Bundle?) {
@@ -486,11 +486,12 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 
 	private fun trackMapClick(clickSource: MapClickSource) {
 		val eventName = getScreenType().screenName + EventConstants.Name.CLICKED_SUFFIX
-		InteractionAnalytics.trackClick(
+		InteractionAnalytics.trackClickWithEntrySource(
 			hashMapOf(
-				Pair(AnalyticsConstants.EVENT_NAME, eventName), Pair(
-					EventConstants.Key.EVENT_SOURCE_IDENTIFIER, clickSource
-				)
+				AnalyticsConstants.EVENT_NAME to eventName,
+				EventConstants.Key.EVENT_SOURCE_IDENTIFIER to clickSource.name,
+			), hashMapOf(
+				EventConstant2.Key.ENTRY_SOURCE_NAME to clickSource.name
 			)
 		)
 	}
@@ -963,8 +964,6 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 	override fun getCustomScreenProperties(): HashMap<String, Any?> {
 		return hashMapOf(
 			EventConstants.Key.ADDRESS_ID to (_curAddress?.id ?: AnalyticsDefaultValue.NUMBER.value),
-			EventConstants.Key.DEVICE_LAT to (AddressAndLocationHelper.currentDeviceLocation?.latitude ?: 0.0),
-			EventConstants.Key.DEVICE_LON to (AddressAndLocationHelper.currentDeviceLocation?.longitude ?: 0.0),
 			EventConstants.Key.STATE to getAddressState(_curAddress)
 		)
 	}

@@ -3,13 +3,14 @@ package com.grofers.customerapp.base.deeplink
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
+import com.grofers.blinkitanalytics.identification.model.AcquisitionModel
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.toHashMap
-import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME
 import com.grofers.customerapp.common.EventConstants as AppEventConstants
 
 object DeeplinkSourceManager {
@@ -33,34 +34,14 @@ object DeeplinkSourceManager {
 
 	fun handleDeeplink(deeplinkUrl: String) {
 		val properties = HashMap<String, String>()
-		addDeeplinkSourceParams(Uri.parse(deeplinkUrl), properties)
+		addAndTrackDeeplinkSourceParams(Uri.parse(deeplinkUrl), properties)
 		properties[DEEPLINK] = deeplinkUrl
-		saveSourceParams(properties)
 		sendDeeplinkFiredEvent(properties)
-	}
-
-	fun addDeeplinkSourceParams(deeplinkUri: Uri, properties: HashMap<String, String>) {
-		deeplinkUri.getQueryParameter(UTM_CAMPAIGN)?.let { properties[CAMPAIGN] = it }
-		deeplinkUri.getQueryParameter(UTM_MEDIUM)?.let { properties[MEDIUM] = it }
-		deeplinkUri.getQueryParameter(UTM_SOURCE)?.let { properties[SOURCE] = it }
-	}
-
-	fun saveSourceParams(properties: HashMap<String, String>) {
-		PreferencesManager.putString(
-			CommonLib.SharedPrefsKeys.ACQUIRE_CAMPAIGN, properties[CAMPAIGN]
-		)
-		PreferencesManager.putString(CommonLib.SharedPrefsKeys.ACQUIRE_SOURCE, properties[SOURCE])
-		PreferencesManager.putString(CommonLib.SharedPrefsKeys.ACQUIRE_MEDIUM, properties[MEDIUM])
-	}
-
-	fun sendDeeplinkFiredEvent(properties: HashMap<String, String>) {
-		properties["event_name"] = EventConstants.Name.DEEPLINK_FIRED
-		InteractionAnalytics.trackAction(properties as HashMap<String, Any?>)
 	}
 
 	fun notificationViewed(notificationTypeId: Int, properties: HashMap<String, Any?>) {
 		properties[NOTIFICATION_TYPE] = notificationTypeId
-		properties[Constants.EVENT_NAME] = AppEventConstants.Name.NOTIFICATION_VIEWED
+		properties[EVENT_NAME] = AppEventConstants.Name.NOTIFICATION_VIEWED
 		ImpressionAnalytics.viewShown(properties)
 	}
 
@@ -73,10 +54,35 @@ object DeeplinkSourceManager {
 			SENT_TIMESTAMP to notificationPayload[NOTIFICATION_SENT_TS],
 			NOTIFICATION_TYPE to notificationTypeId,
 			NOTIFICATION_ID to notificationPayload[NOTIFICATION_ID],
-			Constants.EVENT_NAME to AppEventConstants.Name.NOTIFICATION_CLICKED
+			EVENT_NAME to AppEventConstants.Name.NOTIFICATION_CLICKED
 		)
 		InteractionAnalytics.trackClick(properties)
 	}
 
 	fun isFromNotification(intent: Intent) = intent.getBooleanExtra(CommonLib.BundleConstants.FROM_NOTIFICATION, false)
+
+
+	private fun sendDeeplinkFiredEvent(properties: HashMap<String, String>) {
+		properties[EVENT_NAME] = EventConstants.Name.DEEPLINK_FIRED
+		InteractionAnalytics.trackAction(properties as HashMap<String, Any?>)
+	}
+
+	private fun addAndTrackDeeplinkSourceParams(deeplinkUri: Uri, properties: HashMap<String, String>) {
+
+		deeplinkUri.getQueryParameter(UTM_CAMPAIGN)?.let { properties[CAMPAIGN] = it }
+		deeplinkUri.getQueryParameter(UTM_MEDIUM)?.let { properties[MEDIUM] = it }
+		deeplinkUri.getQueryParameter(UTM_SOURCE)?.let { properties[SOURCE] = it }
+
+		updateAcquisitionParams(properties)
+
+	}
+
+	private fun updateAcquisitionParams(properties: HashMap<String, String>) {
+		BlinkitAnalyticsLibCommunicatorImpl.onAcquisitionAttributesChanged(
+			AcquisitionModel(
+				source = properties[SOURCE], campaign = properties[CAMPAIGN], medium = properties[MEDIUM]
+			)
+		)
+	}
+
 }
