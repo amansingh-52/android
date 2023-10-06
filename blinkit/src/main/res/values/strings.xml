@@ -200,6 +200,7 @@
 	<string name="aerobar_review_subtext_uploading">Uploading your review</string>
 	<string name="aerobar_review_subtext_uploaded">Review uploaded 👏</string>
 	<string name="aerobar_action_text_view">View</string>
+	<string name="something_went_wrong_subtitle">Please try again later.</string>
 
 	<string-array name="host_apps_flyer_app_links">
 		<item>@string/host_apps_flyer_blinkit</item>

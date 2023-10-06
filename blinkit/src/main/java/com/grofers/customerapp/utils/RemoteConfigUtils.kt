@@ -104,8 +104,6 @@ class RemoteConfigUtils {
 			?: AnalyticsInitConstants.defaultConfigExpiryTime
 	val isKarmaSdkEnabled: Boolean
 		get() = firebaseRemoteConfig?.getValue(Parameters.IS_KARMA_SDK_ENABLED)?.let {
-			// TODO: Remove after Karma SDK Debugging
-			Timber.i("Karma SDK Source: ${it.source}, Value: ${it.asString()}")
 			it.takeUnless { it.source == FirebaseRemoteConfig.VALUE_SOURCE_STATIC }
 		}?.asBoolean() ?: true
 	val isNotificationDeferEnabled: Boolean
