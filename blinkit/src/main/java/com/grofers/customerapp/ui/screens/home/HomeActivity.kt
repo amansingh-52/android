@@ -444,14 +444,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 		handleAppsflyerAppLink()
 		if (remoteConfigUtils.isKarmaSdkEnabled) {
-			// TODO: Remove after Karma SDK Debugging
-			Timber.i(
-				"Karma SDK Push Info Called Intent Deeplink: $intentDeeplink. App Restart on Error: $isAppRestartOnError. " + "Is from notification: ${
-					DeeplinkSourceManager.isFromNotification(
-						intent
-					)
-				}"
-			)
 			KarmaSdk.pushDeviceInfo()
 		}
 	}
