@@ -522,10 +522,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 	override fun onAttach(context: Context) {
 		super.onAttach(context)
 		intentHandlerForResult = IntentHandlerForResult(
-			key = this@ProfileFragment::class.simpleName,
-			registry = activity?.activityResultRegistry,
-			lifecycle = lifecycle,
-			resultHandlers = listOf(
+			registry = activity?.activityResultRegistry, lifecycle = lifecycle, resultHandlers = listOf(
 				PaymentIntentResultHandler(
 					WeakReference(activity), WeakReference(this@ProfileFragment)
 				)
