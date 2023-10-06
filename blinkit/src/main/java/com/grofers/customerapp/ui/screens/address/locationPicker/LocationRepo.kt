@@ -141,7 +141,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 				description = locationInfoQuery.description,
 				isPinMoved = locationInfoQuery.isPinMoved,
 				receiverName = ofseData?.receiverName,
-				receiverNumber = ofseData?.receiverPhone
+				receiverPhone = ofseData?.receiverPhone
 			)
 		}
 		KeyValueCacheUtils.removeKeyValueData(LOCATION_INFO)

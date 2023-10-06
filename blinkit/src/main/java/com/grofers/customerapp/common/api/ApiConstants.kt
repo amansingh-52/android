@@ -32,7 +32,7 @@ object Params {
 	const val QUERY_PARAM_IS_PIN_MOVED = "is_pin_moved"
 	const val CLIENT_ID = "client_id"
 	const val SOURCE = "source"
-	const val RECEIVER_NUMBER = "receiver_number"
+	const val RECEIVER_PHONE = "receiver_phone"
 	const val RECEIVER_NAME = "receiver_name"
 }
 
