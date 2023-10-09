@@ -25,7 +25,6 @@ import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
-import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsKit.models.address.Coordinate
 import com.blinkit.blinkitCommonsKit.models.address.DisplayAddressModel
@@ -75,6 +74,7 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.saveaddress.SaveAddressFragment
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
@@ -511,7 +511,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 					openAddEditAddressBottomSheet()
 				}
 				MapEntrySource.SEARCH_SUGGESTION -> {
-					BlinkitCommonsKitInit.blinkitCommonsKitCallback.performActions(context, viewModel.locationInfoLd.value?.uiData?.actions)
+					ActionManager.performActions(context, viewModel.locationInfoLd.value?.uiData?.actions)
 					confirmLocationClicked()
 				}
 				else -> {

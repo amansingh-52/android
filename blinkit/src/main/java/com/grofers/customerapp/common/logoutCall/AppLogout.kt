@@ -5,7 +5,6 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
-import com.blinkit.blinkitCommonsKit.utils.formData.FormDataUtils
 import com.blinkit.blinkitCommonsKit.utils.product.ProductUtils
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.identification.model.UserModel
@@ -51,7 +50,6 @@ object AppLogout {
 			)
 			FirebaseCrashLogger.setUserId("null")
 			FirebaseCrashLogger.setKey(CommonLib.SharedPrefsKeys.USER_ID, "null")
-			FormDataUtils.resetFormData()
 		}
 		return isLogoutSuccessful
 	}
