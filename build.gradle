@@ -122,7 +122,7 @@ ext {
 	paymentSDK = '3.3.0'
 	imageLoaderVersion = '1.5.1'
 	jumbo2Version = '2.4.7'
-	atomicUiKitVersion = '0.35.0'
+	atomicUiKitVersion = '0.35.0.1'
 	networkKitVersion = '0.17.4'
 	chatSdkVersion = '0.20.8'
 	sushiVersion = '1.2.4'
