@@ -93,8 +93,8 @@ import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.style.constants.ToolbarType
 import com.blinkit.commonWidgetizedUiKit.ui.view.fragment.CwFragment
 import com.blinkit.commonWidgetizedUiKit.ui.view.interfaces.PageIdProvider
+import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.extensions.setStatusBarType
 import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.interfaces.ICwPageLevelComponents
-import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.setStatusBarType
 import com.blinkit.commonWidgetizedUiKit.utils.getPageNameFromUrl
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.grofers.blinkitanalytics.InteractionAnalytics
