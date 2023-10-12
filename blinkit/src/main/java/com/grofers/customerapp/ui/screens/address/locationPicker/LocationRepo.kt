@@ -128,7 +128,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 			locationService.resetAutoCompleteSessionToken()
 		}
 
-		val ofseData = CartDataProvider.getOfseContactData(locationInfoQuery.addressId)
+		val receiverDetails = CartDataProvider.getOfseContactData(locationInfoQuery.addressId)
 
 		val locationInfo = KeyValueCacheUtils.getLocationInfo() ?: run {
 			service.getLocationInfo(
@@ -140,8 +140,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 				title = locationInfoQuery.title,
 				description = locationInfoQuery.description,
 				isPinMoved = locationInfoQuery.isPinMoved,
-				receiverName = ofseData?.receiverName,
-				receiverPhone = ofseData?.receiverPhone
+				receiverName = receiverDetails?.receiverName,
+				receiverPhone = receiverDetails?.receiverPhone
 			)
 		}
 		KeyValueCacheUtils.removeKeyValueData(LOCATION_INFO)
