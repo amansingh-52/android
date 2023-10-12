@@ -4,6 +4,7 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeUploadFile.PrintCompressionConfigData
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
+import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.google.gson.Gson
@@ -94,9 +95,13 @@ class RemoteConfigUtils {
 	val mapType: MapTypes
 		get() = MapTypes.GOOGLE_MAPS
 	val appIcon: AppIcon
-		get() = if (HostAppHelper.isLoggingEnabled()) {
-			PreferencesManager.get(APP_ICON, firebaseRemoteConfig?.getString(APP_ICON)).toAppIcon()
-		} else firebaseRemoteConfig?.getString(APP_ICON).toAppIcon()
+		get() = when {
+			BuildConfig.FLAVOR == HostAppFlavor.LIT.flavor -> AppIcon.getDefaultEnabledIcon()
+			HostAppHelper.isLoggingEnabled() -> PreferencesManager
+				.get(APP_ICON, firebaseRemoteConfig?.getString(APP_ICON))
+				.toAppIcon()
+			else -> firebaseRemoteConfig?.getString(APP_ICON).toAppIcon()
+		}
 	val showInAppUpdate: Boolean?
 		get() =  firebaseRemoteConfig?.getBoolean(Parameters.SHOW_APP_UPDATE_IN_PROFILE)
 	val analyticsConfigCacheExpiryMillis: Long
