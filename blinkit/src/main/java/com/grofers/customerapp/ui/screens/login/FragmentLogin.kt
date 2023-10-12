@@ -135,7 +135,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	private var zToken: String? = null
 
 	private val isLoginWithZEnabled by lazy {
-		!BuildConfig.DEBUG && (activity as? ActivityLogin)?.remoteConfigUtils?.isLoginWithZEnabled == true
+		BuildConfig.DEBUG.not() && (activity as? ActivityLogin)?.remoteConfigUtils?.isLoginWithZEnabled == true && LoginSignUpUtils.isLoginWithZEnabledFlavour()
 	}
 
 	private val zomatoConsentScreenLauncher =
