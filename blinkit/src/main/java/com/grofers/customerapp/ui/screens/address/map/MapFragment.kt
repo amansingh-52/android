@@ -511,7 +511,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 					openAddEditAddressBottomSheet()
 				}
 				MapEntrySource.SEARCH_SUGGESTION -> {
-					ActionManager.performActions(context, viewModel.locationInfoLd.value?.uiData?.actions)
+					ActionManager.performActions(context, viewModel.locationInfoLd.value?.uiData?.submitActions)
 					confirmLocationClicked()
 				}
 				else -> {
