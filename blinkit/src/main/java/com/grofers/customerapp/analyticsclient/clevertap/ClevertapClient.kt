@@ -32,7 +32,7 @@ class ClevertapClient(private val context: Context): AnalyticsClient {
 		pTraits: CommonAnalyticsAttributes,
 		tableNames: List<String>?
 	) {
-		// no-ops
+		clevertapInstance?.pushEvent(screenName, screenProperties)
 	}
 
 	override fun identify(pTraits: CommonAnalyticsAttributes) {
@@ -92,6 +92,6 @@ class ClevertapClient(private val context: Context): AnalyticsClient {
 	}
 
 	override fun flush() {
-//        clevertapInstance?.
+		// no op
 	}
 }
