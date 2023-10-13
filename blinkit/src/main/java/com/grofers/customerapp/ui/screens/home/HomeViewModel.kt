@@ -26,8 +26,6 @@ import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarHelperV2
 import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarData
 import com.grofers.customerapp.utils.RemoteConfigUtils
-import com.grofers.quickdelivery.base.cart.CartDataProvider
-import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.store.informationStripRuleset.actions.InformationStripRulesAction
 import com.zomato.commons.common.SingleLiveEvent
 import com.zomato.ui.atomiclib.data.action.ActionItemData
@@ -76,8 +74,8 @@ class HomeViewModel @Inject constructor(): BaseViewModel() {
 				ConfigCall.fetchPrimaryConfigAndFeed(fetchConfigState, selectedAddress)
 			}
 			viewModelScope.launch(apiCoroutineContext) {
-				ConfigCall.fetchSecondaryConfig(fetchConfigState,
-					PreferencesManager.get(CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS, "0")
+				ConfigCall.fetchSecondaryConfig(
+					fetchConfigState, PreferencesManager.get(CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS, "0")
 				)
 			}
 		}
@@ -105,17 +103,13 @@ class HomeViewModel @Inject constructor(): BaseViewModel() {
 	}
 
 	fun onAeroBarShown() {
-		val action = InformationStripRulesAction.UpdateInfoStripData(
-			isAeroBarVisible = true, cartId = CartDataProvider.getCartId()
-		)
+		val action = InformationStripRulesAction.UpdateInfoStripData(isAeroBarVisible = true)
 		globalStore.dispatch(action)
 		_aerobarVisibilityLD.value = true
 	}
 
 	fun onAeroBarHidden() {
-		val action = InformationStripRulesAction.UpdateInfoStripData(
-			isAeroBarVisible = false, cartId = CartDataProvider.getCartId()
-		)
+		val action = InformationStripRulesAction.UpdateInfoStripData(isAeroBarVisible = false)
 		globalStore.dispatch(action)
 		_aerobarVisibilityLD.value = false
 	}

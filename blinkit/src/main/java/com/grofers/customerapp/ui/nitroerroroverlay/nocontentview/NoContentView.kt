@@ -20,7 +20,6 @@ import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
-import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.INVALID_INT
 import com.zomato.ui.atomiclib.utils.dpToPX
@@ -81,7 +80,7 @@ class NoContentView @JvmOverloads constructor(
 			NoContentViewType.TYPE_SOMETHING_WRONG -> {
 				ncvData.imageDrawableId = R.drawable.server_error
 				ncvData.titleTextId = R.string.something_went_wrong
-				ncvData.subtitleTextId = R.string.emptycases_no_internet
+				ncvData.subtitleTextId = R.string.something_went_wrong_subtitle
 				ncvData.textButtonTextId = R.string.try_again
 			}
 			NoContentViewType.TYPE_EMPTY_CONTENT -> {

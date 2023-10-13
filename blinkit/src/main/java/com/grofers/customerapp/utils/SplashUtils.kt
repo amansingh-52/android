@@ -14,7 +14,6 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.ActivityWindowUtil.hideStatusAndNavigationBars
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.setConstraints
-import com.bumptech.glide.Glide
 import com.bumptech.glide.load.DataSource
 import com.bumptech.glide.load.engine.GlideException
 import com.bumptech.glide.request.RequestListener
@@ -32,6 +31,7 @@ import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.dpToPX
 import com.zomato.ui.atomiclib.utils.setLayoutSize
 import com.zomato.ui.atomiclib.utils.setTextData
+import com.zomato.zimageloader.GlideApp
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -77,7 +77,7 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 				File("${applicationContext.filesDir}/${SPLASH_ADS}/${activeSplashAd?.image?.url.hashCode()}.webp")
 			if (file.exists().not()) return@launch
 
-			Glide.with(applicationContext).asBitmap().load(file).listener(object: RequestListener<Bitmap> {
+			GlideApp.with(applicationContext).asBitmap().load(file).listener(object: RequestListener<Bitmap> {
 				override fun onResourceReady(
 					resource: Bitmap?,
 					model: Any?,

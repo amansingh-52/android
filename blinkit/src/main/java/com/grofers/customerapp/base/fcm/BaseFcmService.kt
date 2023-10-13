@@ -32,6 +32,8 @@ import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.zimageloader.ZImageLoader
 import timber.log.Timber
 
+internal const val FCM_TAG = "FCM"
+
 abstract class BaseFcmService: FirebaseMessagingService() {
 
 	protected val context: Context = BlinkitApplication.getApplicationContext()
@@ -148,12 +150,12 @@ abstract class BaseFcmService: FirebaseMessagingService() {
 
 	override fun onNewToken(newToken: String) {
 		super.onNewToken(newToken)
-		Timber.i("Firebase on new Token $newToken")
+		Timber.tag(FCM_TAG).i("Firebase on new Token $newToken")
 	}
 
 	override fun onDestroy() {
 		super.onDestroy()
-		Timber.i("fcm_test: onDestroy")
+		Timber.tag(FCM_TAG).i("onDestroy")
 	}
 
 	companion object {
@@ -184,7 +186,7 @@ abstract class BaseFcmService: FirebaseMessagingService() {
 		fun initFcm(context: Context?, onUserStatusChange: Boolean = false) {
 			FirebaseMessaging.getInstance().token.addOnCompleteListener { task: Task<String> ->
 				if (!task.isSuccessful) {
-					Timber.e(Throwable("getInstanceId failed"))
+					Timber.tag(FCM_TAG).e(Throwable("FCM: Token Fetch Failed"))
 					return@addOnCompleteListener
 				}
 
@@ -199,7 +201,7 @@ abstract class BaseFcmService: FirebaseMessagingService() {
 		fun updateFCMToken(context: Context?, regToken: String?) {
 			try {
 				if (regToken?.isNotEmpty() == true) {
-					Timber.e(Throwable("Registration ID received : $regToken"))
+					Timber.tag(FCM_TAG).i("Registration ID received : $regToken")
 					val isNewRegIdStored = DeviceInfo.storeRegistrationId(regToken)
 					val isUpdatedAppVersionStored = DeviceInfo.storeAppVersion(BuildConfig.VERSION_NAME)
 					val isTokenSentToServer = DeviceInfo.getIsTokenSentToServer()
@@ -207,7 +209,7 @@ abstract class BaseFcmService: FirebaseMessagingService() {
 					ClevertapManager.registerPushNotification(regToken)
 
 					if (isNewRegIdStored || isUpdatedAppVersionStored || !isTokenSentToServer) {
-						Timber.e(Throwable("updating fcm token"))
+						Timber.tag(FCM_TAG).i("Updating Token")
 						context?.let {
 							DeviceInfo.storeIsTokenSentToServer(false)
 							WorkManager.getInstance(it).beginUniqueWork(
@@ -217,11 +219,11 @@ abstract class BaseFcmService: FirebaseMessagingService() {
 							).enqueue()
 						}
 					} else {
-						Timber.e(Throwable("token already updated"))
+						Timber.tag(FCM_TAG).i("Token Already Updated")
 					}
 				}
 			} catch (e: Exception) {
-				Timber.e(e)
+				Timber.tag(FCM_TAG).e(e)
 			}
 		}
 	}

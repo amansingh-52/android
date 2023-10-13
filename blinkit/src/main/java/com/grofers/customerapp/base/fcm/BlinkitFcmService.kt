@@ -14,8 +14,6 @@ import com.zomato.chatsdk.notification.ChatSdkNotificationUtil
 import com.zomato.commons.helpers.toBundle
 import timber.log.Timber
 
-private const val TAG = "FCM"
-
 class BlinkitFcmService: BaseFcmService() {
 
 	override fun onMessageReceived(remoteMessage: RemoteMessage) {
@@ -24,32 +22,32 @@ class BlinkitFcmService: BaseFcmService() {
 		payloadMap = HashMap(remoteMessage.data)
 		payloadBundle = payloadMap.toBundle()
 
-		Timber.i("$TAG $payloadMap")
+		Timber.tag(FCM_TAG).i("$payloadMap")
 
 		when {
 			NotificationUtil.isPayloadEmpty(payloadMap) -> {
-				Timber.e(Throwable("$TAG: isPayloadEmpty"))
+				Timber.tag(FCM_TAG).e(Throwable("isPayloadEmpty"))
 			}
 			NotificationUtil.isAppsflyerPayload(payloadBundle) -> {
-				Timber.i("$TAG: isAppsflyerPayload $payloadBundle")
+				Timber.tag(FCM_TAG).i("isAppsflyerPayload $payloadBundle")
 			}
 			NotificationUtil.isCleverTapPayload(payloadBundle) -> {
-				Timber.i("$TAG: isCleverTapPayload $payloadBundle")
+				Timber.tag(FCM_TAG).i("isCleverTapPayload $payloadBundle")
 				ClevertapManager.checkAndHandleNotification(remotePayload = remoteMessage)
 			}
 			NotificationUtil.isZomatoChatNotification(payloadMap) -> {
-				Timber.i("$TAG: isZomatoChatNotification $payloadBundle")
+				Timber.tag(FCM_TAG).i("isZomatoChatNotification $payloadBundle")
 				showZomatoChatNotification(payloadMap)
 			}
 			NotificationUtil.isNotValidPayload(payloadMap) -> {
-				Timber.e(Throwable("$TAG: isNotValidPayload $payloadBundle"))
+				Timber.tag(FCM_TAG).e(Throwable("isNotValidPayload $payloadBundle"))
 			}
 			NotificationUtil.shouldShowNotification(payloadMap) -> {
-				Timber.i("$TAG: shouldShowNotification $payloadBundle")
+				Timber.tag(FCM_TAG).i("shouldShowNotification $payloadBundle")
 				showDefaultNotification(payloadMap)
 			}
 			else -> {
-				Timber.e(Throwable("$TAG: Payload NoMatch $payloadBundle"))
+				Timber.tag(FCM_TAG).e(Throwable("Payload NoMatch $payloadBundle"))
 			}
 		}
 	}
@@ -72,7 +70,7 @@ class BlinkitFcmService: BaseFcmService() {
 				)
 			}
 		} catch (e: Exception) {
-			Timber.e(Throwable("ZomatoChatNotification ${e.message}"))
+			Timber.tag(FCM_TAG).e(Throwable("ZomatoChatNotification ${e.message}"))
 		}
 	}
 
