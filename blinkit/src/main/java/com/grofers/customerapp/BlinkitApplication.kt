@@ -134,6 +134,7 @@ import com.zomato.ui.lib.init.UIKit
 import com.zomato.zimageloader.CrossFadeConfig
 import com.zomato.zimageloader.GlideApp
 import com.zomato.zimageloader.NetworkClientCommunicator
+import com.zomato.zimageloader.ZImageLoader
 import dagger.hilt.EntryPoint
 import dagger.hilt.EntryPoints
 import dagger.hilt.InstallIn
@@ -205,7 +206,6 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				add { initTransformersAndDependents() }
 				add { initAnalyticsAndDependents() }
 				add { initUserDataAndDependents() }
-				add { initSplashPrefetch() }
 				add { initCrashlyticsAndAnalyticsKeys() }
 				add { initPlaces() }
 				add { initLeakCanary() }
@@ -495,9 +495,20 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 		initDevicePerformanceManager()
 
-		UIKit.initialize(this, QuickDeliveryLib.getUIKitBridgeProvider(UIKitBridgeProviderImpl))
+		ZImageLoader.initialise(this)
 
-		QuickDeliveryLib.initUIKitAndDependents()
+		runBlocking {
+			mutableListOf<suspend () -> Unit>().apply {
+				add {
+					UIKit.initialize(
+						this@BlinkitApplication, QuickDeliveryLib.getUIKitBridgeProvider(UIKitBridgeProviderImpl)
+					)
+
+					QuickDeliveryLib.initUIKitAndDependents()
+				}
+				add { initSplashPrefetch() }
+			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.joinAll()
+		}
 
 		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.UI_KIT)
 	}
@@ -649,8 +660,6 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 	private fun initKarmaSdk() {
 		if (remoteConfigUtils.isKarmaSdkEnabled) {
-			// TODO: Remove after Karma SDK Debugging
-			Timber.i("Karma SDK Init Called")
 			KarmaSdk.initialise(KarmaSdkBridgeImpl())
 		}
 	}
@@ -698,10 +707,11 @@ class BlinkitApplication: Application(), Configuration.Provider,
 	private fun fetchFirebaseInstanceId() {
 		FirebaseAnalytics.getInstance(this).appInstanceId.addOnCompleteListener { task ->
 			if (task.isSuccessful) {
-				task.result?.takeIf { PreferencesManager.get(Constants.FIREBASE_APP_INSTANCE_ID, null) != it }?.let {
+				val firebaseInstanceId = PreferencesManager.get(Constants.FIREBASE_APP_INSTANCE_ID, null)
+				task.result?.takeIf { firebaseInstanceId != it }?.let {
 					PreferencesManager.putString(Constants.FIREBASE_APP_INSTANCE_ID, it)
-				} ?: run {
-					Timber.e(Throwable("userPseudoId is null"))
+				} ?: takeIf { firebaseInstanceId.isEmpty() }?.run {
+					Timber.e(Throwable("Firebase App Instance ID not found"))
 				}
 			}
 		}

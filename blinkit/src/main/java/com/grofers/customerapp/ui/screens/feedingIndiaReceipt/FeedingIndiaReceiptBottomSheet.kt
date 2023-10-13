@@ -393,7 +393,7 @@ class FeedingIndiaReceiptBottomSheet :
                     ZTextViewType.MEDIUM_300, header
                 )
             )
-            setBackgroundColor(ResourceUtils.getColor(header?.bg_color))
+            setBackgroundColor(ResourceUtils.getColor(header?.bgColorHex))
         }
     }
 
