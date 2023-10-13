@@ -6,7 +6,6 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.BaseWidgetData
 import com.blinkit.blinkitCommonsKit.models.Pagination
-import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.utils.BlinkitUniversalTransformer
 import com.grofers.quickdelivery.ui.WidgetConstants.TYPE_WALLET_DETAIL
@@ -34,8 +33,8 @@ class WalletRepository: BaseRepository<WalletResponse, WalletApi>(WalletApi::cla
 		)
 	}
 
-	override suspend fun fetchNextPageDataFromApi(pagination: Pagination): WalletResponse {
-		return service.loadNextWalletResponse(pagination.nextUrl.orEmpty())
+	override suspend fun fetchNextPageDataFromApi(apiParams: ApiParams): WalletResponse {
+		return service.loadNextWalletResponse(apiParams.url.orEmpty())
 	}
 
 	override fun transformData(data: WalletResponse): RvListHolder {
