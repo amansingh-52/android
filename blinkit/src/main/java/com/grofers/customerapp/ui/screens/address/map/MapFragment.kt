@@ -74,6 +74,7 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.saveaddress.SaveAddressFragment
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
@@ -496,6 +497,12 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 		)
 	}
 
+	private fun confirmLocationClicked() {
+		trackMapClick(MapClickSource.CONFIRM_LOCATION)
+		LocationHelper.onLocationChanged(_curAddress)
+		onAddressSelectionCompleted()
+	}
+
 	private fun setClickListeners() {
 		binding.mapLocalityView.buttonBgView.setOnClickListener {
 			when (_mapEntrySource) {
@@ -503,10 +510,12 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 					trackMapClick(MapClickSource.ENTER_ADDRESS_DETAILS)
 					openAddEditAddressBottomSheet()
 				}
+				MapEntrySource.SEARCH_SUGGESTION -> {
+					ActionManager.performActions(context, viewModel.locationInfoLd.value?.uiData?.submitActions)
+					confirmLocationClicked()
+				}
 				else -> {
-					trackMapClick(MapClickSource.CONFIRM_LOCATION)
-					LocationHelper.onLocationChanged(_curAddress)
-					onAddressSelectionCompleted()
+					confirmLocationClicked()
 				}
 			}
 		}

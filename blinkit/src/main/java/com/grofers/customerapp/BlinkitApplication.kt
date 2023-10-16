@@ -396,7 +396,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			}
 
 			override fun onAddressChanged() {
-				CartDataProvider.resetOfseContactId()
+				CartDataProvider.handleOfseOnAddressChange()
 			}
 
 			override fun getViewCacheEnabledPages(): List<String>? = remoteConfigUtils.viewCacheEnabledPages

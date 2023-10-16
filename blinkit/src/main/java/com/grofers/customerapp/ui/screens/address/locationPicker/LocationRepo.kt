@@ -51,6 +51,7 @@ import com.grofers.customerapp.ui.screens.address.locationPicker.models.SaveAddr
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import com.zomato.commons.common.SingleLiveEvent
 import com.zomato.commons.helpers.getSafely
@@ -126,16 +127,21 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		if (locationInfoQuery.placeId?.isNotEmpty() == true) {
 			locationService.resetAutoCompleteSessionToken()
 		}
+
+		val receiverDetails = CartDataProvider.getOfseContactData(locationInfoQuery.addressId)
+
 		val locationInfo = KeyValueCacheUtils.getLocationInfo() ?: run {
 			service.getLocationInfo(
-				locationInfoQuery.placeId,
-				locationInfoQuery.lat,
-				locationInfoQuery.lon,
-				locationInfoQuery.poi,
-				locationInfoQuery.addressId,
-				locationInfoQuery.title,
-				locationInfoQuery.description,
-				locationInfoQuery.isPinMoved
+				placeID = locationInfoQuery.placeId,
+				lat = locationInfoQuery.lat,
+				lon = locationInfoQuery.lon,
+				poi = locationInfoQuery.poi,
+				addressId = locationInfoQuery.addressId,
+				title = locationInfoQuery.title,
+				description = locationInfoQuery.description,
+				isPinMoved = locationInfoQuery.isPinMoved,
+				receiverName = receiverDetails?.receiverName,
+				receiverPhone = receiverDetails?.receiverPhone
 			)
 		}
 		KeyValueCacheUtils.removeKeyValueData(LOCATION_INFO)
