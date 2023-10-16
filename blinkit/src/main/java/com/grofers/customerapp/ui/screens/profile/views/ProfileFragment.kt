@@ -386,6 +386,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 							ncvTextButtonRefreshClickListener = OnButtonClickListener {
 								viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
 							}
+							ncvData.screenType = it.screenType
 						})
 					}
 				}
@@ -404,6 +405,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 							ncvTextButtonRefreshClickListener = OnButtonClickListener {
 								viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
 							}
+							ncvData.screenType = it.screenType
 						})
 					}
 				}

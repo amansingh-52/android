@@ -7,6 +7,7 @@ import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.viewmodel.interfaces.IScreenTypeProvider
 import com.blinkit.blinkitCommonsKit.models.PageMeta
 import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
@@ -21,7 +22,7 @@ import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class ImportAddressVM(private val repo: ImportAddressRepo): BaseViewModel() {
+class ImportAddressVM(private val repo: ImportAddressRepo): BaseViewModel(), IScreenTypeProvider {
 
 	val responseLd: LiveData<AddressList>
 		get() = _responseLd
@@ -46,12 +47,12 @@ class ImportAddressVM(private val repo: ImportAddressRepo): BaseViewModel() {
 
 	fun fetchInitialData() {
 		viewModelScope.launch(apiCoroutineContext) {
-			_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.LOADING(ScreenType.IMPORT_ADDRESS))
+			_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.LOADING(getScreenType()))
 			val data = repo.getImportedAddresses()
 			if (data.addresses.isNullOrEmpty()) {
-				_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.EMPTY(ScreenType.IMPORT_ADDRESS))
+				_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.EMPTY(getScreenType()))
 			} else {
-				_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(ScreenType.IMPORT_ADDRESS))
+				_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
 			}
 			_pageTrackingMetaLd.postValue(
 				PageMeta(
@@ -97,7 +98,7 @@ class ImportAddressVM(private val repo: ImportAddressRepo): BaseViewModel() {
 	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
 		super.onErrorMain(apiRequestType, throwable)
 		_loadingErrorOverlayDataType.postValue(
-			LoadingErrorOverlayDataType.ERROR(ScreenType.IMPORT_ADDRESS, refreshClickListener = {
+			LoadingErrorOverlayDataType.ERROR(getScreenType().curate(throwable), refreshClickListener = {
 				fetchInitialData()
 			})
 		)
@@ -141,4 +142,6 @@ class ImportAddressVM(private val repo: ImportAddressRepo): BaseViewModel() {
 	private val submitExceptionHandler = ExceptionHandlerHelper.BlinkitApiCoroutineExceptionHandler { _, throwable ->
 		_submitErrorThrowableLd.postValue(throwable)
 	}
+
+	override fun getScreenType(): ScreenType = ScreenType.ImportAddress
 }

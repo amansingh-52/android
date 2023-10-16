@@ -412,8 +412,8 @@ object AddressUtils {
 				BaseTrackingData(
 					impressionMap = hashMapOf(AnalyticsConstants.EVENT_NAME to AnalyticsEvent.BannerWidgetShown.event),
 					clickMap = hashMapOf(AnalyticsConstants.EVENT_NAME to AnalyticsEvent.BannerWidgetClicked.event),
-					widgetMeta = AnalyticsHelper.getWidgetTrackingMap(WidgetMeta(id = ScreenType.IMPORT_ADDRESS.name)),
-					entrySourceMap = AnalyticsHelper.getEntrySourceMap(WidgetMeta(id = ScreenType.IMPORT_ADDRESS.name))
+					widgetMeta = AnalyticsHelper.getWidgetTrackingMap(WidgetMeta(id = ScreenType.ImportAddress.type)),
+					entrySourceMap = AnalyticsHelper.getEntrySourceMap(WidgetMeta(id = ScreenType.ImportAddress.type))
 				)
 			)
 		}

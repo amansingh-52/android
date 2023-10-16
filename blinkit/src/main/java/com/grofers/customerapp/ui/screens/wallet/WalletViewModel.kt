@@ -17,7 +17,7 @@ class WalletViewModel(
 
 	override fun isEmptyResponse(responseData: WalletResponse) = responseData.transactions?.isEmpty() ?: true
 
-	override fun getScreenType(): ScreenType = ScreenType.WALLET
+	override fun getScreenType(): ScreenType = ScreenType.Wallet
 
 	override fun onDataFetchSuccessful(responseData: WalletResponse) {
 		super.onDataFetchSuccessful(responseData)

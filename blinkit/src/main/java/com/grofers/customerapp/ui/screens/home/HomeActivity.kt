@@ -687,6 +687,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 								isAppRestartOnError = true
 								performLocationOrFeedFetch(appLaunchLocationResultCallback)
 							}
+							ncvData.screenType = it.screenType
 						})
 					}
 				}

@@ -8,6 +8,7 @@ import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.viewmodel.interfaces.IScreenTypeProvider
 import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
@@ -32,7 +33,7 @@ import kotlinx.coroutines.launch
 
 class SearchAddressViewModel(
 	private val apiRepo: LocationRepo, private val placesClient: PlacesClient
-): BaseViewModel() {
+): BaseViewModel(), IScreenTypeProvider {
 
 	val curatedAddressMapLiveData: MutableLiveData<HashMap<Int, ArrayList<RecyclerViewDataInterface>>> =
 		MutableLiveData()
@@ -244,7 +245,7 @@ class SearchAddressViewModel(
 
 	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
 		super.onErrorMain(apiRequestType, throwable)
-		_loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.ERROR(getScreenType(), null)
+		_loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.ERROR(getScreenType().curate(throwable), null)
 	}
 
 	fun fetchOfseDetailPrefData(callback: (HashMap<Int, AddressIdState>?) -> Unit) {
@@ -255,5 +256,5 @@ class SearchAddressViewModel(
 		}
 	}
 
-	private fun getScreenType() = ScreenType.SEARCH_ADDRESS
+	override fun getScreenType() = ScreenType.SearchAddress
 }
