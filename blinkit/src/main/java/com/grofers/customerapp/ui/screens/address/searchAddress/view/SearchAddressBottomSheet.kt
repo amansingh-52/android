@@ -379,6 +379,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 								ncvTextButtonRefreshClickListener = OnButtonClickListener {
 									onAddAddressClick()
 								}
+								ncvData.screenType = it.screenType
 							})
 						}
 					}
@@ -399,6 +400,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 							ncvTextButtonRefreshClickListener = OnButtonClickListener {
 								viewModel.fetchUserAddressesWithRecentSearches()
 							}
+							ncvData.screenType = it.screenType
 						})
 					}
 				}

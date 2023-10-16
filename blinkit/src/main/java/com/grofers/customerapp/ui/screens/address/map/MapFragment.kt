@@ -661,6 +661,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 									getLatLong() ?: LocationHelper.defaultLocation, getAddressId()
 								)
 							}
+							ncvData.screenType = it.screenType
 						})
 					}
 				}

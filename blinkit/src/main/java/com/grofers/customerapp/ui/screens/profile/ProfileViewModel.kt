@@ -3,6 +3,7 @@ package com.grofers.customerapp.ui.screens.profile
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseRvDataHolderImpl
 import com.blinkit.blinkitCommonsKit.models.LocationAndAddress
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
@@ -47,4 +48,7 @@ class ProfileViewModel @Inject constructor(
 			_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
 		}
 	}
+
+	override fun getScreenType(): ScreenType = ScreenType.Profile
+
 }

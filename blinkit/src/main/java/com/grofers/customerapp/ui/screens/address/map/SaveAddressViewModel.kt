@@ -10,6 +10,7 @@ import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.interaction.BaseBlinkitSnippetInteractionProvider
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsEvent
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.viewmodel.interfaces.IScreenTypeProvider
 import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
@@ -39,7 +40,7 @@ import com.blinkit.blinkitCommonsKit.tracking.Constants as TrackingConstants
 
 class SaveAddressViewModel(
 	private val repo: LocationRepo, snippetInteractionProvider: BaseBlinkitSnippetInteractionProvider
-): BaseViewModel(), BaseBlinkitSnippetInteractionProvider by snippetInteractionProvider {
+): BaseViewModel(), BaseBlinkitSnippetInteractionProvider by snippetInteractionProvider, IScreenTypeProvider {
 
 	val toastMessageLd = MutableLiveData<String>()
 	val notifyTagSnippetChangeLd = repo.notifyTagSnippetChangeLd
@@ -71,7 +72,7 @@ class SaveAddressViewModel(
 
 	fun getLocationInfo(latLng: LatLng, addressId: Int?, isPinMoved: Boolean = false) {
 		_locationInfoJob?.cancel()
-		_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(ScreenType.ADD_ADDRESS))
+		_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
 		_locationInfoJob = viewModelScope.launch(apiCoroutineContext) {
 			val locationInfo = repo.getLocationInfo(
 				LocationInfoQuery(
@@ -184,7 +185,7 @@ class SaveAddressViewModel(
 
 	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
 		super.onErrorMain(apiRequestType, throwable)
-		_loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.ERROR(ScreenType.ADD_ADDRESS, null)
+		_loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.ERROR(getScreenType().curate(throwable), null)
 	}
 
 	override fun onAddressFieldFocussed(field: AddressField?) {
@@ -281,4 +282,6 @@ class SaveAddressViewModel(
 		const val KEY_TEXT = "text"
 		const val KEY_CHANGE = "change"
 	}
+
+	override fun getScreenType(): ScreenType = ScreenType.AddAddress
 }

@@ -169,6 +169,7 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 							ncvTextButtonRefreshClickListener = OnButtonClickListener {
 								viewModel.fetchUserAddresses()
 							}
+							ncvData.screenType = it.screenType
 						})
 					}
 				}
@@ -187,6 +188,7 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 							ncvTextButtonRefreshClickListener = OnButtonClickListener {
 								onAddAddressClick()
 							}
+							ncvData.screenType = it.screenType
 						})
 					}
 				}
