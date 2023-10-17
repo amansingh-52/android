@@ -6,23 +6,23 @@ import android.view.ViewGroup
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.databinding.QdLayoutCrystalSnippetV2Type1Binding
-import com.blinkit.blinkitCommonsKit.models.CheckboxState
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.ItemAddressLoaderBinding
 import com.grofers.customerapp.databinding.ItemLocationErrorBinding
 import com.grofers.customerapp.databinding.ItemLocationHeaderBinding
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
 import com.grofers.customerapp.databinding.ItemLocationTextIconBinding
-import com.grofers.customerapp.ui.screens.address.common.viewHolders.AddAddressVH
-import com.grofers.customerapp.ui.screens.address.common.viewHolders.CurrentLocationVH
-import com.grofers.customerapp.ui.screens.address.common.viewHolders.ErrorItemVH
-import com.grofers.customerapp.ui.screens.address.common.viewHolders.ImportAddressBannerVH
-import com.grofers.customerapp.ui.screens.address.common.viewHolders.LoaderVH
-import com.grofers.customerapp.ui.screens.address.common.viewHolders.LocationDetailVH
-import com.grofers.customerapp.ui.screens.address.common.viewHolders.LocationSectionHeaderVH
-import com.grofers.customerapp.ui.screens.address.common.viewHolders.LocationSuggestionsVH
-import com.grofers.customerapp.ui.screens.address.common.viewHolders.RecentLocationVH
-import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
+import com.grofers.customerapp.ui.screens.address.common.itemViewModels.AddAddressVM
+import com.grofers.customerapp.ui.screens.address.common.itemViewModels.CurrentLocationVM
+import com.grofers.customerapp.ui.screens.address.common.itemViewModels.ErrorItemVM
+import com.grofers.customerapp.ui.screens.address.common.itemViewModels.ImportAddressBannerVM
+import com.grofers.customerapp.ui.screens.address.common.itemViewModels.LoaderVM
+import com.grofers.customerapp.ui.screens.address.common.itemViewModels.LocationDetailVM
+import com.grofers.customerapp.ui.screens.address.common.itemViewModels.LocationSectionHeaderVM
+import com.grofers.customerapp.ui.screens.address.common.itemViewModels.LocationSuggestionsVM
+import com.grofers.customerapp.ui.screens.address.common.itemViewModels.RecentLocationVM
+import com.grofers.customerapp.ui.screens.address.common.models.GooglePlacesLocationObject
+import com.grofers.customerapp.ui.screens.address.common.viewholders.LocationDetailVH
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.rv.ItemViewHolder
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModelInterface
@@ -62,7 +62,7 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
 		val layoutInflater = LayoutInflater.from(parent.context)
 		val view = layoutInflater.inflate(R.layout.qd_layout_crystal_snippet_v2_type_1, parent, false)
 		val binding = QdLayoutCrystalSnippetV2Type1Binding.bind(view)
-		return ItemViewHolder(binding.root, ImportAddressBannerVH(binding, interactionListener))
+		return ItemViewHolder(binding.root, ImportAddressBannerVM(binding, interactionListener))
 	}
 
 	private fun getErrorTextVH(parent: ViewGroup): ItemViewHolder<*, out ItemViewModelInterface<*>> {
@@ -70,56 +70,56 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
 		val view = layoutInflater.inflate(R.layout.item_location_error, parent, false)
 		view.setPadding(getSidePadding(), 0, getSidePadding(), getBitSmallPadding())
 		val binding = ItemLocationErrorBinding.bind(view)
-		return ItemViewHolder(binding.root, ErrorItemVH(binding))
+		return ItemViewHolder(binding.root, ErrorItemVM(binding))
 	}
 
 	private fun getLoaderVH(parent: ViewGroup): ItemViewHolder<*, out ItemViewModelInterface<*>> {
 		val layoutInflater = LayoutInflater.from(parent.context)
 		val view = layoutInflater.inflate(R.layout.item_address_loader, parent, false)
 		val binding = ItemAddressLoaderBinding.bind(view)
-		return ItemViewHolder(binding.root, LoaderVH(binding))
+		return ItemViewHolder(binding.root, LoaderVM(binding))
 	}
 
 	private fun getCurrentLocationVH(parent: ViewGroup): ItemViewHolder<*, *> {
 		val layoutInflater = LayoutInflater.from(parent.context)
 		val view = layoutInflater.inflate(R.layout.item_location_text_icon, parent, false)
 		val binding = ItemLocationTextIconBinding.bind(view)
-		return ItemViewHolder(binding.root, CurrentLocationVH(binding, interactionListener))
+		return ItemViewHolder(binding.root, CurrentLocationVM(binding, interactionListener))
 	}
 
 	private fun getAddAddressFieldVH(parent: ViewGroup): ItemViewHolder<*, *> {
 		val layoutInflater = LayoutInflater.from(parent.context)
 		val view = layoutInflater.inflate(R.layout.item_location_text_icon, parent, false)
 		val binding = ItemLocationTextIconBinding.bind(view)
-		return ItemViewHolder(binding.root, AddAddressVH(binding, interactionListener))
+		return ItemViewHolder(binding.root, AddAddressVM(binding, interactionListener))
 	}
 
 	private fun getSectionHeaderVH(parent: ViewGroup): ItemViewHolder<*, *> {
 		val layoutInflater = LayoutInflater.from(parent.context)
 		val view = layoutInflater.inflate(R.layout.item_location_header, parent, false)
 		val binding = ItemLocationHeaderBinding.bind(view)
-		return ItemViewHolder(binding.root, LocationSectionHeaderVH(binding))
+		return ItemViewHolder(binding.root, LocationSectionHeaderVM(binding))
 	}
 
 	private fun getLocationItemVH(parent: ViewGroup): ItemViewHolder<*, *> {
 		val layoutInflater = LayoutInflater.from(parent.context)
 		val view = layoutInflater.inflate(R.layout.item_location_item, parent, false)
 		val binding = ItemLocationItemBinding.bind(view)
-		return ItemViewHolder(binding.root, LocationDetailVH(binding, interactionListener))
+		return LocationDetailVH(binding.root, LocationDetailVM(binding, interactionListener))
 	}
 
 	private fun getRecentLocationItemVH(parent: ViewGroup): ItemViewHolder<*, *> {
 		val layoutInflater = LayoutInflater.from(parent.context)
 		val view = layoutInflater.inflate(R.layout.item_location_item, parent, false)
 		val binding = ItemLocationItemBinding.bind(view)
-		return ItemViewHolder(binding.root, RecentLocationVH(binding, interactionListener))
+		return ItemViewHolder(binding.root, RecentLocationVM(binding, interactionListener))
 	}
 
 	private fun getSuggestionItemVH(parent: ViewGroup): ItemViewHolder<*, *> {
 		val layoutInflater = LayoutInflater.from(parent.context)
 		val view = layoutInflater.inflate(R.layout.item_location_item, parent, false)
 		val binding = ItemLocationItemBinding.bind(view)
-		return ItemViewHolder(binding.root, LocationSuggestionsVH(binding, interactionListener))
+		return ItemViewHolder(binding.root, LocationSuggestionsVM(binding, interactionListener))
 	}
 
 	private fun getSidePadding(): Int = ResourceUtils.getDimensionPixelOffset(R.dimen.nitro_side_padding)
@@ -138,7 +138,5 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
 		fun onSuggestedItemClicked(googlePlaceModel: GooglePlacesLocationObject?) {}
 
 		fun onImportAddressClicked() {}
-
-		fun onImportCheckboxClicked(newState: CheckboxState, currentData: Address?) {}
 	}
 }

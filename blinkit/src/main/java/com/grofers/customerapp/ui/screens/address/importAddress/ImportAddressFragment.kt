@@ -11,11 +11,18 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
+import com.blinkit.blinkitCommonsKit.base.interaction.constants.BlinkitInteractionSources
+import com.blinkit.blinkitCommonsKit.base.rv.BaseRecyclerViewInitializerImpl
+import com.blinkit.blinkitCommonsKit.base.rv.RendererListHelper
+import com.blinkit.blinkitCommonsKit.base.rv.interfaces.BaseRvViewInitializer
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
 import com.blinkit.blinkitCommonsKit.models.CheckboxState
 import com.blinkit.blinkitCommonsKit.models.CheckboxState.CHECKED
 import com.blinkit.blinkitCommonsKit.models.CheckboxState.UNCHECKED
+import com.blinkit.blinkitCommonsKit.ui.customviews.adapter.BlinkitUniversalAdapter
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
+import com.blinkit.blinkitCommonsKit.ui.interaction.BlinkitSnippetInteractionProvider
+import com.blinkit.blinkitCommonsKit.ui.snippets.typecompoundbutton.items.base.models.CompoundButtonDataType
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
@@ -41,7 +48,7 @@ import com.zomato.ui.atomiclib.utils.rv.helper.SpanLayoutConfigGridLayoutManager
 import timber.log.Timber
 import java.io.IOException
 
-class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>(), LocationInteraction {
+class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>() {
 
 	private val viewModel: ImportAddressVM by lazy {
 		val supplier: Supplier<ImportAddressVM> = Supplier<ImportAddressVM> {
@@ -93,7 +100,7 @@ class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>()
 				size = ButtonSize.LARGE
 				bgColor = ColorData(type = ColorName.GREY, tint = VariationType.VARIATION_300)
 			})
-			(binding.rvView.adapter as? LocationSearchAdapter)?.setItems(viewModel.applyTransformation(it))
+			(binding.rvView.adapter as? BlinkitUniversalAdapter)?.setItems(viewModel.applyTransformation(it))
 		}
 
 		viewModel.importAddressResponseLd.observe(viewLifecycleOwner) {
@@ -172,20 +179,6 @@ class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>()
 		}
 	}
 
-	override fun onImportCheckboxClicked(newState: CheckboxState, currentData: Address?) {
-		super.onImportCheckboxClicked(newState, currentData)
-		currentData?.uiData?.formId?.let {
-			when (newState) {
-				CHECKED -> {
-					viewModel.addAddressToMap(it)
-				}
-				UNCHECKED -> {
-					viewModel.removeAddressFromMap(it)
-				}
-			}
-		}
-	}
-
 	private fun setButton(buttonData: ButtonData) {
 		binding.saveAddress.setButtonData(buttonData)
 	}
@@ -193,8 +186,17 @@ class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>()
 	private fun setupRvView() {
 		binding.rvView.let { rv ->
 			rv.layoutManager = SpanLayoutConfigGridLayoutManager(context)
+			rv.adapter = BlinkitUniversalAdapter(RendererListHelper.getCommonVerticalRendererList(object:
+				BlinkitSnippetInteractionProvider(BlinkitInteractionSources.IMPORT_ADDRESS) {
+				override fun onTypeCompoundButtonSelected(currentData: CompoundButtonDataType?) {
+					currentData?.id?.let { viewModel.addAddressToMap(it) }
+				}
+
+				override fun onTypeCompoundButtonUnSelected(currentData: CompoundButtonDataType?) {
+					currentData?.id?.let { viewModel.removeAddressFromMap(it) }
+				}
+			}))
 			rv.addItemDecoration(rvDecor)
-			rv.adapter = LocationSearchAdapter(this)
 		}
 	}
 
@@ -203,23 +205,14 @@ class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>()
 			position: Int, view: View, parent: RecyclerView
 		): SpacingConfiguration {
 			return object: SpacingConfiguration {
-				override fun getTopSpacing(): Int {
-					return if (position == 0) {
-						ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
-					} else 0
-				}
+				override fun getTopSpacing() =
+					if (position != 0) ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base) else 0
 
-				override fun getBottomSpacing(): Int {
-					return ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
-				}
+				override fun getBottomSpacing() = ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
 
-				override fun getLeftSpacing(): Int {
-					return ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
-				}
+				override fun getLeftSpacing() = ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
 
-				override fun getRightSpacing(): Int {
-					return ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
-				}
+				override fun getRightSpacing() = ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
 			}
 		}
 	})

@@ -68,7 +68,6 @@ import com.truecaller.android.sdk.TruecallerSDK
 import com.zomato.chatsdk.chatuikit.helpers.hideKeyboard
 import com.zomato.commons.helpers.ResourceUtils
 import dagger.hilt.android.AndroidEntryPoint
-import java.io.Serializable
 
 /**
  * Created by Abhi1 on 09/01/15.
@@ -470,7 +469,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 				)
 				InstantCartHelper.removeInstantCartData()
 				finish()
-				DeeplinkHelper().handleDeeplinkPostLogin(this)
+				DeeplinkHelper().handleDeeplinkPostLogin()
 			} else {
 				showGrofersToast(
 					ResourceUtils.getString(

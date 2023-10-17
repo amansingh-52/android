@@ -1,13 +1,14 @@
-package com.grofers.customerapp.ui.screens.address.locationPicker
+package com.grofers.customerapp.ui.screens.address.common
 
-import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.models.FetchApiResponseModel
+import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.grofers.customerapp.common.api.ApiConstants
 import com.grofers.customerapp.service.api.Constants
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
-import com.grofers.customerapp.ui.screens.address.locationPicker.models.SaveAddressResponse
-import retrofit2.Call
+import com.grofers.customerapp.ui.screens.address.common.models.SaveAddressResponse
+import com.grofers.customerapp.ui.screens.address.common.models.ShareAddressRequestBody
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -32,15 +33,17 @@ interface LocalityApi {
 		@Query(ApiConstants.Params.RECEIVER_PHONE) receiverPhone: String? = null,
 	): ApiLocationInfoResponse
 
-	@get:GET(Constants.GrofersApi.PATH_ADDRESSES_V4)
-	val userAddresses: Call<AddressList>?
-
 	@GET(Constants.GrofersApi.PATH_ADDRESSES_V4)
 	suspend fun getUserAddressList(
 		@Query(NetworkConstants.Headers.CURRENT_LAT) currentLat: Double? = null,
 		@Query(NetworkConstants.Headers.CURRENT_LONG) currentLong: Double? = null,
 		@Query(ApiConstants.Params.SOURCE) source: String? = null
 	): AddressList
+
+	@POST(Constants.GrofersApi.SHARE_ADDRESS)
+	suspend fun getShareAddressData(
+		@Body body: ShareAddressRequestBody,
+	): FetchApiResponseModel
 
 	@DELETE("${Constants.GrofersApi.PATH_ADDRESSES_V3}/{addressId}")
 	suspend fun deleteUserAddress(@Path("addressId") addressID: String): Response<Any?>

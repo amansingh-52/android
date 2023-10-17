@@ -15,7 +15,7 @@ import com.google.android.libraries.places.api.Places
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.databinding.MapActivityBinding
-import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
+import com.grofers.customerapp.ui.screens.address.common.LocationRepo
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint

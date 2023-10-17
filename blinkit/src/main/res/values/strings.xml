@@ -109,7 +109,8 @@
 	<string name="add_new_address">Add new address</string>
 	<string name="try_again">Try again</string>
 	<string name="youre_set">You\'re all set!</string>
-	<string name="search_street_area">Search for a new area, locality…</string>
+	<string name="search_new_area_locality">Search for a new area, locality…</string>
+	<string name="search_street_area">Search for area, street name…</string>
 	<string name="delivering_to">Delivering your order to</string>
 	<string name="change_cta">Change</string>
 	<string name="no_new_address_action_text">We didn’t find any new saved  address on Zomato</string>
