@@ -122,7 +122,10 @@ import com.library.zomato.jumbo2.Jumbo
 import com.pluto.Pluto
 import com.pluto.plugins.exceptions.PlutoExceptionsPlugin
 import com.pluto.plugins.layoutinspector.PlutoLayoutInspectorPlugin
+import com.zomato.android.zcommons.init.ZCommons
+import com.zomato.chatsdk.chatcorekit.network.helpers.ChatCoreNetworkConstants
 import com.zomato.chatsdk.init.ChatSdk
+import com.zomato.chatsdk.init.ZCommonsCommunicatorImpl
 import com.zomato.commons.common.CoreKitMainAppCommunicator
 import com.zomato.commons.helpers.getSafely
 import com.zomato.karma.KarmaSdk
@@ -697,6 +700,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 	}
 
 	private fun initChat() {
+		ZCommons.initializeApp(this, ZCommonsCommunicatorImpl, ZCommonsCommunicatorImpl, ChatCoreNetworkConstants.CHAT)
 		ChatSdk.initialize(this, ZomatoChatSdkImpl())
 	}
 
