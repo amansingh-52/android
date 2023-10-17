@@ -4,7 +4,8 @@
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
-	android:stateListAnimator="@animator/sushi_text_button_click_animator">
+	android:background="@drawable/qd_white_rounded_12dp"
+	android:padding="@dimen/sushi_spacing_base">
 
 	<com.zomato.ui.atomiclib.atom.ZRoundedImageView
 		android:id="@+id/image"
@@ -12,9 +13,9 @@
 		android:layout_height="@dimen/size_48"
 		android:padding="@dimen/padding_2"
 		android:scaleType="centerInside"
-		app:layout_constraintBottom_toTopOf="@+id/bottom_barrier"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toTopOf="parent"/>
+		app:layout_constraintTop_toTopOf="@+id/location_title"
+		app:layout_constraintBottom_toBottomOf="@id/location_subtitle"/>
 
 	<com.zomato.ui.atomiclib.atom.ZTextView
 		android:id="@+id/location_title"
@@ -42,8 +43,7 @@
 		android:ellipsize="end"
 		android:maxLines="1"
 		android:visibility="gone"
-		app:layout_constraintEnd_toEndOf="@+id/end_barrier"
-		app:layout_constraintEnd_toStartOf="@+id/end_barrier"
+		app:layout_constraintEnd_toStartOf="@+id/right_icon"
 		app:layout_constraintHorizontal_bias="0"
 		app:layout_constraintStart_toEndOf="@+id/location_title"
 		app:layout_constraintTop_toTopOf="@+id/location_title"
@@ -56,60 +56,68 @@
 		android:id="@+id/location_subtitle"
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
+		android:layout_marginVertical="@dimen/margin_4"
 		android:layout_marginStart="@dimen/margin_12"
-		android:layout_marginTop="@dimen/margin_4"
 		android:ellipsize="end"
 		android:maxLines="3"
 		android:textColor="?android:textColorSecondary"
-		app:layout_constraintEnd_toEndOf="@+id/end_barrier"
+		app:layout_constraintEnd_toStartOf="@+id/right_icon"
 		app:layout_constraintStart_toEndOf="@+id/image"
 		app:layout_constraintTop_toBottomOf="@+id/location_title"
 		app:textViewType="REGULAR_300"
 		tools:text="Subtitles"/>
 
-	<androidx.constraintlayout.widget.Barrier
-		android:id="@+id/end_barrier"
-		android:layout_width="wrap_content"
-		android:layout_height="match_parent"
-		app:barrierDirection="start"
-		app:constraint_referenced_ids="edit,check_box"/>
+	<com.zomato.ui.atomiclib.atom.ZIconFontTextView
+		android:id="@+id/first_icon"
+		android:layout_width="@dimen/size24"
+		android:layout_height="@dimen/size24"
+		android:layout_marginTop="@dimen/margin_8"
+		android:gravity="center"
+		android:text="@string/icon_font_3_dot_horizontal"
+		android:textColor="@color/sushi_green_700"
+		android:visibility="gone"
+		app:layout_constraintStart_toStartOf="@+id/location_subtitle"
+		app:layout_constraintTop_toBottomOf="@+id/location_subtitle"/>
 
-	<androidx.constraintlayout.widget.Barrier
-		android:id="@+id/bottom_barrier"
-		android:layout_width="wrap_content"
-		android:layout_height="match_parent"
-		app:barrierDirection="bottom"
-		app:constraint_referenced_ids="image,location_subtitle"/>
+	<LinearLayout
+		android:id="@+id/second_icon_container"
+		android:layout_width="@dimen/size24"
+		android:layout_height="@dimen/size24"
+		android:layout_marginStart="@dimen/sushi_spacing_base"
+		android:orientation="horizontal"
+		android:gravity="center"
+		android:visibility="gone"
+		app:layout_constraintStart_toEndOf="@+id/first_icon"
+		app:layout_constraintTop_toTopOf="@+id/first_icon">
+
+		<com.zomato.ui.atomiclib.atom.ZIconFontTextView
+			android:id="@+id/second_icon"
+			android:layout_width="wrap_content"
+			android:layout_height="wrap_content"
+			android:gravity="center"
+			android:textColor="@color/sushi_green_700"/>
+
+		<com.zomato.ui.atomiclib.atom.progress.progressView.ZProgressView
+			android:id="@+id/second_icon_progress"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:layout_gravity="center"
+			android:visibility="gone"
+			app:zprogressview_custom_color="@color/sushi_green_700"
+			app:zprogressview_size="MINI"
+			app:zprogressview_type="circular"/>
+	</LinearLayout>
 
 	<com.zomato.ui.atomiclib.atom.ZIconFontTextView
-		android:id="@+id/edit"
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:layout_gravity="center"
-		android:clickable="true"
-		android:focusable="true"
-		android:paddingVertical="@dimen/padding_12"
-		android:paddingStart="@dimen/padding_12"
-		android:paddingEnd="@dimen/padding_4"
+		android:id="@+id/right_icon"
+		android:layout_width="@dimen/size24"
+		android:layout_height="@dimen/size24"
+		android:gravity="center"
 		android:text="@string/icon_font_3_dot_vertical"
-		android:textColor="?attr/themeColor500"
-		android:textSize="@dimen/sushi_textsize_200"
-		android:visibility="gone"
-		app:layout_constraintBottom_toTopOf="@id/bottom_barrier"
+		android:textColor="@color/sushi_green_700"
+		app:layout_constraintBottom_toBottomOf="@+id/location_subtitle"
 		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintTop_toTopOf="parent"/>
-
-	<CheckBox
-		android:id="@+id/check_box"
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:background="@android:color/transparent"
-		android:buttonTint="?attr/themeColor500"
-		android:visibility="gone"
-		app:layout_constraintBottom_toTopOf="@id/bottom_barrier"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintTop_toTopOf="parent"
-		tools:visibility="visible"/>
+		app:layout_constraintTop_toTopOf="@+id/location_title"/>
 
 	<ViewStub
 		android:id="@+id/view_stub_bottom_container"
@@ -119,6 +127,6 @@
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toTopOf="@+id/bottom_barrier"/>
+		app:layout_constraintTop_toBottomOf="@+id/location_subtitle"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

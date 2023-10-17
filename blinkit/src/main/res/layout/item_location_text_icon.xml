@@ -4,10 +4,12 @@
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
+	android:padding="@dimen/sushi_spacing_base"
+	android:background="@drawable/qd_white_rounded_12dp"
 	android:stateListAnimator="@animator/sushi_text_button_click_animator">
 
 	<com.zomato.ui.atomiclib.atom.ZIconFontTextView
-		android:id="@+id/location_icon"
+		android:id="@+id/left_icon"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_gravity="center"
@@ -16,7 +18,7 @@
 		android:visibility="visible"
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/top_separator"/>
+		app:layout_constraintTop_toTopOf="parent"/>
 
 	<com.zomato.ui.atomiclib.atom.ZTextView
 		android:id="@+id/location_item"
@@ -25,24 +27,12 @@
 		android:layout_marginStart="@dimen/margin_8"
 		android:layout_marginEnd="@dimen/margin_8"
 		android:textColor="?attr/themeColor400"
-		app:layout_constraintBottom_toBottomOf="@+id/location_icon"
-		app:layout_constraintEnd_toStartOf="@+id/location_forward"
-		app:layout_constraintStart_toEndOf="@+id/location_icon"
-		app:layout_constraintTop_toTopOf="@id/location_icon"
+		app:layout_constraintBottom_toBottomOf="@+id/left_icon"
+		app:layout_constraintEnd_toStartOf="@+id/right_icon"
+		app:layout_constraintStart_toEndOf="@+id/left_icon"
+		app:layout_constraintTop_toTopOf="@id/left_icon"
 		app:textViewType="MEDIUM_500"
 		tools:text="Current location"/>
-
-	<com.zomato.ui.atomiclib.atom.ZIconFontTextView
-		android:id="@+id/location_forward"
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		android:paddingStart="0dp"
-		android:paddingEnd="@dimen/padding_12"
-		android:text="@string/icon_font_current_location"
-		android:textColor="?attr/themeColor400"
-		app:layout_constraintBottom_toBottomOf="@+id/location_item"
-		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintTop_toTopOf="@+id/location_item"/>
 
 	<com.zomato.ui.atomiclib.atom.ZTextView
 		android:id="@+id/location_subtitle"
@@ -58,10 +48,13 @@
 		app:layout_constraintTop_toBottomOf="@+id/location_item"
 		app:textViewType="MEDIUM_300"/>
 
-	<com.blinkit.blinkitCommonsKit.base.BNitroSeparator
-		android:id="@+id/top_separator"
-		android:layout_width="match_parent"
+	<com.zomato.ui.atomiclib.atom.ZIconFontTextView
+		android:id="@+id/right_icon"
+		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		app:layout_constraintTop_toTopOf="parent"/>
+		android:layout_gravity="center"
+		app:layout_constraintBottom_toBottomOf="@+id/location_item"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="@+id/location_item"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

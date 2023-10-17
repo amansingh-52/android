@@ -6,9 +6,13 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.annotation.StyleRes
+import com.blinkit.blinkitCommonsKit.tracking.Constants
+import com.blinkit.blinkitCommonsKit.tracking.Utils.trackError
+import com.grofers.blinkitanalytics.events.models.EventConstants.Name
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.BlinkitNoContentViewBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
+import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.name
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.models.NoContentViewData
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
@@ -49,6 +53,26 @@ class NoContentView @JvmOverloads constructor(
 		populateNoContentViewData()
 	}
 
+	fun setSolidButtonClickListener(onButtonClickListener: OnButtonClickListener?) {
+		binding.ncvSolidButton.setOnClickListener {
+			if (NetworkUtils.isNetworkAvailable(context)) {
+				onButtonClickListener?.onClick(it)
+			}
+		}
+	}
+
+	fun setTextButtonClickListener(onButtonClickListener: OnButtonClickListener?) {
+		binding.ncvTextButton.setOnClickListener {
+			if (NetworkUtils.isNetworkAvailable(context)) {
+				onButtonClickListener?.onClick(it)
+			}
+		}
+	}
+
+	fun freeMemory() {
+		binding.ncvImage.setImageBitmap(null)
+	}
+
 	private fun getStuffFromXml(attrs: AttributeSet?) {
 		val styleAttrs = context.theme.obtainStyledAttributes(
 			attrs, R.styleable.NoContentView, 0, 0
@@ -70,6 +94,9 @@ class NoContentView @JvmOverloads constructor(
 	}
 
 	private fun populateNoContentViewData() {
+
+		trackNcvImpression()
+
 		when (ncvData.ncvType) {
 			NoContentViewType.TYPE_NO_INTERNET -> {
 				ncvData.imageDrawableId = R.drawable.no_internet
@@ -101,10 +128,6 @@ class NoContentView @JvmOverloads constructor(
 				ncvData.subtitleTextId = R.string.ask_address
 				ncvData.solidButtonTextId = R.string.select_loaction
 			}
-			NoContentViewType.TYPE_EMPTY_ORDER -> {
-				ncvData.imageDrawableId = R.drawable.no_orders
-				ncvData.titleTextId = R.string.empty_order
-			}
 			NoContentViewType.TYPE_EMPTY_FILTER -> {
 				ncvData.imageDrawableId = R.drawable.empty_not_found
 				ncvData.titleTextId = R.string.no_results_found
@@ -135,22 +158,6 @@ class NoContentView @JvmOverloads constructor(
 		populateNoContentView()
 	}
 
-	fun setSolidButtonClickListener(onButtonClickListener: OnButtonClickListener?) {
-		binding.ncvSolidButton.setOnClickListener {
-			if (NetworkUtils.isNetworkAvailable(context)) {
-				onButtonClickListener?.onClick(it)
-			}
-		}
-	}
-
-	fun setTextButtonClickListener(onButtonClickListener: OnButtonClickListener?) {
-		binding.ncvTextButton.setOnClickListener {
-			if (NetworkUtils.isNetworkAvailable(context)) {
-				onButtonClickListener?.onClick(it)
-			}
-		}
-	}
-
 	private fun populateNoContentView() {
 		ncvData.imageDrawableId?.let {
 			binding.ncvImage.apply {
@@ -161,7 +168,8 @@ class NoContentView @JvmOverloads constructor(
 			binding.ncvImage.apply {
 				visibility = VISIBLE
 				this.setLayoutSize(
-					it.width?.dpToPX() ?: ViewGroup.LayoutParams.WRAP_CONTENT, it.height?.dpToPX() ?: ViewGroup.LayoutParams.WRAP_CONTENT
+					it.width?.dpToPX() ?: ViewGroup.LayoutParams.WRAP_CONTENT,
+					it.height?.dpToPX() ?: ViewGroup.LayoutParams.WRAP_CONTENT
 				)
 				setImageData(it)
 			}
@@ -227,7 +235,18 @@ class NoContentView @JvmOverloads constructor(
 		}
 	}
 
-	fun freeMemory() {
-		binding.ncvImage.setImageBitmap(null)
+	private fun trackNcvImpression() {
+
+		if (ncvData.ncvType == NoContentViewType.TYPE_CUSTOM) return
+
+		trackError(eventName = Name.NO_CONTENT_VIEWED, map = with(ncvData.screenType) {
+			hashMapOf(
+				Constants.ERROR_MESSAGE to this?.errorMessage,
+				Constants.ERROR_CONTEXT to this?.stackTrace,
+				Constants.PAGE_NAME to this?.pageName,
+				Constants.ENTITY_ID to this?.url,
+				Constants.ERROR_TYPE to ncvData.ncvType.name()
+			)
+		})
 	}
 }

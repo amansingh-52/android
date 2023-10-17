@@ -138,6 +138,7 @@ object Constants {
 		 */
 		const val PATH_ADDRESSES_V3 = "v3/address"
 		const val PATH_ADDRESSES_V4 = "v4/address"
+		const val SHARE_ADDRESS = "v1/actions/address_share"
 		const val PATH_Z_ADDRESSES = "v4/address/zomato"
 
 		/**

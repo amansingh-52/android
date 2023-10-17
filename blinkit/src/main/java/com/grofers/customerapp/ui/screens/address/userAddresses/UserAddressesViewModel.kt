@@ -6,20 +6,33 @@ import androidx.lifecycle.viewModelScope
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.viewmodel.interfaces.IScreenTypeProvider
+import com.blinkit.blinkitCommonsKit.models.FetchApiResponseModel
+import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
+import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
+import com.grofers.customerapp.R
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.service.api.Constants
+import com.grofers.customerapp.ui.screens.address.common.LocationRepo
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
-import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.zomato.commons.helpers.ResourceUtils
+import kotlinx.coroutines.CoroutineExceptionHandler
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class UserAddressesViewModel(private val apiLocationRepo: LocationRepo): BaseViewModel() {
+class UserAddressesViewModel(private val apiLocationRepo: LocationRepo): BaseViewModel(), IScreenTypeProvider {
 
 	private val _userAddressesLiveData: MutableLiveData<AddressList> = MutableLiveData()
 	private var starterConfig = UserAddressStarterConfig(pageSource = SearchActivityStarterConfig.SOURCE_PROFILE)
+
+	val shareAddressResponseLd: LiveData<Pair<Int, FetchApiResponseModel?>>
+		get() = _shareAddressResponseLd
+	private val _shareAddressResponseLd = MutableLiveData<Pair<Int, FetchApiResponseModel?>>()
 	val userAddressesLiveData: LiveData<AddressList>
 		get() = _userAddressesLiveData
 
@@ -82,8 +95,24 @@ class UserAddressesViewModel(private val apiLocationRepo: LocationRepo): BaseVie
 
 	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
 		super.onErrorMain(apiRequestType, throwable)
-		_loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.ERROR(getScreenType(), null)
+		_loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.ERROR(getScreenType().curate(throwable), null)
 	}
 
-	private fun getScreenType() = ScreenType.OTHER
+	override fun getScreenType() =
+		ScreenType.Others.get("${Constants.GrofersApi.PATH_ADDRESSES_V4}/${starterConfig.pageSource}")
+
+	fun fetchShareAddressData(id: Int) {
+		viewModelScope.launch(Dispatchers.IO + getShareAddressExceptionHandler(id)) {
+			_shareAddressResponseLd.postValue(Pair(id, apiLocationRepo.getShareAddressData(id.toString())))
+		}
+	}
+
+	private fun getShareAddressExceptionHandler(id: Int): CoroutineExceptionHandler {
+		return ExceptionHandlerHelper.BlinkitApiCoroutineExceptionHandler { _, throwable ->
+			viewModelScope.launch(Dispatchers.Main) {
+				showToast(throwable.message ?: ResourceUtils.getString(R.string.something_went_wrong_please_try_again))
+			}
+			_shareAddressResponseLd.postValue(Pair(id, null))
+		}
+	}
 }

@@ -1,11 +1,13 @@
-package com.grofers.customerapp.ui.screens.address.common.viewHolders
+package com.grofers.customerapp.ui.screens.address.common.itemViewModels
 
 import android.view.View
+import com.blinkit.blinkitCommonsKit.ui.animation.AnimationType
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.utils.extensions.getAnimationStateListenerV2
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
-import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
+import com.grofers.customerapp.ui.screens.address.common.models.GooglePlacesLocationObject
 import com.grofers.customerapp.utils.AddressUtils
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.FontName
@@ -21,7 +23,7 @@ import com.zomato.ui.atomiclib.utils.setImageData
 import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawable
 import com.zomato.ui.atomiclib.utils.setTextData
 
-class LocationSuggestionsVH(
+class LocationSuggestionsVM(
 	private val itemBinding: ItemLocationItemBinding,
 	private val interaction: LocationSearchAdapter.LocationInteraction?
 ): ItemViewModel<GooglePlacesLocationObject?>() {
@@ -78,6 +80,7 @@ class LocationSuggestionsVH(
 				), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.REGULAR_300
 			)
 		)
-		itemBinding.edit.visibility = View.GONE
+		itemBinding.root.stateListAnimator = AnimationType.SCALE_EFFECT.getAnimationStateListenerV2(itemBinding.root.context)
+		itemBinding.rightIcon.visibility = View.GONE
 	}
 }

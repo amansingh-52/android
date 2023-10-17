@@ -20,11 +20,13 @@ import androidx.fragment.app.Fragment
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.models.LocationDetails
 import com.blinkit.blinkitCommonsKit.models.UserAddress
+import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.google.android.gms.auth.api.credentials.CredentialPickerConfig
 import com.google.android.gms.auth.api.credentials.Credentials
 import com.google.android.gms.auth.api.credentials.HintRequest
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
+import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.R
 import com.grofers.customerapp.R.color
 import com.grofers.customerapp.R.dimen
@@ -287,12 +289,19 @@ object LoginSignUpUtils {
 		PreferencesManager.removeNow(LocationHelper.CURRENT_ADDRESS_ID)
 		QuickDeliveryLib.setNewAddress(
 			UserAddress(
-				addressId = -1,
-				label = null,
-				location = LocationDetails(
-					latitude = LocationHelper.getCurrentLat().toDouble(), longitude = LocationHelper.getCurrentLong().toDouble(), displayLocation = LocationHelper.getCurrentAddress()
+				addressId = -1, label = null, location = LocationDetails(
+					latitude = LocationHelper.getCurrentLat().toDouble(),
+					longitude = LocationHelper.getCurrentLong().toDouble(),
+					displayLocation = LocationHelper.getCurrentAddress()
 				)
 			),
 		)
+	}
+
+	fun isLoginWithZEnabledFlavour(): Boolean {
+		return when (BuildConfig.FLAVOR) {
+			HostAppFlavor.LIT.flavor -> false
+			else -> true
+		}
 	}
 }

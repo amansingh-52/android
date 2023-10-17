@@ -17,7 +17,6 @@ import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.No
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
-import com.zomato.ui.atomiclib.data.text.TextData
 
 object NitroOverlayHelper {
 
@@ -62,6 +61,7 @@ object NitroOverlayHelper {
 								}
 								ncvData.bgColor =
 									loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
+								ncvData.screenType = loadingErrorStateData.screenType
 							})
 						}
 					}
@@ -82,6 +82,7 @@ object NitroOverlayHelper {
 								}
 								ncvData.bgColor =
 									loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
+								ncvData.screenType = loadingErrorStateData.screenType
 							})
 						}
 					}
@@ -166,6 +167,8 @@ object NitroOverlayHelper {
 								}
 								ncvData.bgColor =
 									loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
+								ncvData.screenType = loadingErrorStateData.screenType
+
 							})
 						}
 					}
@@ -187,6 +190,7 @@ object NitroOverlayHelper {
 								}
 								ncvData.bgColor =
 									loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
+								ncvData.screenType = loadingErrorStateData.screenType
 							})
 						}
 					}
@@ -248,6 +252,8 @@ object NitroOverlayHelper {
 								}
 								ncvData.bgColor =
 									loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
+								ncvData.screenType = loadingErrorStateData.screenType
+
 							})
 						}
 
@@ -267,6 +273,7 @@ object NitroOverlayHelper {
 								}
 								ncvData.bgColor =
 									loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
+								ncvData.screenType = loadingErrorStateData.screenType
 							})
 						}
 
@@ -342,6 +349,8 @@ object NitroOverlayHelper {
 								}
 								ncvData.bgColor =
 									loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
+								ncvData.screenType = loadingErrorStateData.screenType
+
 							})
 						}
 
@@ -361,6 +370,7 @@ object NitroOverlayHelper {
 								}
 								ncvData.bgColor =
 									loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
+								ncvData.screenType = loadingErrorStateData.screenType
 							})
 						}
 
@@ -391,10 +401,9 @@ object NitroOverlayHelper {
 	@NoContentViewType
 	private fun getEmptyNcvType(loadingErrorStateData: LoadingErrorStateData): Int {
 		return when (loadingErrorStateData.screenType) {
-			ScreenType.ORDER_HISTORY -> NoContentViewType.TYPE_EMPTY_ORDER
-			ScreenType.WALLET -> NoContentViewType.TYPE_EMPTY_WALLET
-			ScreenType.FILTERS -> NoContentViewType.TYPE_EMPTY_FILTER
-			ScreenType.IMPORT_ADDRESS -> NoContentViewType.TYPE_NO_IMPORT_ADDRESS
+			is ScreenType.Wallet -> NoContentViewType.TYPE_EMPTY_WALLET
+			is ScreenType.Filters -> NoContentViewType.TYPE_EMPTY_FILTER
+			is ScreenType.ImportAddress -> NoContentViewType.TYPE_NO_IMPORT_ADDRESS
 			else -> NoContentViewType.TYPE_CUSTOM
 		}
 	}

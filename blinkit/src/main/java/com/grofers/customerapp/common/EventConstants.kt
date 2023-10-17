@@ -33,6 +33,8 @@ class EventConstants {
 		const val LOCATION_DISABLED_WARNING_SHOWN = "Location Disabled Warning Shown"
 		const val LOCATION_DISABLED_WARNING_CLICKED = "Location Disabled Warning Clicked"
 		const val IMPORT_ADDRESS_VISIT = "Import Address Visit"
+		const val SHARE_ADDRESS_CLICKED = "Share Address Clicked"
+
 		const val HTTP_ERROR = "Http Error"
 	}
 
