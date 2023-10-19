@@ -65,6 +65,8 @@ class EventConstants {
 
 		const val ADDRESS_COUNT = "address_count"
 
+		const val LOCATION_SELECTED = "location_selected"
+
 		/** Enabled Features **/
 		const val ENABLED_FEATURES_APP_LEVEL = "segment_enabled_features"
 
