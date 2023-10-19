@@ -16,7 +16,6 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -212,7 +211,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(this,
+	override val permissionRequester = BasePermissionRequester(
+		this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -357,7 +357,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	}
 
 	private fun checkAndRefreshHome() {
-		if (System.currentTimeMillis() - _appBackgroundTs >= AppRefreshHelper.DEFAULT_REFRESH_TIME) {
+		if (System.currentTimeMillis() - _appBackgroundTs >= remoteConfigUtils.appRefreshTimeInMs) {
 			supportFragmentManager.removeAllDialogFragments()
 			QuickDeliveryLib.quickDeliverySDKCallback.openHomeScreen(
 				this, hashMapOf(SESSION_LOCATION_REFRESH to true)
