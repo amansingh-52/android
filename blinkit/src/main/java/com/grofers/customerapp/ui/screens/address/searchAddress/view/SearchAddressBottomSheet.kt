@@ -58,6 +58,7 @@ import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressVie
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
+import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.zomato.commons.helpers.KeyboardUtil
 import com.zomato.commons.helpers.ResourceUtils
@@ -619,7 +620,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		}
 	}
 
-	private fun sendEvent(type: Int) {
+	private fun sendEvent(type: Int, properties: HashMap<String, String>? = null) {
 		var clickSource = EventConstants.Value.DUMMY_STRING
 		var eventName = when (starterConfig?.sectionsConfig?.showAddressSuggestions) {
 			true -> EventConstants.Name.PICK_LOCALITY_CLICKED
@@ -640,20 +641,27 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 				clickSource = EventConstants.Value.SEARCH_RESULT
 			}
 		}
-		InteractionAnalytics.trackClick(
-			hashMapOf(
-				Constants.EVENT_NAME to eventName,
-				EventConstants.Key.EVENT_SOURCE_IDENTIFIER to clickSource,
-				Constants.SEARCH_INPUT_KEYWORD to searchQuery
-			)
-		)
+		InteractionAnalytics.trackClick(hashMapOf<String, Any?>(
+			Constants.EVENT_NAME to eventName,
+			EventConstants.Key.EVENT_SOURCE_IDENTIFIER to clickSource,
+			Constants.SEARCH_INPUT_KEYWORD to searchQuery
+		).apply {
+			putAll(properties ?: hashMapOf())
+		})
 	}
 
 	override fun onSuggestedItemClicked(
 		googlePlaceModel: GooglePlacesLocationObject?
 	) {
 		super.onSuggestedItemClicked(googlePlaceModel)
-		sendEvent(ViewHolderType.SUGGESTION_ITEM)
+		sendEvent(
+			ViewHolderType.SUGGESTION_ITEM, hashMapOf(
+				Pair(
+					EventConstants.Key.LOCATION_SELECTED,
+					googlePlaceModel?.description ?: AnalyticsDefaultValue.STRING.value
+				)
+			)
+		)
 		googlePlaceModel?.let {
 			viewModel.fetchLocationInfo(it)
 		}
