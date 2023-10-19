@@ -16,7 +16,6 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.Observer
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -340,7 +339,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun checkAndRefreshHome() {
-		if (System.currentTimeMillis() - _appBackgroundTs >= AppRefreshHelper.DEFAULT_REFRESH_TIME) {
+		if (System.currentTimeMillis() - _appBackgroundTs >= remoteConfigUtils.appRefreshTimeInMs) {
 			supportFragmentManager.removeAllDialogFragments()
 			QuickDeliveryLib.quickDeliverySDKCallback.openHomeScreen(
 				this, hashMapOf(SESSION_LOCATION_REFRESH to true)
