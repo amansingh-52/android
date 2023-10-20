@@ -78,6 +78,7 @@ import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
+import com.grofers.quickdelivery.base.tracking.Constants.AVAILABLE_UPDATE_VERSION
 import com.grofers.quickdelivery.common.payments.ManageInstrumentInteractions
 import com.grofers.quickdelivery.common.payments.PaymentActionMapper
 import com.grofers.quickdelivery.common.payments.PaymentIntentResultHandler
@@ -187,8 +188,9 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 				override fun onCrystalSnippetType6Clicked(data: CrystalSnippetDataType6?) {
 					super.onCrystalSnippetType6Clicked(data)
 					data?.clickAction?.let {
-					customAttributes[EventConstants.Key.CLICK_SOURCE] = "app update available"
-					InteractionAnalytics.trackClick(customAttributes)
+						customAttributes[EventConstants.Key.CLICK_SOURCE] = "app update available"
+						customAttributes[AVAILABLE_UPDATE_VERSION] = data.titleTag?.tagText?.text
+						InteractionAnalytics.trackClick(customAttributes)
 						ActionManager.performAction(
 							context.activity(), it
 						)
