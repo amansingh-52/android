@@ -317,7 +317,7 @@ object AddressUtils {
 					weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
 				)
 			), textColorRes = R.color.sushi_green_700, textViewType = ZTextViewType.SEMIBOLD_400
-		), icon = ZIconData.create(
+		), leftIcon = ZIconData.create(
 			icon = ResourceUtils.getString(R.string.icon_font_current_location),
 			colorRes = R.color.sushi_green_700,
 			size = ResourceUtils.getDimension(R.dimen.dimen_18).toInt()
@@ -350,39 +350,18 @@ object AddressUtils {
 				text = ResourceUtils.getString(R.string.add_new_address), font = TextSizeData(
 					weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
 				)
-			), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.REGULAR_400
-		),
-		icon = ZIconData.create(
+			), textColorRes = R.color.sushi_green_700, textViewType = ZTextViewType.REGULAR_400
+		), leftIcon = ZIconData.create(
 			iconData = IconData(
-				_code = "e988", color = ColorData(type = ColorName.GREEN, tint = VariationType.VARIATION_700)
+				_code = ResourceUtils.getString(R.string.ic_code_plus_1),
+				color = ColorData(type = ColorName.GREEN, tint = VariationType.VARIATION_700)
 			)
-		),
-		itemType = ViewHolderType.ADD_ADDRESS,
-		bgResId = R.drawable.qd_white_rounded_12dp,
-		layoutConfigData = LayoutConfigData(
-			paddingTop = R.dimen.sushi_spacing_base,
-			paddingBottom = R.dimen.sushi_spacing_base,
-			paddingStart = R.dimen.sushi_spacing_base,
-			paddingEnd = R.dimen.sushi_spacing_base
+		), itemType = ViewHolderType.ADD_ADDRESS, rightIcon = ZIconData.create(
+			iconData = IconData(
+				_code = ResourceUtils.getString(R.string.ic_code_chevron_right_large),
+				color = ColorData(type = ColorName.BLACK, tint = VariationType.VARIATION_900)
+			)
 		)
-	)
-
-	val addNewAddressItemV2: RecyclerViewDataInterface = LocationTextIconData(
-		title = ZTextData.create(
-			textData = TextData(
-				text = ResourceUtils.getString(R.string.add_new_address), font = TextSizeData(
-					weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
-				)
-			), textColorRes = R.color.sushi_green_700, textViewType = ZTextViewType.SEMIBOLD_400
-		),
-		icon = ZIconData.create(
-			icon = ResourceUtils.getString(R.string.icon_font_plus),
-			colorRes = R.color.sushi_avacado_700,
-			size = ResourceUtils.getDimension(R.dimen.dimen_14).toInt()
-		),
-		itemType = ViewHolderType.ADD_ADDRESS,
-		iconLayoutConfigData = LayoutConfigData(marginStart = R.dimen.dimen_12, marginTop = R.dimen.dimen_12),
-		showSeparator = true
 	)
 
 	fun getImportAddressBanner(
@@ -412,8 +391,8 @@ object AddressUtils {
 				BaseTrackingData(
 					impressionMap = hashMapOf(AnalyticsConstants.EVENT_NAME to AnalyticsEvent.BannerWidgetShown.event),
 					clickMap = hashMapOf(AnalyticsConstants.EVENT_NAME to AnalyticsEvent.BannerWidgetClicked.event),
-					widgetMeta = AnalyticsHelper.getWidgetTrackingMap(WidgetMeta(id = ScreenType.IMPORT_ADDRESS.name)),
-					entrySourceMap = AnalyticsHelper.getEntrySourceMap(WidgetMeta(id = ScreenType.IMPORT_ADDRESS.name))
+					widgetMeta = AnalyticsHelper.getWidgetTrackingMap(WidgetMeta(id = ScreenType.ImportAddress.type)),
+					entrySourceMap = AnalyticsHelper.getEntrySourceMap(WidgetMeta(id = ScreenType.ImportAddress.type))
 				)
 			)
 		}
@@ -499,7 +478,7 @@ object AddressUtils {
 		fetchConfigState: FetchConfigState,
 		selectedAddress: Address? = null
 	) {
-		if (source == MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH || source == MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH) {
+		if (source == MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH) {
 			return
 		}
 		LocationHelper.onLocationChanged(address)

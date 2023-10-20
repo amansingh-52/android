@@ -25,13 +25,13 @@ import com.appsflyer.deeplink.DeepLinkResult
 import com.blinkit.appupdate.core.interfaces.AppUpdateListener
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsCode.common.address.models.locationPicker.LocationInfo
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
 import com.blinkit.blinkitCommonsKit.base.DialogLifecycleObserver
 import com.blinkit.blinkitCommonsKit.base.ILoadingStateNotifier
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.BlinkitActionKey
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData.Companion.getInAppUpdateActionItem
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.SnackBarData.Companion.getDefaultSnackBarData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateAeroBarVisibilityData
@@ -80,7 +80,6 @@ import com.blinkit.blinkitCommonsKit.utils.doForAllFragments
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.blinkit.blinkitCommonsKit.utils.extensions.removeAllDialogFragments
-import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.blinkit.blinkitCommonsKit.utils.extensions.toLong
 import com.blinkit.blinkitCommonsKit.utils.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
@@ -92,8 +91,8 @@ import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.style.constants.ToolbarType
 import com.blinkit.commonWidgetizedUiKit.ui.view.fragment.CwFragment
 import com.blinkit.commonWidgetizedUiKit.ui.view.interfaces.PageIdProvider
+import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.extensions.setStatusBarType
 import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.interfaces.ICwPageLevelComponents
-import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.setStatusBarType
 import com.blinkit.commonWidgetizedUiKit.utils.getPageNameFromUrl
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -105,7 +104,6 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.appupdate.InAppUpdateAnalyticsHelper
 import com.grofers.customerapp.appupdate.InAppUpdateUtils
 import com.grofers.customerapp.base.BaseLocationActivity
-import com.grofers.customerapp.base.DEEPLINK_MODEL
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
@@ -140,11 +138,7 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeT
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.address.invalidaddress.InvalidAddressBottomSheet
-import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSearchFragment
-import com.grofers.customerapp.ui.screens.address.locationPicker.LocationSelectedListener
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
-import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivityModel
-import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressBottomSheet
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.interfaces.ILoginInteractor
 import com.grofers.customerapp.ui.screens.login.interfaces.ILogoutInteractor
@@ -187,8 +181,8 @@ import java.util.UUID
 import javax.inject.Inject
 
 @AndroidEntryPoint
-class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelectedListener, AeroBarObservable,
-	ILogoutInteractor, ViewStateListener, AerobarLayoutListener, ILoginInteractor, InteractionClickHandler, Provider,
+class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservable, ILogoutInteractor,
+	ViewStateListener, AerobarLayoutListener, ILoginInteractor, InteractionClickHandler, Provider,
 	GenericActionsCallback, SplashListener, IPermissionRequestHandler, PageRenderingLifecycleCallback,
 	ICwPageLevelComponents, PageIdProvider, ILoadingStateNotifier, AppUpdateListener by InAppUpdateAnalyticsHelper(),
 	BackPressPropagator, AeroBarApiDataCommunicatorV2, AeroBarCommunicatorV2, AeroBarObservableV2,
@@ -218,7 +212,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private var updateAerobarVisibilityActionPending: Boolean = false
 	private var intentDeeplink: String? = null
 	private var processedDeeplink: String? = null
-	private val resumedFromBackgroundLd = MutableLiveData(false)
 	private var _isInBackground = false
 	private var _appBackgroundTs = Long.MAX_VALUE
 
@@ -299,17 +292,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		}
 	}
 
-	private fun openSearchAddressBottomSheet(addressSelectionType: AddressSelectionType) {
-		if (isInResumedState()) {
-			SearchAddressBottomSheet.newInstance(Bundle().apply {
-				putSerializable(
-					DEEPLINK_MODEL,
-					SearchAddressActivityModel(starterConfig = AddressUtils.getSearchActivityConfig(addressSelectionType))
-				)
-			}).showSafely(supportFragmentManager, SEARCH_ADDRESS_BOTTOM_SHEET_TAG)
-		}
-	}
-
 	private val getResultForPhoneVerification = registerForActivityResult(StartActivityForResult()) { result ->
 		showStatusAndNavigationBars()
 		when (result.resultCode) {
@@ -338,7 +320,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				setDeviceLocationResultCallback(appLaunchLocationResultCallback)
 			}
 
-			else -> startOnboardingAddressBottomSheet()
+			else -> startAddressOnboardingFlow()
 		}
 	}
 
@@ -413,6 +395,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
+		QuickDeliveryLib.stackManager.registerDefaultActivity(this)
 		trackAppLaunch()
 
 		// Payments Config Call
@@ -425,7 +408,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 			.dispatch(PaymentFlowActions.RequestPaymentClientCreation(PaymentServiceType.BLINKIT.value))
 		savedInstanceState?.let {
 			isAppRestartOnError = true
-			intentDeeplink = it.getString(CommonLib.BundleConstants.HOME_INTENT_DEEPLINK)
+			intentDeeplink = it.getString(BundleConstants.HOME_INTENT_DEEPLINK)
 		} ?: run {
 			intentDeeplink = intent.getDeeplinkString()
 		}
@@ -449,8 +432,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	}
 
 	private fun handleNotificationAnalytics(deeplink: String?) {
-		val notificationBundle = intent.getBundleExtra(CommonLib.BundleConstants.NOTIFICATION_BUNDLE)
-		val notificationTypeId = intent.getIntExtra(CommonLib.BundleConstants.NOTIFICATION_TYPE_ID, -1)
+		val notificationBundle = intent.getBundleExtra(BundleConstants.NOTIFICATION_BUNDLE)
+		val notificationTypeId = intent.getIntExtra(BundleConstants.NOTIFICATION_TYPE_ID, -1)
 		DeeplinkSourceManager.notificationClicked(deeplink, notificationTypeId, notificationBundle)
 	}
 
@@ -523,7 +506,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 			handleNativeDeeplink()
 		}
 
-		newIntent?.getSerializable(CommonLib.BundleConstants.QUERY_PARAMS, HashMap::class.java)?.let {
+		newIntent?.getSerializable(BundleConstants.QUERY_PARAMS, HashMap::class.java)?.let {
 			if (it[BlinkitActionKey.PAGE_REFRESH].toString().toBoolean()) {
 				(supportFragmentManager.findFragmentByTag(TAG_FEED_FRAGMENT) as? PageRefreshCallback)?.refreshPage()
 			}
@@ -687,6 +670,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 								isAppRestartOnError = true
 								performLocationOrFeedFetch(appLaunchLocationResultCallback)
 							}
+							ncvData.screenType = it.screenType
 						})
 					}
 				}
@@ -711,12 +695,19 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				ProfileBanner.referralProperties = t?.first?.referralProperties
 				splashUtils.handleSplashAdsData(t?.first?.splashAds)
 				PreferencesManager.putLong(
-					BundleConstants.CITY_ID, t?.first?.backendAnalyticsAttributes?.get(BundleConstants.CITY_ID).toLong() ?: 0
+					BundleConstants.CITY_ID,
+					t?.first?.backendAnalyticsAttributes?.get(BundleConstants.CITY_ID).toLong() ?: 0
 				)
 
-                 //   Fire Alternate App Launch event when backend traits are available
-				if (t.shouldFireAppLaunchTraitTracking()){
-					InteractionAnalytics.trackAction(hashMapOf(Pair(Constants.EVENT_NAME, AnalyticsEvent.AppLaunchTraits.event)))
+				//   Fire Alternate App Launch event when backend traits are available
+				if (t.shouldFireAppLaunchTraitTracking()) {
+					InteractionAnalytics.trackAction(
+						hashMapOf(
+							Pair(
+								Constants.EVENT_NAME, AnalyticsEvent.AppLaunchTraits.event
+							)
+						)
+					)
 				}
 			}
 		})
@@ -809,13 +800,13 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 				loginIntent.apply {
 					action = intent.action
 					data = intent.data
-					putExtra(CommonLib.BundleConstants.SOURCE, entrySource)
+					putExtra(BundleConstants.SOURCE, entrySource)
 					putExtra(INTENT_DEEPLINK, paramsDeeplink)
 				}
 			}
 			else -> {
 				loginIntent.apply {
-					putExtra(CommonLib.BundleConstants.SOURCE, entrySource)
+					putExtra(BundleConstants.SOURCE, entrySource)
 					putExtra(INTENT_DEEPLINK, paramsDeeplink)
 				}
 			}
@@ -878,7 +869,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		fetchConfigState: FetchConfigState, nearestAddresses: List<Address>?
 	) {
 		when (fetchConfigState) {
-			FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE -> openSearchAddressBottomSheet(AddressSelectionType.SOURCE_LOCATION_FETCHING_FAILURE)
+			FetchConfigState.APP_LAUNCH_WITH_GPS_FAILURE -> AddressUtils.openSearchAddressScreenFromDeeplink(
+				this, AddressSelectionType.SOURCE_LOCATION_FETCHING_FAILURE
+			)
 			FetchConfigState.APP_LAUNCH_WITH_GPS_SUCCESS -> AddressUtils.checkAndShowInvalidAddressPopup(
 				supportFragmentManager, nearestAddresses
 			)
@@ -909,7 +902,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 			AddressAndLocationHelper.checkIfLocationAbsent() -> {
 				showStatusAndNavigationBars()
 				onFeedShown()
-				startOnboardingAddressBottomSheet()
+				startAddressOnboardingFlow()
 			}
 			else -> {
 				showStatusAndNavigationBars()
@@ -921,11 +914,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	private fun checkForUpdates(config: PrimaryConfigData) {
 
 		ActionManager.performAction(
-			context = this,
-			action = getInAppUpdateActionItem(
+			context = this, action = getInAppUpdateActionItem(
 				InAppUpdateData(
-					config = config.extractInAppUpdateConfigData(),
-					snackBarData = getDefaultSnackBarData()
+					config = config.extractInAppUpdateConfigData(), snackBarData = getDefaultSnackBarData()
 				)
 			)
 		)
@@ -942,17 +933,15 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		return false
 	}
 
-	override fun getContainerIdForAeroBar(): Int {
-		return R.id.aerobar_container
-	}
+	override fun getContainerIdForAeroBar() = R.id.aerobar_container
 
-	private fun canFetchConfig(): Boolean {
-		return LocationHelper.isPreviousLatLonPresent()
-	}
+	private fun canFetchConfig() = LocationHelper.isPreviousLatLonPresent()
 
-	private fun startOnboardingAddressBottomSheet() {
+	private fun startAddressOnboardingFlow() {
 		binding.shimmerBackground.visibility = View.VISIBLE
-		LocationSearchFragment().showSafely(supportFragmentManager, "location")
+		AddressUtils.openSearchAddressScreenFromDeeplink(
+			this, AddressSelectionType.SOURCE_LOCATION_DENIED
+		)
 	}
 
 	private fun onFeedShown() {
@@ -1001,15 +990,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		}
 	}
 
-	private fun Intent.getDeeplinkString(): String? =
-		dataString ?: getStringExtra(CommonLib.BundleConstants.DEEPLINK_URI)
-
-	override fun startFetchingConfig(
-		selectedAddress: Address?,
-		fetchConfigState: FetchConfigState,
-	) {
-		fetchFeedAndConfigs(fetchConfigState, selectedAddress)
-	}
+	private fun Intent.getDeeplinkString(): String? = dataString ?: getStringExtra(BundleConstants.DEEPLINK_URI)
 
 	override fun notifyObservable() {
 		if (getActivity()?.isDestroyed == false) {
@@ -1068,13 +1049,13 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 			}
 			ProfileActivity.RESULT_LOGIN_SUCCESSFUL -> {
 				onLoginSuccess(
-					data?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
+					data?.extras?.get(BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
 						?: FetchConfigState.PROFILE_LOGIN
 				)
 			}
 			ProfileActivity.RESULT_LOGOUT_SUCCESSFUL -> {
 				onLogoutSuccessful(
-					intent?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
+					intent?.extras?.get(BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
 						?: FetchConfigState.LOGOUT
 				)
 			}
@@ -1117,11 +1098,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 
 			if (!TextUtils.isEmpty(uri.host) && TextUtils.isEmpty(
 					PreferencesManager.get(
-						CommonLib.BundleConstants.DEEPLINK_TYPE, null
+						BundleConstants.DEEPLINK_TYPE, null
 					)
 				)
 			) {
-				PreferencesManager.putString(CommonLib.BundleConstants.DEEPLINK_TYPE, uri.host)
+				PreferencesManager.putString(BundleConstants.DEEPLINK_TYPE, uri.host)
 			}
 
 			processedDeeplink?.let { DeeplinkSourceManager.handleDeeplink(it) }
@@ -1129,7 +1110,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 	}
 
 	override fun onSaveInstanceState(outState: Bundle) {
-		outState.putString(CommonLib.BundleConstants.HOME_INTENT_DEEPLINK, intentDeeplink)
+		outState.putString(BundleConstants.HOME_INTENT_DEEPLINK, intentDeeplink)
 		super.onSaveInstanceState(outState)
 	}
 
@@ -1232,7 +1213,10 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 					)
 					isFeedRendered = true
 				}
-				showPermissionPrompt()
+				// do not show permission prompts in deeplink flow
+				if (intent.getDeeplinkString().isNullOrEmpty()) {
+					showPermissionPrompt()
+				}
 			}
 		}
 	}
@@ -1310,5 +1294,4 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), LocationSelecte
 		this?.second?.isAppLaunchConfigState() == true &&
 			// adding this check to handle the case of non serviceability where merchant id is null
 			this.first?.backendAnalyticsAttributes?.get(MERCHANT_ID) != null
-
 }

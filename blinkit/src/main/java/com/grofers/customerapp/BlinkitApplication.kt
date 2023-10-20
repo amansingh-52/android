@@ -15,6 +15,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
+import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.startSubTrace
@@ -81,6 +82,7 @@ import com.grofers.customerapp.common.deviceInfo.KarmaSdkBridgeImpl
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.common.logoutCall.AppLogout
+import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.devoptions.LeakCanaryInitializer
 import com.grofers.customerapp.network.BlinkitNetworkCommunicator
 import com.grofers.customerapp.service.database.DatabaseManager
@@ -399,7 +401,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			}
 
 			override fun onAddressChanged() {
-				CartDataProvider.resetOfseContactId()
+				CartDataProvider.handleOfseOnAddressChange()
 			}
 
 			override fun getViewCacheEnabledPages(): List<String>? = remoteConfigUtils.viewCacheEnabledPages
@@ -416,6 +418,10 @@ class BlinkitApplication: Application(), Configuration.Provider,
 					}
 					else -> {}
 				}
+			}
+
+			override fun refreshAddress(address: Address) {
+				AddressUtils.updateAppLocation(address, fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE)
 			}
 		}
 	}

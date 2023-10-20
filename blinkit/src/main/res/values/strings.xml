@@ -71,7 +71,6 @@
 	<string name="iconfont_my_location_precise" translatable="false">&#xe894;</string>
 	<string name="nothing_here">Nothing here yet</string>
 	<string name="no_balance">No balance</string>
-	<string name="empty_order">Oops, you haven’t placed an order yet</string>
 	<string name="add_address">Add address</string>
 	<string name="select_loaction">Manually select your location</string>
 	<string name="no_internet">No internet connection</string>
@@ -110,7 +109,8 @@
 	<string name="add_new_address">Add new address</string>
 	<string name="try_again">Try again</string>
 	<string name="youre_set">You\'re all set!</string>
-	<string name="search_street_area">Search for a new area, locality…</string>
+	<string name="search_new_area_locality">Search for a new area, locality…</string>
+	<string name="search_street_area">Search for area, street name…</string>
 	<string name="delivering_to">Delivering your order to</string>
 	<string name="change_cta">Change</string>
 	<string name="no_new_address_action_text">We didn’t find any new saved  address on Zomato</string>

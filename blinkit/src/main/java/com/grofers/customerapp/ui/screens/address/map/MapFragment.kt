@@ -70,10 +70,11 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
-import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
+import com.grofers.customerapp.ui.screens.address.common.LocationRepo
 import com.grofers.customerapp.ui.screens.address.saveaddress.SaveAddressFragment
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
@@ -346,7 +347,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 
 	private fun setupBottomCta() {
 		when (_mapEntrySource) {
-			MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH -> {
+			MapEntrySource.ADD_ADDRESS_WITH_REFRESH -> {
 				binding.mapLocalityView.enterAddress.text = getString(R.string.confirm_location_and_proceed)
 			}
 			MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
@@ -376,7 +377,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 				size = ResourceUtils.getDimensionPixelSize(R.dimen.dimen_20)
 			)
 		)
-		binding.searchBar.setHint(ResourceUtils.getString(R.string.search_street_area))
+		binding.searchBar.setHint(ResourceUtils.getString(R.string.search_new_area_locality))
 		binding.searchBar.setElevation(strokeWidth = ResourceUtils.getDimensionPixelSize(R.dimen.dimen_point_seven))
 		if (!showFloatingSearchBar) {
 			removeToolbarElevation()
@@ -496,17 +497,25 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 		)
 	}
 
+	private fun confirmLocationClicked() {
+		trackMapClick(MapClickSource.CONFIRM_LOCATION)
+		LocationHelper.onLocationChanged(_curAddress)
+		onAddressSelectionCompleted()
+	}
+
 	private fun setClickListeners() {
 		binding.mapLocalityView.buttonBgView.setOnClickListener {
 			when (_mapEntrySource) {
-				MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
+				MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
 					trackMapClick(MapClickSource.ENTER_ADDRESS_DETAILS)
 					openAddEditAddressBottomSheet()
 				}
+				MapEntrySource.SEARCH_SUGGESTION -> {
+					ActionManager.performActions(context, viewModel.locationInfoLd.value?.uiData?.submitActions)
+					confirmLocationClicked()
+				}
 				else -> {
-					trackMapClick(MapClickSource.CONFIRM_LOCATION)
-					LocationHelper.onLocationChanged(_curAddress)
-					onAddressSelectionCompleted()
+					confirmLocationClicked()
 				}
 			}
 		}
@@ -661,6 +670,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 									getLatLong() ?: LocationHelper.defaultLocation, getAddressId()
 								)
 							}
+							ncvData.screenType = it.screenType
 						})
 					}
 				}
@@ -944,18 +954,14 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 
 	override fun getInitialScreenTitle(): String = ""
 
-	override fun getBaseViewModel(): BaseViewModel? {
-		return null
-	}
+	override fun getBaseViewModel() = null
 
-	override fun getScreenVisitMode(): ScreenVisitTrackMode {
-		return ScreenVisitTrackMode.AUTO
-	}
+	override fun getScreenVisitMode() = ScreenVisitTrackMode.AUTO
 
 	override fun getScreenEventName(): String {
 		return when (_mapEntrySource) {
 			MapEntrySource.SEARCH_SUGGESTION, MapEntrySource.USE_CURRENT_LOCATION -> ScreenEventName.ConfirmLocation.event
-			MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, MapEntrySource.ADD_ADDRESS_WITH_REFRESH -> ScreenEventName.AddAddress.event
+			MapEntrySource.ADD_ADDRESS_WITH_REFRESH -> ScreenEventName.AddAddress.event
 			MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> ScreenEventName.EditAddress.event
 			else -> ScreenEventName.ConfirmLocation.event
 		}
@@ -975,7 +981,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 	override fun getScreenType(): ScreenType {
 		return when (_mapEntrySource) {
 			MapEntrySource.SEARCH_SUGGESTION, MapEntrySource.USE_CURRENT_LOCATION -> ScreenType.ConfirmLocation
-			MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, MapEntrySource.ADD_ADDRESS_WITH_REFRESH -> ScreenType.AddAddress
+			MapEntrySource.ADD_ADDRESS_WITH_REFRESH -> ScreenType.AddAddress
 			MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> ScreenType.EditAddress
 			else -> ScreenType.ConfirmLocation
 		}

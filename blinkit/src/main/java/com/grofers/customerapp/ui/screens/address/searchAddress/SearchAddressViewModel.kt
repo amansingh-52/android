@@ -8,40 +8,49 @@ import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.viewmodel.interfaces.IScreenTypeProvider
+import com.blinkit.blinkitCommonsKit.models.FetchApiResponseModel
 import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
+import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
 import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
+import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.customerapp.ui.screens.address.common.LocationRepo
+import com.grofers.customerapp.ui.screens.address.common.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.address.common.models.HeaderData
 import com.grofers.customerapp.ui.screens.address.common.models.LocationInfoQuery
-import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
-import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.isValidList
 import com.grofers.quickdelivery.common.preferences.models.AddressIdState
 import com.grofers.quickdelivery.init.QuickDeliveryLib
+import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class SearchAddressViewModel(
 	private val apiRepo: LocationRepo, private val placesClient: PlacesClient
-): BaseViewModel() {
+): BaseViewModel(), IScreenTypeProvider {
 
 	val curatedAddressMapLiveData: MutableLiveData<HashMap<Int, ArrayList<RecyclerViewDataInterface>>> =
 		MutableLiveData()
 	val loaderVisibilityLd = MutableLiveData<Boolean>()
 	val importHeaderData = MutableLiveData<HeaderData?>()
-
-	private val _locationInfoLiveData: MutableLiveData<ApiLocationInfoResponse> = MutableLiveData()
+	val shareAddressResponseLd: LiveData<Pair<Int, FetchApiResponseModel?>>
+		get() = _shareAddressResponseLd
 	val locationInfoLiveData: LiveData<ApiLocationInfoResponse>
 		get() = _locationInfoLiveData
+
+	private val _locationInfoLiveData: MutableLiveData<ApiLocationInfoResponse> = MutableLiveData()
+	private val _shareAddressResponseLd = MutableLiveData<Pair<Int, FetchApiResponseModel?>>()
 
 	private var searchSuggestionJob: Job? = null
 	private var showAllSavedAddress = false
@@ -74,7 +83,7 @@ class SearchAddressViewModel(
 				}
 				userAddresses.importAddressData?.bannerData?.let {
 					addressHashMap[ViewHolderType.IMPORT_ADDRESS_BANNER] =
-						arrayListOf(AddressUtils.getImportAddressBanner(it, R.color.sushi_grey_100))
+						arrayListOf(AddressUtils.getImportAddressBanner(it))
 				} ?: importHeaderData.postValue(userAddresses.importAddressData?.headerData)
 				if (starterConfig?.areZAddressesImported == true) {
 					AddressUtils.trackZAddressesAdded(userAddresses, starterConfig?.highlightedAddressIds)
@@ -210,7 +219,7 @@ class SearchAddressViewModel(
 			searchAddressItems.add(AddressUtils.currentLocationItem)
 		}
 		if (starterConfig?.sectionsConfig?.showAddNewAddress == true) {
-			searchAddressItems.add(AddressUtils.addNewAddressItemV2)
+			searchAddressItems.add(AddressUtils.addNewAddressItem)
 		}
 
 		addressMap[ViewHolderType.IMPORT_ADDRESS_BANNER]?.let { searchAddressItems.addAll(it) }
@@ -244,7 +253,7 @@ class SearchAddressViewModel(
 
 	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
 		super.onErrorMain(apiRequestType, throwable)
-		_loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.ERROR(getScreenType(), null)
+		_loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.ERROR(getScreenType().curate(throwable), null)
 	}
 
 	fun fetchOfseDetailPrefData(callback: (HashMap<Int, AddressIdState>?) -> Unit) {
@@ -255,5 +264,20 @@ class SearchAddressViewModel(
 		}
 	}
 
-	private fun getScreenType() = ScreenType.SEARCH_ADDRESS
+	override fun getScreenType() = ScreenType.SearchAddress
+
+	fun fetchShareAddressData(id: Int) {
+		viewModelScope.launch(Dispatchers.IO + getShareAddressExceptionHandler(id)) {
+			_shareAddressResponseLd.postValue(Pair(id, apiRepo.getShareAddressData(id.toString())))
+		}
+	}
+
+	private fun getShareAddressExceptionHandler(id: Int): CoroutineExceptionHandler {
+		return ExceptionHandlerHelper.BlinkitApiCoroutineExceptionHandler { _, throwable ->
+			viewModelScope.launch(Dispatchers.Main) {
+				showToast(throwable.message ?: ResourceUtils.getString(R.string.something_went_wrong_please_try_again))
+			}
+			_shareAddressResponseLd.postValue(Pair(id, null))
+		}
+	}
 }

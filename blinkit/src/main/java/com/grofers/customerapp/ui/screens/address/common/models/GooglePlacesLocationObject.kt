@@ -1,4 +1,4 @@
-package com.grofers.customerapp.ui.screens.address.locationPicker.models
+package com.grofers.customerapp.ui.screens.address.common.models
 
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.google.gson.annotations.Expose
@@ -11,16 +11,6 @@ data class GooglePlacesLocationObject(
 	@Expose @SerializedName("place_id") val placeId: String? = null,
 	@Expose @SerializedName("description") var description: String? = null
 ): Serializable, RecyclerViewDataInterface {
-
-	var lat: String? = null
-	var lon: String? = null
-	var locality: String? = null
-	var city: String? = null
-	var matchedStringIndex: Int? = 0
-	var matchedStringLength: Int? = 0
-	var cached: Boolean? = false
-	var locationType: String? = null
-	var searchQuery: String? = null
 
 	override fun getType(): Int = ViewHolderType.SUGGESTION_ITEM
 }

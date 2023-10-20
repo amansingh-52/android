@@ -9,6 +9,7 @@ import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.viewmodel.interfaces.IScreenTypeProvider
 import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
@@ -35,7 +36,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(): BaseViewModel() {
+class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider {
 
 	val showAerobarEventV2: MutableLiveData<Triple<Boolean, Boolean, Boolean>> = MutableLiveData()
 	val showAerobarEvent = SingleLiveEvent<Pair<Boolean, Boolean>>()
@@ -227,7 +228,7 @@ class HomeViewModel @Inject constructor(): BaseViewModel() {
 
 	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
 		super.onErrorMain(apiRequestType, throwable)
-		_loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.ERROR(getScreenType(), null)
+		_loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.ERROR(getScreenType().curate(throwable), null)
 	}
 
 	fun fetchAerobarData() {
@@ -243,5 +244,5 @@ class HomeViewModel @Inject constructor(): BaseViewModel() {
 		}
 	}
 
-	private fun getScreenType() = ScreenType.HOME_ACTIVITY
+	override fun getScreenType() = ScreenType.HomeActivity
 }

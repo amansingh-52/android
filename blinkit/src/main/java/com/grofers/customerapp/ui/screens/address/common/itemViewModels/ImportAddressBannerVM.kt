@@ -1,4 +1,4 @@
-package com.grofers.customerapp.ui.screens.address.common.viewHolders
+package com.grofers.customerapp.ui.screens.address.common.itemViewModels
 
 import androidx.core.view.doOnAttach
 import androidx.core.view.setPadding
@@ -20,7 +20,7 @@ import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawa
 import com.zomato.ui.atomiclib.utils.setTextData
 import payments.zomato.setVisibility
 
-class ImportAddressBannerVH(
+class ImportAddressBannerVM(
 	private val binding: QdLayoutCrystalSnippetV2Type1Binding, interactionListener: LocationInteraction?
 ): ItemViewModel<ImportAddressBannerData?>() {
 

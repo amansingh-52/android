@@ -1,4 +1,4 @@
-package com.grofers.customerapp.ui.screens.address.common.viewHolders
+package com.grofers.customerapp.ui.screens.address.common.itemViewModels
 
 import android.view.View
 import com.grofers.customerapp.databinding.ItemLocationHeaderBinding
@@ -9,7 +9,7 @@ import com.zomato.ui.atomiclib.utils.setTextData
 /**
  * Created by Himanshu Yadav
  */
-class LocationSectionHeaderVH(private val itemBinding: ItemLocationHeaderBinding): ItemViewModel<SectionHeaderData?>() {
+class LocationSectionHeaderVM(private val itemBinding: ItemLocationHeaderBinding): ItemViewModel<SectionHeaderData?>() {
 
 	private var currentData: SectionHeaderData? = null
 
