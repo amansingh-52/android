@@ -41,7 +41,7 @@ import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.network.interceptor.ImageInterceptor
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
-import com.blinkit.blinkitCommonsKit.utils.BackgroundServiceManager
+import com.blinkit.blinkitCommonsKit.utils.AppForegroundTriggerManager
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil.ERROR_TRACKING_KEYS
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
@@ -554,7 +554,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 						override fun isNotificationNetworkLoggingEnabled(): Boolean = false
 					})
 				}
-				add { BackgroundServiceManager.init() }
+				add { AppForegroundTriggerManager.init() }
 			}.map { launch(Dispatchers.Main.immediate) { runCatchingWithLog { it.invoke() } } })
 
 			functionList.joinAll()
