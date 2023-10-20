@@ -9,6 +9,7 @@ import com.blinkit.blinkitCommonsKit.models.LayoutConfig
 import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetDataType6
 import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextItemData
 import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemRendererData
+import com.grofers.blinkitanalytics.base.BaseTrackingData
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.configcall.ConfigCall.SHOW_FAVOURITES
@@ -21,6 +22,10 @@ import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.Profile
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment.Companion.ITEM_YOUR_FAVOURITE
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment.Companion.TITLE_YOUR_INFORMATION
+import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
+import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.base.tracking.SnippetTrackingMeta
+import com.grofers.quickdelivery.ui.UniversalTransformer
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.VariationType
@@ -147,5 +152,17 @@ class CurateProfileData { companion object {
 				snackBarData = SnackBarData.getDefaultSnackBarData()
 			)
 		)
-	)
+	).apply {
+		trackingDataList = UniversalTransformer.getTrackingDataList(
+			SnippetTrackingMeta(
+				BaseTrackingData(
+					impressionMap = hashMapOf(Pair(Constants.EVENT_NAME, AnalyticsEvent.InAppUpdateShown.event)),
+					commonAttributes = hashMapOf(
+						Constants.AVAILABLE_UPDATE_VERSION to item.tag?.tagText?.text
+					),
+				)
+
+			)
+		)
+	}
 }
