@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
 import com.blinkit.blinkitCommonsKit.models.base.QDBaseModel
 import com.blinkit.blinkitCommonsKit.models.base.QDBottomSheetModel
@@ -18,8 +19,9 @@ import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.ui.webviews.QDCustomTabModel
 import com.grofers.customerapp.utils.RemoteConfigUtils
-import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper.onDeepLinkSupported
+import com.grofers.quickdelivery.common.utils.dismissOpenedDialogsFragments
+import com.grofers.quickdelivery.init.QuickDeliveryLib
 
 /**
  * Created by shubhamgupta on 11/04/22
@@ -47,9 +49,12 @@ class DeeplinkHelper {
 		} ?: QuickDeliveryLib.handleDeeplink(context, deeplink)
 	}
 
-	fun handleDeeplinkPostLogin(context: Context) {
-		CommonUtils.getPageToOpenPostLogin()?.let {
-			fireDeeplink(context, it)
+	fun handleDeeplinkPostLogin() {
+		safeLet(
+			CommonUtils.getPageToOpenPostLogin(), QuickDeliveryLib.stackManager.peekRunningActivity()?.get()
+		) { model, ctx ->
+			fireDeeplink(ctx, model)
+			CommonUtils.setPageToOpenPostLogin(null)
 		}
 	}
 
@@ -90,9 +95,12 @@ class DeeplinkHelper {
 
 			is QDBottomSheetModel -> {
 				(context as? FragmentActivity)?.let { fragmentActivity ->
-					model.bottomSheetDialogFragment.showSafely(
-						fragmentActivity.supportFragmentManager, model.bottomSheetDialogFragment.tag
-					)
+					fragmentActivity.lifecycleScope.launchWhenStarted {
+						fragmentActivity.dismissOpenedDialogsFragments()
+						model.bottomSheetDialogFragment.showSafely(
+							fragmentActivity.supportFragmentManager, model.bottomSheetDialogFragment.tag
+						)
+					}
 				}
 			}
 		}

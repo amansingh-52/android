@@ -1,20 +1,25 @@
-package com.grofers.customerapp.ui.screens.address.common.viewHolders
+package com.grofers.customerapp.ui.screens.address.common.itemViewModels
 
 import android.annotation.SuppressLint
 import android.graphics.drawable.GradientDrawable
+import android.view.ContextThemeWrapper
 import android.view.Gravity
+import android.view.MenuItem
 import android.view.View
 import android.widget.PopupMenu
-import androidx.appcompat.view.ContextThemeWrapper
 import androidx.core.view.setPadding
+import androidx.core.view.size
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
-import com.blinkit.blinkitCommonsKit.models.CheckboxState.CHECKED
-import com.blinkit.blinkitCommonsKit.models.CheckboxState.UNCHECKED
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateLoaderButtonData
 import com.blinkit.blinkitCommonsKit.ui.animation.AnimationType
-import com.blinkit.blinkitCommonsKit.utils.extensions.getAnimationStateListener
+import com.blinkit.blinkitCommonsKit.utils.ViewUtils
+import com.blinkit.blinkitCommonsKit.utils.extensions.getAnimationStateListenerV2
+import com.blinkit.blinkitCommonsKit.utils.extensions.increaseHitArea
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.setClickability
+import com.blinkit.blinkitCommonsKit.utils.setVerticalBias
 import com.grofers.customerapp.R
+import com.grofers.customerapp.R.style
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.databinding.AddressWarningLayoutBinding
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
@@ -27,11 +32,11 @@ import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.GradientColorData
+import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
-import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.snippets.dialog.ZCustomDialog
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModel
@@ -52,7 +57,7 @@ import java.util.*
  * Created by Himanshu Yadav
  */
 
-class LocationDetailVH(
+class LocationDetailVM(
 	private val itemBinding: ItemLocationItemBinding,
 	private val interaction: LocationSearchAdapter.LocationInteraction?
 ): ItemViewModel<Address?>() {
@@ -81,26 +86,13 @@ class LocationDetailVH(
 
 			if (addressDetail.uiData?.animateOnTouch == true) {
 				itemBinding.root.stateListAnimator =
-					AnimationType.ALPHA_EFFECT.getAnimationStateListener(itemBinding.root.context)
+					AnimationType.SCALE_EFFECT.getAnimationStateListenerV2(itemBinding.root.context)
 			} else {
 				itemBinding.root.stateListAnimator = null
 			}
 
-			val cornerRadius = ResourceUtils.getDimension(R.dimen.size_12)
-			addressDetail.uiData?.leftImage?.let {
-				itemBinding.image.setImageData(
-					ZImageData.create(
-						ImageData(url = it)
-					)
-				)
-				itemBinding.image.setRoundedRectangleBackgroundDrawable(
-					gradientColorData = GradientColorData(
-						colors = listOf(
-							ColorData(type = ColorName.WHITE, tint = VariationType.VARIATION_900)
-						)
-					), cornerRadius = cornerRadius
-				)
-			}
+			setImage()
+
 			if (addressDetail.uiData?.showBorderAnimation == true) {
 				setBorderColorAnimation()
 			}
@@ -148,23 +140,77 @@ class LocationDetailVH(
 				)
 			}
 
-			addressDetail.uiData?.checkboxState?.let {
-				itemBinding.edit.visibility = View.GONE
-				itemBinding.checkBox.visibility = View.VISIBLE
-				when (it) {
-					CHECKED.name -> itemBinding.checkBox.isChecked = true
-					UNCHECKED.name -> itemBinding.checkBox.isChecked = false
-				}
-			} ?: kotlin.run {
-				itemBinding.checkBox.visibility = View.GONE
-				itemBinding.edit.visibility = View.VISIBLE
-				itemBinding.edit.setIconData(
-					ZIconData.create(
-						icon = ResourceUtils.getString(R.string.icon_font_3_dot_vertical),
-						colorRes = R.color.sushi_grey_500
-					)
-				)
+			if (isInvalid(addressDetail).not()) {
+				setIcons()
+			} else {
+				itemBinding.firstIcon.setVisibility(false)
+				itemBinding.secondIcon.setVisibility(false)
 			}
+		}
+	}
+
+	private fun setIcons() {
+		if (currentData?.uiData?.isShareAddressEnabled == true) {
+			itemBinding.firstIcon.apply {
+				setVisibility(true)
+				ViewUtils.setCircleShape(
+					this,
+					ResourceUtils.getColor(R.color.white),
+					ResourceUtils.getDimension(R.dimen.dimen_0),
+					ResourceUtils.getDimensionPixelSize(R.dimen.dimen_point_five),
+					ResourceUtils.getColor(R.color.sushi_grey_300),
+				)
+				increaseHitArea(6f)
+			}
+			itemBinding.secondIconContainer.apply {
+				setVisibility(true)
+				ViewUtils.setCircleShape(
+					this,
+					ResourceUtils.getColor(R.color.white),
+					ResourceUtils.getDimension(R.dimen.dimen_0),
+					ResourceUtils.getDimensionPixelSize(R.dimen.dimen_point_five),
+					ResourceUtils.getColor(R.color.sushi_grey_300),
+				)
+				itemBinding.secondIcon.setIconData(IconData(
+					_code = ResourceUtils.getString(R.string.ic_code_share),
+					fontSize = VariationType.VARIATION_300
+				))
+				increaseHitArea(6f)
+			}
+			itemBinding.rightIcon.setVisibility(false)
+		} else {
+			itemBinding.firstIcon.setVisibility(false)
+			itemBinding.secondIconContainer.setVisibility(false)
+			itemBinding.rightIcon.setVisibility(true)
+		}
+	}
+
+	fun updateShareLoaderState(data: UpdateLoaderButtonData) {
+		itemBinding.secondIconProgress.setVisibility(data.showLoader)
+		itemBinding.secondIcon.setVisibility(data.showLoader?.not())
+	}
+
+	private fun setImage() {
+		itemBinding.image.setVerticalBias(
+			if (currentData?.uiData?.isShareAddressEnabled == true) {
+				0f
+			} else {
+				0.5f
+			}
+		)
+		currentData?.uiData?.leftImage?.let {
+			itemBinding.image.setImageData(
+				ZImageData.create(
+					ImageData(url = it)
+				)
+			)
+			itemBinding.image.setRoundedRectangleBackgroundDrawable(
+				gradientColorData = GradientColorData(
+					colors = listOf(
+						ColorData(type = ColorName.WHITE, tint = VariationType.VARIATION_900)
+					)
+				), cornerRadius = ResourceUtils.getDimension(R.dimen.size_12)
+			)
 		}
 	}
 
@@ -240,50 +286,16 @@ class LocationDetailVH(
 
 	@SuppressLint("ResourceAsColor")
 	private fun setListeners() {
-		itemBinding.edit.setOnClickListener { view ->
-			val isAddressItem = currentData?.id != 0
-			val wrapper = ContextThemeWrapper(itemBinding.root.context, R.style.CustomPopupMenuBackground)
-			val popupMenu = PopupMenu(wrapper, view, Gravity.END)
-			popupMenu.inflate(R.menu.address_edit_options)
-			popupMenu.setOnMenuItemClickListener { item ->
-				val i = item.itemId
-				if (i == R.id.action_edit) {
-					safeLet(currentData, interaction) { data, handler ->
-						handler.onEditLocationClicked(data)
-					}
-				} else if (i == R.id.action_delete) {
-					ZCustomDialog.Builder(view.context).setMessage(
-						if (isAddressItem) ResourceUtils.getString(R.string.address_delete_ask) else ResourceUtils.getString(
-							R.string.location_delete_ask
-						)
-					).setPositiveButtonProperties(
-						ResourceUtils.getString(R.string.yes), ResourceUtils.getColor(R.color.sushi_green_700)
-					).setNegativeButtonProperties(
-						ResourceUtils.getString(R.string.no), ResourceUtils.getColor(R.color.sushi_green_700)
-					).setDialogClickListener(object: ZCustomDialog.DialogClickListener {
-						override fun onPositiveButtonClicked(zCustomDialog: ZCustomDialog) {
-							zCustomDialog.dismiss()
-							safeLet(currentData, interaction) { data, handler ->
-								handler.onDeleteLocationClicked(data)
-							}
-						}
+		itemBinding.firstIcon.setOnClickListener {
+			onEditClicked(it)
+		}
 
-						override fun onNegativeButtonClicked(zCustomDialog: ZCustomDialog) {
-							zCustomDialog.cancel()
-						}
-					}).show().setCancelable(true)
-				}
-				false
-			}
-			popupMenu.menu.findItem(R.id.action_delete).isVisible =
-				currentData?.id != LocationHelper.getCurrentAddressId()
-			popupMenu.show()
+		itemBinding.rightIcon.setOnClickListener {
+			onEditClicked(it)
 		}
 
 		itemBinding.root.setOnClickListener {
-			currentData?.uiData?.checkboxState?.let {
-				itemBinding.checkBox.performClick()
-			} ?: currentData?.takeIf { isInvalid(it) }?.let {
+			currentData?.takeIf { isInvalid(it) }?.let {
 				return@setOnClickListener
 			} ?: kotlin.run {
 				safeLet(currentData, interaction) { data, handler ->
@@ -292,24 +304,63 @@ class LocationDetailVH(
 			}
 		}
 
-		itemBinding.checkBox.setOnClickListener {
-			currentData?.uiData?.checkboxState?.let {
-				when (it) {
-					CHECKED.name -> {
-						interaction?.onImportCheckboxClicked(UNCHECKED, currentData)
-						currentData?.uiData?.checkboxState = UNCHECKED.name
-					}
-					UNCHECKED.name -> {
-						interaction?.onImportCheckboxClicked(CHECKED, currentData)
-						currentData?.uiData?.checkboxState = CHECKED.name
-					}
-				}
+		itemBinding.secondIcon.setOnClickListener {
+			currentData?.let {
+				interaction?.onShareAddressClicked(it)
 			}
 		}
 
 		itemBinding.viewStubBottomContainer.setOnInflateListener { _, inflated ->
 			warningLayoutBinding = AddressWarningLayoutBinding.bind(inflated)
 			warningLayoutBinding?.bottomContainerText?.text = currentData?.uiData?.cancellationWarningText
+		}
+	}
+
+	private fun onEditClicked(view: View) {
+		PopupMenu(
+			ContextThemeWrapper(itemBinding.root.context, style.CustomPopupMenuBackground), view, Gravity.START
+		).apply {
+			inflate(R.menu.address_edit_options)
+			setOnMenuItemClickListener { item ->
+				getMenuItemsClickListener(item, view)
+				false
+			}
+			menu.findItem(R.id.action_delete).isVisible = currentData?.id != LocationHelper.getCurrentAddressId()
+			show()
+		}
+	}
+
+	private fun getMenuItemsClickListener(item: MenuItem, view: View) {
+		val isAddressItem = currentData?.id?.let { it > 0 } ?: false
+		when (item.itemId) {
+			R.id.action_edit -> {
+				safeLet(currentData, interaction) { data, handler ->
+					handler.onEditLocationClicked(data)
+				}
+			}
+			R.id.action_delete -> {
+				ZCustomDialog.Builder(view.context).setMessage(
+					if (isAddressItem) ResourceUtils.getString(R.string.address_delete_ask) else ResourceUtils.getString(
+						R.string.location_delete_ask
+					)
+				).setPositiveButtonProperties(
+					ResourceUtils.getString(R.string.yes), ResourceUtils.getColor(R.color.sushi_green_700)
+				).setNegativeButtonProperties(
+					ResourceUtils.getString(R.string.no), ResourceUtils.getColor(R.color.sushi_green_700)
+				).setDialogClickListener(object: ZCustomDialog.DialogClickListener {
+					override fun onPositiveButtonClicked(zCustomDialog: ZCustomDialog) {
+						zCustomDialog.dismiss()
+						safeLet(currentData, interaction) { data, handler ->
+							handler.onDeleteLocationClicked(data)
+						}
+					}
+
+					override fun onNegativeButtonClicked(zCustomDialog: ZCustomDialog) {
+						zCustomDialog.cancel()
+					}
+				}).show().setCancelable(true)
+			}
+			else -> {}
 		}
 	}
 

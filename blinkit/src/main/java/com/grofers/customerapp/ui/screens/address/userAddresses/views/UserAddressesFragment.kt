@@ -9,15 +9,18 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
-import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateLoaderButtonData
+import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
+import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
+import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.FragmentUserAddressesBinding
@@ -26,14 +29,15 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
+import com.grofers.customerapp.ui.screens.address.common.LocationRepo
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.importAddress.IImportAddressCallback
-import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
+import com.grofers.quickdelivery.base.action.ActionManager
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
@@ -169,6 +173,7 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 							ncvTextButtonRefreshClickListener = OnButtonClickListener {
 								viewModel.fetchUserAddresses()
 							}
+							ncvData.screenType = it.screenType
 						})
 					}
 				}
@@ -187,6 +192,7 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 							ncvTextButtonRefreshClickListener = OnButtonClickListener {
 								onAddAddressClick()
 							}
+							ncvData.screenType = it.screenType
 						})
 					}
 				}
@@ -204,6 +210,13 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 				else -> {}
 			}
 		}
+
+		viewModel.shareAddressResponseLd.observe(viewLifecycleOwner) { responsePair ->
+			updateShareLoaderState(UpdateLoaderButtonData(false, snippetId = responsePair.first.toString()))
+			responsePair.second?.actions?.getNotEmpty()?.let {
+				ActionManager.performActions(context, it)
+			}
+		}
 	}
 
 	override fun onAddAddressClick() {
@@ -212,7 +225,7 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 		AddressUtils.openMapActivity(
 			activity, Address(
 				lat = location.latitude, lon = location.longitude
-			), MapEntrySource.ADD_ADDRESS_WITHOUT_REFRESH, getString(R.string.add_address)
+			), MapEntrySource.ADD_ADDRESS_WITH_REFRESH, getString(R.string.add_address)
 		)
 	}
 
@@ -221,6 +234,29 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 		AddressUtils.openMapActivity(
 			context, data, AddressUtils.getEditAddressEntrySource(data.id), getString(R.string.edit_address_title)
 		)
+	}
+
+	override fun onShareAddressClicked(data: Address) {
+		super.onShareAddressClicked(data)
+		updateShareLoaderState(UpdateLoaderButtonData(true, snippetId = data.id.toString()))
+		viewModel.fetchShareAddressData(data.id)
+		trackShareAddressClicked(data)
+	}
+
+	private fun trackShareAddressClicked(data: Address) {
+		InteractionAnalytics.trackClick(
+			hashMapOf(
+				Constants.EVENT_NAME to EventConstants.Name.SHARE_ADDRESS_CLICKED,
+				Constants.LABEL to data.labelId,
+				EventConstants.Key.ADDRESS_ID to data.id,
+			)
+		)
+	}
+
+	private fun updateShareLoaderState(data: UpdateLoaderButtonData) {
+		locationSearchAdapter?.items?.indexOfFirst { it is Address && it.id.toString() == data.snippetId }?.let {
+			locationSearchAdapter?.notifyItemChanged(it, data)
+		}
 	}
 
 	override fun onDeleteLocationClicked(data: Address) {
@@ -241,23 +277,13 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 		}
 	}
 
-	override fun getBaseViewModel(): BaseViewModel? {
-		return null
-	}
+	override fun getBaseViewModel() = null
 
-	override fun getScreenVisitMode(): ScreenVisitTrackMode {
-		return ScreenVisitTrackMode.AUTO
-	}
+	override fun getScreenVisitMode() = ScreenVisitTrackMode.AUTO
 
-	override fun getScreenEventName(): String {
-		return ScreenEventName.UserAddressScreen.event
-	}
+	override fun getScreenEventName() = ScreenEventName.UserAddressScreen.event
 
-	override fun getCustomScreenProperties(): HashMap<String, Any?>? {
-		return null
-	}
+	override fun getCustomScreenProperties() = null
 
-	override fun getScreenType(): ScreenType {
-		return ScreenType.UserAddressScreen
-	}
+	override fun getScreenType() = ScreenType.UserAddressScreen
 }

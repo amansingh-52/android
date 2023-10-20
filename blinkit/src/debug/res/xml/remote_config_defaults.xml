@@ -492,4 +492,8 @@
 		<key>app_icon</key>
 		<value>DEFAULT</value>
 	</entry>
+	<entry>
+		<key>app_refresh_time_in_ms</key>
+		<value>900000</value>
+	</entry>
 </defaultsMap>

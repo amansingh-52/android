@@ -14,7 +14,7 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.databinding.ActivityUserAddressesBinding
 import com.grofers.customerapp.ui.screens.address.importAddress.IImportAddressCallback
 import com.grofers.customerapp.ui.screens.address.importAddress.ImportAddressActivity
-import com.grofers.customerapp.ui.screens.address.locationPicker.LocationRepo
+import com.grofers.customerapp.ui.screens.address.common.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressStarterConfig

@@ -1,25 +1,22 @@
-package com.grofers.customerapp.ui.screens.address.locationPicker
+package com.grofers.customerapp.ui.screens.address.common
 
 import android.text.InputType
 import android.text.TextUtils
 import android.view.inputmethod.EditorInfo
-import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.blinkit.blinkitCommonsKit.models.address.AddressTemplate
-import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
-import com.blinkit.blinkitCommonsKit.models.address.FieldTemplate
-import com.blinkit.blinkitCommonsKit.models.address.Polygon
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.api.BaseRepository
 import com.blinkit.blinkitCommonsKit.base.api.interfaces.RvListHolder
 import com.blinkit.blinkitCommonsKit.models.ApiParams
-import com.blinkit.blinkitCommonsKit.models.EmptyAddressException
 import com.blinkit.blinkitCommonsKit.models.FieldType
 import com.blinkit.blinkitCommonsKit.models.FormField
 import com.blinkit.blinkitCommonsKit.models.LocationTag
 import com.blinkit.blinkitCommonsKit.models.TextField
+import com.blinkit.blinkitCommonsKit.models.address.AddressTemplate
+import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsKit.models.address.DisplayAddressModel
-import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
+import com.blinkit.blinkitCommonsKit.models.address.FieldTemplate
+import com.blinkit.blinkitCommonsKit.models.address.Polygon
 import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
 import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.LOCATION_INFO
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTag
@@ -39,18 +36,14 @@ import com.google.gson.Gson
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.helpers.LocationHelper
-import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.service.database.recentSearches.RecentLocationSearchesDao
-import com.grofers.customerapp.service.location.LocationProvider
-import com.grofers.customerapp.service.location.LocationService
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.common.models.LocationInfoQuery
-import com.grofers.customerapp.ui.screens.address.locationPicker.models.GooglePlacesLocationObject
-import com.grofers.customerapp.ui.screens.address.locationPicker.models.SaveAddressResponse
+import com.grofers.customerapp.ui.screens.address.common.models.SaveAddressResponse
+import com.grofers.customerapp.ui.screens.address.common.models.ShareAddressRequestBody
 import com.grofers.customerapp.utils.AddressUtils
-import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import com.zomato.commons.common.SingleLiveEvent
 import com.zomato.commons.helpers.getSafely
@@ -68,28 +61,18 @@ import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 import com.zomato.ui.lib.data.formfieldtype2.FormFieldDataType2
-import kotlinx.coroutines.CancellableContinuation
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
-import retrofit2.Call
-import retrofit2.Callback
 import retrofit2.Response
 import timber.log.Timber
 
 class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.java) {
 
-	private var deviceLocation = DeviceLocation
-	private var remoteConfigUtils = RemoteConfigUtils()
-	private var locationProvider = LocationProvider(remoteConfigUtils, deviceLocation)
 	private val recentSearchesDao: RecentLocationSearchesDao by lazy { DatabaseManager.database.recentSearchesDao() }
 	private var poiIdentifierTag: String? = null
 	private var currentPolygon: Polygon? = null
 	private var finalAddressTemplate: AddressTemplate? = getDefaultAddressTemplate()
 	private var displayAddressModel: DisplayAddressModel? = null
+	private val locationService by lazy { GoogleMapsService() }
 	val notifyTagSnippetChangeLd = MutableLiveData<Pair<LocationTag?, Boolean>?>(null)
 	val fieldsValidityStateLd = MutableLiveData<Boolean>()
 	val scrollRvToErrorEventLd = SingleLiveEvent<Int>()
@@ -99,18 +82,6 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 	val initialRadioButtonData
 		get() = finalAddressTemplate?.radioButtonData
 
-	val searchResultsLd: LiveData<List<GooglePlacesLocationObject>>
-		get() = _searchResultsLd
-	private val _searchResultsLd = MutableLiveData<List<GooglePlacesLocationObject>>()
-
-	val loaderViewLd: LiveData<Boolean>
-		get() = _loaderViewLd
-	private val _loaderViewLd = MutableLiveData(false)
-
-	private var _getSearchSuggestionsJob: Job? = null
-
-	var locationService: LocationService = locationProvider.getInstance()
-
 	private fun getDefaultAddressTemplate(): AddressTemplate? {
 		return BlinkitApplication.getApplicationContext().assets
 			?.open("default_address_template.json")
@@ -119,23 +90,31 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 			?.let { Gson().fromJson(it, AddressTemplate::class.java) }
 	}
 
+	override suspend fun fetchPageDataFromApi(apiParams: ApiParams?, forceRefresh: Boolean) = null
+
+	suspend fun getShareAddressData(id: String) = service.getShareAddressData(ShareAddressRequestBody(addressId = id))
+
 	suspend fun getLocationInfo(
 		locationInfoQuery: LocationInfoQuery
 	): ApiLocationInfoResponse {
-		_loaderViewLd.postValue(true)
 		if (locationInfoQuery.placeId?.isNotEmpty() == true) {
 			locationService.resetAutoCompleteSessionToken()
 		}
+
+		val receiverDetails = CartDataProvider.getOfseContactData(locationInfoQuery.addressId)
+
 		val locationInfo = KeyValueCacheUtils.getLocationInfo() ?: run {
 			service.getLocationInfo(
-				locationInfoQuery.placeId,
-				locationInfoQuery.lat,
-				locationInfoQuery.lon,
-				locationInfoQuery.poi,
-				locationInfoQuery.addressId,
-				locationInfoQuery.title,
-				locationInfoQuery.description,
-				locationInfoQuery.isPinMoved
+				placeID = locationInfoQuery.placeId,
+				lat = locationInfoQuery.lat,
+				lon = locationInfoQuery.lon,
+				poi = locationInfoQuery.poi,
+				addressId = locationInfoQuery.addressId,
+				title = locationInfoQuery.title,
+				description = locationInfoQuery.description,
+				isPinMoved = locationInfoQuery.isPinMoved,
+				receiverName = receiverDetails?.receiverName,
+				receiverPhone = receiverDetails?.receiverPhone
 			)
 		}
 		KeyValueCacheUtils.removeKeyValueData(LOCATION_INFO)
@@ -188,68 +167,6 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		}
 	}
 
-	fun getSearchSuggestionResults(query: String, placesClient: PlacesClient) {
-		_getSearchSuggestionsJob?.cancel()
-		_getSearchSuggestionsJob =
-			CoroutineScope(Dispatchers.IO).launch(ExceptionHandlerHelper.defaultExceptionHandler) {
-				locationService.getSuggestionsForString(
-					query, LocationHelper.getCurrentLat(), LocationHelper.getCurrentLong(), placesClient
-				) { response ->
-					val predictionList = mutableListOf<GooglePlacesLocationObject>()
-					for (prediction in response.autocompletePredictions) {
-						predictionList.add(
-							GooglePlacesLocationObject(
-								null, prediction.placeId, prediction.getFullText(null).toString()
-							)
-						)
-					}
-					_searchResultsLd.postValue(predictionList)
-				}
-			}
-	}
-
-	fun clearSuggestionResults() {}
-
-	private fun getUserAddressesFetchedCallback(it: CancellableContinuation<AddressList>): Callback<AddressList> {
-		return object: Callback<AddressList> {
-			override fun onResponse(
-				call: Call<AddressList>, response: Response<AddressList>
-			) {
-				_loaderViewLd.value = false
-				response.body()?.let { it1 ->
-					when (it1.addresses?.isNotEmpty()) {
-						true -> it.resumeWith(Result.success(it1))
-						false -> it.resumeWith(Result.failure(EmptyAddressException))
-						else -> {}
-					}
-					return
-				}
-				it.resumeWith(Result.failure(Throwable(response.message())))
-			}
-
-			override fun onFailure(call: Call<AddressList>, t: Throwable) {
-				_loaderViewLd.value = false
-				it.resumeWith(Result.failure(t))
-			}
-		}
-	}
-
-	override suspend fun fetchPageDataFromApi(
-		apiParams: ApiParams?, forceRefresh: Boolean
-	): AddressList? {
-		return when (LoginSignUpUtils.isUserLoggedIn()) {
-			true -> {
-				_loaderViewLd.postValue(true)
-				suspendCancellableCoroutine {
-					service.userAddresses?.enqueue(getUserAddressesFetchedCallback(it))
-				}
-			}
-			false -> {
-				null
-			}
-		}
-	}
-
 	override fun transformData(data: AddressList): RvListHolder {
 		return CuratedDataHolder(mutableListOf())
 	}
@@ -268,7 +185,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		return service.deleteUserAddress(addressId)
 	}
 
-	suspend fun getSearchSuggestions(
+	fun getSearchSuggestions(
 		query: String,
 		latitude: String,
 		longitude: String,
@@ -553,7 +470,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 	fun getInvalidFieldIds() = selectedFieldTemplate?.fields?.filter { isSpecificFieldValid(it).not() }?.map { it.id }
 
 	private fun checkAndScrollToField(field: FormField) {
-		val idx = addressFieldsLd.value?.indexOfFirst {
+		addressFieldsLd.value?.indexOfFirst {
 			when (it) {
 				is AddressField -> {
 					(it as? AddressField)?.identifier == field.id
@@ -561,9 +478,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 				is AddressTagField -> (it as? AddressTagField)?.identifier == field.id
 				else -> false
 			}
-		}
-		if (idx != -1) {
-			scrollRvToErrorEventLd.value = idx
+		}?.takeIf { it != -1 }?.let {
+			scrollRvToErrorEventLd.value = it
 		}
 	}
 

@@ -35,7 +35,7 @@
 		android:id="@+id/corner_round_bg"
 		android:layout_width="match_parent"
 		android:layout_height="0dp"
-		android:background="@drawable/qd_bottom_sheet_circular"
+		android:background="@drawable/qd_bottom_sheet_circular_indigo_50"
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintTop_toBottomOf="@+id/crossButtonContainer"/>
 
@@ -44,6 +44,8 @@
 		layout="@layout/location_off_layout"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
+		android:layout_margin="@dimen/margin_4"
+		android:visibility="gone"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toTopOf="@+id/corner_round_bg"/>
@@ -84,6 +86,7 @@
 		android:layout_width="match_parent"
 		android:layout_height="0dp"
 		android:clipToPadding="false"
+		android:paddingHorizontal="@dimen/sushi_spacing_base"
 		android:paddingBottom="@dimen/padding_12"
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintTop_toBottomOf="@+id/search_bar"/>
@@ -94,6 +97,6 @@
 		android:layout_height="0dp"
 		android:visibility="gone"
 		app:layout_constraintBottom_toBottomOf="parent"
-		app:layout_constraintTop_toBottomOf="@+id/search_bar"/>
+		app:layout_constraintTop_toBottomOf="@+id/crossButtonContainer"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
