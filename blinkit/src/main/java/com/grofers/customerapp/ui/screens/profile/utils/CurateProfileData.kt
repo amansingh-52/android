@@ -156,7 +156,7 @@ class CurateProfileData { companion object {
 		trackingDataList = UniversalTransformer.getTrackingDataList(
 			SnippetTrackingMeta(
 				BaseTrackingData(
-					impressionMap = hashMapOf(Pair(Constants.EVENT_NAME, AnalyticsEvent.InAppUpdateShown.event)),
+					impressionMap = hashMapOf(Pair(Constants.EVENT_NAME, AnalyticsEvent.InAppUpdateWidgetShown.event)),
 					commonAttributes = hashMapOf(
 						Constants.AVAILABLE_UPDATE_VERSION to item.tag?.tagText?.text
 					),
