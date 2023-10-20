@@ -60,7 +60,6 @@ import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.button.ButtonData
-import com.zomato.ui.atomiclib.data.config.LayoutConfigData
 import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData

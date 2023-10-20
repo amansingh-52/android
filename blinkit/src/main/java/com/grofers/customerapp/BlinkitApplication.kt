@@ -41,17 +41,14 @@ import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.network.interceptor.ImageInterceptor
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
-import com.blinkit.blinkitCommonsKit.utils.AppForegroundTriggerManager
-import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
-import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil.ERROR_TRACKING_KEYS
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
+import com.blinkit.blinkitCommonsKit.utils.extensions.runCatchingWithLog
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.AppVersion
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
-import com.blinkit.blinkitCommonsKit.utils.runCatchingWithLog
 import com.blinkit.deviceperformancemanager.DevicePerformanceManager
 import com.blinkit.network.NetworkKit
 import com.blinkit.network.preferences.interfaces.NetworkKitPreferences
@@ -159,6 +156,9 @@ import payments.zomato.paymentkit.common.PaymentsGlobalStore
 import timber.log.Timber
 import java.util.concurrent.CancellationException
 import javax.inject.Inject
+import com.blinkit.blinkitCommonsKit.utils.helpers.AppForegroundTriggerManager
+import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
+import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil.ERROR_TRACKING_KEYS
 
 @HiltAndroidApp
 class BlinkitApplication: Application(), Configuration.Provider,

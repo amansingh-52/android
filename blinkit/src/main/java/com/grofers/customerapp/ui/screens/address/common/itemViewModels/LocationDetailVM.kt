@@ -8,16 +8,15 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.PopupMenu
 import androidx.core.view.setPadding
-import androidx.core.view.size
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateLoaderButtonData
 import com.blinkit.blinkitCommonsKit.ui.animation.AnimationType
-import com.blinkit.blinkitCommonsKit.utils.ViewUtils
 import com.blinkit.blinkitCommonsKit.utils.extensions.getAnimationStateListenerV2
 import com.blinkit.blinkitCommonsKit.utils.extensions.increaseHitArea
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
+import com.blinkit.blinkitCommonsKit.utils.extensions.setCircleShape
 import com.blinkit.blinkitCommonsKit.utils.extensions.setClickability
-import com.blinkit.blinkitCommonsKit.utils.setVerticalBias
+import com.blinkit.blinkitCommonsKit.utils.extensions.setVerticalBias
 import com.grofers.customerapp.R
 import com.grofers.customerapp.R.style
 import com.grofers.customerapp.common.helpers.LocationHelper
@@ -153,8 +152,7 @@ class LocationDetailVM(
 		if (currentData?.uiData?.isShareAddressEnabled == true) {
 			itemBinding.firstIcon.apply {
 				setVisibility(true)
-				ViewUtils.setCircleShape(
-					this,
+				this.setCircleShape(
 					ResourceUtils.getColor(R.color.white),
 					ResourceUtils.getDimension(R.dimen.dimen_0),
 					ResourceUtils.getDimensionPixelSize(R.dimen.dimen_point_five),
@@ -164,8 +162,7 @@ class LocationDetailVM(
 			}
 			itemBinding.secondIconContainer.apply {
 				setVisibility(true)
-				ViewUtils.setCircleShape(
-					this,
+				this.setCircleShape(
 					ResourceUtils.getColor(R.color.white),
 					ResourceUtils.getDimension(R.dimen.dimen_0),
 					ResourceUtils.getDimensionPixelSize(R.dimen.dimen_point_five),

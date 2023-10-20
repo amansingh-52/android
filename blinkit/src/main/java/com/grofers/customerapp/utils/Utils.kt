@@ -5,7 +5,7 @@ import android.net.Uri
 import android.provider.Settings
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
-import com.blinkit.blinkitCommonsKit.utils.ScreenMetricsHelper
+import com.blinkit.blinkitCommonsKit.utils.helpers.ScreenMetricsHelper
 import com.blinkit.deviceperformancemanager.DevicePerformanceManager
 import com.blinkit.deviceperformancemanager.constants.PerformanceClass
 import com.grofers.blinkitanalytics.InteractionAnalytics
