@@ -181,6 +181,7 @@
 	<string name="app_icon">App Icon</string>
 	<string name="canary">Canary</string>
 	<string name="show_snippet">Show snippet type</string>
+	<string name="validate_deeplink">Validate deeplink</string>
 	<string name="network">Network</string>
 	<string name="device_performance">Device Performance</string>
 	<string name="app_version">App version</string>

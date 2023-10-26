@@ -92,8 +92,14 @@ class DevOptionsFragment: DialogFragment() { companion object {
 		setStagingServerSwitch()
 		setCanarySwitch()
 		setPreprodSwitch()
+		setDeeplinkValidatorSwitch()
 		setAppIconSwitch()
 		setOnResetButtonClickListener()
+	}
+
+	private fun setDeeplinkValidatorSwitch() {
+		binding.deeplinkValidatorSwitch.isChecked =
+			PreferencesManager.getBoolean(NetworkConstants.Headers.SHOULD_VALIDATE_DEEPLINK, false)
 	}
 
 	private fun setOnSubmitClickListener() {
@@ -406,6 +412,12 @@ class DevOptionsFragment: DialogFragment() { companion object {
 			)
 		}
 
+		binding.deeplinkValidatorSwitch.takeIf { it.isChecked }?.let {
+			PreferencesManager.putBooleanNow(NetworkConstants.Headers.SHOULD_VALIDATE_DEEPLINK, true)
+		} ?: kotlin.run {
+			PreferencesManager.remove(NetworkConstants.Headers.SHOULD_VALIDATE_DEEPLINK)
+		}
+
 		PreferencesManager.putBooleanNow(
 			Constants.Common.SHOW_SNIPPET_TYPE, binding.snippetTypeSwitch.isChecked
 		)
@@ -447,7 +459,6 @@ class DevOptionsFragment: DialogFragment() { companion object {
 			}
 		}
 	}
-
 
 	private fun getChangedAppVersion(): Int {
 		PreferencesManager.get(
