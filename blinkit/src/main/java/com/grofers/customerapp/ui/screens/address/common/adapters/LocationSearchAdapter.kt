@@ -5,6 +5,8 @@ import android.view.View
 import android.view.ViewGroup
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.databinding.QdLayoutCrystalSnippetV2Type1Binding
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.ItemAddressLoaderBinding
@@ -128,7 +130,7 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
 
 	interface LocationInteraction {
 
-		fun onAddressClick(data: Address) {}
+		fun onAddressClick(data: Address?) {}
 		fun onAddAddressClick() {}
 		fun onDetectCurrentLocationClick(flow: String) {}
 		fun onEditLocationClicked(data: Address) {}
@@ -138,5 +140,9 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
 		fun onSuggestedItemClicked(googlePlaceModel: GooglePlacesLocationObject?) {}
 
 		fun onImportAddressClicked() {}
+
+		fun onTooltipRightIconClicked() {
+			PreferencesManager.putBoolean(Constants.SharedPrefsKeys.IS_ADDRESS_TOOLTIP_SHOWN, true)
+		}
 	}
 }

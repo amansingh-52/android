@@ -9,8 +9,11 @@ import android.view.View
 import android.widget.PopupMenu
 import androidx.core.view.setPadding
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.AddressTooltipType.INVALID
+import com.blinkit.blinkitCommonsCode.common.address.models.AddressTooltipType.SHARE
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateLoaderButtonData
 import com.blinkit.blinkitCommonsKit.ui.animation.AnimationType
+import com.blinkit.blinkitCommonsKit.ui.animation.common.animateSlideOutHeight
 import com.blinkit.blinkitCommonsKit.utils.extensions.getAnimationStateListenerV2
 import com.blinkit.blinkitCommonsKit.utils.extensions.increaseHitArea
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
@@ -20,7 +23,7 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.setVerticalBias
 import com.grofers.customerapp.R
 import com.grofers.customerapp.R.style
 import com.grofers.customerapp.common.helpers.LocationHelper
-import com.grofers.customerapp.databinding.AddressWarningLayoutBinding
+import com.grofers.customerapp.databinding.AddressTooltipLayoutBinding
 import com.grofers.customerapp.databinding.ItemLocationItemBinding
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.utils.AddressUtils
@@ -30,6 +33,7 @@ import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.ColorData
+import com.zomato.ui.atomiclib.data.CornerRadiusData
 import com.zomato.ui.atomiclib.data.GradientColorData
 import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.image.ImageData
@@ -38,6 +42,7 @@ import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.snippets.dialog.ZCustomDialog
+import com.zomato.ui.atomiclib.utils.getCornerArray
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModel
 import com.zomato.ui.atomiclib.utils.setIconData
 import com.zomato.ui.atomiclib.utils.setImageData
@@ -65,8 +70,7 @@ class LocationDetailVM(
 	private val maxAnimCount = 4
 	private val animationDelay = 250L
 	private val strokeWidth = 2
-	private val INVALID_KEY = "is_invalid"
-	private var warningLayoutBinding: AddressWarningLayoutBinding? = null
+	private var tooltipLayoutBinding: AddressTooltipLayoutBinding? = null
 
 	init {
 		setListeners()
@@ -91,91 +95,112 @@ class LocationDetailVM(
 			}
 
 			setImage()
-
 			if (addressDetail.uiData?.showBorderAnimation == true) {
 				setBorderColorAnimation()
 			}
-
+			setIcons()
 			updateTitleLabel(addressDetail)
+			setClickability()
+			setTitle(addressDetail)
+			setSubtitle(addressDetail)
+			setTooltip(addressDetail)
+		}
+	}
 
-			val titleData = TextData(
+	private fun setClickability() {
+		currentData?.uiData?.tooltipType?.takeIf { it == INVALID }?.let {
+			itemBinding.root.setClickability(false)
+		} ?: kotlin.run {
+			itemBinding.root.setClickability(true)
+		}
+	}
+
+	private fun setTitle(addressDetail: Address) {
+		itemBinding.locationTitle.setTextData(
+			TextData(
 				text = addressDetail.label?.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.getDefault()) else it.toString() },
 				font = TextSizeData(
 					weight = FontName.SEMI_BOLD, size = VariationType.VARIATION_400
+				),
+				color = when (addressDetail.uiData?.tooltipType) {
+					INVALID -> ColorData(ColorName.GREY, VariationType.VARIATION_600)
+					else -> ColorData(ColorName.BLACK, VariationType.VARIATION_900)
+				}
+			)
+		)
+	}
+
+	private fun setTooltip(addressDetail: Address) {
+		addressDetail.uiData?.tooltipType?.let {
+			showTooltip()
+		} ?: kotlin.run {
+			tooltipLayoutBinding?.root?.setVisibility(false)
+		}
+	}
+
+	private fun setSubtitle(addressDetail: Address) {
+		if (addressDetail.label.isNullOrEmpty()) {
+			itemBinding.locationSubtitle.setTextData(
+				ZTextData.create(
+					textData = TextData(
+						text = AddressUtils.getDisplayString(addressDetail), font = TextSizeData(
+							weight = FontName.REGULAR, size = VariationType.VARIATION_300
+						), maxLines = 3
+					), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.REGULAR_300
 				)
 			)
-
-			if (isInvalid(addressDetail)) {
-				showWarningTooltip(addressDetail)
-				titleData.color = ColorData(ColorName.GREY, VariationType.VARIATION_600)
-				itemBinding.root.setClickability(false)
-			} else {
-				titleData.color = ColorData(ColorName.BLACK, VariationType.VARIATION_900)
-				warningLayoutBinding?.root?.setVisibility(false)
-				itemBinding.root.setClickability(true)
-			}
-
-			itemBinding.locationTitle.setTextData(titleData)
-
-			if (addressDetail.label.isNullOrEmpty()) {
-				itemBinding.locationSubtitle.setTextData(
-					ZTextData.create(
-						textData = TextData(
-							text = AddressUtils.getDisplayString(addressDetail), font = TextSizeData(
-								weight = FontName.REGULAR, size = VariationType.VARIATION_300
-							), maxLines = 3
-						), textColorRes = R.color.sushi_black, textViewType = ZTextViewType.REGULAR_300
-					)
+		} else {
+			itemBinding.locationSubtitle.setTextData(
+				ZTextData.create(
+					textData = TextData(
+						text = AddressUtils.getDisplayString(addressDetail), font = TextSizeData(
+							weight = FontName.REGULAR, size = VariationType.VARIATION_200
+						), maxLines = 3
+					), textColorRes = R.color.sushi_grey_900, textViewType = ZTextViewType.REGULAR_200
 				)
-			} else {
-				itemBinding.locationSubtitle.setTextData(
-					ZTextData.create(
-						textData = TextData(
-							text = AddressUtils.getDisplayString(addressDetail), font = TextSizeData(
-								weight = FontName.REGULAR, size = VariationType.VARIATION_200
-							), maxLines = 3
-						), textColorRes = R.color.sushi_grey_900, textViewType = ZTextViewType.REGULAR_200
-					)
-				)
-			}
-
-			if (isInvalid(addressDetail).not()) {
-				setIcons()
-			} else {
-				itemBinding.firstIcon.setVisibility(false)
-				itemBinding.secondIcon.setVisibility(false)
-			}
+			)
 		}
 	}
 
 	private fun setIcons() {
-		if (currentData?.uiData?.isShareAddressEnabled == true) {
-			itemBinding.firstIcon.apply {
-				setVisibility(true)
-				this.setCircleShape(
-					ResourceUtils.getColor(R.color.white),
-					ResourceUtils.getDimension(R.dimen.dimen_0),
-					ResourceUtils.getDimensionPixelSize(R.dimen.dimen_point_five),
-					ResourceUtils.getColor(R.color.sushi_grey_300),
-				)
-				increaseHitArea(6f)
+		currentData?.uiData?.takeIf { it.isShareAddressEnabled == true }?.let {
+			when (it.tooltipType) {
+				INVALID -> {
+					itemBinding.firstIcon.setVisibility(false)
+					itemBinding.secondIcon.setVisibility(false)
+					itemBinding.rightIcon.setVisibility(false)
+				}
+				else -> {
+					itemBinding.firstIcon.apply {
+						setVisibility(true)
+						this.setCircleShape(
+							ResourceUtils.getColor(R.color.white),
+							ResourceUtils.getDimension(R.dimen.dimen_0),
+							ResourceUtils.getDimensionPixelSize(R.dimen.dimen_point_five),
+							ResourceUtils.getColor(R.color.sushi_grey_300),
+						)
+						increaseHitArea(6f)
+					}
+					itemBinding.secondIconContainer.apply {
+						setVisibility(true)
+						this.setCircleShape(
+							ResourceUtils.getColor(R.color.white),
+							ResourceUtils.getDimension(R.dimen.dimen_0),
+							ResourceUtils.getDimensionPixelSize(R.dimen.dimen_point_five),
+							ResourceUtils.getColor(R.color.sushi_grey_300),
+						)
+						itemBinding.secondIcon.setIconData(
+							IconData(
+								_code = ResourceUtils.getString(R.string.ic_code_share),
+								fontSize = VariationType.VARIATION_300
+							)
+						)
+						increaseHitArea(6f)
+					}
+					itemBinding.rightIcon.setVisibility(false)
+				}
 			}
-			itemBinding.secondIconContainer.apply {
-				setVisibility(true)
-				this.setCircleShape(
-					ResourceUtils.getColor(R.color.white),
-					ResourceUtils.getDimension(R.dimen.dimen_0),
-					ResourceUtils.getDimensionPixelSize(R.dimen.dimen_point_five),
-					ResourceUtils.getColor(R.color.sushi_grey_300),
-				)
-				itemBinding.secondIcon.setIconData(IconData(
-					_code = ResourceUtils.getString(R.string.ic_code_share),
-					fontSize = VariationType.VARIATION_300
-				))
-				increaseHitArea(6f)
-			}
-			itemBinding.rightIcon.setVisibility(false)
-		} else {
+		} ?: kotlin.run {
 			itemBinding.firstIcon.setVisibility(false)
 			itemBinding.secondIconContainer.setVisibility(false)
 			itemBinding.rightIcon.setVisibility(true)
@@ -211,25 +236,82 @@ class LocationDetailVM(
 		}
 	}
 
-	private fun showWarningTooltip(addressDetail: Address) {
-		warningLayoutBinding?.root?.also {
-			warningLayoutBinding?.bottomContainerText?.text = addressDetail.uiData?.cancellationWarningText
+	private fun showTooltip() {
+		tooltipLayoutBinding?.root?.also {
+			setTooltipText()
 		} ?: kotlin.run {
-			val view = itemBinding.viewStubBottomContainer.inflate()
-			val radius = ResourceUtils.getDimension(R.dimen.size_8)
-			warningLayoutBinding?.bottomContainerBg?.apply {
-				setPartiallyRoundedRectangleBackgroundDrawable(
-					ResourceUtils.getColor(R.color.sushi_red_100),
-					floatArrayOf(radius, radius, radius, radius, radius, radius, radius, radius)
-				)
+			itemBinding.viewStubBottomContainer.inflate()
+		}
+		tooltipLayoutBinding?.root?.setVisibility(true)
+	}
+
+	private fun setInvalidAddressTooltip(address: Address) {
+		val binding = tooltipLayoutBinding ?: return
+		binding.triangle.apply {
+			itemBinding.locationTitle.post {
+				translationX = itemBinding.locationTitle.x
 			}
-			view.apply {
-				setOnClickListener {
-					interaction?.onEditLocationClicked(addressDetail)
-				}
+			background = ResourceUtils.getDrawable(R.color.sushi_red_050)
+		}
+		binding.bottomContainerBg.apply {
+			setPartiallyRoundedRectangleBackgroundDrawable(
+				ResourceUtils.getColor(R.color.sushi_red_050), getCornerArray(
+					CornerRadiusData(
+						isRounded = true
+					), ResourceUtils.getDimension(R.dimen.size_12)
+				)
+			)
+		}
+		binding.bottomContainerText.setTextColor(ResourceUtils.getColor(R.color.sushi_red_500))
+		binding.root.setOnClickListener {
+			interaction?.onEditLocationClicked(address)
+		}
+		binding.leftIcon.setVisibility(false)
+		binding.rightIcon.setVisibility(false)
+		binding.bottomContainerButton.setVisibility(true)
+	}
+
+	private fun setShareAddressTooltip() {
+		val binding = tooltipLayoutBinding ?: return
+		binding.triangle.apply {
+			itemBinding.secondIconContainer.post {
+				translationX = itemBinding.secondIconContainer.x - itemBinding.secondIcon.x
+			}
+			background = ResourceUtils.getDrawable(R.color.sushi_cider_100)
+		}
+		binding.bottomContainerBg.apply {
+			setPartiallyRoundedRectangleBackgroundDrawable(
+				ResourceUtils.getColor(R.color.sushi_cider_100), getCornerArray(
+					CornerRadiusData(
+						isRounded = true
+					), ResourceUtils.getDimension(R.dimen.size_12)
+				)
+			)
+		}
+		binding.bottomContainerText.setTextColor(ResourceUtils.getColor(R.color.sushi_cider_700))
+		binding.leftIcon.apply {
+			this.setCircleShape(
+				ResourceUtils.getColor(R.color.white), ResourceUtils.getDimension(R.dimen.dimen_0)
+			)
+			setIconData(
+				IconData(
+					_code = ResourceUtils.getString(R.string.ic_code_share), fontSize = VariationType.VARIATION_400
+				)
+			)
+		}
+		binding.rightIcon.apply {
+			setIconData(
+				IconData(
+					_code = ResourceUtils.getString(R.string.ic_code_cross_circle_fill),
+					fontSize = VariationType.VARIATION_600
+				)
+			)
+			setOnClickListener {
+				tooltipLayoutBinding?.root?.animateSlideOutHeight(200)
+				interaction?.onTooltipRightIconClicked()
 			}
 		}
-		warningLayoutBinding?.root?.setVisibility(true)
+		binding.bottomContainerButton.setVisibility(false)
 	}
 
 	private fun updateTitleLabel(addressDetail: Address) {
@@ -292,12 +374,10 @@ class LocationDetailVM(
 		}
 
 		itemBinding.root.setOnClickListener {
-			currentData?.takeIf { isInvalid(it) }?.let {
+			currentData?.takeIf { it.uiData?.tooltipType == INVALID }?.let {
 				return@setOnClickListener
 			} ?: kotlin.run {
-				safeLet(currentData, interaction) { data, handler ->
-					handler.onAddressClick(data)
-				}
+				interaction?.onAddressClick(currentData)
 			}
 		}
 
@@ -308,8 +388,28 @@ class LocationDetailVM(
 		}
 
 		itemBinding.viewStubBottomContainer.setOnInflateListener { _, inflated ->
-			warningLayoutBinding = AddressWarningLayoutBinding.bind(inflated)
-			warningLayoutBinding?.bottomContainerText?.text = currentData?.uiData?.cancellationWarningText
+			tooltipLayoutBinding = AddressTooltipLayoutBinding.bind(inflated)
+			setTooltipText()
+			currentData?.let { address ->
+				when (address.uiData?.tooltipType) {
+					SHARE -> {
+						setShareAddressTooltip()
+					}
+					INVALID -> {
+						setInvalidAddressTooltip(address)
+					}
+					else -> {}
+				}
+			}
+		}
+	}
+
+	private fun setTooltipText() {
+		val binding = tooltipLayoutBinding ?: return
+		binding.bottomContainerText.text = when (currentData?.uiData?.tooltipType) {
+			SHARE -> ResourceUtils.getString(R.string.share_address_tooltip_text)
+			INVALID -> currentData?.uiData?.cancellationWarningText
+			else -> ""
 		}
 	}
 
@@ -359,9 +459,5 @@ class LocationDetailVM(
 			}
 			else -> {}
 		}
-	}
-
-	private fun isInvalid(addressDetail: Address): Boolean {
-		return addressDetail.addressMeta?.get(INVALID_KEY) == true
 	}
 }

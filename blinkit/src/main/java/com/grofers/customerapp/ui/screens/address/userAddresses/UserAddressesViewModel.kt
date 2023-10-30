@@ -4,7 +4,10 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
+import com.blinkit.blinkitCommonsCode.common.address.models.AddressTooltipType
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.viewmodel.interfaces.IScreenTypeProvider
 import com.blinkit.blinkitCommonsKit.models.FetchApiResponseModel
@@ -13,6 +16,7 @@ import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constant
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.grofers.customerapp.R
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants as PrefConstants
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.service.api.Constants
 import com.grofers.customerapp.ui.screens.address.common.LocationRepo
@@ -49,12 +53,13 @@ class UserAddressesViewModel(private val apiLocationRepo: LocationRepo): BaseVie
 			when {
 				LoginSignUpUtils.isUserLoggedIn() -> {
 					val userAddressList = apiLocationRepo.fetchUserAddressList(starterConfig.pageSource)
-					userAddressList.addresses?.map {
-						it.showBackground = true
-						it.uiData?.animateOnTouch = false
-						it.addressType = ViewHolderType.SAVED_LOCATION_ITEM
-						it.uiData?.showBorderAnimation =
-							(starterConfig.highlightedAddressIds?.contains(it.id.toLong()) == true)
+					userAddressList.addresses?.forEachIndexed { index, address ->
+						address.showBackground = true
+						address.uiData?.animateOnTouch = false
+						address.addressType = ViewHolderType.SAVED_LOCATION_ITEM
+						address.uiData?.showBorderAnimation =
+							(starterConfig.highlightedAddressIds?.contains(address.id.toLong()) == true)
+						address.uiData?.tooltipType = AddressUtils.getTooltipType(address, index)
 					}
 					if (starterConfig.areZAddressesImported) {
 						AddressUtils.trackZAddressesAdded(userAddressList, starterConfig.highlightedAddressIds)

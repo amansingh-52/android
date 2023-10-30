@@ -84,6 +84,7 @@
 	<string name="delete_text">Delete</string>
 	<string name="address_delete_ask">Are you sure you want to delete this address?</string>
 	<string name="location_delete_ask">Are you sure you want to delete this location?</string>
+	<string name="share_address_tooltip_text">Now share your addresses with friends and family</string>
 	<string name="yes">YES</string>
 	<string name="no">NO</string>
 	<string name="error_try_again">Something went wrong. \nPlease try again later</string>

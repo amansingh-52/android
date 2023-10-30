@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="match_parent"
+	tools:ignore="MissingDefaultResource">
+
+	<View
+		android:id="@+id/triangle"
+		android:layout_width="@dimen/size_12"
+		android:layout_height="@dimen/size_12"
+		android:rotation="225"
+		android:translationY="@dimen/padding_6"
+		app:layout_constraintBottom_toTopOf="@+id/bottom_container_bg"
+		app:layout_constraintStart_toStartOf="parent"/>
+
+	<View
+		android:id="@+id/bottom_container_bg"
+		android:layout_width="0dp"
+		android:layout_height="0dp"
+		app:layout_constraintBottom_toBottomOf="@+id/bottom_container_text"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="@+id/bottom_container_text"/>
+
+	<com.zomato.ui.atomiclib.atom.ZIconFontTextView
+		android:id="@+id/left_icon"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_margin="@dimen/margin_12"
+		android:gravity="center"
+		android:padding="@dimen/padding_8"
+		android:textColor="@color/sushi_green_700"
+		app:layout_constraintBottom_toBottomOf="@+id/bottom_container_text"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="@+id/bottom_container_text"/>
+
+	<com.zomato.ui.atomiclib.atom.ZTextView
+		android:id="@+id/bottom_container_text"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
+		android:layout_marginHorizontal="@dimen/margin_12"
+		android:paddingVertical="@dimen/padding_12"
+		android:textColor="@color/sushi_cider_700"
+		android:textSize="@dimen/sushi_textsize_100"
+		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintEnd_toStartOf="@id/end_barrier"
+		app:layout_constraintHorizontal_chainStyle="packed"
+		app:layout_constraintStart_toEndOf="@+id/left_icon"
+		app:layout_constraintTop_toBottomOf="@+id/triangle"
+		app:textFontWeight="medium"
+		app:textViewType="MEDIUM_200"
+		tools:text="I have picked up your order, and I am on the way to your location"/>
+
+	<androidx.constraintlayout.widget.Barrier
+		android:id="@+id/end_barrier"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		app:barrierDirection="start"
+		app:constraint_referenced_ids="right_icon,bottom_container_button"/>
+
+	<com.zomato.ui.atomiclib.atom.ZIconFontTextView
+		android:id="@+id/right_icon"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_margin="@dimen/margin_12"
+		android:gravity="center"
+		android:textColor="@color/sushi_cider_600"
+		app:layout_constraintBottom_toBottomOf="@+id/bottom_container_text"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="@+id/bottom_container_text"/>
+
+	<com.zomato.ui.atomiclib.atom.ZButton
+		android:id="@+id/bottom_container_button"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginRight="@dimen/sushi_spacing_base"
+		android:clickable="false"
+		android:focusable="false"
+		android:paddingHorizontal="@dimen/radius_8dp"
+		android:text="@string/edit_text"
+		android:textColor="@color/sushi_green_700"
+		android:visibility="gone"
+		app:buttonColor="@color/white"
+		app:buttonDimension="small"
+		app:buttonType="solid"
+		app:layout_constraintBottom_toBottomOf="@+id/bottom_container_text"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintTop_toTopOf="@+id/bottom_container_text"
+		app:textViewType="SEMIBOLD_200"/>
+
+</androidx.constraintlayout.widget.ConstraintLayout>

@@ -8,7 +8,10 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.AddressTooltipType
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
 import com.blinkit.blinkitCommonsKit.base.tracking.helpers.AnalyticsHelper
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
@@ -71,7 +74,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import java.lang.Double.NEGATIVE_INFINITY
 import java.lang.Double.POSITIVE_INFINITY
-import java.util.Locale
 
 /**
  * Created by Himanshu Yadav
@@ -119,14 +121,6 @@ object AddressUtils {
 			}
 		}
 		return displayString.joinToString(separator = ", ")
-	}
-
-	fun getAddressLabelIcon(address: Address): String {
-		return when (address.label?.lowercase(Locale.getDefault())) {
-			Address.LABEL_HOME.lowercase(Locale.getDefault()) -> ResourceUtils.getString(R.string.icon_font_home_line)
-			Address.LABEL_OFFICE.lowercase(Locale.getDefault()) -> ResourceUtils.getString(R.string.icon_font_office_bag)
-			else -> ResourceUtils.getString(R.string.icon_font_location)
-		}
 	}
 
 	fun getAddressBundle(
@@ -536,6 +530,17 @@ object AddressUtils {
 		}
 	}
 
+	fun performOfseActions(
+		context: Context?,
+		actions: List<ActionItemData>?,
+		ofseBottomSheetData: HashMap<Int, AddressIdState>?,
+		addressId: Int
+	) {
+		if (ofseBottomSheetData == null || ofseBottomSheetData[addressId]?.isOfseBottomSheetShown != true) {
+			performActions(context, actions)
+		}
+	}
+
 	fun checkAndShowInvalidAddressPopup(fragmentManager: FragmentManager, addresses: List<Address>?) {
 		addresses?.firstOrNull { isInvalidAddress(it) }?.let {
 			InvalidAddressBottomSheet
@@ -548,15 +553,13 @@ object AddressUtils {
 		return address.addressMeta?.get(INVALID_KEY) == true
 	}
 
-	fun performOfseActions(
-		context: Context?,
-		actions: List<ActionItemData>?,
-		ofseBottomSheetData: HashMap<Int, AddressIdState>?,
-		addressId: Int
-	) {
-		if (ofseBottomSheetData == null || ofseBottomSheetData[addressId]?.isOfseBottomSheetShown != true) {
-			performActions(context, actions)
-		}
+	fun getTooltipType(address: Address, index: Int): AddressTooltipType? {
+		return if (isInvalidAddress(address)) {
+			AddressTooltipType.INVALID
+		} else if (index == 0 && PreferencesManager.getBoolean(
+				SharedPrefsKeys.IS_ADDRESS_TOOLTIP_SHOWN, false
+			).not() && address.uiData?.isShareAddressEnabled == true
+		) AddressTooltipType.SHARE else null
 	}
 
 	private fun performActions(context: Context?, actions: List<ActionItemData>?) {

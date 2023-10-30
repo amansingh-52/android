@@ -632,10 +632,10 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		)
 	}
 
-	override fun onAddressClick(data: Address) {
+	override fun onAddressClick(data: Address?) {
 		super.onAddressClick(data)
-		sendEvent(data.type)
-		when (data.type) {
+		sendEvent(data?.type ?: ViewHolderType.TOP_SNIPPET)
+		when (data?.type) {
 			ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
 				proceedToUpdateAddress(data)
 			}
