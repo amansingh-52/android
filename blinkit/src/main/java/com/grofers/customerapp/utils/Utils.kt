@@ -5,12 +5,15 @@ import android.net.Uri
 import android.provider.Settings
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues
+import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
 import com.blinkit.blinkitCommonsKit.utils.helpers.ScreenMetricsHelper
 import com.blinkit.deviceperformancemanager.DevicePerformanceManager
 import com.blinkit.deviceperformancemanager.constants.PerformanceClass
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.CommonLib.BundleConstants
 import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
@@ -80,5 +83,13 @@ object Utils {
 				Constants.CURRENT_DENSITY to ScreenMetricsHelper.screenDensityDpi.toString()
 			)
 		)
+	}
+
+	fun Intent.getDeeplinkString(): String? = dataString ?: getStringExtra(BundleConstants.DEEPLINK_URI)
+
+	fun setAppEntrySourceForHeaders(intent: Intent?) {
+		val entrySource =
+			HeaderValues.ENTRY_SOURCE_DEFAULT.takeIf { intent?.getDeeplinkString() == null } ?: HeaderValues.ENTRY_SOURCE_EXTERNAL
+		KeyValueCacheUtils.setAppEntrySource(entrySource)
 	}
 }

@@ -56,6 +56,9 @@ import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.PromptType
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues.ENTRY_SOURCE_DEFAULT
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues.ENTRY_SOURCE_EXTERNAL
+import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
 import com.blinkit.blinkitCommonsKit.store.volatileData.modifiers.OneTimeIdentifierModifier
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper.ViewCacheHelperData
@@ -152,6 +155,8 @@ import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.SplashListener
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
+import com.grofers.customerapp.utils.Utils.getDeeplinkString
+import com.grofers.customerapp.utils.Utils.setAppEntrySourceForHeaders
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
@@ -429,6 +434,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		if (remoteConfigUtils.isKarmaSdkEnabled) {
 			KarmaSdk.pushDeviceInfo()
 		}
+
+		setAppEntrySourceForHeaders(intent)
 	}
 
 	private fun handleNotificationAnalytics(deeplink: String?) {
@@ -497,6 +504,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		super.onNewIntent(newIntent)
 
 		intentDeeplink = intent.getDeeplinkString()
+
+		setAppEntrySourceForHeaders(intent)
 
 		if (DeeplinkSourceManager.isFromNotification(intent)) {
 			handleNotificationAnalytics(intentDeeplink)
@@ -989,8 +998,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			)
 		}
 	}
-
-	private fun Intent.getDeeplinkString(): String? = dataString ?: getStringExtra(BundleConstants.DEEPLINK_URI)
 
 	override fun notifyObservable() {
 		if (getActivity()?.isDestroyed == false) {
