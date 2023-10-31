@@ -354,10 +354,13 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				})
 			}
 
-			override fun openSupportChatScreen(context: Context?, type: String?, source: String?, orderId: String?) {
+			override fun openSupportChatScreen(
+				context: Context?, type: String?, source: String?, orderId: String?, cartId: String?
+			) {
 				context?.startActivity(Intent(context, CustomerSupportActivity::class.java).apply {
 					flags = Intent.FLAG_ACTIVITY_NEW_TASK
 					putExtra(CommonLib.BundleConstants.ORDER_ID, orderId)
+					putExtra(CommonLib.BundleConstants.CART_ID, cartId)
 				})
 			}
 
