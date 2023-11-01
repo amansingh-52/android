@@ -510,7 +510,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 					trackMapClick(MapClickSource.ENTER_ADDRESS_DETAILS)
 					openAddEditAddressBottomSheet()
 				}
-				MapEntrySource.SEARCH_SUGGESTION -> {
+				MapEntrySource.SEARCH_SUGGESTION, MapEntrySource.USE_CURRENT_LOCATION -> {
 					ActionManager.performActions(context, viewModel.locationInfoLd.value?.uiData?.submitActions)
 					confirmLocationClicked()
 				}
