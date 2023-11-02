@@ -39,6 +39,8 @@ object NitroOverlayHelper {
 								progressBarSizeType = ProgressBarSizeType.DEFAULT
 								shimmerLayoutID = getShimmerLayoutId(loadingErrorStateData)
 								shimmerPhrasesResourceId = R.array.qd_shimmer_phrases_array
+								backgroundColor =
+									loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
 							})
 						}
 					}
@@ -232,6 +234,8 @@ object NitroOverlayHelper {
 								)
 								progressBarSizeType = ProgressBarSizeType.DEFAULT
 								shimmerLayoutID = getShimmerLayoutId(loadingErrorStateData)
+								backgroundColor =
+									loadingErrorStateData.bgColor ?: ResourceUtils.getColor(R.color.sushi_white)
 							})
 						}
 
