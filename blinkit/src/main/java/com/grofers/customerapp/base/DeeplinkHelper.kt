@@ -8,6 +8,7 @@ import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
+import com.blinkit.blinkitCommonsKit.models.base.IntentDataProvider
 import com.blinkit.blinkitCommonsKit.models.base.QDBaseModel
 import com.blinkit.blinkitCommonsKit.models.base.QDBottomSheetModel
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
@@ -20,6 +21,7 @@ import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.ui.webviews.QDCustomTabModel
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper
 import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper.onDeepLinkSupported
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 
@@ -119,12 +121,21 @@ class DeeplinkHelper {
 
 	private fun ignoreDeeplink(context: Context, model: QDBaseModel?): Boolean {
 
-		val intent = (model as? QDPageModel)?.let { Intent(context, it.clazz) }
+		val intent = (model as? QDPageModel)?.let { qdModel ->
+			Intent(context, qdModel.clazz).apply {
+				putExtras(Bundle().apply {
+					putSerializable(QDDeeplinkHelper.MODEL, model)
+					(model as? IntentDataProvider)?.let { flags = it.flag }
+				})
+			}
+		}
 
 		return intent?.let {
 			when (context) {
 				is Activity -> {
-					context.intent.filterEquals(intent) || (intent.component?.className.equals(HomeActivity::class.java.name))
+					((context.intent.extras == intent.extras) && context.intent.filterEquals(intent)) || (intent.component?.className.equals(
+						HomeActivity::class.java.name
+					))
 				}
 				else -> false
 			}

@@ -121,4 +121,10 @@ abstract class ViewBindingBottomSheetFragment<VB: ViewBinding>: BaseBottomSheetF
 	protected fun isInResumedState(): Boolean {
 		return lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
 	}
+
+	protected fun isInStartedState(): Boolean {
+		return (activity != null && activity?.isFinishing != true && !isDetached && lifecycle.currentState.isAtLeast(
+			Lifecycle.State.STARTED
+		))
+	}
 }

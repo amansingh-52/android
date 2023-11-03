@@ -10,6 +10,8 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateLoaderButtonData
+import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
+import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource.ADD_ADDRESS_WITH_REFRESH
 import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
@@ -18,9 +20,12 @@ import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
+import com.grofers.customerapp.R.string
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
 import com.grofers.customerapp.common.EventConstants
+import com.grofers.customerapp.common.configcall.ConfigCall
+import com.grofers.customerapp.common.configcall.ConfigCall.FAR_AWAY_FLOW_PROFILE
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.FragmentUserAddressesBinding
@@ -31,15 +36,17 @@ import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.address.common.LocationRepo
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
-import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.importAddress.IImportAddressCallback
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.utils.AddressUtils.getFarAwayAddressPromptAction
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.action.ActionManager
+import com.grofers.quickdelivery.base.action.blinkitaction.OpenMapActionData
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
+import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.utils.rv.data.SpacingConfiguration
 import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
@@ -51,7 +58,7 @@ import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
  */
 
 class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>(),
-	LocationSearchAdapter.LocationInteraction {
+	LocationSearchAdapter.LocationInteraction, GenericActionsCallback {
 
 	private var locationSearchAdapter: LocationSearchAdapter? = null
 
@@ -72,10 +79,6 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 	override fun setup() {
 		setUpRecyclerView()
 		initObservers()
-	}
-
-	override fun onResume() {
-		super.onResume()
 		viewModel.fetchUserAddresses()
 	}
 
@@ -221,12 +224,14 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 
 	override fun onAddAddressClick() {
 		super.onAddAddressClick()
-		val location = LocationHelper.getPreviousLatLng()
-		AddressUtils.openMapActivity(
-			activity, Address(
-				lat = location.latitude, lon = location.longitude
-			), MapEntrySource.ADD_ADDRESS_WITH_REFRESH, getString(R.string.add_address)
-		)
+
+		if (shouldShowFarAwayPrompt()) {
+			ActionManager.performActions(
+				activity, listOf(getFarAwayAddressPromptAction())
+			)
+		} else {
+			openMapActivity()
+		}
 	}
 
 	override fun onEditLocationClicked(data: Address) {
@@ -286,4 +291,29 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 	override fun getCustomScreenProperties() = null
 
 	override fun getScreenType() = ScreenType.UserAddressScreen
+
+	override fun handleAction(actionItem: ActionItemData?): Boolean {
+		return when (actionItem?.actionData) {
+			is OpenMapActionData -> {
+				openMapActivity()
+				true
+			}
+
+			else -> false
+		}
+	}
+
+	private fun openMapActivity() {
+		val location = LocationHelper.getPreviousLatLng()
+		AddressUtils.openMapActivity(
+			activity, Address(
+				lat = location.latitude, lon = location.longitude
+			), ADD_ADDRESS_WITH_REFRESH, getString(string.add_address)
+		)
+	}
+
+	private fun shouldShowFarAwayPrompt() =
+		LocationHelper.getCurrentAddressId() != -1 && ConfigCall.getAppPrimaryConfigData?.enabledFeatures?.contains(
+			FAR_AWAY_FLOW_PROFILE
+		) == true
 }
