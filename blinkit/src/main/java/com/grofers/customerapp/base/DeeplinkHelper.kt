@@ -12,6 +12,7 @@ import com.blinkit.blinkitCommonsKit.models.base.QDBaseModel
 import com.blinkit.blinkitCommonsKit.models.base.QDBottomSheetModel
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
+import com.blinkit.blinkitCommonsKit.utils.extensions.dismissOpenedDialogsFragments
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.grofers.customerapp.common.deeplink.BlinkitModelFetcher
@@ -20,7 +21,6 @@ import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.ui.webviews.QDCustomTabModel
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper.onDeepLinkSupported
-import com.grofers.quickdelivery.common.utils.dismissOpenedDialogsFragments
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 
 /**

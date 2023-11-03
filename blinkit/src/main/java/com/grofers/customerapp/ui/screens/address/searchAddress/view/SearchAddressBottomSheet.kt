@@ -21,9 +21,9 @@ import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
+import com.blinkit.blinkitCommonsKit.utils.extensions.setDebounceClickListener
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
-import com.blinkit.blinkitCommonsKit.utils.setDebounceClickListener
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.blinkitanalytics.ImpressionAnalytics
@@ -632,10 +632,10 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		)
 	}
 
-	override fun onAddressClick(data: Address) {
+	override fun onAddressClick(data: Address?) {
 		super.onAddressClick(data)
-		sendEvent(data.type)
-		when (data.type) {
+		sendEvent(data?.type ?: ViewHolderType.TOP_SNIPPET)
+		when (data?.type) {
 			ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
 				proceedToUpdateAddress(data)
 			}

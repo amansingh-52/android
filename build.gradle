@@ -120,7 +120,7 @@ ext {
 	placesVersion = '3.0.0'
 	gradleToolsVersion = '3.4.2'
 	paymentSDK = '3.3.0'
-	imageLoaderVersion = '1.5.1'
+	imageLoaderVersion = '1.5.2'
 	jumbo2Version = '2.4.7'
 	atomicUiKitVersion = '0.35.0.3'
 	networkKitVersion = '0.17.4'

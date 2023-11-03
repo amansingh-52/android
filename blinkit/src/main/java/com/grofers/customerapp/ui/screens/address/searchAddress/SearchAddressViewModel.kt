@@ -5,7 +5,9 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.AddressTooltipType
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.viewmodel.interfaces.IScreenTypeProvider
@@ -75,11 +77,12 @@ class SearchAddressViewModel(
 
 			if (starterConfig?.sectionsConfig?.showSavedAddress == true && LoginSignUpUtils.isUserLoggedIn()) {
 				val userAddresses = apiRepo.fetchUserAddressList(starterConfig?.pageSource)
-				userAddresses.addresses?.map {
-					it.showBackground = false
-					it.addressType = ViewHolderType.SAVED_LOCATION_ITEM
-					it.uiData?.showBorderAnimation =
-						(starterConfig?.highlightedAddressIds?.contains(it.id.toLong()) == true)
+				userAddresses.addresses?.forEachIndexed { index, address ->
+					address.showBackground = false
+					address.addressType = ViewHolderType.SAVED_LOCATION_ITEM
+					address.uiData?.showBorderAnimation =
+						(starterConfig?.highlightedAddressIds?.contains(address.id.toLong()) == true)
+					address.uiData?.tooltipType = AddressUtils.getTooltipType(address, index)
 				}
 				userAddresses.importAddressData?.bannerData?.let {
 					addressHashMap[ViewHolderType.IMPORT_ADDRESS_BANNER] =

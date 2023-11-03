@@ -15,6 +15,7 @@ object Constants {
 	const val DEFAULT_CLIENT_ID = 10
 	const val PAYLOAD_FLOWTYPE = "flowType"
 	const val PAYLOAD_ORDER_ID = "order_id"
+	const val PAYLOAD_CART_ID = "cart_id"
 	const val FLOWTYPE_VALUE = "support"
 	const val APP_INDEXING_WORKER = "AppIndexingWorker"
 	const val ACCOUNT_UPDATE_WORKER = "AccountUpdateWorker"

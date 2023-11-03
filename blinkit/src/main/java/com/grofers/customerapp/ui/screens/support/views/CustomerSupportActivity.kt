@@ -26,6 +26,11 @@ class CustomerSupportActivity: ViewBindingActivity<ActivityCustomerSupportBindin
 			?: CommonLib.EMPTY_STRING)
 	}
 
+	private val cartId: String by lazy {
+		intent.getStringExtra(CommonLib.BundleConstants.CART_ID) ?: (customerSupportArgumentModel?.cartId
+			?: CommonLib.EMPTY_STRING)
+	}
+
 	private var tryAgainCounter = 0
 
 	private fun setupUI() {
@@ -42,6 +47,7 @@ class CustomerSupportActivity: ViewBindingActivity<ActivityCustomerSupportBindin
 		val hashMap = hashMapOf<String, String>().apply {
 			put(Constants.PAYLOAD_FLOWTYPE, Constants.FLOWTYPE_VALUE)
 			put(Constants.PAYLOAD_ORDER_ID, orderId)
+			put(Constants.PAYLOAD_CART_ID, cartId)
 		}
 		val intent = createChatSDKIntent(conversationContext = orderId, payloadVars = hashMap)
 		intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -72,10 +78,10 @@ class CustomerSupportActivity: ViewBindingActivity<ActivityCustomerSupportBindin
 	companion object {
 
 		fun getModel(params: Map<String, Any>) =
-			CustomerSupportModel(params[CommonLib.BundleConstants.ORDER_ID] as? String)
+			CustomerSupportModel(params[CommonLib.BundleConstants.ORDER_ID] as? String, params[CommonLib.BundleConstants.CART_ID] as? String)
 	}
 
-	data class CustomerSupportModel(val orderId: String? = null): QDPageModel {
+	data class CustomerSupportModel(val orderId: String? = null, val cartId: String? = null): QDPageModel {
 
 		override val clazz: Class<*>
 			get() = CustomerSupportActivity::class.java

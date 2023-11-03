@@ -3,7 +3,7 @@ package com.grofers.customerapp.analyticsclient.firebase
 import android.os.Bundle
 import android.os.Parcelable
 import com.blinkit.blinkitCommonsKit.utils.extensions.toBundle
-import com.blinkit.blinkitCommonsKit.utils.toDoubleOrZero
+import com.blinkit.blinkitCommonsKit.utils.extensions.toDoubleOrZero
 import com.google.firebase.analytics.FirebaseAnalytics.Event
 import com.google.firebase.analytics.FirebaseAnalytics.Param
 import com.grofers.blinkitanalytics.base.mapper.EventNameMapper
