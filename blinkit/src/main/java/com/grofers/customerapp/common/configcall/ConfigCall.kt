@@ -54,6 +54,8 @@ object ConfigCall {
 	private var appPrimaryConfigData: PrimaryConfigData? = null
 	const val SHOW_FAVOURITES = "show-favourites"
 	const val SHOW_IN_APP_UPDATE = "show_in_app_update"
+	const val FAR_AWAY_FLOW_CART = "far_away_flow_cart"
+	const val FAR_AWAY_FLOW_PROFILE = "far_away_flow_profile"
 
 	val getAppPrimaryConfigData: PrimaryConfigData?
 		get() = appPrimaryConfigData

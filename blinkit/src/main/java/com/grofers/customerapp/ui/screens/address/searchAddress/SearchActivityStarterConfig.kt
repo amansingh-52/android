@@ -1,6 +1,7 @@
 package com.grofers.customerapp.ui.screens.address.searchAddress
 
-import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
+import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
+import com.blinkit.blinkitCommonsKit.ui.spacing.SnippetLayoutConfig
 import java.io.Serializable
 
 data class SearchActivityStarterConfig(
@@ -32,5 +33,8 @@ data class BaseAddressSectionConfig(
 	val focusKeyboardOnLaunch: Boolean = false,
 	val warningType: LocationWarningType? = null,
 	val heightFactor: Float? = null,
-	val isDismissible: Boolean = true
+	val isDismissible: Boolean = true,
+	val headerLayoutConfig: SnippetLayoutConfig? = null,
+	val searchLayoutConfigData: SnippetLayoutConfig? = null,
+	val isFullScreenBottomSheet: Boolean? = null,
 ): Serializable
