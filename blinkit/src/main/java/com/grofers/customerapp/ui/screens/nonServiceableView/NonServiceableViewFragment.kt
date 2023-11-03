@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.grofers.blinkitanalytics.screen.ScreenEventName
@@ -12,7 +13,6 @@ import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseFragment
 import com.grofers.customerapp.databinding.FragmentNonServiceViewBinding
-import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.zomato.commons.helpers.ResourceUtils

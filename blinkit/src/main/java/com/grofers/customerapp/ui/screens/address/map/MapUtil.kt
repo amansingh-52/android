@@ -2,7 +2,7 @@ package com.grofers.customerapp.ui.screens.address.map
 
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.MapFragmentBinding
-import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
+import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.text.ZTextData
@@ -14,7 +14,7 @@ import payments.zomato.setVisibility
 class MapUtil {
 
 	fun getTitleBasedOnPriority(
-		mapEntrySource: MapEntrySource?, locality: String, isFirstPinDrop: Boolean, label: String?
+        mapEntrySource: MapEntrySource?, locality: String, isFirstPinDrop: Boolean, label: String?
 	): String {
 		return if (isEditAddressFlow(mapEntrySource) && isFirstPinDrop) {
 			label?.replaceFirstChar { it.titlecase() } ?: locality
@@ -24,7 +24,7 @@ class MapUtil {
 	}
 
 	fun getSubtitleBasedOnPriority(
-		mapEntrySource: MapEntrySource?, heuristics: String, isFirstPinDrop: Boolean, displayAddressLine: String?
+        mapEntrySource: MapEntrySource?, heuristics: String, isFirstPinDrop: Boolean, displayAddressLine: String?
 	): String {
 		return if (isEditAddressFlow(mapEntrySource) && isFirstPinDrop) {
 			displayAddressLine ?: heuristics
