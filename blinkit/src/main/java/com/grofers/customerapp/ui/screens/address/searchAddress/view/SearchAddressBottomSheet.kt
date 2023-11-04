@@ -330,7 +330,6 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 						ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> ResourceUtils.getDimensionPixelOffset(
 							dimen.sushi_spacing_base
 						)
-						ViewHolderType.CURRENT_LOCATION -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_micro)
 						else -> 0
 					}
 				}
@@ -339,9 +338,15 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 					val nextItem = getItemAt(position + 1)
 					return when (getItemAt(position)) {
 						ViewHolderType.CURRENT_LOCATION -> {
-							if (nextItem == ViewHolderType.ADD_ADDRESS) {
-								ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_extra)
-							} else ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_loose)
+							when (nextItem) {
+								ViewHolderType.ADD_ADDRESS -> {
+									ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_extra)
+								}
+								ViewHolderType.SUGGESTION_ITEM -> {
+									ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
+								}
+								else -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_loose)
+							}
 						}
 						else -> 0
 					}
