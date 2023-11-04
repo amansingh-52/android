@@ -283,4 +283,8 @@ class SearchAddressViewModel(
 			_shareAddressResponseLd.postValue(Pair(id, null))
 		}
 	}
+
+	fun reset() {
+		_shareAddressResponseLd.value = Pair(-1, null)
+	}
 }

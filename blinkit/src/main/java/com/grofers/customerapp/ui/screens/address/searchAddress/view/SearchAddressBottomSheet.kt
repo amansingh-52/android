@@ -530,7 +530,9 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		}
 
 		viewModel.shareAddressResponseLd.observe(viewLifecycleOwner) { responsePair ->
-			updateShareLoaderState(UpdateLoaderButtonData(false, snippetId = responsePair.first.toString()))
+			responsePair.first.takeIf { it != -1 }?.let {
+				updateShareLoaderState(UpdateLoaderButtonData(false, snippetId = it.toString()))
+			}
 			responsePair.second?.actions?.getNotEmpty()?.let {
 				ActionManager.performActions(context, it)
 			}
@@ -834,6 +836,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	override fun onStop() {
 		super.onStop()
 		viewModel.showLoader(false)
+		viewModel.reset()
 	}
 
 	override fun getBaseViewModel() = null
