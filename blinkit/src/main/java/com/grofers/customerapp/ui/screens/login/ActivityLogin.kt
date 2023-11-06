@@ -24,8 +24,8 @@ import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.models.AppRefreshData
-import com.blinkit.blinkitCommonsKit.utils.enumValueOrNull
 import com.blinkit.blinkitCommonsKit.utils.extensions.FragmentStackMethod.REPLACE
+import com.blinkit.blinkitCommonsKit.utils.extensions.enumValueOrNull
 import com.blinkit.blinkitCommonsKit.utils.extensions.getQueryParams
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -497,9 +497,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 		fun getModel(params: Map<String, Any>): LoginModel {
 			return LoginModel(
 				LOGIN_REQUEST_CODE, (params[CommonLib.BundleConstants.SOURCE] as? String)?.let {
-					enumValueOrNull<LoginEntrySource>(
-						it
-					)
+					enumValueOrNull(it)
 				}, params[CLIENT_ID] as? String, params[DEEPLINK_SOURCE] as? String
 			)
 		}

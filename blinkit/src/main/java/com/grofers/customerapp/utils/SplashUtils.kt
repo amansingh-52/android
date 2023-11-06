@@ -11,7 +11,7 @@ import androidx.lifecycle.lifecycleScope
 import com.airbnb.lottie.LottieAnimationView
 import com.blinkit.blinkitCommonsCode.common.models.splash.SplashAdData
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.utils.ActivityWindowUtil.hideStatusAndNavigationBars
+import com.blinkit.blinkitCommonsKit.utils.extensions.hideStatusAndNavigationBars
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.setConstraints
 import com.bumptech.glide.load.DataSource
@@ -79,10 +79,10 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 
 			GlideApp.with(applicationContext).asBitmap().load(file).listener(object: RequestListener<Bitmap> {
 				override fun onResourceReady(
-					resource: Bitmap?,
-					model: Any?,
-					target: Target<Bitmap>?,
-					dataSource: DataSource?,
+					resource: Bitmap,
+					model: Any,
+					target: Target<Bitmap>,
+					dataSource: DataSource,
 					isFirstResource: Boolean
 				): Boolean {
 					splashAdBitmap = resource
@@ -90,7 +90,7 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 				}
 
 				override fun onLoadFailed(
-					e: GlideException?, model: Any?, target: Target<Bitmap>?, isFirstResource: Boolean
+					e: GlideException?, model: Any?, target: Target<Bitmap>, isFirstResource: Boolean
 				): Boolean {
 					return false
 				}

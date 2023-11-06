@@ -41,17 +41,14 @@ import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.network.interceptor.ImageInterceptor
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
-import com.blinkit.blinkitCommonsKit.utils.BackgroundServiceManager
-import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
-import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil.ERROR_TRACKING_KEYS
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
+import com.blinkit.blinkitCommonsKit.utils.extensions.runCatchingWithLog
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.AppVersion
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
-import com.blinkit.blinkitCommonsKit.utils.runCatchingWithLog
 import com.blinkit.deviceperformancemanager.DevicePerformanceManager
 import com.blinkit.network.NetworkKit
 import com.blinkit.network.preferences.interfaces.NetworkKitPreferences
@@ -159,6 +156,9 @@ import payments.zomato.paymentkit.common.PaymentsGlobalStore
 import timber.log.Timber
 import java.util.concurrent.CancellationException
 import javax.inject.Inject
+import com.blinkit.blinkitCommonsKit.utils.helpers.AppForegroundTriggerManager
+import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
+import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil.ERROR_TRACKING_KEYS
 
 @HiltAndroidApp
 class BlinkitApplication: Application(), Configuration.Provider,
@@ -354,10 +354,13 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				})
 			}
 
-			override fun openSupportChatScreen(context: Context?, type: String?, source: String?, orderId: String?) {
+			override fun openSupportChatScreen(
+				context: Context?, type: String?, source: String?, orderId: String?, cartId: String?
+			) {
 				context?.startActivity(Intent(context, CustomerSupportActivity::class.java).apply {
 					flags = Intent.FLAG_ACTIVITY_NEW_TASK
 					putExtra(CommonLib.BundleConstants.ORDER_ID, orderId)
+					putExtra(CommonLib.BundleConstants.CART_ID, cartId)
 				})
 			}
 
@@ -554,7 +557,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 						override fun isNotificationNetworkLoggingEnabled(): Boolean = false
 					})
 				}
-				add { BackgroundServiceManager.init() }
+				add { AppForegroundTriggerManager.init() }
 			}.map { launch(Dispatchers.Main.immediate) { runCatchingWithLog { it.invoke() } } })
 
 			functionList.joinAll()

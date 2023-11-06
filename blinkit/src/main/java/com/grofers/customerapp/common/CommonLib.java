@@ -330,6 +330,8 @@ public class CommonLib {
 		public static final String URL = "about_us_url";
 
 		public static final String ORDER_ID = "order_id";
+
+		public static final String CART_ID = "cart_id";
 		public static final String QUERY_PARAMS = "query_params";
 		public static final String REFERRAL_CODE = "referral_code";
 		public static final String REDIRECT_DEEPLINK = "redirect_deeplink";

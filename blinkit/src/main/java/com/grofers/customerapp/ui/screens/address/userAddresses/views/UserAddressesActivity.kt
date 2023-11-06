@@ -17,6 +17,7 @@ import com.grofers.customerapp.ui.screens.address.importAddress.ImportAddressAct
 import com.grofers.customerapp.ui.screens.address.common.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
+import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressStarterConfig
 import com.grofers.customerapp.ui.screens.address.userAddresses.UserAddressesViewModel
 import com.grofers.quickdelivery.base.ViewBindingActivity
@@ -70,7 +71,7 @@ class UserAddressesActivity: ViewBindingActivity<ActivityUserAddressesBinding>()
 
 	override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
 		super.onActivityResult(requestCode, resultCode, data)
-		if (requestCode == MapActivity.REQUEST_CODE && resultCode == MapActivity.ADDRESS_CHANGED) {
+		if ((requestCode == MapActivity.REQUEST_CODE || requestCode == SearchAddressActivity.REQUEST_CODE) && resultCode == MapActivity.ADDRESS_CHANGED) {
 			viewModel.fetchUserAddresses()
 		}
 	}

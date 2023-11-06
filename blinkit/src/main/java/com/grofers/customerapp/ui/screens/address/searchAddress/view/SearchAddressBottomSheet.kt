@@ -1,29 +1,45 @@
 package com.grofers.customerapp.ui.screens.address.searchAddress.view
 
 import android.annotation.SuppressLint
+import android.content.Context.INPUT_METHOD_SERVICE
+import android.graphics.drawable.ColorDrawable
 import android.location.Location
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.FrameLayout
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.util.Supplier
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateLoaderButtonData
+import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource
+import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
+import com.blinkit.blinkitCommonsKit.ui.BottomSheetPropertiesProvider
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
+import com.blinkit.blinkitCommonsKit.utils.ColorUtil
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
+import com.blinkit.blinkitCommonsKit.utils.QdActionItemsConstant.DISMISS_BOTTOM_SHEET
+import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType.SOURCE_FAR_AWAY_ADDRESS_PROMPT
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
+import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
+import com.blinkit.blinkitCommonsKit.utils.extensions.setDebounceClickListener
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
-import com.blinkit.blinkitCommonsKit.utils.setDebounceClickListener
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.blinkitanalytics.ImpressionAnalytics
@@ -39,6 +55,7 @@ import com.grofers.customerapp.base.DEEPLINK_MODEL
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
 import com.grofers.customerapp.common.EventConstants
+import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.common.showGrofersToast
@@ -53,17 +70,19 @@ import com.grofers.customerapp.ui.screens.address.common.LocationRepo
 import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
 import com.grofers.customerapp.ui.screens.address.common.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.address.common.models.LoaderItemData
-import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.importAddress.IImportAddressCallback
 import com.grofers.customerapp.ui.screens.address.searchAddress.LocationWarningType
 import com.grofers.customerapp.ui.screens.address.searchAddress.RecyclerViewDiffCallback
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchAddressViewModel
 import com.grofers.customerapp.utils.AddressUtils
+import com.grofers.customerapp.utils.AddressUtils.getFarAwayAddressPromptAction
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.action.ActionManager
+import com.grofers.quickdelivery.base.action.blinkitaction.OpenMapActionData
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.zomato.chatsdk.utils.helpers.isNullOrZero
 import com.zomato.commons.helpers.KeyboardUtil
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
@@ -73,20 +92,25 @@ import com.zomato.ui.atomiclib.annotations.ButtonType
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.IconData
+import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.button.ButtonData
+import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.molecules.VSearchBar
 import com.zomato.ui.atomiclib.utils.rv.data.SpacingConfiguration
 import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
 import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration.SpacingConfigurationProvider
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
+import com.zomato.ui.atomiclib.utils.setImageData
+import com.zomato.ui.atomiclib.utils.setImageDataWithVisibility
+import com.zomato.ui.atomiclib.utils.setPaddingFromLayoutConfigData
 import dagger.hilt.android.AndroidEntryPoint
 import payments.zomato.setVisibility
 import javax.inject.Inject
 
 @AndroidEntryPoint
 class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddressBinding>(),
-	LocationSearchAdapter.LocationInteraction {
+	LocationSearchAdapter.LocationInteraction, GenericActionsCallback, BottomSheetPropertiesProvider {
 
 	@Inject
 	lateinit var placesClient: PlacesClient
@@ -97,6 +121,8 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	private var searchAdapter: LocationSearchAdapter? = null
 	private var searchQuery = ""
 
+	override val shouldDismissOnDeeplinkTrigger: Boolean = false
+
 	private val starterConfig by lazy {
 		(arguments?.getSerializable(DEEPLINK_MODEL) as? SearchAddressActivityModel)?.starterConfig
 	}
@@ -104,6 +130,9 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	private val heightFactor by lazy {
 		starterConfig?.sectionsConfig?.heightFactor ?: 0.95f
 	}
+
+	private val sectionConfig
+		get() = starterConfig?.sectionsConfig
 
 	private val viewModel: SearchAddressViewModel by lazy {
 		val supplier: Supplier<SearchAddressViewModel> = Supplier<SearchAddressViewModel> {
@@ -118,6 +147,23 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 
 	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> BottomSheetSearchAddressBinding
 		get() = BottomSheetSearchAddressBinding::inflate
+
+	override fun onStart() {
+		super.onStart()
+		setStatusBar()
+		showKeyboard(300)
+	}
+
+	private fun setStatusBar() {
+		if (starterConfig?.sectionsConfig?.isFullScreenBottomSheet == true) {
+			dialog?.window?.statusBarColor = ResourceUtils.getColor(R.color.sushi_white)
+			safeLet(dialog?.window, dialog?.window?.decorView) { window, decorView ->
+				WindowCompat.getInsetsController(
+					window, decorView
+				).isAppearanceLightStatusBars = true
+			}
+		}
+	}
 
 	override fun afterViewCreated() {
 		super.afterViewCreated()
@@ -136,14 +182,61 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	}
 
 	private fun setView() {
+		setFullScreenConfig()
 		setupSearchBar()
-		binding.crossButtonContainer.visibleIf(starterConfig?.sectionsConfig?.isDismissible == true)
-		binding.searchAddressTitle.text =
-			starterConfig?.sectionsConfig?.title ?: ResourceUtils.getString(R.string.select_a_location)
+		setupHeader()
+		setCrossContainerVisibility()
+	}
+
+	private fun setCrossContainerVisibility() {
+		binding.crossButtonContainer.visibleIf(
+			starterConfig?.sectionsConfig?.isDismissible == true && sectionConfig?.isFullScreenBottomSheet != true
+		)
+	}
+
+	private fun setFullScreenConfig() {
+		if (sectionConfig?.isFullScreenBottomSheet == true) {
+			binding.crossButtonContainer.setVisibility(false)
+			binding.topLeftIcon.setVisibility(true)
+			binding.importButton.setVisibility(false)
+			binding.searchAddressBg.setImageData(ImageData(url = AddressAndLocationHelper.SEARCH_ADDRESS_BG_IMAGE_URL))
+			binding.cornerRoundBg.background = ColorDrawable(ResourceUtils.getColor(R.color.sushi_indigo_050))
+			binding.topLeftIcon.elevation = ResourceUtils.getDimension(dimen.sushi_spacing_mini)
+			binding.searchAddressTitle.elevation = ResourceUtils.getDimension(dimen.sushi_spacing_mini)
+			setStatusBar()
+		} else {
+			binding.topLeftIcon.setVisibility(false)
+			binding.searchAddressTitle.elevation = ResourceUtils.getDimension(dimen.sushi_spacing_femto)
+			binding.cornerRoundBg.background = ResourceUtils.getDrawable(R.drawable.qd_bottom_sheet_circular_indigo_50)
+		}
+	}
+
+	private fun setupHeader() {
+
+		binding.topLeftIcon.apply {
+			setOnClickListener {
+				finishBottomSheetActivity()
+			}
+		}
+
+		binding.searchAddressTitle.text = sectionConfig?.title ?: ResourceUtils.getString(R.string.select_a_location)
+
+		sectionConfig?.headerLayoutConfig?.bgColorHex?.let {
+			val color = ColorUtil.getColorFromHexString(it)
+			binding.searchAddressTitle.setBackgroundColor(color)
+			binding.importButton.setBackgroundColor(color)
+			binding.topLeftIcon.setBackgroundColor(color)
+		}
+
+		sectionConfig?.headerLayoutConfig?.padding?.let {
+			val layoutConfig = CommonUtils.convertPaddingStringToLayoutConfig(it)
+			binding.searchAddressTitle.setPaddingFromLayoutConfigData(layoutConfig)
+			binding.topLeftIcon.setPaddingFromLayoutConfigData(layoutConfig)
+		}
 	}
 
 	private fun setupLocationOffLayout() {
-		starterConfig?.sectionsConfig?.warningType?.let {
+		sectionConfig?.warningType?.let {
 			binding.errorView.buttonView.setButtonData(ButtonData().apply {
 				text = if (it == LocationWarningType.FETCHING_FAILED) {
 					ResourceUtils.getString(R.string.retry_text)
@@ -168,11 +261,11 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	}
 
 	private fun setupSearchBar() {
+
 		binding.searchBar.setImeOptions(EditorInfo.IME_ACTION_DONE)
 		binding.searchBar.setHint(ResourceUtils.getString(R.string.search_street_area))
-		starterConfig?.sectionsConfig?.focusKeyboardOnLaunch?.takeIf { it }?.let {
+		sectionConfig?.focusKeyboardOnLaunch?.takeIf { it }?.let {
 			dialog?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING or WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
-			binding.searchBar.requestFocus()
 		}
 		binding.searchBar.setElevation(
 			ResourceUtils.getColor(R.color.sushi_grey_200), ResourceUtils.getDimensionPixelSize(dimen.dimen_point_five)
@@ -186,9 +279,15 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			IconData(
 				_code = ResourceUtils.getString(com.blinkit.blinkitCommonsKit.R.string.qd_icon_font_search),
 				color = ColorData(ColorName.GREEN, VariationType.VARIATION_700),
-				size = ResourceUtils.getDimensionPixelSize(R.dimen.dimen_20)
+				size = ResourceUtils.getDimensionPixelSize(dimen.dimen_20)
 			)
 		)
+
+		sectionConfig?.searchLayoutConfigData?.padding?.let {
+			binding.searchBar.setPaddingFromLayoutConfigData(CommonUtils.convertPaddingStringToLayoutConfig(it))
+		}
+
+		showKeyboard()
 	}
 
 	@SuppressLint("ClickableViewAccessibility")
@@ -231,7 +330,6 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 						ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> ResourceUtils.getDimensionPixelOffset(
 							dimen.sushi_spacing_base
 						)
-						ViewHolderType.CURRENT_LOCATION -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_micro)
 						else -> 0
 					}
 				}
@@ -240,9 +338,15 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 					val nextItem = getItemAt(position + 1)
 					return when (getItemAt(position)) {
 						ViewHolderType.CURRENT_LOCATION -> {
-							if (nextItem == ViewHolderType.ADD_ADDRESS) {
-								ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_extra)
-							} else ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_loose)
+							when (nextItem) {
+								ViewHolderType.ADD_ADDRESS -> {
+									ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_extra)
+								}
+								ViewHolderType.SUGGESTION_ITEM -> {
+									ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
+								}
+								else -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_loose)
+							}
 						}
 						else -> 0
 					}
@@ -259,8 +363,8 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 
 	override fun modifyBottomSheetBehaviour(mBehavior: BottomSheetBehavior<View>) {
 		super.modifyBottomSheetBehaviour(mBehavior)
-		isCancelable = starterConfig?.sectionsConfig?.isDismissible == true
-		mBehavior.isDraggable = starterConfig?.sectionsConfig?.isDismissible == true
+		isCancelable = sectionConfig?.isDismissible == true
+		mBehavior.isDraggable = sectionConfig?.isDismissible == true
 	}
 
 	override fun onBottomSheetCancel() {
@@ -269,7 +373,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	}
 
 	override fun onBottomSheetBackPress() {
-		if (starterConfig?.sectionsConfig?.isDismissible == true) {
+		if (sectionConfig?.isDismissible == true) {
 			super.onBottomSheetBackPress()
 			finishBottomSheetActivity()
 		} else {
@@ -287,10 +391,11 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 
 	private fun setObservers() {
 		viewModel.curatedAddressMapLiveData.observe(viewLifecycleOwner) { addressMap ->
+			setBackgroundImage(addressMap.size)
 			setAdapterItems(addressMap)
 			setupLocationOffLayout()
 			binding.searchAddressTitle.setVisibility(true)
-			binding.searchBar.visibility = when (starterConfig?.sectionsConfig?.showAddressSuggestions) {
+			binding.searchBar.visibility = when (sectionConfig?.showAddressSuggestions) {
 				true -> View.VISIBLE
 				else -> View.GONE
 			}
@@ -306,8 +411,10 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			AddressUtils.openMapActivity(
 				activity,
 				address,
-				MapEntrySource.SEARCH_SUGGESTION,
-				getString(R.string.confirm_location_title),
+				if (starterConfig?.pageSource == SOURCE_FAR_AWAY_ADDRESS_PROMPT.name) MapEntrySource.ADD_ADDRESS_WITH_REFRESH else MapEntrySource.SEARCH_SUGGESTION,
+				if (starterConfig?.pageSource == SOURCE_FAR_AWAY_ADDRESS_PROMPT.name) ResourceUtils.getString(
+					R.string.add_address
+				) else ResourceUtils.getString(R.string.confirm_location_title),
 				starterConfig?.source
 			)
 			if (it.isServiceable) {
@@ -316,6 +423,9 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		}
 
 		viewModel.importHeaderData.observe(viewLifecycleOwner) {
+
+			if (sectionConfig?.isFullScreenBottomSheet == true) return@observe
+
 			it?.let {
 				binding.importButton.visibility = View.VISIBLE
 				binding.searchAddressTitle.text = it.title
@@ -425,10 +535,24 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		}
 
 		viewModel.shareAddressResponseLd.observe(viewLifecycleOwner) { responsePair ->
-			updateShareLoaderState(UpdateLoaderButtonData(false, snippetId = responsePair.first.toString()))
+			responsePair.first.takeIf { it != -1 }?.let {
+				updateShareLoaderState(UpdateLoaderButtonData(false, snippetId = it.toString()))
+			}
 			responsePair.second?.actions?.getNotEmpty()?.let {
 				ActionManager.performActions(context, it)
 			}
+		}
+	}
+
+	private fun setBackgroundImage(size: Int?) {
+		if (sectionConfig?.isFullScreenBottomSheet == true && size.isNullOrZero()) {
+			binding.searchAddressBg.setImageDataWithVisibility(
+				ImageData(
+					url = AddressAndLocationHelper.SEARCH_ADDRESS_BG_IMAGE_URL, aspectRatio = BG_IMAGE_ASPECT_RATIO
+				)
+			)
+		} else {
+			binding.searchAddressBg.visibility = View.GONE
 		}
 	}
 
@@ -464,7 +588,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			onBottomSheetCancel()
 		}
 
-		starterConfig?.sectionsConfig?.isDismissible?.takeUnless { it }?.let {
+		sectionConfig?.isDismissible?.takeUnless { it }?.let {
 			dialog?.window?.decorView
 				?.findViewById<View>(R.id.touch_outside)
 				?.setDebounceClickListener(DISMISS_BOTTOMSHEET_DEBOUNCE_THRESHOLD) {
@@ -490,7 +614,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			onImportAddressClicked()
 		}
 
-		starterConfig?.sectionsConfig?.warningType?.let { warningType ->
+		sectionConfig?.warningType?.let { warningType ->
 			binding.errorView.buttonView.setOnClickListener {
 				fetchDeviceLocation()
 				if (warningType == LocationWarningType.DISABLED) {
@@ -520,9 +644,9 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	}
 
 	private fun areItemsEmpty(addressMap: HashMap<Int, ArrayList<RecyclerViewDataInterface>>) =
-		starterConfig?.sectionsConfig?.showAddressSuggestions == false && viewModel.getCuratedItems(
+		sectionConfig?.showAddressSuggestions == false && viewModel.getCuratedItems(
 			addressMap
-		).isNullOrEmpty()
+		).isEmpty()
 
 	companion object {
 
@@ -533,6 +657,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 
 		const val ICON_CODE_IMPORT = "ecdf"
 		const val DISMISS_BOTTOMSHEET_DEBOUNCE_THRESHOLD = 500L
+		const val BG_IMAGE_ASPECT_RATIO = 1.16f
 	}
 
 	override fun onEditLocationClicked(data: Address) {
@@ -561,16 +686,13 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 
 	override fun onAddAddressClick() {
 		super.onAddAddressClick()
-		val location = LocationHelper.getPreviousLatLng()
-		AddressUtils.openMapActivity(
-			activity,
-			Address(
-				lat = location.latitude, lon = location.longitude
-			),
-			MapEntrySource.ADD_ADDRESS_WITH_REFRESH,
-			getString(R.string.add_address),
-			searchAddressScreenSource = starterConfig?.source
-		)
+		if (shouldShowFarAwayPrompt()) {
+			ActionManager.performActions(
+				activity, listOf(getFarAwayAddressPromptAction())
+			)
+		} else {
+			openMapFragmentToAddAddress()
+		}
 	}
 
 	override fun onDetectCurrentLocationClick(flow: String) {
@@ -591,8 +713,12 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 									Address(
 										lat = location.latitude, lon = location.longitude
 									),
-									MapEntrySource.USE_CURRENT_LOCATION,
-									ResourceUtils.getString(R.string.confirm_location_title),
+									if (starterConfig?.pageSource == SOURCE_FAR_AWAY_ADDRESS_PROMPT.name) {
+										MapEntrySource.ADD_ADDRESS_WITH_REFRESH
+									} else MapEntrySource.USE_CURRENT_LOCATION,
+									if (starterConfig?.pageSource == SOURCE_FAR_AWAY_ADDRESS_PROMPT.name) ResourceUtils.getString(
+										R.string.add_address
+									) else ResourceUtils.getString(R.string.confirm_location_title),
 									searchAddressScreenSource = starterConfig?.source
 								)
 							} else {
@@ -632,10 +758,10 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		)
 	}
 
-	override fun onAddressClick(data: Address) {
+	override fun onAddressClick(data: Address?) {
 		super.onAddressClick(data)
-		sendEvent(data.type)
-		when (data.type) {
+		sendEvent(data?.type ?: ViewHolderType.TOP_SNIPPET)
+		when (data?.type) {
 			ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
 				proceedToUpdateAddress(data)
 			}
@@ -667,7 +793,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 
 	private fun sendEvent(type: Int, properties: HashMap<String, String>? = null) {
 		var clickSource = EventConstants.Value.DUMMY_STRING
-		var eventName = when (starterConfig?.sectionsConfig?.showAddressSuggestions) {
+		val eventName = when (sectionConfig?.showAddressSuggestions) {
 			true -> EventConstants.Name.PICK_LOCALITY_CLICKED
 			else -> EventConstants.Name.DELIVERY_ADDRESS_CHANGED
 		}
@@ -715,6 +841,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	override fun onStop() {
 		super.onStop()
 		viewModel.showLoader(false)
+		viewModel.reset()
 	}
 
 	override fun getBaseViewModel() = null
@@ -726,4 +853,53 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	override fun getCustomScreenProperties() = null
 
 	override fun getScreenType() = ScreenType.SearchAddressBottomSheet
+
+	override fun handleAction(actionItem: ActionItemData?): Boolean {
+		return when (val data = actionItem?.actionData) {
+			is OpenMapActionData -> {
+				openMapFragmentToAddAddress(data)
+				true
+			}
+
+			(actionItem?.actionType == DISMISS_BOTTOM_SHEET) -> {
+				finishBottomSheetActivity()
+				true
+			}
+
+			else -> false
+		}
+	}
+
+	private fun showKeyboard(delay: Long = 100) {
+		sectionConfig?.focusKeyboardOnLaunch?.takeIf { it }?.let {
+			binding.searchBar.isFocusableInTouchMode = true
+			Handler(Looper.getMainLooper()).postDelayed({
+				if (isInStartedState()) {
+					binding.searchBar.requestFocus()
+					val imm = context?.getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager
+					imm?.showSoftInput(binding.searchBar, InputMethodManager.SHOW_IMPLICIT)
+					binding.searchBar.isFocusableInTouchMode = true
+					binding.searchBar.setEditTextFocus(true)
+				}
+			}, delay)
+		}
+	}
+
+	private fun openMapFragmentToAddAddress(data: OpenMapActionData? = null) {
+		val location = LocationHelper.getPreviousLatLng()
+		AddressUtils.openMapActivity(
+			activity,
+			data?.address ?: Address(
+				lat = location.latitude, lon = location.longitude
+			),
+			data?.mapEntrySource ?: MapEntrySource.ADD_ADDRESS_WITH_REFRESH,
+			data?.title ?: getString(R.string.add_address),
+			searchAddressScreenSource = data?.screenSource ?: starterConfig?.source
+		)
+	}
+
+	private fun shouldShowFarAwayPrompt() =
+		LocationHelper.getCurrentAddressId() != -1 && ConfigCall.getAppPrimaryConfigData?.enabledFeatures?.contains(
+			ConfigCall.FAR_AWAY_FLOW_CART
+		) == true
 }

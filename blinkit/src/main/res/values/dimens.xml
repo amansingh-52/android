@@ -69,6 +69,7 @@
 	<dimen name="negative_point_eight">-0.8dp</dimen>
 	<dimen name="qd_size_64">64dp</dimen>
 	<dimen name="size_100">100dp</dimen>
+	<dimen name="size_102">102dp</dimen>
 	<dimen name="dimen_point_one">0.1dp</dimen>
 	<dimen name="fi_bs_submitted_Layout_height">348dp</dimen>
 	<dimen name="fi_bs_not_submitted_Layout_height">570dp</dimen>

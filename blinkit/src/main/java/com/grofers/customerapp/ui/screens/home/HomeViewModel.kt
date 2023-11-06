@@ -19,7 +19,7 @@ import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState.TRIGGERED
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.models.AppRefreshData
-import com.blinkit.blinkitCommonsKit.utils.util.DateTimeUtil
+import com.blinkit.blinkitCommonsKit.utils.DateTimeUtil
 import com.google.gson.Gson
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.configcall.ConfigCall
