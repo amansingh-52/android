@@ -10,7 +10,7 @@ import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.Performance
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTraceAttributes
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants.ApplicationEndToHomeOnCreate
-import com.blinkit.blinkitCommonsKit.utils.ActivityWindowUtil.hideStatusAndNavigationBars
+import com.blinkit.blinkitCommonsKit.utils.extensions.hideStatusAndNavigationBars
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.utils.Utils

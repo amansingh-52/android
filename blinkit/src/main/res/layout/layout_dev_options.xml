@@ -146,6 +146,27 @@
 				android:layout_weight="1"/>
 		</LinearLayout>
 
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal"
+			android:paddingStart="@dimen/sushi_spacing_base"
+			android:paddingEnd="@dimen/sushi_spacing_base"
+			android:paddingTop="@dimen/sushi_spacing_macro">
+
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"
+				android:text="@string/validate_deeplink"/>
+
+			<Switch
+				android:id="@+id/deeplink_validator_switch"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"/>
+		</LinearLayout>
+
 		<!-- NETWORK INFO -->
 		<com.zomato.ui.atomiclib.atom.ZTextView
 			android:id="@+id/network"

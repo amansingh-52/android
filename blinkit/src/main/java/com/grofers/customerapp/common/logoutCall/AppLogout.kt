@@ -5,7 +5,7 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
-import com.blinkit.blinkitCommonsKit.utils.product.ProductUtils
+import com.blinkit.blinkitCommonsKit.utils.ProductUtil
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.common.CommonLib
@@ -39,7 +39,7 @@ object AppLogout {
 			withContext(Dispatchers.Main) {
 				AeroBar.removeAerobarAndNotify()
 				AeroBarV2.clearAllAerobarAndObservables()
-				ProductUtils.clearNotifyMeData()
+				ProductUtil.clearNotifyMeData()
 				ChatSdk.resetChatSdk()
 			}
 			BlinkitAnalyticsLibCommunicatorImpl.onAppLogout()

@@ -23,7 +23,7 @@ import com.grofers.customerapp.R.dimen
 import com.grofers.customerapp.base.BaseBottomSheetFragment
 import com.grofers.customerapp.common.CommonLib.BundleConstants
 import com.grofers.customerapp.databinding.InvalidAddressBottomSheetBinding
-import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
+import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource
 import com.grofers.customerapp.utils.AddressUtils
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.rv.data.SpacingConfiguration

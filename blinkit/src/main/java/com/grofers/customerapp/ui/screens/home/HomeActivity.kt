@@ -56,6 +56,9 @@ import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.PromptType
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues.ENTRY_SOURCE_DEFAULT
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues.ENTRY_SOURCE_EXTERNAL
+import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
 import com.blinkit.blinkitCommonsKit.store.volatileData.modifiers.OneTimeIdentifierModifier
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper.ViewCacheHelperData
@@ -66,9 +69,6 @@ import com.blinkit.blinkitCommonsKit.ui.cache.helpers.SearchBarCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
-import com.blinkit.blinkitCommonsKit.utils.ActivityWindowUtil.showStatusAndNavigationBars
-import com.blinkit.blinkitCommonsKit.utils.CommonUtils
-import com.blinkit.blinkitCommonsKit.utils.NotificationPermissionState
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
@@ -76,15 +76,18 @@ import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppR
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState.LOADING
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger.MANUAL_LOCATION_CHANGE
-import com.blinkit.blinkitCommonsKit.utils.doForAllFragments
+import com.blinkit.blinkitCommonsKit.utils.extensions.doForAllFragments
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
+import com.blinkit.blinkitCommonsKit.utils.extensions.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.blinkit.blinkitCommonsKit.utils.extensions.removeAllDialogFragments
+import com.blinkit.blinkitCommonsKit.utils.extensions.showStatusAndNavigationBars
 import com.blinkit.blinkitCommonsKit.utils.extensions.toLong
-import com.blinkit.blinkitCommonsKit.utils.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
+import com.blinkit.blinkitCommonsKit.utils.enums.NotificationPermissionState
 import com.blinkit.commonWidgetizedUiKit.constants.CwConstants
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.CwToolbarConfig
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.style.CwToolbarStyle
@@ -152,6 +155,8 @@ import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.SplashListener
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
+import com.grofers.customerapp.utils.Utils.getDeeplinkString
+import com.grofers.customerapp.utils.Utils.setAppEntrySourceForHeaders
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
@@ -429,6 +434,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		if (remoteConfigUtils.isKarmaSdkEnabled) {
 			KarmaSdk.pushDeviceInfo()
 		}
+
+		setAppEntrySourceForHeaders(intent)
 	}
 
 	private fun handleNotificationAnalytics(deeplink: String?) {
@@ -497,6 +504,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		super.onNewIntent(newIntent)
 
 		intentDeeplink = intent.getDeeplinkString()
+
+		setAppEntrySourceForHeaders(intent)
 
 		if (DeeplinkSourceManager.isFromNotification(intent)) {
 			handleNotificationAnalytics(intentDeeplink)
@@ -989,8 +998,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			)
 		}
 	}
-
-	private fun Intent.getDeeplinkString(): String? = dataString ?: getStringExtra(BundleConstants.DEEPLINK_URI)
 
 	override fun notifyObservable() {
 		if (getActivity()?.isDestroyed == false) {

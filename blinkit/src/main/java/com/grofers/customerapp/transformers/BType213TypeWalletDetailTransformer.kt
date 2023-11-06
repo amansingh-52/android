@@ -2,7 +2,7 @@ package com.grofers.customerapp.transformers
 
 import com.blinkit.blinkitCommonsKit.ui.snippets.walletTransaction.ImageTextSnippetTransactionData
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
-import com.blinkit.blinkitCommonsKit.utils.util.DateTimeUtil
+import com.blinkit.blinkitCommonsKit.utils.DateTimeUtil
 import com.grofers.customerapp.ui.screens.wallet.WalletConstants
 import com.grofers.customerapp.ui.screens.wallet.WalletResponse
 import com.grofers.quickdelivery.ui.BaseItemTransformer

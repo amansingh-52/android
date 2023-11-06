@@ -43,7 +43,7 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.databinding.SaveAddressFragmentBinding
-import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
+import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource
 import com.grofers.customerapp.ui.screens.address.common.LocationRepo
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.map.MapUtil

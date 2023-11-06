@@ -8,23 +8,35 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.AddressTooltipType
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
 import com.blinkit.blinkitCommonsKit.base.tracking.helpers.AnalyticsHelper
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.WidgetMeta
 import com.blinkit.blinkitCommonsKit.models.address.DisplayAddressModel
 import com.blinkit.blinkitCommonsKit.tracking.Constants
+import com.blinkit.blinkitCommonsKit.ui.interaction.models.SelectAddressData
+import com.blinkit.blinkitCommonsKit.ui.spacing.SnippetLayoutConfig
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
+import com.blinkit.blinkitCommonsKit.utils.PageConstant
+import com.blinkit.blinkitCommonsKit.utils.QdActionItemsConstant
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
+import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType.SOURCE_FAR_AWAY_ADDRESS_PROMPT
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
+import com.blinkit.commonWidgetizedUiKit.models.actions.OpenCwBottomSheetData
+import com.blinkit.commonWidgetizedUiKit.models.actions.OpenCwBottomSheetData.BottomSheetHeight
+import com.blinkit.commonWidgetizedUiKit.models.actions.PageIdentifier
 import com.blinkit.commonWidgetizedUiKit.ui.repository.helper.tracking.TrackingRepoHelper
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.BaseTrackingData
 import com.grofers.customerapp.R
+import com.grofers.customerapp.R.string
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
@@ -34,19 +46,20 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.common.views.clickhandler.NoticeDialogListener
+import com.grofers.customerapp.ui.screens.address.AddressCWPageFetcher
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.common.models.BannerData
 import com.grofers.customerapp.ui.screens.address.common.models.ImportAddressBannerData
 import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIconData
-import com.grofers.customerapp.ui.screens.address.common.models.MapEntrySource
+import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource
+import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
+import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource.QUICK_GROCERY_SCREEN
 import com.grofers.customerapp.ui.screens.address.common.models.SectionHeaderData
 import com.grofers.customerapp.ui.screens.address.invalidaddress.InvalidAddressBottomSheet
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.LocationWarningType
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
-import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
-import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource.QUICK_GROCERY_SCREEN
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.common.preferences.models.AddressIdState
 import com.zomato.commons.helpers.ResourceUtils
@@ -60,7 +73,6 @@ import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.button.ButtonData
-import com.zomato.ui.atomiclib.data.config.LayoutConfigData
 import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
@@ -72,7 +84,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.launch
 import java.lang.Double.NEGATIVE_INFINITY
 import java.lang.Double.POSITIVE_INFINITY
-import java.util.Locale
 
 /**
  * Created by Himanshu Yadav
@@ -120,14 +131,6 @@ object AddressUtils {
 			}
 		}
 		return displayString.joinToString(separator = ", ")
-	}
-
-	fun getAddressLabelIcon(address: Address): String {
-		return when (address.label?.lowercase(Locale.getDefault())) {
-			Address.LABEL_HOME.lowercase(Locale.getDefault()) -> ResourceUtils.getString(R.string.icon_font_home_line)
-			Address.LABEL_OFFICE.lowercase(Locale.getDefault()) -> ResourceUtils.getString(R.string.icon_font_office_bag)
-			else -> ResourceUtils.getString(R.string.icon_font_location)
-		}
 	}
 
 	fun getAddressBundle(
@@ -246,6 +249,28 @@ object AddressUtils {
 						focusKeyboardOnLaunch = false,
 						isDismissible = false,
 						heightFactor = 0.75f
+					)
+				)
+			}
+			SOURCE_FAR_AWAY_ADDRESS_PROMPT -> {
+				SearchActivityStarterConfig(
+					source = source, pageSource = addressSelectionType.name, sectionsConfig = BaseAddressSectionConfig(
+						showCurrentLocation = true,
+						showSavedAddress = false,
+						showAddressSuggestions = true,
+						showRecentSearches = false,
+						showAddNewAddress = false,
+						focusKeyboardOnLaunch = true,
+						isDismissible = true,
+						heightFactor = 1f,
+						isFullScreenBottomSheet = true,
+						title = ResourceUtils.getString(string.search_city_and_locality),
+						headerLayoutConfig = SnippetLayoutConfig(
+							padding = "16,20,16,20", bgColorHex = ResourceUtils.getString(R.color.white)
+						),
+						searchLayoutConfigData = SnippetLayoutConfig(
+							padding = "0,12,0,0"
+						)
 					)
 				)
 			}
@@ -537,6 +562,17 @@ object AddressUtils {
 		}
 	}
 
+	fun performOfseActions(
+		context: Context?,
+		actions: List<ActionItemData>?,
+		ofseBottomSheetData: HashMap<Int, AddressIdState>?,
+		addressId: Int
+	) {
+		if (ofseBottomSheetData == null || ofseBottomSheetData[addressId]?.isOfseBottomSheetShown != true) {
+			performActions(context, actions)
+		}
+	}
+
 	fun checkAndShowInvalidAddressPopup(fragmentManager: FragmentManager, addresses: List<Address>?) {
 		addresses?.firstOrNull { isInvalidAddress(it) }?.let {
 			InvalidAddressBottomSheet
@@ -549,16 +585,33 @@ object AddressUtils {
 		return address.addressMeta?.get(INVALID_KEY) == true
 	}
 
-	fun performOfseActions(
-		context: Context?,
-		actions: List<ActionItemData>?,
-		ofseBottomSheetData: HashMap<Int, AddressIdState>?,
-		addressId: Int
-	) {
-		if (ofseBottomSheetData == null || ofseBottomSheetData[addressId]?.isOfseBottomSheetShown != true) {
-			performActions(context, actions)
-		}
+	fun getTooltipType(address: Address, index: Int): AddressTooltipType? {
+		return if (isInvalidAddress(address)) {
+			AddressTooltipType.INVALID
+		} else if (index == 0 && PreferencesManager.getBoolean(
+				SharedPrefsKeys.IS_ADDRESS_TOOLTIP_SHOWN, false
+			).not() && address.uiData?.isShareAddressEnabled == true
+		) AddressTooltipType.SHARE else null
 	}
+
+	fun getFarAwayAddressPromptAction() = ActionItemData(
+		actionType = QdActionItemsConstant.OPEN_BOTTOM_SHEET, actionData = OpenCwBottomSheetData(
+			data = AddressCWPageFetcher.getPage(PageConstant.FAR_AWAY_ADDRESS_PROMPT),
+			height = BottomSheetHeight(
+				shouldWrap = true,
+			),
+			pageIdentifier = PageIdentifier.FAR_AWAY_ADD_ADDRESS,
+			windowBgColorData = ColorData(
+				type = ColorName.BLACK, tint = VariationType.VARIATION_900, transparency = 0.15
+			)
+		)
+	)
+
+	fun getFarAwaySelectAddressAction() = ActionItemData(
+		actionType = QdActionItemsConstant.SELECT_ADDRESS, actionData = SelectAddressData(
+			addressSelectionSource = SOURCE_FAR_AWAY_ADDRESS_PROMPT
+		)
+	)
 
 	private fun performActions(context: Context?, actions: List<ActionItemData>?) {
 		BlinkitCommonsKitInit.blinkitCommonsKitCallback.performActions(context, actions)

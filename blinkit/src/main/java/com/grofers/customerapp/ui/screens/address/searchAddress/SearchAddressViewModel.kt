@@ -5,12 +5,15 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
 import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsCode.common.address.models.AddressTooltipType
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.viewmodel.interfaces.IScreenTypeProvider
 import com.blinkit.blinkitCommonsKit.models.FetchApiResponseModel
 import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
+import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
 import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
 import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
@@ -23,7 +26,6 @@ import com.grofers.customerapp.ui.screens.address.common.LocationRepo
 import com.grofers.customerapp.ui.screens.address.common.models.GooglePlacesLocationObject
 import com.grofers.customerapp.ui.screens.address.common.models.HeaderData
 import com.grofers.customerapp.ui.screens.address.common.models.LocationInfoQuery
-import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressScreenSource
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.isValidList
@@ -75,11 +77,12 @@ class SearchAddressViewModel(
 
 			if (starterConfig?.sectionsConfig?.showSavedAddress == true && LoginSignUpUtils.isUserLoggedIn()) {
 				val userAddresses = apiRepo.fetchUserAddressList(starterConfig?.pageSource)
-				userAddresses.addresses?.map {
-					it.showBackground = false
-					it.addressType = ViewHolderType.SAVED_LOCATION_ITEM
-					it.uiData?.showBorderAnimation =
-						(starterConfig?.highlightedAddressIds?.contains(it.id.toLong()) == true)
+				userAddresses.addresses?.forEachIndexed { index, address ->
+					address.showBackground = false
+					address.addressType = ViewHolderType.SAVED_LOCATION_ITEM
+					address.uiData?.showBorderAnimation =
+						(starterConfig?.highlightedAddressIds?.contains(address.id.toLong()) == true)
+					address.uiData?.tooltipType = AddressUtils.getTooltipType(address, index)
 				}
 				userAddresses.importAddressData?.bannerData?.let {
 					addressHashMap[ViewHolderType.IMPORT_ADDRESS_BANNER] =
@@ -279,5 +282,9 @@ class SearchAddressViewModel(
 			}
 			_shareAddressResponseLd.postValue(Pair(id, null))
 		}
+	}
+
+	fun reset() {
+		_shareAddressResponseLd.value = Pair(-1, null)
 	}
 }
