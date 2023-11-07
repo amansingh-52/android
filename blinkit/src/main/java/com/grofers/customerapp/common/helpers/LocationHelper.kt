@@ -1,9 +1,8 @@
 package com.grofers.customerapp.common.helpers
 
-import android.location.Location
 import android.location.LocationManager
 import androidx.core.content.ContextCompat.getSystemService
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.models.LocationDetails
 import com.blinkit.blinkitCommonsKit.models.UserAddress

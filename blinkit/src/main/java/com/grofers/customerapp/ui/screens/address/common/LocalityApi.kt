@@ -1,6 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.common
 
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.models.FetchApiResponseModel
 import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants

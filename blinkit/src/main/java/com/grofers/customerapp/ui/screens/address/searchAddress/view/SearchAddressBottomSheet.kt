@@ -20,10 +20,10 @@ import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
-import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateLoaderButtonData
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
+import com.blinkit.blinkitCommonsKit.base.constants.AddressViewHolderType
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource
@@ -317,17 +317,17 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 				override fun getTopSpacing(): Int {
 					val prevItem = getItemAt(position - 1)
 					return when (getItemAt(position)) {
-						ViewHolderType.SECTION_HEADER -> {
-							if (prevItem != ViewHolderType.CURRENT_LOCATION) {
+						AddressViewHolderType.SECTION_HEADER -> {
+							if (prevItem != AddressViewHolderType.CURRENT_LOCATION) {
 								ResourceUtils.getDimensionPixelOffset(dimen.dimen_20)
 							} else 0
 						}
-						ViewHolderType.SUGGESTION_ITEM -> {
-							if (prevItem != ViewHolderType.CURRENT_LOCATION) {
+						AddressViewHolderType.SUGGESTION_ITEM -> {
+							if (prevItem != AddressViewHolderType.CURRENT_LOCATION) {
 								ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
 							} else 0
 						}
-						ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> ResourceUtils.getDimensionPixelOffset(
+						AddressViewHolderType.SAVED_LOCATION_ITEM, AddressViewHolderType.RECENT_LOCATION_ITEM -> ResourceUtils.getDimensionPixelOffset(
 							dimen.sushi_spacing_base
 						)
 						else -> 0
@@ -337,12 +337,12 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 				override fun getBottomSpacing(): Int {
 					val nextItem = getItemAt(position + 1)
 					return when (getItemAt(position)) {
-						ViewHolderType.CURRENT_LOCATION -> {
+						AddressViewHolderType.CURRENT_LOCATION -> {
 							when (nextItem) {
-								ViewHolderType.ADD_ADDRESS -> {
+								AddressViewHolderType.ADD_ADDRESS -> {
 									ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_extra)
 								}
-								ViewHolderType.SUGGESTION_ITEM -> {
+								AddressViewHolderType.SUGGESTION_ITEM -> {
 									ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
 								}
 								else -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_loose)
@@ -449,9 +449,9 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		viewModel.loaderVisibilityLd.observe(viewLifecycleOwner) { showLoader ->
 			viewModel.curatedAddressMapLiveData.postValue(viewModel.curatedAddressMapLiveData.value?.apply {
 				if (showLoader) {
-					put(ViewHolderType.LOADER, arrayListOf(LoaderItemData(true)))
+					put(AddressViewHolderType.LOADER, arrayListOf(LoaderItemData(true)))
 				} else {
-					remove(ViewHolderType.LOADER)
+					remove(AddressViewHolderType.LOADER)
 				}
 			})
 		}
@@ -697,7 +697,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 
 	override fun onDetectCurrentLocationClick(flow: String) {
 		super.onDetectCurrentLocationClick(flow)
-		sendEvent(ViewHolderType.CURRENT_LOCATION)
+		sendEvent(AddressViewHolderType.CURRENT_LOCATION)
 		fetchDeviceLocation(true)
 	}
 
@@ -760,9 +760,9 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 
 	override fun onAddressClick(data: Address?) {
 		super.onAddressClick(data)
-		sendEvent(data?.type ?: ViewHolderType.TOP_SNIPPET)
+		sendEvent(data?.type ?: AddressViewHolderType.TOP_SNIPPET)
 		when (data?.type) {
-			ViewHolderType.SAVED_LOCATION_ITEM, ViewHolderType.RECENT_LOCATION_ITEM -> {
+			AddressViewHolderType.SAVED_LOCATION_ITEM, AddressViewHolderType.RECENT_LOCATION_ITEM -> {
 				proceedToUpdateAddress(data)
 			}
 		}
@@ -799,16 +799,16 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		}
 
 		when (type) {
-			ViewHolderType.SAVED_LOCATION_ITEM -> {
+			AddressViewHolderType.SAVED_LOCATION_ITEM -> {
 				clickSource = EventConstants.Value.SAVED_ADDRESS
 			}
-			ViewHolderType.RECENT_LOCATION_ITEM -> {
+			AddressViewHolderType.RECENT_LOCATION_ITEM -> {
 				clickSource = EventConstants.Value.RECENT_SEARCH
 			}
-			ViewHolderType.CURRENT_LOCATION -> {
+			AddressViewHolderType.CURRENT_LOCATION -> {
 				clickSource = EventConstants.Value.DETECT_MY_LOCATION
 			}
-			ViewHolderType.SUGGESTION_ITEM -> {
+			AddressViewHolderType.SUGGESTION_ITEM -> {
 				clickSource = EventConstants.Value.SEARCH_RESULT
 			}
 		}
@@ -826,7 +826,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	) {
 		super.onSuggestedItemClicked(googlePlaceModel)
 		sendEvent(
-			ViewHolderType.SUGGESTION_ITEM, hashMapOf(
+			AddressViewHolderType.SUGGESTION_ITEM, hashMapOf(
 				Pair(
 					EventConstants.Key.LOCATION_SELECTED,
 					googlePlaceModel?.description ?: AnalyticsDefaultValue.STRING.value
