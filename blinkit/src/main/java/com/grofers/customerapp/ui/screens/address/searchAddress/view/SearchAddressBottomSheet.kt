@@ -121,7 +121,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	private var searchAdapter: LocationSearchAdapter? = null
 	private var searchQuery = ""
 
-	override val shouldDismissOnDeeplinkTrigger: Boolean = false
+	override val shouldDismissOnActionTrigger: Boolean = false
 
 	private val starterConfig by lazy {
 		(arguments?.getSerializable(DEEPLINK_MODEL) as? SearchAddressActivityModel)?.starterConfig
