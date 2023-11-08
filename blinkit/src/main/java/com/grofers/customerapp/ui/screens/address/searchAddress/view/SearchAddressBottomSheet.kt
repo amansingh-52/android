@@ -391,6 +391,8 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 
 	private fun setObservers() {
 		viewModel.curatedAddressMapLiveData.observe(viewLifecycleOwner) { addressMap ->
+			addressMap ?: return@observe
+
 			setBackgroundImage(addressMap.size)
 			setAdapterItems(addressMap)
 			setupLocationOffLayout()
