@@ -31,7 +31,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager

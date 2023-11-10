@@ -3,11 +3,9 @@ package com.grofers.customerapp.ui.screens.address.searchAddress
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
-import com.blinkit.blinkitCommonsCode.common.address.models.AddressTooltipType
+import com.blinkit.blinkitCommonsKit.base.constants.AddressViewHolderType
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
-import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.viewmodel.interfaces.IScreenTypeProvider
@@ -79,13 +77,13 @@ class SearchAddressViewModel(
 				val userAddresses = apiRepo.fetchUserAddressList(starterConfig?.pageSource)
 				userAddresses.addresses?.forEachIndexed { index, address ->
 					address.showBackground = false
-					address.addressType = ViewHolderType.SAVED_LOCATION_ITEM
+					address.addressType = AddressViewHolderType.SAVED_LOCATION_ITEM
 					address.uiData?.showBorderAnimation =
 						(starterConfig?.highlightedAddressIds?.contains(address.id.toLong()) == true)
 					address.uiData?.tooltipType = AddressUtils.getTooltipType(address, index)
 				}
 				userAddresses.importAddressData?.bannerData?.let {
-					addressHashMap[ViewHolderType.IMPORT_ADDRESS_BANNER] =
+					addressHashMap[AddressViewHolderType.IMPORT_ADDRESS_BANNER] =
 						arrayListOf(AddressUtils.getImportAddressBanner(it))
 				} ?: importHeaderData.postValue(userAddresses.importAddressData?.headerData)
 				if (starterConfig?.areZAddressesImported == true) {
@@ -95,7 +93,8 @@ class SearchAddressViewModel(
 					userAddresses,
 					starterConfig?.highlightedAddressIds ?: listOf(LocationHelper.getCurrentAddressId().toLong())
 				)
-				addressHashMap[ViewHolderType.SAVED_LOCATION_ITEM] = ArrayList(userAddresses.addresses ?: listOf())
+				addressHashMap[AddressViewHolderType.SAVED_LOCATION_ITEM] =
+					ArrayList(userAddresses.addresses ?: listOf())
 				_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
 				curatedAddressMapLiveData.postValue(addressHashMap)
 				noDataFound = false
@@ -105,10 +104,10 @@ class SearchAddressViewModel(
 				val recentSearches: ArrayList<Address> = arrayListOf()
 				apiRepo.fetchRecentSearches().collect { list ->
 					if (list.isValidList()) {
-						list.map { it.addressType = ViewHolderType.RECENT_LOCATION_ITEM }
+						list.map { it.addressType = AddressViewHolderType.RECENT_LOCATION_ITEM }
 						recentSearches.clear()
 						recentSearches.addAll(list)
-						addressHashMap[ViewHolderType.RECENT_LOCATION_ITEM] = ArrayList(recentSearches)
+						addressHashMap[AddressViewHolderType.RECENT_LOCATION_ITEM] = ArrayList(recentSearches)
 						_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
 						curatedAddressMapLiveData.postValue(addressHashMap)
 					} else if (noDataFound) {
@@ -129,7 +128,7 @@ class SearchAddressViewModel(
 				val deleteAddressResponse = apiRepo.deleteUserAddress(id.toString())
 				if (deleteAddressResponse.isSuccessful) {
 					curatedAddressMapLiveData.postValue(curatedAddressMapLiveData.value.apply {
-						this?.get(ViewHolderType.SAVED_LOCATION_ITEM)?.remove(addressData)
+						this?.get(AddressViewHolderType.SAVED_LOCATION_ITEM)?.remove(addressData)
 					})
 				}
 			}
@@ -160,7 +159,7 @@ class SearchAddressViewModel(
 
 	fun onClearSearchResults() {
 		curatedAddressMapLiveData.postValue(curatedAddressMapLiveData.value?.apply {
-			remove(ViewHolderType.SUGGESTION_ITEM)
+			remove(AddressViewHolderType.SUGGESTION_ITEM)
 		})
 	}
 
@@ -202,7 +201,7 @@ class SearchAddressViewModel(
 				}
 				if (predictionList.isValidList()) {
 					curatedAddressMapLiveData.postValue(curatedAddressMapLiveData.value?.apply {
-						put(ViewHolderType.SUGGESTION_ITEM, ArrayList(predictionList))
+						put(AddressViewHolderType.SUGGESTION_ITEM, ArrayList(predictionList))
 					})
 				}
 			}
@@ -225,30 +224,30 @@ class SearchAddressViewModel(
 			searchAddressItems.add(AddressUtils.addNewAddressItem)
 		}
 
-		addressMap[ViewHolderType.IMPORT_ADDRESS_BANNER]?.let { searchAddressItems.addAll(it) }
+		addressMap[AddressViewHolderType.IMPORT_ADDRESS_BANNER]?.let { searchAddressItems.addAll(it) }
 
-		if (addressMap.containsKey(ViewHolderType.LOADER) && addressMap[ViewHolderType.LOADER].isValidList()) {
-			searchAddressItems.addAll(addressMap[ViewHolderType.LOADER] ?: listOf())
+		if (addressMap.containsKey(AddressViewHolderType.LOADER) && addressMap[AddressViewHolderType.LOADER].isValidList()) {
+			searchAddressItems.addAll(addressMap[AddressViewHolderType.LOADER] ?: listOf())
 			return searchAddressItems
 		}
 
-		if (addressMap.containsKey(ViewHolderType.SUGGESTION_ITEM) && addressMap[ViewHolderType.SUGGESTION_ITEM].isValidList()) {
-			searchAddressItems.addAll(addressMap[ViewHolderType.SUGGESTION_ITEM] ?: listOf())
+		if (addressMap.containsKey(AddressViewHolderType.SUGGESTION_ITEM) && addressMap[AddressViewHolderType.SUGGESTION_ITEM].isValidList()) {
+			searchAddressItems.addAll(addressMap[AddressViewHolderType.SUGGESTION_ITEM] ?: listOf())
 			return searchAddressItems
 		}
 
-		if (addressMap.containsKey(ViewHolderType.SAVED_LOCATION_ITEM) && addressMap[ViewHolderType.SAVED_LOCATION_ITEM].isValidList()) {
+		if (addressMap.containsKey(AddressViewHolderType.SAVED_LOCATION_ITEM) && addressMap[AddressViewHolderType.SAVED_LOCATION_ITEM].isValidList()) {
 			searchAddressItems.add(AddressUtils.savedAddressHeader)
-			val savedAddresses = addressMap[ViewHolderType.SAVED_LOCATION_ITEM] ?: listOf()
+			val savedAddresses = addressMap[AddressViewHolderType.SAVED_LOCATION_ITEM] ?: listOf()
 			savedAddresses.forEach {
 				(it as? Address)?.showBackground = false
 			}
 			searchAddressItems.addAll(savedAddresses)
 		}
 
-		if (addressMap.containsKey(ViewHolderType.RECENT_LOCATION_ITEM) && addressMap[ViewHolderType.RECENT_LOCATION_ITEM].isValidList()) {
+		if (addressMap.containsKey(AddressViewHolderType.RECENT_LOCATION_ITEM) && addressMap[AddressViewHolderType.RECENT_LOCATION_ITEM].isValidList()) {
 			searchAddressItems.add(AddressUtils.recentSearchesHeader)
-			searchAddressItems.addAll(addressMap[ViewHolderType.RECENT_LOCATION_ITEM] ?: listOf())
+			searchAddressItems.addAll(addressMap[AddressViewHolderType.RECENT_LOCATION_ITEM] ?: listOf())
 		}
 
 		return searchAddressItems

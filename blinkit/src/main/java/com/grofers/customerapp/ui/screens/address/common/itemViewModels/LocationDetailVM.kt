@@ -8,10 +8,10 @@ import android.view.MenuItem
 import android.view.View
 import android.widget.PopupMenu
 import androidx.core.view.setPadding
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
-import com.blinkit.blinkitCommonsCode.common.address.models.AddressTooltipType.INVALID
-import com.blinkit.blinkitCommonsCode.common.address.models.AddressTooltipType.SHARE
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateLoaderButtonData
+import com.blinkit.blinkitCommonsKit.base.data.Address
+import com.blinkit.blinkitCommonsKit.base.data.AddressTooltipType.INVALID
+import com.blinkit.blinkitCommonsKit.base.data.AddressTooltipType.SHARE
 import com.blinkit.blinkitCommonsKit.ui.animation.AnimationType
 import com.blinkit.blinkitCommonsKit.ui.animation.common.animateSlideOutHeight
 import com.blinkit.blinkitCommonsKit.utils.extensions.getAnimationStateListenerV2

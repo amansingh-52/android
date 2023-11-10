@@ -1,7 +1,7 @@
 package com.grofers.customerapp.ui.screens.address.common.itemViewModels
 
 import android.view.View
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.ui.animation.AnimationType
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.getAnimationStateListenerV2
