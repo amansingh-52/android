@@ -496,4 +496,8 @@
 		<key>app_refresh_time_in_ms</key>
 		<value>900000</value>
 	</entry>
+	<entry>
+		<key>enable_new_rule_set_evaluator</key>
+		<value>false</value>
+	</entry>
 </defaultsMap>

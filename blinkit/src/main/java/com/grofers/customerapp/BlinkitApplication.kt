@@ -426,6 +426,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			override fun refreshAddress(address: Address) {
 				AddressUtils.updateAppLocation(address, fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE)
 			}
+
+			override fun isNewRuleSetEvaluatorEnabled() = remoteConfigUtils.isNewRuleSetEvaluatorEnabled()
 		}
 	}
 
