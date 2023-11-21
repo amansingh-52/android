@@ -225,6 +225,8 @@ class RemoteConfigUtils {
 	fun isNewRuleSetEvaluatorEnabled(): Boolean =
 		firebaseRemoteConfig?.getBoolean(Parameters.ENABLE_NEW_RULE_SET_EVALUATOR) ?: false
 
+	fun isAvifImageEnabled(): Boolean = firebaseRemoteConfig?.getBoolean(Parameters.IS_AVIF_IMAGE_ENABLED) ?: false
+
 	enum class MapTypes { GOOGLE_MAPS, MAP_MY_INDIA
 	}
 
@@ -258,5 +260,6 @@ class RemoteConfigUtils {
 		const val SHOW_APP_UPDATE_IN_PROFILE = "show_app_update_in_profile"
 		const val APP_REFRESH_TIME_IN_MS = "app_refresh_time_in_ms"
 		const val ENABLE_NEW_RULE_SET_EVALUATOR = "enable_new_rule_set_evaluator"
+		const val IS_AVIF_IMAGE_ENABLED = "is_avif_image_enabled"
 	}
 }
