@@ -483,4 +483,8 @@
 		<key>app_refresh_time_in_ms</key>
 		<value>900000</value>
 	</entry>
+	<entry>
+		<key>is_avif_image_enabled</key>
+		<value>false</value>
+	</entry>
 </defaultsMap>

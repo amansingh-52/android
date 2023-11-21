@@ -12,6 +12,8 @@ import androidx.core.util.Supplier
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.Provider
+import com.blinkit.blinkitCommonsKit.base.firebase.analytics.FirebaseAnalyticsLogger
+import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager.putLongNow
@@ -249,22 +251,14 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 	}
 
 	private fun saveUserDataInSharedPreferences(verification: Verification) {
-		val userId = verification.user?.id
-		val name = verification.user?.name
-		val phone = verification.user?.phone
-		val walletId = verification.user?.walletId
-		putStringNow(
-			NetworkConstants.Headers.ACCESS_TOKEN, verification.accessToken
-		)
-		userId?.let {
-			putLongNow(CommonLib.SharedPrefsKeys.USER_ID, it)
-		}
-		putStringNow(CommonLib.SharedPrefsKeys.USER_NAME, name)
-		putStringNow(CommonLib.SharedPrefsKeys.USER_PHONE, phone)
-		walletId?.let {
-			putLongNow(
-				CommonLib.SharedPrefsKeys.WALLET_ID, it
-			)
+		putStringNow(NetworkConstants.Headers.ACCESS_TOKEN, verification.accessToken)
+		verification.user?.id?.let { userId -> putLongNow(CommonLib.SharedPrefsKeys.USER_ID, userId) }
+		putStringNow(CommonLib.SharedPrefsKeys.USER_NAME, verification.user?.name)
+		putStringNow(CommonLib.SharedPrefsKeys.USER_PHONE, verification.user?.phone)
+		verification.user?.walletId?.let { putLongNow(CommonLib.SharedPrefsKeys.WALLET_ID, it) }
+		verification.user?.id?.toString()?.let {
+			FirebaseCrashLogger.setUserId(it)
+			FirebaseAnalyticsLogger.setUserId(it)
 		}
 	}
 
