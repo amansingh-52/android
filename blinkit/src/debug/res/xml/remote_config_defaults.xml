@@ -500,4 +500,8 @@
 		<key>enable_new_rule_set_evaluator</key>
 		<value>false</value>
 	</entry>
+	<entry>
+		<key>is_avif_image_enabled</key>
+		<value>true</value>
+	</entry>
 </defaultsMap>

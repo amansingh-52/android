@@ -41,9 +41,12 @@ import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.network.interceptor.ImageInterceptor
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
+import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
+import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil.ERROR_TRACKING_KEYS
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.extensions.runCatchingWithLog
+import com.blinkit.blinkitCommonsKit.utils.helpers.AppForegroundTriggerManager
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
@@ -134,6 +137,7 @@ import com.zomato.ui.atomiclib.data.text.ZIconData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.lib.init.UIKit
 import com.zomato.zimageloader.CrossFadeConfig
+import com.zomato.zimageloader.EventListener
 import com.zomato.zimageloader.GlideApp
 import com.zomato.zimageloader.NetworkClientCommunicator
 import com.zomato.zimageloader.ZImageLoader
@@ -154,15 +158,13 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import payments.zomato.paymentkit.common.PaymentsGlobalStore
 import timber.log.Timber
+import java.net.UnknownHostException
 import java.util.concurrent.CancellationException
 import javax.inject.Inject
-import com.blinkit.blinkitCommonsKit.utils.helpers.AppForegroundTriggerManager
-import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
-import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil.ERROR_TRACKING_KEYS
 
 @HiltAndroidApp
 class BlinkitApplication: Application(), Configuration.Provider,
-	CoreKitMainAppCommunicator by BlinkitNetworkCommunicator, NetworkClientCommunicator {
+	CoreKitMainAppCommunicator by BlinkitNetworkCommunicator, NetworkClientCommunicator, EventListener {
 
 	@Inject
 	lateinit var remoteConfigUtils: RemoteConfigUtils
@@ -428,6 +430,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			}
 
 			override fun isNewRuleSetEvaluatorEnabled() = remoteConfigUtils.isNewRuleSetEvaluatorEnabled()
+
+			override fun isAvifImageEnabled(): Boolean = remoteConfigUtils.isAvifImageEnabled()
 		}
 	}
 
@@ -665,7 +669,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				add {
 					PreferencesManager.getLong(SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }?.toString()?.let {
 						FirebaseCrashLogger.setUserId(it)
-						FirebaseAnalyticsLogger.setKey(SharedPrefsKeys.USER_ID, it)
+						FirebaseAnalyticsLogger.setUserId(it)
 					}
 				}
 			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.joinAll()
@@ -775,6 +779,28 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		}
 	}
 
+	override fun getOkHttpClient(): OkHttpClient = OkHttpClient.Builder().addInterceptor(ImageInterceptor()).build()
+
+	override fun getCrossFadeConfig(): CrossFadeConfig = CrossFadeConfig(true, 400)
+
+	override fun getDiskCacheSizeInMbs(): Int =
+		getDeviceClassificationCount(DeviceClassificationType.ImageCacheSizeInMbs).toInt()
+
+	override fun onLoadFailed(uri: String, e: Exception?, causes: List<Throwable>?) {
+		val tailException = causes?.lastOrNull() ?: e
+
+		// Don't track failures because of internet connectivity
+		if (tailException is UnknownHostException) return
+
+		if (uri.isEmpty() || uri == "null") return
+
+		Timber.e(Throwable("Loading Failed for $uri because ${e?.message}", tailException))
+	}
+
+	override fun onException(e: Throwable) {
+		Timber.e(e)
+	}
+
 	@EntryPoint
 	@InstallIn(SingletonComponent::class)
 	interface HiltWorkerFactoryEntryPoint {
@@ -793,11 +819,4 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 		fun getApplicationContext(): Context = instance.applicationContext
 	}
-
-	override fun getOkHttpClient(): OkHttpClient = OkHttpClient.Builder().addInterceptor(ImageInterceptor()).build()
-
-	override fun getCrossFadeConfig(): CrossFadeConfig = CrossFadeConfig(true, 400)
-
-	override fun getDiskCacheSizeInMbs(): Int =
-		getDeviceClassificationCount(DeviceClassificationType.ImageCacheSizeInMbs).toInt()
 }
