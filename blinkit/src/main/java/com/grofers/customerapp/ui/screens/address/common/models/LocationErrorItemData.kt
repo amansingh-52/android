@@ -1,6 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.common.models
 
-import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
+import com.blinkit.blinkitCommonsKit.base.constants.AddressViewHolderType
 import com.grofers.customerapp.R
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
@@ -11,5 +11,5 @@ data class LocationErrorItemData(
 	var errorTitle: String = ResourceUtils.getString(R.string.location_not_found)
 ): Serializable, RecyclerViewDataInterface {
 
-	override fun getType(): Int = ViewHolderType.ERROR_ITEM
+	override fun getType(): Int = AddressViewHolderType.ERROR_ITEM
 }

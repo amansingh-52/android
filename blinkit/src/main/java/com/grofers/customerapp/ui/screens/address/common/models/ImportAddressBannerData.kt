@@ -1,6 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.common.models
 
-import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
+import com.blinkit.blinkitCommonsKit.base.constants.AddressViewHolderType
 import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.text.TextData
@@ -17,6 +17,6 @@ data class ImportAddressBannerData(
 ): Serializable, RecyclerViewDataInterface, BaseTrackingData() {
 
 	override fun getType(): Int {
-		return ViewHolderType.IMPORT_ADDRESS_BANNER
+		return AddressViewHolderType.IMPORT_ADDRESS_BANNER
 	}
 }

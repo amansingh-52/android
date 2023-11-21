@@ -9,16 +9,10 @@ import android.view.ViewGroup
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.interaction.constants.BlinkitInteractionSources
-import com.blinkit.blinkitCommonsKit.base.rv.BaseRecyclerViewInitializerImpl
 import com.blinkit.blinkitCommonsKit.base.rv.RendererListHelper
-import com.blinkit.blinkitCommonsKit.base.rv.interfaces.BaseRvViewInitializer
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
-import com.blinkit.blinkitCommonsKit.models.CheckboxState
-import com.blinkit.blinkitCommonsKit.models.CheckboxState.CHECKED
-import com.blinkit.blinkitCommonsKit.models.CheckboxState.UNCHECKED
 import com.blinkit.blinkitCommonsKit.ui.customviews.adapter.BlinkitUniversalAdapter
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.interaction.BlinkitSnippetInteractionProvider
@@ -32,8 +26,6 @@ import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.databinding.FragmentImportAddressBinding
-import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter
-import com.grofers.customerapp.ui.screens.address.common.adapters.LocationSearchAdapter.LocationInteraction
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize

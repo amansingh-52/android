@@ -6,10 +6,10 @@ import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
-import com.blinkit.blinkitCommonsCode.common.address.models.AddressTooltipType
+import com.blinkit.blinkitCommonsKit.base.constants.AddressViewHolderType
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
+import com.blinkit.blinkitCommonsKit.base.data.AddressTooltipType
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
@@ -346,7 +346,7 @@ object AddressUtils {
 			icon = ResourceUtils.getString(R.string.icon_font_current_location),
 			colorRes = R.color.sushi_green_700,
 			size = ResourceUtils.getDimension(R.dimen.dimen_18).toInt()
-		), itemType = ViewHolderType.CURRENT_LOCATION
+		), itemType = AddressViewHolderType.CURRENT_LOCATION
 	)
 
 	val savedAddressHeader: RecyclerViewDataInterface = SectionHeaderData(
@@ -381,7 +381,7 @@ object AddressUtils {
 				_code = ResourceUtils.getString(R.string.ic_code_plus_1),
 				color = ColorData(type = ColorName.GREEN, tint = VariationType.VARIATION_700)
 			)
-		), itemType = ViewHolderType.ADD_ADDRESS, rightIcon = ZIconData.create(
+		), itemType = AddressViewHolderType.ADD_ADDRESS, rightIcon = ZIconData.create(
 			iconData = IconData(
 				_code = ResourceUtils.getString(R.string.ic_code_chevron_right_large),
 				color = ColorData(type = ColorName.BLACK, tint = VariationType.VARIATION_900)

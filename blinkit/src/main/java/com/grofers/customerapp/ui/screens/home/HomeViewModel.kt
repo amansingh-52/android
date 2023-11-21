@@ -3,7 +3,7 @@ package com.grofers.customerapp.ui.screens.home
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
@@ -67,8 +67,8 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider 
 	private var isLocationRequestedInThisSession = false
 
 	fun fetchFeedAndConfigs(
-		fetchConfigState: FetchConfigState,
-		selectedAddress: Address?,
+        fetchConfigState: FetchConfigState,
+        selectedAddress: Address?,
 	) {
 		viewModelScope.launch(apiCoroutineContext) {
 			viewModelScope.launch(apiCoroutineContext) {

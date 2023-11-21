@@ -4,7 +4,7 @@ import android.text.InputType
 import android.text.TextUtils
 import android.view.inputmethod.EditorInfo
 import androidx.lifecycle.MutableLiveData
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.api.BaseRepository
 import com.blinkit.blinkitCommonsKit.base.api.interfaces.RvListHolder
 import com.blinkit.blinkitCommonsKit.models.ApiParams

@@ -23,7 +23,7 @@ import com.appsflyer.AppsFlyerLib
 import com.appsflyer.deeplink.DeepLink
 import com.appsflyer.deeplink.DeepLinkResult
 import com.blinkit.appupdate.core.interfaces.AppUpdateListener
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsCode.common.address.models.locationPicker.LocationInfo
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
@@ -775,9 +775,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun fetchFeedAndConfigs(
-		fetchConfigState: FetchConfigState,
-		selectedAddress: Address?,
-		showLoader: Boolean = true,
+        fetchConfigState: FetchConfigState,
+        selectedAddress: Address?,
+        showLoader: Boolean = true,
 	) {
 		if (canFetchConfig()) {
 			if (showLoader && shouldShowLoaderBeforeLoginScreen(fetchConfigState)) {
