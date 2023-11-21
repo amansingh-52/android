@@ -1,5 +1,6 @@
 package com.grofers.customerapp.common.logoutCall
 
+import com.blinkit.blinkitCommonsKit.base.firebase.analytics.FirebaseAnalyticsLogger
 import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
@@ -8,7 +9,6 @@ import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.utils.ProductUtil
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.identification.model.UserModel
-import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.ui.aerobar.AeroBar
@@ -48,8 +48,8 @@ object AppLogout {
 					null, androidId = DeviceInfo.getAndroidId()
 				)
 			)
-			FirebaseCrashLogger.setUserId("null")
-			FirebaseCrashLogger.setKey(CommonLib.SharedPrefsKeys.USER_ID, "null")
+			FirebaseCrashLogger.resetUserId()
+			FirebaseAnalyticsLogger.resetUserId()
 		}
 		return isLogoutSuccessful
 	}

@@ -21,6 +21,8 @@ import com.grofers.customerapp.common.models.appIcons.toAppIcon
 import com.grofers.customerapp.common.models.cart.DialogBoxData
 import com.grofers.customerapp.common.models.notification.NotificationChannels
 import com.grofers.customerapp.utils.RemoteConfigUtils.Parameters.APP_ICON
+import com.grofers.quickdelivery.common.remoteConfig.RemoteConfig
+import com.grofers.quickdelivery.common.remoteConfig.RemoteConfig.Companion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -222,6 +224,8 @@ class RemoteConfigUtils {
 			}
 		}
 
+	fun isAvifImageEnabled(): Boolean = firebaseRemoteConfig?.getBoolean(Parameters.IS_AVIF_IMAGE_ENABLED) ?: false
+
 	enum class MapTypes { GOOGLE_MAPS, MAP_MY_INDIA
 	}
 
@@ -254,5 +258,6 @@ class RemoteConfigUtils {
 		const val VIEW_CACHE_ENABLED_PAGES = "view_cache_enabled_pages"
 		const val SHOW_APP_UPDATE_IN_PROFILE = "show_app_update_in_profile"
 		const val APP_REFRESH_TIME_IN_MS = "app_refresh_time_in_ms"
+		const val IS_AVIF_IMAGE_ENABLED = "is_avif_image_enabled"
 	}
 }
