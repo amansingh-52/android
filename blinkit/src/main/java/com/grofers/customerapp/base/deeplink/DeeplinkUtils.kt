@@ -94,6 +94,12 @@ object DeeplinkUtils {
 		} ?: openDefaultUri(deepLink)
 	}
 
+	fun getUriForHome(): Uri {
+		val builder = getBasicURIBuilder()
+		builder.authority(PageConstant.HOME)
+		return builder.build()
+	}
+
 	private fun openDefaultUri(deepLink: String) :Uri {
 		trackDeeplinkFailure(deepLink)
 		return getUriForHome()
@@ -267,12 +273,6 @@ object DeeplinkUtils {
 		webUri.authority(PageConstant.PAYMENT)
 		webUri.path("")
 		return webUri.build()
-	}
-
-	private fun getUriForHome(): Uri {
-		val builder = getBasicURIBuilder()
-		builder.authority(PageConstant.HOME)
-		return builder.build()
 	}
 
 	private fun getBasicURIBuilder(): Uri.Builder {
