@@ -7,7 +7,7 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil.ERROR_TRACKING_KEYS
 import com.grofers.blinkitanalytics.InteractionAnalytics

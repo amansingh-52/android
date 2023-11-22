@@ -1,14 +1,14 @@
 package com.grofers.customerapp.ui.screens.address.common.models
 
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
 import java.io.Serializable
 
 data class SaveAddressResponse(
-	@Expose @SerializedName("success") val success: Boolean? = null,
+    @Expose @SerializedName("success") val success: Boolean? = null,
 
-	@Expose @SerializedName("message") val message: String? = null,
+    @Expose @SerializedName("message") val message: String? = null,
 
-	@Expose @SerializedName("data") val address: Address? = null,
+    @Expose @SerializedName("data") val address: Address? = null,
 ): Serializable

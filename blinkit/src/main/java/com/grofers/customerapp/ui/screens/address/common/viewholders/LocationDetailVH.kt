@@ -1,7 +1,7 @@
 package com.grofers.customerapp.ui.screens.address.common.viewholders
 
 import android.view.View
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateLoaderButtonData
 import com.grofers.customerapp.ui.screens.address.common.itemViewModels.LocationDetailVM
 import com.zomato.ui.atomiclib.utils.rv.ItemViewHolder

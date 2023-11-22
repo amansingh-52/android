@@ -13,6 +13,7 @@ import com.clevertap.android.sdk.CleverTapAPI
 import com.google.gson.Gson
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.BuildConfig
+import com.grofers.customerapp.base.deeplink.DeeplinkUtils
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants.DEEPLINK_URI
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant.DEEPLINK_PROVIDER
@@ -67,7 +68,9 @@ object NotificationUtil {
 
 	fun getUpdatedDeeplink(payloadMap: Map<String, String>): String {
 		val deeplink =
-			payloadMap[BaseFcmService.CT_NOTIFICATION_DEEPLINK].takeIf { it.isNullOrEmpty() } ?: DEEPLINK_PROVIDER
+			payloadMap[BaseFcmService.CT_NOTIFICATION_DEEPLINK].takeUnless { it.isNullOrEmpty() } ?: DeeplinkUtils
+				.getUriForHome()
+				.toString()
 		val campaignId = payloadMap[BaseFcmService.CT_NOTIFICATION_CAMPAIGN_ID].toString()
 		val uriBuilder = Uri.parse(deeplink).buildUpon()
 		uriBuilder.appendQueryParameter(BaseFcmService.CAMPAIGN_ID, campaignId)

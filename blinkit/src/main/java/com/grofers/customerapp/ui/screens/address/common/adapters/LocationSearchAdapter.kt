@@ -3,8 +3,8 @@ package com.grofers.customerapp.ui.screens.address.common.adapters
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.base.constants.AddressViewHolderType
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.databinding.QdLayoutCrystalSnippetV2Type1Binding
@@ -44,15 +44,15 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
 	): ItemViewHolder<*, out ItemViewModelInterface<*>> {
 		parent.let { viewGroup ->
 			return when (viewType) {
-				ViewHolderType.NO_RESULT_MSG -> getErrorTextVH(viewGroup)
-				ViewHolderType.CURRENT_LOCATION -> getCurrentLocationVH(viewGroup)
-				ViewHolderType.ADD_ADDRESS -> getAddAddressFieldVH(viewGroup)
-				ViewHolderType.SECTION_HEADER -> getSectionHeaderVH(viewGroup)
-				ViewHolderType.SAVED_LOCATION_ITEM -> getLocationItemVH(viewGroup)
-				ViewHolderType.RECENT_LOCATION_ITEM -> getRecentLocationItemVH(viewGroup)
-				ViewHolderType.SUGGESTION_ITEM -> getSuggestionItemVH(viewGroup)
-				ViewHolderType.IMPORT_ADDRESS_BANNER -> getImportBannerItemVH(viewGroup)
-				ViewHolderType.LOADER -> getLoaderVH(viewGroup)
+				AddressViewHolderType.NO_RESULT_MSG -> getErrorTextVH(viewGroup)
+				AddressViewHolderType.CURRENT_LOCATION -> getCurrentLocationVH(viewGroup)
+				AddressViewHolderType.ADD_ADDRESS -> getAddAddressFieldVH(viewGroup)
+				AddressViewHolderType.SECTION_HEADER -> getSectionHeaderVH(viewGroup)
+				AddressViewHolderType.SAVED_LOCATION_ITEM -> getLocationItemVH(viewGroup)
+				AddressViewHolderType.RECENT_LOCATION_ITEM -> getRecentLocationItemVH(viewGroup)
+				AddressViewHolderType.SUGGESTION_ITEM -> getSuggestionItemVH(viewGroup)
+				AddressViewHolderType.IMPORT_ADDRESS_BANNER -> getImportBannerItemVH(viewGroup)
+				AddressViewHolderType.LOADER -> getLoaderVH(viewGroup)
 				else -> ItemViewHolder<Any, ItemViewModelInterface<Any>>(
 					View(viewGroup.context), null
 				)

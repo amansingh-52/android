@@ -2,7 +2,7 @@ package com.grofers.customerapp.common.configcall
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsCode.common.configCall.ConfigRepo
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
@@ -149,11 +149,11 @@ object ConfigCall {
 	}
 
 	private suspend fun onConfigSuccess(
-		configData: PrimaryConfigData,
-		feedData: Any?,
-		selectedAddress: Address?,
-		fetchConfigState: FetchConfigState,
-		feedApiParams: ApiParams
+        configData: PrimaryConfigData,
+        feedData: Any?,
+        selectedAddress: Address?,
+        fetchConfigState: FetchConfigState,
+        feedApiParams: ApiParams
 	) {
 		if (configData.shouldRefetchConfig && refetchLocationChangeConfigCount < MAX_CONFIG_LOCATION_CHANGE_RETRY_COUNT) {
 			handleNsaConfig(selectedAddress)

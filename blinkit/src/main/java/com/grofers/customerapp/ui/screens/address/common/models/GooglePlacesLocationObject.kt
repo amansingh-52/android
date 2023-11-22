@@ -1,6 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.common.models
 
-import com.blinkit.blinkitCommonsCode.common.address.common.ViewHolderType
+import com.blinkit.blinkitCommonsKit.base.constants.AddressViewHolderType
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
 import com.zomato.ui.atomiclib.utils.rv.mvvm.RecyclerViewDataInterface
@@ -12,5 +12,5 @@ data class GooglePlacesLocationObject(
 	@Expose @SerializedName("description") var description: String? = null
 ): Serializable, RecyclerViewDataInterface {
 
-	override fun getType(): Int = ViewHolderType.SUGGESTION_ITEM
+	override fun getType(): Int = AddressViewHolderType.SUGGESTION_ITEM
 }

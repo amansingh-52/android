@@ -1,10 +1,9 @@
 package com.grofers.customerapp.ui.screens.address.invalidaddress
 
-import com.blinkit.blinkitCommonsCode.common.address.models.Address
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.models.LayoutConfig
 import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetDataType6
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeVerticalTextImageSnippet.VerticalTextImageSnippetData
-import com.blinkit.blinkitCommonsKit.ui.spacing.ContainerLayoutConfig
 import com.grofers.customerapp.R
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.annotations.ColorName
