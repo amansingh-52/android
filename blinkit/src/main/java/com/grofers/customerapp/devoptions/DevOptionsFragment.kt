@@ -206,7 +206,7 @@ class DevOptionsFragment: DialogFragment() { companion object {
 
 	private fun setPreprodSwitch() {
 		binding.preprodDropDown.adapter = ArrayAdapter(
-			requireContext(), android.R.layout.simple_spinner_item, mutableListOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10)
+			requireContext(), android.R.layout.simple_spinner_item, mutableListOf(1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)
 		)
 
 		preprodId = PreferencesManager.getInt(
