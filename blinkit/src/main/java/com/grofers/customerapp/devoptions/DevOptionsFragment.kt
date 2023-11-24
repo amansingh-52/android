@@ -18,6 +18,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common.APP_ICON
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues.PREPROD_DEFAULT_ID
 import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
@@ -29,10 +30,11 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.logoutCall.AppLogout
 import com.grofers.customerapp.common.models.appIcons.AppIcon
+import com.grofers.customerapp.common.models.appIcons.AppIconPayload
 import com.grofers.customerapp.databinding.DeeplinkFragmentBinding
 import com.grofers.customerapp.databinding.LayoutDevOptionsBinding
+import com.grofers.customerapp.utils.AppIconUtil
 import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.grofers.customerapp.utils.RemoteConfigUtils.Parameters.APP_ICON
 import com.zomato.chatsdk.chatuikit.helpers.hideKeyboard
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.getScreenWidth
@@ -121,7 +123,7 @@ class DevOptionsFragment: DialogFragment() { companion object {
 	}
 
 	private fun saveAppIcon() {
-		PreferencesManager.putStringNow(APP_ICON, appIcon.uppercase())
+		AppIconUtil.saveAppIconToSharedPref(AppIconPayload(_icon = appIcon, iconTimestamp = System.currentTimeMillis()))
 	}
 
 	private fun setDeepLinkClickListener() {
