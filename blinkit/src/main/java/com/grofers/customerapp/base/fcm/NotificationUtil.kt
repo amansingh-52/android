@@ -9,6 +9,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.TextUtils
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common.APP_ICON
 import com.clevertap.android.sdk.CleverTapAPI
 import com.google.gson.Gson
 import com.grofers.customerapp.BlinkitApplication
@@ -16,7 +17,7 @@ import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants.DEEPLINK_URI
-import com.grofers.customerapp.common.deeplink.BlinkitPageConstant.DEEPLINK_PROVIDER
+import com.grofers.customerapp.common.models.appIcons.AppIconPayload
 import com.grofers.customerapp.common.models.notification.DiscountCoupon
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.zomato.chatsdk.activities.ChatSDKDeepLinkRouter
@@ -54,6 +55,11 @@ object NotificationUtil {
 	fun isPayloadEmpty(notificationPayload: HashMap<String, String>): Boolean {
 		return notificationPayload.isEmpty()
 	}
+
+	fun isAppIconChangePayload(appIconPayload: HashMap<String, String>) =
+		appIconPayload.containsKey(APP_ICON) && appIconPayload.containsKey(
+			AppIconPayload.ICON_TIMESTAMP
+		)
 
 	fun isCleverTapPayload(notificationBundle: Bundle): Boolean {
 		return CleverTapAPI.getNotificationInfo(notificationBundle).fromCleverTap
@@ -145,7 +151,9 @@ object NotificationUtil {
 
 		intentToOpen ?: return null
 
-		return PendingIntent.getActivity(BlinkitApplication.getApplicationContext(), 0, intentToOpen, getNotificationFlag)
+		return PendingIntent.getActivity(
+			BlinkitApplication.getApplicationContext(), 0, intentToOpen, getNotificationFlag
+		)
 	}
 
 	val getNotificationFlag = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {

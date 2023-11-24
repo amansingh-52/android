@@ -429,6 +429,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				AddressUtils.updateAppLocation(address, fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE)
 			}
 
+			override fun isNewRuleSetEvaluatorEnabled() = remoteConfigUtils.isNewRuleSetEvaluatorEnabled()
+
 			override fun isAvifImageEnabled(): Boolean = remoteConfigUtils.isAvifImageEnabled()
 		}
 	}
@@ -755,7 +757,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		try {
 			// gets this Callback when the UI gets hidden, to avoid app kill experience while app icon switch
 			if (level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
-				AppIconUtil.setAppIcon(this, remoteConfigUtils.appIcon)
+				AppIconUtil.updateAppIcon(this)
 			}
 
 			if (isMainProcess() && QuickDeliveryLib.stackManager.isAppLaunched()) {

@@ -11,7 +11,7 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.R.string
 import com.grofers.customerapp.common.EventConstants.Name.FAR_AWAY_LOCATION_CLICKED
 import com.grofers.customerapp.common.EventConstants.Name.NEAR_BY_LOCATION_CLICKED
-import com.grofers.customerapp.ui.screens.address.common.addressSnippetFactory.IAddressSnippetsFactory
+import com.grofers.customerapp.ui.screens.address.common.addressSnippetFactory.IAddressSnippetsGenerator
 import com.grofers.customerapp.utils.AddressUtils.getFarAwaySelectAddressAction
 import com.grofers.quickdelivery.base.action.blinkitaction.OpenMapActionData
 import com.grofers.quickdelivery.ui.snippets.SnippetCurator.SupportedSnippetTypes
@@ -29,7 +29,7 @@ import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
 
-class FarAwayAddressPromptFactory: IAddressSnippetsFactory {
+class FarAwayAddressPromptGenerator: IAddressSnippetsGenerator {
 
 	override fun fetchSnippets(): List<CwBaseSnippetModel> {
 		val snippets: MutableList<CwBaseSnippetModel> = mutableListOf()
