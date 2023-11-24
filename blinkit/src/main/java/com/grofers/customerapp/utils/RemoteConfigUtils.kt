@@ -1,6 +1,5 @@
 package com.grofers.customerapp.utils
 
-import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common
 import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeUploadFile.PrintCompressionConfigData
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
@@ -141,7 +140,7 @@ class RemoteConfigUtils {
 
 	private val appIconPayload: AppIconPayload
 		get() {
-			val value = firebaseRemoteConfig?.getString(Common.APP_ICON)
+			val value = firebaseRemoteConfig?.getString(APP_ICON_V2)
 			val appIconPayload: AppIconPayload = try {
 				Gson().fromJson(value, AppIconPayload::class.java)
 			} catch (e: Exception) {
@@ -248,5 +247,6 @@ class RemoteConfigUtils {
 		const val APP_REFRESH_TIME_IN_MS = "app_refresh_time_in_ms"
 		const val ENABLE_NEW_RULE_SET_EVALUATOR = "enable_new_rule_set_evaluator"
 		const val IS_AVIF_IMAGE_ENABLED = "is_avif_image_enabled"
+		const val APP_ICON_V2 = "app_icon_v2"
 	}
 }

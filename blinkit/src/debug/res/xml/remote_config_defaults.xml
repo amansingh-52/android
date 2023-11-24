@@ -504,4 +504,10 @@
 		<key>is_avif_image_enabled</key>
 		<value>true</value>
 	</entry>
+	<entry>
+		<key>app_icon_v2</key>
+		<value>
+			{ "app_icon": default, "icon_timestamp": 1700814384 }
+		</value>
+	</entry>
 </defaultsMap>
