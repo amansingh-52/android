@@ -487,4 +487,8 @@
 		<key>is_avif_image_enabled</key>
 		<value>false</value>
 	</entry>
+	<entry>
+		<key>show_account_privacy_in_profile</key>
+		<value>true</value>
+	</entry>
 </defaultsMap>

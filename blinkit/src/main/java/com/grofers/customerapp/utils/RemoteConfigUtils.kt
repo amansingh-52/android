@@ -21,8 +21,6 @@ import com.grofers.customerapp.common.models.appIcons.toAppIcon
 import com.grofers.customerapp.common.models.cart.DialogBoxData
 import com.grofers.customerapp.common.models.notification.NotificationChannels
 import com.grofers.customerapp.utils.RemoteConfigUtils.Parameters.APP_ICON
-import com.grofers.quickdelivery.common.remoteConfig.RemoteConfig
-import com.grofers.quickdelivery.common.remoteConfig.RemoteConfig.Companion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -107,6 +105,8 @@ class RemoteConfigUtils {
 		}
 	val showInAppUpdate: Boolean?
 		get() = firebaseRemoteConfig?.getBoolean(Parameters.SHOW_APP_UPDATE_IN_PROFILE)
+	val showAccountPrivacy: Boolean?
+		get() = firebaseRemoteConfig?.getBoolean(Parameters.SHOW_ACCOUNT_PRIVACY_IN_PROFILE)
 	val analyticsConfigCacheExpiryMillis: Long
 		get() = firebaseRemoteConfig?.getLong(Parameters.ANALYTICS_CONFIG_CACHE_EXPIRY_TIME_MILLIS)
 			?: AnalyticsInitConstants.defaultConfigExpiryTime
@@ -257,6 +257,7 @@ class RemoteConfigUtils {
 		const val APP_ICON = "app_icon"
 		const val VIEW_CACHE_ENABLED_PAGES = "view_cache_enabled_pages"
 		const val SHOW_APP_UPDATE_IN_PROFILE = "show_app_update_in_profile"
+		const val SHOW_ACCOUNT_PRIVACY_IN_PROFILE = "show_account_privacy_in_profile"
 		const val APP_REFRESH_TIME_IN_MS = "app_refresh_time_in_ms"
 		const val IS_AVIF_IMAGE_ENABLED = "is_avif_image_enabled"
 	}
