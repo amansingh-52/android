@@ -219,6 +219,17 @@
 					},
 					{
 						"title": {
+							"text": "Account privacy"
+						},
+						"click_action": {
+							"type": "open_notification_preferences"
+						},
+						"icon": {
+							"code": "e826"
+						}
+					},
+					{
+						"title": {
 							"text": "Notification preferences"
 						},
 						"click_action": {

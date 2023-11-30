@@ -1,7 +1,6 @@
 package com.grofers.customerapp.ui.screens.profile.utils
 
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
-import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.R
 import com.grofers.customerapp.appupdate.InAppUpdateUtils
 import com.grofers.customerapp.ui.screens.profile.models.ProfileListingItem
@@ -54,6 +53,18 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 					ProfileFragment.ITEM_APP_UPDATE_AVAILABLE -> {
 						if (isAppUpdateAvailable() && remoteConfigUtils.showInAppUpdate == true) item.apply {
 							tag?.tagText?.text = InAppUpdateUtils.availableAppVersionCode?.displayVersionName()
+						} else null
+					}
+					else -> item
+				}
+			}
+		}
+		data.bottomSections?.forEach { section ->
+			section.items = section.items?.mapNotNull { item ->
+				when (item.title?.text) {
+					ProfileFragment.ACCOUNT_PRIVACY -> {
+						if (remoteConfigUtils.showAccountPrivacy == true) {
+							item
 						} else null
 					}
 					else -> item
