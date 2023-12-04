@@ -2,6 +2,7 @@ package com.grofers.customerapp.ui.screens.address.userAddresses.views
 
 import android.app.Activity
 import android.content.Intent
+import android.os.Bundle
 import android.view.LayoutInflater
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.util.Supplier
@@ -57,7 +58,9 @@ class UserAddressesActivity: ViewBindingActivity<ActivityUserAddressesBinding>()
 	override val bindingInflater: (LayoutInflater) -> ActivityUserAddressesBinding
 		get() = ActivityUserAddressesBinding::inflate
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
+		super.setup(savedInstanceState)
+
 		openAddressesFragment()
 	}
 

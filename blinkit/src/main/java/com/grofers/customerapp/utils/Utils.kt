@@ -1,5 +1,6 @@
 package com.grofers.customerapp.utils
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -15,12 +16,14 @@ import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants
 import com.grofers.customerapp.common.views.CustomDialogBox
+import com.grofers.customerapp.ui.screens.splash.SplashActivity
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.init.QuickDeliveryLib
 
 object Utils {
 
-	const val PACKAGE = "package"
+	private const val PACKAGE = "package"
 
 	fun launchSystemSettingsDialog(activity: BaseActivity<*>, requestCode: Int) {
 		val dialogBox: CustomDialogBox =
@@ -85,11 +88,27 @@ object Utils {
 		)
 	}
 
+	fun trackAppLaunchFromProcessDeath(source: String) {
+		InteractionAnalytics.trackAction(
+			hashMapOf(
+				Constants.EVENT_NAME to AnalyticsEvent.AppLaunchFromProcessDeath.event,
+				Constants.SCREEN_SOURCE to source
+			)
+		)
+	}
+
 	fun Intent.getDeeplinkString(): String? = dataString ?: getStringExtra(BundleConstants.DEEPLINK_URI)
 
 	fun setAppEntrySourceForHeaders(intent: Intent?) {
 		val entrySource =
-			HeaderValues.ENTRY_SOURCE_DEFAULT.takeIf { intent?.getDeeplinkString() == null } ?: HeaderValues.ENTRY_SOURCE_EXTERNAL
+			if (intent?.getDeeplinkString() == null) HeaderValues.ENTRY_SOURCE_DEFAULT else HeaderValues.ENTRY_SOURCE_EXTERNAL
 		KeyValueCacheUtils.setAppEntrySource(entrySource)
 	}
+
+	/**
+	 * When Process starts from normal scenarios, activity count is 0 and opening activity is SplashActivity
+	 * If it's not Splash Activity, we reset the app by opening home screen.
+	 */
+	fun isFromProcessDeath(activity: Activity): Boolean =
+		QuickDeliveryLib.stackManager.getActivityStackCount() == 0 && activity !is SplashActivity
 }

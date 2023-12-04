@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.pm.PackageManager
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common.APP_ICON
-import com.blinkit.blinkitCommonsKit.utils.helpers.AppForegroundTriggerManager
+import com.blinkit.blinkitCommonsKit.utils.helpers.AppStateManager
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.models.appIcons.AppIcon
@@ -53,7 +53,7 @@ object AppIconUtil {
 	}
 
 	private fun checkIsAppForegroundAndUpdateAppIcon(applicationContext: Context) {
-		if (AppForegroundTriggerManager.isInBackground) {
+		if (AppStateManager.isInBackground) {
 			updateAppIcon(applicationContext)
 		}
 	}

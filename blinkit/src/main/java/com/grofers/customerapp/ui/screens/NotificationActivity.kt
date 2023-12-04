@@ -1,6 +1,7 @@
 // Not in current use - notification tab is removed from account section
 package com.grofers.customerapp.ui.screens
 
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
@@ -67,7 +68,8 @@ class NotificationActivity: BaseActivity<ActivityNotificationBinding>(), CTInbox
 
 	override fun inboxMessagesDidUpdate() {}
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
+		super.setup(savedInstanceState)
 
 		val noNotificationData: DialogBoxData = remoteConfigUtils.noNotificationData
 		binding.nitroOverlay.apply {
