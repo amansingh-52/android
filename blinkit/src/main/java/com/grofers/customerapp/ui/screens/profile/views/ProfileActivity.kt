@@ -2,6 +2,7 @@ package com.grofers.customerapp.ui.screens.profile.views
 
 import android.app.Activity
 import android.content.Intent
+import android.os.Bundle
 import android.view.LayoutInflater
 import androidx.activity.result.contract.ActivityResultContracts
 import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
@@ -16,7 +17,6 @@ import com.grofers.customerapp.ui.screens.login.interfaces.ILogoutInteractor
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.quickdelivery.base.ViewBindingActivity
 import dagger.hilt.android.AndroidEntryPoint
-import java.io.Serializable
 
 @AndroidEntryPoint
 class ProfileActivity: ViewBindingActivity<ActivityProfileBinding>(), ILoginInteractor, ILogoutInteractor {
@@ -35,7 +35,9 @@ class ProfileActivity: ViewBindingActivity<ActivityProfileBinding>(), ILoginInte
 			}
 		}
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
+		super.setup(savedInstanceState)
+
 		supportFragmentManager.openFragment(
 			ProfileFragment.newInstance(intent.extras), binding.container.id
 		)

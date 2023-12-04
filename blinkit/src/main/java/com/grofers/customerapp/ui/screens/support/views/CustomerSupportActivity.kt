@@ -1,6 +1,7 @@
 package com.grofers.customerapp.ui.screens.support.views
 
 import android.content.Intent
+import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import com.blinkit.blinkitCommonsKit.base.ui.activity.ViewBindingActivity
@@ -90,7 +91,9 @@ class CustomerSupportActivity: ViewBindingActivity<ActivityCustomerSupportBindin
 	override val bindingInflater: (LayoutInflater) -> ActivityCustomerSupportBinding
 		get() = ActivityCustomerSupportBinding::inflate
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
+		super.setup(savedInstanceState)
+
 		openZomatoChatBot()
 		setupUI()
 	}

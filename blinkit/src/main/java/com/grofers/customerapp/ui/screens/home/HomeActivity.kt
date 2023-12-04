@@ -13,17 +13,13 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.activity.viewModels
 import androidx.fragment.app.DialogFragment
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.Observer
-import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.appsflyer.AppsFlyerLib
 import com.appsflyer.deeplink.DeepLink
 import com.appsflyer.deeplink.DeepLinkResult
 import com.blinkit.appupdate.core.interfaces.AppUpdateListener
-import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsCode.common.address.models.locationPicker.LocationInfo
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
@@ -43,6 +39,7 @@ import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.Performance
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTraceAttributes
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants.ApplicationEndToHomeOnCreate
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.interaction.PageRenderingLifecycleCallback
@@ -56,9 +53,6 @@ import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.PromptType
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
-import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues.ENTRY_SOURCE_DEFAULT
-import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues.ENTRY_SOURCE_EXTERNAL
-import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
 import com.blinkit.blinkitCommonsKit.store.volatileData.modifiers.OneTimeIdentifierModifier
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper.ViewCacheHelperData
@@ -69,6 +63,7 @@ import com.blinkit.blinkitCommonsKit.ui.cache.helpers.SearchBarCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
@@ -76,18 +71,16 @@ import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppR
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState.LOADING
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger.MANUAL_LOCATION_CHANGE
+import com.blinkit.blinkitCommonsKit.utils.enums.NotificationPermissionState
 import com.blinkit.blinkitCommonsKit.utils.extensions.doForAllFragments
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
-import com.blinkit.blinkitCommonsKit.utils.extensions.removeAllDialogFragments
 import com.blinkit.blinkitCommonsKit.utils.extensions.showStatusAndNavigationBars
 import com.blinkit.blinkitCommonsKit.utils.extensions.toLong
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
-import com.blinkit.blinkitCommonsKit.utils.CommonUtils
-import com.blinkit.blinkitCommonsKit.utils.enums.NotificationPermissionState
 import com.blinkit.commonWidgetizedUiKit.constants.CwConstants
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.CwToolbarConfig
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.style.CwToolbarStyle
@@ -160,6 +153,7 @@ import com.grofers.customerapp.utils.Utils.setAppEntrySourceForHeaders
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
+import com.grofers.quickdelivery.base.tracking.AppSessionManager.SESSION_LOCATION_REFRESH
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper.trackDeeplinkFailure
 import com.grofers.quickdelivery.init.QuickDeliveryLib
@@ -217,8 +211,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private var updateAerobarVisibilityActionPending: Boolean = false
 	private var intentDeeplink: String? = null
 	private var processedDeeplink: String? = null
-	private var _isInBackground = false
-	private var _appBackgroundTs = Long.MAX_VALUE
 
 	private val homeViewModel by viewModels<HomeViewModel>()
 
@@ -243,22 +235,66 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		)
 	}
 
-	private val backgroundToForegroundObserver by lazy {
-		object: DefaultLifecycleObserver {
-			override fun onStart(owner: LifecycleOwner) {
-				super.onStart(owner)
-				if (_isInBackground) {
-					checkAndRefreshHome()
-					_isInBackground = false
-				}
-			}
+	override fun setup(savedInstanceState: Bundle?) {
+		super.setup(savedInstanceState)
 
-			override fun onStop(owner: LifecycleOwner) {
-				super.onStop(owner)
-				_isInBackground = true
-				_appBackgroundTs = System.currentTimeMillis()
-			}
+		resetConfigs()
+		trackAppLaunch()
+		checkForDeeplink(savedInstanceState)
+		postSetup()
+	}
+
+	private fun postSetup() {
+		PerformanceMonitoringManager.stopSubTrace(
+			ApplicationEndToHomeOnCreate.NAME, ApplicationEndToHomeOnCreate.SPLASH_ON_CREATE_TO_HOME_ON_CREATE
+		)
+		PerformanceMonitoringManager.stopTrace(ApplicationEndToHomeOnCreate.NAME)
+		registerReceivers()
+		setUpViews()
+		try {
+			GlobalAppStore.getStore().addOwnerScopedStateModifier(
+				this, OneTimeIdentifierModifier()
+			)
+		} catch (e: Exception) {
+			Timber.e(e)
 		}
+	}
+
+	private fun resetConfigs() {
+		QuickDeliveryLib.stackManager.registerDefaultActivity(this)
+		ConfigCall.invalidate()
+	}
+
+	private fun checkForDeeplink(savedInstanceState: Bundle?) {
+
+		GlobalAppStore
+			.getStore()
+			.dispatch(PaymentFlowActions.RequestPaymentClientCreation(PaymentServiceType.BLINKIT.value))
+		savedInstanceState?.let {
+			isAppRestartOnError = true
+			intentDeeplink = it.getString(BundleConstants.HOME_INTENT_DEEPLINK)
+		} ?: run {
+			intentDeeplink = intent.getDeeplinkString()
+		}
+
+		intentDeeplink?.let {
+			Timber.i("App Launched with Deeplink $intentDeeplink")
+			Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.DEEPLINK.name)
+		} ?: Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.DEFAULT.name)
+
+		if (DeeplinkSourceManager.isFromNotification(intent)) {
+			handleNotificationAnalytics(intentDeeplink)
+		}
+		if (!isThirdPartyDeeplink(intentDeeplink)) {
+			saveDeeplinkFromUrl(intentDeeplink)
+		}
+
+		handleAppsflyerAppLink()
+		if (remoteConfigUtils.isKarmaSdkEnabled) {
+			KarmaSdk.pushDeviceInfo()
+		}
+
+		setAppEntrySourceForHeaders(intent)
 	}
 
 	private fun getDeviceLocationResultCallback(
@@ -343,15 +379,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		updateAerobarVisibility()
 	}
 
-	private fun checkAndRefreshHome() {
-		if (System.currentTimeMillis() - _appBackgroundTs >= remoteConfigUtils.appRefreshTimeInMs) {
-			supportFragmentManager.removeAllDialogFragments()
-			QuickDeliveryLib.quickDeliverySDKCallback.openHomeScreen(
-				this, hashMapOf(SESSION_LOCATION_REFRESH to true)
-			)
-		}
-	}
-
 	private fun updateAerobarVisibility() {
 		if (updateAerobarVisibilityActionPending) {
 			binding.aerobarContainer.visibility = View.VISIBLE
@@ -380,62 +407,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private fun trackAppLaunch() {
 		updateUserAnalyticsAttributes()
 		Utils.trackAppLaunchEvents()
-	}
-
-	override fun setup() {
-		PerformanceMonitoringManager.stopSubTrace(
-			ApplicationEndToHomeOnCreate.NAME, ApplicationEndToHomeOnCreate.SPLASH_ON_CREATE_TO_HOME_ON_CREATE
-		)
-		PerformanceMonitoringManager.stopTrace(ApplicationEndToHomeOnCreate.NAME)
-		registerReceivers()
-		setUpViews()
-		try {
-			GlobalAppStore.getStore().addOwnerScopedStateModifier(
-				this, OneTimeIdentifierModifier()
-			)
-		} catch (e: Exception) {
-			Timber.e(e)
-		}
-	}
-
-	override fun onCreate(savedInstanceState: Bundle?) {
-		super.onCreate(savedInstanceState)
-		QuickDeliveryLib.stackManager.registerDefaultActivity(this)
-		trackAppLaunch()
-
-		// Payments Config Call
-		/*CoroutineScope(Dispatchers.IO).launch(ExceptionHandlerHelper.defaultExceptionHandler) {
-			PaymentUtils.getPaymentSdk(PaymentServiceType.BLINKIT.value)
-		}*/
-
-		GlobalAppStore
-			.getStore()
-			.dispatch(PaymentFlowActions.RequestPaymentClientCreation(PaymentServiceType.BLINKIT.value))
-		savedInstanceState?.let {
-			isAppRestartOnError = true
-			intentDeeplink = it.getString(BundleConstants.HOME_INTENT_DEEPLINK)
-		} ?: run {
-			intentDeeplink = intent.getDeeplinkString()
-		}
-
-		intentDeeplink?.let {
-			Timber.i("App Launched with Deeplink $intentDeeplink")
-			Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.DEEPLINK.name)
-		} ?: Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.DEFAULT.name)
-
-		if (DeeplinkSourceManager.isFromNotification(intent)) {
-			handleNotificationAnalytics(intentDeeplink)
-		}
-		if (!isThirdPartyDeeplink(intentDeeplink)) {
-			saveDeeplinkFromUrl(intentDeeplink)
-		}
-
-		handleAppsflyerAppLink()
-		if (remoteConfigUtils.isKarmaSdkEnabled) {
-			KarmaSdk.pushDeviceInfo()
-		}
-
-		setAppEntrySourceForHeaders(intent)
 	}
 
 	private fun handleNotificationAnalytics(deeplink: String?) {
@@ -720,8 +691,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				}
 			}
 		})
-
-		ProcessLifecycleOwner.get().lifecycle.addObserver(backgroundToForegroundObserver)
 	}
 
 	private fun handleNonServiceableCase() {
@@ -775,9 +744,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun fetchFeedAndConfigs(
-        fetchConfigState: FetchConfigState,
-        selectedAddress: Address?,
-        showLoader: Boolean = true,
+		fetchConfigState: FetchConfigState,
+		selectedAddress: Address?,
+		showLoader: Boolean = true,
 	) {
 		if (canFetchConfig()) {
 			if (showLoader && shouldShowLoaderBeforeLoginScreen(fetchConfigState)) {
@@ -846,7 +815,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				userId, PreferencesManager.getInt(
 					com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys.EXTERNAL_USER_ID,
 					0
-				).takeIf { it > 0 }?.toString(), androidId = DeviceInfo.getAndroidId()
+				).takeIf { it > 0 }?.toString(), _androidId = DeviceInfo.getAndroidId()
 			)
 		)
 		BlinkitAnalyticsLibCommunicatorImpl.onFrontendAttributesChanged(
@@ -1006,8 +975,10 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	override fun onDestroy() {
-		splashUtils.stopSplash(binding.splash, isFeedShown)
-		ProcessLifecycleOwner.get().lifecycle.removeObserver(backgroundToForegroundObserver)
+		if (isBindingInitialized()) {
+			splashUtils.stopSplash(binding.splash, isFeedShown)
+		}
+
 		super.onDestroy()
 		BlinkitAnalyticsLibCommunicatorImpl.onDestroy()
 		AeroBar.removeAeroBarObservables(this)
@@ -1180,7 +1151,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 		private const val TAG_FEED_FRAGMENT = "feed_fragment"
 		private const val SEARCH_ADDRESS_BOTTOM_SHEET_TAG = "SearchAddressBottomSheet"
-		private const val SESSION_LOCATION_REFRESH = "session_location_refresh"
 	}
 
 	override fun getViewVisibilityLD(): LiveData<Boolean> {
