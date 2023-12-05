@@ -462,6 +462,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 				return true
 			}
+
+			override suspend fun logoutUser(): Boolean = AppLogout.logoutUser(false)
 		}
 	}
 
