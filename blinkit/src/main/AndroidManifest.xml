@@ -283,6 +283,12 @@
 			android:theme="@style/QDTheme.NoActionBar"
 			tools:node="merge"/>
 		<activity
+			android:name="com.grofers.quickdelivery.ui.screens.deleteAccount.DeleteAccountActivity"
+			android:exported="false"
+			android:screenOrientation="portrait"
+			android:theme="@style/QDTheme.NoActionBar"
+			tools:node="merge"/>
+		<activity
 			android:name=".ui.screens.address.importAddress.ImportAddressActivity"
 			android:exported="false"
 			android:screenOrientation="portrait"

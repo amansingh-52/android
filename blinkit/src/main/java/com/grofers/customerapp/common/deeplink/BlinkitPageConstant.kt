@@ -23,6 +23,7 @@ object BlinkitPageConstant {
 	const val PROFILE = PageConstant.PROFILE
 	const val WEB_EXTERNAL = PageConstant.WEB_EXTERNAL
 	const val DEEPLINK_PROVIDER = PageConstant.DEEPLINK_PROVIDER
+	const val DELETE_ACCOUNT_PRIVACY_PAGE = "delete_account_privacy_page"
 }
 
 // PageName to deeplink
