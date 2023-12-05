@@ -98,6 +98,8 @@ class RemoteConfigUtils {
 		get() = firebaseRemoteConfig?.getString(LINK_TERMS_AND_CONDITIONS)
 	val showInAppUpdate: Boolean?
 		get() = firebaseRemoteConfig?.getBoolean(SHOW_APP_UPDATE_IN_PROFILE)
+	val showAccountPrivacy: Boolean?
+		get() = firebaseRemoteConfig?.getBoolean(SHOW_ACCOUNT_PRIVACY_IN_PROFILE)
 	val analyticsConfigCacheExpiryMillis: Long
 		get() = firebaseRemoteConfig?.getLong(ANALYTICS_CONFIG_CACHE_EXPIRY_TIME_MILLIS)
 			?: AnalyticsInitConstants.defaultConfigExpiryTime
@@ -244,6 +246,7 @@ class RemoteConfigUtils {
 		const val PRINT_COMPRESSION_CONFIG = "print_compression_config"
 		const val VIEW_CACHE_ENABLED_PAGES = "view_cache_enabled_pages"
 		const val SHOW_APP_UPDATE_IN_PROFILE = "show_app_update_in_profile"
+		const val SHOW_ACCOUNT_PRIVACY_IN_PROFILE = "show_account_privacy_in_profile"
 		const val APP_REFRESH_TIME_IN_MS = "app_refresh_time_in_ms"
 		const val ENABLE_NEW_RULE_SET_EVALUATOR = "enable_new_rule_set_evaluator"
 		const val IS_AVIF_IMAGE_ENABLED = "is_avif_image_enabled"

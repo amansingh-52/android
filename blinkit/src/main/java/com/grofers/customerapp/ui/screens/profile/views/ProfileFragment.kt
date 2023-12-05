@@ -309,6 +309,15 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 								)
 							}
 						}
+						ACCOUNT_PRIVACY -> {
+							customAttributes[EventConstants.Key.CLICK_SOURCE] = ACCOUNT_PRIVACY
+							InteractionAnalytics.trackClick(customAttributes)
+							context?.let {
+								DeeplinkHelper().handleDeeplinkActionData(
+									it, BlinkitPageConstant.DELETE_ACCOUNT_PRIVACY_PAGE.toDeeplink()
+								)
+							}
+						}
 					}
 				}
 			}),
@@ -329,6 +338,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 		const val ITEM_YOUR_FAVOURITE = "Your favourite items"
 		const val TITLE_YOUR_INFORMATION = "YOUR INFORMATION"
 		const val ITEM_NOTIFICATION_PREFERENCES = "Notification preferences"
+		const val ACCOUNT_PRIVACY = "Account privacy"
 		const val ITEM_DEV_OPTIONS = "Dev options"
 		const val APP_UPDATE_SOURCE_PROFILE = "Profile"
 
