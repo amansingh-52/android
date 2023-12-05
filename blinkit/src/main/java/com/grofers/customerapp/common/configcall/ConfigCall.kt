@@ -76,7 +76,7 @@ object ConfigCall {
 	@DelicateCoroutinesApi
 	fun invalidate() {
 		appPrimaryConfigData = null
-		secondaryMutableConfigData.value = null
+		secondaryMutableConfigData.postValue(null)
 		GlobalScope.launch {
 			appConfigRefreshFlow.emit(null)
 		}
