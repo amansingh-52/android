@@ -58,7 +58,7 @@ class InAppUpdateUtils @Inject constructor(private val applicationContext: Conte
 	)
 
 	fun setAvailableAppVersionCode(config: InAppUpdateConfigData) {
-		availableAppVersionCode = config.latestLitAppVersion
+		availableAppVersionCode = config.latestLitAppVersion?.takeIf { it > BuildConfig.VERSION_CODE_API }
 	}
 
 	companion object {
@@ -66,5 +66,4 @@ class InAppUpdateUtils @Inject constructor(private val applicationContext: Conte
 		var availableAppVersionCode: Int? = null
 			private set
 	}
-
 }
