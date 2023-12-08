@@ -15,8 +15,8 @@ import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.BlinkitDee
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
-import com.blinkit.blinkitCommonsKit.base.rv.BaseRecyclerViewInitializerImpl
-import com.blinkit.blinkitCommonsKit.base.rv.interfaces.BaseRvViewInitializer
+import com.blinkit.blinkitCommonsKit.base.rv.BaseScreenWithRvInitializerImpl
+import com.blinkit.blinkitCommonsKit.base.rv.interfaces.BaseScreenWithRvInitializer
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants.FAVOURITES_ITEMS
 import com.blinkit.blinkitCommonsKit.base.tracking.helpers.AnalyticsHelper
 import com.blinkit.blinkitCommonsKit.base.ui.fragment.ViewBindingFragment
@@ -118,14 +118,14 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 		arguments?.getSerializable(DEEPLINK_MODEL) as? ProfileActivity.ProfileModel
 	}
 
-	private val baseRvView: BaseRvViewInitializer by lazy {
-		BaseRecyclerViewInitializerImpl(
-			recyclerView = binding.rv,
-			owner = this,
-			viewModel = viewModel,
-			verticalRenders = getVerticalRenderers(),
-			activity = requireActivity(),
-			spacingConfigurationProvider = ::getSpacingConfigProvider,
+	private val baseRvView: BaseScreenWithRvInitializer by lazy {
+		BaseScreenWithRvInitializerImpl(
+            activity = requireActivity(),
+            owner = this,
+            recyclerView = binding.rv,
+            viewModel = viewModel,
+            verticalRenders = getVerticalRenderers(),
+            spacingConfigurationProvider = ::getSpacingConfigProvider,
 		)
 	}
 
