@@ -122,8 +122,9 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 		)
 	}
 
-	override fun onCreate(savedInstanceState: Bundle?) {
-		super.onCreate(savedInstanceState)
+	override fun setup(savedInstanceState: Bundle?) {
+		super.setup(savedInstanceState)
+
 		setupViewModel()
 		if (savedInstanceState == null) {
 			currentId = -1
@@ -237,7 +238,8 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 					BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()
 					BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
 						UserModel(
-							verification.user?.id.toString(), androidId = DeviceInfo.getAndroidId()
+							verification.user?.id.toString(),
+							_androidId = DeviceInfo.getAndroidId()
 						)
 					)
 					trackLoginSuccessful(EventConstants.Key.Login.OTP)
@@ -436,7 +438,8 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 				BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()
 				BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
 					UserModel(
-						it.user?.id.toString(), androidId = DeviceInfo.getAndroidId()
+						it.user?.id.toString(),
+						_androidId = DeviceInfo.getAndroidId()
 					)
 				)
 				QuickDeliveryLib.refreshAccessToken(it.accessToken ?: "")
@@ -499,10 +502,6 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 
 	override val bindingInflater: (LayoutInflater) -> ActivityLoginBinding
 		get() = ActivityLoginBinding::inflate
-
-	override fun setup() {
-		// no implementation required
-	}
 
 	override fun update(statusBarConfig: QdStatusBarConfig?) {
 		statusBarConfig?.let { configureStatusBar(it, true) }

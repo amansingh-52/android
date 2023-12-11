@@ -18,6 +18,7 @@ import java.util.Collections
 object DeviceInfo {
 
 	const val DEFAULT = "-NA-"
+	private const val TAG = "DeviceInfo"
 
 	private const val ANDROID_ID = "android_id"
 	private const val ADV_ID = "adv_id"
@@ -144,7 +145,7 @@ object DeviceInfo {
 					androidId
 				)
 			} catch (e: java.lang.Exception) {
-				Timber.d(e)
+				Timber.e(Throwable("$TAG:getAndroidId", e))
 			}
 		}
 		return androidId

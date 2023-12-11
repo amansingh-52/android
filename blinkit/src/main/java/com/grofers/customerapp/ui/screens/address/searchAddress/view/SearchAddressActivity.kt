@@ -83,7 +83,9 @@ class SearchAddressActivity: BaseLocationActivity<ActivitySearchAddressBinding>(
 	override val bindingInflater: (LayoutInflater) -> ActivitySearchAddressBinding
 		get() = ActivitySearchAddressBinding::inflate
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
+		super.setup(savedInstanceState)
+
 		setOrientationPortrait()
 		openAddressBottomSheet()
 	}
@@ -158,7 +160,7 @@ class SearchAddressActivity: BaseLocationActivity<ActivitySearchAddressBinding>(
 	override fun onNewIntent(intent: Intent?) {
 		super.onNewIntent(intent)
 		this.intent = intent
-		setup()
+		setup(intent?.extras)
 		viewModelStore.clear()
 	}
 }

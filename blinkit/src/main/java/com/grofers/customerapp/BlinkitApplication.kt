@@ -47,6 +47,7 @@ import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.extensions.runCatchingWithLog
 import com.blinkit.blinkitCommonsKit.utils.helpers.AppForegroundTriggerManager
+import com.blinkit.blinkitCommonsKit.utils.helpers.AppStateManager
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
@@ -108,6 +109,7 @@ import com.grofers.customerapp.utils.AppIconUtil
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.SplashUtils
+import com.grofers.customerapp.utils.Utils
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
@@ -116,6 +118,7 @@ import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDataModel
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
+import com.grofers.quickdelivery.base.tracking.AppSessionManager
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.database.cart.CartItem
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
@@ -185,6 +188,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		FirebaseCrashLogger.dropUIBreadCrumb(this.javaClass.simpleName, UIType.APPLICATION, UIEventType.ON_CREATE_START)
 
 		ActivityLifecycleCallback.register(this)
+
+		AppStateManager.init()
 
 		super.onCreate()
 
@@ -341,9 +346,18 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			override fun sendAnalyticEvents(eventName: String, properties: Map<String, Any?>?) {}
 
-			override fun openHomeScreen(context: Context?, params: Map<String, Any>) {
+			override fun getAndroidId(): String = DeviceInfo.getAndroidId()
+
+			override fun getDeviceInfoDefaultStringValue(): String = DeviceInfo.DEFAULT
+
+			override fun openHomeScreen(context: Context?, params: Map<String, Any>, shouldClearTask: Boolean) {
 				context?.startActivity(Intent(context, HomeActivity::class.java).apply {
 					flags = Intent.FLAG_ACTIVITY_NEW_TASK
+
+					if (shouldClearTask) {
+						addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+					}
+
 					putExtra(CommonLib.BundleConstants.QUERY_PARAMS, HashMap(params))
 				})
 			}
@@ -429,7 +443,25 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				AddressUtils.updateAppLocation(address, fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE)
 			}
 
+			override fun isNewRuleSetEvaluatorEnabled() = remoteConfigUtils.isNewRuleSetEvaluatorEnabled()
+
 			override fun isAvifImageEnabled(): Boolean = remoteConfigUtils.isAvifImageEnabled()
+
+			override fun appRefreshTimeInMillis(): Long = remoteConfigUtils.appRefreshTimeInMs
+
+			override fun restartSessionOnProcessDeath(activity: Activity): Boolean {
+				if (Utils.isFromProcessDeath(activity).not()) return false
+
+				Utils.trackAppLaunchFromProcessDeath(activity.componentName.shortClassName)
+				activity.finish()
+				openHomeScreen(
+					applicationContext,
+					hashMapOf(AppSessionManager.SESSION_LOCATION_REFRESH to true),
+					true
+				)
+
+				return true
+			}
 
 			override suspend fun logoutUser(): Boolean = AppLogout.logoutUser(false)
 		}
@@ -757,7 +789,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		try {
 			// gets this Callback when the UI gets hidden, to avoid app kill experience while app icon switch
 			if (level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
-				AppIconUtil.setAppIcon(this, remoteConfigUtils.appIcon)
+				AppIconUtil.updateAppIcon(this)
 			}
 
 			if (isMainProcess() && QuickDeliveryLib.stackManager.isAppLaunched()) {

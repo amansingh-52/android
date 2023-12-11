@@ -2,6 +2,7 @@ package com.grofers.customerapp.ui.screens.profile.views
 
 import android.app.Activity
 import android.content.Intent
+import android.os.Bundle
 import android.view.LayoutInflater
 import androidx.activity.result.contract.ActivityResultContracts
 import com.blinkit.appupdate.core.interfaces.AppUpdateListener
@@ -37,7 +38,9 @@ class ProfileActivity: ViewBindingActivity<ActivityProfileBinding>(), ILoginInte
 			}
 		}
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
+		super.setup(savedInstanceState)
+
 		supportFragmentManager.openFragment(
 			ProfileFragment.newInstance(intent.extras), binding.container.id
 		)
