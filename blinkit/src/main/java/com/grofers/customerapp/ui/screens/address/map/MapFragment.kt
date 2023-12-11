@@ -204,6 +204,8 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 
 	private fun getOnMapReadyCallback(): OnMapReadyCallback {
 		return OnMapReadyCallback { googleMap ->
+			if (isInCreatedState().not()) return@OnMapReadyCallback
+
 			_googleMap = googleMap
 			afterMapReady()
 		}
