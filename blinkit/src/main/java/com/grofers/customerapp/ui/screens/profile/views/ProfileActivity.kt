@@ -5,9 +5,11 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import androidx.activity.result.contract.ActivityResultContracts
+import com.blinkit.appupdate.core.interfaces.AppUpdateListener
 import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
+import com.grofers.customerapp.appupdate.InAppUpdateAnalyticsHelper
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.databinding.ActivityProfileBinding
@@ -19,7 +21,8 @@ import com.grofers.quickdelivery.base.ViewBindingActivity
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
-class ProfileActivity: ViewBindingActivity<ActivityProfileBinding>(), ILoginInteractor, ILogoutInteractor {
+class ProfileActivity: ViewBindingActivity<ActivityProfileBinding>(), ILoginInteractor, ILogoutInteractor,
+	AppUpdateListener by InAppUpdateAnalyticsHelper() {
 
 	override val bindingInflater: (LayoutInflater) -> ActivityProfileBinding
 		get() = ActivityProfileBinding::inflate
