@@ -923,6 +923,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun onFeedShown() {
+		if (isInResumedState().not()) return
+
 		currentStatusBarConfig?.takeIf { !isFeedShown }?.let { configureStatusBar(it) }
 		isFeedShown = true
 		splashUtils.stopSplash(binding.splash, isFeedShown)
@@ -975,11 +977,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	override fun onDestroy() {
-		if (isBindingInitialized()) {
-			splashUtils.stopSplash(binding.splash, isFeedShown)
-		}
-
+        splashUtils.stopSplash(binding.splash, isFeedShown)
 		super.onDestroy()
+
 		BlinkitAnalyticsLibCommunicatorImpl.onDestroy()
 		AeroBar.removeAeroBarObservables(this)
 		AeroBarV2.removeAeroBarObservables(this)
