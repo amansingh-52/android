@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.importAddress
 
+import android.os.Bundle
 import android.view.LayoutInflater
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
@@ -14,7 +15,9 @@ class ImportAddressActivity: BaseActivity<ActivityImportAddressBinding>(), Provi
 	override val bindingInflater: (LayoutInflater) -> ActivityImportAddressBinding
 		get() = ActivityImportAddressBinding::inflate
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
+		super.setup(savedInstanceState)
+
 		openFragment()
 	}
 

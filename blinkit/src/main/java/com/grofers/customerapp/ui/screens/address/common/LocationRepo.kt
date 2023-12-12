@@ -1,12 +1,10 @@
 package com.grofers.customerapp.ui.screens.address.common
 
-import android.text.InputType
 import android.text.TextUtils
-import android.view.inputmethod.EditorInfo
 import androidx.lifecycle.MutableLiveData
-import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.api.BaseRepository
 import com.blinkit.blinkitCommonsKit.base.api.interfaces.RvListHolder
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.FieldType
 import com.blinkit.blinkitCommonsKit.models.FormField
@@ -23,9 +21,6 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTag
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTagField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressTextFieldView
-import com.blinkit.blinkitCommonsKit.ui.snippets.typebuttonandicon.TextSnippetDataTypeButtonAndIcon
-import com.blinkit.blinkitCommonsKit.ui.snippets.typeheader.ImageTextSnippetDataTypeHeader
-import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
 import com.google.android.gms.maps.model.LatLng
@@ -34,10 +29,10 @@ import com.google.android.libraries.places.api.net.FindAutocompletePredictionsRe
 import com.google.android.libraries.places.api.net.PlacesClient
 import com.google.gson.Gson
 import com.grofers.customerapp.BlinkitApplication
-import com.grofers.customerapp.R
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.service.database.recentSearches.RecentLocationSearchesDao
+import com.grofers.customerapp.ui.screens.address.common.addressSnippetFactory.AddressSnippetFactoryHelper
 import com.grofers.customerapp.ui.screens.address.common.models.AddressList
 import com.grofers.customerapp.ui.screens.address.common.models.LocationInfoQuery
 import com.grofers.customerapp.ui.screens.address.common.models.SaveAddressResponse
@@ -47,18 +42,8 @@ import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import com.zomato.commons.common.SingleLiveEvent
 import com.zomato.commons.helpers.getSafely
-import com.zomato.commons.helpers.nonNull
-import com.zomato.sushilib.annotations.ColorName
-import com.zomato.ui.atomiclib.annotations.FontName
-import com.zomato.ui.atomiclib.annotations.VariationType
-import com.zomato.ui.atomiclib.data.ColorData
-import com.zomato.ui.atomiclib.data.IdentificationData
-import com.zomato.ui.atomiclib.data.config.LayoutConfigData
-import com.zomato.ui.atomiclib.data.image.Border
-import com.zomato.ui.atomiclib.data.inputtext.ZInputTypeData.Companion.INPUT_TYPE_NUMBER
 import com.zomato.ui.atomiclib.data.radiobutton.RadioButtonLayoutData
 import com.zomato.ui.atomiclib.data.text.TextData
-import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 import com.zomato.ui.lib.data.formfieldtype2.FormFieldDataType2
 import kotlinx.coroutines.flow.Flow
@@ -145,8 +130,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 	private fun isLatLonInsideCurrentPolygon(lat: String?, lon: String?): Boolean {
 		if (lat == null || lon == null) return false
 		return currentPolygon?.let {
-			AddressUtils.isPointInsidePolygon(
-				LatLng(lat.toDouble(), lon.toDouble()),
+			AddressUtils.isPointInsidePolygon(LatLng(lat.toDouble(), lon.toDouble()),
 				it.coordinates.map { LatLng(it.latitude, it.longitude) })
 		} ?: false
 	}
@@ -231,125 +215,20 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		selectedFieldTemplate?.fields?.firstOrNull { it.id == KEY_HEURISTICS }?.textfield?.value?.text?.getNotEmpty()
 
 	private fun transformTemplates(): List<UniversalRvData>? {
-		val itemsList = mutableListOf<UniversalRvData>()
 		if (finalAddressTemplate == null) return null
+
 		finalAddressTemplate?.selectedTemplateId?.let { templateId ->
 			selectedFieldTemplate = finalAddressTemplate?.fieldTemplates?.firstOrNull { it.id == templateId }
+
 			if (initialLocationTag == null) {
 				initialLocationTag = selectedFieldTemplate?.fields?.firstOrNull { it.locationTag != null }?.locationTag
 			}
-			val lastAddressField = selectedFieldTemplate?.fields?.lastOrNull { it.textfield != null }
-			selectedFieldTemplate?.fields?.forEach { field ->
-				when (field.type) {
-					FieldType.LOCATION_TAGS.value -> {
-						val tagsList = mutableListOf<AddressTag>()
-						val addressTagField = AddressTagField(
-							list = tagsList,
-							tagText = "",
-							title = field.locationTag?.title,
-							isOptional = field.locationTag?.isOptional ?: false,
-							identifier = field.id.nonNull(),
-							errorMessage = field.locationTag?.errorText?.text,
-							showTags = field.locationTag?.isHidden?.not() ?: true
-						).apply {
-							shouldShake = false
-						}
-						var selectedTag: AddressTag? = null
-						field.locationTag?.tags?.forEach { tag ->
-							val addressTag = AddressTag(
-								tag.tagText?.text.nonNull(),
-								tag.tagText?.text.nonNull(),
-								tag.otherTextField != null,
-								tag.tagText?.text.nonNull(),
-								tag.image,
-							)
-							if (tag.otherTextField != null) {
-								addressTagField.tagText = tag.otherTextField?.value?.text ?: ""
-							}
-							if (tag.isSelected == true) {
-								selectedTag = addressTag
-							}
-							tagsList.add(
-								addressTag
-							)
-						}
-						addressTagField.selectedAddressTag = selectedTag
 
-						itemsList.add(addressTagField)
-					}
-					FieldType.TEXTFIELD.value -> {
-						val addressField = AddressField(
-							field.textfield?.value?.text.nonNull(),
-							field.id.nonNull(),
-							field.textfield?.errorText?.text.nonNull(),
-							field.textfield?.placeholder?.text.nonNull(),
-							field.textfield?.isOptional ?: false,
-							textHint = field.textfield?.helpText?.text.nonNull(),
-							inputType = when (field.textfield?.inputType) {
-								INPUT_TYPE_NUMBER -> InputType.TYPE_CLASS_NUMBER
-								else -> InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
-							},
-							imeAction = if (field == lastAddressField) {
-								EditorInfo.IME_ACTION_DONE
-							} else {
-								EditorInfo.IME_ACTION_NEXT
-							},
-							maxCharLimit = when (field.id?.equals(
-								AddressTextFieldView.INPUT_FIELD_PHONE_ID, true
-							) == true) {
-								true -> CommonUtils.REQUIRED_PHONE_LENGTH
-								else -> null
-							},
-							isHidden = field.textfield?.isHidden ?: false
-						).apply {
-							shouldShake = false
-							shouldFocus = false
-						}
-						itemsList.add(addressField)
-					}
-					FieldType.TEXTBOX.value -> {
-						itemsList.add(
-							TextSnippetDataTypeButtonAndIcon(
-								titleData = TextData(
-									text = field.textBox?.value?.text ?: displayAddressModel?.addressLine,
-									maxLines = field.textBox?.value?.maxLines ?: 3,
-									color = ColorData(ColorName.BLACK, VariationType.VARIATION_900),
-									font = TextSizeData(FontName.MEDIUM, VariationType.VARIATION_300)
-								), rightButtonData = field.textBox?.rightButton?.apply {
-									layoutConfig = LayoutConfigData(paddingEnd = R.dimen.sushi_spacing_base)
-								}, border = Border(
-									width = 1f,
-									colors = arrayListOf(ColorData(ColorName.GREY, VariationType.VARIATION_400)),
-									radius = 8f,
-								), floatingLabel = TextData(
-									text = field.textBox?.placeholder?.text,
-									color = ColorData(ColorName.GREY, VariationType.VARIATION_900),
-									font = TextSizeData(FontName.MEDIUM, VariationType.VARIATION_100)
-								)
-							)
-						)
-					}
-					FieldType.LABEL.value -> {
-						field.label.let {
-							val isLabelEmpty = (it?.text.isNullOrEmpty())
-							itemsList.add(
-								ImageTextSnippetDataTypeHeader(
-									titleData = it,
-									identificationData = IdentificationData(id = field.id, comparisonHash = null),
-									layoutConfigData = LayoutConfigData(
-										paddingTop = if (!isLabelEmpty) R.dimen.sushi_spacing_extra else R.dimen.sushi_spacing_femto,
-										paddingBottom = if (!isLabelEmpty) R.dimen.sushi_spacing_mini else R.dimen.sushi_spacing_femto,
-										paddingStart = if (!isLabelEmpty) R.dimen.sushi_spacing_base else R.dimen.sushi_spacing_femto,
-										paddingEnd = if (!isLabelEmpty) R.dimen.sushi_spacing_base else R.dimen.sushi_spacing_femto
-									)
-								)
-							)
-						}
-					}
-				}
-			}
+			return AddressSnippetFactoryHelper
+				.getSnippets(selectedFieldTemplate ?: return emptyList(), displayAddressModel)
+				.mapNotNull { it.data }
 		}
-		return itemsList
+		return emptyList()
 	}
 
 	private fun postAddressFields(radioButtonData: FormFieldDataType2?) {

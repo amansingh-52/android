@@ -57,7 +57,9 @@ class MapActivity: BaseLocationActivity<MapActivityBinding>() {
 	override val bindingInflater: (LayoutInflater) -> MapActivityBinding
 		get() = MapActivityBinding::inflate
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
+		super.setup(savedInstanceState)
+
 		initializePlacesApi()
 		openMapFragment()
 	}

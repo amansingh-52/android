@@ -1,5 +1,6 @@
 package com.grofers.customerapp.showcase
 
+import android.os.Bundle
 import android.view.LayoutInflater
 import com.blinkit.blinkitCommonsKit.base.ui.activity.ViewBindingActivity
 import com.blinkit.blinkitCommonsKit.ui.customviews.stepper.Stepper
@@ -47,7 +48,9 @@ class StepperShowcaseActivity: ViewBindingActivity<ActivityStepperShowcaseBindin
 		}
 	}
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
+		super.setup(savedInstanceState)
+
 		binding.stepperFillSmall.setData(
 			StepperData(
 				SMALL,

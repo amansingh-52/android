@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.nonServiceableView
 
+import android.os.Bundle
 import android.view.LayoutInflater
 import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
@@ -18,7 +19,9 @@ class NonServiceableViewActivity: ViewBindingActivity<ActivityNonServiceViewBind
 	override val bindingInflater: (LayoutInflater) -> ActivityNonServiceViewBinding
 		get() = ActivityNonServiceViewBinding::inflate
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
+		super.setup(savedInstanceState)
+
 		supportFragmentManager.openFragment(
 			NonServiceableViewFragment.newInstance(), binding.container.id
 		)

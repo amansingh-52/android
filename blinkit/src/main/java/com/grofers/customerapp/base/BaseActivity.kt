@@ -47,12 +47,19 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 	protected var fragmentContainerID = 0
 	protected var mGoogleApiClient: GoogleApiClient? = null
 	private var uniqueId: String? = null
+	private var savedState: Bundle? = null
 
-	override fun onCreate(savedInstanceState: Bundle?) {
-		var savedState = savedInstanceState
-		super.onCreate(savedInstanceState)
+	override fun preSetup(savedInstanceState: Bundle?) {
+		super.preSetup(savedInstanceState)
+		savedState = savedInstanceState
+	}
+
+	override fun setup(savedInstanceState: Bundle?) {
+		super.setup(savedInstanceState)
+
 		if (savedState == null) savedState = intent.extras
 		populateAttrsFromBundle(savedState)
+		savedState = null
 	}
 
 	private fun populateAttrsFromBundle(savedInstanceState: Bundle?) {

@@ -23,7 +23,9 @@ class WalletActivity: BaseActivity<ActivityWalletBinding>() {
 		}
 	}
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
+		super.setup(savedInstanceState)
+
 		loadFragment(null, ID_WALLET, TAG_WALLET)
 	}
 

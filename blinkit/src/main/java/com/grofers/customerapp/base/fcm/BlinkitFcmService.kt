@@ -9,7 +9,9 @@ import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants.DEEPLINK
+import com.grofers.customerapp.common.models.appIcons.toAppIconPayload
 import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
+import com.grofers.customerapp.utils.AppIconUtil
 import com.zomato.chatsdk.notification.ChatSdkNotificationUtil
 import com.zomato.commons.helpers.toBundle
 import timber.log.Timber
@@ -30,6 +32,10 @@ class BlinkitFcmService: BaseFcmService() {
 			}
 			NotificationUtil.isAppsflyerPayload(payloadBundle) -> {
 				Timber.tag(FCM_TAG).i("isAppsflyerPayload $payloadBundle")
+			}
+			NotificationUtil.isAppIconChangePayload(payloadMap) -> {
+				Timber.tag(FCM_TAG).i("isAppIconChangePayload $payloadBundle")
+				AppIconUtil.saveAndUpdateAppIcon(payloadMap.toAppIconPayload(), this)
 			}
 			NotificationUtil.isCleverTapPayload(payloadBundle) -> {
 				Timber.tag(FCM_TAG).i("isCleverTapPayload $payloadBundle")

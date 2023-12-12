@@ -45,7 +45,8 @@ object AppLogout {
 			BlinkitAnalyticsLibCommunicatorImpl.onAppLogout()
 			BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
 				UserModel(
-					null, androidId = DeviceInfo.getAndroidId()
+					null,
+					_androidId = DeviceInfo.getAndroidId()
 				)
 			)
 			FirebaseCrashLogger.resetUserId()
