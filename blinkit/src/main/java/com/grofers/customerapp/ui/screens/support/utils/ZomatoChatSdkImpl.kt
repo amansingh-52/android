@@ -1,8 +1,9 @@
 package com.grofers.customerapp.ui.screens.support.utils
 
 import android.os.Bundle
-import com.google.firebase.crashlytics.FirebaseCrashlytics
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.grofers.customerapp.BuildConfig
+import com.grofers.customerapp.common.CommonLib.SharedPrefsKeys
 import com.grofers.customerapp.ui.screens.support.CustomerSupportRepo
 import com.zomato.chatsdk.chatcorekit.init.ChatSdkFetchPayloadTokenData
 import com.zomato.chatsdk.chatcorekit.init.ChatSdkFetchTokenData
@@ -11,10 +12,11 @@ import com.zomato.chatsdk.chatcorekit.utils.convertToStringHashMap
 import com.zomato.chatsdk.init.ChatSdkInitInterface
 import com.zomato.chatsdk.init.ChatSdkNetworkCommunicator
 import com.zomato.chatsdk.init.ChatSdkUiCommunicator
+import timber.log.Timber
 import java.io.Serializable
 
-class ZomatoChatSdkImpl: ChatSdkInitInterface, ChatSdkUiCommunicator by ChatSdkUiCommunicatorImpl,
-	ChatSdkNetworkCommunicator by ChatSdkNetworkCommunicatorImpl {
+class ZomatoChatSdkImpl(private val shouldTriggerWebViewFallback: Boolean): ChatSdkInitInterface,
+	ChatSdkUiCommunicator by ChatSdkUiCommunicatorImpl, ChatSdkNetworkCommunicator by ChatSdkNetworkCommunicatorImpl {
 
 	override suspend fun fetchAccessToken(): ChatSdkFetchTokenData {
 		return when (val apiResponseWrapper =
@@ -52,14 +54,6 @@ class ZomatoChatSdkImpl: ChatSdkInitInterface, ChatSdkUiCommunicator by ChatSdkU
 		}
 	}
 
-	override fun getAppVersion(): String {
-		return BuildConfig.VERSION_NAME
-	}
-
-	override fun logException(e: Throwable) {
-		FirebaseCrashlytics.getInstance().recordException(e)
-	}
-
 	override suspend fun refreshSdkToken(): ChatSdkFetchTokenData {
 		return when (val apiResponseWrapper =
 			CustomerSupportRepo.getZomatoChatSdkAuthToken(com.zomato.chatsdk.BuildConfig.VERSION_NAME)) {
@@ -81,12 +75,19 @@ class ZomatoChatSdkImpl: ChatSdkInitInterface, ChatSdkUiCommunicator by ChatSdkU
 		}
 	}
 
-	override fun sessionStateChanged(conversationId: String, isActive: Boolean, flowType: String) {
+	override fun getAppUserID(): String = PreferencesManager.getLong(SharedPrefsKeys.USER_ID, 0).toString()
+
+	override fun getAppVersion(): String = BuildConfig.VERSION_NAME
+
+	override fun shouldTriggerWebViewFallback(): Boolean = shouldTriggerWebViewFallback
+
+	override fun logException(e: Throwable) {
+		Timber.e(e)
 	}
 
-	override fun setSDKOpenedSuccess(flowType: String) {
-	}
+	override fun sessionStateChanged(conversationId: String, isActive: Boolean, flowType: String) {}
 
-	override fun dropUIBreadCrumb(uiName: String?, uiType: String, uiEventType: String) {
-	}
+	override fun setSDKOpenedSuccess(flowType: String) {}
+
+	override fun dropUIBreadCrumb(uiName: String?, uiType: String, uiEventType: String) {}
 }

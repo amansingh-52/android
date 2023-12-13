@@ -748,7 +748,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 	private fun initChat() {
 		ZCommons.initializeApp(this, ZCommonsCommunicatorImpl, ZCommonsCommunicatorImpl, ChatCoreNetworkConstants.CHAT)
-		ChatSdk.initialize(this, ZomatoChatSdkImpl())
+		ChatSdk.initialize(this, ZomatoChatSdkImpl(remoteConfigUtils.shouldTriggerWebViewFallback))
 	}
 
 	private fun initAppIconUtil() {

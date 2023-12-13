@@ -514,4 +514,8 @@
 		<key>show_account_privacy_in_profile</key>
 		<value>true</value>
 	</entry>
+	<entry>
+		<key>should_trigger_web_view_fallback_for_support</key>
+		<value>true</value>
+	</entry>
 </defaultsMap>
