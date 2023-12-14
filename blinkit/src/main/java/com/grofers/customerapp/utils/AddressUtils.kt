@@ -60,6 +60,7 @@ import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.LocationWarningType
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
+import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.common.preferences.models.AddressIdState
 import com.zomato.commons.helpers.ResourceUtils
@@ -569,7 +570,7 @@ object AddressUtils {
 		addressId: Int
 	) {
 		if (ofseBottomSheetData == null || ofseBottomSheetData[addressId]?.isOfseBottomSheetShown != true) {
-			performActions(context, actions)
+			ActionManager.performActions(context, actions)
 		}
 	}
 
@@ -612,8 +613,4 @@ object AddressUtils {
 			addressSelectionSource = SOURCE_FAR_AWAY_ADDRESS_PROMPT
 		)
 	)
-
-	private fun performActions(context: Context?, actions: List<ActionItemData>?) {
-		BlinkitCommonsKitInit.blinkitCommonsKitCallback.performActions(context, actions)
-	}
 }

@@ -788,6 +788,10 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 				viewModel.fetchOfseDetailPrefData {
 					AddressUtils.performOfseActions(context = context, actions = data.uiData?.ofseActions, it, data.id)
 				}
+				data.uiData?.clickAction?.let {
+					ActionManager.performAction(context = context, action = it)
+				}
+				ActionManager.performActions(context = context, actions = data.uiData?.secondaryClickActions)
 				finishBottomSheetActivity()
 			}
 		}
