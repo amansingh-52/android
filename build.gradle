@@ -124,10 +124,10 @@ ext {
 	jumbo2Version = '2.4.7'
 	atomicUiKitVersion = '0.35.0.5'
 	networkKitVersion = '0.17.4'
-	chatSdkVersion = '0.20.8.1'
+	chatSdkVersion = '0.20.8.2'
 	sushiVersion = '1.2.4'
 	leakCanaryVersion = '2.9.1'
-	zcommonsVersion = '0.9.2.1'
+	zcommonsVersion = '0.9.2.2'
 	kotlinxCoroutineVersion = '1.6.4'
 	branchVersion = '5.1.0'
 	hiltVersion = '1.0.0'
@@ -140,7 +140,7 @@ ext {
 	karmaVersion = '0.0.3'
 	droidFluxVersion = '0.2.0'
 	lintVersion = '30.4.2' //  Lint Version is dependent of Gradle Plugin Version. If Gradle Plugin Version = X.Y.Z, then Lint Version = X+23.Y.Z.
-	locationKitVersion = '0.1.9'
+	locationKitVersion = '0.1.9.1'
 
 	jUnitVersion = '5.8.2'
 	mockkVersion = '1.13.2'
