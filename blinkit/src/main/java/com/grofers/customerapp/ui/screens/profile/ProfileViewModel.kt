@@ -41,9 +41,9 @@ class ProfileViewModel @Inject constructor(
 
 	override fun onAddressChanged(locationAndAddress: LocationAndAddress) {}
 
-	fun fetchLogoutResponse() {
+	fun fetchLogoutResponse(shouldLogoutFromAllDevices: Boolean = false) {
 		viewModelScope.launch(exceptionLoggingCoroutineContext) {
-			val state = AppLogout.logoutUser()
+			val state = AppLogout.logoutUser(shouldLogoutFromAllDevices = shouldLogoutFromAllDevices)
 			_isUserLogoutSuccess.postValue(state)
 			_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
 		}

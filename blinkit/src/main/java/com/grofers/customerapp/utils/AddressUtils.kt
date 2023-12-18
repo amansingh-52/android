@@ -10,11 +10,14 @@ import com.blinkit.blinkitCommonsKit.base.constants.AddressViewHolderType
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.data.AddressTooltipType
+import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
+import com.blinkit.blinkitCommonsKit.base.globalStore.subscribers.actions.SubscriberAction.Upsert
+import com.blinkit.blinkitCommonsKit.base.globalStore.subscribers.constants.SubscriberType
+import com.blinkit.blinkitCommonsKit.base.globalStore.subscribers.state.SubscriberState.SubscriberData
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
 import com.blinkit.blinkitCommonsKit.base.tracking.helpers.AnalyticsHelper
-import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.WidgetMeta
 import com.blinkit.blinkitCommonsKit.models.address.DisplayAddressModel
 import com.blinkit.blinkitCommonsKit.tracking.Constants
@@ -53,13 +56,15 @@ import com.grofers.customerapp.ui.screens.address.common.models.ImportAddressBan
 import com.grofers.customerapp.ui.screens.address.common.models.LocationTextIconData
 import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
-import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource.QUICK_GROCERY_SCREEN
+import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource.DEFAULT_SCREEN
+import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource.SELECT_ADDRESS_SCREEN
 import com.grofers.customerapp.ui.screens.address.common.models.SectionHeaderData
 import com.grofers.customerapp.ui.screens.address.invalidaddress.InvalidAddressBottomSheet
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.BaseAddressSectionConfig
 import com.grofers.customerapp.ui.screens.address.searchAddress.LocationWarningType
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
+import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.common.preferences.models.AddressIdState
 import com.zomato.commons.helpers.ResourceUtils
@@ -93,7 +98,8 @@ data class AddressRefreshPayload(
 	val address: Address?,
 	val source: MapEntrySource?,
 	val fetchConfigState: FetchConfigState,
-	val selectedAddress: Address? = null
+	val selectedAddress: Address? = null,
+	val pageId: Int? = null
 )
 
 object AddressUtils {
@@ -155,6 +161,7 @@ object AddressUtils {
 	) {
 		val updatedEntrySource: MapEntrySource? = when (searchAddressScreenSource) {
 			SearchAddressScreenSource.BASE_APP_MAP_SCREEN -> null
+			SELECT_ADDRESS_SCREEN -> MapEntrySource.SELECT_ADDRESS_WITHOUT_REFRESH
 			else -> entrySource
 		}
 
@@ -180,7 +187,7 @@ object AddressUtils {
 
 	fun getSearchActivityConfig(
 		addressSelectionType: AddressSelectionType? = null,
-		source: SearchAddressScreenSource = QUICK_GROCERY_SCREEN,
+		source: SearchAddressScreenSource = DEFAULT_SCREEN,
 		title: String = ResourceUtils.getString(R.string.select_a_location),
 		addressId: String? = null
 	): SearchActivityStarterConfig {
@@ -295,7 +302,7 @@ object AddressUtils {
 
 	private fun getWarningType() = if (!LocationHelper.canFetchDeviceLocation()) LocationWarningType.DISABLED else null
 
-	fun openAddAddressScreen(context: Context, source: SearchAddressScreenSource? = QUICK_GROCERY_SCREEN) {
+	fun openAddAddressScreen(context: Context, source: SearchAddressScreenSource? = DEFAULT_SCREEN) {
 		val location = LocationHelper.getPreviousLatLng()
 		openMapActivity(
 			context,
@@ -319,7 +326,7 @@ object AddressUtils {
 	fun openSearchAddressScreenFromDeeplink(
 		context: Context,
 		addressSelectionType: AddressSelectionType? = null,
-		source: SearchAddressScreenSource = QUICK_GROCERY_SCREEN,
+		source: SearchAddressScreenSource = DEFAULT_SCREEN,
 		title: String = ResourceUtils.getString(R.string.select_a_location),
 		addressId: Int? = null
 	) {
@@ -501,22 +508,29 @@ object AddressUtils {
 		address: Address?,
 		source: MapEntrySource? = null,
 		fetchConfigState: FetchConfigState,
-		selectedAddress: Address? = null
+		selectedAddress: Address? = null,
+		pageId: Int? = null
 	) {
-		if (source == MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH) {
-			return
-		}
-		LocationHelper.onLocationChanged(address)
-		address?.let {
-			ProcessLifecycleOwner.get().lifecycleScope.launch {
-				appAddressRefreshFlow.emit(
-					AddressRefreshPayload(
-						address = address,
-						source = source,
-						fetchConfigState = fetchConfigState,
-						selectedAddress = selectedAddress
-					)
-				)
+		when (source) {
+			MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH -> {}
+			MapEntrySource.SELECT_ADDRESS_WITHOUT_REFRESH -> {
+				saveAddressWithoutRefresh(address)
+			}
+			else -> {
+				LocationHelper.onLocationChanged(address)
+				address?.let {
+					ProcessLifecycleOwner.get().lifecycleScope.launch {
+						appAddressRefreshFlow.emit(
+							AddressRefreshPayload(
+								address = address,
+								source = source,
+								fetchConfigState = fetchConfigState,
+								selectedAddress = selectedAddress,
+								pageId = pageId
+							)
+						)
+					}
+				}
 			}
 		}
 	}
@@ -527,6 +541,16 @@ object AddressUtils {
 
 	fun getOptionalPhoneFieldValidity(text: String?): Boolean {
 		return text?.length !in 1 until CommonUtils.REQUIRED_PHONE_LENGTH
+	}
+
+	private fun saveAddressWithoutRefresh(address: Address?) {
+		GlobalAppStore.getStore().dispatch(
+			Upsert(
+				type = SubscriberType.SELECT_ADDRESS.toString(), data = SubscriberData(
+					updaterData = address
+				), isForced = false
+			)
+		)
 	}
 
 	fun reorderAddresses(response: AddressList, highlightedAddresses: List<Long>) {
@@ -569,7 +593,7 @@ object AddressUtils {
 		addressId: Int
 	) {
 		if (ofseBottomSheetData == null || ofseBottomSheetData[addressId]?.isOfseBottomSheetShown != true) {
-			performActions(context, actions)
+			ActionManager.performActions(context, actions)
 		}
 	}
 
@@ -594,9 +618,9 @@ object AddressUtils {
 		) AddressTooltipType.SHARE else null
 	}
 
-	fun getFarAwayAddressPromptAction() = ActionItemData(
+	fun getFarAwayAddressPromptAction(source: SearchAddressScreenSource? = null) = ActionItemData(
 		actionType = QdActionItemsConstant.OPEN_BOTTOM_SHEET, actionData = OpenCwBottomSheetData(
-			data = AddressCWPageFetcher.getPage(PageConstant.FAR_AWAY_ADDRESS_PROMPT),
+			data = AddressCWPageFetcher.getPage(PageConstant.FAR_AWAY_ADDRESS_PROMPT, source),
 			height = BottomSheetHeight(
 				shouldWrap = true,
 			),
@@ -607,13 +631,9 @@ object AddressUtils {
 		)
 	)
 
-	fun getFarAwaySelectAddressAction() = ActionItemData(
+	fun getFarAwaySelectAddressAction(source: SearchAddressScreenSource? = null) = ActionItemData(
 		actionType = QdActionItemsConstant.SELECT_ADDRESS, actionData = SelectAddressData(
-			addressSelectionSource = SOURCE_FAR_AWAY_ADDRESS_PROMPT
+			addressSelectionSource = SOURCE_FAR_AWAY_ADDRESS_PROMPT, screenSource = source
 		)
 	)
-
-	private fun performActions(context: Context?, actions: List<ActionItemData>?) {
-		BlinkitCommonsKitInit.blinkitCommonsKitCallback.performActions(context, actions)
-	}
 }

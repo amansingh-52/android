@@ -10,4 +10,7 @@ interface LogoutApi {
 	@FormUrlEncoded
 	@POST("v2/accounts/logout/")
 	suspend fun logout(@FieldMap params: Map<String?, String?>?): LogoutResponse
+
+	@POST("v2/accounts/logout/all")
+	suspend fun logoutFromAllDevices(): LogoutResponse
 }
