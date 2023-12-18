@@ -43,6 +43,7 @@ import com.blinkit.blinkitCommonsKit.utils.ShareUtils.PlayStore.shareApp
 import com.blinkit.blinkitCommonsKit.utils.constants.DimenConstants.DIMEN_0
 import com.blinkit.blinkitCommonsKit.utils.constants.DimenConstants.DIMEN_12
 import com.blinkit.blinkitCommonsKit.utils.constants.DimenConstants.DIMEN_16
+import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandler
 import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandlerForResult
@@ -231,6 +232,15 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 								)
 							}
 						}
+						YOUR_BADGES -> {
+							customAttributes[EventConstants.Key.CLICK_SOURCE] = "your badges"
+							InteractionAnalytics.trackClick(customAttributes)
+							safeLet(context, (data.actionItemData?.actionData as? BlinkitDeeplinkActionData)?.deeplink) { context, deeplink ->
+								DeeplinkHelper().handleDeeplinkActionData(
+									context, deeplink
+								)
+							}
+						}
 						ITEM_YOUR_FAVOURITE -> {
 							customAttributes[EventConstants.Key.CLICK_SOURCE] = FAVOURITES_ITEMS
 							InteractionAnalytics.trackClick(customAttributes)
@@ -371,6 +381,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 		const val ACCOUNT_PRIVACY = "Account privacy"
 		const val ITEM_DEV_OPTIONS = "Dev options"
 		const val APP_UPDATE_SOURCE_PROFILE = "Profile"
+		const val YOUR_BADGES = "Your badges"
 
 		fun newInstance(bundle: Bundle?) = ProfileFragment().apply {
 			arguments = bundle ?: Bundle()
