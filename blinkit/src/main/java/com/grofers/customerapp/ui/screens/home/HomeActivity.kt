@@ -605,7 +605,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 					MANUAL_LOCATION_CHANGE, LocationAndAddressAppRefresh(
 						AddressAndLocationHelper.getSelectedAppLocation(),
 						AddressAndLocationHelper.getCurrentAddress(),
-						LOADING
+						LOADING,
+						pageId = it.pageId,
 					)
 				)
 				QuickDeliveryLib.quickDeliverySDKCallback.onAddressChanged()

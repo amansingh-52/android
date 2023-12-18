@@ -10,7 +10,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
 import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
-import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource.QUICK_GROCERY_SCREEN
+import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource.DEFAULT_SCREEN
 import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
@@ -66,7 +66,7 @@ class SearchAddressActivity: BaseLocationActivity<ActivitySearchAddressBinding>(
 					putSerializable(
 						DEEPLINK_MODEL, SearchAddressActivityModel(
 							starterConfig = SearchActivityStarterConfig(
-								starterConfig?.source ?: QUICK_GROCERY_SCREEN,
+								starterConfig?.source ?: DEFAULT_SCREEN,
 								starterConfig?.sectionsConfig ?: AddressUtils.getDefaultSectionConfig(),
 								importedIds?.toMutableList() ?: listOf(),
 								true,
@@ -142,7 +142,7 @@ class SearchAddressActivity: BaseLocationActivity<ActivitySearchAddressBinding>(
 
 			return SearchAddressActivityModel(
 				starterConfig = AddressUtils.getSearchActivityConfig(
-					selectionType, source ?: QUICK_GROCERY_SCREEN, title, addressId
+					selectionType, source ?: DEFAULT_SCREEN, title, addressId
 				),
 				requestCode = REQUEST_CODE
 			)

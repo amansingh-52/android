@@ -38,6 +38,8 @@ import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.models.LocationDetails
 import com.blinkit.blinkitCommonsKit.models.UserAddress
+import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
+import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource.DEFAULT_SCREEN
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.network.interceptor.ImageInterceptor
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
@@ -309,9 +311,13 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			}
 
 			override fun openAddressAdditionAndSelectionScreen(
-				context: Context, addressSelectionType: AddressSelectionType
+				context: Context, addressSelectionType: AddressSelectionType, screenSource: SearchAddressScreenSource?
 			) {
-				AddressUtils.openSearchAddressScreenFromDeeplink(context, addressSelectionType)
+				AddressUtils.openSearchAddressScreenFromDeeplink(
+					context,
+					addressSelectionType,
+					screenSource ?: DEFAULT_SCREEN
+				)
 			}
 
 			override fun requestDeviceLocation(
@@ -460,8 +466,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				}
 			}
 
-			override fun refreshAddress(address: Address) {
-				AddressUtils.updateAppLocation(address, fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE)
+			override fun refreshAddress(address: Address, pageId: Int?) {
+				AddressUtils.updateAppLocation(address, fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE, pageId = pageId)
 			}
 
 			override fun isNewRuleSetEvaluatorEnabled() = remoteConfigUtils.isNewRuleSetEvaluatorEnabled()
