@@ -45,7 +45,10 @@ import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil.ERROR_TRACKING_KEYS
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
+import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.OPEN_LOGIN
+import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.SESSION_LOCATION_REFRESH
 import com.blinkit.blinkitCommonsKit.utils.extensions.runCatchingWithLog
+import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.blinkit.blinkitCommonsKit.utils.helpers.AppForegroundTriggerManager
 import com.blinkit.blinkitCommonsKit.utils.helpers.AppStateManager
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
@@ -118,7 +121,6 @@ import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDataModel
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
-import com.grofers.quickdelivery.base.tracking.AppSessionManager
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.database.cart.CartItem
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
@@ -132,6 +134,7 @@ import com.zomato.chatsdk.chatcorekit.network.helpers.ChatCoreNetworkConstants
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.chatsdk.init.ZCommonsCommunicatorImpl
 import com.zomato.commons.common.CoreKitMainAppCommunicator
+import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
@@ -282,7 +285,17 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			override suspend fun fetchAccessToken(): String? {
 				AppLogout.logoutUser(false)
-				withContext(Dispatchers.Main) { openLoginScreen(this@BlinkitApplication, true) }
+
+				withContext(Dispatchers.Main) {
+
+					openHomeScreen(
+						QuickDeliveryLib.stackManager.peekRunningActivity()?.get() , params = hashMapOf(
+							OPEN_LOGIN to true, SESSION_LOCATION_REFRESH to true
+						), shouldOpenInNewTask = false
+					)
+
+					showToast(ResourceUtils.getString(R.string.logged_out_other_device))
+				}
 				return null
 			}
 
@@ -350,9 +363,17 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			override fun getDeviceInfoDefaultStringValue(): String = DeviceInfo.DEFAULT
 
-			override fun openHomeScreen(context: Context?, params: Map<String, Any>, shouldClearTask: Boolean) {
+			override fun openHomeScreen(
+				context: Context?,
+				params: Map<String, Any>,
+				shouldClearTask: Boolean,
+				shouldOpenInNewTask: Boolean
+			) {
 				context?.startActivity(Intent(context, HomeActivity::class.java).apply {
-					flags = Intent.FLAG_ACTIVITY_NEW_TASK
+
+					if(shouldOpenInNewTask) {
+						flags = Intent.FLAG_ACTIVITY_NEW_TASK
+					}
 
 					if (shouldClearTask) {
 						addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
@@ -455,9 +476,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				Utils.trackAppLaunchFromProcessDeath(activity.componentName.shortClassName)
 				activity.finish()
 				openHomeScreen(
-					applicationContext,
-					hashMapOf(AppSessionManager.SESSION_LOCATION_REFRESH to true),
-					true
+					applicationContext, hashMapOf(SESSION_LOCATION_REFRESH to true), true
 				)
 
 				return true
