@@ -13,7 +13,7 @@ import com.grofers.customerapp.common.models.appIcons.toAppIcon
 
 object AppIconUtil {
 
-	private val appIcon
+	   val appIcon
 		get() = currentAppIconPayload.toAppIcon().takeIf { BuildConfig.FLAVOR != HostAppFlavor.LIT.flavor }
 			?: AppIcon.getDefaultEnabledIcon()
 
@@ -33,7 +33,7 @@ object AppIconUtil {
 	fun saveAppIconToSharedPref(appIconPayload: AppIconPayload?) {
 		if (shouldPutAppIconPayloadInSharedPref(appIconPayload).not()) return
 
-		PreferencesManager.putObject(APP_ICON, appIconPayload)
+		PreferencesManager.putObjectNowIfDebug(APP_ICON, appIconPayload)
 	}
 
 	fun updateAppIcon(applicationContext: Context) {
