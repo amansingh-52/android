@@ -846,8 +846,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		setupFeed(refreshConfigData.second)
 		HomeAerobarHelper.setupAerobar(this, refreshConfigData.first)
 		fetchReferralActions()
-		handleNativeDeeplink()
+		// Please don't change the order of checkForUpdates & handleNativeDeeplink
 		checkForUpdates(refreshConfigData.first)
+		handleNativeDeeplink()
 		setAvailableAppUpdateVersionCode(refreshConfigData.first)
 	}
 
