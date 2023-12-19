@@ -308,7 +308,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 														),
 													)
 												),
-												cancelable = false,
+												cancelable = true,
 												showCloseIcon = false,
 												showButtonSeparator = true,
 												shouldShowFullWidth = true,
