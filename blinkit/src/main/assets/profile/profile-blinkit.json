@@ -86,6 +86,22 @@
 						}
 					}
 				]
+			},
+			{
+				"title": {
+					"text": "BADGES 2023"
+				},
+				"items": [
+					{
+						"title": {
+							"text": "Your badges"
+						},
+						"icon": {
+							"code": "ec80"
+						},
+						"deeplink": "grofers://layout?widget_layout_id=badges2023"
+					}
+				]
 			}
 		],
 		"header_data": {

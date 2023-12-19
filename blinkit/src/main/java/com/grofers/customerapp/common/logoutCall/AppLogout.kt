@@ -23,10 +23,13 @@ object AppLogout {
 
 	private val logoutRepo by lazy { LogoutRepo() }
 
-	suspend fun logoutUser(makeApiCall: Boolean = true): Boolean {
+	suspend fun logoutUser(makeApiCall: Boolean = true, shouldLogoutFromAllDevices: Boolean = false): Boolean {
 		var isLogoutSuccessful = true
 		if (makeApiCall) {
-			isLogoutSuccessful = logoutRepo.fetchLogoutData().success ?: false
+			isLogoutSuccessful = with(logoutRepo) {
+				if (shouldLogoutFromAllDevices) fetchLogoutFromAllDevicesData().success
+				else fetchLogoutData().success
+			} ?: false
 		}
 		if (isLogoutSuccessful && LoginSignUpUtils.isUserLoggedIn()) {
 			QuickDeliveryLib.logout()

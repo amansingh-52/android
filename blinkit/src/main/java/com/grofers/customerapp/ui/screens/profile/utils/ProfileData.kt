@@ -3,6 +3,7 @@ package com.grofers.customerapp.ui.screens.profile.utils
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.grofers.customerapp.R
 import com.grofers.customerapp.appupdate.InAppUpdateUtils
+import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.ui.screens.profile.models.ProfileListingItem
 import com.grofers.customerapp.ui.screens.profile.models.ProfileListingSectionData
 import com.grofers.customerapp.ui.screens.profile.models.ProfileSections
@@ -27,6 +28,8 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 	const val ACTION_ITEMS = "action_items"
 
 	private const val DEV_OPTIONS_TEXT = "Dev options"
+	private const val BADGES_SECTION_HEADER_TEXT = "BADGES 2023"
+
 
 	fun create(data: SideMenuData, remoteConfigUtils: RemoteConfigUtils): ProfileData {
 		val sections = ArrayList<ProfileSections>()
@@ -71,7 +74,9 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 				}
 			}
 		}
-		return data
+		return data.copy(sections = data.sections?.filterNot {
+			it.title?.text == BADGES_SECTION_HEADER_TEXT && isBadgesDisabled()
+		})
 	}
 
 	private fun getActionItems(data: List<ActionBarItemData>): ProfileSections {
@@ -135,5 +140,7 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 	}
 
 	private fun isAppUpdateAvailable() = InAppUpdateUtils.availableAppVersionCode != null
+
+	private fun isBadgesDisabled() = ConfigCall.getAppPrimaryConfigData?.enabledFeatures?.contains(ConfigCall.SHOW_BADGES) != true
 }
 }

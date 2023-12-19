@@ -71,7 +71,10 @@ import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppR
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState.LOADING
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger.MANUAL_LOCATION_CHANGE
+import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.OPEN_LOGIN
+import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.SESSION_LOCATION_REFRESH
 import com.blinkit.blinkitCommonsKit.utils.enums.NotificationPermissionState
+import com.blinkit.blinkitCommonsKit.utils.extensions.dismissOpenedDialogsFragments
 import com.blinkit.blinkitCommonsKit.utils.extensions.doForAllFragments
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.getSerializable
@@ -139,6 +142,7 @@ import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.interfaces.ILoginInteractor
 import com.grofers.customerapp.ui.screens.login.interfaces.ILogoutInteractor
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
+import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource.ACCESS_TOKEN
 import com.grofers.customerapp.ui.screens.profile.utils.ProfileBanner
 import com.grofers.customerapp.ui.screens.profile.views.ProfileActivity
 import com.grofers.customerapp.ui.screens.support.utils.Constants.INTENT_DEEPLINK
@@ -153,7 +157,6 @@ import com.grofers.customerapp.utils.Utils.setAppEntrySourceForHeaders
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
-import com.grofers.quickdelivery.base.tracking.AppSessionManager.SESSION_LOCATION_REFRESH
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper.trackDeeplinkFailure
 import com.grofers.quickdelivery.init.QuickDeliveryLib
@@ -493,6 +496,10 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			if (it[SESSION_LOCATION_REFRESH] == true) {
 				performLocationOrFeedFetch(inSessionLocationResultCallback)
 			}
+			if (it[OPEN_LOGIN] == true) {
+				dismissOpenedDialogsFragments()
+				startActivityLogin(ACCESS_TOKEN)
+			}
 		}
 	}
 
@@ -598,7 +605,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 					MANUAL_LOCATION_CHANGE, LocationAndAddressAppRefresh(
 						AddressAndLocationHelper.getSelectedAppLocation(),
 						AddressAndLocationHelper.getCurrentAddress(),
-						LOADING
+						LOADING,
+						pageId = it.pageId,
 					)
 				)
 				QuickDeliveryLib.quickDeliverySDKCallback.onAddressChanged()
