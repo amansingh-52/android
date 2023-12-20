@@ -129,6 +129,7 @@ object AeroBarV2 {
 		if (aeroBarObservableV2s.size == 0) {
 			initiated = false
 		}
+		aeroBarCommunicatorV2 = null
 	}
 
 	fun shouldAutoScrollAeroBar(): Boolean {
