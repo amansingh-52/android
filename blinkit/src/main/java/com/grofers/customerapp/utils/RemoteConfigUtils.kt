@@ -119,6 +119,8 @@ class RemoteConfigUtils {
 		get() = firebaseRemoteConfig?.getString(SPLASH_TYPE)?.takeIf { splashType ->
 			splashType in SplashType.values().map { it.name }
 		} ?: SplashType.IMAGE.name
+	val shouldTriggerWebViewFallback: Boolean
+		get() = firebaseRemoteConfig?.getBoolean(SHOULD_TRIGGER_WEB_VIEW_FALLBACK_FOR_SUPPORT) ?: true
 
 	fun fetchEnableDeviceLocationRequestMessage(): String? {
 		return firebaseRemoteConfig?.getString(ENABLE_DEVICE_LOCATION_REQUEST_MESSAGE)
@@ -251,5 +253,6 @@ class RemoteConfigUtils {
 		const val ENABLE_NEW_RULE_SET_EVALUATOR = "enable_new_rule_set_evaluator"
 		const val IS_AVIF_IMAGE_ENABLED = "is_avif_image_enabled"
 		const val APP_ICON_V2 = "app_icon_v2"
+		const val SHOULD_TRIGGER_WEB_VIEW_FALLBACK_FOR_SUPPORT = "should_trigger_web_view_fallback_for_support"
 	}
 }

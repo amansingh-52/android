@@ -2,13 +2,13 @@ package com.grofers.customerapp.common.configcall
 
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
-import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsCode.common.configCall.ConfigRepo
 import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
 import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
 import com.blinkit.blinkitCommonsKit.base.api.Constants
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
@@ -53,6 +53,7 @@ object ConfigCall {
 	private val configRepo by lazy { ConfigRepo() }
 	private var appPrimaryConfigData: PrimaryConfigData? = null
 	const val SHOW_FAVOURITES = "show-favourites"
+	const val SHOW_BADGES = "feed-year-end-badges-rollout"
 	const val SHOW_IN_APP_UPDATE = "show_in_app_update"
 	const val FAR_AWAY_FLOW_CART = "far_away_flow_cart"
 	const val FAR_AWAY_FLOW_PROFILE = "far_away_flow_profile"

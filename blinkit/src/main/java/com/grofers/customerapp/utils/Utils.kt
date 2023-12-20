@@ -12,6 +12,8 @@ import com.blinkit.blinkitCommonsKit.utils.helpers.ScreenMetricsHelper
 import com.blinkit.deviceperformancemanager.DevicePerformanceManager
 import com.blinkit.deviceperformancemanager.constants.PerformanceClass
 import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.events.models.EventConstants
+import com.grofers.blinkitanalytics.events.models.EventConstants.Name
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants
@@ -111,4 +113,12 @@ object Utils {
 	 */
 	fun isFromProcessDeath(activity: Activity): Boolean =
 		QuickDeliveryLib.stackManager.getActivityStackCount() == 0 && activity !is SplashActivity
+
+	fun trackLogoutDialogueOptionClick(source: String?) {
+		InteractionAnalytics.trackClick(
+			hashMapOf(
+				Constants.EVENT_NAME to Name.APP_LOGOUT_DIALOGUE_OPTION_CLICK, EventConstants.Key.CLICK_SOURCE to source
+			)
+		)
+	}
 }

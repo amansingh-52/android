@@ -10,17 +10,18 @@ import androidx.core.util.Supplier
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.Provider
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.deserializer.BlinkitGenericActionData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.BlinkitDeeplinkActionData
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.LogoutActionData
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
-import com.blinkit.blinkitCommonsKit.base.rv.BaseRecyclerViewInitializerImpl
-import com.blinkit.blinkitCommonsKit.base.rv.interfaces.BaseRvViewInitializer
+import com.blinkit.blinkitCommonsKit.base.rv.BaseScreenWithRvInitializerImpl
+import com.blinkit.blinkitCommonsKit.base.rv.interfaces.BaseScreenWithRvInitializer
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants.FAVOURITES_ITEMS
 import com.blinkit.blinkitCommonsKit.base.tracking.helpers.AnalyticsHelper
 import com.blinkit.blinkitCommonsKit.base.ui.fragment.ViewBindingFragment
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.models.LayoutConfig
 import com.blinkit.blinkitCommonsKit.ui.ToolbarCallback
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
@@ -35,9 +36,14 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetType6Intera
 import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetViewRendererType6
 import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemVR
 import com.blinkit.blinkitCommonsKit.ui.spacing.SpacingHelper
+import com.blinkit.blinkitCommonsKit.utils.LogoutType
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.ShareUtils.PlayStore.openPlayStoreForBlinkit
 import com.blinkit.blinkitCommonsKit.utils.ShareUtils.PlayStore.shareApp
+import com.blinkit.blinkitCommonsKit.utils.constants.DimenConstants.DIMEN_0
+import com.blinkit.blinkitCommonsKit.utils.constants.DimenConstants.DIMEN_12
+import com.blinkit.blinkitCommonsKit.utils.constants.DimenConstants.DIMEN_16
+import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandler
 import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandlerForResult
@@ -73,8 +79,11 @@ import com.grofers.customerapp.ui.screens.profile.snippets.actionBar.ActionItems
 import com.grofers.customerapp.ui.screens.profile.snippets.profileFooter.ProfileFooterVR
 import com.grofers.customerapp.ui.screens.profile.utils.ProfileBanner
 import com.grofers.customerapp.ui.screens.profile.utils.ProfileSpacingHelper
+import com.grofers.customerapp.ui.screens.profile.utils.getLogoutAllDevicesActionData
+import com.grofers.customerapp.ui.screens.profile.utils.getLogoutCurrentDeviceActionData
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.customerapp.utils.Utils.trackLogoutDialogueOptionClick
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
@@ -85,9 +94,14 @@ import com.grofers.quickdelivery.common.payments.PaymentIntentResultHandler
 import com.zomato.chatsdk.chatuikit.helpers.onBackPressed
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
+import com.zomato.sushilib.annotations.ColorName
+import com.zomato.ui.atomiclib.annotations.FontName
+import com.zomato.ui.atomiclib.annotations.VariationType
+import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.data.text.TextData
+import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.utils.activity
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import com.zomato.ui.atomiclib.utils.rv.viewrenderer.ZTextVR
@@ -118,14 +132,14 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 		arguments?.getSerializable(DEEPLINK_MODEL) as? ProfileActivity.ProfileModel
 	}
 
-	private val baseRvView: BaseRvViewInitializer by lazy {
-		BaseRecyclerViewInitializerImpl(
-			recyclerView = binding.rv,
-			owner = this,
-			viewModel = viewModel,
-			verticalRenders = getVerticalRenderers(),
-			activity = requireActivity(),
-			spacingConfigurationProvider = ::getSpacingConfigProvider,
+	private val baseRvView: BaseScreenWithRvInitializer by lazy {
+		BaseScreenWithRvInitializerImpl(
+            activity = requireActivity(),
+            owner = this,
+            recyclerView = binding.rv,
+            viewModel = viewModel,
+            verticalRenders = getVerticalRenderers(),
+            spacingConfigurationProvider = ::getSpacingConfigProvider,
 		)
 	}
 
@@ -218,6 +232,15 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 								)
 							}
 						}
+						YOUR_BADGES -> {
+							customAttributes[EventConstants.Key.CLICK_SOURCE] = "your badges"
+							InteractionAnalytics.trackClick(customAttributes)
+							safeLet(context, (data.actionItemData?.actionData as? BlinkitDeeplinkActionData)?.deeplink) { context, deeplink ->
+								DeeplinkHelper().handleDeeplinkActionData(
+									context, deeplink
+								)
+							}
+						}
 						ITEM_YOUR_FAVOURITE -> {
 							customAttributes[EventConstants.Key.CLICK_SOURCE] = FAVOURITES_ITEMS
 							InteractionAnalytics.trackClick(customAttributes)
@@ -259,24 +282,41 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 											null, null, BlinkitPopupData(
 												null,
 												heading = TextData(
-													text = "LOG OUT"
-												),
-												body = TextData(
-													text = "Are you sure you want to logout?", alignment = "center"
-												),
-												buttons = BlinkitPopupData.PopupButtonListHolder(
-													null, "horizontal", gravity = Gravity.END, mutableListOf(
+													text = "Log out from?",
+													font =  TextSizeData(FontName.BOLD, VariationType.VARIATION_600)
+												), buttons = BlinkitPopupData.PopupButtonListHolder(
+													null, "vertical", gravity = Gravity.END, mutableListOf(
 														BlinkitPopupData.PopupButton(
-															action = null, text = "Cancel"
-														), BlinkitPopupData.PopupButton(
-															action = BlinkitGenericActionData(
-																"Logout", "Logout"
-															), "Logout"
-														)
+															action = getLogoutCurrentDeviceActionData(),
+															"Current Device",
+															layoutConfig = LayoutConfig(
+																marginTop = DIMEN_12,
+																paddingBottom = DIMEN_12,
+															)
+														),
+														BlinkitPopupData.PopupButton(
+															action = getLogoutAllDevicesActionData(),
+															"All Devices",
+														),
+														BlinkitPopupData.PopupButton(
+															action = null,
+															text = "Cancel",
+															color = ColorData(
+																type = ColorName.GREY,
+																tint = VariationType.VARIATION_700
+															)
+														),
 													)
 												),
-												cancelable = false,
+												cancelable = true,
 												showCloseIcon = false,
+												showButtonSeparator = true,
+												shouldShowFullWidth = true,
+												buttonsContainerLayoutConfig = LayoutConfig(
+													marginLeft = DIMEN_0,
+													marginRight = DIMEN_0,
+													marginTop = DIMEN_16
+												)
 											)
 										)
 									), it
@@ -341,6 +381,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 		const val ACCOUNT_PRIVACY = "Account privacy"
 		const val ITEM_DEV_OPTIONS = "Dev options"
 		const val APP_UPDATE_SOURCE_PROFILE = "Profile"
+		const val YOUR_BADGES = "Your badges"
 
 		fun newInstance(bundle: Bundle?) = ProfileFragment().apply {
 			arguments = bundle ?: Bundle()
@@ -503,8 +544,12 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 	}
 
 	override fun handleClickActionEvent(actionData: ActionItemData?) {
-		if (actionData?.actionType.equals("Logout")) {
-			viewModel.fetchLogoutResponse()
+		when (val data = actionData?.actionData) {
+			is LogoutActionData -> {
+				trackLogoutDialogueOptionClick(data.type)
+				viewModel.fetchLogoutResponse(shouldLogoutFromAllDevices = data.type == LogoutType.ALL_DEVICES)
+			}
+			else -> {}
 		}
 	}
 

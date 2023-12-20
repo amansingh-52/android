@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.common.addressSnippetFactory.factories
 
+import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
 import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.ui.snippets.buttonWithLoaderSnippet.ButtonWithLoaderSnippetData
 import com.blinkit.blinkitCommonsKit.utils.QdActionItemsConstant
@@ -29,7 +30,9 @@ import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
 
-class FarAwayAddressPromptGenerator: IAddressSnippetsGenerator {
+class FarAwayAddressPromptGenerator(
+	private val screenSource: SearchAddressScreenSource?
+): IAddressSnippetsGenerator {
 
 	override fun fetchSnippets(): List<CwBaseSnippetModel> {
 		val snippets: MutableList<CwBaseSnippetModel> = mutableListOf()
@@ -49,7 +52,7 @@ class FarAwayAddressPromptGenerator: IAddressSnippetsGenerator {
 				bottomRadius = 12f
 				clickAction = ActionItemData(
 					actionType = QdActionItemsConstant.OPEN_MAP,
-					actionData = OpenMapActionData()
+					actionData = OpenMapActionData(screenSource = screenSource)
 				)
 				type = ButtonType.OUTLINE
 				borderColor = ColorData(type = ColorName.GREEN, tint = VariationType.VARIATION_700)
@@ -77,7 +80,7 @@ class FarAwayAddressPromptGenerator: IAddressSnippetsGenerator {
 				text = ResourceUtils.getString(R.string.far_away_from_my_current_location)
 				topRadius = 12f
 				bottomRadius = 12f
-				clickAction = getFarAwaySelectAddressAction()
+				clickAction = getFarAwaySelectAddressAction(screenSource)
 				color = ColorData(type = ColorName.WHITE, tint = VariationType.VARIATION_700)
 				bgColor = ColorData(type = ColorName.GREEN, tint = VariationType.VARIATION_700)
 

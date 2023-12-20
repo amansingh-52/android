@@ -348,10 +348,10 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 
 	private fun setupBottomCta() {
 		when (_mapEntrySource) {
-			MapEntrySource.ADD_ADDRESS_WITH_REFRESH -> {
+			MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.SELECT_ADDRESS_WITHOUT_REFRESH -> {
 				binding.mapLocalityView.enterAddress.text = getString(R.string.confirm_location_and_proceed)
 			}
-			MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
+			MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH-> {
 				binding.mapLocalityView.enterAddress.text = getString(R.string.edit_address_details)
 				updateLabelIcons()
 			}
@@ -507,7 +507,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 	private fun setClickListeners() {
 		binding.mapLocalityView.buttonBgView.setOnClickListener {
 			when (_mapEntrySource) {
-				MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
+				MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH, MapEntrySource.SELECT_ADDRESS_WITHOUT_REFRESH -> {
 					trackMapClick(MapClickSource.ENTER_ADDRESS_DETAILS)
 					openAddEditAddressBottomSheet()
 				}

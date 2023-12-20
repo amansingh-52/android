@@ -5,7 +5,7 @@ import com.grofers.customerapp.ui.screens.login.models.LogoutResponse
 
 class LogoutRepo: RetrofitRepo<LogoutApi>(LogoutApi::class.java) {
 
-	suspend fun fetchLogoutData(): LogoutResponse {
-		return service.logout(mapOf())
-	}
+	suspend fun fetchLogoutData(): LogoutResponse = service.logout(mapOf())
+
+	suspend fun fetchLogoutFromAllDevicesData(): LogoutResponse = service.logoutFromAllDevices()
 }

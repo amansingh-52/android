@@ -27,7 +27,9 @@ import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource
+import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource.SELECT_ADDRESS_WITHOUT_REFRESH
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
+import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource.SELECT_ADDRESS_SCREEN
 import com.blinkit.blinkitCommonsKit.ui.BottomSheetPropertiesProvider
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.utils.ColorUtil
@@ -690,7 +692,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		super.onAddAddressClick()
 		if (shouldShowFarAwayPrompt()) {
 			ActionManager.performActions(
-				activity, listOf(getFarAwayAddressPromptAction())
+				activity, listOf(getFarAwayAddressPromptAction(source = starterConfig?.source))
 			)
 		} else {
 			openMapFragmentToAddAddress()
@@ -781,6 +783,12 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 					searchAddressScreenSource = starterConfig?.source
 				)
 			}
+			SELECT_ADDRESS_SCREEN -> {
+				AddressUtils.updateAppLocation(
+					address = data, fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE, source = SELECT_ADDRESS_WITHOUT_REFRESH
+				)
+				finishBottomSheetActivity()
+			}
 			else -> {
 				AddressUtils.updateAppLocation(
 					address = data, fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE
@@ -788,6 +796,10 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 				viewModel.fetchOfseDetailPrefData {
 					AddressUtils.performOfseActions(context = context, actions = data.uiData?.ofseActions, it, data.id)
 				}
+				data.uiData?.clickAction?.let {
+					ActionManager.performAction(context = context, action = it)
+				}
+				ActionManager.performActions(context = context, actions = data.uiData?.secondaryClickActions)
 				finishBottomSheetActivity()
 			}
 		}

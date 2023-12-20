@@ -18,7 +18,6 @@ import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
-import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common.APP_ICON
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues.PREPROD_DEFAULT_ID
 import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
@@ -57,7 +56,7 @@ class DevOptionsFragment: DialogFragment() { companion object {
 	private var version: String? = null
 	private var stagingServer: String? = null
 	private var preprodId: Int = 1
-	private var appIcon: String = AppIcon.getDefaultEnabledIcon().key
+	private var appIcon: String = AppIconUtil.appIcon.key.lowercase().capitalizeText()
 
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 		super.onViewCreated(view, savedInstanceState)
@@ -445,8 +444,6 @@ class DevOptionsFragment: DialogFragment() { companion object {
 		binding.appIconDropDown.adapter = ArrayAdapter(
 			requireContext(), android.R.layout.simple_spinner_item, iconList
 		)
-
-		appIcon = PreferencesManager.get(APP_ICON, appIcon).lowercase().capitalizeText()
 
 		binding.appIconDropDown.setSelection(iconList.indexOf(appIcon))
 

@@ -6,9 +6,9 @@ import android.view.ViewGroup
 import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.interaction.constants.BlinkitInteractionSources
-import com.blinkit.blinkitCommonsKit.base.rv.BaseRecyclerViewInitializerImpl
+import com.blinkit.blinkitCommonsKit.base.rv.BaseScreenWithRvInitializerImpl
 import com.blinkit.blinkitCommonsKit.base.rv.RendererListHelper
-import com.blinkit.blinkitCommonsKit.base.rv.interfaces.BaseRvViewInitializer
+import com.blinkit.blinkitCommonsKit.base.rv.interfaces.BaseScreenWithRvInitializer
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.viewmodel.factory.ViewModelProviderFactory
 import com.blinkit.blinkitCommonsKit.ui.interaction.BlinkitSnippetInteractionProvider
@@ -27,15 +27,15 @@ class WalletFragment: BaseToolbarFragment<FragmentWalletBinding>() {
 	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentWalletBinding
 		get() = FragmentWalletBinding::inflate
 
-	private val baseRvView: BaseRvViewInitializer by lazy {
-		BaseRecyclerViewInitializerImpl(
-			recyclerView = binding.rvWallet,
-			owner = this,
-			viewModel = viewModel,
-			verticalRenders = getVerticalRenderers(),
-			activity = requireActivity(),
-			spacingConfigurationProvider = ::getSpacingConfigProvider,
-			loadingErrorOverlay = binding.loadingErrorOverlay
+	private val baseRvView: BaseScreenWithRvInitializer by lazy {
+		BaseScreenWithRvInitializerImpl(
+            activity = requireActivity(),
+            owner = this,
+            recyclerView = binding.rvWallet,
+            viewModel = viewModel,
+            verticalRenders = getVerticalRenderers(),
+            loadingErrorOverlay = binding.loadingErrorOverlay,
+            spacingConfigurationProvider = ::getSpacingConfigProvider
 		)
 	}
 	private val viewModel: WalletViewModel by lazy {
