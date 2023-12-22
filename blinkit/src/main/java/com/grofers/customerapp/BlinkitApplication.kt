@@ -80,21 +80,19 @@ import com.grofers.customerapp.base.fcm.ClevertapManager
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.SharedPrefsKeys
 import com.grofers.customerapp.common.EventConstants
-import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.deviceInfo.KarmaSdkBridgeImpl
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
-import com.grofers.customerapp.common.logoutCall.AppLogout
-import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.devoptions.LeakCanaryInitializer
 import com.grofers.customerapp.network.BlinkitNetworkCommunicator
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarApiData
 import com.grofers.customerapp.ui.aerobar.AeroBarData
+import com.grofers.customerapp.ui.aerobar.v2.AeroBarV2
 import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarCacheHelper
 import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarHelperV2
 import com.grofers.customerapp.ui.nitroerroroverlay.NitroOverlayHelper
@@ -123,6 +121,9 @@ import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDataModel
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
+import com.grofers.quickdelivery.config.ConfigCall
+import com.grofers.quickdelivery.config.constants.FetchConfigState
+import com.grofers.quickdelivery.config.userstate.AppUserState
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.database.cart.CartItem
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
@@ -286,12 +287,11 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null)
 
 			override suspend fun fetchAccessToken(): String? {
-				AppLogout.logoutUser(false)
+				AppUserState.logoutUser(false)
 
 				withContext(Dispatchers.Main) {
-
 					openHomeScreen(
-						QuickDeliveryLib.stackManager.peekRunningActivity()?.get() , params = hashMapOf(
+						QuickDeliveryLib.stackManager.peekRunningActivity()?.get(), params = hashMapOf(
 							OPEN_LOGIN to true, SESSION_LOCATION_REFRESH to true
 						), shouldOpenInNewTask = false
 					)
@@ -370,21 +370,11 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			override fun getDeviceInfoDefaultStringValue(): String = DeviceInfo.DEFAULT
 
 			override fun openHomeScreen(
-				context: Context?,
-				params: Map<String, Any>,
-				shouldClearTask: Boolean,
-				shouldOpenInNewTask: Boolean
+				context: Context?, params: Map<String, Any>, shouldClearTask: Boolean, shouldOpenInNewTask: Boolean
 			) {
 				context?.startActivity(Intent(context, HomeActivity::class.java).apply {
-
-					if(shouldOpenInNewTask) {
-						flags = Intent.FLAG_ACTIVITY_NEW_TASK
-					}
-
-					if (shouldClearTask) {
-						addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
-					}
-
+					if (shouldOpenInNewTask) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+					if (shouldClearTask) addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
 					putExtra(CommonLib.BundleConstants.QUERY_PARAMS, HashMap(params))
 				})
 			}
@@ -455,7 +445,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			override fun isNonDismissibleAeroBarVisible(): Boolean = AeroBarHelperV2.isNonDismissibleAeroBarVisible
 
 			override fun getInAppUpdateConfigFromSdk(): InAppUpdateConfigData? =
-				ConfigCall.getAppPrimaryConfigData?.extractInAppUpdateConfigData()
+				ConfigCall.primaryConfigResponse?.extractInAppUpdateConfigData()
 
 			override fun onPermissionInteracted(permissionType: PermissionType, isPermissionGranted: Boolean) {
 				when (permissionType) {
@@ -481,14 +471,21 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 				Utils.trackAppLaunchFromProcessDeath(activity.componentName.shortClassName)
 				activity.finish()
-				openHomeScreen(
-					applicationContext, hashMapOf(SESSION_LOCATION_REFRESH to true), true
-				)
+				openHomeScreen(applicationContext, hashMapOf(SESSION_LOCATION_REFRESH to true), true)
 
 				return true
 			}
 
-			override suspend fun logoutUser(): Boolean = AppLogout.logoutUser(false)
+			override suspend fun logoutUser(): Boolean = AppUserState.logoutUser(false)
+
+			override suspend fun doOnLogout() {
+				PreferencesManager.removeNow(LocationHelper.CURRENT_ADDRESS_ID)
+				withContext(Dispatchers.Main) {
+					AeroBar.removeAerobarAndNotify()
+					AeroBarV2.clearAllAerobarAndObservables()
+					ChatSdk.resetChatSdk()
+				}
+			}
 		}
 	}
 

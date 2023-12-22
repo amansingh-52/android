@@ -20,9 +20,6 @@ import com.appsflyer.AppsFlyerLib
 import com.appsflyer.deeplink.DeepLink
 import com.appsflyer.deeplink.DeepLinkResult
 import com.blinkit.appupdate.core.interfaces.AppUpdateListener
-import com.blinkit.blinkitCommonsCode.common.address.models.locationPicker.LocationInfo
-import com.blinkit.blinkitCommonsCode.common.models.PrimaryConfigData
-import com.blinkit.blinkitCommonsCode.common.models.SecondaryConfigData
 import com.blinkit.blinkitCommonsKit.base.DialogLifecycleObserver
 import com.blinkit.blinkitCommonsKit.base.ILoadingStateNotifier
 import com.blinkit.blinkitCommonsKit.base.Provider
@@ -80,7 +77,6 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.blinkit.blinkitCommonsKit.utils.extensions.showStatusAndNavigationBars
-import com.blinkit.blinkitCommonsKit.utils.extensions.toLong
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
@@ -94,7 +90,6 @@ import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.extensions.setStatusBar
 import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.interfaces.ICwPageLevelComponents
 import com.blinkit.commonWidgetizedUiKit.utils.getPageNameFromUrl
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.identification.model.SessionLaunchModel
@@ -108,16 +103,13 @@ import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants
-import com.grofers.customerapp.common.CommonLib.MERCHANT_ID
 import com.grofers.customerapp.common.CommonLib.SharedPrefsKeys.APP_LAUNCH_TO_FEED_RENDER_COUNT
 import com.grofers.customerapp.common.DeeplinkException
-import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.isAppFlyersLink
-import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.ActivityHomeBinding
 import com.grofers.customerapp.ui.aerobar.AeroBar
@@ -156,9 +148,12 @@ import com.grofers.customerapp.utils.Utils.getDeeplinkString
 import com.grofers.customerapp.utils.Utils.setAppEntrySourceForHeaders
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
-import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper.trackDeeplinkFailure
+import com.grofers.quickdelivery.config.ConfigCall
+import com.grofers.quickdelivery.config.constants.FetchConfigState
+import com.grofers.quickdelivery.config.response.PrimaryConfigResponse
+import com.grofers.quickdelivery.config.response.SecondaryConfigResponse
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
 import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
@@ -207,8 +202,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(
-		this,
+	override val permissionRequester = BasePermissionRequester(this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -569,7 +563,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		}
 
 		lifecycleScope.launch {
-			ConfigCall.getAppConfigRefreshFlow().collectLatest {
+			ConfigCall.primaryConfigFlow.collectLatest {
 				it?.let {
 					when (it.first.isServiceArea) {
 						false -> handleNonServiceableCase()
@@ -673,30 +667,10 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		}
 
 		//Please Do not change this to lambda expression "https://stackoverflow.com/questions/47025233/android-lifecycle-library-cannot-add-the-same-observer-with-different-lifecycle"
-		ConfigCall.secondaryConfigData.observe(this, object: Observer<Pair<SecondaryConfigData?, FetchConfigState>?> {
-			override fun onChanged(t: Pair<SecondaryConfigData?, FetchConfigState>?) {
-				t?.first?.backendAnalyticsAttributes?.let { backendAnalyticsAttributes ->
-					BlinkitAnalyticsLibCommunicatorImpl.onBackendAttributesChanged(
-						backendAnalyticsAttributes
-					)
-				}
+		ConfigCall.secondaryConfigLD.observe(this, object: Observer<Pair<SecondaryConfigResponse?, FetchConfigState>?> {
+			override fun onChanged(t: Pair<SecondaryConfigResponse?, FetchConfigState>?) {
 				ProfileBanner.referralProperties = t?.first?.referralProperties
 				splashUtils.handleSplashAdsData(t?.first?.splashAds)
-				PreferencesManager.putLong(
-					BundleConstants.CITY_ID,
-					t?.first?.backendAnalyticsAttributes?.get(BundleConstants.CITY_ID).toLong() ?: 0
-				)
-
-				//   Fire Alternate App Launch event when backend traits are available
-				if (t.shouldFireAppLaunchTraitTracking()) {
-					InteractionAnalytics.trackAction(
-						hashMapOf(
-							Pair(
-								Constants.EVENT_NAME, AnalyticsEvent.AppLaunchTraits.event
-							)
-						)
-					)
-				}
 			}
 		})
 	}
@@ -712,9 +686,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		BlinkitCommonsKitInit.blinkitCommonsKitCallback.performActions(this, actionList)
 	}
 
-	private fun updateAutoSelectedAddress(primaryConfigData: PrimaryConfigData) {
-		val nearestAddresses: List<Address>? = primaryConfigData.nearestAddresses
-		val locationInfo: LocationInfo? = primaryConfigData.locationInfo
+	private fun updateAutoSelectedAddress(primaryConfigResponse: PrimaryConfigResponse) {
+		val nearestAddresses: List<Address>? = primaryConfigResponse.nearestAddresses
+		val locationInfo = primaryConfigResponse.locationInfo
 
 		when {
 			// Case when nearby address is autoselected
@@ -840,7 +814,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		BlinkitAnalyticsLibCommunicatorImpl.onCartAttributesChanged(CartDataProvider.getCartId())
 	}
 
-	private fun redirectToHome(refreshConfigData: Pair<PrimaryConfigData, FetchConfigState>) {
+	private fun redirectToHome(refreshConfigData: Pair<PrimaryConfigResponse, FetchConfigState>) {
 		updateAutoSelectedAddress(refreshConfigData.first)
 		checkAndShowSearchAddressBottomSheet(refreshConfigData.second, refreshConfigData.first.nearestAddresses)
 		setupFeed(refreshConfigData.second)
@@ -898,8 +872,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		}
 	}
 
-	private fun checkForUpdates(config: PrimaryConfigData) {
-
+	private fun checkForUpdates(config: PrimaryConfigResponse) {
 		ActionManager.performAction(
 			context = this, action = getInAppUpdateActionItem(
 				InAppUpdateData(
@@ -909,7 +882,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		)
 	}
 
-	private fun setAvailableAppUpdateVersionCode(config: PrimaryConfigData) {
+	private fun setAvailableAppUpdateVersionCode(config: PrimaryConfigResponse) {
 		inAppUpdateUtils.setAvailableAppVersionCode(config = config.extractInAppUpdateConfigData())
 	}
 
@@ -1275,9 +1248,4 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		}
 		else -> super.handleAction(actionItem)
 	}
-
-	private fun Pair<SecondaryConfigData?, FetchConfigState>?.shouldFireAppLaunchTraitTracking() =
-		this?.second?.isAppLaunchConfigState() == true &&
-			// adding this check to handle the case of non serviceability where merchant id is null
-			this.first?.backendAnalyticsAttributes?.get(MERCHANT_ID) != null
 }

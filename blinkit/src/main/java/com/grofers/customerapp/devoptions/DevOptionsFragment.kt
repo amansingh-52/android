@@ -20,27 +20,27 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues.PREPROD_DEFAULT_ID
-import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.extensions.capitalizeText
 import com.blinkit.deviceperformancemanager.DevicePerformanceManager
 import com.blinkit.deviceperformancemanager.constants.PerformanceClass
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.logoutCall.AppLogout
 import com.grofers.customerapp.common.models.appIcons.AppIcon
 import com.grofers.customerapp.common.models.appIcons.AppIconPayload
 import com.grofers.customerapp.databinding.DeeplinkFragmentBinding
 import com.grofers.customerapp.databinding.LayoutDevOptionsBinding
 import com.grofers.customerapp.utils.AppIconUtil
 import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.grofers.quickdelivery.config.userstate.AppUserState
 import com.zomato.chatsdk.chatuikit.helpers.hideKeyboard
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.utils.getScreenWidth
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import payments.zomato.setText
 import kotlin.system.exitProcess
 
@@ -107,16 +107,18 @@ class DevOptionsFragment: DialogFragment() { companion object {
 		binding.submitBtn.setOnClickListener {
 			val activity: Activity? = activity
 			if (activity != null) {
-				CoroutineScope(Dispatchers.IO).launch(ExceptionHandlerHelper.defaultExceptionHandler) {
-					AppLogout.logoutUser(true)
+				lifecycleScope.launch(Dispatchers.IO + CommonUtils.loggerExceptionHandler) {
+					AppUserState.logoutUser(true)
+					withContext(Dispatchers.Main) {
+						saveEnvironment()
+						saveAppIcon()
+						LeakCanaryInitializer.configureLeakCanary()
+						val intent = activity.packageManager.getLaunchIntentForPackage(activity.packageName)
+						activity.finishAffinity() // Finishes all activities.
+						activity.startActivity(intent) // Start the launch activity
+						exitProcess(0)
+					}
 				}
-				saveEnvironment()
-				saveAppIcon()
-				LeakCanaryInitializer.configureLeakCanary()
-				val intent = activity.packageManager.getLaunchIntentForPackage(activity.packageName)
-				activity.finishAffinity() // Finishes all activities.
-				activity.startActivity(intent) // Start the launch activity
-				exitProcess(0)
 			}
 		}
 	}

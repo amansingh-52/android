@@ -42,7 +42,6 @@ import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.interfaces.StatusBarCallback
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
-import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.ActivityLoginBinding
 import com.grofers.customerapp.ui.screens.login.interfaces.ButtonClickListener
@@ -61,6 +60,7 @@ import com.grofers.quickdelivery.base.cart.InstantCartHelper
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
+import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
 import com.truecaller.android.sdk.ITrueCallback

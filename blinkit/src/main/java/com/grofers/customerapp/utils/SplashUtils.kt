@@ -9,7 +9,6 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.airbnb.lottie.LottieAnimationView
-import com.blinkit.blinkitCommonsCode.common.models.splash.SplashAdData
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.extensions.hideStatusAndNavigationBars
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
@@ -25,6 +24,7 @@ import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.LayoutSplashBinding
 import com.grofers.quickdelivery.base.PrefetchMediaHelper
 import com.grofers.quickdelivery.base.ViewBindingActivity
+import com.grofers.quickdelivery.config.response.SecondaryConfigResponse.SplashAdData
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.text.ZTextData

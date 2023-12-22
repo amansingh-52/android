@@ -18,8 +18,6 @@ import android.view.ViewOutlineProvider
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.models.LocationDetails
-import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.google.android.gms.auth.api.credentials.CredentialPickerConfig
 import com.google.android.gms.auth.api.credentials.Credentials
@@ -34,10 +32,8 @@ import com.grofers.customerapp.R.string
 import com.grofers.customerapp.base.interfaces.ChangeFragment
 import com.grofers.customerapp.base.roundedRectBgDrawableWithStrokeAndFeedback
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.databinding.ZomatoLoginCardLayoutBinding
 import com.grofers.customerapp.ui.screens.login.FragmentLogin
-import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.CornerRadiusData
 import com.zomato.ui.atomiclib.utils.clipView
@@ -212,7 +208,10 @@ object LoginSignUpUtils {
 		textView.movementMethod = LinkMovementMethod.getInstance()
 	}
 
-	fun ZomatoLoginCardLayoutBinding.setup(zLoginButtonClickListener: View.OnClickListener, phoneLoginTextClickListener: View.OnClickListener) {
+	fun ZomatoLoginCardLayoutBinding.setup(
+		zLoginButtonClickListener: View.OnClickListener,
+		phoneLoginTextClickListener: View.OnClickListener
+	) {
 		container.apply {
 			setPartiallyRoundedRectangleBackgroundDrawableWithStroke(
 				ResourceUtils.getColor(R.color.sushi_color_white),
@@ -270,32 +269,6 @@ object LoginSignUpUtils {
 			setText(finalSpanBuilderStr, TextView.BufferType.SPANNABLE)
 			setOnClickListener(phoneLoginTextClickListener)
 		}
-
-	}
-
-	fun logoutUser() {
-		/** Use remove now for the objects which are critically important to be removed from the pref before the api call*/
-		PreferencesManager.removeNow(CommonLib.SharedPrefsKeys.USER_ID)
-		PreferencesManager.remove(CommonLib.SharedPrefsKeys.SHOW_ONBOARDING)
-		PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_PHONE)
-		PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_NAME)
-		PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_EMAIL)
-		PreferencesManager.remove(CommonLib.SharedPrefsKeys.USER_IMAGE)
-		PreferencesManager.remove(CommonLib.SharedPrefsKeys.ORDER_ID)
-		PreferencesManager.remove(CommonLib.SharedPrefsKeys.WALLET_ID)
-		PreferencesManager.remove(CommonLib.SharedPrefsKeys.REORDER_ELIGIBLE)
-		PreferencesManager.removeNow(CommonLib.SharedPrefsKeys.AUTH_KEY)
-		PreferencesManager.remove(CommonLib.SharedPrefsKeys.GAME_IDENTIFIER)
-		PreferencesManager.removeNow(LocationHelper.CURRENT_ADDRESS_ID)
-		QuickDeliveryLib.setNewAddress(
-			UserAddress(
-				addressId = -1, label = null, location = LocationDetails(
-					latitude = LocationHelper.getCurrentLat().toDouble(),
-					longitude = LocationHelper.getCurrentLong().toDouble(),
-					displayLocation = LocationHelper.getCurrentAddress()
-				)
-			),
-		)
 	}
 
 	fun isLoginWithZEnabledFlavour(): Boolean {

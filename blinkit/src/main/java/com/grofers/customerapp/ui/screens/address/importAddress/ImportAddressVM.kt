@@ -3,12 +3,11 @@ package com.grofers.customerapp.ui.screens.address.importAddress
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.viewmodel.interfaces.IScreenTypeProvider
 import com.blinkit.blinkitCommonsKit.models.PageMeta
-import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
 import com.blinkit.blinkitCommonsKit.ui.animation.AnimationType.BOUNCE
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
@@ -31,6 +30,7 @@ import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -182,7 +182,7 @@ class ImportAddressVM(private val repo: ImportAddressRepo): BaseViewModel(), ISc
 		return addresses
 	}
 
-	private val submitExceptionHandler = ExceptionHandlerHelper.BlinkitApiCoroutineExceptionHandler { _, throwable ->
+	private val submitExceptionHandler = CoroutineExceptionHandler { _, throwable ->
 		_submitErrorThrowableLd.postValue(throwable)
 	}
 

@@ -59,7 +59,6 @@ import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
-import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.databinding.FragmentProfileBinding
 import com.grofers.customerapp.devoptions.DevOptionsHelper
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
@@ -91,6 +90,7 @@ import com.grofers.quickdelivery.base.tracking.Constants.AVAILABLE_UPDATE_VERSIO
 import com.grofers.quickdelivery.common.payments.ManageInstrumentInteractions
 import com.grofers.quickdelivery.common.payments.PaymentActionMapper
 import com.grofers.quickdelivery.common.payments.PaymentIntentResultHandler
+import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.zomato.chatsdk.chatuikit.helpers.onBackPressed
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils

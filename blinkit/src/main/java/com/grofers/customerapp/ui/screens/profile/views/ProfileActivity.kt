@@ -11,13 +11,13 @@ import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.grofers.customerapp.appupdate.InAppUpdateAnalyticsHelper
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.databinding.ActivityProfileBinding
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.interfaces.ILoginInteractor
 import com.grofers.customerapp.ui.screens.login.interfaces.ILogoutInteractor
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.quickdelivery.base.ViewBindingActivity
+import com.grofers.quickdelivery.config.constants.FetchConfigState
 import dagger.hilt.android.AndroidEntryPoint
 
 @AndroidEntryPoint
