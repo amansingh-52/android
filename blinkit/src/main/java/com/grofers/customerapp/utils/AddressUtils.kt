@@ -330,7 +330,7 @@ object AddressUtils {
 		title: String = ResourceUtils.getString(R.string.select_a_location),
 		addressId: Int? = null
 	) {
-		DeeplinkHelper().handleDeeplinkActionData(
+		DeeplinkHelper.handleDeeplinkActionData(
 			context, BlinkitPageConstant.SEARCH_ADDRESS.toDeeplink(
 				hashMapOf(
 					CommonLib.BundleConstants.ADDRESS_SELECTION_TYPE to (addressSelectionType?.toString() ?: ""),

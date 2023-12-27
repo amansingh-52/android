@@ -138,6 +138,6 @@ object UIKitBridgeProviderImpl: UIKitBridgeProvider {
 	}
 
 	override fun triggerDeeplink(context: Context, link: String) {
-		DeeplinkHelper().handleDeeplinkActionData(context, link)
+		DeeplinkHelper.handleDeeplinkActionData(context, link)
 	}
 }

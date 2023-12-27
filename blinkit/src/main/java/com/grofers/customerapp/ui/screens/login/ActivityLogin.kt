@@ -466,7 +466,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 				)
 				InstantCartHelper.removeInstantCartData()
 				finish()
-				DeeplinkHelper().handleDeeplinkPostLogin()
+				DeeplinkHelper.handleDeeplinkPostLogin()
 			} else {
 				showGrofersToast(
 					ResourceUtils.getString(

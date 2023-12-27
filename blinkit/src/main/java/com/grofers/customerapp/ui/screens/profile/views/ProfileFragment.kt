@@ -178,7 +178,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 							customAttributes[EventConstants.Key.CLICK_SOURCE] = "customer support"
 							InteractionAnalytics.trackClick(customAttributes)
 							context?.let {
-								DeeplinkHelper().handleDeeplinkActionData(
+								DeeplinkHelper.handleDeeplinkActionData(
 									it, BlinkitPageConstant.CUSTOMER_SUPPORT.toDeeplink()
 								)
 							}
@@ -187,7 +187,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 							customAttributes[EventConstants.Key.CLICK_SOURCE] = "wallet"
 							InteractionAnalytics.trackClick(customAttributes)
 							context?.let {
-								DeeplinkHelper().handleDeeplinkActionData(
+								DeeplinkHelper.handleDeeplinkActionData(
 									it, BlinkitPageConstant.WALLET.toDeeplink()
 								)
 							}
@@ -227,7 +227,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 							customAttributes[EventConstants.Key.CLICK_SOURCE] = "address book"
 							InteractionAnalytics.trackClick(customAttributes)
 							context?.let {
-								DeeplinkHelper().handleDeeplinkActionData(
+								DeeplinkHelper.handleDeeplinkActionData(
 									it, BlinkitPageConstant.USER_ADDRESS.toDeeplink()
 								)
 							}
@@ -236,7 +236,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 							customAttributes[EventConstants.Key.CLICK_SOURCE] = "your badges"
 							InteractionAnalytics.trackClick(customAttributes)
 							safeLet(context, (data.actionItemData?.actionData as? BlinkitDeeplinkActionData)?.deeplink) { context, deeplink ->
-								DeeplinkHelper().handleDeeplinkActionData(
+								DeeplinkHelper.handleDeeplinkActionData(
 									context, deeplink
 								)
 							}
@@ -246,7 +246,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 							InteractionAnalytics.trackClick(customAttributes)
 							context?.let { ctx ->
 								(data.actionItemData?.actionData as? BlinkitDeeplinkActionData)?.deeplink?.let { deeplink ->
-									DeeplinkHelper().handleDeeplinkActionData(
+									DeeplinkHelper.handleDeeplinkActionData(
 										ctx, deeplink
 									)
 								}
@@ -256,7 +256,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 							customAttributes[EventConstants.Key.CLICK_SOURCE] = "order history"
 							InteractionAnalytics.trackClick(customAttributes)
 							context?.let {
-								DeeplinkHelper().handleDeeplinkActionData(
+								DeeplinkHelper.handleDeeplinkActionData(
 									it,
 									PageConstant.ORDER_HISTORY.toDeeplink(hashMapOf(CommonLib.REQUIRES_LOGIN to "true"))
 								)
@@ -327,7 +327,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 							customAttributes[EventConstants.Key.CLICK_SOURCE] = "about us"
 							InteractionAnalytics.trackClick(customAttributes)
 							context?.let {
-								DeeplinkHelper().handleDeeplinkActionData(
+								DeeplinkHelper.handleDeeplinkActionData(
 									it, BlinkitPageConstant.ABOUT_US.toDeeplink()
 								)
 							}
@@ -344,7 +344,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 						}
 						ITEM_NOTIFICATION_PREFERENCES -> {
 							context?.let {
-								DeeplinkHelper().handleDeeplinkActionData(
+								DeeplinkHelper.handleDeeplinkActionData(
 									it, BlinkitPageConstant.NOTIFICATION_PREFERENCES.toDeeplink()
 								)
 							}
@@ -353,7 +353,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 							customAttributes[EventConstants.Key.CLICK_SOURCE] = ACCOUNT_PRIVACY
 							InteractionAnalytics.trackClick(customAttributes)
 							context?.let {
-								DeeplinkHelper().handleDeeplinkActionData(
+								DeeplinkHelper.handleDeeplinkActionData(
 									it, BlinkitPageConstant.DELETE_ACCOUNT_PRIVACY_PAGE.toDeeplink()
 								)
 							}

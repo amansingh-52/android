@@ -500,7 +500,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private fun handleNativeDeeplink() {
 		if (isInStartedState() && LocationHelper.isPreviousLatLonPresent()) {
 			GlobalAppStore.getStore().dispatch(AppsFlyerDeeplinkAction.ClearState)
-			DeeplinkHelper().openNativeDeeplink(this, processedDeeplink, remoteConfigUtils)
+			DeeplinkHelper.openNativeDeeplink(this, processedDeeplink, remoteConfigUtils)
 			processedDeeplink = null
 			intentDeeplink = null
 		}
@@ -676,7 +676,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun handleNonServiceableCase() {
-		DeeplinkHelper().handleDeeplinkActionData(
+		DeeplinkHelper.handleDeeplinkActionData(
 			this, BlinkitPageConstant.NON_SERVICEABLE.toDeeplink()
 		)
 	}

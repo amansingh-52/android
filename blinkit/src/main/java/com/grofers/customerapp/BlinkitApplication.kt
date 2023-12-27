@@ -50,6 +50,7 @@ import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionTyp
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.OPEN_LOGIN
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.SESSION_LOCATION_REFRESH
 import com.blinkit.blinkitCommonsKit.utils.extensions.runCatchingWithLog
+import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.blinkit.blinkitCommonsKit.utils.helpers.AppForegroundTriggerManager
 import com.blinkit.blinkitCommonsKit.utils.helpers.AppStateManager
@@ -314,9 +315,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				context: Context, addressSelectionType: AddressSelectionType, screenSource: SearchAddressScreenSource?
 			) {
 				AddressUtils.openSearchAddressScreenFromDeeplink(
-					context,
-					addressSelectionType,
-					screenSource ?: DEFAULT_SCREEN
+					context, addressSelectionType, screenSource ?: DEFAULT_SCREEN
 				)
 			}
 
@@ -398,12 +397,12 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			}
 
 			override fun openProfileScreen(context: Context?) {
-				context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.PROFILE.toDeeplink()) }
+				context?.let { DeeplinkHelper.handleDeeplinkActionData(it, BlinkitPageConstant.PROFILE.toDeeplink()) }
 			}
 
 			override fun openAboutUsScreen(context: Context?) {
 				context?.let {
-					DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.ABOUT_US.toDeeplink())
+					DeeplinkHelper.handleDeeplinkActionData(it, BlinkitPageConstant.ABOUT_US.toDeeplink())
 				}
 			}
 
@@ -457,7 +456,11 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			}
 
 			override fun refreshAddress(address: Address, pageId: Int?) {
-				AddressUtils.updateAppLocation(address, fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE, pageId = pageId)
+				AddressUtils.updateAppLocation(
+					address,
+					fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE,
+					pageId = pageId
+				)
 			}
 
 			override fun isNewRuleSetEvaluatorEnabled() = remoteConfigUtils.isNewRuleSetEvaluatorEnabled()
@@ -484,6 +487,12 @@ class BlinkitApplication: Application(), Configuration.Provider,
 					AeroBar.removeAerobarAndNotify()
 					AeroBarV2.clearAllAerobarAndObservables()
 					ChatSdk.resetChatSdk()
+				}
+			}
+
+			override fun handleDeeplink(context: Context?, deeplink: String?, extraParams: Map<String, Any>?) {
+				safeLet(context, deeplink) { ctx, link ->
+					DeeplinkHelper.handleDeeplinkActionData(ctx, link, extraParams)
 				}
 			}
 		}
