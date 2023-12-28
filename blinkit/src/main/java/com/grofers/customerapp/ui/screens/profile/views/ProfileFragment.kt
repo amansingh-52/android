@@ -11,6 +11,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.BlinkitDeeplinkActionData
+import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.LogoutActionData
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
@@ -47,6 +48,7 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandler
 import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandlerForResult
+import com.blinkit.commonWidgetizedUiKit.ui.view.interfaces.PageIdProvider
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.screen.ScreenEventName
@@ -90,6 +92,7 @@ import com.grofers.quickdelivery.base.tracking.Constants.AVAILABLE_UPDATE_VERSIO
 import com.grofers.quickdelivery.common.payments.ManageInstrumentInteractions
 import com.grofers.quickdelivery.common.payments.PaymentActionMapper
 import com.grofers.quickdelivery.common.payments.PaymentIntentResultHandler
+import com.grofers.quickdelivery.service.store.payment.actionHandler.PageLevelPaymentActionHandler
 import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.zomato.chatsdk.chatuikit.helpers.onBackPressed
 import com.zomato.commons.helpers.ResourceUtils
@@ -113,12 +116,15 @@ import com.zomato.ui.lib.utils.rv.viewrenderer.TextIconItemViewRenderer
 import com.zomato.ui.lib.utils.rv.viewrenderer.TextTagItemViewRenderer
 import dagger.hilt.android.AndroidEntryPoint
 import java.lang.ref.WeakReference
+import java.util.UUID
 import javax.inject.Inject
 import com.grofers.quickdelivery.base.tracking.Constants as TrackConstants
 
 @AndroidEntryPoint
 class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), InteractionClickHandler, Provider,
-	ManageInstrumentInteractions by PaymentActionMapper, IntentHandler {
+	ManageInstrumentInteractions by PaymentActionMapper, IntentHandler, PageIdProvider {
+
+	override val pageId = UUID.randomUUID().toString().hashCode()
 
 	override lateinit var intentHandlerForResult: IntentHandlerForResult
 
@@ -169,7 +175,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 							customAttributes[EventConstants.Key.CLICK_SOURCE] = "manage payments"
 							InteractionAnalytics.trackClick(customAttributes)
 							if (LoginSignUpUtils.isUserLoggedIn()) {
-								requestManagePayments(activity, this@ProfileFragment)
+								requestManagePayments(pageId)
 							} else {
 								openLoginActivity()
 							}
@@ -198,7 +204,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 			ZTextVR(),
 			ZTextViewItemVR(),
 			ProfileFooterVR(),
-			CrystalSnippetViewRendererType6(object : CrystalSnippetType6Interaction{
+			CrystalSnippetViewRendererType6(object: CrystalSnippetType6Interaction {
 				override fun onCrystalSnippetType6Clicked(data: CrystalSnippetDataType6?) {
 					super.onCrystalSnippetType6Clicked(data)
 					data?.clickAction?.let {
@@ -391,7 +397,6 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 	override fun setup() {
 		baseRvView.init()
 		initViews()
-
 		viewModel.universalListUpdateEvent.observe(viewLifecycleOwner) {
 			it.updateAdapter(baseRvView.getAdapter())
 		}
@@ -475,6 +480,16 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 				}
 				else -> {}
 			}
+		}
+	}
+
+	private fun addOwnerScopedActionHandler() {
+		activity?.let {
+			globalStore.addOwnerScopedActionHandler(
+				owner = this, actionHandler = PageLevelPaymentActionHandler(
+					pageId = pageId, intentHandlerRef = WeakReference(this), activityRef = WeakReference(it)
+				)
+			)
 		}
 	}
 
@@ -583,9 +598,10 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 		intentHandlerForResult = IntentHandlerForResult(
 			registry = activity?.activityResultRegistry, lifecycle = lifecycle, resultHandlers = listOf(
 				PaymentIntentResultHandler(
-					WeakReference(activity), WeakReference(this@ProfileFragment)
+					WeakReference(activity), WeakReference(this@ProfileFragment), pageId
 				)
 			)
 		)
+		addOwnerScopedActionHandler()
 	}
 }

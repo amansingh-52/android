@@ -156,7 +156,7 @@ import com.grofers.quickdelivery.config.response.PrimaryConfigResponse
 import com.grofers.quickdelivery.config.response.SecondaryConfigResponse
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
-import com.grofers.quickdelivery.service.store.payment.actions.PaymentFlowActions
+import com.grofers.quickdelivery.service.store.payment.actions.GlobalPaymentFlowActions
 import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
 import com.zomato.android.zcommons.baseClasses.BackPressConsumer
 import com.zomato.android.zcommons.baseClasses.BackPressPropagator
@@ -266,7 +266,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 		GlobalAppStore
 			.getStore()
-			.dispatch(PaymentFlowActions.RequestPaymentClientCreation(PaymentServiceType.BLINKIT.value))
+			.dispatch(GlobalPaymentFlowActions.RequestPaymentClientCreation(PaymentServiceType.BLINKIT.value))
 		savedInstanceState?.let {
 			isAppRestartOnError = true
 			intentDeeplink = it.getString(BundleConstants.HOME_INTENT_DEEPLINK)
