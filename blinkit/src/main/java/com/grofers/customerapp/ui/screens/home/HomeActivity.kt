@@ -483,7 +483,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			handleNativeDeeplink()
 		}
 
-		newIntent?.getSerializable(BundleConstants.QUERY_PARAMS, HashMap::class.java)?.let {
+		newIntent?.getSerializable<HashMap<*,*>>(BundleConstants.QUERY_PARAMS)?.let {
 			if (it[BlinkitActionKey.PAGE_REFRESH].toString().toBoolean()) {
 				(supportFragmentManager.findFragmentByTag(TAG_FEED_FRAGMENT) as? PageRefreshCallback)?.refreshPage()
 			}
