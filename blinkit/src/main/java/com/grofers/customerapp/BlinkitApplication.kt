@@ -800,19 +800,13 @@ class BlinkitApplication: Application(), Configuration.Provider,
 	}
 
 	@SuppressLint("FirebaseCrashLoggerLogUsage")
-	private fun isMainProcess(): Boolean {
-		try {
-			(getSystemService(ACTIVITY_SERVICE) as? ActivityManager)?.let {
-				for (process in it.runningAppProcesses) {
-					if (process.pid == Process.myPid() && packageName == process.processName) {
-						return true
-					}
-				}
-			}
-		} catch (e: Exception) {
-			FirebaseCrashLogger.logException(Throwable("isMainProcess: ${e.message}"))
-		}
-		return false
+	private fun isMainProcess(): Boolean = try {
+		(getSystemService(ACTIVITY_SERVICE) as? ActivityManager)?.runningAppProcesses?.any {
+			it.pid == Process.myPid() && it.processName == packageName
+		} ?: false
+	} catch (e: Exception) {
+		FirebaseCrashLogger.logException(Throwable("isMainProcess: ${e.message}"))
+		false
 	}
 
 	override fun onTrimMemory(level: Int) {
