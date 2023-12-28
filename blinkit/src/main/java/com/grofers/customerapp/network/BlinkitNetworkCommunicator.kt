@@ -38,6 +38,8 @@ object BlinkitNetworkCommunicator: CoreKitMainAppCommunicator {
 
 	override fun getLongitudeForHeaders(): Double = AddressAndLocationHelper.getSelectedAppLocation().longitude
 
+	override fun getLocationAccuracy(): Int = -1
+
 	override fun getPageName(url: HttpUrl): String = UrlUtils.getUrlWithoutLastNumericalPathSegment(url.encodedPath)
 
 	override fun getRuntimeHeaders(): HashMap<String, String>? = null

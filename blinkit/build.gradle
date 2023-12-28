@@ -1,11 +1,18 @@
-apply plugin: 'com.android.application'
-apply plugin: 'kotlin-android'
-apply plugin: 'com.google.gms.google-services'
-apply plugin: 'com.google.firebase.crashlytics'
-apply plugin: 'kotlin-kapt'
-apply plugin: 'dagger.hilt.android.plugin'
-apply plugin: 'com.google.firebase.firebase-perf'
-apply plugin: 'kotlin-parcelize'
+plugins {
+	id 'com.android.application'
+
+	id 'kotlin-android'
+	id 'com.google.devtools.ksp'
+	id 'kotlin-parcelize'
+	id 'kotlin-kapt'
+
+	id 'com.google.gms.google-services'
+	id 'com.google.firebase.crashlytics'
+	id 'com.google.firebase.firebase-perf'
+
+	id 'dagger.hilt.android.plugin'
+}
+
 
 // Include signing configs
 apply from: './signingconfigs.gradle'
@@ -30,8 +37,6 @@ def appApiVersionCode = appVersionCode % 100000000
 def rnBundleVersionCode = 1009002001
 def rnBundleVersionName = "9.2.1"
 
-def rootConfiguration = rootProject.ext
-
 android {
 	lintOptions {
 		baseline file("lint-baseline.xml")
@@ -49,24 +54,17 @@ android {
 		versionCode appVersionCode
 		versionName appVersionName
 
-		manifestPlaceholders = [cleverTapAccountId: "TEST-5ZZ-455-W45Z", cleverTapToken: "TEST-554-115",]
-		testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
-
 		buildConfigField("String", "APPS_FLYER_KEY", APPS_FLYER_KEY)
 		buildConfigField("int", "VERSION_CODE_API", "${appApiVersionCode}")
 		buildConfigField("int", "RN_BUNDLE_VERSION_CODE", "${rnBundleVersionCode}")
 		buildConfigField("String", "RN_BUNDLE_VERSION_NAME", "\"${rnBundleVersionName}\"")
 
-		applicationVariants.all { variant ->
+		applicationVariants.configureEach { variant ->
 			def fileName = "blinkit" + "-" + variant.productFlavors[0].name + "-" + variant.buildType.name + "-v" + variant.versionName + "-" + variant.versionCode + ".apk"
 			variant.outputs.each { it.outputFileName = fileName }
 		}
 
-		javaCompileOptions {
-			annotationProcessorOptions {
-				arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
-			}
-		}
+		ksp { arg("room.schemaLocation", "${projectDir}/schemas") }
 	}
 
 	buildTypes {
@@ -74,13 +72,17 @@ android {
 			getIsDefault().set(true)
 
 			signingConfig signingConfigs.debug
-			zipAlignEnabled false
+
 			debuggable true
 			minifyEnabled false
 			shrinkResources false
+
 			proguardFile 'proguard-project.txt'
+
 			applicationIdSuffix = debugAppSuffix
+
 			buildConfigField "String", "RUDDER_WRITE_KEY", RUDDER_DEBUG_WRITE_KEY
+
 			resValue "string", "truecaller_key", TRUECALLER_DEBUG_KEY
 			resValue "string", "maps_api_key", MAPS_API_DEBUG_KEY
 			resValue "string", "clevertap_id", CLEVERTAP_DEBUG_ID
@@ -90,13 +92,15 @@ android {
 		}
 		release {
 			signingConfig signingConfigs.release
-			zipAlignEnabled true
+
 			debuggable false
 			minifyEnabled true
 			shrinkResources true
-			ext.enableCrashlytics = true
+
 			proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+
 			buildConfigField "String", "RUDDER_WRITE_KEY", RUDDER_RELEASE_WRITE_KEY
+
 			resValue "string", "truecaller_key", TRUECALLER_RELEASE_KEY
 			resValue "string", "maps_api_key", MAPS_API_RELEASE_KEY
 			resValue "string", "clevertap_id", CLEVERTAP_RELEASE_ID
@@ -105,17 +109,19 @@ android {
 			resValue "string", "xiaomi_app_id", XIAOMI_APP_ID
 		}
 		benchmark {
-
 			initWith release
+
 			signingConfig signingConfigs.debug
+
 			matchingFallbacks = ['release']
 		}
 	}
 
-	flavorDimensions "environment"
+	flavorDimensions = ["environment"]
 	productFlavors {
 		production {
 			dimension "environment"
+
 			dependencies {
 				implementation project(':app-update-playstore')
 			}
@@ -123,6 +129,7 @@ android {
 		internal { dimension "environment" }
 		normal {
 			dimension "environment"
+
 			dependencies {
 				implementation project(':app-update-playstore')
 			}
@@ -139,19 +146,20 @@ android {
 			}
 
 			proguardFiles 'devrelease-proguard-rules.pro'
-
-			buildConfigField("boolean", "ENABLE_VARYS", "true")
 		}
 		beta {
 			dimension "environment"
+
 			dependencies {
 				implementation project(':app-update-playstore')
 			}
 		}
 		lit {
 			dimension "environment"
+
 			// For Paan APK
 			applicationId = litApplicationId
+
 			dependencies {
 				implementation project(':app-update-nonplaystore')
 			}
@@ -163,7 +171,7 @@ dependencies {
 	// Dependency Management
 	implementation platform(project(':dependency-management'))
 
-	// Lint
+	// Linting
 	lintChecks project(':lint-rules')
 
 	// Internal Libraries
@@ -171,122 +179,112 @@ dependencies {
 	implementation project(':preferences')
 	implementation project(':app-update-core')
 	implementation project(':device-performance-manager')
-
-	implementation project(':quick-delivery-sdk')
 	implementation project(':blinkit-analytics')
 	implementation project(':blinkit-commons-kit')
 	implementation project(':common-widgetized-ui-kit')
-	implementation(name: 'droid-flux', ext: 'aar')
-	implementation(name: 'MiPush_SDK_Client_5_1_5-G_3rd', ext: 'aar')
-	implementation 'com.google.firebase:firebase-config-ktx:21.2.1'
+	implementation project(':quick-delivery-sdk')
+
+	// AARs
+	implementation(group: '', name: 'droid-flux', version: '', ext: 'aar')
+	implementation(group: '', name: 'MiPush_SDK_Client_5_1_5-G_3rd', version: '', ext: 'aar')
+
+	// Logging
+	implementation "com.jakewharton.timber:timber"
 
 	// Core
-	implementation "androidx.core:core-ktx:${rootConfiguration.androidxCoreVersion}"
-	implementation "androidx.legacy:legacy-support-v4:${rootConfiguration.legacySupportVersion}"
-	implementation "androidx.appcompat:appcompat:${rootConfiguration.appCompatVersion}"
-	implementation "androidx.fragment:fragment-ktx:${rootConfiguration.fragmentVersion}"
+	implementation "androidx.core:core-ktx"
+	implementation "androidx.appcompat:appcompat"
+	implementation "androidx.fragment:fragment-ktx"
 
 	// Material UI
-	implementation "com.google.android.material:material:${rootConfiguration.materialVersion}"
-	implementation "androidx.constraintlayout:constraintlayout:${rootConfiguration.constraintLayoutVersion}"
-
-	// Room DB
-	implementation "androidx.room:room-ktx:${rootConfiguration.roomVersion}"
-	kapt "androidx.room:room-compiler:${rootConfiguration.roomVersion}"
-
-	// Lifecycle
-	implementation "androidx.lifecycle:lifecycle-livedata-ktx:${rootConfiguration.liveDataVersion}"
-	implementation "androidx.lifecycle:lifecycle-viewmodel-ktx:${rootConfiguration.lifecycleVersion}"
-	implementation "androidx.lifecycle:lifecycle-runtime-ktx:${rootConfiguration.lifecycleVersion}"
+	implementation "com.google.android.material:material"
+	implementation "androidx.constraintlayout:constraintlayout"
 
 	// Coroutines
-	implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:${rootConfiguration.kotlinxCoroutineVersion}"
+	implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android"
 
-	// Dagger Hilt
-	implementation "androidx.hilt:hilt-work:${rootConfiguration.hiltVersion}"
-	kapt "androidx.hilt:hilt-compiler:${rootConfiguration.hiltVersion}"
-	implementation "com.google.dagger:hilt-android:${rootConfiguration.hiltAndroidGradlePlugin}"
-	kapt "com.google.dagger:hilt-compiler:${rootConfiguration.hiltAndroidGradlePlugin}"
-
-	// Location & Maps
-	implementation "com.google.android.libraries.places:places:${rootConfiguration.placesVersion}"
-	implementation "com.google.android.gms:play-services-location:${rootConfiguration.locationVersion}"
-	implementation "com.google.android.gms:play-services-maps:${rootConfiguration.mapVersion}"
-
-	// Play Core
-	implementation "com.google.android.play:core:${rootConfiguration.playCorelibVersion}"
-
-	// Google Auth
-	implementation "com.google.android.gms:play-services-auth:${ANDROID_PLAY_SERVICES_AUTH_VERSION}"
-
-	// Install Referrer
-	implementation "com.android.installreferrer:installreferrer:${rootConfiguration.installReferrerVersion}"
+	// Lifecycle
+	implementation "androidx.lifecycle:lifecycle-livedata-ktx"
+	implementation "androidx.lifecycle:lifecycle-viewmodel-ktx"
+	implementation "androidx.lifecycle:lifecycle-runtime-ktx"
 
 	// Work Manager
-	implementation "androidx.work:work-runtime-ktx:${rootConfiguration.work_manager_version}"
+	implementation "androidx.work:work-runtime-ktx"
 
-	// Gson
-	implementation "com.google.code.gson:gson:${rootConfiguration.gsonVersion}"
+	// Networking
+	implementation "com.google.code.gson:gson"
+
+	// Database
+	implementation "androidx.room:room-ktx"
+	ksp "androidx.room:room-compiler:${getVersionForDependency("roomVersion")}"
+
+	// Custom Tabs
+	implementation "androidx.browser:browser"
+
+	// Dependency Injection
+	implementation "com.google.dagger:hilt-android"
+	kapt "com.google.dagger:hilt-compiler:${getVersionForDependency("hiltVersion")}"
+	implementation "androidx.hilt:hilt-work"
+	kapt "androidx.hilt:hilt-compiler:${getVersionForDependency("androidHiltVersion")}"
 
 	// Firebase Android SDKs mapped to Declared BoM version
-	implementation platform("com.google.firebase:firebase-bom:${rootConfiguration.firebaseBomVersion}")
+	implementation platform("com.google.firebase:firebase-bom")
 	implementation 'com.google.firebase:firebase-config-ktx'
-	implementation "com.google.firebase:firebase-core"
 	implementation "com.google.firebase:firebase-messaging"
 	implementation "com.google.firebase:firebase-config"
-	implementation "com.google.firebase:firebase-appindexing"
 	implementation 'com.google.firebase:firebase-crashlytics'
 	implementation 'com.google.firebase:firebase-analytics'
 	implementation 'com.google.firebase:firebase-perf-ktx'
 
-	// Timber
-	implementation "com.jakewharton.timber:timber:${rootConfiguration.timberVersion}"
+	// Installation
+	implementation "com.android.installreferrer:installreferrer"
+	implementation "com.appsflyer:af-android-sdk"
 
-	// TrueCaller
-	implementation "com.truecaller.android.sdk:truecaller-sdk:${rootConfiguration.trueCallerSdkVersion}"
-
-	// Clevertap
-	implementation "com.clevertap.android:clevertap-android-sdk:${rootConfiguration.cleverTapVersion}"
-
-	//AppFlyer
-	implementation "com.appsflyer:af-android-sdk:${rootConfiguration.appsFlyerVersion}"
-
-	// Rudder https://github.com/rudderlabs/rudder-sdk-android
-	implementation("com.rudderstack.android.sdk:core:${rootConfiguration.rudderVersion}") {
+	// Analytics
+	implementation("com.rudderstack.android.sdk:core") {
 		exclude group: 'com.google.code.gson', module: 'gson'
 	}
 
-	// Notification SDKs
-	implementation "com.clevertap.android:clevertap-xiaomi-sdk:${rootConfiguration.cleverTapXiaomiSdkVersion}"
-	implementation "com.clevertap.android:push-templates:${rootConfiguration.cleverTapPushTemplates}"
+	// Notifications
+	implementation "com.clevertap.android:clevertap-android-sdk"
+	implementation "com.clevertap.android:push-templates"
+	implementation "com.clevertap.android:clevertap-xiaomi-sdk"
 
-	// Chrome Custom Tabs
-	implementation "androidx.browser:browser:${rootConfiguration.browserVersion}"
+	// Google Play
+	implementation "com.google.android.play:app-update"
+	implementation "com.google.android.play:review"
+	implementation "com.google.android.gms:play-services-auth"
+	implementation "com.google.android.gms:play-services-location"
+	implementation "com.google.android.gms:play-services-maps"
+	implementation "com.google.android.libraries.places:places"
 
-	// Zomato Libs
-	implementation "com.zomato.kits:snippetlib-release:${rootConfiguration.atomicUiKitVersion}"
-	implementation "com.zomato.kits:atomicuikit-release:${rootConfiguration.atomicUiKitVersion}"
-	implementation "com.zomato.kits:sushilib-release:${rootConfiguration.sushiVersion}"
-	implementation "com.zomato.kits:imageloader-release:${rootConfiguration.imageLoaderVersion}"
-	implementation("com.zomato.kits:network-kit-release:${rootConfiguration.networkKitVersion}")
-	implementation "com.zomato.kits:zcommons-release:${rootConfiguration.zcommonsVersion}"
-	implementation "paymentsandroidsdk:paymentkit-release:${rootConfiguration.paymentSDK}"
-	implementation "com.zomato.kits:chatsdk-release:${rootConfiguration.chatSdkVersion}"
-	implementation "com.zomato.karma:karma-release:$rootConfiguration.karmaVersion"
-	debugImplementation "com.squareup.leakcanary:leakcanary-android:$rootConfiguration.leakCanaryVersion"
+	// Zomato
+	implementation "com.zomato.kits:imageloader-release"
+	implementation "com.zomato.kits:sushilib-release"
+	implementation "com.zomato.kits:zcommons-release"
+	implementation "com.zomato.kits:atomicuikit-release"
+	implementation "com.zomato.kits:snippetlib-release"
+	implementation "com.zomato.kits:network-kit-release"
+	implementation "com.zomato.kits:chatsdk-release"
+	implementation "com.zomato.karma:karma-release"
+	implementation "paymentsandroidsdk:ui-release"
+	implementation "paymentsandroidsdk:utility-release"
+	implementation "paymentsandroidsdk:paymentkit-release"
 
-	// Test Libs
-	testImplementation 'junit:junit:4.13.2'
-	androidTestImplementation("androidx.test.ext:junit:${rootConfiguration.jUnitExtVersion}")
-	androidTestImplementation("androidx.test.espresso:espresso-core:${rootConfiguration.espressoVersion}")
-	implementation("androidx.profileinstaller:profileinstaller:${rootConfiguration.profileInstallerVersion}")
+	// TrueCaller
+	implementation "com.truecaller.android.sdk:truecaller-sdk"
 
-	debugImplementation 'com.plutolib:pluto:2.1.3'
-	debugImplementation 'com.plutolib.plugins:exceptions:2.1.3'
-	debugImplementation 'com.plutolib.plugins:layout-inspector:2.1.3'
-	releaseImplementation 'com.plutolib:pluto-no-op:2.1.3'
-	releaseImplementation 'com.plutolib.plugins:exceptions-no-op:2.1.3'
-	releaseImplementation 'com.plutolib.plugins:layout-inspector-no-op:2.1.3'
+	// Benchmark
+	implementation "androidx.profileinstaller:profileinstaller"
+
+	// Dev Tools
+	debugImplementation "com.plutolib:pluto"
+	debugImplementation "com.plutolib.plugins:exceptions"
+	debugImplementation "com.plutolib.plugins:layout-inspector"
+	releaseImplementation "com.plutolib:pluto-no-op"
+	releaseImplementation "com.plutolib.plugins:exceptions-no-op"
+	releaseImplementation "com.plutolib.plugins:layout-inspector-no-op"
+	debugImplementation "com.squareup.leakcanary:leakcanary-android"
 }
 
 configurations.devImplementation {

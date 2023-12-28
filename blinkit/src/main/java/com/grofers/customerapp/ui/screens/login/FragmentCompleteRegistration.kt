@@ -7,6 +7,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Build.VERSION
+import android.os.Build.VERSION_CODES
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.telephony.TelephonyManager
@@ -22,6 +24,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.util.Supplier
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModelProvider
@@ -234,7 +237,9 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 		if (isSimPresent()) {
 			isReceiverRegistered = true
 			intentFilter.priority = HIGHEST_PRIORITY
-			parentActivity?.registerReceiver(smsListener, intentFilter)
+			parentActivity?.let { ctx ->
+				ContextCompat.registerReceiver(ctx, smsListener, intentFilter, ContextCompat.RECEIVER_EXPORTED)
+			}
 		}
 	}
 

@@ -1,152 +1,17 @@
-// Top-level build file where you can add configuration options common to all sub-projects/modules.
-buildscript {
-	ext.kotlin_version = '1.8.21'
-	ext.android_plugin_version = '7.4.2'
-	ext.firebasePluginVersion = '1.4.0'
-	ext.huaweiPlugin = '1.4.0.300'
-	ext.googleServicePlugin = '4.3.13'
-	ext.firebaseCrashlyticsGradle = '2.8.1'
-	ext.hiltAndroidGradlePlugin = '2.44'
-	ext.firebasePerfGradlePlugin = '1.4.1'
-	ext.junitPluginVersion = '1.8.2.0'
-	ext.projectPath = projectDir
-	ext.supportedDebugBuildResConfigs = providers.gradleProperty('supportedDebugBuildResConfigs').isPresent() ?
-		providers.gradleProperty('supportedDebugBuildResConfigs').get().split(",") :
-		null
-	repositories {
-		google()
-		mavenCentral()
-		jcenter()
-	}
-	dependencies {
-		classpath "com.android.tools.build:gradle:$android_plugin_version"
-		classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-		classpath "com.google.gms:google-services:$googleServicePlugin"
-		classpath "com.google.firebase:firebase-crashlytics-gradle:$firebaseCrashlyticsGradle"
-		classpath "com.google.dagger:hilt-android-gradle-plugin:$hiltAndroidGradlePlugin"
-		classpath "com.google.firebase:perf-plugin:$firebasePerfGradlePlugin"
-		classpath "de.mannodermaus.gradle.plugins:android-junit5:$junitPluginVersion"
-	}
+plugins {
+	id 'com.android.application' version '7.4.2' apply false
+	id 'com.android.library' version '7.4.2' apply false
+
+	id 'org.jetbrains.kotlin.android' version '1.8.21' apply false
+	id 'com.google.devtools.ksp' version '1.8.21-1.0.11' apply false
+
+	id 'com.google.gms.google-services' version '4.3.13' apply false
+	id 'com.google.firebase.crashlytics' version '2.9.1' apply false
+	id 'com.google.firebase.firebase-perf' version '1.4.1' apply false
+
+	id 'com.google.dagger.hilt.android' version '2.46.1' apply false
+
+	id 'de.mannodermaus.android-junit5' version '1.8.2.0' apply false
 }
 
-allprojects {
-	repositories {
-		google()
-		mavenCentral()
-		maven {
-			url "https://maven.pkg.github.com/Zomato/*"
-			credentials {
-				username = "Zomato"
-				password = System.getenv("READ_ARTIFACTS_TOKEN")
-			}
-		}
-		maven { url 'https://developer.huawei.com/repo/' }
-		maven { url 'https://jitpack.io' }
-		flatDir {
-			dirs 'libs'
-			dirs project(':blinkit-commons-kit').file('libs')
-			dirs project(':quick-delivery-sdk').file('libs')
-		}
-		jcenter()
-	}
-}
-
-subprojects {
-	afterEvaluate {
-		if (getPlugins().hasPlugin("android") || getPlugins().hasPlugin("android-library")) {
-			android {
-				compileSdk rootProject.ext.compileSdkVersion
-				defaultConfig {
-					minSdk rootProject.ext.minSdkVersion
-					targetSdk rootProject.ext.targetSdkVersion
-
-					resConfigs "en"
-
-					ndk { abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64" }
-				}
-
-				compileOptions {
-					sourceCompatibility JavaVersion.VERSION_11
-					targetCompatibility JavaVersion.VERSION_11
-				}
-			}
-		}
-		if (getPlugins().hasPlugin('kotlin-android')) android { kotlinOptions { jvmTarget = "11" } }
-		if (getPlugins().hasPlugin('kotlin-kapt')) kapt { useBuildCache true }
-	}
-}
-
-task clean(type: Delete) {
-	delete rootProject.buildDir
-}
-
-ext {
-	global_version_name = 'v0.1'
-	global_sdk_version = 001
-	compileSdkVersion = 33
-	minSdkVersion = 21
-	targetSdkVersion = 33
-	benchmarkMinSdkVersion = 24
-}
-
-ext {
-	firebaseBomVersion = '29.0.3'
-	work_manager_version = '2.7.1'
-	workManagerVersion = '2.7.1'
-	gsonVersion = '2.9.0'
-	scalarsVersion = '2.9.0'
-	fragmentVersion = '1.5.5'
-	appCompatVersion = '1.6.0'
-	androidxCoreVersion = '1.7.0' // don't update becuase of kotlin version dependency
-	materialVersion = '1.9.0'
-	recyclerViewVersion = '1.2.1'
-	kotlinStdLibVersion = '1.5.31'
-	flexboxLayoutVersion = '3.0.0'
-	constraintLayoutVersion = '2.1.4'
-	trueCallerSdkVersion = '2.7.0'
-	browserVersion = '1.4.0'
-	exoPlayer2Version = '2.16.1'
-	locationVersion = '21.0.1'
-	legacySupportVersion = '1.0.0'
-	mapVersion = '18.1.0'
-	mapsUtilsVersion = '0.5'
-	roomVersion = '2.5.1'
-	lifecycleVersion = '2.4.1'
-	rudderVersion = '1.0.10'
-	cleverTapVersion = "5.2.0"
-	cleverTapPushTemplates = "1.1.0"
-	cleverTapXiaomiSdkVersion = "1.5.3"
-	branchVersion = '5.1.0'
-	placesVersion = '3.0.0'
-	gradleToolsVersion = '3.4.2'
-	paymentSDK = '3.3.0'
-	imageLoaderVersion = '1.5.2'
-	jumbo2Version = '2.4.7'
-	atomicUiKitVersion = '0.35.0.5'
-	networkKitVersion = '0.17.4'
-	chatSdkVersion = '0.20.8.2'
-	sushiVersion = '1.2.4'
-	leakCanaryVersion = '2.9.1'
-	zcommonsVersion = '0.9.2.2'
-	kotlinxCoroutineVersion = '1.6.4'
-	branchVersion = '5.1.0'
-	hiltVersion = '1.0.0'
-	timberVersion = '5.0.1'
-	installReferrerVersion = '2.2'
-	appsFlyerVersion = '6.3.2'
-	playCorelibVersion = '1.10.3'
-	androidCoreKtxVersion = '1.7.0'
-	liveDataVersion = '2.5.1'
-	karmaVersion = '0.0.3'
-	droidFluxVersion = '0.2.0'
-	lintVersion = '30.4.2' //  Lint Version is dependent of Gradle Plugin Version. If Gradle Plugin Version = X.Y.Z, then Lint Version = X+23.Y.Z.
-	locationKitVersion = '0.1.9.1'
-
-	jUnitVersion = '5.8.2'
-	mockkVersion = '1.13.2'
-
-	// profile
-	profileInstallerVersion = '1.3.1'
-	espressoVersion = '3.5.1'
-	jUnitExtVersion = '1.1.5'
-}
+apply from: project(':dependency-management').file('build-helper.gradle')

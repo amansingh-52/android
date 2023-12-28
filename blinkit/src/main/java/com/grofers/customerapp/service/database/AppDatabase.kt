@@ -21,7 +21,11 @@ import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import timber.log.Timber
 
-@Database(entities = [Address::class, CartItem::class, AeroBarCoolDownEntity::class], version = DB_VERSION, exportSchema = false)
+@Database(
+	entities = [Address::class, CartItem::class, AeroBarCoolDownEntity::class],
+	version = DB_VERSION,
+	exportSchema = true
+)
 abstract class AppDatabase: RoomDatabase() {
 
 	abstract fun recentSearchesDao(): RecentLocationSearchesDao
