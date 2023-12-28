@@ -15,6 +15,8 @@ import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
+import com.airbnb.lottie.Lottie
+import com.airbnb.lottie.LottieConfig
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.startSubTrace
@@ -88,6 +90,7 @@ import com.grofers.customerapp.common.deviceInfo.KarmaSdkBridgeImpl
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.devoptions.LeakCanaryInitializer
+import com.grofers.customerapp.network.lottiefetcher.BLottieNetworkFetcherImpl
 import com.grofers.customerapp.network.BlinkitNetworkCommunicator
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.ui.aerobar.AeroBar
@@ -140,6 +143,7 @@ import com.zomato.chatsdk.init.ZCommonsCommunicatorImpl
 import com.zomato.commons.common.CoreKitMainAppCommunicator
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
+import com.zomato.commons.network.HttpManager.createThirdPartyOkHttpClient
 import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.image.ZImageData
@@ -457,7 +461,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			override fun refreshAddress(address: Address, pageId: Int?) {
 				AddressUtils.updateAppLocation(
-					address,
+					address = address,
 					fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE,
 					pageId = pageId
 				)
@@ -631,6 +635,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			functionList.joinAll()
 		}
+		initLottieLib()
 	}
 
 	private fun initAnalyticsAndDependents() {
@@ -786,6 +791,12 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		AppIconUtil.initialize(this)
 	}
 
+	private fun initLottieLib() {
+		Lottie.initialize(
+			LottieConfig.Builder().setNetworkFetcher(BLottieNetworkFetcherImpl()).build()
+		)
+	}
+
 	private fun fetchFirebaseInstanceId() {
 		FirebaseAnalytics.getInstance(this).appInstanceId.addOnCompleteListener { task ->
 			if (task.isSuccessful) {
@@ -836,7 +847,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		}
 	}
 
-	override fun getOkHttpClient(): OkHttpClient = OkHttpClient.Builder().addInterceptor(ImageInterceptor()).build()
+	override fun getOkHttpClient(): OkHttpClient =
+		createThirdPartyOkHttpClient(NetworkConstants.BLINKIT_CDN_TAG, listOf(ImageInterceptor()))
 
 	override fun getCrossFadeConfig(): CrossFadeConfig = CrossFadeConfig(true, 400)
 
