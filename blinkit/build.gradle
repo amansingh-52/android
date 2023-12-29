@@ -286,8 +286,8 @@ dependencies {
 	releaseImplementation "com.plutolib.plugins:layout-inspector-no-op"
 	debugImplementation "com.squareup.leakcanary:leakcanary-android"
 
-	// Testing, TODO @karan versioning need to be checked once
-	androidTestImplementation "androidx.test.ext:junit-ktx:${getVersionForDependency("jUnitExtVersion")}"
+	// Testing
+	debugImplementation "androidx.test.ext:junit-ktx"
 }
 
 configurations.devImplementation {
