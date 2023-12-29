@@ -15,6 +15,8 @@ import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
 import androidx.work.WorkManager
+import com.airbnb.lottie.Lottie
+import com.airbnb.lottie.LottieConfig
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.startSubTrace
@@ -50,6 +52,7 @@ import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionTyp
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.OPEN_LOGIN
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.SESSION_LOCATION_REFRESH
 import com.blinkit.blinkitCommonsKit.utils.extensions.runCatchingWithLog
+import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.blinkit.blinkitCommonsKit.utils.helpers.AppForegroundTriggerManager
 import com.blinkit.blinkitCommonsKit.utils.helpers.AppStateManager
@@ -80,21 +83,20 @@ import com.grofers.customerapp.base.fcm.ClevertapManager
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.SharedPrefsKeys
 import com.grofers.customerapp.common.EventConstants
-import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.deviceInfo.KarmaSdkBridgeImpl
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
-import com.grofers.customerapp.common.logoutCall.AppLogout
-import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.devoptions.LeakCanaryInitializer
+import com.grofers.customerapp.network.lottiefetcher.BLottieNetworkFetcherImpl
 import com.grofers.customerapp.network.BlinkitNetworkCommunicator
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarApiData
 import com.grofers.customerapp.ui.aerobar.AeroBarData
+import com.grofers.customerapp.ui.aerobar.v2.AeroBarV2
 import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarCacheHelper
 import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarHelperV2
 import com.grofers.customerapp.ui.nitroerroroverlay.NitroOverlayHelper
@@ -123,6 +125,9 @@ import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDataModel
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
+import com.grofers.quickdelivery.config.ConfigCall
+import com.grofers.quickdelivery.config.constants.FetchConfigState
+import com.grofers.quickdelivery.config.userstate.AppUserState
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.database.cart.CartItem
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
@@ -138,6 +143,7 @@ import com.zomato.chatsdk.init.ZCommonsCommunicatorImpl
 import com.zomato.commons.common.CoreKitMainAppCommunicator
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
+import com.zomato.commons.network.HttpManager.createThirdPartyOkHttpClient
 import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.image.ZImageData
@@ -286,12 +292,11 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null)
 
 			override suspend fun fetchAccessToken(): String? {
-				AppLogout.logoutUser(false)
+				AppUserState.logoutUser(false)
 
 				withContext(Dispatchers.Main) {
-
 					openHomeScreen(
-						QuickDeliveryLib.stackManager.peekRunningActivity()?.get() , params = hashMapOf(
+						QuickDeliveryLib.stackManager.peekRunningActivity()?.get(), params = hashMapOf(
 							OPEN_LOGIN to true, SESSION_LOCATION_REFRESH to true
 						), shouldOpenInNewTask = false
 					)
@@ -314,9 +319,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				context: Context, addressSelectionType: AddressSelectionType, screenSource: SearchAddressScreenSource?
 			) {
 				AddressUtils.openSearchAddressScreenFromDeeplink(
-					context,
-					addressSelectionType,
-					screenSource ?: DEFAULT_SCREEN
+					context, addressSelectionType, screenSource ?: DEFAULT_SCREEN
 				)
 			}
 
@@ -370,21 +373,11 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			override fun getDeviceInfoDefaultStringValue(): String = DeviceInfo.DEFAULT
 
 			override fun openHomeScreen(
-				context: Context?,
-				params: Map<String, Any>,
-				shouldClearTask: Boolean,
-				shouldOpenInNewTask: Boolean
+				context: Context?, params: Map<String, Any>, shouldClearTask: Boolean, shouldOpenInNewTask: Boolean
 			) {
 				context?.startActivity(Intent(context, HomeActivity::class.java).apply {
-
-					if(shouldOpenInNewTask) {
-						flags = Intent.FLAG_ACTIVITY_NEW_TASK
-					}
-
-					if (shouldClearTask) {
-						addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
-					}
-
+					if (shouldOpenInNewTask) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+					if (shouldClearTask) addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
 					putExtra(CommonLib.BundleConstants.QUERY_PARAMS, HashMap(params))
 				})
 			}
@@ -408,12 +401,12 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			}
 
 			override fun openProfileScreen(context: Context?) {
-				context?.let { DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.PROFILE.toDeeplink()) }
+				context?.let { DeeplinkHelper.handleDeeplinkActionData(it, BlinkitPageConstant.PROFILE.toDeeplink()) }
 			}
 
 			override fun openAboutUsScreen(context: Context?) {
 				context?.let {
-					DeeplinkHelper().handleDeeplinkActionData(it, BlinkitPageConstant.ABOUT_US.toDeeplink())
+					DeeplinkHelper.handleDeeplinkActionData(it, BlinkitPageConstant.ABOUT_US.toDeeplink())
 				}
 			}
 
@@ -455,7 +448,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			override fun isNonDismissibleAeroBarVisible(): Boolean = AeroBarHelperV2.isNonDismissibleAeroBarVisible
 
 			override fun getInAppUpdateConfigFromSdk(): InAppUpdateConfigData? =
-				ConfigCall.getAppPrimaryConfigData?.extractInAppUpdateConfigData()
+				ConfigCall.primaryConfigResponse?.extractInAppUpdateConfigData()
 
 			override fun onPermissionInteracted(permissionType: PermissionType, isPermissionGranted: Boolean) {
 				when (permissionType) {
@@ -467,7 +460,11 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			}
 
 			override fun refreshAddress(address: Address, pageId: Int?) {
-				AddressUtils.updateAppLocation(address, fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE, pageId = pageId)
+				AddressUtils.updateAppLocation(
+					address = address,
+					fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE,
+					pageId = pageId
+				)
 			}
 
 			override fun isNewRuleSetEvaluatorEnabled() = remoteConfigUtils.isNewRuleSetEvaluatorEnabled()
@@ -481,14 +478,27 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 				Utils.trackAppLaunchFromProcessDeath(activity.componentName.shortClassName)
 				activity.finish()
-				openHomeScreen(
-					applicationContext, hashMapOf(SESSION_LOCATION_REFRESH to true), true
-				)
+				openHomeScreen(applicationContext, hashMapOf(SESSION_LOCATION_REFRESH to true), true)
 
 				return true
 			}
 
-			override suspend fun logoutUser(): Boolean = AppLogout.logoutUser(false)
+			override suspend fun logoutUser(): Boolean = AppUserState.logoutUser(false)
+
+			override suspend fun doOnLogout() {
+				PreferencesManager.removeNow(LocationHelper.CURRENT_ADDRESS_ID)
+				withContext(Dispatchers.Main) {
+					AeroBar.removeAerobarAndNotify()
+					AeroBarV2.clearAllAerobarAndObservables()
+					ChatSdk.resetChatSdk()
+				}
+			}
+
+			override fun handleDeeplink(context: Context?, deeplink: String?, extraParams: Map<String, Any>?) {
+				safeLet(context, deeplink) { ctx, link ->
+					DeeplinkHelper.handleDeeplinkActionData(ctx, link, extraParams)
+				}
+			}
 		}
 	}
 
@@ -625,6 +635,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			functionList.joinAll()
 		}
+		initLottieLib()
 	}
 
 	private fun initAnalyticsAndDependents() {
@@ -780,6 +791,12 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		AppIconUtil.initialize(this)
 	}
 
+	private fun initLottieLib() {
+		Lottie.initialize(
+			LottieConfig.Builder().setNetworkFetcher(BLottieNetworkFetcherImpl()).build()
+		)
+	}
+
 	private fun fetchFirebaseInstanceId() {
 		FirebaseAnalytics.getInstance(this).appInstanceId.addOnCompleteListener { task ->
 			if (task.isSuccessful) {
@@ -830,7 +847,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		}
 	}
 
-	override fun getOkHttpClient(): OkHttpClient = OkHttpClient.Builder().addInterceptor(ImageInterceptor()).build()
+	override fun getOkHttpClient(): OkHttpClient =
+		createThirdPartyOkHttpClient(NetworkConstants.BLINKIT_CDN_TAG, listOf(ImageInterceptor()))
 
 	override fun getCrossFadeConfig(): CrossFadeConfig = CrossFadeConfig(true, 400)
 

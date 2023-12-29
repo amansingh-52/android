@@ -43,20 +43,6 @@ abstract class BaseLocationActivity<VB: ViewBinding>: BaseActivity<VB>(), Notice
 	private var locationConfigs: LocationConfigs? = null
 	private var lastShowRprStatus: Boolean = false
 
-	override fun onStart() {
-		if (mGoogleApiClient != null) {
-			mGoogleApiClient?.connect()
-		}
-		super.onStart()
-	}
-
-	override fun onStop() {
-		if (mGoogleApiClient != null && mGoogleApiClient?.isConnected == true) {
-			mGoogleApiClient?.disconnect()
-		}
-		super.onStop()
-	}
-
 	override fun onPostResume() {
 		super.onPostResume()
 		when (locationPermissionState) {

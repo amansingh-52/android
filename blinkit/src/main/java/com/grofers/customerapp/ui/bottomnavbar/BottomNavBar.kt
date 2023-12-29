@@ -52,7 +52,7 @@ class BottomNavBar @JvmOverloads constructor(
 		orientation = HORIZONTAL
 	}
 
-	override fun dispatchDraw(canvas: Canvas?) {
+	override fun dispatchDraw(canvas: Canvas) {
 		super.dispatchDraw(canvas)
 		if (childCount > 0) {
 			isDrawn.value = true

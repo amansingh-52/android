@@ -11,8 +11,6 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextItemData
 import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemRendererData
 import com.grofers.blinkitanalytics.base.BaseTrackingData
 import com.grofers.customerapp.BuildConfig
-import com.grofers.customerapp.common.configcall.ConfigCall
-import com.grofers.customerapp.common.configcall.ConfigCall.SHOW_FAVOURITES
 import com.grofers.customerapp.ui.screens.profile.models.ProfileBottomSection
 import com.grofers.customerapp.ui.screens.profile.models.ProfileListingItem
 import com.grofers.customerapp.ui.screens.profile.models.ProfileListingSectionData
@@ -25,6 +23,9 @@ import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment.Companio
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.base.tracking.SnippetTrackingMeta
+import com.grofers.quickdelivery.config.ConfigCall
+import com.grofers.quickdelivery.config.response.PrimaryConfigResponse
+import com.grofers.quickdelivery.config.response.isFeatureEnabled
 import com.grofers.quickdelivery.ui.UniversalTransformer
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.annotations.ColorName
@@ -43,7 +44,6 @@ import com.zomato.ui.lib.data.listing.TextTagItemData
 
 class CurateProfileData { companion object {
 
-	private val featureListToCheck = listOf(SHOW_FAVOURITES)
 	private const val FAVOURITE_DEEPLINK =
 		"grofers://collection-products?collection_id=my_list&my_list_variation=favourites&requires_login=true"
 }
@@ -108,25 +108,18 @@ class CurateProfileData { companion object {
 	}
 
 	private fun getTextListingData(): Collection<UniversalRvData>? {
-		featureListToCheck.forEach {
-			val textList = mutableListOf<TextListingData>()
-			if (ConfigCall.getAppPrimaryConfigData?.enabledFeatures?.contains(it) == true) {
-				when (it) {
-					SHOW_FAVOURITES -> {
-						textList.add(
-							TextListingData(
-								TextData(ITEM_YOUR_FAVOURITE),
-								IconData(ResourceUtils.getString(com.grofers.customerapp.R.string.qd_favourite_icon)),
-								null,
-								ActionItemData(actionData = BlinkitDeeplinkActionData(FAVOURITE_DEEPLINK)),
-								null
-							)
-						)
-					}
-				}
-			}
-			return textList
+		if (ConfigCall.primaryConfigResponse.isFeatureEnabled(PrimaryConfigResponse.SHOW_FAVOURITES)) {
+			return listOf(
+				TextListingData(
+					TextData(ITEM_YOUR_FAVOURITE),
+					IconData(ResourceUtils.getString(com.grofers.customerapp.R.string.qd_favourite_icon)),
+					null,
+					ActionItemData(actionData = BlinkitDeeplinkActionData(FAVOURITE_DEEPLINK)),
+					null
+				)
+			)
 		}
+
 		return null
 	}
 

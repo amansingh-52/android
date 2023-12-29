@@ -17,8 +17,6 @@ object Constants {
 	const val PAYLOAD_ORDER_ID = "order_id"
 	const val PAYLOAD_CART_ID = "cart_id"
 	const val FLOWTYPE_VALUE = "support"
-	const val APP_INDEXING_WORKER = "AppIndexingWorker"
-	const val ACCOUNT_UPDATE_WORKER = "AccountUpdateWorker"
 	const val REGISTRATION_WORKER = "RegistrationWorker"
 	const val IP_ADDRESS = "ip_address"
 	const val FIREBASE_APP_INSTANCE_ID = "firebase_app_instance_id"

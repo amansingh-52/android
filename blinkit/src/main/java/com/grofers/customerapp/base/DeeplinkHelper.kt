@@ -31,7 +31,7 @@ import com.grofers.quickdelivery.init.QuickDeliveryLib
 
 const val DEEPLINK_MODEL = "model"
 
-class DeeplinkHelper {
+object DeeplinkHelper {
 
 	fun handleDeeplinkActionData(
 		context: Context, deeplink: String, extraParams: Map<String, Any>? = null

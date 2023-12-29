@@ -61,7 +61,7 @@ class ProfileRepository @Inject constructor(private val remoteConfigUtils: Remot
 
 	private fun getReferralBanner(): UniversalRvData {
 		return ImageTextSnippetDataType13(
-			image = ProfileBanner.referralProperties?.image?.let { it1 ->
+			imageData = ProfileBanner.referralProperties?.image?.let { it1 ->
 				ImageData(
 					url = it1, aspectRatio = 3.82f
 				)

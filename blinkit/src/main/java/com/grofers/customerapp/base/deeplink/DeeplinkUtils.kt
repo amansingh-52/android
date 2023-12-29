@@ -1,12 +1,16 @@
 package com.grofers.customerapp.base.deeplink
 
+import android.content.Intent
 import android.net.Uri
 import android.text.TextUtils
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
+import com.grofers.customerapp.R.string
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
+import com.grofers.customerapp.utils.Utils.getDeeplinkString
 import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper.trackDeeplinkFailure
+import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.isNullOrEmpty
 import com.zomato.ui.atomiclib.utils.getSafely
 import timber.log.Timber
@@ -98,6 +102,12 @@ object DeeplinkUtils {
 		val builder = getBasicURIBuilder()
 		builder.authority(PageConstant.HOME)
 		return builder.build()
+	}
+
+	fun Intent.isFromWeb() = this.getDeeplinkString()?.let {
+		Uri.parse(sanitizeUrl(it))?.scheme in listOf(
+			ResourceUtils.getString(string.scheme_http), ResourceUtils.getString(string.scheme_https)
+		)
 	}
 
 	private fun openDefaultUri(deepLink: String) :Uri {
