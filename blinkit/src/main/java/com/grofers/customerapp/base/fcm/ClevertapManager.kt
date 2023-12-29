@@ -22,6 +22,7 @@ import com.grofers.blinkitanalytics.events.models.EventConstants.Key.Clevertap.M
 import com.grofers.blinkitanalytics.events.models.EventConstants.Key.Clevertap.REMOTE_MESSAGE
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.BuildConfig
+import com.grofers.customerapp.base.fcm.BaseFcmService.Companion.CT_NOTIFICATION_TAG
 import com.grofers.customerapp.common.models.notification.NotificationChannels
 import com.grofers.customerapp.common.toStringMap
 import com.grofers.customerapp.utils.RemoteConfigUtils
@@ -163,7 +164,8 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 
 	private fun handlePushAmpNotifications(payload: Bundle?) {
 		try {
-			payload?.toStringMap()?.let {
+			payload?.toStringMap()?.toMutableMap()?.let {
+				it[CT_NOTIFICATION_TAG] = CT_NOTIFICATION_TAG
 				checkAndHandleNotification(payload = it)
 			}
 		} catch (e: Exception) {

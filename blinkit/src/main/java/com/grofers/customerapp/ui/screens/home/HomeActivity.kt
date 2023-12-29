@@ -50,6 +50,7 @@ import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.PromptType
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
+import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
 import com.blinkit.blinkitCommonsKit.store.volatileData.modifiers.OneTimeIdentifierModifier
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper.ViewCacheHelperData
@@ -101,6 +102,7 @@ import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
+import com.grofers.customerapp.base.fcm.NotificationUtil
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants
 import com.grofers.customerapp.common.CommonLib.SharedPrefsKeys.APP_LAUNCH_TO_FEED_RENDER_COUNT
@@ -144,6 +146,7 @@ import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.SplashListener
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
+import com.grofers.customerapp.utils.Utils.getDeeplinkSourceFromBundle
 import com.grofers.customerapp.utils.Utils.getDeeplinkString
 import com.grofers.customerapp.utils.Utils.setAppEntrySourceForHeaders
 import com.grofers.quickdelivery.base.action.ActionManager
@@ -271,7 +274,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			isAppRestartOnError = true
 			intentDeeplink = it.getString(BundleConstants.HOME_INTENT_DEEPLINK)
 		} ?: run {
-			intentDeeplink = intent.getDeeplinkString()
+			setIntentDeeplink()
 		}
 
 		intentDeeplink?.let {
@@ -279,7 +282,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.DEEPLINK.name)
 		} ?: Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.DEFAULT.name)
 
-		if (DeeplinkSourceManager.isFromNotification(intent)) {
+		if (NotificationUtil.isFromNotification(intent)) {
 			handleNotificationAnalytics(intentDeeplink)
 		}
 		if (!isThirdPartyDeeplink(intentDeeplink)) {
@@ -471,11 +474,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		this.intent = newIntent
 		super.onNewIntent(newIntent)
 
-		intentDeeplink = intent.getDeeplinkString()
+		setIntentDeeplink()
 
 		setAppEntrySourceForHeaders(intent)
 
-		if (DeeplinkSourceManager.isFromNotification(intent)) {
+		if (NotificationUtil.isFromNotification(intent)) {
 			handleNotificationAnalytics(intentDeeplink)
 		}
 		if (!isThirdPartyDeeplink(intentDeeplink)) {
@@ -931,6 +934,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			) == NotificationPermissionState.PERMISSION_PROMPT_NOT_SHOWN.name
 		}
 		return false
+	}
+
+	private fun setIntentDeeplink() {
+		KeyValueCacheUtils.setDeeplinkExternalSource(getDeeplinkSourceFromBundle(this, intent))
+		intentDeeplink = intent.getDeeplinkString()
 	}
 
 	private fun canPromptForLocationPermission(): Boolean {

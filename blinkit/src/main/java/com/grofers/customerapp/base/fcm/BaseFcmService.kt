@@ -179,6 +179,7 @@ abstract class BaseFcmService: FirebaseMessagingService() {
 		const val CT_NOTIFICATION_TITLE = "nt"
 		const val CT_NOTIFICATION_BODY = "nm"
 		const val CT_NOTIFICATION_DEEPLINK = "wzrk_dl"
+		const val CT_NOTIFICATION_TAG = "wzrk_pn"
 		const val CT_NOTIFICATION_CAMPAIGN_ID = "wzrk_id"
 		const val CAMPAIGN_ID = "campaign_id"
 

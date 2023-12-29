@@ -1,36 +1,36 @@
 package com.grofers.customerapp.base.deeplink
 
-import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
+import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils.removeKeyValueData
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
+import com.grofers.blinkitanalytics.events.models.EventConstants.Value.SOURCE_NAME
 import com.grofers.blinkitanalytics.identification.model.AcquisitionModel
-import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.toHashMap
 import com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME
 import com.grofers.customerapp.common.EventConstants as AppEventConstants
 
 object DeeplinkSourceManager {
 
-	const val DEEPLINK = "deeplink"
-
-	const val SOURCE = "source"
-	const val CAMPAIGN = "campaign"
-	const val MEDIUM = "medium"
+	private const val DEEPLINK = "deeplink"
+	private const val CAMPAIGN = "campaign"
 	private const val UTM_SOURCE = "utm_source"
 	private const val UTM_CAMPAIGN = "utm_campaign"
 	private const val UTM_MEDIUM = "utm_medium"
+	private const val TYPE = "type"
+	private const val PAYLOAD = "payload"
+	private const val NOTIFICATION_SENT_TS = "notification_sent_ts"
+	private const val SENT_TIMESTAMP = "sent_ts"
+	private const val NOTIFICATION_ID = "notification_id"
+	private const val NOTIFICATION_TYPE = "notification_type"
+	private const val URL = "url"
 
-	const val TYPE = "type"
-	const val PAYLOAD = "payload"
-	const val NOTIFICATION_SENT_TS = "notification_sent_ts"
-	const val SENT_TIMESTAMP = "sent_ts"
-	const val NOTIFICATION_ID = "notification_id"
-	const val NOTIFICATION_TYPE = "notification_type"
-	const val URL = "url"
+	private const val MEDIUM = "medium"
+	const val SOURCE = "source"
 
 	fun handleDeeplink(deeplinkUrl: String) {
 		val properties = HashMap<String, String>()
@@ -59,12 +59,10 @@ object DeeplinkSourceManager {
 		InteractionAnalytics.trackClick(properties)
 	}
 
-	fun isFromNotification(intent: Intent) = intent.getBooleanExtra(CommonLib.BundleConstants.FROM_NOTIFICATION, false)
-
-
 	private fun sendDeeplinkFiredEvent(properties: HashMap<String, String>) {
 		properties[EVENT_NAME] = EventConstants.Name.DEEPLINK_FIRED
 		InteractionAnalytics.trackAction(properties as HashMap<String, Any?>)
+		removeKeyValueData(SOURCE_NAME)
 	}
 
 	private fun addAndTrackDeeplinkSourceParams(deeplinkUri: Uri, properties: HashMap<String, String>) {
@@ -72,6 +70,7 @@ object DeeplinkSourceManager {
 		deeplinkUri.getQueryParameter(UTM_CAMPAIGN)?.let { properties[CAMPAIGN] = it }
 		deeplinkUri.getQueryParameter(UTM_MEDIUM)?.let { properties[MEDIUM] = it }
 		deeplinkUri.getQueryParameter(UTM_SOURCE)?.let { properties[SOURCE] = it }
+		KeyValueCacheUtils.getDeeplinkExternalSource()?.let { properties[SOURCE_NAME] = it }
 
 		updateAcquisitionParams(properties)
 
