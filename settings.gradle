@@ -68,7 +68,7 @@ includeLibs('quick-delivery-sdk/analyticsnotifier', 'analytics-notifier', 'libra
 includeLibs(
 	'quick-delivery-sdk/android-libs', null,
 
-	'dependency-management', 'base', 'network', 'preferences',
+	'dependency-management', 'network', 'preferences',
 )
 
 includeLibs('quick-delivery-sdk/android-libs/base', 'base', 'core',)
