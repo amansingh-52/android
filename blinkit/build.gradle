@@ -285,9 +285,6 @@ dependencies {
 	releaseImplementation "com.plutolib.plugins:exceptions-no-op"
 	releaseImplementation "com.plutolib.plugins:layout-inspector-no-op"
 	debugImplementation "com.squareup.leakcanary:leakcanary-android"
-
-	// Testing
-	debugImplementation "androidx.test.ext:junit-ktx"
 }
 
 configurations.devImplementation {
