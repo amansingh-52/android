@@ -263,6 +263,7 @@ dependencies {
 	implementation "com.zomato.kits:sushilib-release"
 	implementation "com.zomato.kits:zcommons-release"
 	implementation "com.zomato.kits:atomicuikit-release"
+	implementation "com.zomato.kits:zmediakit-release"
 	implementation "com.zomato.kits:snippetlib-release"
 	implementation "com.zomato.kits:network-kit-release"
 	implementation "com.zomato.kits:chatsdk-release"
