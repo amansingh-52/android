@@ -7,6 +7,7 @@ import com.blinkit.blinkitCommonsKit.models.base.QDBaseModel
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils.getDeleteAccountDeeplink
 import com.blinkit.blinkitCommonsKit.utils.extensions.convertToNonNullableMap
+import com.blinkit.blinkitCommonsKit.utils.extensions.getQueryParameters
 import com.blinkit.commonWidgetizedUiKit.ui.view.CwActivity
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.NotificationActivity
@@ -33,12 +34,7 @@ object BlinkitModelFetcher {
 	fun getModel(uriString: String, extraParams: Map<String, Any>? = null): QDBaseModel? {
 		val uri = Uri.parse(uriString)
 		val hostPage: String? = if (uri.host != BlinkitPageConstant.GROCERY) uri.host else uri.pathSegments.getSafely(0)
-		val queryParameters = uri.queryParameterNames.map {
-			Pair(it, uri.getQueryParameter(it) as Any)
-		}.toMap().convertToNonNullableMap().toMutableMap().apply {
-			extraParams?.let { putAll(it) }
-		}
-
+		val queryParameters = getQueryParameters(uri, extraParams)
 		CommonUtils.setPageToOpenPostLogin(null)
 
 		return getResolvedModel(hostPage, queryParameters, uriString, extraParams)
@@ -58,7 +54,10 @@ object BlinkitModelFetcher {
 		BlinkitPageConstant.SEARCH_ADDRESS -> SearchAddressActivity.getModel(queryParameters)
 		BlinkitPageConstant.NON_SERVICEABLE -> NonServiceableViewActivity.getModel()
 		BlinkitPageConstant.PROFILE -> ProfileActivity.getModel(queryParameters)
-		BlinkitPageConstant.DELETE_ACCOUNT_PRIVACY_PAGE -> CwActivity.getModel(getDeleteAccountDeeplink(hostPage),queryParameters)
+		BlinkitPageConstant.DELETE_ACCOUNT_PRIVACY_PAGE -> CwActivity.getModel(
+			getDeleteAccountDeeplink(hostPage),
+			queryParameters
+		)
 		BlinkitPageConstant.WEB_PAGE_FULL -> ChromeCustomTab.getWebPageModel(queryParameters)
 		BlinkitPageConstant.WEB_EXTERNAL -> ChromeCustomTab.getWebModel(queryParameters)
 		else -> null
