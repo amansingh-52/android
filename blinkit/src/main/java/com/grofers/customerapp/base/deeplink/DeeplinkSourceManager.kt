@@ -1,9 +1,8 @@
 package com.grofers.customerapp.base.deeplink
 
+import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
-import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils.removeKeyValueData
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
@@ -11,6 +10,7 @@ import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.events.models.EventConstants.Value.SOURCE_NAME
 import com.grofers.blinkitanalytics.identification.model.AcquisitionModel
 import com.grofers.customerapp.common.toHashMap
+import com.grofers.customerapp.utils.Utils.getDeeplinkSourceFromBundle
 import com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME
 import com.grofers.customerapp.common.EventConstants as AppEventConstants
 
@@ -32,9 +32,9 @@ object DeeplinkSourceManager {
 	private const val MEDIUM = "medium"
 	const val SOURCE = "source"
 
-	fun handleDeeplink(deeplinkUrl: String) {
+	fun handleDeeplink(intent: Intent?, deeplinkUrl: String) {
 		val properties = HashMap<String, String>()
-		addAndTrackDeeplinkSourceParams(Uri.parse(deeplinkUrl), properties)
+		addAndTrackDeeplinkSourceParams(Uri.parse(deeplinkUrl), properties, intent)
 		properties[DEEPLINK] = deeplinkUrl
 		sendDeeplinkFiredEvent(properties)
 	}
@@ -62,15 +62,18 @@ object DeeplinkSourceManager {
 	private fun sendDeeplinkFiredEvent(properties: HashMap<String, String>) {
 		properties[EVENT_NAME] = EventConstants.Name.DEEPLINK_FIRED
 		InteractionAnalytics.trackAction(properties as HashMap<String, Any?>)
-		removeKeyValueData(SOURCE_NAME)
 	}
 
-	private fun addAndTrackDeeplinkSourceParams(deeplinkUri: Uri, properties: HashMap<String, String>) {
+	private fun addAndTrackDeeplinkSourceParams(
+		deeplinkUri: Uri,
+		properties: HashMap<String, String>,
+		intent: Intent?
+	) {
 
 		deeplinkUri.getQueryParameter(UTM_CAMPAIGN)?.let { properties[CAMPAIGN] = it }
 		deeplinkUri.getQueryParameter(UTM_MEDIUM)?.let { properties[MEDIUM] = it }
 		deeplinkUri.getQueryParameter(UTM_SOURCE)?.let { properties[SOURCE] = it }
-		KeyValueCacheUtils.getDeeplinkExternalSource()?.let { properties[SOURCE_NAME] = it }
+		properties[SOURCE_NAME] = getDeeplinkSourceFromBundle(intent)
 
 		updateAcquisitionParams(properties)
 
