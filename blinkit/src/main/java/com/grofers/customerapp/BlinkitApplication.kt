@@ -117,6 +117,7 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
+import com.grofers.customerapp.utils.Utils.getDeeplinkSourceFromBundle
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
@@ -499,6 +500,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 					DeeplinkHelper.handleDeeplinkActionData(ctx, link, extraParams)
 				}
 			}
+
+			override fun getDeeplinkSource(intent: Intent?): String = getDeeplinkSourceFromBundle(intent)
 		}
 	}
 

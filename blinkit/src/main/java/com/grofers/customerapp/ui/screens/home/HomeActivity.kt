@@ -50,7 +50,6 @@ import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.PromptType
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
-import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
 import com.blinkit.blinkitCommonsKit.store.volatileData.modifiers.OneTimeIdentifierModifier
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper.ViewCacheHelperData
@@ -146,7 +145,6 @@ import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.SplashListener
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
-import com.grofers.customerapp.utils.Utils.getDeeplinkSourceFromBundle
 import com.grofers.customerapp.utils.Utils.getDeeplinkString
 import com.grofers.customerapp.utils.Utils.setAppEntrySourceForHeaders
 import com.grofers.quickdelivery.base.action.ActionManager
@@ -270,12 +268,10 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		GlobalAppStore
 			.getStore()
 			.dispatch(GlobalPaymentFlowActions.RequestPaymentClientCreation(PaymentServiceType.BLINKIT.value))
-		savedInstanceState?.let {
-			isAppRestartOnError = true
-			intentDeeplink = it.getString(BundleConstants.HOME_INTENT_DEEPLINK)
-		} ?: run {
-			setIntentDeeplink()
-		}
+
+		isAppRestartOnError = savedInstanceState != null
+
+		setIntentDeeplink(savedInstanceState)
 
 		intentDeeplink?.let {
 			Timber.i("App Launched with Deeplink $intentDeeplink")
@@ -418,7 +414,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	override fun isSkipCachedLocationUsage(): Boolean = false
 
 	//Checks if deeplink is from AppsFlyer
-	private fun isThirdPartyDeeplink(intentDeeplink: String?): Boolean = intentDeeplink.isAppFlyersLink(this)
+	private fun isThirdPartyDeeplink(intentDeeplink: String?): Boolean = intentDeeplink.isAppFlyersLink()
 
 	private fun handleAppsflyerAppLink() {
 		AppsFlyerLib.getInstance().performOnDeepLinking(intent, this)
@@ -428,12 +424,12 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 					Timber.i("Deep link found")
 				}
 				DeepLinkResult.Status.NOT_FOUND -> {
-					trackDeeplinkFailure(it.deepLink.toString())
+					trackDeeplinkFailure(it.deepLink.toString(), intent)
 					Timber.e(Throwable("Deep link not found : $it + $intentDeeplink"))
 					return@subscribeForDeepLink
 				}
 				else -> {
-					trackDeeplinkFailure(it.deepLink.toString())
+					trackDeeplinkFailure(it.deepLink.toString(), intent)
 					Timber.tag("Appsflyer Error").e(DeeplinkException(it.error.name))
 					return@subscribeForDeepLink
 				}
@@ -453,7 +449,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 					}
 				}
 			} catch (e: java.lang.Exception) {
-				trackDeeplinkFailure(it.deepLink.toString())
+				trackDeeplinkFailure(it.deepLink.toString(), intent)
 				Timber.e(Throwable("Appsflyer DeepLink object parsing error : ${e.message}"))
 				return@subscribeForDeepLink
 			}
@@ -936,9 +932,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		return false
 	}
 
-	private fun setIntentDeeplink() {
-		KeyValueCacheUtils.setDeeplinkExternalSource(getDeeplinkSourceFromBundle(this, intent))
-		intentDeeplink = intent.getDeeplinkString()
+	private fun setIntentDeeplink(savedInstanceState: Bundle? = null) {
+		intentDeeplink = savedInstanceState?.getString(BundleConstants.HOME_INTENT_DEEPLINK) ?: intent.getDeeplinkString()
 	}
 
 	private fun canPromptForLocationPermission(): Boolean {
@@ -1057,7 +1052,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			var parsedDeepLinkFromWeb = ""
 			var uri = Uri.parse(DeeplinkUtils.sanitizeUrl(updatedDeeplink))
 			if (uri.scheme == getString(R.string.scheme_http) || uri.scheme == getString(R.string.scheme_https)) {
-				uri = DeeplinkUtils.convertWebToAppLink(updatedDeeplink)
+				uri = DeeplinkUtils.convertWebToAppLink(intent, updatedDeeplink)
 				processedDeeplink = uri.toString()
 				parsedDeepLinkFromWeb = uri.toString()
 			}
@@ -1073,7 +1068,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				PreferencesManager.putString(BundleConstants.DEEPLINK_TYPE, uri.host)
 			}
 
-			processedDeeplink?.let { DeeplinkSourceManager.handleDeeplink(it) }
+			processedDeeplink?.let { DeeplinkSourceManager.handleDeeplink(intent, it) }
 		}
 	}
 

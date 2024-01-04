@@ -80,12 +80,12 @@ private fun requiresInternet(): Constraints {
 	return Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
 }
 
-fun String?.isAppFlyersLink(context: Context?): Boolean {
+fun String?.isAppFlyersLink(): Boolean {
 	if (this == null) return false
 
 	val uri = Uri.parse(this)
 	val host = uri.host
-	val appsFlyerHostArray = context?.resources?.getStringArray(R.array.host_apps_flyer_app_links)
+	val appsFlyerHostArray = BlinkitApplication.getApplicationContext().resources?.getStringArray(R.array.host_apps_flyer_app_links)
 	return appsFlyerHostArray?.contains(host) ?: false
 }
 

@@ -1,7 +1,6 @@
 package com.grofers.customerapp.utils
 
 import android.app.Activity
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -28,6 +27,7 @@ import com.grofers.customerapp.ui.screens.splash.SplashActivity
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.init.QuickDeliveryLib
+import com.zomato.ui.atomiclib.utils.activity
 
 object Utils {
 
@@ -129,8 +129,8 @@ object Utils {
 	}
 
 	@DeeplinkSource
-	fun getDeeplinkSourceFromBundle(context: Context?, intent: Intent?) = when {
-		intent?.getDeeplinkString().isAppFlyersLink(context) -> DeeplinkSource.APPSFLYER
+	fun getDeeplinkSourceFromBundle(intent: Intent?): String = when {
+		intent?.getDeeplinkString().isAppFlyersLink() -> DeeplinkSource.APPSFLYER
 		CleverTapAPI.getNotificationInfo(intent?.extras).fromCleverTap -> DeeplinkSource.CLEVERTAP
 		NotificationUtil.isFromNotification(intent) -> DeeplinkSource.FIREBASE
 		intent?.isFromWeb() == true -> DeeplinkSource.WEB
