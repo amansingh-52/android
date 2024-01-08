@@ -8,9 +8,9 @@ import androidx.core.util.Supplier
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
-import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateLoaderButtonData
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource.ADD_ADDRESS_WITH_REFRESH
 import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
@@ -24,8 +24,6 @@ import com.grofers.customerapp.R.string
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
 import com.grofers.customerapp.common.EventConstants
-import com.grofers.customerapp.common.configcall.ConfigCall
-import com.grofers.customerapp.common.configcall.ConfigCall.FAR_AWAY_FLOW_PROFILE
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.FragmentUserAddressesBinding
@@ -44,6 +42,9 @@ import com.grofers.customerapp.utils.AddressUtils.getFarAwayAddressPromptAction
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.action.blinkitaction.OpenMapActionData
+import com.grofers.quickdelivery.config.ConfigCall
+import com.grofers.quickdelivery.config.response.PrimaryConfigResponse
+import com.grofers.quickdelivery.config.response.isFeatureEnabled
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.ui.atomiclib.data.action.ActionItemData
@@ -313,7 +314,5 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 	}
 
 	private fun shouldShowFarAwayPrompt() =
-		LocationHelper.getCurrentAddressId() != -1 && ConfigCall.getAppPrimaryConfigData?.enabledFeatures?.contains(
-			FAR_AWAY_FLOW_PROFILE
-		) == true
+		ConfigCall.primaryConfigResponse.isFeatureEnabled(PrimaryConfigResponse.FAR_AWAY_FLOW_PROFILE) && LocationHelper.getCurrentAddressId() != -1
 }

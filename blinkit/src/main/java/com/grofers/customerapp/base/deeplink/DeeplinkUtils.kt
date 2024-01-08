@@ -1,12 +1,16 @@
 package com.grofers.customerapp.base.deeplink
 
+import android.content.Intent
 import android.net.Uri
 import android.text.TextUtils
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
+import com.grofers.customerapp.R.string
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
+import com.grofers.customerapp.utils.Utils.getDeeplinkString
 import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper.trackDeeplinkFailure
+import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.isNullOrEmpty
 import com.zomato.ui.atomiclib.utils.getSafely
 import timber.log.Timber
@@ -39,7 +43,7 @@ object DeeplinkUtils {
 
 	//https://grofers.atlassian.net/browse/CUST-986 this story is for converting web links to grofers/blinkit schema link
 	@JvmStatic
-	fun convertWebToAppLink(deepLink: String): Uri {
+	fun convertWebToAppLink(intent: Intent?, deepLink: String): Uri {
 		return Uri.parse(deepLink)?.let { webUri ->
 			val pathList = webUri.pathSegments
 
@@ -88,10 +92,10 @@ object DeeplinkUtils {
 					getWebFullUri(webUri)
 				}
 				else -> {
-					openDefaultUri(deepLink)
+					openDefaultUri(deepLink, intent)
 				}
 			}
-		} ?: openDefaultUri(deepLink)
+		} ?: openDefaultUri(deepLink, intent)
 	}
 
 	fun getUriForHome(): Uri {
@@ -100,8 +104,14 @@ object DeeplinkUtils {
 		return builder.build()
 	}
 
-	private fun openDefaultUri(deepLink: String) :Uri {
-		trackDeeplinkFailure(deepLink)
+	fun Intent.isFromWeb() = this.getDeeplinkString()?.let {
+		Uri.parse(sanitizeUrl(it))?.scheme in listOf(
+			ResourceUtils.getString(string.scheme_http), ResourceUtils.getString(string.scheme_https)
+		)
+	}
+
+	private fun openDefaultUri(deepLink: String, intent: Intent?) :Uri {
+		trackDeeplinkFailure(deepLink, intent)
 		return getUriForHome()
 	}
 	private fun isLinkSupportedForWebFull(pathList: List<String>?): Boolean {

@@ -3,8 +3,8 @@ package com.grofers.customerapp.ui.screens.home
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
@@ -13,20 +13,21 @@ import com.blinkit.blinkitCommonsKit.base.viewmodel.interfaces.IScreenTypeProvid
 import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
+import com.blinkit.blinkitCommonsKit.utils.DateTimeUtil
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppRefresh
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState.TRIGGERED
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.models.AppRefreshData
-import com.blinkit.blinkitCommonsKit.utils.DateTimeUtil
 import com.google.gson.Gson
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.configcall.ConfigCall
-import com.grofers.customerapp.common.models.application.FetchConfigState
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarHelperV2
 import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarData
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.config.ConfigCall
+import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.service.store.informationStripRuleset.actions.InformationStripRulesAction
 import com.zomato.commons.common.SingleLiveEvent
 import com.zomato.ui.atomiclib.data.action.ActionItemData
@@ -67,17 +68,16 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider 
 	private var isLocationRequestedInThisSession = false
 
 	fun fetchFeedAndConfigs(
-        fetchConfigState: FetchConfigState,
-        selectedAddress: Address?,
+		fetchConfigState: FetchConfigState, selectedAddress: Address?,
 	) {
 		viewModelScope.launch(apiCoroutineContext) {
 			viewModelScope.launch(apiCoroutineContext) {
-				ConfigCall.fetchPrimaryConfigAndFeed(fetchConfigState, selectedAddress)
+				ConfigCall.fetchPrimaryConfigAndFeed(
+					fetchConfigState, selectedAddress
+				) { LocationHelper.saveAddress(it) }
 			}
 			viewModelScope.launch(apiCoroutineContext) {
-				ConfigCall.fetchSecondaryConfig(
-					fetchConfigState, PreferencesManager.get(CommonLib.SharedPrefsKeys.OFFER_ZONE_LAST_VISIT_TS, "0")
-				)
+				ConfigCall.fetchSecondaryConfig(fetchConfigState)
 			}
 		}
 	}

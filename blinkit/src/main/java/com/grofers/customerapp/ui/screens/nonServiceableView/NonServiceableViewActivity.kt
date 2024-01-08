@@ -6,10 +6,10 @@ import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
-import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.databinding.ActivityNonServiceViewBinding
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.quickdelivery.base.ViewBindingActivity
+import com.grofers.quickdelivery.config.ConfigCall
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.io.Serializable
@@ -27,7 +27,7 @@ class NonServiceableViewActivity: ViewBindingActivity<ActivityNonServiceViewBind
 		)
 
 		lifecycleScope.launch {
-			ConfigCall.getAppConfigRefreshFlow().collectLatest {
+			ConfigCall.primaryConfigFlow.collectLatest {
 				if (it?.first?.isServiceArea == true) finish()
 			}
 		}

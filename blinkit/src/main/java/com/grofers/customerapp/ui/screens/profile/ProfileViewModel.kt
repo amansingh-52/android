@@ -8,8 +8,8 @@ import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseRvDataHolderImpl
 import com.blinkit.blinkitCommonsKit.models.LocationAndAddress
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
-import com.grofers.customerapp.common.logoutCall.AppLogout
 import com.grofers.customerapp.ui.screens.profile.models.ProfileResponse
+import com.grofers.quickdelivery.config.userstate.AppUserState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -43,12 +43,11 @@ class ProfileViewModel @Inject constructor(
 
 	fun fetchLogoutResponse(shouldLogoutFromAllDevices: Boolean = false) {
 		viewModelScope.launch(exceptionLoggingCoroutineContext) {
-			val state = AppLogout.logoutUser(shouldLogoutFromAllDevices = shouldLogoutFromAllDevices)
+			val state = AppUserState.logoutUser(shouldLogoutFromAllDevices = shouldLogoutFromAllDevices)
 			_isUserLogoutSuccess.postValue(state)
 			_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
 		}
 	}
 
 	override fun getScreenType(): ScreenType = ScreenType.Profile
-
 }

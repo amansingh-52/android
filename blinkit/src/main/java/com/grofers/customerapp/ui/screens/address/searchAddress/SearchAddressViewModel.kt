@@ -12,7 +12,6 @@ import com.blinkit.blinkitCommonsKit.base.viewmodel.interfaces.IScreenTypeProvid
 import com.blinkit.blinkitCommonsKit.models.FetchApiResponseModel
 import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
-import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
 import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
@@ -275,7 +274,7 @@ class SearchAddressViewModel(
 	}
 
 	private fun getShareAddressExceptionHandler(id: Int): CoroutineExceptionHandler {
-		return ExceptionHandlerHelper.BlinkitApiCoroutineExceptionHandler { _, throwable ->
+		return CoroutineExceptionHandler { _, throwable ->
 			viewModelScope.launch(Dispatchers.Main) {
 				showToast(throwable.message ?: ResourceUtils.getString(R.string.something_went_wrong_please_try_again))
 			}

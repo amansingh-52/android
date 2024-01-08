@@ -12,9 +12,9 @@ import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.databinding.FragmentAboutUsBinding
 import com.grofers.customerapp.utils.HtmlTextStore.getHtmlText
+import com.grofers.quickdelivery.config.ConfigCall
 import com.zomato.commons.helpers.ResourceUtils
 
 class AboutUsFragment: BaseToolbarFragment<FragmentAboutUsBinding>() {
@@ -36,7 +36,7 @@ class AboutUsFragment: BaseToolbarFragment<FragmentAboutUsBinding>() {
 			binding.aboutUsVersion.visibility = View.GONE
 		}
 
-		binding.descAboutUs.text = ConfigCall.getAppPrimaryConfigData?.appAboutUsText?.let { getHtmlText(it) }
+		binding.descAboutUs.text = ConfigCall.primaryConfigResponse?.appAboutUsText?.let { getHtmlText(it) }
 
 		binding.relativePrivacyPolicy.setOnClickListener {
 			val bundle = Bundle()
