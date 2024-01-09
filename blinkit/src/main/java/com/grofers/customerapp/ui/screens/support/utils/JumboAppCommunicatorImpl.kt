@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues
+import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.CommonLib
@@ -11,6 +12,7 @@ import com.grofers.customerapp.common.CommonLib.BundleConstants.CITY_ID
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo.PREF_KEY_JUMBO_ADV_ID
 import com.grofers.customerapp.utils.NetworkUtils
 import com.library.zomato.jumbo2.JumboAppCommunicator
+import com.library.zomato.jumbo2.tables.JumboLocationInfo
 import com.zomato.commons.helpers.BasePreferencesManager
 
 class JumboAppCommunicatorImpl(private val context: Context): JumboAppCommunicator {
@@ -76,4 +78,13 @@ class JumboAppCommunicatorImpl(private val context: Context): JumboAppCommunicat
 	}
 
 	override fun shouldDisableSSLPinningMetrics(): Boolean = true
+
+	override fun getUserDefinedLocation(): JumboLocationInfo = JumboLocationInfo(
+		AddressAndLocationHelper.getSelectedAppLocation().latitude,
+		AddressAndLocationHelper.getSelectedAppLocation().longitude,
+		AddressAndLocationHelper.currentDeviceLocation?.latitude,
+		AddressAndLocationHelper.currentDeviceLocation?.longitude
+	)
+
+	override fun shouldSendLocationMetadataHeader(): Boolean = true
 }

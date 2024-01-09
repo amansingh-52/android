@@ -42,7 +42,6 @@ import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.interfaces.StatusBarCallback
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
-import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.ActivityLoginBinding
 import com.grofers.customerapp.ui.screens.login.interfaces.ButtonClickListener
@@ -61,6 +60,7 @@ import com.grofers.quickdelivery.base.cart.InstantCartHelper
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
+import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
 import com.truecaller.android.sdk.ITrueCallback
@@ -416,17 +416,15 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 	private fun verifyTrueCaller(trueProfile: TrueProfile) {
 		loginVM.verifyTruecaller(trueProfile.payload, trueProfile.signature)
 		loginVM.verifyTruecallerLd.observe(this) { verification: Verification? ->
-			onSuccessResponse(
-				verification
-			)
-			trackLoginSuccessful(EventConstants.Key.Login.TRUECALLER)
+			onSuccessResponse(verification, EventConstants.Key.Login.TRUECALLER)
 		}
 	}
 
-	override fun onSuccessResponse(verification: Verification?) {
+	override fun onSuccessResponse(verification: Verification?, loginMethod:String) {
 		this.verification = verification
 		verification?.let {
 			if (CommonLib.isUserVerifiedByServer(it)) {
+				trackLoginSuccessful(loginMethod)
 				DeviceInfo.setUserAttributes(it.userAttributes)
 				BaseFcmService.initFcm(this, true)
 				saveUserDataInSharedPreferences(it)
@@ -466,7 +464,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 				)
 				InstantCartHelper.removeInstantCartData()
 				finish()
-				DeeplinkHelper().handleDeeplinkPostLogin()
+				DeeplinkHelper.handleDeeplinkPostLogin()
 			} else {
 				showGrofersToast(
 					ResourceUtils.getString(

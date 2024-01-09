@@ -802,12 +802,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 		}
 		loginVM?.verifyZloginLd?.observe(this) { verification: Verification? ->
 			if (verification?.isVerified == true) {
-				(activity as? VerifyPhoneCallback)?.let {
-					it.onSuccessResponse(
-						verification
-					)
-					it.trackLoginSuccessful(EventConstants.Key.Login.ZOMATO)
-				}
+				(activity as? VerifyPhoneCallback)?.onSuccessResponse(verification, EventConstants.Key.Login.ZOMATO)
 			} else {
 				loginVM?.setButtonLoader(false)
 				showGrofersToast(verification?.message)

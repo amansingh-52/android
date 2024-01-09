@@ -5,7 +5,6 @@ import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
 import com.google.android.gms.ads.identifier.AdvertisingIdClient
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeeplinkException
@@ -13,6 +12,7 @@ import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.deviceInfo.DeviceInfoRepo
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -92,7 +92,7 @@ class RegistrationWorker @AssistedInject constructor(
 		DeviceInfo.storeIsTokenSentToServer(false)
 	}
 
-	private val exceptionHandler = ExceptionHandlerHelper.BlinkitApiCoroutineExceptionHandler { _, throwable ->
+	private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
 		handleDeviceInfoFailure()
 		Timber.e(throwable)
 	}

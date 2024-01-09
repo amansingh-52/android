@@ -8,20 +8,26 @@ import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.Performance
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues
 import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
+import com.blinkit.blinkitCommonsKit.utils.DeeplinkSource
 import com.blinkit.blinkitCommonsKit.utils.helpers.ScreenMetricsHelper
 import com.blinkit.deviceperformancemanager.DevicePerformanceManager
 import com.blinkit.deviceperformancemanager.constants.PerformanceClass
+import com.clevertap.android.sdk.CleverTapAPI
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.events.models.EventConstants.Name
 import com.grofers.customerapp.base.BaseActivity
+import com.grofers.customerapp.base.deeplink.DeeplinkUtils.isFromWeb
+import com.grofers.customerapp.base.fcm.NotificationUtil
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants
+import com.grofers.customerapp.common.isAppFlyersLink
 import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.ui.screens.splash.SplashActivity
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.init.QuickDeliveryLib
+import com.zomato.ui.atomiclib.utils.activity
 
 object Utils {
 
@@ -120,5 +126,14 @@ object Utils {
 				Constants.EVENT_NAME to Name.APP_LOGOUT_DIALOGUE_OPTION_CLICK, EventConstants.Key.CLICK_SOURCE to source
 			)
 		)
+	}
+
+	@DeeplinkSource
+	fun getDeeplinkSourceFromBundle(intent: Intent?): String = when {
+		intent?.getDeeplinkString().isAppFlyersLink() -> DeeplinkSource.APPSFLYER
+		CleverTapAPI.getNotificationInfo(intent?.extras).fromCleverTap -> DeeplinkSource.CLEVERTAP
+		NotificationUtil.isFromNotification(intent) -> DeeplinkSource.FIREBASE
+		intent?.isFromWeb() == true -> DeeplinkSource.WEB
+		else -> DeeplinkSource.DEFAULT
 	}
 }

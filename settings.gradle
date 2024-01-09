@@ -1,40 +1,80 @@
+import org.gradle.api.initialization.resolve.RepositoriesMode
+
+pluginManagement {
+	repositories {
+		gradlePluginPortal()
+		google()
+		mavenCentral()
+		maven {
+			url "https://maven.pkg.github.com/Zomato/*"
+			credentials {
+				username = "Zomato"
+				password = System.getenv("READ_ARTIFACTS_TOKEN")
+			}
+		}
+	}
+}
+
+dependencyResolutionManagement {
+	repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+	repositories {
+		google()
+		mavenCentral()
+		maven { url "https://jitpack.io" }
+		maven {
+			url "https://maven.pkg.github.com/Zomato/*"
+			credentials {
+				username = "Zomato"
+				password = System.getenv("READ_ARTIFACTS_TOKEN")
+			}
+		}
+		maven { url 'https://developer.huawei.com/repo/' }
+		flatDir {
+			dirs(rootDir.absolutePath + "/blinkit/libs")
+			dirs(rootDir.absolutePath + "/quick-delivery-sdk/blinkit-commons-kit/libs")
+		}
+		mavenLocal()
+	}
+}
+
 rootProject.name = "Android"
-include ':blinkit'
-//include ':quick-delivery-sdk:quick-delivery-sdk'
-include ':quick-delivery-sdk'
-project(':quick-delivery-sdk').projectDir = new File(settingsDir, 'quick-delivery-sdk/quick-delivery-sdk')
-include ':blinkit-analytics'
-project(':blinkit-analytics').projectDir = new File(settingsDir, 'quick-delivery-sdk/blinkit-analytics')
-include ':analytics-notifier-library'
-project(':analytics-notifier-library').projectDir = new File(settingsDir, 'quick-delivery-sdk/analyticsnotifier/library')
-include ':common-widgetized-ui-kit'
-project(':common-widgetized-ui-kit').projectDir = new File(settingsDir, 'quick-delivery-sdk/common-widgetized-ui-kit')
-include ':blinkit-commons-kit'
-project(':blinkit-commons-kit').projectDir = new File(settingsDir, 'quick-delivery-sdk/blinkit-commons-kit')
-include ':blinkit-commons-code'
-project(':blinkit-commons-code').projectDir = new File(settingsDir, 'quick-delivery-sdk/blinkit-commons-code')
-include ':device-performance-manager'
-project(':device-performance-manager').projectDir = new File(settingsDir, 'quick-delivery-sdk/device-performance-manager')
 
-include ':lint-rules'
-project(':lint-rules').projectDir = new File(settingsDir, 'quick-delivery-sdk/lint-rules')
+def includeLibs(String path, String libPrefix, String... libs) {
+	for (String lib : libs) {
+		String libName = lib
+		if (libPrefix != null) {
+			libName = "${libPrefix}-${lib}"
+		}
+		include ":${libName}"
+		project(":${libName}").projectDir = new File(settingsDir, "${path}/${lib}")
+	}
+}
 
+includeLibs('.', null, 'blinkit', 'macrobenchmark')
 
-include ':dependency-management'
-project(':dependency-management').projectDir = new File(settingsDir, 'quick-delivery-sdk/android-libs/dependency-management')
+includeLibs(
+	'quick-delivery-sdk', null,
 
+	'lint-rules',
+	'blinkit-analytics',
+	'device-performance-manager',
+	'blinkit-commons-kit',
+	'common-widgetized-ui-kit',
+	'quick-delivery-sdk'
+)
 
-include ':base'
-project(':base').projectDir = new File(settingsDir, 'quick-delivery-sdk/android-libs/base')
-include ':network'
-project(':network').projectDir = new File(settingsDir, 'quick-delivery-sdk/android-libs/network')
-include ':preferences'
-project(':preferences').projectDir = new File(settingsDir, 'quick-delivery-sdk/android-libs/preferences')
+includeLibs('quick-delivery-sdk/analyticsnotifier', 'analytics-notifier', 'library')
 
-include ':app-update-core'
-project(':app-update-core').projectDir = new File(settingsDir, 'quick-delivery-sdk/android-libs/app-update-core')
-include ':app-update-playstore'
-project(':app-update-playstore').projectDir = new File(settingsDir, 'quick-delivery-sdk/android-libs/app-update-playstore')
-include ':app-update-nonplaystore'
-project(':app-update-nonplaystore').projectDir = new File(settingsDir, 'quick-delivery-sdk/android-libs/app-update-nonplaystore')
-include ':macrobenchmark'
+includeLibs(
+	'quick-delivery-sdk/android-libs', null,
+
+	'dependency-management', 'network', 'preferences',
+)
+
+includeLibs('quick-delivery-sdk/android-libs/base', 'base', 'core',)
+
+includeLibs(
+	'quick-delivery-sdk/android-libs/app-update', 'app-update',
+
+	'core', 'playstore', 'nonplaystore'
+)

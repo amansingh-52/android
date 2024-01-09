@@ -13,6 +13,7 @@ import com.grofers.customerapp.common.GrofersToast
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.ui.atomiclib.utils.activity
 import timber.log.Timber
 
 /**
@@ -37,7 +38,7 @@ object ChromeCustomTab {
 			} else {
 				GrofersToast(context).showToastMessage(ResourceUtils.getString(R.string.unknown_url))
 				Timber.e(IllegalStateException(url))
-				QDDeeplinkHelper.trackDeeplinkFailure(url)
+				QDDeeplinkHelper.trackDeeplinkFailure(url, context.activity()?.intent)
 
 			}
 		}

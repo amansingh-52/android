@@ -120,12 +120,10 @@ class BottomNavBarIndicator @JvmOverloads constructor(
 		tabViewList = null
 	}
 
-	override fun onDraw(canvas: Canvas?) {
+	override fun onDraw(canvas: Canvas) {
 		super.onDraw(canvas)
-		canvas?.let {
-			it.clipRect(rect)
-			indicatorDrawable.draw(it)
-		}
+		canvas.clipRect(rect)
+		indicatorDrawable.draw(canvas)
 	}
 
 	private fun setIndicatorDrawableCorner(

@@ -15,18 +15,13 @@ import androidx.fragment.app.Fragment
 import androidx.viewbinding.ViewBinding
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
-import com.google.android.gms.appindexing.AppIndex
-import com.google.android.gms.common.ConnectionResult
-import com.google.android.gms.common.api.GoogleApiClient
-import com.google.android.gms.location.LocationServices
 import com.grofers.customerapp.base.interfaces.ChangeFragment
 import com.grofers.customerapp.base.interfaces.PermissionListener
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.quickdelivery.base.ViewBindingActivity
 
-abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeFragment, PermissionListener,
-	GoogleApiClient.ConnectionCallbacks, GoogleApiClient.OnConnectionFailedListener {
+abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeFragment, PermissionListener {
 
 	/**
 	 * Function to check that if Activity has already called on stop or not
@@ -45,7 +40,6 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 	private var activityDestroyed = false
 	private var screenEntrySource: String? = null
 	protected var fragmentContainerID = 0
-	protected var mGoogleApiClient: GoogleApiClient? = null
 	private var uniqueId: String? = null
 	private var savedState: Bundle? = null
 
@@ -109,10 +103,6 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 		return R.id.content
 	}
 
-	override fun onPostResume() {
-		super.onPostResume()
-	}
-
 	override fun onStop() {
 		isActivityStopped = true
 		super.onStop()
@@ -122,10 +112,6 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 		super.onSaveInstanceState(outState)
 		outState.putString(CommonLib.BundleConstants.SCREEN_UUID, uniqueId)
 		outState.putString(CommonLib.BundleConstants.ENTRY_SOURCE, screenEntrySource)
-	}
-
-	override fun onRestoreInstanceState(savedInstanceState: Bundle) {
-		super.onRestoreInstanceState(savedInstanceState)
 	}
 
 	override fun loadFragment(bundle: Bundle?, fragmentId: Int, tag: String?) {
@@ -168,11 +154,6 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 			}
 			return null
 		}
-
-	protected fun initializeGooogleClient() {
-		mGoogleApiClient =
-			GoogleApiClient.Builder(this.applicationContext).addApi(AppIndex.API).addApi(LocationServices.API).build()
-	}
 
 	override fun getReferrer(): Uri? {
 		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
@@ -254,9 +235,6 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 
 	override fun permissionDenied(requestCode: Int) {}
 	override fun permissionDeniedNeverAskAgain(requestCode: Int) {}
-	override fun onConnected(bundle: Bundle?) {}
-	override fun onConnectionSuspended(i: Int) {}
-	override fun onConnectionFailed(connectionResult: ConnectionResult) {}
 
 	companion object {
 

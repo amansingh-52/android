@@ -8,7 +8,6 @@ import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.viewmodel.interfaces.IScreenTypeProvider
 import com.blinkit.blinkitCommonsKit.models.FetchApiResponseModel
-import com.blinkit.blinkitCommonsKit.network.helpers.ExceptionHandlerHelper
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
@@ -109,7 +108,7 @@ class UserAddressesViewModel(private val apiLocationRepo: LocationRepo): BaseVie
 	}
 
 	private fun getShareAddressExceptionHandler(id: Int): CoroutineExceptionHandler {
-		return ExceptionHandlerHelper.BlinkitApiCoroutineExceptionHandler { _, throwable ->
+		return CoroutineExceptionHandler { _, throwable ->
 			viewModelScope.launch(Dispatchers.Main) {
 				showToast(throwable.message ?: ResourceUtils.getString(R.string.something_went_wrong_please_try_again))
 			}

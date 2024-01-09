@@ -56,6 +56,10 @@ object NotificationUtil {
 		return notificationPayload.isEmpty()
 	}
 
+	fun isFromNotification(intent: Intent?) =
+		intent?.getBooleanExtra(CommonLib.BundleConstants.FROM_NOTIFICATION, false) ?: false
+
+
 	fun isAppIconChangePayload(appIconPayload: HashMap<String, String>) =
 		appIconPayload.containsKey(APP_ICON) && appIconPayload.containsKey(
 			AppIconPayload.ICON_TIMESTAMP

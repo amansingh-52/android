@@ -2,7 +2,7 @@ package com.grofers.customerapp.ui.aerobar.v2.helpers
 
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import com.blinkit.blinkitCommonsCode.common.util.exceptionHandlerForLogger
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.grofers.customerapp.service.database.AppDatabase
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.ui.aerobar.v2.db.AeroBarCoolDownData
@@ -24,7 +24,7 @@ object AeroBarCacheHelper: CoroutineScope {
 	private var cachedData: HashMap<String, AeroBarCoolDownData>? = null
 
 	fun init() {
-		launch(exceptionHandlerForLogger) {
+		launch(CommonUtils.loggerExceptionHandler) {
 			populateCacheFromDB()
 		}
 	}
@@ -73,7 +73,7 @@ object AeroBarCacheHelper: CoroutineScope {
 	 * Write to DB
 	 */
 	private fun putCoolDownDataInDb(data: AeroBarCoolDownData) {
-		launch(exceptionHandlerForLogger) {
+		launch(CommonUtils.loggerExceptionHandler) {
 			val entity = convertFromCoolDownDataToEntity(data)
 			if (entity != null) {
 				database?.getAeroBarCoolDownDao()?.putData(entity)

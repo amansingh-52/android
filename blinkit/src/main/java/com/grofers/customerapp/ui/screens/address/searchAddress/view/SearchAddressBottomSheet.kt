@@ -57,9 +57,7 @@ import com.grofers.customerapp.base.DEEPLINK_MODEL
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DisabledAnimationLinearLayoutManager
 import com.grofers.customerapp.common.EventConstants
-import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.common.helpers.LocationHelper
-import com.grofers.customerapp.common.models.application.FetchConfigState
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.BottomSheetSearchAddressBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
@@ -84,6 +82,10 @@ import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.action.blinkitaction.OpenMapActionData
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.config.ConfigCall
+import com.grofers.quickdelivery.config.constants.FetchConfigState
+import com.grofers.quickdelivery.config.response.PrimaryConfigResponse
+import com.grofers.quickdelivery.config.response.isFeatureEnabled
 import com.zomato.chatsdk.utils.helpers.isNullOrZero
 import com.zomato.commons.helpers.KeyboardUtil
 import com.zomato.commons.helpers.ResourceUtils
@@ -785,7 +787,9 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			}
 			SELECT_ADDRESS_SCREEN -> {
 				AddressUtils.updateAppLocation(
-					address = data, fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE, source = SELECT_ADDRESS_WITHOUT_REFRESH
+					address = data,
+					fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE,
+					source = SELECT_ADDRESS_WITHOUT_REFRESH
 				)
 				finishBottomSheetActivity()
 			}
@@ -913,7 +917,5 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	}
 
 	private fun shouldShowFarAwayPrompt() =
-		LocationHelper.getCurrentAddressId() != -1 && ConfigCall.getAppPrimaryConfigData?.enabledFeatures?.contains(
-			ConfigCall.FAR_AWAY_FLOW_CART
-		) == true
+		ConfigCall.primaryConfigResponse.isFeatureEnabled(PrimaryConfigResponse.FAR_AWAY_FLOW_CART) && LocationHelper.getCurrentAddressId() != -1
 }

@@ -3,7 +3,6 @@ package com.grofers.customerapp.ui.screens.profile.utils
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.grofers.customerapp.R
 import com.grofers.customerapp.appupdate.InAppUpdateUtils
-import com.grofers.customerapp.common.configcall.ConfigCall
 import com.grofers.customerapp.ui.screens.profile.models.ProfileListingItem
 import com.grofers.customerapp.ui.screens.profile.models.ProfileListingSectionData
 import com.grofers.customerapp.ui.screens.profile.models.ProfileSections
@@ -17,6 +16,9 @@ import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment.Companio
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.Utils.displayVersionName
+import com.grofers.quickdelivery.config.ConfigCall
+import com.grofers.quickdelivery.config.response.PrimaryConfigResponse
+import com.grofers.quickdelivery.config.response.isFeatureEnabled
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.IconData
 import com.zomato.ui.atomiclib.data.action.ActionItemData
@@ -29,7 +31,6 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 
 	private const val DEV_OPTIONS_TEXT = "Dev options"
 	private const val BADGES_SECTION_HEADER_TEXT = "BADGES 2023"
-
 
 	fun create(data: SideMenuData, remoteConfigUtils: RemoteConfigUtils): ProfileData {
 		val sections = ArrayList<ProfileSections>()
@@ -141,6 +142,7 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 
 	private fun isAppUpdateAvailable() = InAppUpdateUtils.availableAppVersionCode != null
 
-	private fun isBadgesDisabled() = ConfigCall.getAppPrimaryConfigData?.enabledFeatures?.contains(ConfigCall.SHOW_BADGES) != true
+	private fun isBadgesDisabled() =
+		ConfigCall.primaryConfigResponse.isFeatureEnabled(PrimaryConfigResponse.SHOW_BADGES).not()
 }
 }
