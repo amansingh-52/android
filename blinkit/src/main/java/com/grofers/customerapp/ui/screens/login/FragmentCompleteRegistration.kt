@@ -7,8 +7,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.os.Build.VERSION
-import android.os.Build.VERSION_CODES
 import android.os.Bundle
 import android.os.CountDownTimer
 import android.telephony.TelephonyManager
@@ -28,7 +26,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.util.Supplier
 import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModelProvider
-import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
@@ -94,8 +91,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 	fun setObserver() {
 		loginVM?.verifyOtpLd?.observe(viewLifecycleOwner) { responseBody: Verification ->
 			verifyPhoneCallback?.setReferralCode(referralCode)
-			verifyPhoneCallback?.onSuccessResponse(responseBody)
-			trackLoginSuccessful(EventConstants.Key.Login.OTP)
+			verifyPhoneCallback?.onSuccessResponse(responseBody, EventConstants.Key.Login.OTP)
 			if (!CommonLib.isUserVerifiedByServer(responseBody)) {
 				binding.tvToastMessage.visibility = View.VISIBLE
 				binding.tvToastMessage.text = responseBody.message
@@ -115,16 +111,6 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 			binding.progress.visibility = View.GONE
 
 		}
-	}
-
-	fun trackLoginSuccessful(loginMode: String) {
-		val analyticMap = hashMapOf<String, Any?>()
-		analyticMap["login_method"] = loginMode
-		analyticMap["user_phone"] = PreferencesManager.get(
-			CommonLib.SharedPrefsKeys.USER_PHONE, EventConstants.Value.DEFAULT_STRING
-		)
-		analyticMap["event_name"] = EventConstants.Key.Login.LOGIN_SUCCESSFUL
-		InteractionAnalytics.trackAction(analyticMap)
 	}
 
 	fun setConfigureStatusBarCallback(statusBarCallback: StatusBarCallback) {
