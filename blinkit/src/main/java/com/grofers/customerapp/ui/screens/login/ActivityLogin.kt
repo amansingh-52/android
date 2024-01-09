@@ -416,17 +416,15 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 	private fun verifyTrueCaller(trueProfile: TrueProfile) {
 		loginVM.verifyTruecaller(trueProfile.payload, trueProfile.signature)
 		loginVM.verifyTruecallerLd.observe(this) { verification: Verification? ->
-			onSuccessResponse(
-				verification
-			)
-			trackLoginSuccessful(EventConstants.Key.Login.TRUECALLER)
+			onSuccessResponse(verification, EventConstants.Key.Login.TRUECALLER)
 		}
 	}
 
-	override fun onSuccessResponse(verification: Verification?) {
+	override fun onSuccessResponse(verification: Verification?, loginMethod:String) {
 		this.verification = verification
 		verification?.let {
 			if (CommonLib.isUserVerifiedByServer(it)) {
+				trackLoginSuccessful(loginMethod)
 				DeviceInfo.setUserAttributes(it.userAttributes)
 				BaseFcmService.initFcm(this, true)
 				saveUserDataInSharedPreferences(it)
