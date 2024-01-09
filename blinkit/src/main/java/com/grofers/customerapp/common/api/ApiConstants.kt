@@ -34,6 +34,7 @@ object Params {
 	const val SOURCE = "source"
 	const val RECEIVER_PHONE = "receiver_phone"
 	const val RECEIVER_NAME = "receiver_name"
+	const val META = "meta"
 }
 
 	/**

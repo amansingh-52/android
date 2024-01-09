@@ -31,13 +31,16 @@ interface LocalityApi {
         @Query(ApiConstants.Params.QUERY_PARAM_IS_PIN_MOVED) isPinMoved: Boolean?,
 		@Query(ApiConstants.Params.RECEIVER_NAME) receiverName: String? = null,
 		@Query(ApiConstants.Params.RECEIVER_PHONE) receiverPhone: String? = null,
+		@Query(ApiConstants.Params.SOURCE) source: String? = null,
+		@Query(ApiConstants.Params.META) queryMeta: String? = null
 	): ApiLocationInfoResponse
 
 	@GET(Constants.GrofersApi.PATH_ADDRESSES_V4)
 	suspend fun getUserAddressList(
 		@Query(NetworkConstants.Headers.CURRENT_LAT) currentLat: Double? = null,
 		@Query(NetworkConstants.Headers.CURRENT_LONG) currentLong: Double? = null,
-		@Query(ApiConstants.Params.SOURCE) source: String? = null
+		@Query(ApiConstants.Params.SOURCE) source: String? = null,
+		@Query(ApiConstants.Params.META) queryMeta: String? = null
 	): AddressList
 
 	@POST(Constants.GrofersApi.SHARE_ADDRESS)

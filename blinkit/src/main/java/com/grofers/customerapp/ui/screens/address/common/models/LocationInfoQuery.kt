@@ -8,5 +8,7 @@ data class LocationInfoQuery(
 	val addressId: Int? = null,
 	val title: String? = null,
 	val description: String? = null,
-	val isPinMoved: Boolean = false
+	val isPinMoved: Boolean = false,
+	val source: String? = null,
+	val queryMeta: String? = null
 )

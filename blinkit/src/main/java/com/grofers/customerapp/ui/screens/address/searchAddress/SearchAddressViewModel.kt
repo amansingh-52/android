@@ -54,6 +54,7 @@ class SearchAddressViewModel(
 	private var searchSuggestionJob: Job? = null
 	private var showAllSavedAddress = false
 	private var starterConfig: SearchActivityStarterConfig? = null
+	private var queryMeta: String? = null
 
 	fun setShowAllAddresses(value: Boolean) {
 		showAllSavedAddress = value
@@ -61,6 +62,10 @@ class SearchAddressViewModel(
 
 	fun setStarterConfig(starterConfig: SearchActivityStarterConfig?) {
 		this.starterConfig = starterConfig
+	}
+
+	fun setAddressQueryMetaParam(meta: String?) {
+		this.queryMeta = meta
 	}
 
 	fun fetchUserAddressesWithRecentSearches(onInfoUpdate: Boolean = false) {
@@ -73,7 +78,7 @@ class SearchAddressViewModel(
 			var noDataFound = true
 
 			if (starterConfig?.sectionsConfig?.showSavedAddress == true && LoginSignUpUtils.isUserLoggedIn()) {
-				val userAddresses = apiRepo.fetchUserAddressList(starterConfig?.pageSource)
+				val userAddresses = apiRepo.fetchUserAddressList(starterConfig?.pageSource, queryMeta)
 				userAddresses.addresses?.forEachIndexed { index, address ->
 					address.showBackground = false
 					address.addressType = AddressViewHolderType.SAVED_LOCATION_ITEM
@@ -175,7 +180,9 @@ class SearchAddressViewModel(
 					title = displayAddress?.title,
 					description = displayAddress?.description,
 					isPinMoved = starterConfig?.source == SearchAddressScreenSource.BASE_APP_MAP_SCREEN,
-					addressId = starterConfig?.addressId
+					addressId = starterConfig?.addressId,
+					source = starterConfig?.pageSource,
+					queryMeta = queryMeta
 				)
 			)
 			KeyValueCacheUtils.setLocationInfo(itemLocationInfo)

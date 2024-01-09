@@ -317,10 +317,16 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			}
 
 			override fun openAddressAdditionAndSelectionScreen(
-				context: Context, addressSelectionType: AddressSelectionType, screenSource: SearchAddressScreenSource?
+				context: Context,
+				addressSelectionType: AddressSelectionType,
+				screenSource: SearchAddressScreenSource?,
+				queryMeta: String?
 			) {
 				AddressUtils.openSearchAddressScreenFromDeeplink(
-					context, addressSelectionType, screenSource ?: DEFAULT_SCREEN
+					context = context,
+					addressSelectionType = addressSelectionType,
+					source = screenSource ?: DEFAULT_SCREEN,
+					queryMeta = queryMeta
 				)
 			}
 
