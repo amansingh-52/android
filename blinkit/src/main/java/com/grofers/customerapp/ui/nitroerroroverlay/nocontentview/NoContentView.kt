@@ -11,6 +11,7 @@ import com.blinkit.blinkitCommonsKit.tracking.Utils.trackError
 import com.grofers.blinkitanalytics.events.models.EventConstants.Name
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.BlinkitNoContentViewBinding
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.name
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.models.NoContentViewData
@@ -25,11 +26,14 @@ import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.data.text.ZTextData
+import com.zomato.ui.atomiclib.init.AtomicUiKit
 import com.zomato.ui.atomiclib.utils.INVALID_INT
 import com.zomato.ui.atomiclib.utils.dpToPX
 import com.zomato.ui.atomiclib.utils.rv.ItemViewModelInterface
 import com.zomato.ui.atomiclib.utils.setImageData
 import com.zomato.ui.atomiclib.utils.setLayoutSize
+import com.zomato.ui.atomiclib.utils.setMargin
+import com.zomato.ui.atomiclib.utils.setPaddingDimens
 import com.zomato.ui.atomiclib.utils.setTextData
 
 /**
@@ -102,13 +106,13 @@ class NoContentView @JvmOverloads constructor(
 				ncvData.imageDrawableId = R.drawable.no_internet
 				ncvData.titleTextId = R.string.no_internet
 				ncvData.subtitleTextId = R.string.emptycases_no_internet
-				ncvData.textButtonTextId = R.string.try_again
+				ncvData.textButtonData = getTextButtonData()
 			}
 			NoContentViewType.TYPE_SOMETHING_WRONG -> {
 				ncvData.imageDrawableId = R.drawable.server_error
 				ncvData.titleTextId = R.string.something_went_wrong
 				ncvData.subtitleTextId = R.string.something_went_wrong_subtitle
-				ncvData.textButtonTextId = R.string.try_again
+				ncvData.textButtonData = getTextButtonData()
 			}
 			NoContentViewType.TYPE_EMPTY_CONTENT -> {
 				ncvData.imageDrawableId = R.drawable.empty_not_found
@@ -163,6 +167,7 @@ class NoContentView @JvmOverloads constructor(
 			binding.ncvImage.apply {
 				visibility = VISIBLE
 				setImageResource(it)
+				setLayoutSize(getImageSize(ncvData.ncvType, ncvData.overlaySizeType))
 			}
 		} ?: ncvData.imageData?.let {
 			binding.ncvImage.apply {
@@ -189,7 +194,7 @@ class NoContentView @JvmOverloads constructor(
 		ncvData.titleText?.let {
 			binding.ncvTitle.apply {
 				visibility = VISIBLE
-				setTextData(ZTextData.create(ZTextViewType.MEDIUM_700, it))
+				setTextData(ZTextData.create(ZTextViewType.SEMIBOLD_500, it))
 			}
 		} ?: run { binding.ncvTitle.visibility = GONE }
 
@@ -232,6 +237,32 @@ class NoContentView @JvmOverloads constructor(
 					})
 				}
 			} ?: run { binding.ncvTextButton.visibility = GONE }
+		}
+
+		setItemSpacing(ncvData.overlaySizeType)
+	}
+
+	private fun getTextButtonData() = ButtonData().apply {
+		text = AtomicUiKit.getString(R.string.try_again)
+		type = ButtonType.OUTLINE
+		size = ButtonSize.MEDIUM
+		color = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
+	}
+
+	private fun getImageSize(ncvType: Int, @OverlaySizeType overlaySizeType: Int?) =
+		if ((ncvType == NoContentViewType.TYPE_NO_INTERNET || ncvType == NoContentViewType.TYPE_SOMETHING_WRONG) && overlaySizeType == OverlaySizeType.RECYCLER_VIEW_ITEM) {
+			ResourceUtils.getDimensionPixelOffset(R.dimen.size_150)
+		} else {
+			ResourceUtils.getDimensionPixelOffset(R.dimen.size_244)
+		}
+
+	private fun setItemSpacing(@OverlaySizeType overlaySizeType: Int?) {
+		if (overlaySizeType == OverlaySizeType.RECYCLER_VIEW_ITEM) {
+			binding.ncvTitle.setMargin(marginTop = R.dimen.sushi_spacing_macro)
+			binding.ncvLlContainer.setPaddingDimens(paddingTopDimen = R.dimen.sushi_spacing_extra, paddingBottomDimen = R.dimen.sushi_spacing_extra)
+		} else {
+			binding.ncvTitle.setMargin(marginTop = R.dimen.qd_margin_20)
+			binding.ncvLlContainer.setPaddingDimens(paddingTopDimen = R.dimen.sushi_spacing_femto, paddingBottomDimen = R.dimen.sushi_spacing_femto)
 		}
 	}
 

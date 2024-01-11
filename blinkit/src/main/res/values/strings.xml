@@ -76,7 +76,7 @@
 	<string name="no_internet">No internet connection</string>
 	<string name="something_went_wrong">Something went wrong</string>
 	<string name="ask_address">Tell us where you want your orders delivered</string>
-	<string name="emptycases_no_internet">Could not connect to the internet. Please check your network.</string>
+	<string name="emptycases_no_internet">Please check your network</string>
 	<string name="ordersdk_location_not_found_message">Check for spelling errors or search for a nearby location</string>
 	<string name="delivery_address_tag">Delivery address</string>
 	<string name="current_location_text">You are here</string>
@@ -202,7 +202,7 @@
 	<string name="aerobar_review_subtext_uploading">Uploading your review</string>
 	<string name="aerobar_review_subtext_uploaded">Review uploaded 👏</string>
 	<string name="aerobar_action_text_view">View</string>
-	<string name="something_went_wrong_subtitle">Please try again later.</string>
+	<string name="something_went_wrong_subtitle">Please try again later</string>
     <string name="far_away_from_my_current_location">Far away from my current location</string>
 	<string name="near_my_current_location">Near my current location</string>
     <string name="this_will_help_us_find_the_nearest_store_for_you">This will help us find the nearest store for you</string>
