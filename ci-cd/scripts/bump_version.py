@@ -1,54 +1,18 @@
 from os import environ, system
 from re import sub, findall
 
-from constants import MAJOR_VERSION_PATTERN, MAJOR_VERSION_REPLACEMENT_PATTERN, \
-    MINOR_VERSION_PATTERN, MINOR_VERSION_REPLACEMENT_PATTERN, \
-    PATCH_VERSION_PATTERN, PATCH_VERSION_REPLACEMENT_PATTERN, \
-    VERSION_EXAMPLE_PATTERN, VERSION_EXAMPLE_REPLACEMENT_PATTERN, \
-    UPDATE_TYPE_MAJOR, UPDATE_TYPE_MINOR_PROD, UPDATE_TYPE_MINOR_BETA, UPDATE_TYPE_PATCH
-from gradle_utils import read_gradle_file_data, write_gradle_file_data, \
-    get_current_major_version, get_current_minor_version, get_current_patch_version, \
-    get_current_version_name, get_current_version_code, create_version_code, create_version_name
-
-
-def get_new_versions(update_type, major_version, minor_version, patch_version):
-    if update_type == UPDATE_TYPE_MAJOR:
-        major_version += 1
-        minor_version = 0
-        patch_version = 0
-
-    elif update_type == UPDATE_TYPE_MINOR_PROD:
-        minor_version += 1
-        patch_version = 0
-
-        while minor_version % 2 != 1:
-            minor_version += 1
-
-    elif update_type == UPDATE_TYPE_MINOR_BETA:
-        minor_version += 1
-        patch_version = 0
-
-        while minor_version % 2 != 0:
-            minor_version += 1
-
-    elif update_type == UPDATE_TYPE_PATCH:
-        patch_version += 1
-
-    else:
-        print("Invalid Update Type")
-        exit(1)
-
-    if major_version > 999:
-        print('Major Version can\'t be more than 999')
-        exit(1)
-    elif minor_version > 999:
-        print('Minor Version can\'t be more than 999')
-        exit(1)
-    elif patch_version > 9:
-        print('Patch Version can\'t be more than 9')
-        exit(1)
-
-    return major_version, minor_version, patch_version
+from constants import (
+	MAJOR_VERSION_PATTERN, MAJOR_VERSION_REPLACEMENT_PATTERN,
+	MINOR_VERSION_PATTERN, MINOR_VERSION_REPLACEMENT_PATTERN,
+	PATCH_VERSION_PATTERN, PATCH_VERSION_REPLACEMENT_PATTERN,
+	VERSION_EXAMPLE_PATTERN, VERSION_EXAMPLE_REPLACEMENT_PATTERN,
+	UPDATE_TYPE_MINOR_PROD, UPDATE_TYPE_MINOR_BETA, UPDATE_TYPE_PATCH
+)
+from gradle_utils import (
+	read_gradle_file_data, write_gradle_file_data,
+	get_current_major_version, get_current_minor_version, get_current_patch_version,
+	get_current_version_name, get_current_version_code, create_version_code, create_version_name, get_new_versions
+)
 
 
 def bump_version(repository, update_type, gradle_file, ci_type):
@@ -119,7 +83,7 @@ def bump_version(repository, update_type, gradle_file, ci_type):
     write_gradle_file_data(new_file_data)
 
     system('git add {0}'.format(gradle_file))
-    system('git commit -S -m "Version Bumped from {0} to {1}"'.format(current_version_name, new_version_name))
+    system('git commit -S -m "CI-CD | Version Bumped from {0} to {1}"'.format(current_version_name, new_version_name))
     system('git push')
 
 
