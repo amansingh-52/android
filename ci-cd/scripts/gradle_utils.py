@@ -2,7 +2,8 @@ import os
 from os import environ
 from re import findall
 
-from constants import MAJOR_VERSION_PATTERN, MINOR_VERSION_PATTERN, PATCH_VERSION_PATTERN, VERSION_CODE_PREFIX
+from constants import (MAJOR_VERSION_PATTERN, MINOR_VERSION_PATTERN, PATCH_VERSION_PATTERN, VERSION_CODE_PREFIX,
+                       UPDATE_TYPE_MAJOR, UPDATE_TYPE_MINOR_PROD, UPDATE_TYPE_MINOR_BETA, UPDATE_TYPE_PATCH)
 from github_api_utils import get_file_data
 
 
@@ -75,6 +76,46 @@ def get_current_version_name_with_v(repository=None, branch=None):
         get_current_major_version(repository, branch),
         get_current_minor_version(repository, branch),
         get_current_patch_version(repository, branch))
+
+
+def get_new_versions(update_type, major_version, minor_version, patch_version):
+    if update_type == UPDATE_TYPE_MAJOR:
+        major_version += 1
+        minor_version = 0
+        patch_version = 0
+
+    elif update_type == UPDATE_TYPE_MINOR_PROD:
+        minor_version += 1
+        patch_version = 0
+
+        while minor_version % 2 != 1:
+            minor_version += 1
+
+    elif update_type == UPDATE_TYPE_MINOR_BETA:
+        minor_version += 1
+        patch_version = 0
+
+        while minor_version % 2 != 0:
+            minor_version += 1
+
+    elif update_type == UPDATE_TYPE_PATCH:
+        patch_version += 1
+
+    else:
+        print("Invalid Update Type")
+        exit(1)
+
+    if major_version > 999:
+        print('Major Version can\'t be more than 999')
+        exit(1)
+    elif minor_version > 999:
+        print('Minor Version can\'t be more than 999')
+        exit(1)
+    elif patch_version > 9:
+        print('Patch Version can\'t be more than 9')
+        exit(1)
+
+    return major_version, minor_version, patch_version
 
 
 def create_version_code(major_version, minor_version, patch_version):
