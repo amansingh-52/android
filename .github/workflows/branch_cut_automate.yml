@@ -2,7 +2,7 @@ name: Scheduled Branch Cut
 
 on:
   schedule:
-    - cron: '0 23 * * THU'
+    - cron: '30 17 * * THU'
 
 permissions: write-all
 
@@ -92,16 +92,16 @@ jobs:
           git_commit_gpgsign: true
           git_tag_gpgsign: true
 
-      - name: Check Branch Synced from Target
+      - name: Check Branch Synced
         run: |
-          bash ci-cd/scripts/checkBranchSync.sh ${{ env.BRANCH }} release
-          bash ci-cd/scripts/checkBranchSync.sh ${{ env.BRANCH }} master
+          bash ci-cd/scripts/checkBranchSync.sh ${{ env.TARGET_BRANCH_NAME }} release
+          bash ci-cd/scripts/checkBranchSync.sh ${{ env.TARGET_BRANCH_NAME }} master
 
-      - name: Check Branch Synced from Target for QD
+      - name: Check Branch Synced for QD
         run: |
           cd ${{ env.SUB_REPOSITORY_NAME }}
-          bash ci-cd/scripts/checkBranchSync.sh ${{ env.QD_BRANCH }} release
-          bash ci-cd/scripts/checkBranchSync.sh ${{ env.QD_BRANCH }} master
+          bash ci-cd/scripts/checkBranchSync.sh ${{ env.TARGET_BRANCH_NAME }} release
+          bash ci-cd/scripts/checkBranchSync.sh ${{ env.TARGET_BRANCH_NAME }} master
           cd ..
 
       - name: Branch Cut Validity Check
