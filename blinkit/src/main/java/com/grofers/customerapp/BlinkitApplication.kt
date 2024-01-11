@@ -90,8 +90,8 @@ import com.grofers.customerapp.common.deviceInfo.KarmaSdkBridgeImpl
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.devoptions.LeakCanaryInitializer
-import com.grofers.customerapp.network.lottiefetcher.BLottieNetworkFetcherImpl
 import com.grofers.customerapp.network.BlinkitNetworkCommunicator
+import com.grofers.customerapp.network.lottiefetcher.BLottieNetworkFetcherImpl
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarApiData
@@ -99,6 +99,7 @@ import com.grofers.customerapp.ui.aerobar.AeroBarData
 import com.grofers.customerapp.ui.aerobar.v2.AeroBarV2
 import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarCacheHelper
 import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarHelperV2
+import com.grofers.customerapp.ui.aerobar.v2.interfaces.AeroBarObservableV2
 import com.grofers.customerapp.ui.nitroerroroverlay.NitroOverlayHelper
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
@@ -452,7 +453,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			override fun getViewCacheEnabledPages(): List<String>? = remoteConfigUtils.viewCacheEnabledPages
 
-			override fun isNonDismissibleAeroBarVisible(): Boolean = AeroBarHelperV2.isNonDismissibleAeroBarVisible
+			override fun isNonDismissibleAeroBarVisible(activity: Activity?): Boolean =
+				isAeroBarSupported(activity) && AeroBarHelperV2.isNonDismissibleAeroBarVisible
 
 			override fun getInAppUpdateConfigFromSdk(): InAppUpdateConfigData? =
 				ConfigCall.primaryConfigResponse?.extractInAppUpdateConfigData()
@@ -508,6 +510,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			}
 
 			override fun getDeeplinkSource(intent: Intent?): String = getDeeplinkSourceFromBundle(intent)
+
+			override fun isAeroBarSupported(activity: Activity?): Boolean = activity is AeroBarObservableV2
 		}
 	}
 
