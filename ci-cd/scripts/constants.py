@@ -27,13 +27,16 @@ PR_VALID_TEAM_IDENTIFIERS = ['CI-CD', 'PF', 'FEED', 'PLP', 'SLP', 'PDP', 'CART',
 #
 # GitHub Utils
 #
-GITHUB_RELEASES_URL_PATTERN = 'https://api.github.com/repos/grofers/{0}/releases'
-GITHUB_LATEST_RELEASE_URL_PATTERN = 'https://api.github.com/repos/grofers/{0}/releases/latest'
-GITHUB_COMPARE_BRANCHES_URL_PATTERN = 'https://api.github.com/repos/grofers/{0}/compare/{1}...{2}'
+GITHUB_API_BASE_URL = 'https://api.github.com/repos/grofers/'
+GITHUB_RELEASES_URL_PATTERN = GITHUB_API_BASE_URL + '{0}/releases'
+GITHUB_LATEST_RELEASE_URL_PATTERN = GITHUB_API_BASE_URL + '{0}/releases/latest'
+GITHUB_COMPARE_BRANCHES_URL_PATTERN = GITHUB_API_BASE_URL + '{0}/compare/{1}...{2}'
 
 GITHUB_FILE_URL_PATTERN = 'https://raw.githubusercontent.com/grofers/{0}/{1}/{2}'
 
-GITHUB_PULLS_URL_PATTERN = 'https://api.github.com/repos/grofers/{0}/pulls'
+GITHUB_PULLS_URL_PATTERN = GITHUB_API_BASE_URL + '{0}/pulls'
+GITHUB_MERGE_URL_PATTERN = GITHUB_API_BASE_URL + '{0}/pulls/{1}/merge'
+GITHUB_PULL_LABELS_URL_PATTERN = GITHUB_API_BASE_URL + '{0}/issues/{1}/labels'
 
 ACCEPT = 'Accept'
 GITHUB_ACCEPT_TYPE_JSON = 'application/vnd.github.v3+json'
@@ -116,11 +119,14 @@ SLACK_JIRA_ID_URL_PATTERN = "<https://grofers.atlassian.net/browse/{0}|{0}>"
 SLACK_TEAM_IDENTIFIER_MAPPING = [('PF', '*:computer: PLATFORM*'), ('FEED', '*:house: FEED & LAYOUT*'),
                                  ('PLP', '*:scroll: PRODUCT LISTING*'), ('SLP', '*:mag_right: SEARCH LISTING*'),
                                  ('PDP', '*:apple: PRODUCT DETAILS*'), ('CART', '*:shopping_trolley: CART & PAYMENT*'),
-                                 ('POX', '*:world_map: POST ORDER*'), ('PAAS', '*:printer: PAAS*'), ('OTHER', '*:technologist: OTHERS*')]
+                                 ('POX', '*:world_map: POST ORDER*'), ('PAAS', '*:printer: PAAS*'),
+                                 ('OTHER', '*:technologist: OTHERS*')]
 
 SLACK_FILE_PATH_GLOBS = ['**/build/outputs/apk/**/**/*.apk']
 
 SLACK_CHANNELS = ['C03U8A4MQ5B']
+
+LABEL_FOR_BRANCH_CUT_MERGE = 'Required'
 
 PLAY_CONSOLE_PROD_LINK = "https://play.google.com/console/u/0/developers/7650048150730203407/app/4973154530907433755/tracks/production?tab=releases"
 AIRPORT_PROD_LINK = "http://zoma.to/blinkit/release-{0}"
