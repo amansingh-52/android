@@ -392,6 +392,10 @@
 			android:name="CLEVERTAP_BACKGROUND_SYNC"
 			android:value="1"/>
 
+		<meta-data
+			android:name="AmazonAPIKey"
+			android:value="@string/amazon_pay_api_key"/>
+
 		<!-- Otherwise, the default initializer will still run, wiping out your custom initialization and its HiltWorkerFactory -->
 		<provider
 			android:name="androidx.startup.InitializationProvider"

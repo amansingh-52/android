@@ -275,7 +275,7 @@
 						"id": "Express"
 					},
 					"container_layout_config": {
-						"padding": "0,12,0,12",
+						"padding": "0,0,0,0",
 						"corner_radius": 16
 					},
 					"items": [
@@ -307,6 +307,8 @@
 									}
 								},
 								"layout_config": {
+									"padding_top": 12,
+									"padding_bottom": 12,
 									"padding_left": 0,
 									"padding_right": 0
 								},
@@ -315,7 +317,7 @@
 							"widget_type": "cart_shipment_data"
 						}
 					],
-					"bg_color_hex": "#FFFFFF"
+					"bg_color_hex": "#F4F6FB"
 				},
 				"widget_type": "grid_container_vr",
 				"layout_config": {
@@ -328,7 +330,7 @@
 						"id": "ExpressLongTail"
 					},
 					"container_layout_config": {
-						"padding": "0,12,0,12",
+						"padding": "0,0,0,0",
 						"corner_radius": 16
 					},
 					"items": [
@@ -360,6 +362,8 @@
 									}
 								},
 								"layout_config": {
+									"padding_top": 12,
+									"padding_bottom": 12,
 									"padding_left": 0,
 									"padding_right": 0
 								},
@@ -368,7 +372,7 @@
 							"widget_type": "cart_shipment_data"
 						}
 					],
-					"bg_color_hex": "#FFFFFF"
+					"bg_color_hex": "#F4F6FB"
 				},
 				"widget_type": "grid_container_vr",
 				"layout_config": {
@@ -381,7 +385,7 @@
 						"id": "Unicorn"
 					},
 					"container_layout_config": {
-						"padding": "0,12,0,12",
+						"padding": "0,0,0,0",
 						"corner_radius": 16
 					},
 					"items": [
@@ -413,6 +417,8 @@
 									}
 								},
 								"layout_config": {
+									"padding_top": 12,
+									"padding_bottom": 12,
 									"padding_left": 0,
 									"padding_right": 0
 								},
@@ -421,7 +427,7 @@
 							"widget_type": "cart_shipment_data"
 						}
 					],
-					"bg_color_hex": "#FFFFFF"
+					"bg_color_hex": "#F4F6FB"
 				},
 				"widget_type": "grid_container_vr",
 				"layout_config": {

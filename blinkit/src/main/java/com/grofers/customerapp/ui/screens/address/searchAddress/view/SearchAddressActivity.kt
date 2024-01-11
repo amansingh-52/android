@@ -140,11 +140,14 @@ class SearchAddressActivity: BaseLocationActivity<ActivitySearchAddressBinding>(
 
 			val addressId = (params[CommonLib.BundleConstants.ADDRESS_ID] as? String)
 
+			val queryMeta = (params[CommonLib.BundleConstants.QUERY_META] as? String)
+
 			return SearchAddressActivityModel(
 				starterConfig = AddressUtils.getSearchActivityConfig(
 					selectionType, source ?: DEFAULT_SCREEN, title, addressId
 				),
-				requestCode = REQUEST_CODE
+				requestCode = REQUEST_CODE,
+				queryMeta = queryMeta
 			)
 		}
 	}
@@ -166,7 +169,7 @@ class SearchAddressActivity: BaseLocationActivity<ActivitySearchAddressBinding>(
 }
 
 data class SearchAddressActivityModel(
-	override var requestCode: Int? = null, val starterConfig: SearchActivityStarterConfig
+	override var requestCode: Int? = null, val starterConfig: SearchActivityStarterConfig, val queryMeta: String? = null
 ): QDPageModel, IRequestCodeProvider {
 
 	override val clazz: Class<*>

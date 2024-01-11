@@ -71,7 +71,7 @@ class SaveAddressViewModel(
 	private var selectedFormFieldData: FormFieldDataType2? = null
 	private var selectedRadioButtonId: String? = null
 
-	fun getLocationInfo(latLng: LatLng, addressId: Int?, isPinMoved: Boolean = false) {
+	fun getLocationInfo(latLng: LatLng, addressId: Int?, isPinMoved: Boolean = false, pageSource: String? = null, queryMeta: String? = null) {
 		_locationInfoJob?.cancel()
 		_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
 		_locationInfoJob = viewModelScope.launch(apiCoroutineContext) {
@@ -82,7 +82,9 @@ class SaveAddressViewModel(
 					lon = latLng.longitude.toString(),
 					poi = true,
 					addressId = addressId,
-					isPinMoved = isPinMoved
+					isPinMoved = isPinMoved,
+					source = pageSource,
+					queryMeta = queryMeta
 				)
 			)
 			_locationInfoLd.postValue(locationInfo)

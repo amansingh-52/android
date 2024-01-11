@@ -1199,7 +1199,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	override fun notifyLoadingState(loadingErrorState: LoadingErrorState, apiParams: ApiParams?) {
 		getPageNameFromUrl(apiParams?.url)?.let {
 			if (it == RenderedPage.FEED.pageName) {
-				if (loadingErrorState == LoadingErrorState.NONE) {
+				if (loadingErrorState == LoadingErrorState.NONE || loadingErrorState == LoadingErrorState.ERROR) {
 					homeViewModel.removeOverlay()
 				} else if (loadingErrorState == LoadingErrorState.LOADING) {
 					// Need to set default status bar when feed loader is started to keep shimmer stable
