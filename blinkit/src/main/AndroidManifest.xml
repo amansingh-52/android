@@ -217,7 +217,7 @@
 		<!-- if activity-alias EnabledState is enabled, change Default Icon from AppIcon and Remote config default value Too -->
 		<activity-alias
 			android:name="com.grofers.customerapp.REPUBLIC_DAY"
-			android:enabled="true"
+			android:enabled="false"
 			android:targetActivity=".ui.screens.splash.SplashActivity"
 			android:icon="@mipmap/ic_launcher_republic_day"
 			android:roundIcon="@mipmap/ic_launcher_republic_day_round"
