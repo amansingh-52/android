@@ -39,6 +39,10 @@ on:
 
 permissions: write-all
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.inputs.branch }}-${{ github.event.inputs.qd_branch }}-${{ github.event.inputs.build_type }}
+  cancel-in-progress: true
+
 env:
   GITHUB_TOKEN: ${{ secrets.GH_ARGO_TRACK }}
   REPOSITORY: ${{ vars.REPOSITORY }}
@@ -75,24 +79,18 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
+      - name: Checkout QD Branch
+        run: |
+          git submodule set-branch -b ${{ env.QD_BRANCH }} ${{ env.SUB_REPOSITORY_NAME }}
+          git submodule sync
+          git submodule update --init --recursive --remote
+
       - name: Set up environment
         run: |
           find $GITHUB_WORKSPACE -type f -name "*.pro" -exec sed -i 's/optimizationpasses 5/optimizationpasses 1/' {} \;
 
       - name: Copy CI gradle.properties
         run: mkdir -p ~/.gradle ; cp ci-cd/gradle.properties ~/.gradle/gradle.properties
-
-      - name: Setup Gradle Cache
-        uses: actions/cache@v2
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ hashFiles('*.gradle*') }}-${{ hashFiles('**/*.gradle*') }}-${{ hashFiles('**/**/*.gradle*') }}-${{ hashFiles('**/gradle/wrapper/gradle-wrapper.properties') }}
-          restore-keys: |
-            ${{ hashFiles('*.gradle*') }}-${{ hashFiles('**/*.gradle*') }}-${{ hashFiles('**/**/*.gradle*') }}
-            ${{ hashFiles('*.gradle*') }}-${{ hashFiles('**/*.gradle*') }}
-            ${{ hashFiles('*.gradle*') }}
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
@@ -102,16 +100,10 @@ jobs:
         with:
           java-version: 11
           distribution: "adopt"
+          cache: "gradle"
 
-      - name: Get action repository
-        uses: actions/checkout@v3
-        with:
-          repository: grofers/setup-android
-          ref: v1.0.0
-          token: ${{ secrets.GH_ACCESS_TOKEN }}
-          path: ./setup-android
       - name: Setup Android SDK
-        uses: ./setup-android
+        uses: android-actions/setup-android@v2
 
       - name: Build APK with Gradle
         env:

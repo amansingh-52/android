@@ -24,6 +24,10 @@ on:
           - minor-prod
           - major
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.inputs.branch_cut_type }}
+  cancel-in-progress: true
+
 permissions: write-all
 
 env:
@@ -40,18 +44,6 @@ jobs:
     runs-on: self-hosted
 
     steps:
-      - name: Get action repository
-        uses: actions/checkout@v3
-        with:
-          repository: grofers/cancel-workflow-action
-          ref: v1.0.0
-          token: ${{ secrets.GH_ACCESS_TOKEN }}
-          path: ./cancel-workflow-action
-      - name: Cancel previous job
-        uses: ./cancel-workflow-action
-        with:
-          ignore_sha: true
-
       - name: Set inputs to ENV
         run: |
           branch_cut_type=${{ github.event.inputs.branch_cut_type }}
