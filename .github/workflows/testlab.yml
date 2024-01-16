@@ -12,23 +12,15 @@ env:
   SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
   READ_ARTIFACTS_TOKEN: ${{ secrets.READ_ARTIFACTS_TOKEN }}
 
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
 jobs:
   test:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get action repository
-        uses: actions/checkout@v3
-        with:
-          repository: grofers/cancel-workflow-action
-          ref: v1.0.0
-          token: ${{ secrets.GH_ACCESS_TOKEN }}
-          path: ./cancel-workflow-action
-      - name: Cancel previous job
-        uses: ./cancel-workflow-action
-        with:
-          ignore_sha: true
-
       - name: Set up environment
         run: |
           git config --global user.name "cigrofers"
@@ -64,16 +56,10 @@ jobs:
         with:
           java-version: 11
           distribution: "adopt"
+          cache: "gradle"
 
-      - name: Get action repository
-        uses: actions/checkout@v3
-        with:
-          repository: grofers/setup-android
-          ref: v1.0.0
-          token: ${{ secrets.GH_ACCESS_TOKEN }}
-          path: ./setup-android
       - name: Setup Android SDK
-        uses: ./setup-android
+        uses: android-actions/setup-android@v2
 
       - name: Build Releases with Gradle
         env:
