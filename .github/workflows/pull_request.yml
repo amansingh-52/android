@@ -5,6 +5,10 @@ on:
     branches: [ beta_dev, beta_release, release, master ]
     types: [ opened, edited, synchronize, reopened ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions: write-all
 
 env:
