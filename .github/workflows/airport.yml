@@ -5,6 +5,10 @@ on:
     branches: [ beta_dev, beta_release, release, master ]
     types: [ labeled ]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions: write-all
 
 env:
@@ -37,18 +41,6 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get action repository
-        uses: actions/checkout@v3
-        with:
-          repository: grofers/cancel-workflow-action
-          ref: v1.0.0
-          token: ${{ secrets.GH_ACCESS_TOKEN }}
-          path: ./cancel-workflow-action
-      - name: Cancel previous job
-        uses: ./cancel-workflow-action
-        with:
-          ignore_sha: true
-
       - uses: actions/checkout@v3
         with:
           token: ${{ env.GITHUB_TOKEN }}
@@ -98,16 +90,10 @@ jobs:
         with:
           java-version: 11
           distribution: "adopt"
+          cache: "gradle"
 
-      - name: Get action repository
-        uses: actions/checkout@v3
-        with:
-          repository: grofers/setup-android
-          ref: v1.0.0
-          token: ${{ secrets.GH_ACCESS_TOKEN }}
-          path: ./setup-android
       - name: Setup Android SDK
-        uses: ./setup-android
+        uses: android-actions/setup-android@v2
 
       - name: Build Releases with Gradle
         env:

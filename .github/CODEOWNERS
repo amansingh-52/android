@@ -5,19 +5,20 @@
 # @global-owner1 and @global-owner2 will be requested for
 # review when someone opens a pull request.
 
-* @anirudhagarwal1 @gauravaggarwal93 @mohitagarwal @gupta-shubham93 @himanshu24yadav
+* @gauravaggarwal93 @gupta-shubham93 @himanshu24yadav
 
 # Order is important; the last matching pattern takes the most
 # precedence. When someone opens a pull request that only
 # modifies a particular section files, only @section-owner and not the global
 # owner(s) will be requested for a review.
 
-/.github/ @gauravaggarwal93 @krayong-work
-/ci-cd/ @gauravaggarwal93 @krayong-work
+/.github/ @gauravaggarwal93 @krayong-work @himanshu24yadav
+/.github/CODEOWNERS @gauravaggarwal93
+/ci-cd/ @gauravaggarwal93 @krayong-work @himanshu24yadav
 
 /blinkit/src/main/java/com/grofers/customerapp/analyticsclient/ @gauravaggarwal93 @mohitagarwal
-/blinkit/src/main/java/com/grofers/customerapp/ui/screens/home/ @gauravaggarwal93 @vishu89
-/blinkit/src/main/java/com/grofers/customerapp/ui/screens/address/ @gauravaggarwal93 @vishu89
-/blinkit/src/main/java/com/grofers/customerapp/common/location @gauravaggarwal93 @vishu89
-/blinkit/src/main/java/com/grofers/customerapp/common/helpers/LocationHelper.kt @gauravaggarwal93 @vishu89
+/blinkit/src/main/java/com/grofers/customerapp/ui/screens/home/ @gauravaggarwal93
+/blinkit/src/main/java/com/grofers/customerapp/ui/screens/address/ @gauravaggarwal93
+/blinkit/src/main/java/com/grofers/customerapp/common/location @gauravaggarwal93
+/blinkit/src/main/java/com/grofers/customerapp/common/helpers/LocationHelper.kt @gauravaggarwal93
 /blinkit/src/main/java/com/grofers/customerapp/BlinkitApplication.kt @gauravaggarwal93 @krayong-work
