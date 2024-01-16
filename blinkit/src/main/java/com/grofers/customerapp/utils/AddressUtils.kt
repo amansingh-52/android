@@ -157,7 +157,9 @@ object AddressUtils {
 		address: Address?,
 		entrySource: MapEntrySource?,
 		screenTitle: String,
-		searchAddressScreenSource: SearchAddressScreenSource? = null
+		searchAddressScreenSource: SearchAddressScreenSource? = null,
+		pageSource: String? = null,
+		queryMeta: String? = null
 	) {
 		val updatedEntrySource: MapEntrySource? = when (searchAddressScreenSource) {
 			SearchAddressScreenSource.BASE_APP_MAP_SCREEN -> null
@@ -174,6 +176,8 @@ object AddressUtils {
 				}
 				putSerializable(CommonLib.BundleConstants.MAP_TITLE, screenTitle)
 				putSerializable(CommonLib.BundleConstants.ADDRESS, address)
+				putSerializable(CommonLib.BundleConstants.SOURCE, pageSource)
+				putSerializable(CommonLib.BundleConstants.QUERY_META, queryMeta)
 			})
 		}
 	}
@@ -328,17 +332,19 @@ object AddressUtils {
 		addressSelectionType: AddressSelectionType? = null,
 		source: SearchAddressScreenSource = DEFAULT_SCREEN,
 		title: String = ResourceUtils.getString(R.string.select_a_location),
-		addressId: Int? = null
+		addressId: Int? = null,
+		queryMeta: String? = null
 	) {
+		val queryParamMap = hashMapOf<String, String>()
+		queryParamMap[CommonLib.BundleConstants.ADDRESS_SELECTION_TYPE] = (addressSelectionType?.toString() ?: "")
+		queryParamMap[CommonLib.BundleConstants.SOURCE] = source.toString()
+		queryParamMap[CommonLib.BundleConstants.TITLE] = title
+		queryParamMap[CommonLib.BundleConstants.ADDRESS_ID] = addressId.toString()
+		queryMeta?.let {
+			queryParamMap[CommonLib.BundleConstants.QUERY_META] = it
+		}
 		DeeplinkHelper.handleDeeplinkActionData(
-			context, BlinkitPageConstant.SEARCH_ADDRESS.toDeeplink(
-				hashMapOf(
-					CommonLib.BundleConstants.ADDRESS_SELECTION_TYPE to (addressSelectionType?.toString() ?: ""),
-					CommonLib.BundleConstants.SOURCE to source.toString(),
-					CommonLib.BundleConstants.TITLE to title,
-					CommonLib.BundleConstants.ADDRESS_ID to addressId.toString(),
-				)
-			)
+			context, BlinkitPageConstant.SEARCH_ADDRESS.toDeeplink(queryParamMap)
 		)
 	}
 

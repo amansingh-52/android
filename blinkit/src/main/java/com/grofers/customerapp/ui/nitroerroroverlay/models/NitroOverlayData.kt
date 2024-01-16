@@ -42,7 +42,7 @@ data class NitroOverlayData(
 	var ncvType: Int = ncvData.ncvType
 		set(value) {
 			field = value
-			ncvData = NoContentViewData(field)
+			ncvData = NoContentViewData(field, overlaySizeType = overlaySizeType)
 		}
 
 	fun isShimmerView(): Boolean = overlayType == OverlayType.SHIMMER_VIEW

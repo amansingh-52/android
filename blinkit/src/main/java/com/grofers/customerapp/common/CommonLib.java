@@ -350,6 +350,7 @@ public class CommonLib {
 		public static final String API_CALL_ID = "api_call_id";
 		public static final String IS_WEBLINK = "is_weblink";
 		public static final String LOGIN_TYPE_KEY = "login_type_key";
+		public static final String QUERY_META = "query_meta";
 	}
 
 	public static class NotificationEntry implements BaseColumns {

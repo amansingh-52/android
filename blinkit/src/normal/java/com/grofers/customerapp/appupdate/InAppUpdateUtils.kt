@@ -9,8 +9,10 @@ import com.blinkit.appupdate.playstore.evaluator.DefaultPlayStoreAppUpdateEvalua
 import com.blinkit.appupdate.playstore.models.PlayStoreAppUpdateUIConfig
 import com.blinkit.appupdate.playstore.models.PlayStoreAppUpdateUIConfig.OptionalUpdateConfig
 import com.blinkit.appupdate.playstore.utils.getUpdateAppVersionCodeIfAvailable
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
+import com.blinkit.appupdate.playstore.utils.isUpdateAvailable
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.AppUpdateInfoListener
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.SnackBarData
 import com.grofers.customerapp.common.toHoursFromMillis
 import com.zomato.ui.atomiclib.utils.getColorFromData
@@ -25,18 +27,47 @@ class InAppUpdateUtils @Inject constructor(private val applicationContext: Conte
 	) {
 
 		with(appUpdateData) {
+
 			val config = this.config ?: InAppUpdateConfigData()
+
+			invokeCallbackOnAppInfoAvailable(appUpdateData)
+
 			appUpdateManager.checkAndStartUpdateFlow(
-				activity = activity, appUpdateEvaluator = DefaultPlayStoreAppUpdateEvaluator(
-					isMandatoryUpdate = config.forceUpdate ?: false, isOptionalUpdate = config.updateRequired ?: true
-				), optionalUpdateConfiguration = OptionalUpdateConfiguration(
-					config.ignoreChecks ?: false,
-					(config.softUpdateThresholdInMs?.toHoursFromMillis()
-						?: OptionalUpdateConfiguration.DEFAULT_APP_UPDATE_THRESHOLD_IN_HOURS)
-				), meta = BlinkitAppUpdateMeta(source), uiConfig = getPlayStoreAppUpdateUIConfig(
-					context = activity, snackBarData = snackBarData
-				)
+				activity = activity,
+				appUpdateEvaluator = getPlayStoreAppUpdateEvaluator(config),
+				optionalUpdateConfiguration = getOptionalUpdateConfiguration(config),
+				meta = BlinkitAppUpdateMeta(source),
+				uiConfig = getPlayStoreAppUpdateUIConfig(context = activity, snackBarData = snackBarData)
 			)
+		}
+	}
+
+	fun handleActivityResult(requestCode: Int, resultCode: Int) {
+		appUpdateManager.handleActivityResult(requestCode, resultCode)
+	}
+
+	fun setAvailableAppVersionCode(config: InAppUpdateConfigData) {
+		return appUpdateManager.checkForUpdate { appUpdateInfo ->
+			availableAppVersionCode = appUpdateInfo.getUpdateAppVersionCodeIfAvailable()
+		}
+	}
+
+	private fun getPlayStoreAppUpdateEvaluator(config: InAppUpdateConfigData) = DefaultPlayStoreAppUpdateEvaluator(
+		isMandatoryUpdate = config.forceUpdate ?: false, isOptionalUpdate = config.updateRequired ?: true
+	)
+
+	private fun getOptionalUpdateConfiguration(config: InAppUpdateConfigData) = OptionalUpdateConfiguration(
+		config.ignoreChecks ?: false,
+		(config.softUpdateThresholdInMs?.toHoursFromMillis()
+			?: OptionalUpdateConfiguration.DEFAULT_APP_UPDATE_THRESHOLD_IN_HOURS)
+	)
+
+	private fun invokeCallbackOnAppInfoAvailable(
+		listener: AppUpdateInfoListener
+	) {
+		appUpdateManager.checkForUpdate { appUpdateInfo ->
+			if (appUpdateInfo.isUpdateAvailable()) listener.onUpdateAvailable()
+			else listener.onUpdateNotAvailable()
 		}
 	}
 
@@ -50,16 +81,6 @@ class InAppUpdateUtils @Inject constructor(private val applicationContext: Conte
 			)
 		)
 	)
-
-	fun handleActivityResult(requestCode: Int, resultCode: Int) {
-		appUpdateManager.handleActivityResult(requestCode, resultCode)
-	}
-
-	fun setAvailableAppVersionCode(config: InAppUpdateConfigData) {
-		return appUpdateManager.checkForUpdate { appUpdateInfo ->
-			availableAppVersionCode = appUpdateInfo.getUpdateAppVersionCodeIfAvailable()
-		}
-	}
 
 	companion object {
 

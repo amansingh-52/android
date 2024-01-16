@@ -3,6 +3,8 @@ package com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.models
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
+import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
+import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.image.ImageData
@@ -33,7 +35,9 @@ data class NoContentViewData(
 
 	var imageData : ImageData? = null,
 
-	var screenType: ScreenType? = null
+	var screenType: ScreenType? = null,
+
+	@OverlaySizeType var overlaySizeType: Int? = null,
 
 ) {
 

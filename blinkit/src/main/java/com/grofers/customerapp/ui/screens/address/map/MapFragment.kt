@@ -38,6 +38,7 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.searchBar.QdSearchBarData
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper.getDistanceFromLocationText
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
+import com.blinkit.blinkitCommonsKit.utils.extensions.getSerializableObject
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.google.android.gms.maps.CameraUpdateFactory
@@ -134,6 +135,8 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 	private lateinit var poiMarker: BitmapDescriptor
 	private lateinit var tooltipLayerView: FrameLayout
 	private lateinit var _mapView: MapView
+	private var pageSource: String? = null
+	private var queryMeta: String? = null
 
 	@Inject
 	lateinit var mapUtil: MapUtil
@@ -164,12 +167,12 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 	}
 
 	private fun unpackArguments(arg: Bundle?) {
-		(arg?.getSerializable(CommonLib.BundleConstants.MAP_ENTRY_SOURCE) as? MapEntrySource)?.let {
+		arg?.getSerializableObject<MapEntrySource>(CommonLib.BundleConstants.MAP_ENTRY_SOURCE)?.let {
 			_mapEntrySource = it
 		}
 		// mutate _curAddress object with new location when we already have
 		// user's address present i.e. edit address flow
-		(arg?.getSerializable(CommonLib.BundleConstants.ADDRESS) as? Address)?.let { newAddress ->
+		arg?.getSerializableObject<Address>(CommonLib.BundleConstants.ADDRESS)?.let { newAddress ->
 			_curAddress = _curAddress?.apply {
 				lat = newAddress.lat
 				lon = newAddress.lon
@@ -177,6 +180,12 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 				displayLineSecond = newAddress.displayLineSecond
 				displayAddressLine = newAddress.displayAddressLine
 			} ?: newAddress
+		}
+		arg?.getSerializableObject<String>(CommonLib.BundleConstants.SOURCE)?.let {
+			pageSource = it
+		}
+		arg?.getSerializableObject<String>(CommonLib.BundleConstants.QUERY_META)?.let {
+			queryMeta = it
 		}
 	}
 
@@ -276,7 +285,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 		) {
 			trackPinShift(currentLatLng)
 			viewModel.getLocationInfo(
-				currentLatLng, getAddressId(), _isFirstPinDrop.not()
+				currentLatLng, getAddressId(), _isFirstPinDrop.not(), pageSource = pageSource, queryMeta = queryMeta
 			)
 		}
 	}
@@ -668,7 +677,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 								else NoContentViewType.TYPE_NO_INTERNET
 							ncvTextButtonRefreshClickListener = OnButtonClickListener {
 								viewModel.getLocationInfo(
-									getLatLong() ?: LocationHelper.defaultLocation, getAddressId()
+									getLatLong() ?: LocationHelper.defaultLocation, getAddressId(), pageSource = pageSource, queryMeta = queryMeta
 								)
 							}
 							ncvData.screenType = it.screenType

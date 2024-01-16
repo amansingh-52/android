@@ -28,7 +28,7 @@
 		android:layout_height="@dimen/margin_48"
 		android:layout_marginStart="@dimen/qd_margin_14"
 		android:layout_marginTop="@dimen/qd_margin_24"
-		android:background="@drawable/white_circle"
+		android:background="@drawable/qd_white_circle"
 		android:elevation="@dimen/dimen_4"
 		android:gravity="center"
 		android:visibility="gone"

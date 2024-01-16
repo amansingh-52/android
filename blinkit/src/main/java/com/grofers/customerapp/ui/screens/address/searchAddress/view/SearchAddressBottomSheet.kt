@@ -131,6 +131,10 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		(arguments?.getSerializable(DEEPLINK_MODEL) as? SearchAddressActivityModel)?.starterConfig
 	}
 
+	private val queryMeta: String? by lazy {
+		(arguments?.getSerializable(DEEPLINK_MODEL) as? SearchAddressActivityModel)?.queryMeta
+	}
+
 	private val heightFactor by lazy {
 		starterConfig?.sectionsConfig?.heightFactor ?: 0.95f
 	}
@@ -182,6 +186,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	private fun setupViewModelInfoAndFetch() {
 		viewModel.setShowAllAddresses(false)
 		viewModel.setStarterConfig(starterConfig)
+		viewModel.setAddressQueryMetaParam(queryMeta)
 		viewModel.fetchUserAddressesWithRecentSearches()
 	}
 
@@ -715,17 +720,19 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 						isInResumedState() -> {
 							if (getPreciseLocation) {
 								AddressUtils.openMapActivity(
-									activity,
-									Address(
+									context = activity,
+									address = Address(
 										lat = location.latitude, lon = location.longitude
 									),
-									if (starterConfig?.pageSource == SOURCE_FAR_AWAY_ADDRESS_PROMPT.name) {
+									entrySource = if (starterConfig?.pageSource == SOURCE_FAR_AWAY_ADDRESS_PROMPT.name) {
 										MapEntrySource.ADD_ADDRESS_WITH_REFRESH
 									} else MapEntrySource.USE_CURRENT_LOCATION,
-									if (starterConfig?.pageSource == SOURCE_FAR_AWAY_ADDRESS_PROMPT.name) ResourceUtils.getString(
+									screenTitle = if (starterConfig?.pageSource == SOURCE_FAR_AWAY_ADDRESS_PROMPT.name) ResourceUtils.getString(
 										R.string.add_address
 									) else ResourceUtils.getString(R.string.confirm_location_title),
-									searchAddressScreenSource = starterConfig?.source
+									searchAddressScreenSource = starterConfig?.source,
+									pageSource = starterConfig?.pageSource,
+									queryMeta = queryMeta
 								)
 							} else {
 								val selectedAddress = LocationHelper.getSelectedAddress()
@@ -782,7 +789,8 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 					data,
 					MapEntrySource.RECENT_SEARCHES,
 					getString(R.string.confirm_location_title),
-					searchAddressScreenSource = starterConfig?.source
+					searchAddressScreenSource = starterConfig?.source,
+					queryMeta = queryMeta
 				)
 			}
 			SELECT_ADDRESS_SCREEN -> {
@@ -906,13 +914,15 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	private fun openMapFragmentToAddAddress(data: OpenMapActionData? = null) {
 		val location = LocationHelper.getPreviousLatLng()
 		AddressUtils.openMapActivity(
-			activity,
-			data?.address ?: Address(
+			context = activity,
+			address = data?.address ?: Address(
 				lat = location.latitude, lon = location.longitude
 			),
-			data?.mapEntrySource ?: MapEntrySource.ADD_ADDRESS_WITH_REFRESH,
-			data?.title ?: getString(R.string.add_address),
-			searchAddressScreenSource = data?.screenSource ?: starterConfig?.source
+			entrySource = data?.mapEntrySource ?: MapEntrySource.ADD_ADDRESS_WITH_REFRESH,
+			screenTitle = data?.title ?: getString(R.string.add_address),
+			searchAddressScreenSource = data?.screenSource ?: starterConfig?.source,
+			pageSource = starterConfig?.pageSource,
+			queryMeta = queryMeta
 		)
 	}
 
