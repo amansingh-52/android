@@ -6,7 +6,6 @@ import com.blinkit.blinkitCommonsKit.base.api.BaseRepository
 import com.blinkit.blinkitCommonsKit.base.api.interfaces.RvListHolder
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.models.ApiParams
-import com.blinkit.blinkitCommonsKit.models.FieldType
 import com.blinkit.blinkitCommonsKit.models.FormField
 import com.blinkit.blinkitCommonsKit.models.LocationTag
 import com.blinkit.blinkitCommonsKit.models.TextField
@@ -99,7 +98,9 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 				description = locationInfoQuery.description,
 				isPinMoved = locationInfoQuery.isPinMoved,
 				receiverName = receiverDetails?.receiverName,
-				receiverPhone = receiverDetails?.receiverPhone
+				receiverPhone = receiverDetails?.receiverPhone,
+				source = locationInfoQuery.source,
+				queryMeta = locationInfoQuery.queryMeta
 			)
 		}
 		KeyValueCacheUtils.removeKeyValueData(LOCATION_INFO)
@@ -155,13 +156,17 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 		return CuratedDataHolder(mutableListOf())
 	}
 
-	suspend fun fetchUserAddressList(pageSource: String?): AddressList {
+	suspend fun fetchUserAddressList(pageSource: String?, queryMeta: String? = null): AddressList {
 		return if (LocationHelper.canFetchDeviceLocation()) service.getUserAddressList(
 			currentLat = AddressAndLocationHelper.currentDeviceLocation?.latitude,
 			currentLong = AddressAndLocationHelper.currentDeviceLocation?.longitude,
-			source = pageSource
+			source = pageSource,
+			queryMeta = queryMeta
 		) else {
-			service.getUserAddressList(source = pageSource)
+			service.getUserAddressList(
+				source = pageSource,
+				queryMeta = queryMeta
+			)
 		}
 	}
 

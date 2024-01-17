@@ -21,10 +21,10 @@ def final defaultApplicationId = "com.grofers.customerapp"
 def final litApplicationId = "com.grofers.customerapp.lit"
 def final debugAppSuffix = ".staging"
 
-// Ex: (280150810) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 080/081 | PATCH VERSION: 0
+// Ex: (280150830) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 082/083 | PATCH VERSION: 0
 def final versionPrefix = 28
 def final versionMajor = 15
-def final versionMinor = 81
+def final versionMinor = 83
 def final versionPatch = 0
 
 // if this logic is updated, need to update template logic in Utils for DisplayAppVersion
@@ -60,8 +60,15 @@ android {
 		buildConfigField("String", "RN_BUNDLE_VERSION_NAME", "\"${rnBundleVersionName}\"")
 
 		applicationVariants.configureEach { variant ->
-			def fileName = "blinkit" + "-" + variant.productFlavors[0].name + "-" + variant.buildType.name + "-v" + variant.versionName + "-" + variant.versionCode + ".apk"
+			def fileName = "blinkit" + "-" + variant.flavorName + "-" + variant.buildType.name + "-v" + variant.versionName + "-" + variant.versionCode + ".apk"
 			variant.outputs.each { it.outputFileName = fileName }
+			if (variant.flavorName == "lit") {
+				if (variant.buildType.name == "debug") {
+					resValue "string", "amazon_pay_api_key", AMAZON_PAY_LIT_DEBUG_KEY
+				} else {
+					resValue "string", "amazon_pay_api_key", AMAZON_PAY_LIT_RELEASE_KEY
+				}
+			}
 		}
 
 		ksp { arg("room.schemaLocation", "${projectDir}/schemas") }
@@ -89,6 +96,7 @@ android {
 			resValue "string", "clevertap_token", CLEVERTAP_DEBUG_TOKEN
 			resValue "string", "xiaomi_app_key", ""
 			resValue "string", "xiaomi_app_id", ""
+			resValue "string", "amazon_pay_api_key", AMAZON_PAY_DEBUG_KEY
 		}
 		release {
 			signingConfig signingConfigs.release
@@ -107,6 +115,7 @@ android {
 			resValue "string", "clevertap_token", CLEVERTAP_RELEASE_TOKEN
 			resValue "string", "xiaomi_app_key", XIAOMI_RELEASE_KEY
 			resValue "string", "xiaomi_app_id", XIAOMI_APP_ID
+			resValue "string", "amazon_pay_api_key", AMAZON_PAY_RELEASE_KEY
 		}
 		benchmark {
 			initWith release
