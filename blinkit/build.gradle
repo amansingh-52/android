@@ -21,10 +21,10 @@ def final defaultApplicationId = "com.grofers.customerapp"
 def final litApplicationId = "com.grofers.customerapp.lit"
 def final debugAppSuffix = ".staging"
 
-// Ex: (280150830) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 082/083 | PATCH VERSION: 0
+// Ex: (280150840) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 084/085 | PATCH VERSION: 0
 def final versionPrefix = 28
 def final versionMajor = 15
-def final versionMinor = 83
+def final versionMinor = 84
 def final versionPatch = 0
 
 // if this logic is updated, need to update template logic in Utils for DisplayAppVersion
