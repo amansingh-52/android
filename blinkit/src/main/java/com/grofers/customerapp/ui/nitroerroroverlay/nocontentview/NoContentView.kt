@@ -35,11 +35,15 @@ import com.zomato.ui.atomiclib.utils.setLayoutSize
 import com.zomato.ui.atomiclib.utils.setMargin
 import com.zomato.ui.atomiclib.utils.setPaddingDimens
 import com.zomato.ui.atomiclib.utils.setTextData
+import timber.log.Timber
 
 /**
  * Created by Karan Gourisaria on 11/04/22
  * Copyright (c) 2022 Blinkit. All rights reserved.
  */
+
+private const val NCV_TAG = "NCV"
+
 class NoContentView @JvmOverloads constructor(
 	context: Context, attrs: AttributeSet? = null, @StyleRes defStyleAttr: Int = 0
 ): LinearLayout(context, attrs, defStyleAttr), ItemViewModelInterface<NoContentViewData> {
@@ -163,83 +167,88 @@ class NoContentView @JvmOverloads constructor(
 	}
 
 	private fun populateNoContentView() {
-		ncvData.imageDrawableId?.let {
-			binding.ncvImage.apply {
-				visibility = VISIBLE
-				setImageResource(it)
-				setLayoutSize(getImageSize(ncvData.ncvType, ncvData.overlaySizeType))
-			}
-		} ?: ncvData.imageData?.let {
-			binding.ncvImage.apply {
-				visibility = VISIBLE
+		try {
+			ncvData.imageDrawableId?.let {
+				binding.ncvImage.apply {
+					visibility = VISIBLE
+					setImageResource(it)
+					setLayoutSize(getImageSize(ncvData.ncvType, ncvData.overlaySizeType))
+				}
+			} ?: ncvData.imageData?.let {
+				binding.ncvImage.apply {
+					visibility = VISIBLE
+					this.setLayoutSize(
+						it.width?.dpToPX() ?: ViewGroup.LayoutParams.WRAP_CONTENT,
+						it.height?.dpToPX() ?: ViewGroup.LayoutParams.WRAP_CONTENT
+					)
+					setImageData(it)
+				}
+			} ?: run {
 				this.setLayoutSize(
-					it.width?.dpToPX() ?: ViewGroup.LayoutParams.WRAP_CONTENT,
-					it.height?.dpToPX() ?: ViewGroup.LayoutParams.WRAP_CONTENT
+					ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
 				)
-				setImageData(it)
+				binding.ncvImage.visibility = GONE
 			}
-		} ?: run {
-			this.setLayoutSize(
-				ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-			)
-			binding.ncvImage.visibility = GONE
-		}
 
-		ncvData.bgColor.let {
-			binding.ncvLlContainer.setBackgroundColor(
-				it ?: ResourceUtils.getColor(com.zomato.ui.lib.R.color.sushi_white)
-			)
-		}
-
-		ncvData.titleText?.let {
-			binding.ncvTitle.apply {
-				visibility = VISIBLE
-				setTextData(ZTextData.create(ZTextViewType.SEMIBOLD_500, it))
+			ncvData.bgColor.let {
+				binding.ncvLlContainer.setBackgroundColor(
+					it ?: ResourceUtils.getColor(com.zomato.ui.lib.R.color.sushi_white)
+				)
 			}
-		} ?: run { binding.ncvTitle.visibility = GONE }
 
-		ncvData.subtitleText?.let {
-			binding.ncvSubtitle.apply {
-				visibility = VISIBLE
-				setTextData(ZTextData.create(ZTextViewType.REGULAR_300, it))
-			}
-		} ?: run { binding.ncvSubtitle.visibility = GONE }
+			ncvData.titleText?.let {
+				binding.ncvTitle.apply {
+					visibility = VISIBLE
+					setTextData(ZTextData.create(ZTextViewType.SEMIBOLD_500, it))
+				}
+			} ?: run { binding.ncvTitle.visibility = GONE }
 
-		ncvData.solidButtonText?.let {
-			binding.ncvSolidButton.apply {
-				visibility = VISIBLE
-				setButtonData(ButtonData().apply {
-					text = it
-					type = ButtonType.SOLID
-					size = ButtonSize.LARGE
-					bgColor = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
-				})
-			}
-		} ?: run { binding.ncvSolidButton.visibility = GONE }
+			ncvData.subtitleText?.let {
+				binding.ncvSubtitle.apply {
+					visibility = VISIBLE
+					setTextData(ZTextData.create(ZTextViewType.REGULAR_300, it))
+				}
+			} ?: run { binding.ncvSubtitle.visibility = GONE }
 
-		ncvData.textButtonData?.let {
-			binding.ncvTextButton.setButtonDataWithVisibility(it)
-			binding.ncvTextButton.setPadding(
-				ResourceUtils.getDimensionAsInt(R.dimen.dimen_10),
-				binding.ncvTextButton.paddingTop,
-				ResourceUtils.getDimensionAsInt(R.dimen.dimen_10),
-				binding.ncvTextButton.paddingBottom
-			)
-		} ?: run {
-			ncvData.textButtonText?.let {
-				binding.ncvTextButton.apply {
+			ncvData.solidButtonText?.let {
+				binding.ncvSolidButton.apply {
 					visibility = VISIBLE
 					setButtonData(ButtonData().apply {
 						text = it
-						type = ButtonType.TEXT
+						type = ButtonType.SOLID
 						size = ButtonSize.LARGE
-						color = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
+						bgColor = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
 					})
 				}
-			} ?: run { binding.ncvTextButton.visibility = GONE }
+			} ?: run { binding.ncvSolidButton.visibility = GONE }
+
+			ncvData.textButtonData?.let {
+				binding.ncvTextButton.setButtonDataWithVisibility(it)
+				binding.ncvTextButton.setPadding(
+					ResourceUtils.getDimensionAsInt(R.dimen.dimen_10),
+					binding.ncvTextButton.paddingTop,
+					ResourceUtils.getDimensionAsInt(R.dimen.dimen_10),
+					binding.ncvTextButton.paddingBottom
+				)
+			} ?: run {
+				ncvData.textButtonText?.let {
+					binding.ncvTextButton.apply {
+						visibility = VISIBLE
+						setButtonData(ButtonData().apply {
+							text = it
+							type = ButtonType.TEXT
+							size = ButtonSize.LARGE
+							color = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
+						})
+					}
+				} ?: run { binding.ncvTextButton.visibility = GONE }
+			}
+
+			setItemSpacing(ncvData.overlaySizeType)
+		} catch (e: Throwable) {
+			Timber.tag(NCV_TAG).e(Throwable("$ncvData", e))
 		}
 
-		setItemSpacing(ncvData.overlaySizeType)
 	}
 
 	private fun getTextButtonData() = ButtonData().apply {
