@@ -396,14 +396,15 @@
 			android:text="@string/dev_options"
 			app:textViewType="SEMIBOLD_400"/>
 
-		<!-- UserId -->        <LinearLayout
+		<!-- UserId -->
+		<LinearLayout
 		android:id="@+id/user_id_container"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:orientation="horizontal"
-		android:paddingBottom="@dimen/sushi_spacing_macro"
 		android:paddingStart="@dimen/sushi_spacing_base"
 		android:paddingEnd="@dimen/sushi_spacing_base"
+		android:paddingBottom="@dimen/sushi_spacing_macro"
 		android:weightSum="100">
 
 		<com.zomato.ui.atomiclib.atom.ZTextView
@@ -427,6 +428,35 @@
 			android:singleLine="true"
 			android:textIsSelectable="true"/>
 	</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/fcm_token_container"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal"
+			android:paddingStart="@dimen/sushi_spacing_base"
+			android:paddingEnd="@dimen/sushi_spacing_base">
+
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:ellipsize="end"
+				android:singleLine="true"
+				android:layout_weight="1"
+				android:text="@string/fcm_token"/>
+
+			<com.zomato.ui.atomiclib.atom.ZButton
+				android:id="@+id/fcm_token_copy_btn"
+				android:layout_width="wrap_content"
+				android:layout_height="wrap_content"
+				android:layout_gravity="start"
+				android:layout_marginStart="@dimen/sushi_spacing_base"
+				android:layout_marginTop="@dimen/sushi_spacing_macro"
+				android:text="@string/copy"
+				android:gravity="center"
+				app:buttonColor="?attr/accentColor"
+				app:buttonDimension="medium"/>
+		</LinearLayout>
 
 		<LinearLayout
 			android:layout_width="match_parent"
@@ -458,9 +488,8 @@
 			android:layout_height="wrap_content"
 			android:orientation="horizontal"
 			android:paddingStart="@dimen/sushi_spacing_base"
-			android:paddingEnd="@dimen/sushi_spacing_base"
-			android:paddingTop="@dimen/sushi_spacing_macro"
-			android:paddingBottom="@dimen/sushi_spacing_macro">
+			android:paddingEnd="@dimen/sushi_spacing_base">
+			>
 
 			<com.zomato.ui.atomiclib.atom.ZTextView
 				android:layout_width="match_parent"

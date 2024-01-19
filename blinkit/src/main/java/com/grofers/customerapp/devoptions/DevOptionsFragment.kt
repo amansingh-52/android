@@ -27,6 +27,7 @@ import com.blinkit.deviceperformancemanager.constants.PerformanceClass
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.models.appIcons.AppIcon
 import com.grofers.customerapp.common.models.appIcons.AppIconPayload
 import com.grofers.customerapp.databinding.DeeplinkFragmentBinding
@@ -41,7 +42,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import payments.zomato.setText
 import kotlin.system.exitProcess
 
 class DevOptionsFragment: DialogFragment() { companion object {
@@ -96,6 +96,7 @@ class DevOptionsFragment: DialogFragment() { companion object {
 		setDeeplinkValidatorSwitch()
 		setAppIconSwitch()
 		setOnResetButtonClickListener()
+		setFCMTokenCopyButtonClickListener()
 	}
 
 	private fun setDeeplinkValidatorSwitch() {
@@ -486,6 +487,14 @@ class DevOptionsFragment: DialogFragment() { companion object {
 			binding.appVersionSwitch.isChecked = false
 			binding.snippetTypeSwitch.isChecked = false
 			binding.leakCanarySwitch.isChecked = false
+		}
+	}
+
+	private fun setFCMTokenCopyButtonClickListener() {
+		binding.fcmTokenCopyBtn.setOnClickListener {
+			CommonUtils.copyTextToClipboard(
+				activity, DeviceInfo.getRegistrationId(), getString(R.string.qd_copied_to_clipboard)
+			)
 		}
 	}
 }
