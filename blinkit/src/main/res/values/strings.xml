@@ -188,6 +188,7 @@
 	<string name="app_version">App version</string>
 	<string name="dev_options">Dev options</string>
 	<string name="user_id">User id</string>
+	<string name="fcm_token">FCM Token</string>
 	<string name="cpu_performance">CPU Performance</string>
 	<string name="memory_performance">Memory Performance</string>
 	<string name="storage_performance">Storage Performance</string>
@@ -197,6 +198,7 @@
 	<string name="submit">Submit</string>
 	<string name="deeplink">Deeplink</string>
 	<string name="reset">Reset</string>
+	<string name="copy">Copy</string>
 	<string name="dev_desc">On Submit all the selected settings will be applied and application will restart in logged out state. In case you mess up the settings, clear App Data and restart the App.</string>
 	<string name="feeding_india_donation_receipt">Feeding India Donation Receipt</string>
 	<string name="aerobar_review_subtext_uploading">Uploading your review</string>
