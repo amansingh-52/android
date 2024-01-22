@@ -22,8 +22,8 @@ import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues.PREPROD_DEFAULT_ID
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.extensions.capitalizeText
-import com.blinkit.deviceperformancemanager.DevicePerformanceManager
-import com.blinkit.deviceperformancemanager.constants.PerformanceClass
+import com.blinkit.droiddex.DroidDex
+import com.blinkit.droiddex.constants.PerformanceClass
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
@@ -80,7 +80,7 @@ class DevOptionsFragment: DialogFragment() { companion object {
 
 		viewLifecycleOwner.lifecycleScope.launch {
 			while (true) {
-				setDevicePerformanceTypes()
+				setDevicePerformanceLevels()
 				delay(5000)
 			}
 		}
@@ -341,7 +341,7 @@ class DevOptionsFragment: DialogFragment() { companion object {
 		} else {
 			binding.userIdContainer.visibility = View.GONE
 		}
-		setDevicePerformanceTypes()
+		setDevicePerformanceLevels()
 		if (PreferencesManager.getBoolean(Constants.Common.DEV_APP_VERSION_CHECKED, false)) {
 			binding.appVersionSwitch.isChecked = true
 			version = PreferencesManager.get(Constants.Common.DEV_APP_VERSION, "")
@@ -358,12 +358,12 @@ class DevOptionsFragment: DialogFragment() { companion object {
 		binding.snippetTypeSwitch.isChecked = PreferencesManager.getBoolean(Constants.Common.SHOW_SNIPPET_TYPE, false)
 	}
 
-	private fun setDevicePerformanceTypes() {
-		binding.cpuPerformanceName.text = DevicePerformanceManager.getPerformanceType(PerformanceClass.CPU).name
-		binding.memoryPerformanceName.text = DevicePerformanceManager.getPerformanceType(PerformanceClass.MEMORY).name
-		binding.storagePerformanceName.text = DevicePerformanceManager.getPerformanceType(PerformanceClass.STORAGE).name
-		binding.networkPerformanceName.text = DevicePerformanceManager.getPerformanceType(PerformanceClass.NETWORK).name
-		binding.batteryPerformanceName.text = DevicePerformanceManager.getPerformanceType(PerformanceClass.BATTERY).name
+	private fun setDevicePerformanceLevels() {
+		binding.cpuPerformanceName.text = DroidDex.getPerformanceLevel(PerformanceClass.CPU).name
+		binding.memoryPerformanceName.text = DroidDex.getPerformanceLevel(PerformanceClass.MEMORY).name
+		binding.storagePerformanceName.text = DroidDex.getPerformanceLevel(PerformanceClass.STORAGE).name
+		binding.networkPerformanceName.text = DroidDex.getPerformanceLevel(PerformanceClass.NETWORK).name
+		binding.batteryPerformanceName.text = DroidDex.getPerformanceLevel(PerformanceClass.BATTERY).name
 	}
 
 	private fun setEnvironment() {
