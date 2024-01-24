@@ -10,7 +10,7 @@ from constants import (
 	CONTENT_TYPE, CONTENT_TYPE_JSON, ACCEPT, GITHUB_ACCEPT_TYPE_JSON, AUTHORIZATION,
 	GITHUB_RELEASES_URL_PATTERN, GITHUB_LATEST_RELEASE_URL_PATTERN,
 	GITHUB_COMPARE_BRANCHES_URL_PATTERN, GITHUB_FILE_URL_PATTERN, GITHUB_PULLS_URL_PATTERN,
-	GITHUB_MERGE_URL_PATTERN, GITHUB_PULL_LABELS_URL_PATTERN
+	GITHUB_MERGE_URL_PATTERN, GITHUB_PULL_LABELS_URL_PATTERN, GITHUB_UPDATE_REPO_VARIABLE
 )
 from is_prerelease import is_prerelease
 
@@ -42,6 +42,10 @@ def post_github_request(url, headers=None, data=None, json_data=None, params=Non
 
 def put_github_request(url, headers=None, data=None, json_data=None, params=None, files=None,exit_on_failure=True):
 	return send_github_request(url, method='PUT', headers=headers, data=data, json_data=json_data, params=params, files=files, exit_on_failure=exit_on_failure)
+
+
+def patch_github_request(url, headers=None, data=None, json_data=None, params=None, files=None,exit_on_failure=True):
+	return send_github_request(url, method='PATCH', headers=headers, data=data, json_data=json_data, params=params, files=files, exit_on_failure=exit_on_failure)
 
 
 def send_github_request(url, method, headers=None, data=None, json_data=None, params=None, files=None, exit_on_failure=True):
@@ -102,7 +106,7 @@ def get_commits_since_previous_release(repository):
 	return response['commits']
 
 
-def get_commits_between_branches(repository, target_branch, current_branch=None):
+def get_commits_between_branches(repository, current_branch, target_branch):
 	if current_branch is None:
 		current_branch = environ['BRANCH']
 
@@ -138,7 +142,7 @@ def get_file_data(repository, branch, file_path):
 	return response
 
 
-def create_pull_request(repository, target_branch, current_branch, title, body):
+def create_pull_request(repository, current_branch, target_branch, title, body):
 	data = {'head': current_branch, 'base': target_branch, 'title': title, 'body': body}
 
 	pulls_url = GITHUB_PULLS_URL_PATTERN.format(repository)
@@ -148,7 +152,7 @@ def create_pull_request(repository, target_branch, current_branch, title, body):
 	return response['html_url']
 
 
-def create_pull_request_and_merge(repository, target_branch, current_branch, title, body):
+def create_pull_request_and_merge(repository, current_branch, target_branch, title, body):
 	data = {'head': current_branch, 'base': target_branch, 'title': title, 'body': body}
 
 	pulls_url = GITHUB_PULLS_URL_PATTERN.format(repository)
@@ -182,6 +186,16 @@ def create_github_release(repository, body):
 	upload_url = response['upload_url']
 
 	return upload_url[:upload_url.index('{?')]
+
+
+def update_repo_variables_value(repository, name, value):
+	update_url = GITHUB_UPDATE_REPO_VARIABLE.format(repository, name)
+	update_data = {
+		'name': name,
+		'value': value
+	}
+
+	print(patch_github_request(url=update_url, data=json.dumps(update_data)))
 
 
 def upload_file(url, file):

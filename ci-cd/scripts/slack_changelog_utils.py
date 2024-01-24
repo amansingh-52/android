@@ -1,11 +1,16 @@
+import glob
 import json
+import ntpath
 from os import environ
 from re import sub, findall
 
+from slack_sdk.errors import SlackApiError
+from slack_sdk.web import WebClient
+
 from check_message_validity import is_message_valid
 from constants import PR_TEAM_IDENTIFIER_PATTERN, \
-    JIRA_ID_PATTERN, SLACK_JIRA_ID_URL_PATTERN, \
-    PULL_REQUEST_PATTERN, SLACK_PULL_REQUEST_URL_PATTERN
+	JIRA_ID_PATTERN, SLACK_JIRA_ID_URL_PATTERN, \
+	PULL_REQUEST_PATTERN, SLACK_PULL_REQUEST_URL_PATTERN
 from github_api_utils import get_commits_since_previous_release
 from pr_utils import get_team_identifier_from_pr_title
 from slack_api_utils import get_user_id_from_email
@@ -158,6 +163,47 @@ def merge_slack_changelogs(repository_changelogs, sub_repository_changelogs):
     print("Merged Changelogs:\n{0}".format(changelogs_dict))
 
     return changelogs_dict
+
+
+def send_message(channel, blocks, text="", file_path_globs=None, thread_ts=None):
+    slack_client = WebClient(token=environ['SLACK_BOT_TOKEN'], timeout=1000)
+    print(thread_ts)
+
+    try:
+        response = slack_client.chat_postMessage(
+            username="Android Release Bot", icon_emoji=":android:",
+            channel=channel, blocks=blocks, text=json.dumps(text), thread_ts=thread_ts
+        )
+        response_ts = response["ts"]
+        print(response_ts)
+
+        if file_path_globs:
+            try:
+                file_uploads = []
+
+                for file_path_glob in file_path_globs:
+                    files = glob.glob(file_path_glob)
+                    for file in files:
+                        file_name = ntpath.basename(file)
+                        file_uploads.append({"file": file, "filename": file_name, "title": file_name})
+
+                print(file_uploads)
+                if len(file_uploads) > 0:
+                    slack_client.files_upload_v2(file_uploads=file_uploads, channel=channel, thread_ts=response_ts)
+
+            except SlackApiError as e:
+                print(json.dumps(e.response['error'], indent=4))
+            except Exception as e:
+                print(json.dumps(e, indent=4))
+
+        return response_ts
+
+    except SlackApiError as e:
+        print(json.dumps(e.response['error'], indent=4))
+        exit(1)
+    except Exception as e:
+        print(json.dumps(e, indent=4))
+        exit(1)
 
 
 if __name__ == '__main__':
