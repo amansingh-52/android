@@ -78,6 +78,16 @@ def get_current_version_name_with_v(repository=None, branch=None):
         get_current_patch_version(repository, branch))
 
 
+def get_new_version_name_with_v(update_type, repository=None, branch=None):
+    new_major_version, new_minor_version, new_patch_version = \
+        get_new_versions(update_type,
+                         get_current_major_version(repository, branch),
+                         get_current_minor_version(repository, branch),
+                         get_current_patch_version(repository, branch))
+
+    return create_version_name_with_v(new_major_version, new_minor_version, new_patch_version)
+
+
 def get_new_versions(update_type, major_version, minor_version, patch_version):
     if update_type == UPDATE_TYPE_MAJOR:
         major_version += 1
