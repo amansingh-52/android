@@ -46,82 +46,18 @@ concurrency:
 env:
   GITHUB_TOKEN: ${{ secrets.GH_ARGO_TRACK }}
   REPOSITORY: ${{ vars.REPOSITORY }}
-  SUB_REPOSITORY: ${{ vars.SUB_REPOSITORY }}
-  SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
-  READ_ARTIFACTS_TOKEN: ${{ secrets.READ_ARTIFACTS_TOKEN }}
 
 jobs:
-  build:
-    name: Build APKs & AABs
+  build-apk-aab:
+    name: Build APK & AAB
 
-    runs-on: ubuntu-latest
+    uses: ./.github/workflows/build_reusable_workflow.yml
 
-    steps:
-      - name: Set inputs to ENV
-        run: |
-          echo "BUILD_FLAVOR=${{ github.event.inputs.build_flavor }}" >> $GITHUB_ENV
-          echo "BUILD_TYPE=${{ github.event.inputs.build_type }}" >> $GITHUB_ENV
-          echo "BRANCH=${{ github.event.inputs.branch }}" >> $GITHUB_ENV
-          echo "QD_BRANCH=${{ github.event.inputs.qd_branch }}" >> $GITHUB_ENV
+    with:
+      build_flavor: ${{ github.event.inputs.build_flavor }}
+      build_type: ${{ github.event.inputs.build_type }}
+      branch: ${{ github.event.inputs.branch }}
+      qd_branch: ${{ github.event.inputs.qd_branch }}
+      create_aab: ${{ github.event.inputs.create_aab }}
 
-      - uses: actions/checkout@v3
-        with:
-          token: ${{ env.GITHUB_TOKEN }}
-          ref: ${{ env.BRANCH }}
-          fetch-depth: 0
-
-      - uses: actions/checkout@v3
-        with:
-          token: ${{ env.GITHUB_TOKEN }}
-          repository: grofers/${{ env.SUB_REPOSITORY }}
-          ref: ${{ env.QD_BRANCH }}
-          path: ${{ env.SUB_REPOSITORY_NAME }}
-          submodules: recursive
-          fetch-depth: 0
-
-      - name: Checkout QD Branch
-        run: |
-          git submodule set-branch -b ${{ env.QD_BRANCH }} ${{ env.SUB_REPOSITORY_NAME }}
-          git submodule sync
-          git submodule update --init --recursive --remote
-
-      - name: Set up environment
-        run: |
-          find $GITHUB_WORKSPACE -type f -name "*.pro" -exec sed -i 's/optimizationpasses 5/optimizationpasses 1/' {} \;
-
-      - name: Copy CI gradle.properties
-        run: mkdir -p ~/.gradle ; cp ci-cd/gradle.properties ~/.gradle/gradle.properties
-
-      - name: Make gradlew executable
-        run: chmod +x ./gradlew
-
-      - name: Set up JDK 11
-        uses: actions/setup-java@v2.4.0
-        with:
-          java-version: 11
-          distribution: "adopt"
-          cache: "gradle"
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v2
-
-      - name: Build APK with Gradle
-        env:
-          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
-        run: |
-          echo $RELEASE_SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
-
-          ./gradlew blinkit:assemble${{ env.BUILD_FLAVOR }}${{ env.BUILD_TYPE }}
-
-      - name: Build Bundle with Gradle
-        if: ${{ success() && github.event.inputs.create_aab == 'true' }}
-        run: |
-          ./gradlew blinkit:bundle${{ env.BUILD_FLAVOR }}${{ env.BUILD_TYPE }}
-
-      - name: Archive Build Artifacts
-        uses: actions/upload-artifact@v3
-        with:
-          name: Releases
-          path: |
-            blinkit/build/outputs/apk/**/**/*.apk
-            blinkit/build/outputs/bundle/**/*.aab
+    secrets: inherit

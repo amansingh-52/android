@@ -18,7 +18,7 @@ def get_pull_request(short_message):
 
 
 def check_merge_validity_in_repo(repository):
-	commits_between_branches = get_commits_between_branches(repository, TARGET_BRANCH_NAME, CURRENT_BRANCH_NAME)
+	commits_between_branches = get_commits_between_branches(repository, CURRENT_BRANCH_NAME, TARGET_BRANCH_NAME)
 
 	for commit in commits_between_branches:
 		commit_message = commit.get('commit', {}).get('message', '')
