@@ -1,18 +1,12 @@
-import glob
 import json
-import ntpath
 from os import environ
 
-from slack_sdk.errors import SlackApiError
-from slack_sdk.web import WebClient
-
-from constants import SLACK_TEAM_IDENTIFIER_MAPPING, SLACK_FILE_PATH_GLOBS, SLACK_CHANNELS, \
-    PLAY_CONSOLE_PROD_LINK, PLAY_CONSOLE_BETA_LINK, AIRPORT_PROD_LINK, AIRPORT_BETA_LINK
+from constants import SLACK_TEAM_IDENTIFIER_MAPPING, ANDROID_RELEASE_CHANNEL_ID, \
+	PLAY_CONSOLE_PROD_LINK, PLAY_CONSOLE_BETA_LINK, AIRPORT_PROD_LINK, AIRPORT_BETA_LINK, SLACK_FILE_PATH_GLOBS
 from github_api_utils import get_commits_since_previous_release
 from gradle_utils import get_current_version_name, get_current_version_name_with_v
 from is_prerelease import is_prerelease
-from slack_changelog_utils import get_slack_changelog
-from slack_changelog_utils import merge_slack_changelogs
+from slack_changelog_utils import get_slack_changelog, send_message, merge_slack_changelogs
 
 MESSAGE_TEMPLATE_START = """
 [
@@ -210,48 +204,9 @@ def format_message(repository, sub_repository):
     return blocks, changelog
 
 
-def send_message(channel, changelog, blocks):
-    slack_client = WebClient(token=environ['SLACK_BOT_TOKEN'], timeout=1000)
-
-    try:
-        response = slack_client.chat_postMessage(
-            username="Android Release Bot", icon_emoji=":android:",
-            channel=channel, blocks=blocks, text=json.dumps(changelog)
-        )
-
-        try:
-            response_ts = response["ts"]
-
-            file_uploads = []
-
-            for file_path_glob in SLACK_FILE_PATH_GLOBS:
-                files = glob.glob(file_path_glob)
-                for file in files:
-                    file_name = ntpath.basename(file)
-                    file_uploads.append({"file": file, "filename": file_name, "title": file_name})
-
-            print(file_uploads)
-            if len(file_uploads) > 0:
-                slack_client.files_upload_v2(file_uploads=file_uploads, channel=channel, thread_ts=response_ts)
-
-        except SlackApiError as e:
-            print(json.dumps(e.response['error'], indent=4))
-        except Exception as e:
-            print(json.dumps(e, indent=4))
-
-    except SlackApiError as e:
-        print(json.dumps(e.response['error'], indent=4))
-        exit(1)
-    except Exception as e:
-        print(json.dumps(e, indent=4))
-        exit(1)
-
-
 def post_messages(repository, sub_repository):
     blocks, changelog = format_message(repository, sub_repository)
-
-    for channel in SLACK_CHANNELS:
-        send_message(channel, changelog, blocks)
+    send_message(channel=ANDROID_RELEASE_CHANNEL_ID, blocks=blocks, text=changelog, file_path_globs=SLACK_FILE_PATH_GLOBS)
 
 
 if __name__ == '__main__':

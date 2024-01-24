@@ -15,6 +15,7 @@
 /.github/ @gauravaggarwal93 @krayong-work @himanshu24yadav
 /.github/CODEOWNERS @gauravaggarwal93
 /ci-cd/ @gauravaggarwal93 @krayong-work @himanshu24yadav
+/.github/release_plan.json @gauravaggarwal93 @gupta-shubham93 @himanshu24yadav
 
 /blinkit/src/main/java/com/grofers/customerapp/analyticsclient/ @gauravaggarwal93 @mohitagarwal
 /blinkit/src/main/java/com/grofers/customerapp/ui/screens/home/ @gauravaggarwal93

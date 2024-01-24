@@ -1,0 +1,48 @@
+name: Send Beta Release Plan
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - '.github/release_plan.json'
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+permissions: write-all
+
+env:
+  GITHUB_TOKEN: ${{ secrets.GH_ARGO_TRACK }}
+  REPOSITORY: ${{ vars.REPOSITORY }}
+  GRADLE_FILE: ${{ vars.GRADLE_FILE }}
+
+jobs:
+  release_plan:
+    name: Send To Slack
+
+    runs-on: self-hosted
+
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Setup python
+        uses: actions/setup-python@v3
+        with:
+          python-version: '3.9'
+
+      - name: Setup pip
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ci-cd/py_requirements.txt
+
+      - name: Send Release Plan & Save Thread Id
+        id: release_plan
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.CI_JENKINS_SLACK_TOKEN }}
+        run: |
+          python ci-cd/scripts/send_slack_beta_release_plan.py
