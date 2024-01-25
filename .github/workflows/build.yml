@@ -58,6 +58,6 @@ jobs:
       build_type: ${{ github.event.inputs.build_type }}
       branch: ${{ github.event.inputs.branch }}
       qd_branch: ${{ github.event.inputs.qd_branch }}
-      create_aab: ${{ github.event.inputs.create_aab }}
+      create_aab: ${{ github.event.inputs.create_aab == 'true' }}
 
     secrets: inherit
