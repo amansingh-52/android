@@ -4,6 +4,7 @@ import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.models.LayoutConfig
 import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetDataType6
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeVerticalTextImageSnippet.VerticalTextImageSnippetData
+import com.blinkit.blinkitCommonsKit.utils.constants.DimenConstants
 import com.grofers.customerapp.R
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.annotations.ColorName
@@ -68,10 +69,10 @@ class InvalidAddressTransformer {
 		), corner = 16f, textContainerLayoutConfig = LayoutConfig(
 			marginTop = 0, marginBottom = 0, marginRight = 0, marginLeft = 0
 		), parentLayoutConfig = LayoutConfig(
-			paddingTop = ResourceUtils.getDimensionPixelSize(R.dimen.dimen_16),
-			paddingBottom = ResourceUtils.getDimensionPixelSize(R.dimen.dimen_16),
-			paddingLeft = ResourceUtils.getDimensionPixelSize(R.dimen.dimen_16),
-			paddingRight = ResourceUtils.getDimensionPixelSize(R.dimen.dimen_16)
+			paddingTop = DimenConstants.DIMEN_16,
+			paddingBottom = DimenConstants.DIMEN_16,
+			paddingLeft = DimenConstants.DIMEN_16,
+			paddingRight = DimenConstants.DIMEN_16
 		)
 		)
 		)
