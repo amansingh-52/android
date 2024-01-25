@@ -47,11 +47,17 @@ class RemoteConfigUtils {
 		fetchFirebaseRemoteConfig()
 	}
 
-	private fun activateRemoteConfig() {
+	private fun activateRemoteConfig(onSuccessfulCallback: (() -> Unit)? = null) {
 		firebaseRemoteConfig
 			?.activate()
-			?.addOnFailureListener { e -> Timber.i("Remote Config Activation Error: ${e.message}") }
-			?.addOnSuccessListener { Timber.i("Remote Config activated") }
+			?.addOnFailureListener { e ->
+				Timber.i("Remote Config Activation Error: ${e.message}")
+				Timber.e(e)
+			}
+			?.addOnSuccessListener {
+				Timber.i("Remote Config activated")
+				onSuccessfulCallback?.invoke()
+			}
 	}
 
 	private fun fetchFirebaseRemoteConfig() {
@@ -64,8 +70,7 @@ class RemoteConfigUtils {
 		firebaseCacheExpiration?.let {
 			firebaseRemoteConfig?.fetch(it)?.addOnSuccessListener {
 				Timber.i("Remote Config Fetch success")
-				activateRemoteConfig()
-				performOnConfigFetched()
+				activateRemoteConfig { performOnLatestConfigActivated() }
 			}?.addOnFailureListener { e ->
 				Timber.i("Remote Config Fetch Error: ${e.message}")
 				Timber.e(e)
@@ -74,7 +79,7 @@ class RemoteConfigUtils {
 		}
 	}
 
-	private fun performOnConfigFetched() {
+	private fun performOnLatestConfigActivated() {
 		AppIconUtil.saveAppIconToSharedPref(appIconPayload)
 	}
 
