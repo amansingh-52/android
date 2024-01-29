@@ -14,6 +14,7 @@ from constants import PR_TEAM_IDENTIFIER_PATTERN, \
 from github_api_utils import get_commits_since_previous_release
 from pr_utils import get_team_identifier_from_pr_title
 from slack_api_utils import get_user_id_from_email
+from gradle_utils import get_current_version_name
 
 
 def format_message_for_changelog(repository, short_message):
@@ -165,7 +166,7 @@ def merge_slack_changelogs(repository_changelogs, sub_repository_changelogs):
     return changelogs_dict
 
 
-def send_message(channel, blocks, text="", file_path_globs=None, thread_ts=None):
+def send_message(channel, blocks, text="", file_path_globs=None, thread_ts=None, app_download_link=None):
     slack_client = WebClient(token=environ['SLACK_BOT_TOKEN'], timeout=1000)
     print(thread_ts)
 
@@ -190,6 +191,14 @@ def send_message(channel, blocks, text="", file_path_globs=None, thread_ts=None)
                 print(file_uploads)
                 if len(file_uploads) > 0:
                     slack_client.files_upload_v2(file_uploads=file_uploads, channel=channel, thread_ts=response_ts)
+
+                if app_download_link:
+                    slack_client.chat_postMessage(
+		                channel=channel,
+		                text="Link to download: {0}".format(app_download_link),
+		                title=get_current_version_name(),
+		                thread_ts=response_ts
+	                )
 
             except SlackApiError as e:
                 print(json.dumps(e.response['error'], indent=4))
