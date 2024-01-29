@@ -510,6 +510,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			override fun getDeeplinkSource(intent: Intent?): String = getDeeplinkSourceFromBundle(intent)
 
 			override fun isAeroBarSupported(activity: Activity?): Boolean = activity is AeroBarObservableV2
+
+			override fun shouldSendPtThemeInHeader(): Boolean = remoteConfigUtils.shouldSendPtThemeInHeader
 		}
 	}
 
