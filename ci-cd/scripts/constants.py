@@ -128,12 +128,15 @@ SLACK_FILE_PATH_GLOBS = ['**/build/outputs/apk/**/**/*.apk']
 ANDROID_TECH_CHANNEL_ID = 'C03RY0YAFLN'
 ANDROID_RELEASE_CHANNEL_ID = 'C03U8A4MQ5B'
 ANDROID_TESTING_CHANNEL_ID = 'C04P3TGPYL8'
+ANDROID_LIT_CHANNEL_ID = 'C04CQCJMVT4'
 
 RELEASE_PLAN_REPO_VAR_NAME = 'RELEASE_PLAN_THREAD_ID'
 RELEASE_PLAN_JSON_PATH = '.github/release_plan.json'
 VERSION_WITH_THREAD_TS = '{0}#{1}'
 
 LABEL_FOR_BRANCH_CUT_MERGE = 'Required'
+
+LIT_RELEASE_APK_LINK = "https://grofers-prod-consumer-assets.s3.ap-south-1.amazonaws.com/assets/apk/lit/{0}.apk"
 
 PLAY_CONSOLE_PROD_LINK = "https://play.google.com/console/u/0/developers/7650048150730203407/app/4973154530907433755/tracks/production?tab=releases"
 AIRPORT_PROD_LINK = "http://zoma.to/blinkit/release-{0}"

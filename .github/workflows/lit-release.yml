@@ -1,0 +1,175 @@
+name: Lit Release
+run-name: Lit Release for ${{ inputs.last_stable_release_tag }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      last_stable_release_tag:
+        description: Android/QD Last Stable Branch Tag of format vM.m.p (Use with Caution)
+        required: true
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.inputs.last_stable_release_tag }}
+  cancel-in-progress: true
+
+permissions: write-all
+
+env:
+  GITHUB_TOKEN: ${{ secrets.GH_ARGO_TRACK }}
+  REPOSITORY: ${{ vars.REPOSITORY }}
+  SUB_REPOSITORY: ${{ vars.SUB_REPOSITORY }}
+  SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
+  GRADLE_FILE: ${{ vars.GRADLE_FILE }}
+  READ_ARTIFACTS_TOKEN: ${{ secrets.READ_ARTIFACTS_TOKEN }}
+
+jobs:
+  check-actor:
+    name: Fail if Github Actor is not in approved list
+
+    runs-on: self-hosted
+
+    steps:
+      - name: Fail if Github Actor is not in approved list for Release
+        if: ${{ !contains(fromJson('["gauravaggarwal93", "himanshu24yadav", "gupta-shubham93"]'), github.triggering_actor) }}
+        run: exit 1
+
+  build-and-release:
+    name: Build APK and Upload on AWS
+
+    needs: check-actor
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Set inputs to ENV
+        run: |
+          release_track='production'
+          branch=${{ github.event.inputs.last_stable_release_tag }}
+          qd_branch=${{ github.event.inputs.last_stable_release_tag }}
+
+          echo "PACKAGE_NAME=${{ vars.CONSUMER_LIT_APP_PACKAGE_NAME }}" >> $GITHUB_ENV
+          echo "RELEASE_TRACK=$release_track" >> $GITHUB_ENV
+          echo "BRANCH=$branch" >> $GITHUB_ENV
+          echo "QD_BRANCH=$qd_branch" >> $GITHUB_ENV
+
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          ref: ${{ env.BRANCH }}
+          fetch-depth: 0
+      - run: git fetch --tags origin
+
+      - name: Checkout Main Branch
+        run: |
+          git checkout tags/${{ env.BRANCH }}
+
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          repository: grofers/${{ env.SUB_REPOSITORY }}
+          ref: ${{ env.QD_BRANCH }}
+          path: ${{ env.SUB_REPOSITORY_NAME }}
+          submodules: recursive
+          fetch-depth: 0
+      - run: git fetch --tags origin
+
+      - name: Checkout QD Branch
+        run: |
+          cd ${{ env.SUB_REPOSITORY_NAME }}
+          git checkout tags/${{ env.QD_BRANCH }}
+          git submodule sync
+          git submodule update --init --recursive --remote
+          cd ..
+
+      - name: Setup pip
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ci-cd/py_requirements.txt
+
+      - name: Fail if version is incorrect
+        run: |
+          python ci-cd/scripts/check_version_validity.py
+
+      - name: Set up environment
+        run: |
+          git config --global user.name "cigrofers"
+          git config --global user.email "cigrofers@grofers.com"
+          git config --global url."https://$GITHUB_TOKEN:x-oauth-basic@github.com/".insteadOf "https://github.com/"
+
+          find $GITHUB_WORKSPACE -type f -name "*.pro" -exec sed -i 's/optimizationpasses 5/optimizationpasses 1/' {} \;
+
+          python ci-cd/scripts/gradle_utils.py
+
+      - name: Copy CI gradle.properties
+        run: mkdir -p ~/.gradle ; cp ci-cd/gradle.properties ~/.gradle/gradle.properties
+
+      - name: Set up JDK 11
+        uses: actions/setup-java@v3
+        with:
+          java-version: 11
+          distribution: "adopt"
+          cache: "gradle"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v2
+
+      - name: Check if tag exists in Android Repo
+        run: |
+          if git ls-remote --tags origin "refs/tags/lit/${{ env.VERSION_TAG }}" | grep -q "refs/tags/lit/${{ env.VERSION_TAG }}"; then
+            echo "Tag already exists in Android Repo. Exiting with failure."
+            exit 1
+          fi
+
+      - name: Build Releases with Gradle
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          echo $RELEASE_SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
+          ./gradlew blinkit:assembleLitRelease
+
+      - name: Add APK meta to Env
+        run: |
+          release_apk_file_path="$(find */build/outputs/apk/*/release -type f -name "*.apk")"
+          echo "RELEASE_APK_FILE_PATH=$release_apk_file_path" >> $GITHUB_ENV
+
+          release_apk_file_name="$(basename ${release_apk_file_path})"
+          echo "RELEASE_APK_FILE_NAME=$release_apk_file_name" >> $GITHUB_ENV
+
+      - name: Build Others with Gradle
+        run: |
+          ./gradlew blinkit:assembleLitDebug
+        continue-on-error: true
+
+      - name: Configure AWS credentials
+        run: |
+          aws configure set aws_access_key_id "${{ secrets.FRONTEND_CI_AWS_ACCESS_KEY_ID }}"
+          aws configure set aws_secret_access_key "${{ secrets.FRONTEND_CI_AWS_SECRET_ACCESS_KEY }}"
+          aws configure set region "${{ vars.LIT_APK_AWS_REGION }}"
+
+      - name: Upload to S3
+        run: |
+          aws s3 cp ${{ env.RELEASE_APK_FILE_PATH }} s3://${{ vars.LIT_APK_AWS_S3_BUCKET }}${{ format('/{0}.apk', env.VERSION_TAG) }} --acl bucket-owner-full-control --acl public-read --metadata "Cache-Control=no-cache"
+
+      - name: Send Slack Updates
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.CI_JENKINS_SLACK_TOKEN }}
+        run: |
+          python ci-cd/scripts/send_slack_lit_release.py
+
+      - name: Create and push Git tag in Android Repo
+        run: |
+          git tag -a lit/${{ env.VERSION_TAG }} -m "Lit Release ${{ env.VERSION_TAG }}"
+          git push origin lit/${{ env.VERSION_TAG }}
+
+      - name: Create and push Git tag in QD Repo
+        run: |
+          cd ${{ env.SUB_REPOSITORY_NAME }}
+          git tag -a lit/${{ env.VERSION_TAG }} -m "Lit Release ${{ env.VERSION_TAG }}"
+          git push origin lit/${{ env.VERSION_TAG }}
+
+      - name: Archive Build Artifacts
+        uses: actions/upload-artifact@v3
+        with:
+          name: Releases
+          path: |
+            **/build/outputs/apk/**/**/*.apk
