@@ -10,8 +10,8 @@ import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderVa
 import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
 import com.blinkit.blinkitCommonsKit.utils.DeeplinkSource
 import com.blinkit.blinkitCommonsKit.utils.helpers.ScreenMetricsHelper
-import com.blinkit.deviceperformancemanager.DevicePerformanceManager
-import com.blinkit.deviceperformancemanager.constants.PerformanceClass
+import com.blinkit.droiddex.DroidDex
+import com.blinkit.droiddex.constants.PerformanceClass
 import com.clevertap.android.sdk.CleverTapAPI
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -27,7 +27,6 @@ import com.grofers.customerapp.ui.screens.splash.SplashActivity
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.init.QuickDeliveryLib
-import com.zomato.ui.atomiclib.utils.activity
 
 object Utils {
 
@@ -78,11 +77,11 @@ object Utils {
 			hashMapOf(
 				Constants.EVENT_NAME to AnalyticsEvent.AppLaunchDeviceDetails.event,
 
-				Constants.CPU_LEVEL to DevicePerformanceManager.getPerformanceType(PerformanceClass.CPU).name,
-				Constants.MEMORY_LEVEL to DevicePerformanceManager.getPerformanceType(PerformanceClass.MEMORY).name,
-				Constants.STORAGE_LEVEL to DevicePerformanceManager.getPerformanceType(PerformanceClass.STORAGE).name,
-				Constants.NETWORK_LEVEL to DevicePerformanceManager.getPerformanceType(PerformanceClass.NETWORK).name,
-				Constants.BATTERY_LEVEL to DevicePerformanceManager.getPerformanceType(PerformanceClass.BATTERY).name,
+				Constants.CPU_LEVEL to DroidDex.getPerformanceLevel(PerformanceClass.CPU).name,
+				Constants.MEMORY_LEVEL to DroidDex.getPerformanceLevel(PerformanceClass.MEMORY).name,
+				Constants.STORAGE_LEVEL to DroidDex.getPerformanceLevel(PerformanceClass.STORAGE).name,
+				Constants.NETWORK_LEVEL to DroidDex.getPerformanceLevel(PerformanceClass.NETWORK).name,
+				Constants.BATTERY_LEVEL to DroidDex.getPerformanceLevel(PerformanceClass.BATTERY).name,
 
 				Constants.HEIGHT_IN_PX to ScreenMetricsHelper.screenHeight.toString(),
 				Constants.WIDTH_IN_PX to ScreenMetricsHelper.screenWidth.toString(),

@@ -126,7 +126,7 @@ class FieldTemplateGenerator(
 									paddingStart = dimen.sushi_spacing_macro,
 									paddingEnd = dimen.sushi_spacing_macro
 								)
-							}, border = Border(
+							}, snippetBorder = Border(
 								width = 2f,
 								colors = arrayListOf(
 									if (field.id == LocationRepo.KEY_HEURISTICS) ColorData(

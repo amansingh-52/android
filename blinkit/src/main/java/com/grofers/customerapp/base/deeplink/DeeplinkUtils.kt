@@ -5,11 +5,14 @@ import android.net.Uri
 import android.text.TextUtils
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
+import com.blinkit.blinkitCommonsKit.utils.UrlUtils.appendQueryParams
+import com.blinkit.blinkitCommonsKit.utils.extensions.removeKeys
 import com.grofers.customerapp.R.string
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.utils.Utils.getDeeplinkString
 import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper.trackDeeplinkFailure
+import com.zomato.chatsdk.chatcorekit.utils.queriesToHashMap
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.isNullOrEmpty
 import com.zomato.ui.atomiclib.utils.getSafely
@@ -43,18 +46,18 @@ object DeeplinkUtils {
 
 	//https://grofers.atlassian.net/browse/CUST-986 this story is for converting web links to grofers/blinkit schema link
 	@JvmStatic
-	fun convertWebToAppLink(intent: Intent?, deepLink: String): Uri {
-		return Uri.parse(deepLink)?.let { webUri ->
+	fun convertWebToAppLink(intent: Intent?, webLink: String): Uri {
+		val parsedUri = Uri.parse(webLink)
+		val queryParams = parsedUri?.queriesToHashMap()
+
+		return parsedUri?.let { webUri ->
 			val pathList = webUri.pathSegments
 
-			if (pathList.isNullOrEmpty()) return getUriForHome()
+			if (pathList.isNullOrEmpty()) return getUriForHome().appendQueryParams(queryParams)
 
 			when {
 				isSearchUri(webUri) -> {
-					getUriForSearch(
-						webUri.getQueryParameter(WEB_GET_SEARCH_QUERY_PARAM),
-						webUri.getQueryParameter(CommonLib.BundleConstants.SEARCH_SUGGESTION_TYPE)
-					)
+					getUriForSearch()
 				}
 				isBrand(webUri) -> {
 					val brandPosition = pathList.indexOf(WEB_BAND_ID_QUERY_PARAM)
@@ -92,10 +95,10 @@ object DeeplinkUtils {
 					getWebFullUri(webUri)
 				}
 				else -> {
-					openDefaultUri(deepLink, intent)
+					null
 				}
 			}
-		} ?: openDefaultUri(deepLink, intent)
+		}?.appendQueryParams(queryParams) ?: openDefaultUri(webLink, intent).appendQueryParams(queryParams)
 	}
 
 	fun getUriForHome(): Uri {
@@ -110,10 +113,11 @@ object DeeplinkUtils {
 		)
 	}
 
-	private fun openDefaultUri(deepLink: String, intent: Intent?) :Uri {
+	private fun openDefaultUri(deepLink: String, intent: Intent?): Uri {
 		trackDeeplinkFailure(deepLink, intent)
 		return getUriForHome()
 	}
+
 	private fun isLinkSupportedForWebFull(pathList: List<String>?): Boolean {
 		return !SUPPORTED_ROUTES_MAP.containsValue(pathList.getSafely(0))
 	}
@@ -226,7 +230,7 @@ object DeeplinkUtils {
 		SUPPORTED_ROUTES_MAP[PageConstant.PAYMENT] == (webUri.pathSegments.getSafely(0) ?: "")
 
 	private fun getUriForSearch(
-		searchPhrase: String?, suggestionType: String?
+		searchPhrase: String? = null, suggestionType: String? = null
 	): Uri {
 		val builder = getBasicURIBuilder()
 		builder.authority(PageConstant.SEARCH_LISTING)

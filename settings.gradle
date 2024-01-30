@@ -5,18 +5,16 @@ pluginManagement {
 		gradlePluginPortal()
 		google()
 		mavenCentral()
-		maven {
-			url "https://maven.pkg.github.com/Zomato/*"
-			credentials {
-				username = "Zomato"
-				password = System.getenv("READ_ARTIFACTS_TOKEN")
-			}
-		}
 	}
 }
 
 dependencyResolutionManagement {
 	repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+	versionCatalogs {
+		create("libs") {
+			from(files("quick-delivery-sdk/droid-libs/dependency-management/libs.versions.toml"))
+		}
+	}
 	repositories {
 		google()
 		mavenCentral()
@@ -28,7 +26,14 @@ dependencyResolutionManagement {
 				password = System.getenv("READ_ARTIFACTS_TOKEN")
 			}
 		}
-		maven { url 'https://developer.huawei.com/repo/' }
+		maven {
+			url "https://maven.pkg.github.com/grofers/*"
+			credentials {
+				username = "Blinkit"
+				password = System.getenv("READ_ARTIFACTS_TOKEN")
+			}
+		}
+		maven { url "https://developer.huawei.com/repo/" }
 		flatDir {
 			dirs(rootDir.absolutePath + "/blinkit/libs")
 			dirs(rootDir.absolutePath + "/quick-delivery-sdk/blinkit-commons-kit/libs")
@@ -50,31 +55,27 @@ def includeLibs(String path, String libPrefix, String... libs) {
 	}
 }
 
-includeLibs('.', null, 'blinkit', 'macrobenchmark')
+includeLibs(".", null, "blinkit", "macrobenchmark")
 
 includeLibs(
-	'quick-delivery-sdk', null,
+	"quick-delivery-sdk", null,
 
-	'lint-rules',
-	'blinkit-analytics',
-	'device-performance-manager',
-	'blinkit-commons-kit',
-	'common-widgetized-ui-kit',
-	'quick-delivery-sdk'
+	"blinkit-analytics",
+	"blinkit-commons-kit",
+	"common-widgetized-ui-kit",
+	"quick-delivery-sdk"
 )
 
-includeLibs('quick-delivery-sdk/analyticsnotifier', 'analytics-notifier', 'library')
+includeLibs("quick-delivery-sdk/analyticsnotifier", "analytics-notifier", "library")
 
 includeLibs(
-	'quick-delivery-sdk/android-libs', null,
-
-	'dependency-management', 'network', 'preferences',
+	"quick-delivery-sdk/droid-libs", null,
+	"dependency-management", "lint-rules", "network", "preferences",
 )
 
-includeLibs('quick-delivery-sdk/android-libs/base', 'base', 'core',)
+includeLibs("quick-delivery-sdk/droid-libs/base", "base", "core",)
 
 includeLibs(
-	'quick-delivery-sdk/android-libs/app-update', 'app-update',
-
-	'core', 'playstore', 'nonplaystore'
+	"quick-delivery-sdk/droid-libs/app-update", "app-update",
+	"core", "playstore", "nonplaystore"
 )
