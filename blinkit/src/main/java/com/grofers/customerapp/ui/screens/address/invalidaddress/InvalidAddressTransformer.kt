@@ -64,7 +64,7 @@ class InvalidAddressTransformer {
 			bgColor = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
 			type = ButtonType.SOLID
 			size = ButtonSize.LARGE
-		}, bgColor = ColorData(ColorName.WHITE), border = Border(
+		}, bgColor = ColorData(ColorName.WHITE), snippetBorder = Border(
 			width = 0.5f, colors = arrayListOf(ColorData(ColorName.GREY, VariationType.VARIATION_200))
 		), corner = 16f, textContainerLayoutConfig = LayoutConfig(
 			marginTop = 0, marginBottom = 0, marginRight = 0, marginLeft = 0
