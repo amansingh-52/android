@@ -4,6 +4,8 @@
 		"PF": [
 		],
 		"FEED": [
+			"Gift banner <> LP integration",
+			"NPR Rail"
 		],
 		"PLP": [
 		],
@@ -18,6 +20,10 @@
 		"PAAS": [
 		],
 		"OTHER": [
+			"Full page lottie support",
+			"Gift Generator Flow",
+			"New Product Card with Overlapping Stepper",
+			"Accessibility Support"
 		]
 	}
 }
