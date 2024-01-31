@@ -143,3 +143,13 @@ AIRPORT_PROD_LINK = "http://zoma.to/blinkit/release-{0}"
 
 PLAY_CONSOLE_BETA_LINK = "https://play.google.com/console/u/0/developers/7650048150730203407/app/4973154530907433755/tracks/open-testing"
 AIRPORT_BETA_LINK = "http://zoma.to/blinkit/beta-{0}"
+#
+# For Release PR
+#
+HOTFIX_OR_REVERT_PR_TITLE_PATTERN = '([A-Z-]+) \| (HOTFIX|REVERT) \| (.*) '
+
+RELEASE_BRANCH_LIST = ["beta_release", "release", "master"]
+
+PROTECTED_BRANCH_LIST = ["beta_dev", "beta_release", "release", "master"]
+
+ALLOWED_RELEASE_TAGS = ['CI-CD']
