@@ -7,6 +7,10 @@ on:
         description: Branch Cut PR's Successfully merged
         value: ${{ jobs.branch_cut.outputs.merge_success }}
 
+      target_branch:
+        description: Target Branch
+        value: ${{ jobs.branch_cut.outputs.target_branch }}
+
     inputs:
       branch_cut_type:
         required: true
@@ -38,6 +42,7 @@ jobs:
 
     outputs:
       merge_success: ${{ env.IS_BRANCH_CUT_MERGE_SUCCESS }}
+      target_branch: ${{ env.TARGET_BRANCH_NAME }}
 
     steps:
       - name: Set inputs to ENV
@@ -124,21 +129,17 @@ jobs:
         run: |
           python ci-cd/scripts/branch_cut_create_and_merge.py
 
-      - name: Pull latest changes from Main repository
-        if: success() && env.IS_BRANCH_CUT_MERGE_SUCCESS == 'true'
-        run: |
-          git pull origin ${{ env.TARGET_BRANCH_NAME }}
+  bump-version:
+    name: Bump Version
 
-      - name: Pull latest changes from QD repository
-        if: success() && env.IS_BRANCH_CUT_MERGE_SUCCESS == 'true'
-        run: |
-          cd ${{ env.SUB_REPOSITORY_NAME }}
-          git pull origin ${{ env.TARGET_BRANCH_NAME }}
-          git submodule sync
-          git submodule update --init --recursive --remote
-          cd ..
+    needs: branch_cut
 
-      - name: Bump Version if Required
-        if: ${{ success() && env.UPDATE_TYPE != 'none' }}
-        run: |
-          python ci-cd/scripts/bump_version.py
+    if: ${{ needs.branch_cut.outputs.target_branch != '' && github.event.inputs.update_type != 'none' }}
+
+    uses: ./.github/workflows/bump_version.yml
+
+    with:
+      update_type: ${{ github.event.inputs.update_type }}
+      branch: ${{ needs.branch_cut.outputs.target_branch }}
+    secrets: inherit
+
