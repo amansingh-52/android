@@ -1,0 +1,100 @@
+name: TruffleHog Secrets Scan
+on:
+  # Scan changed files in PRs (diff-aware scanning):
+  pull_request:
+    branches:
+      - master
+      - develop
+jobs:
+  TruffleHog:
+    permissions:
+      id-token: write # read is not supported
+      contents: read
+    runs-on: self-hosted
+    timeout-minutes: 10
+    env:
+      TRUFFLEHOG_BASE: ${{ github.event.pull_request.base.sha }}
+      TRUFFLEHOG_HEAD: HEAD
+      TRUFFLEHOG_RUN_ID: ${{ github.run_id }}
+      TRUFFLEHOG_RUN_ATTEMPT: ${{ github.run_attempt }}
+      TRUFFLEHOG_REPOSITORY_NAME: ${{ github.event.repository.name }}
+      TRUFFLEHOG_PULL_REQUEST_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+          
+      - name: Get idtoken
+        uses: actions/github-script@v6
+        id: idtoken
+        with:
+          script: |
+            const token = process.env['ACTIONS_RUNTIME_TOKEN']
+            core.setOutput('ACTIONS_RUNTIME_TOKEN', token.trim())
+
+      - name: Fetch custom regex config file
+        shell: bash
+        run: |
+          curl 'https://th-verify.zomans.com/api/v1/custom-regex/config' -H "X-Auth-Token: ${{ secrets.THVS_HTTP_AUTH_TOKEN }}" -o /tmp/"${TRUFFLEHOG_RUN_ID}"_"${TRUFFLEHOG_RUN_ATTEMPT}"_"${TRUFFLEHOG_REPOSITORY_NAME}"_trufflehog-config.yaml
+
+          # Replace REDACTED_TOKEN with actual token
+          sed -i 's/REDACTED_TOKEN/${{ secrets.THVS_HTTP_AUTH_TOKEN }}/g' /tmp/"${TRUFFLEHOG_RUN_ID}"_"${TRUFFLEHOG_RUN_ATTEMPT}"_"${TRUFFLEHOG_REPOSITORY_NAME}"_trufflehog-config.yaml
+          
+          # Copy config file to $PWD
+          cp /tmp/"${TRUFFLEHOG_RUN_ID}"_"${TRUFFLEHOG_RUN_ATTEMPT}"_"${TRUFFLEHOG_REPOSITORY_NAME}"_trufflehog-config.yaml $PWD
+            
+      - name: Run TruffleHog OSS on non PRs
+        if: github.event_name != 'pull_request'
+        run: |
+          docker run --rm -v "$PWD:/pwd" public.ecr.aws/zomato/trufflesecurity/trufflehog:3.62.1 git file:///pwd --no-update --only-verified --json --config /pwd/"${TRUFFLEHOG_RUN_ID}"_"${TRUFFLEHOG_RUN_ATTEMPT}"_"${TRUFFLEHOG_REPOSITORY_NAME}"_trufflehog-config.yaml > /tmp/"${TRUFFLEHOG_RUN_ID}"_"${TRUFFLEHOG_RUN_ATTEMPT}"_"${TRUFFLEHOG_REPOSITORY_NAME}"_trufflehog.json
+      - name: Run TruffleHog OSS on PRs
+        if: github.event_name == 'pull_request'
+        run: |
+          docker run --rm -v "$PWD:/pwd" public.ecr.aws/zomato/trufflesecurity/trufflehog:3.62.1 git file:///pwd --since-commit ${TRUFFLEHOG_BASE} --branch ${TRUFFLEHOG_HEAD} --no-update --only-verified --json --config /pwd/"${TRUFFLEHOG_RUN_ID}"_"${TRUFFLEHOG_RUN_ATTEMPT}"_"${TRUFFLEHOG_REPOSITORY_NAME}"_trufflehog-config.yaml > /tmp/"${TRUFFLEHOG_RUN_ID}"_"${TRUFFLEHOG_RUN_ATTEMPT}"_"${TRUFFLEHOG_REPOSITORY_NAME}"_trufflehog.json
+
+      - name: Handle TruffleHog results
+        run: |
+          if [ ! -s "/tmp/"${TRUFFLEHOG_RUN_ID}"_"${TRUFFLEHOG_RUN_ATTEMPT}"_"${TRUFFLEHOG_REPOSITORY_NAME}"_trufflehog.json" ]; then
+            # No findings
+            exit 0
+          fi
+          while IFS= read -r line; do
+            detectorName=$(echo "$line" | jq -r '.DetectorName')
+            repoLink=$(echo "$line" | jq -r '.SourceMetadata.Data.Git.repository')
+            commitId=$(echo "$line" | jq -r '.SourceMetadata.Data.Git.commit')
+            fileName=$(echo "$line" | jq -r '.SourceMetadata.Data.Git.file')
+            lineNo=$(echo "$line" | jq -r '.SourceMetadata.Data.Git.line')
+            commitedBy=$(echo "$line" | jq -r '.SourceMetadata.Data.Git.email')
+            detectedSecret=$(echo "$line" | jq -r '.Redacted')
+
+            # If "Redacted" field is empty, show half of "Raw" and redact the rest with 5 asterisks
+            if [ -z "$detectedSecret" ]; then
+                rawValue=$(echo "$line" | jq -r '.Raw')
+                len=$(( ${#rawValue} / 2 ))
+                shownHalf="${rawValue:0:len}"
+                maskedHalf="*****"
+                detectedSecret="${shownHalf}${maskedHalf}"
+            fi
+
+            # If DetectorName is CustomRegex, store ExtraData.name value
+            if [ "$detectorName" == "CustomRegex" ]; then
+              detectorName=$(echo "$line" | jq -r '.ExtraData.name')
+            fi
+
+            ghAnnotation=$(echo "$line" | jq -r '"::error file=\(.SourceMetadata.Data.Git.file),line=\(.SourceMetadata.Data.Git.line),endLine=\(.SourceMetadata.Data.Git.line)::Found verified \(.DetectorName) credentials 🐷🔑"')
+
+            printf "\n$ghAnnotation\n"
+
+            slack_body="{\"blocks\":[{\"type\":\"header\",\"text\":{\"type\":\"plain_text\",\"text\":\"${TRUFFLEHOG_REPOSITORY_NAME}\",\"emoji\":true}},{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"*Detected ${detectorName} credential.*\n*Found at*\n\`\`\`Secret: ${detectedSecret}\nFilename: ${fileName}\nCommit: ${repoLink}/blob/${commitId}/${fileName}#L${lineNo}\nCommited by: ${commitedBy}\nPR: ${repoLink}/pull/${TRUFFLEHOG_PULL_REQUEST_NUMBER}\`\`\`\"}},{\"type\":\"divider\"}]}"
+
+            echo "Sending slack alert for ${detectorName}"
+            curl -s -X POST -H 'Content-type: application/json' --data "${slack_body}" ${{ secrets.TRUFFLEHOG_SLACK_ALERT }}
+
+            # Send diseal alert to committer
+            diseal_body="{\"idtoken\":\"${{ steps.idtoken.outputs.ACTIONS_RUNTIME_TOKEN }}\",\"diseal\":{\"platform\":\"slack\",\"identifier\":{\"type\":\"email\",\"value\":\"${{ github.event.pull_request.user.login }}\"},\"template\": \"blinkit_github_trufflehog\",\"data\": \"${repoLink}/blob/${commitId}/${fileName}#L${lineNo}\"}}"
+            curl -s -X POST -H 'Content-type: application/json' -H 'X-Auth-Token: ${{ secrets.DISEAL_PUBLIC_API_AUTH_TOKEN }}' --data "${diseal_body}" https://securitywebhook.zomans.com/lambda/diseal/diseal-public-api
+            
+          done < /tmp/"${TRUFFLEHOG_RUN_ID}"_"${TRUFFLEHOG_RUN_ATTEMPT}"_"${TRUFFLEHOG_REPOSITORY_NAME}"_trufflehog.json
+          # Fail
+          exit 1
