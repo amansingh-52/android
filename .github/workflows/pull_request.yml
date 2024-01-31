@@ -1,7 +1,7 @@
 name: Validate Pull Request
 
 on:
-  pull_request:
+  pull_request_target:
     branches: [ beta_dev, beta_release, release, master ]
     types: [ opened, edited, synchronize, reopened ]
 
@@ -28,4 +28,4 @@ jobs:
 
       - name: Validate PR Title
         run: |
-          TITLE="${{ github.event.pull_request.title }}" python ci-cd/scripts/check_pr_title_validity.py
+          TITLE="${{ github.event.pull_request.title }}" SOURCE_BRANCH="${{ github.head_ref }}" TARGET_BRANCH="${{ github.base_ref }}" python ci-cd/scripts/check_pr_title_validity.py
