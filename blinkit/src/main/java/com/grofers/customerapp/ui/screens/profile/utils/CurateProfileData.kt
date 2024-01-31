@@ -134,7 +134,7 @@ class CurateProfileData { companion object {
 	}
 
 	private fun getInAppUpdateItem(item: ProfileListingItem) = CrystalSnippetDataType6(
-		title = item.title, leftIconData = item.icon, titleTag = item.tag, border = Border(
+		title = item.title, leftIconData = item.icon, titleTag = item.tag, snippetBorder = Border(
 			colors = arrayListOf(ColorData(ColorName.GREY, VariationType.VARIATION_200)), width = 1f
 		), corner = 12f, titleTagLayoutConfig = LayoutConfig(
 			marginLeft = 48

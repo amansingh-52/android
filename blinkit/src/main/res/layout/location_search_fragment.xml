@@ -77,7 +77,7 @@
 		android:id="@+id/search_bar"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		android:background="@drawable/all_rounded_white_8dp"
+		android:background="@drawable/qd_all_rounded_white_8dp"
 		android:elevation="@dimen/size_4"
 		android:padding="@dimen/qd_padding_12"
 		android:layout_marginTop="@dimen/qd_margin_16"

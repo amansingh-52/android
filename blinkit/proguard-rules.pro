@@ -197,9 +197,6 @@
 #NEEDS TO BE REMOVED ASAP POST RELEASE v5.1.19
 -ignorewarnings
 
--printseeds seeds.txt
--printusage unused.txt
-
 -keepclassmembers class **.R$* {public static <fields>;}
 -keep class **.R$*
 

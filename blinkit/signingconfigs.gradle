@@ -1,9 +1,9 @@
 android.signingConfigs {
 	debug {
 		try {
-			keyAlias 'androiddebugkey'
+			keyAlias "androiddebugkey"
 			keyPassword DEBUG_KEY_PASSWORD
-			storeFile rootProject.file('keystore/debug.keystore')
+			storeFile rootProject.file("keystore/debug.keystore")
 			storePassword DEBUG_KEYSTORE_PASSWORD
 		}
 		catch (ex) {
@@ -13,9 +13,9 @@ android.signingConfigs {
 	}
 	release {
 		try {
-			keyAlias 'GrofersConsumerApplication'
+			keyAlias "GrofersConsumerApplication"
 			keyPassword KEY_PASSWORD
-			storeFile file(project.rootDir.path + '/keystore/consumer_keystore.jks')
+			storeFile file(project.rootDir.path + "/keystore/consumer_keystore.jks")
 			storePassword KEYSTORE_PASSWORD
 		}
 		catch (ex) {

@@ -8,6 +8,7 @@ import com.grofers.customerapp.ui.screens.login.models.UserDetailResponse
 import com.grofers.customerapp.ui.screens.login.models.Verification
 import com.grofers.customerapp.utils.ApiUtils
 import com.blinkit.blinkitCommonsKit.network.RetrofitRepo
+import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 
 class LoginRepo: BaseApiPageFetcher<Verification>, RetrofitRepo<LoginApi>(LoginApi::class.java) {
 
@@ -26,6 +27,7 @@ class LoginRepo: BaseApiPageFetcher<Verification>, RetrofitRepo<LoginApi>(LoginA
 		val params: HashMap<String, String> = HashMap()
 		params[ApiConstants.Params.VERIFY_CODE] = requestCode
 		params[ApiConstants.Params.USER_PHONE] = mPhoneNumber
+		params[ApiConstants.Params.ADV_ID] = DeviceInfo.getAdvertisingId()
 		return service.verifyPhone(params.toMap())
 	}
 
@@ -42,6 +44,7 @@ class LoginRepo: BaseApiPageFetcher<Verification>, RetrofitRepo<LoginApi>(LoginA
 		clientId?.let {
 			params[ApiConstants.Params.CLIENT_ID] = it
 		}
+		params[ApiConstants.Params.ADV_ID] = DeviceInfo.getAdvertisingId()
 		return service.verifyZlogin(params.toMap())
 	}
 

@@ -31,6 +31,7 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
 import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetDataType6
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
+import com.blinkit.blinkitCommonsKit.utils.constants.DimenConstants
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
@@ -398,10 +399,10 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 			),
 			textContainerLayoutConfig = LayoutConfig(marginTop = 0, marginBottom = 0, marginRight = 0, marginLeft = 0),
 			parentLayoutConfig = LayoutConfig(
-				paddingTop = ResourceUtils.getDimensionPixelSize(R.dimen.padding_8),
-				paddingBottom = ResourceUtils.getDimensionPixelSize(R.dimen.padding_8),
-				paddingLeft = ResourceUtils.getDimensionPixelSize(R.dimen.padding_12),
-				paddingRight = ResourceUtils.getDimensionPixelSize(R.dimen.padding_12)
+				paddingTop = DimenConstants.DIMEN_8,
+				paddingBottom = DimenConstants.DIMEN_8,
+				paddingLeft = DimenConstants.DIMEN_12,
+				paddingRight = DimenConstants.DIMEN_12
 			)
 		).apply {
 			topRadius = INFO_SNIPPET_RADIUS
