@@ -47,11 +47,17 @@ class RemoteConfigUtils {
 		fetchFirebaseRemoteConfig()
 	}
 
-	private fun activateRemoteConfig() {
+	private fun activateRemoteConfig(onSuccessfulCallback: (() -> Unit)? = null) {
 		firebaseRemoteConfig
 			?.activate()
-			?.addOnFailureListener { e -> Timber.i("Remote Config Activation Error: ${e.message}") }
-			?.addOnSuccessListener { Timber.i("Remote Config activated") }
+			?.addOnFailureListener { e ->
+				Timber.i("Remote Config Activation Error: ${e.message}")
+				Timber.e(e)
+			}
+			?.addOnSuccessListener {
+				Timber.i("Remote Config activated")
+				onSuccessfulCallback?.invoke()
+			}
 	}
 
 	private fun fetchFirebaseRemoteConfig() {
@@ -64,8 +70,7 @@ class RemoteConfigUtils {
 		firebaseCacheExpiration?.let {
 			firebaseRemoteConfig?.fetch(it)?.addOnSuccessListener {
 				Timber.i("Remote Config Fetch success")
-				activateRemoteConfig()
-				performOnConfigFetched()
+				activateRemoteConfig { performOnLatestConfigActivated() }
 			}?.addOnFailureListener { e ->
 				Timber.i("Remote Config Fetch Error: ${e.message}")
 				Timber.e(e)
@@ -74,7 +79,7 @@ class RemoteConfigUtils {
 		}
 	}
 
-	private fun performOnConfigFetched() {
+	private fun performOnLatestConfigActivated() {
 		AppIconUtil.saveAppIconToSharedPref(appIconPayload)
 	}
 
@@ -121,6 +126,9 @@ class RemoteConfigUtils {
 		} ?: SplashType.IMAGE.name
 	val shouldTriggerWebViewFallback: Boolean
 		get() = firebaseRemoteConfig?.getBoolean(SHOULD_TRIGGER_WEB_VIEW_FALLBACK_FOR_SUPPORT) ?: true
+
+	val shouldSendPtThemeInHeader: Boolean
+		get() = firebaseRemoteConfig?.getBoolean(SHOULD_SEND_PT_THEME_IN_HEADER) ?: true
 
 	fun fetchEnableDeviceLocationRequestMessage(): String? {
 		return firebaseRemoteConfig?.getString(ENABLE_DEVICE_LOCATION_REQUEST_MESSAGE)
@@ -254,5 +262,6 @@ class RemoteConfigUtils {
 		const val IS_AVIF_IMAGE_ENABLED = "is_avif_image_enabled"
 		const val APP_ICON_V2 = "app_icon_v2"
 		const val SHOULD_TRIGGER_WEB_VIEW_FALLBACK_FOR_SUPPORT = "should_trigger_web_view_fallback_for_support"
+		const val SHOULD_SEND_PT_THEME_IN_HEADER = "should_send_pt_theme_in_header"
 	}
 }

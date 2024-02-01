@@ -6,9 +6,9 @@ import android.view.LayoutInflater
 import android.view.MenuItem
 import android.view.View
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
-import com.blinkit.blinkitCommonsKit.ui.ToolbarCallback
-import com.blinkit.blinkitCommonsKit.ui.setCallback
-import com.blinkit.blinkitCommonsKit.ui.setToolbarTitle
+import com.blinkit.blinkitCommonsKit.ui.toolbar.ToolbarCallback
+import com.blinkit.blinkitCommonsKit.ui.toolbar.setCallback
+import com.blinkit.blinkitCommonsKit.ui.toolbar.setToolbarTitle
 import com.clevertap.android.sdk.CTInboxListener
 import com.clevertap.android.sdk.CTInboxStyleConfig
 import com.clevertap.android.sdk.CleverTapAPI

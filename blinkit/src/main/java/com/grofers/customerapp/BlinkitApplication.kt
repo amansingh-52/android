@@ -61,7 +61,7 @@ import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.AppVersion
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
-import com.blinkit.deviceperformancemanager.DevicePerformanceManager
+import com.blinkit.droiddex.DroidDex
 import com.blinkit.network.NetworkKit
 import com.blinkit.network.preferences.interfaces.NetworkKitPreferences
 import com.clevertap.android.sdk.ActivityLifecycleCallback
@@ -470,9 +470,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			override fun refreshAddress(address: Address, pageId: Int?) {
 				AddressUtils.updateAppLocation(
-					address = address,
-					fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE,
-					pageId = pageId
+					address = address, fetchConfigState = FetchConfigState.MANUAL_LOCATION_UPDATE, pageId = pageId
 				)
 			}
 
@@ -512,6 +510,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			override fun getDeeplinkSource(intent: Intent?): String = getDeeplinkSourceFromBundle(intent)
 
 			override fun isAeroBarSupported(activity: Activity?): Boolean = activity is AeroBarObservableV2
+
+			override fun shouldSendPtThemeInHeader(): Boolean = remoteConfigUtils.shouldSendPtThemeInHeader
 		}
 	}
 
@@ -591,7 +591,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 	private fun initUIKitAndDependents() {
 		startSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.UI_KIT)
 
-		initDevicePerformanceManager()
+		initDroidDex()
 
 		ZImageLoader.initialise(this)
 
@@ -773,10 +773,10 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		}
 	}
 
-	private fun initDevicePerformanceManager() {
+	private fun initDroidDex() {
 		startSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.DEVICE_PERFORMANCE)
 
-		DevicePerformanceManager.init(this)
+		DroidDex.init(this, HostAppHelper.isLoggingEnabled())
 
 		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.DEVICE_PERFORMANCE)
 	}

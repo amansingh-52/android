@@ -23,14 +23,14 @@ import com.blinkit.blinkitCommonsKit.base.tracking.helpers.AnalyticsHelper
 import com.blinkit.blinkitCommonsKit.base.ui.fragment.ViewBindingFragment
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.models.LayoutConfig
-import com.blinkit.blinkitCommonsKit.ui.ToolbarCallback
+import com.blinkit.blinkitCommonsKit.ui.toolbar.ToolbarCallback
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitGenericDialogData
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitPopupData
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
-import com.blinkit.blinkitCommonsKit.ui.setCallback
-import com.blinkit.blinkitCommonsKit.ui.setToolbarTitle
+import com.blinkit.blinkitCommonsKit.ui.toolbar.setCallback
+import com.blinkit.blinkitCommonsKit.ui.toolbar.setToolbarTitle
 import com.blinkit.blinkitCommonsKit.ui.snippets.separator.SnippetSeparatorVR
 import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetDataType6
 import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetType6Interaction
