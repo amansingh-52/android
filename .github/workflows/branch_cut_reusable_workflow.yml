@@ -134,12 +134,12 @@ jobs:
 
     needs: branch_cut
 
-    if: ${{ needs.branch_cut.outputs.target_branch != '' && github.event.inputs.update_type != 'none' }}
+    if: ${{ needs.branch_cut.outputs.target_branch != '' && inputs.update_type != 'none' }}
 
     uses: ./.github/workflows/bump_version.yml
 
     with:
-      update_type: ${{ github.event.inputs.update_type }}
+      update_type: ${{ inputs.update_type }}
       branch: ${{ needs.branch_cut.outputs.target_branch }}
     secrets: inherit
 
