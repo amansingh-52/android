@@ -77,6 +77,7 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.blinkit.blinkitCommonsKit.utils.extensions.showStatusAndNavigationBars
+import com.blinkit.blinkitCommonsKit.utils.helpers.DeviceDetailsHelper
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
@@ -203,7 +204,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(this,
+	override val permissionRequester = BasePermissionRequester(
+		this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -403,6 +405,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private fun trackAppLaunch() {
 		updateUserAnalyticsAttributes()
 		Utils.trackAppLaunchEvents()
+		DeviceDetailsHelper.init(this)
 	}
 
 	private fun handleNotificationAnalytics(deeplink: String?) {
@@ -482,7 +485,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			handleNativeDeeplink()
 		}
 
-		newIntent?.getSerializable<HashMap<*,*>>(BundleConstants.QUERY_PARAMS)?.let {
+		newIntent?.getSerializable<HashMap<*, *>>(BundleConstants.QUERY_PARAMS)?.let {
 			if (it[BlinkitActionKey.PAGE_REFRESH].toString().toBoolean()) {
 				(supportFragmentManager.findFragmentByTag(TAG_FEED_FRAGMENT) as? PageRefreshCallback)?.refreshPage()
 			}
@@ -933,7 +936,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun setIntentDeeplink(savedInstanceState: Bundle? = null) {
-		intentDeeplink = savedInstanceState?.getString(BundleConstants.HOME_INTENT_DEEPLINK) ?: intent.getDeeplinkString()
+		intentDeeplink =
+			savedInstanceState?.getString(BundleConstants.HOME_INTENT_DEEPLINK) ?: intent.getDeeplinkString()
 	}
 
 	private fun canPromptForLocationPermission(): Boolean {
@@ -962,7 +966,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	override fun onDestroy() {
-        splashUtils.stopSplash(binding.splash, isFeedShown)
+		splashUtils.stopSplash(binding.splash, isFeedShown)
 		super.onDestroy()
 
 		BlinkitAnalyticsLibCommunicatorImpl.onDestroy()
