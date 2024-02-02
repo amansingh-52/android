@@ -15,6 +15,8 @@ env:
   REPOSITORY: ${{ vars.REPOSITORY }}
   SUB_REPOSITORY: ${{ vars.SUB_REPOSITORY }}
   SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
+  RELEASE_PLAN_THREAD_ID: ${{ vars.RELEASE_PLAN_THREAD_ID }}
+  GRADLE_FILE: ${{ vars.GRADLE_FILE }}
 
 jobs:
   check-validity:
