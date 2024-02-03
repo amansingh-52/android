@@ -210,6 +210,8 @@
     <string name="this_will_help_us_find_the_nearest_store_for_you">This will help us find the nearest store for you</string>
 	<string name="where_do_you_want_us_to_deliver_this_order">Where do you want us to deliver this order?</string>
 	<string name="search_city_and_locality">Search city and locality</string>
+	<string name="share_address">Share address</string>
+	<string name="more_options">More options</string>
 
 	<string-array name="host_apps_flyer_app_links">
 		<item>@string/host_apps_flyer_blinkit</item>

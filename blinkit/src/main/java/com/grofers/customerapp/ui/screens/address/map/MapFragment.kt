@@ -91,6 +91,7 @@ import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.ZTextData
+import com.zomato.ui.atomiclib.snippets.AccessibilityVoiceOverData
 import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawable
 import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawableWithStroke
 import com.zomato.ui.atomiclib.utils.setTextData
@@ -384,7 +385,8 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 			IconData(
 				_code = ResourceUtils.getString(com.blinkit.blinkitCommonsKit.R.string.qd_icon_font_search),
 				color = ColorData(ColorName.GREEN, VariationType.VARIATION_700),
-				size = ResourceUtils.getDimensionPixelSize(R.dimen.dimen_20)
+				size = ResourceUtils.getDimensionPixelSize(R.dimen.dimen_20),
+				contentDescription = AccessibilityVoiceOverData(accessibilityTextToRead = ResourceUtils.getString(R.string.search))
 			)
 		)
 		binding.searchBar.setHint(ResourceUtils.getString(R.string.search_new_area_locality))
@@ -466,6 +468,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 				type = ButtonType.SOLID
 				size = ButtonSize.SMALL
 				bgColor = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
+				contentDescription = AccessibilityVoiceOverData(accessibilityTextToRead = ResourceUtils.getString(R.string.permission_off_cta_text))
 			})
 			trackWarningShown(hashMapOf(Constants.EVENT_NAME to EventConstants.Name.LOCATION_DISABLED_WARNING_SHOWN))
 		}

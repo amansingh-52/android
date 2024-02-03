@@ -21,6 +21,7 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.setCircleShape
 import com.blinkit.blinkitCommonsKit.utils.extensions.setClickability
 import com.blinkit.blinkitCommonsKit.utils.extensions.setVerticalBias
 import com.grofers.customerapp.R
+import com.grofers.customerapp.R.string
 import com.grofers.customerapp.R.style
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.databinding.AddressTooltipLayoutBinding
@@ -180,6 +181,7 @@ class LocationDetailVM(
 							ResourceUtils.getColor(R.color.sushi_grey_300),
 						)
 						increaseHitArea(6f)
+						contentDescription = ResourceUtils.getString(string.more_options)
 					}
 					itemBinding.secondIconContainer.apply {
 						setVisibility(true)
@@ -192,9 +194,11 @@ class LocationDetailVM(
 						itemBinding.secondIcon.setIconData(
 							IconData(
 								_code = ResourceUtils.getString(R.string.ic_code_share),
-								fontSize = VariationType.VARIATION_300
+								fontSize = VariationType.VARIATION_300,
 							)
-						)
+						).apply {
+							contentDescription = ResourceUtils.getString(string.share_address)
+						}
 						increaseHitArea(6f)
 					}
 					itemBinding.rightIcon.setVisibility(false)
@@ -310,6 +314,7 @@ class LocationDetailVM(
 				tooltipLayoutBinding?.root?.animateSlideOutHeight(200)
 				interaction?.onTooltipRightIconClicked()
 			}
+			contentDescription = ResourceUtils.getString(R.string.qd_drawer_close)
 		}
 		binding.bottomContainerButton.setVisibility(false)
 	}
@@ -381,7 +386,7 @@ class LocationDetailVM(
 			}
 		}
 
-		itemBinding.secondIcon.setOnClickListener {
+		itemBinding.secondIconContainer.setOnClickListener {
 			currentData?.let {
 				interaction?.onShareAddressClicked(it)
 			}
