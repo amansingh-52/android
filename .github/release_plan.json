@@ -2,10 +2,11 @@
 	"branch_cut_time": "Thursday at 11 PM",
 	"features": {
 		"PF": [
+			"Android Libraries and ZBom update",
+			"View Caching and Shared Pool",
+			"Image Quality Fix for Smaller Images"
 		],
 		"FEED": [
-			"Gift banner <> LP integration",
-			"NPR Rail"
 		],
 		"PLP": [
 		],
@@ -14,16 +15,16 @@
 		"PDP": [
 		],
 		"CART": [
+			"Print Cart Merge",
+			"BxGy"
 		],
 		"POX": [
 		],
 		"PAAS": [
 		],
 		"OTHER": [
-			"Full page lottie support",
-			"Gift Generator Flow",
-			"New Product Card with Overlapping Stepper",
-			"Accessibility Support"
+			"B in Z quick delivery sync",
+			"Full page lottie support"
 		]
 	}
 }
