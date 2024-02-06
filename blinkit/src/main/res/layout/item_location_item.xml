@@ -77,7 +77,8 @@
 		android:textColor="@color/sushi_green_700"
 		android:visibility="gone"
 		app:layout_constraintStart_toStartOf="@+id/location_subtitle"
-		app:layout_constraintTop_toBottomOf="@+id/location_subtitle"/>
+		app:layout_constraintTop_toBottomOf="@+id/location_subtitle"
+		tools:visibility="visible"/>
 
 	<LinearLayout
 		android:id="@+id/second_icon_container"
@@ -88,7 +89,8 @@
 		android:gravity="center"
 		android:visibility="gone"
 		app:layout_constraintStart_toEndOf="@+id/first_icon"
-		app:layout_constraintTop_toTopOf="@+id/first_icon">
+		app:layout_constraintTop_toTopOf="@+id/first_icon"
+		tools:visibility="visible">
 
 		<com.zomato.ui.atomiclib.atom.ZIconFontTextView
 			android:id="@+id/second_icon"
@@ -105,7 +107,8 @@
 			android:visibility="gone"
 			app:zprogressview_custom_color="@color/sushi_green_700"
 			app:zprogressview_size="MINI"
-			app:zprogressview_type="circular"/>
+			app:zprogressview_type="circular"
+			tools:visibility="visible"/>
 	</LinearLayout>
 
 	<com.zomato.ui.atomiclib.atom.ZIconFontTextView

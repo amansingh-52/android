@@ -22,6 +22,7 @@
 			android:layout_marginBottom="@dimen/sushi_spacing_extra"
 			android:background="@drawable/qd_grey_circle"
 			android:backgroundTint="@color/sushi_black"
+			android:contentDescription="@string/qd_drawer_close"
 			android:paddingHorizontal="@dimen/sushi_spacing_macro"
 			android:paddingVertical="@dimen/size_8"
 			android:text="@string/icon_font_cross"

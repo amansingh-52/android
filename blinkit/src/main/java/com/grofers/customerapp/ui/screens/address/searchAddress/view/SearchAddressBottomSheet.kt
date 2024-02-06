@@ -101,6 +101,7 @@ import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.molecules.VSearchBar
+import com.zomato.ui.atomiclib.snippets.AccessibilityVoiceOverData
 import com.zomato.ui.atomiclib.utils.rv.data.SpacingConfiguration
 import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration
 import com.zomato.ui.atomiclib.utils.rv.helper.SpacingConfigDecoration.SpacingConfigurationProvider
@@ -288,7 +289,8 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			IconData(
 				_code = ResourceUtils.getString(com.blinkit.blinkitCommonsKit.R.string.qd_icon_font_search),
 				color = ColorData(ColorName.GREEN, VariationType.VARIATION_700),
-				size = ResourceUtils.getDimensionPixelSize(dimen.dimen_20)
+				size = ResourceUtils.getDimensionPixelSize(dimen.dimen_20),
+				contentDescription = AccessibilityVoiceOverData(accessibilityTextToRead = ResourceUtils.getString(R.string.search))
 			)
 		)
 
