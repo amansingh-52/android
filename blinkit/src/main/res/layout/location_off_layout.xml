@@ -12,7 +12,7 @@
 		android:id="@+id/location_off_icon"
 		android:layout_width="@dimen/size_32"
 		android:layout_height="@dimen/size_32"
-		android:src="@drawable/ic_location_off"
+		android:src="@drawable/qd_ic_location_off"
 		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toTopOf="parent"/>
