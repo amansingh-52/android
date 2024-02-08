@@ -29,6 +29,7 @@ import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdat
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.SnackBarData.Companion.getDefaultSnackBarData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateAeroBarVisibilityData
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
+import com.blinkit.blinkitCommonsKit.base.action.interfaces.IOverlayMediaHandler
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHandler
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.PageRefreshCallback
 import com.blinkit.blinkitCommonsKit.base.constants.RenderedPage
@@ -79,6 +80,7 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.blinkit.blinkitCommonsKit.utils.extensions.showStatusAndNavigationBars
 import com.blinkit.blinkitCommonsKit.utils.helpers.DeviceDetailsHelper
+import com.blinkit.blinkitCommonsKit.utils.helpers.OverlayMediaHandler
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
@@ -186,7 +188,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	GenericActionsCallback, SplashListener, IPermissionRequestHandler, PageRenderingLifecycleCallback,
 	ICwPageLevelComponents, PageIdProvider, ILoadingStateNotifier, AppUpdateListener by InAppUpdateAnalyticsHelper(),
 	BackPressPropagator, AeroBarApiDataCommunicatorV2, AeroBarCommunicatorV2, AeroBarObservableV2,
-	DialogLifecycleObserver {
+	DialogLifecycleObserver, IOverlayMediaHandler by OverlayMediaHandler() {
 
 	@Inject
 	lateinit var inAppUpdateUtils: InAppUpdateUtils
