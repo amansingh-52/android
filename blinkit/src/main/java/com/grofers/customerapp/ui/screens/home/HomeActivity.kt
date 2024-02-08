@@ -29,6 +29,7 @@ import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdat
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.SnackBarData.Companion.getDefaultSnackBarData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateAeroBarVisibilityData
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
+import com.blinkit.blinkitCommonsKit.base.action.interfaces.IOverlayMediaHandler
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHandler
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.PageRefreshCallback
 import com.blinkit.blinkitCommonsKit.base.constants.RenderedPage
@@ -53,6 +54,7 @@ import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.store.volatileData.modifiers.OneTimeIdentifierModifier
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper.ViewCacheHelperData
+import com.blinkit.blinkitCommonsKit.ui.cache.helpers.CartStripV2CacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.helpers.HeaderCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.helpers.ProductCardTypeUnboundedCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.helpers.PromiseTimeCacheHelper
@@ -78,6 +80,7 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.blinkit.blinkitCommonsKit.utils.extensions.showStatusAndNavigationBars
 import com.blinkit.blinkitCommonsKit.utils.helpers.DeviceDetailsHelper
+import com.blinkit.blinkitCommonsKit.utils.helpers.OverlayMediaHandler
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
@@ -185,7 +188,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	GenericActionsCallback, SplashListener, IPermissionRequestHandler, PageRenderingLifecycleCallback,
 	ICwPageLevelComponents, PageIdProvider, ILoadingStateNotifier, AppUpdateListener by InAppUpdateAnalyticsHelper(),
 	BackPressPropagator, AeroBarApiDataCommunicatorV2, AeroBarCommunicatorV2, AeroBarObservableV2,
-	DialogLifecycleObserver {
+	DialogLifecycleObserver, IOverlayMediaHandler by OverlayMediaHandler() {
 
 	@Inject
 	lateinit var inAppUpdateUtils: InAppUpdateUtils
@@ -204,8 +207,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(
-		this,
+	override val permissionRequester = BasePermissionRequester(this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -216,8 +218,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 	private val viewCacheDataList by lazy {
 		listOf(
-			ViewCacheHelperData(PromiseTimeCacheHelper(), 1),
-			ViewCacheHelperData(SearchBarCacheHelper(), 1),
+			ViewCacheHelperData(PromiseTimeCacheHelper(), 1, 1),
+			ViewCacheHelperData(SearchBarCacheHelper(), 2, 2),
+			ViewCacheHelperData(CartStripV2CacheHelper(), 1, 1),
 			ViewCacheHelperData(ProductCardTypeUnboundedCacheHelper(), 9, 15),
 			ViewCacheHelperData(HeaderCacheHelper(), 5, 8),
 		)
