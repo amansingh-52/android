@@ -38,6 +38,7 @@ import com.blinkit.blinkitCommonsKit.base.timber.DebugTree
 import com.blinkit.blinkitCommonsKit.base.timber.LoggerTree
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.LocationDetails
 import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
@@ -61,6 +62,7 @@ import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.AppVersion
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
+import com.blinkit.commonWidgetizedUiKit.init.CwUiKitInitializer
 import com.blinkit.droiddex.DroidDex
 import com.blinkit.network.NetworkKit
 import com.blinkit.network.preferences.interfaces.NetworkKitPreferences
@@ -196,7 +198,11 @@ class BlinkitApplication: Application(), Configuration.Provider,
 	}
 
 	override fun onCreate() {
-		if (isMainProcess().not()) return
+
+		if (isMainProcess().not()) {
+			Timber.i("isMainProcess returned . Initialization Check -> QD = ${QuickDeliveryLib.isInitialized}  CommonsKit = ${BlinkitCommonsKitInit.isInitialized} CwUiKit = ${CwUiKitInitializer.isInitialized}")
+			return
+		}
 
 		FirebaseCrashLogger.dropUIBreadCrumb(this.javaClass.simpleName, UIType.APPLICATION, UIEventType.ON_CREATE_START)
 
