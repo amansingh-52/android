@@ -53,6 +53,7 @@ import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.store.volatileData.modifiers.OneTimeIdentifierModifier
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper.ViewCacheHelperData
+import com.blinkit.blinkitCommonsKit.ui.cache.helpers.CartStripV2CacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.helpers.HeaderCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.helpers.ProductCardTypeUnboundedCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.helpers.PromiseTimeCacheHelper
@@ -204,8 +205,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(
-		this,
+	override val permissionRequester = BasePermissionRequester(this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -216,8 +216,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 	private val viewCacheDataList by lazy {
 		listOf(
-			ViewCacheHelperData(PromiseTimeCacheHelper(), 1),
-			ViewCacheHelperData(SearchBarCacheHelper(), 1),
+			ViewCacheHelperData(PromiseTimeCacheHelper(), 1, 1),
+			ViewCacheHelperData(SearchBarCacheHelper(), 2, 2),
+			ViewCacheHelperData(CartStripV2CacheHelper(), 1, 1),
 			ViewCacheHelperData(ProductCardTypeUnboundedCacheHelper(), 9, 15),
 			ViewCacheHelperData(HeaderCacheHelper(), 5, 8),
 		)
