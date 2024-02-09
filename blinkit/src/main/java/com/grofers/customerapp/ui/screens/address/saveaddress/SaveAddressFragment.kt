@@ -11,6 +11,7 @@ import android.widget.FrameLayout
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.util.Supplier
+import androidx.lifecycle.Lifecycle.State
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.RecyclerView
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateAddressFormFieldActionData
@@ -33,6 +34,7 @@ import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.constants.DimenConstants
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
+import com.blinkit.blinkitCommonsKit.utils.extensions.isAtLeastState
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -243,6 +245,8 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 			}
 		}
 		binding.rvView.executeAfterAllRvAnimationsAreFinished {
+			if (isAtLeastState(State.CREATED).not()) return@executeAfterAllRvAnimationsAreFinished
+
 			focusFirstEmptyField()
 		}
 	}
@@ -257,7 +261,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		}
 	}
 
-	private fun getAdapter() = (binding.rvView.adapter as? UniversalAdapter)
+	private fun getAdapter() = binding.rvView.adapter as? UniversalAdapter
 
 	private fun enterAddressDetailClicked() {
 		val properties = hashMapOf<String, Any?>()
