@@ -80,7 +80,7 @@ jobs:
 
     needs: branch-cut
 
-    if: needs.branch-cut.outputs.merge_success == true
+    if: ${{ needs.branch-cut.outputs.merge_success == 'true' }}
 
     uses: ./.github/workflows/build_reusable_workflow.yml
 
@@ -98,7 +98,7 @@ jobs:
 
     needs: branch-cut
 
-    if: needs.branch-cut.outputs.merge_success == true
+    if: ${{ needs.branch-cut.outputs.merge_success == 'true' }}
 
     uses: ./.github/workflows/build_reusable_workflow.yml
 
