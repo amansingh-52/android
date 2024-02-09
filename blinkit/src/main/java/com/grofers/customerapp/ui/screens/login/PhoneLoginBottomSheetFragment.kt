@@ -15,8 +15,10 @@ import android.view.ViewOutlineProvider
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.TextView
+import androidx.lifecycle.Lifecycle.State
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.utils.extensions.isAtLeastState
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -156,6 +158,9 @@ class PhoneLoginBottomSheetFragment: BaseBottomSheetFragment<FragmentPhoneLoginB
 
 	fun showKeyBoard(delayMillis: Long = 50) {
 		binding.inputPhone.postDelayed({
+			if (isAtLeastState(State.CREATED).not())
+				return@postDelayed
+
 			binding.inputPhone.requestFocus()
 			KeyboardUtil.showKeyboard(binding.inputPhone)
 			dialog?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
