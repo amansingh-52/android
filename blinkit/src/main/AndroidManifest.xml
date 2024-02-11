@@ -242,10 +242,6 @@
 				android:name="android.support.FILE_PROVIDER_PATHS"
 				android:resource="@xml/provider_paths"/>
 		</provider>
-		<activity
-			android:name=".ui.screens.NotificationActivity"
-			android:exported="false"
-			android:screenOrientation="portrait"/>
 		<!-- Truecaller SDK partner key -->        <meta-data
 		android:name="com.truecaller.android.sdk.PartnerKey"
 		android:value="@string/truecaller_key"/>

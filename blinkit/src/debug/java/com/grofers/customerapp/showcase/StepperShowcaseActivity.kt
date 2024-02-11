@@ -136,9 +136,8 @@ class StepperShowcaseActivity: ViewBindingActivity<ActivityStepperShowcaseBindin
 				SMALL,
 				0,
 				5,
-				true,
-				zeroLayoutConfig = ZeroLayoutConfig(style = FILL),
-				nonZeroLayoutConfig = NonZeroLayoutConfig(style = FILL)
+				zeroLayoutConfig = ZeroLayoutConfig(style = FILL, isFullWidth = true),
+				nonZeroLayoutConfig = NonZeroLayoutConfig(style = FILL, isFullWidth = true)
 			)
 		)
 		binding.stepperFillSmallFullWidth.setInteraction(getStepperInteraction(binding.stepperFillSmallFullWidth))
@@ -148,9 +147,8 @@ class StepperShowcaseActivity: ViewBindingActivity<ActivityStepperShowcaseBindin
 				MEDIUM,
 				0,
 				5,
-				true,
-				zeroLayoutConfig = ZeroLayoutConfig(style = OUTLINE),
-				nonZeroLayoutConfig = NonZeroLayoutConfig(style = OUTLINE)
+				zeroLayoutConfig = ZeroLayoutConfig(style = OUTLINE, isFullWidth = true),
+				nonZeroLayoutConfig = NonZeroLayoutConfig(style = OUTLINE, isFullWidth = true)
 			)
 		)
 		binding.stepperOutlineMediumFullWidth.setInteraction(getStepperInteraction(binding.stepperOutlineMediumFullWidth))

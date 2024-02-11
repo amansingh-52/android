@@ -9,9 +9,6 @@ import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.Performance
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues
 import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
 import com.blinkit.blinkitCommonsKit.utils.DeeplinkSource
-import com.blinkit.blinkitCommonsKit.utils.helpers.ScreenMetricsHelper
-import com.blinkit.droiddex.DroidDex
-import com.blinkit.droiddex.constants.PerformanceClass
 import com.clevertap.android.sdk.CleverTapAPI
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -72,27 +69,6 @@ object Utils {
 
 	fun trackAppLaunchEvents() {
 		InteractionAnalytics.trackAction(hashMapOf(Constants.EVENT_NAME to AnalyticsEvent.AppLaunch.event))
-
-		InteractionAnalytics.trackAction(
-			hashMapOf(
-				Constants.EVENT_NAME to AnalyticsEvent.AppLaunchDeviceDetails.event,
-
-				Constants.CPU_LEVEL to DroidDex.getPerformanceLevel(PerformanceClass.CPU).name,
-				Constants.MEMORY_LEVEL to DroidDex.getPerformanceLevel(PerformanceClass.MEMORY).name,
-				Constants.STORAGE_LEVEL to DroidDex.getPerformanceLevel(PerformanceClass.STORAGE).name,
-				Constants.NETWORK_LEVEL to DroidDex.getPerformanceLevel(PerformanceClass.NETWORK).name,
-				Constants.BATTERY_LEVEL to DroidDex.getPerformanceLevel(PerformanceClass.BATTERY).name,
-
-				Constants.HEIGHT_IN_PX to ScreenMetricsHelper.screenHeight.toString(),
-				Constants.WIDTH_IN_PX to ScreenMetricsHelper.screenWidth.toString(),
-
-				Constants.FONT_SCALE to ScreenMetricsHelper.fontScale.toString(),
-				Constants.ZOOM_SCALE to ScreenMetricsHelper.zoomScale.toString(),
-
-				Constants.DEFAULT_DENSITY to ScreenMetricsHelper.defaultDensity.toString(),
-				Constants.CURRENT_DENSITY to ScreenMetricsHelper.screenDensityDpi.toString()
-			)
-		)
 	}
 
 	fun trackAppLaunchFromProcessDeath(source: String) {
