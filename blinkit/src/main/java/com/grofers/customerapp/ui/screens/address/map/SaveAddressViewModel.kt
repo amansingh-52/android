@@ -249,7 +249,7 @@ class SaveAddressViewModel(
 
 		// Added this check as onFormFieldType2Snippet send an interactions callback for default values
 		// Since in Address Flow we always have default values and don't want its actions to trigger
-		if (selectedFormFieldData != null && selectedRadioButtonId != updatedRadioButtonSelectionId) {
+		if (selectedRadioButtonId != updatedRadioButtonSelectionId) {
 			_updateSnippetActionLd.postValue(list)
 		}
 
