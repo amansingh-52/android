@@ -356,6 +356,9 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 								AddressViewHolderType.SUGGESTION_ITEM -> {
 									ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
 								}
+								AddressViewHolderType.IMPORT_ADDRESS_BANNER -> {
+									ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
+								}
 								else -> ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_loose)
 							}
 						}
