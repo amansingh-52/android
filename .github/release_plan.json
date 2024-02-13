@@ -2,11 +2,13 @@
 	"branch_cut_time": "Thursday at 11 PM",
 	"features": {
 		"PF": [
-			"Android Libraries and ZBom update",
+			"Feed Optimisation for 120hz",
 			"View Caching and Shared Pool",
-			"Image Quality Fix for Smaller Images"
+			"BottomSheet Revamp"
 		],
 		"FEED": [
+			"ASP card visible card support with oos image dimensions",
+			"Gifting <> LP integration"
 		],
 		"PLP": [
 		],
@@ -15,16 +17,14 @@
 		"PDP": [
 		],
 		"CART": [
-			"Print Cart Merge",
-			"BxGy"
+			"Print Cart Merge"
 		],
 		"POX": [
 		],
 		"PAAS": [
+			"Diff Utils on Print Preview"
 		],
 		"OTHER": [
-			"B in Z quick delivery sync",
-			"Full page lottie support"
 		]
 	}
 }
