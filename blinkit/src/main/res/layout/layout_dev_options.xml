@@ -177,7 +177,8 @@
 			android:text="@string/network"
 			app:textViewType="SEMIBOLD_400"/>
 
-		<!-- Beta Version-->        <LinearLayout
+		<!-- Beta Version-->
+		<LinearLayout
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
 		android:orientation="horizontal"
@@ -221,8 +222,55 @@
 				android:singleLine="true"
 				android:textIsSelectable="false"/>
 		</LinearLayout>
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal"
+			android:paddingStart="@dimen/sushi_spacing_base"
+			android:paddingEnd="@dimen/sushi_spacing_base"
+			android:weightSum="2"
+			android:paddingTop="@dimen/sushi_spacing_macro">
 
-		<!-- DEVICE PERFORMANCE -->        <com.zomato.ui.atomiclib.atom.ZTextView
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"
+				android:text="@string/api_host"/>
+
+			<Switch
+				android:id="@+id/api_host_switch"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_weight="1"/>
+
+		</LinearLayout>
+
+		<LinearLayout
+			android:id="@+id/api_host_ll"
+			android:visibility="gone"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="horizontal"
+			android:paddingStart="@dimen/sushi_spacing_base"
+			android:paddingEnd="@dimen/sushi_spacing_base"
+			android:paddingTop="@dimen/sushi_spacing_macro">
+
+			<com.zomato.ui.atomiclib.atom.ZTextView
+				android:id="@+id/api_host"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_gravity="center"
+				android:ellipsize="end"
+				android:gravity="center"
+				android:background="@drawable/all_rounded_white_grey_border_stroke"
+				android:paddingStart="@dimen/sushi_spacing_micro"
+				android:paddingEnd="@dimen/sushi_spacing_micro"
+				android:singleLine="true"
+				android:textIsSelectable="false"/>
+		</LinearLayout>
+
+		<!-- DEVICE PERFORMANCE -->
+		<com.zomato.ui.atomiclib.atom.ZTextView
 		android:id="@+id/device_performance"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
