@@ -127,9 +127,6 @@ class RemoteConfigUtils {
 	val shouldTriggerWebViewFallback: Boolean
 		get() = firebaseRemoteConfig?.getBoolean(SHOULD_TRIGGER_WEB_VIEW_FALLBACK_FOR_SUPPORT) ?: true
 
-	val shouldSendPtThemeInHeader: Boolean
-		get() = firebaseRemoteConfig?.getBoolean(SHOULD_SEND_PT_THEME_IN_HEADER) ?: true
-
 	fun fetchEnableDeviceLocationRequestMessage(): String? {
 		return firebaseRemoteConfig?.getString(ENABLE_DEVICE_LOCATION_REQUEST_MESSAGE)
 	}
@@ -262,6 +259,5 @@ class RemoteConfigUtils {
 		const val IS_AVIF_IMAGE_ENABLED = "is_avif_image_enabled"
 		const val APP_ICON_V2 = "app_icon_v2"
 		const val SHOULD_TRIGGER_WEB_VIEW_FALLBACK_FOR_SUPPORT = "should_trigger_web_view_fallback_for_support"
-		const val SHOULD_SEND_PT_THEME_IN_HEADER = "should_send_pt_theme_in_header"
 	}
 }
