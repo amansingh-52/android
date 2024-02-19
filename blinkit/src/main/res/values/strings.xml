@@ -212,6 +212,7 @@
 	<string name="search_city_and_locality">Search city and locality</string>
 	<string name="share_address">Share address</string>
 	<string name="more_options">More options</string>
+	<string name="api_host">Api Host</string>
 
 	<string-array name="host_apps_flyer_app_links">
 		<item>@string/host_apps_flyer_blinkit</item>

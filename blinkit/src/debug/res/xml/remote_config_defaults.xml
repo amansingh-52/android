@@ -518,8 +518,4 @@
 		<key>should_trigger_web_view_fallback_for_support</key>
 		<value>true</value>
 	</entry>
-	<entry>
-		<key>should_send_pt_theme_in_header</key>
-		<value>true</value>
-	</entry>
 </defaultsMap>

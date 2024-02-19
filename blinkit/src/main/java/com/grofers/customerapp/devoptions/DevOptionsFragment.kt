@@ -19,6 +19,7 @@ import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues.DEFAULT_API_END_POINT
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues.PREPROD_DEFAULT_ID
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.extensions.capitalizeText
@@ -57,6 +58,7 @@ class DevOptionsFragment: DialogFragment() { companion object {
 	private var stagingServer: String? = null
 	private var preprodId: Int = 1
 	private var appIcon: String = AppIconUtil.appIcon.key.lowercase().capitalizeText()
+	private var apiHost: String? = null
 
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 		super.onViewCreated(view, savedInstanceState)
@@ -97,6 +99,7 @@ class DevOptionsFragment: DialogFragment() { companion object {
 		setAppIconSwitch()
 		setOnResetButtonClickListener()
 		setFCMTokenCopyButtonClickListener()
+		setupApiHostConfiguration()
 	}
 
 	private fun setDeeplinkValidatorSwitch() {
@@ -281,6 +284,22 @@ class DevOptionsFragment: DialogFragment() { companion object {
 		}
 	}
 
+	private fun setupApiHostConfiguration() {
+		binding.apiHost.text = getChangedApiHost()
+
+		binding.apiHostSwitch.setOnCheckedChangeListener { _, isChecked ->
+			if (isChecked) {
+				openAPiHostDialog()
+				binding.apiHostLl.visibility = View.VISIBLE
+			} else {
+				apiHost = null
+				binding.apiHostLl.visibility = View.GONE
+			}
+
+			binding.apiHost.setOnClickListener { openAPiHostDialog() }
+		}
+	}
+
 	private fun setupAppVersion() {
 		binding.appVersionSwitch.setOnCheckedChangeListener { _, isChecked ->
 			if (isChecked) {
@@ -334,6 +353,44 @@ class DevOptionsFragment: DialogFragment() { companion object {
 		}
 	}
 
+	private fun openAPiHostDialog() {
+
+		(activity as? Context)?.let {
+			val editView = DeeplinkFragmentBinding.inflate(LayoutInflater.from(requireActivity()))
+			val alertDialogBuilder = AlertDialog.Builder(it, R.style.QdAlertDialogTheme)
+			editView.inputTextField.setText(getChangedApiHost())
+			alertDialogBuilder.setView(editView.root)
+			alertDialogBuilder.setCancelable(false).setPositiveButton(
+				R.string.ok
+			) { _, _ ->
+				binding.apiHost.text = editView.inputTextField.editText.text.toString()
+				apiHost = editView.inputTextField.editText.text.toString()
+				hideKeyboard(activity)
+			}.setNegativeButton(
+				R.string.cancel
+			) { dialog, _ ->
+				dialog.cancel()
+				hideKeyboard(activity)
+			}.setNeutralButton(R.string.reset) { _, _ ->
+				binding.apiHost.text = DEFAULT_API_END_POINT
+				apiHost = DEFAULT_API_END_POINT
+				hideKeyboard(activity)
+			}
+
+			val alertDialog = alertDialogBuilder.create()
+			alertDialog.show()
+			editView.inputTextField.editText.addTextChangedListener(object: TextWatcher {
+				override fun beforeTextChanged(s: CharSequence, start: Int, count: Int, after: Int) {}
+
+				override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {}
+
+				override fun afterTextChanged(s: Editable) {
+					alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = !TextUtils.isEmpty(s)
+				}
+			})
+		}
+	}
+
 	private fun wireUpWidgets() {
 		if (LoginSignUpUtils.isUserLoggedIn()) {
 			binding.userIdContainer.visibility = View.VISIBLE
@@ -356,6 +413,17 @@ class DevOptionsFragment: DialogFragment() { companion object {
 			binding.leakCanaryContainer.visibility = View.GONE
 		}
 		binding.snippetTypeSwitch.isChecked = PreferencesManager.getBoolean(Constants.Common.SHOW_SNIPPET_TYPE, false)
+
+		setApiHost()
+	}
+
+	private fun setApiHost() {
+		if (PreferencesManager.getBoolean(Constants.Common.DEV_API_HOST_CHECKED, false)) {
+			binding.apiHostSwitch.isChecked = true
+			apiHost = PreferencesManager.get(Constants.Common.DEV_API_HOST, "")
+			binding.apiHostLl.visibility = View.VISIBLE
+			binding.apiHost.text = version
+		}
 	}
 
 	private fun setDevicePerformanceLevels() {
@@ -430,6 +498,13 @@ class DevOptionsFragment: DialogFragment() { companion object {
 		} ?: kotlin.run {
 			deleteAppVersion()
 		}
+
+		apiHost.takeIf { it != DEFAULT_API_END_POINT }?.let {
+			saveApiHost(it)
+		} ?: kotlin.run {
+			resetApiHost()
+		}
+
 		stagingServer?.let {
 			PreferencesManager.putBooleanNow(Constants.Common.STAGING_SERVER_CHECKED, true)
 			PreferencesManager.putStringNow(Constants.Common.STAGING_SERVER_NAME, it)
@@ -471,14 +546,30 @@ class DevOptionsFragment: DialogFragment() { companion object {
 		return BuildConfig.VERSION_CODE_API
 	}
 
+	private fun getChangedApiHost(): String {
+		return apiHost ?: PreferencesManager.get(
+			Constants.Common.DEV_API_HOST, DEFAULT_API_END_POINT
+		).takeIf { it.isNotEmpty() && it.isNotBlank() } ?: DEFAULT_API_END_POINT
+	}
+
 	private fun saveAppVersion(version: String) {
 		PreferencesManager.putBooleanNow(Constants.Common.DEV_APP_VERSION_CHECKED, true)
 		PreferencesManager.putStringNow(Constants.Common.DEV_APP_VERSION, version)
 	}
 
+	private fun saveApiHost(host: String) {
+		PreferencesManager.putBooleanNow(Constants.Common.DEV_API_HOST_CHECKED, true)
+		PreferencesManager.putStringNow(Constants.Common.DEV_API_HOST, host)
+	}
+
 	private fun deleteAppVersion() {
 		PreferencesManager.putBooleanNow(Constants.Common.DEV_APP_VERSION_CHECKED, false)
 		PreferencesManager.deleteStringNow(Constants.Common.DEV_APP_VERSION)
+	}
+
+	private fun resetApiHost() {
+		PreferencesManager.putBooleanNow(Constants.Common.DEV_API_HOST_CHECKED, false)
+		PreferencesManager.deleteStringNow(Constants.Common.DEV_API_HOST)
 	}
 
 	private fun setOnResetButtonClickListener() {
