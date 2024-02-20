@@ -22,10 +22,10 @@ def final defaultApplicationId = "com.grofers.customerapp"
 def final litApplicationId = "com.grofers.customerapp.lit"
 def final debugAppSuffix = ".staging"
 
-// Ex: (280150890) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 088/089 | PATCH VERSION: 0
+// Ex: (280150930) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 092/093 | PATCH VERSION: 0
 def final versionPrefix = 28
 def final versionMajor = 15
-def final versionMinor = 89
+def final versionMinor = 93
 def final versionPatch = 0
 
 // if this logic is updated, need to update template logic in Utils for DisplayAppVersion
@@ -46,6 +46,8 @@ android {
 
 	defaultConfig {
 		applicationId defaultApplicationId
+
+		manifestPlaceholders = [PLACEHOLDER_LIT: "", PLACEHOLDER_PAAN: ""]
 
 		versionCode appVersionCode
 		versionName appVersionName
@@ -161,6 +163,8 @@ android {
 		}
 		lit {
 			dimension "environment"
+
+			manifestPlaceholders = [PLACEHOLDER_LIT: "/lit", PLACEHOLDER_PAAN: "/paan"]
 
 			// For Paan APK
 			applicationId = litApplicationId

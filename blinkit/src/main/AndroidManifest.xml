@@ -149,6 +149,8 @@
 				<data android:host="*.grofers.com"/>
 				<data android:host="*.blinkit.com"/>
 				<data android:path="/"/>
+				<data android:path="${PLACEHOLDER_LIT}"/>
+				<data android:path="${PLACEHOLDER_PAAN}"/>
 				<data android:pathPrefix="/cln"/>
 				<data android:pathPrefix="/s"/>
 				<data android:pathPrefix="/brand"/>
@@ -157,6 +159,8 @@
 				<data android:pathPrefix="/prn"/>
 				<data android:pathPrefix="/cn"/>
 				<data android:pathPrefix="/cart"/>
+				<data android:pathPrefix="/dc"/>
+
 			</intent-filter>
 
 			<!-- Appsflyer App Links -->
