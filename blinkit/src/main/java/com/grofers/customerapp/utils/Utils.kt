@@ -68,7 +68,12 @@ object Utils {
 	}
 
 	fun trackAppLaunchEvents() {
-		InteractionAnalytics.trackAction(hashMapOf(Constants.EVENT_NAME to AnalyticsEvent.AppLaunch.event))
+		InteractionAnalytics.trackAction(
+			hashMapOf(
+				Constants.EVENT_NAME to AnalyticsEvent.AppLaunch.event,
+				Constants.APP_INSTALLED to AppInfoUtils.getAppInstalledList().joinToString(",")
+			)
+		)
 	}
 
 	fun trackAppLaunchFromProcessDeath(source: String) {

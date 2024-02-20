@@ -47,6 +47,8 @@ android {
 	defaultConfig {
 		applicationId defaultApplicationId
 
+		manifestPlaceholders = [PLACEHOLDER_LIT: "", PLACEHOLDER_PAAN: ""]
+
 		versionCode appVersionCode
 		versionName appVersionName
 
@@ -161,6 +163,8 @@ android {
 		}
 		lit {
 			dimension "environment"
+
+			manifestPlaceholders = [PLACEHOLDER_LIT: "/lit", PLACEHOLDER_PAAN: "/paan"]
 
 			// For Paan APK
 			applicationId = litApplicationId
