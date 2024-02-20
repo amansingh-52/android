@@ -2,13 +2,15 @@
 	"branch_cut_time": "Thursday at 11 PM",
 	"features": {
 		"PF": [
-			"Feed Optimisation for 120hz",
 			"View Caching and Shared Pool",
-			"BottomSheet Revamp"
+			"BottomSheet Revamp",
+			"Remote Config GSON Optimisations",
+			"Feed Optimisations for Scroll Improvement",
+			"Exponential Backoff on Retry button Across Pages"
 		],
 		"FEED": [
-			"ASP card visible card support with oos image dimensions",
-			"Gifting <> LP integration"
+			"FAB refresh on feed change",
+			"Change stepper size in finds for you"
 		],
 		"PLP": [
 		],
@@ -20,9 +22,10 @@
 			"Print Cart Merge"
 		],
 		"POX": [
+			"Ad tag support in refferal banner",
+			"Revamp UI fixes"
 		],
 		"PAAS": [
-			"Diff Utils on Print Preview"
 		],
 		"OTHER": [
 		]
