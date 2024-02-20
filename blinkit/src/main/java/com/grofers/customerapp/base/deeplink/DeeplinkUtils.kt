@@ -6,7 +6,6 @@ import android.text.TextUtils
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils.appendQueryParams
-import com.blinkit.blinkitCommonsKit.utils.extensions.removeKeys
 import com.grofers.customerapp.R.string
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
@@ -26,12 +25,18 @@ private const val WEB_USECASE_ID_QUERY_PARAM = "usecase"
 private const val WEB_PRODUCT_ID_QUERY_PARAM = "prid"
 private const val WEB_LISTING_QUERY_PARAM = "cid"
 private const val WEB_COLLECTION_QUERY_PARAM = "clid"
+private const val WEB_DC_PATH_PARAM = "dc"
 
 object DeeplinkUtils {
 
 	const val GROFERS_HOST = "grofers"
 	const val BLINKIT_HOST = "blinkit"
 	const val CLICKED_BRANCH_LINK = "+clicked_branch_link"
+
+	private object LitPaths {
+		const val LIT = "lit"
+		const val PAAN = "paan"
+	}
 
 	private val SUPPORTED_ROUTES_MAP = hashMapOf(
 		PageConstant.CART to "cart",
@@ -41,7 +46,13 @@ object DeeplinkUtils {
 		PageConstant.SEARCH_LISTING to "s",
 		PageConstant.PRODUCT_DETAIL to "prn",
 		PageConstant.PAYMENT to "payment",
-		PageConstant.IN_APP_WEB to "inapp-web"
+		PageConstant.IN_APP_WEB to "inapp-web",
+		PageConstant.DYNAMIC_COLLECTION to "dc"
+	)
+
+	private val LIT_SUPPORTED_ROUTES_MAP = hashMapOf(
+		LitPaths.LIT to "lit",
+		LitPaths.PAAN to "paan"
 	)
 
 	//https://grofers.atlassian.net/browse/CUST-986 this story is for converting web links to grofers/blinkit schema link
@@ -85,8 +96,14 @@ object DeeplinkUtils {
 				isCollectionUri(webUri) -> {
 					getUriForCollection(pathList) ?: getWebFullUri(webUri)
 				}
+				isDynamicCollectionUri(webUri) -> {
+					getUriForDynamicCollection(queryParams) ?: getWebFullUri(webUri)
+				}
 				isPayment(webUri) -> {
 					getUriForPayment(webUri.buildUpon())
+				}
+				isLitUri(webUri) -> {
+					getUriForLit(webUri)
 				}
 				isInAppWeb(webUri) -> {
 					getUriForInAppWeb(webUri.buildUpon())
@@ -126,6 +143,12 @@ object DeeplinkUtils {
 		SUPPORTED_ROUTES_MAP[PageConstant.COLLECTION]
 	) && webUri.pathSegments.contains(
 		WEB_COLLECTION_QUERY_PARAM
+	))
+
+	private fun isDynamicCollectionUri(webUri: Uri): Boolean = (webUri.pathSegments.contains(
+		SUPPORTED_ROUTES_MAP[PageConstant.DYNAMIC_COLLECTION]
+	) && webUri.pathSegments.contains(
+		WEB_DC_PATH_PARAM
 	))
 
 	private fun getUriForCollection(pathList: List<String>): Uri? {
@@ -281,6 +304,20 @@ object DeeplinkUtils {
 
 		return null
 	}
+
+	private fun getUriForDynamicCollection(queryParams: HashMap<String, String>?): Uri? = getBasicURIBuilder().apply {
+		authority(PageConstant.DYNAMIC_COLLECTION)
+		queryParams?.forEach { (key, value) ->
+			appendQueryParameter(key, value)
+		}
+	}.build()
+
+	private fun getUriForLit(webUri: Uri): Uri? = when (webUri.pathSegments.getSafely(0)) {
+		LitPaths.LIT, LitPaths.PAAN -> getUriForHome()
+		else -> null
+	}
+
+	private fun isLitUri(webUri: Uri): Boolean = LIT_SUPPORTED_ROUTES_MAP.contains(webUri.pathSegments.getSafely(0) ?: "")
 
 	private fun getUriForPayment(webUri: Uri.Builder): Uri {
 		webUri.scheme(GROFERS_HOST)
