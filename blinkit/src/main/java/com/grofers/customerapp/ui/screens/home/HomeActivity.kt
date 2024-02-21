@@ -423,6 +423,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private fun isThirdPartyDeeplink(intentDeeplink: String?): Boolean = intentDeeplink.isAppFlyersLink()
 
 	private fun handleAppsflyerAppLink() {
+		AppsFlyerLib.getInstance().setDebugLog(HostAppHelper.isLoggingEnabled())
 		AppsFlyerLib.getInstance().performOnDeepLinking(intent, this)
 		AppsFlyerLib.getInstance().subscribeForDeepLink {
 			when (it.status) {
