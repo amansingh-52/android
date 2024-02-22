@@ -160,7 +160,7 @@
 				<data android:pathPrefix="/cn"/>
 				<data android:pathPrefix="/cart"/>
 				<data android:pathPrefix="/dc"/>
-
+				<data android:pathPrefix="/mobile"/>
 			</intent-filter>
 
 			<!-- Appsflyer App Links -->

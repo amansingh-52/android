@@ -179,6 +179,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import java.net.URLDecoder
 import java.util.UUID
 import javax.inject.Inject
 
@@ -269,6 +270,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun checkForDeeplink(savedInstanceState: Bundle?) {
+		decodeIntent()
 
 		GlobalAppStore
 			.getStore()
@@ -937,6 +939,14 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			) == NotificationPermissionState.PERMISSION_PROMPT_NOT_SHOWN.name
 		}
 		return false
+	}
+
+	private fun decodeIntent() {
+		try {
+			intent.data = intent.dataString?.let { Uri.parse(URLDecoder.decode(it, "UTF-8")) } ?: intent.data
+		} catch (e: Exception) {
+			Timber.e(e)
+		}
 	}
 
 	private fun setIntentDeeplink(savedInstanceState: Bundle? = null) {
