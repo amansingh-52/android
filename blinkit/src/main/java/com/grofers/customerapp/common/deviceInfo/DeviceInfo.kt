@@ -55,14 +55,6 @@ object DeviceInfo {
 		return false
 	}
 
-	fun storeAppVersion(appVersionString: String): Boolean {
-		if (getStoredAppVersion() != appVersionString) {
-			PreferencesManager.putString(APP_VERSION, appVersionString)
-			return true
-		}
-		return false
-	}
-
 	fun getAdvertisingId(): String {
 		return PreferencesManager.get(ADV_ID, DEFAULT)
 	}
