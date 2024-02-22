@@ -27,6 +27,8 @@ private const val WEB_LISTING_QUERY_PARAM = "cid"
 private const val WEB_COLLECTION_QUERY_PARAM = "clid"
 private const val WEB_DC_PATH_PARAM = "dc"
 
+private const val WEB_PATH_MOBILE = "mobile"
+
 object DeeplinkUtils {
 
 	const val GROFERS_HOST = "grofers"
@@ -101,6 +103,9 @@ object DeeplinkUtils {
 				}
 				isPayment(webUri) -> {
 					getUriForPayment(webUri.buildUpon())
+				}
+				isMobileUri(webUri) -> {
+					getUriForHome()
 				}
 				isLitUri(webUri) -> {
 					getUriForLit(webUri)
@@ -251,6 +256,8 @@ object DeeplinkUtils {
 
 	private fun isPayment(webUri: Uri): Boolean =
 		SUPPORTED_ROUTES_MAP[PageConstant.PAYMENT] == (webUri.pathSegments.getSafely(0) ?: "")
+
+	private fun isMobileUri(webUri: Uri): Boolean = (webUri.pathSegments.getSafely(0) ?: "") == WEB_PATH_MOBILE
 
 	private fun getUriForSearch(
 		searchPhrase: String? = null, suggestionType: String? = null
