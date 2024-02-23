@@ -47,7 +47,7 @@ android {
 	defaultConfig {
 		applicationId defaultApplicationId
 
-		manifestPlaceholders = [PLACEHOLDER_LIT: "", PLACEHOLDER_PAAN: ""]
+		manifestPlaceholders = [PLACEHOLDER_LIT: "", PLACEHOLDER_PAAN: "", PLACEHOLDER_LIT_CHANNEL: "",PLACEHOLDER_LIT_AF_HOST: ""]
 
 		versionCode appVersionCode
 		versionName appVersionName
@@ -164,7 +164,7 @@ android {
 		lit {
 			dimension "environment"
 
-			manifestPlaceholders = [PLACEHOLDER_LIT: "/lit", PLACEHOLDER_PAAN: "/paan"]
+			manifestPlaceholders = [PLACEHOLDER_LIT: "/lit", PLACEHOLDER_PAAN: "/paan", PLACEHOLDER_LIT_CHANNEL: "blinkit",PLACEHOLDER_LIT_AF_HOST: "blinkit-lit.onelink.me"]
 
 			// For Paan APK
 			applicationId = litApplicationId

@@ -13,9 +13,11 @@ object AppInfoUtils {
 	private const val APP_NAME_LIT = "lit"
 	private const val APP_NAME_ZOMATO = "zomato"
 
-	fun getAppInstalledList(): ArrayList<String?> = getOrgPackageNameMap().filter { (packageName, _) ->
-		CommonUtils.isPackageInstalled(BlinkitCommonsKitInit.applicationContext, packageName)
-	}.mapTo(ArrayList()) { it.value }
+	fun getAppInstalledList(): List<String?> {
+		return getOrgPackageNameMap().filter { (packageName, _) ->
+			CommonUtils.isPackageInstalled(BlinkitCommonsKitInit.applicationContext, packageName)
+		}.map { it.value }.sorted()
+	}
 
 	private fun getOrgPackageNameMap() = hashMapOf<String, String>().apply {
 

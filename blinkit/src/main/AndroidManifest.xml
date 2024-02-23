@@ -178,6 +178,10 @@
 					android:host="blinit.onelink.me"
 					android:pathPrefix="/9ngH"
 					android:scheme="https"/>
+				<data
+					android:host="${PLACEHOLDER_LIT_AF_HOST}"
+					android:path="/7k2G"
+					android:scheme="https"/>
 			</intent-filter>
 
 		</activity>
@@ -391,6 +395,8 @@
 		<meta-data
 			android:name="CLEVERTAP_BACKGROUND_SYNC"
 			android:value="1"/>
+
+		<meta-data android:name="CHANNEL" android:value="${PLACEHOLDER_LIT_CHANNEL}"/>
 
 		<meta-data
 			android:name="AmazonAPIKey"
