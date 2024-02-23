@@ -171,6 +171,7 @@
 	<string name="update">Update</string>
 	<string name="host_apps_flyer_blinkit">blinkit.onelink.me</string>
 	<string name="host_apps_flyer_blinit">blinit.onelink.me</string>
+	<string name="host_apps_flyer_blinkit_lit">blinkit-lit.onelink.me</string>
 
 	<!--Dev Options-->
 	<string name="hint_server">"Set sever name"</string>
@@ -217,6 +218,7 @@
 	<string-array name="host_apps_flyer_app_links">
 		<item>@string/host_apps_flyer_blinkit</item>
 		<item>@string/host_apps_flyer_blinit</item>
+		<item>@string/host_apps_flyer_blinkit_lit</item>
 	</string-array>
 
 </resources>
