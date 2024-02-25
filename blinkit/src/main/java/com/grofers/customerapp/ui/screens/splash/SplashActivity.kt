@@ -1,6 +1,8 @@
 package com.grofers.customerapp.ui.screens.splash
 
 import android.content.Intent
+import android.os.Build.VERSION
+import android.os.Build.VERSION_CODES
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.DefaultLifecycleObserver
@@ -60,6 +62,9 @@ class SplashActivity: AppCompatActivity() {
 		).apply {
 			putExtras(oldIntent)
 			putExtra(CommonLib.BundleConstants.SOURCE, splashSource)
+			if (VERSION.SDK_INT >= VERSION_CODES.LOLLIPOP_MR1) {
+				putExtra(Intent.EXTRA_REFERRER, referrer)
+			}
 		}
 		startActivity(newIntent)
 		finish()
