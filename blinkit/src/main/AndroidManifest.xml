@@ -402,6 +402,14 @@
 			android:name="AmazonAPIKey"
 			android:value="@string/amazon_pay_api_key"/>
 
+		<receiver
+			android:name="com.appsflyer.SingleInstallBroadcastReceiver"
+			android:exported="true">
+			<intent-filter>
+				<action android:name="com.android.vending.INSTALL_REFERRER"/>
+			</intent-filter>
+		</receiver>
+
 		<!-- Otherwise, the default initializer will still run, wiping out your custom initialization and its HiltWorkerFactory -->
 		<provider
 			android:name="androidx.startup.InitializationProvider"
