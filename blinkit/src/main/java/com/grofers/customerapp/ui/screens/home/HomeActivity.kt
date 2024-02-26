@@ -74,7 +74,7 @@ import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigge
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.OPEN_LOGIN
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.SESSION_LOCATION_REFRESH
 import com.blinkit.blinkitCommonsKit.utils.enums.NotificationPermissionState
-import com.blinkit.blinkitCommonsKit.utils.extensions.dismissOpenedDialogsFragments
+import com.blinkit.blinkitCommonsKit.utils.extensions.dismissAllDialogs
 import com.blinkit.blinkitCommonsKit.utils.extensions.doForAllFragments
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.getSerializable
@@ -91,8 +91,8 @@ import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.style.constants.ToolbarType
 import com.blinkit.commonWidgetizedUiKit.ui.view.fragment.CwFragment
 import com.blinkit.commonWidgetizedUiKit.ui.view.interfaces.PageIdProvider
-import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.extensions.setStatusBarType
-import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.interfaces.ICwPageLevelComponents
+import com.blinkit.commonWidgetizedUiKit.ui.view.pagelevel.interfaces.ICwPageLevelComponents
+import com.blinkit.commonWidgetizedUiKit.ui.view.pagelevel.toolbar.extensions.setStatusBarType
 import com.blinkit.commonWidgetizedUiKit.utils.getPageNameFromUrl
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
@@ -504,7 +504,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				performLocationOrFeedFetch(inSessionLocationResultCallback)
 			}
 			if (it[OPEN_LOGIN] == true) {
-				dismissOpenedDialogsFragments()
+				dismissAllDialogs()
 				startActivityLogin(ACCESS_TOKEN)
 			}
 		}

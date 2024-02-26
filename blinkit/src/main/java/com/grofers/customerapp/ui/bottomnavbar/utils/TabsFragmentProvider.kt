@@ -4,6 +4,7 @@ import android.os.Bundle
 import androidx.fragment.app.Fragment
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
+import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.commonWidgetizedUiKit.constants.CwConstants
 import com.blinkit.commonWidgetizedUiKit.ui.view.fragment.CwFragment
@@ -23,16 +24,20 @@ object TabsFragmentProvider {
 		return when {
 			tabData.tabId == BottomTabIds.HOME_TAB.route -> {
 				PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.FEED_PAGE_LAUNCH_TO_RENDER)
-				CwFragment.newInstance(CwFragment.getModel(pageUrl = CwConstants.Deeplink.FEED_DEEPLINK), true)
+				CwFragment.newInstance(
+					CwFragment.getModel(apiParams = ApiParams(CwConstants.Deeplink.FEED_DEEPLINK)), true
+				)
 			}
 
 			tabData.tabId == BottomTabIds.ACCOUNT_TAB.route -> ProfileFragment.newInstance(bundle)
 
 			tabData.deeplink != null -> CwFragment.newInstance(
-				CwFragment.getModel(pageUrl = CommonUtils.getCwDeeplink(tabData.deeplink)), true
+				CwFragment.getModel(apiParams = ApiParams(CommonUtils.getCwDeeplink(tabData.deeplink))), true
 			)
 
-			else -> CwFragment.newInstance(CwFragment.getModel(pageUrl = CwConstants.Deeplink.FEED_DEEPLINK), true)
+			else -> CwFragment.newInstance(
+				CwFragment.getModel(apiParams = ApiParams(CwConstants.Deeplink.FEED_DEEPLINK)), true
+			)
 		}
 	}
 }
