@@ -180,7 +180,7 @@
 					android:scheme="https"/>
 				<data
 					android:host="${PLACEHOLDER_LIT_AF_HOST}"
-					android:path="/7k2G"
+					android:pathPrefix="/7k2G"
 					android:scheme="https"/>
 			</intent-filter>
 
