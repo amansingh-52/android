@@ -10,6 +10,7 @@ import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
+import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.clevertap.android.pushtemplates.PushTemplateNotificationHandler
 import com.clevertap.android.sdk.CleverTapAPI
 import com.clevertap.android.sdk.interfaces.NotificationHandler
@@ -21,7 +22,6 @@ import com.google.firebase.messaging.RemoteMessage
 import com.grofers.blinkitanalytics.events.models.EventConstants.Key.Clevertap.MSG_PUSH
 import com.grofers.blinkitanalytics.events.models.EventConstants.Key.Clevertap.REMOTE_MESSAGE
 import com.grofers.customerapp.BlinkitApplication
-import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.base.fcm.BaseFcmService.Companion.CT_NOTIFICATION_TAG
 import com.grofers.customerapp.common.models.notification.NotificationChannels
 import com.grofers.customerapp.common.toStringMap
@@ -49,7 +49,7 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 		CleverTapAPI.enableXiaomiPushOn(PushConstants.XIAOMI_MIUI_DEVICES)
 		cleverTapAPI = CleverTapAPI.getDefaultInstance(appContext.applicationContext)
 		cleverTapAPI?.ctPushNotificationListener = this
-		CleverTapAPI.setDebugLevel(if (BuildConfig.DEBUG) CleverTapAPI.LogLevel.DEBUG else CleverTapAPI.LogLevel.OFF)
+		CleverTapAPI.setDebugLevel(if (HostAppHelper.isLoggingEnabled()) CleverTapAPI.LogLevel.DEBUG else CleverTapAPI.LogLevel.OFF)
 		initNotificationChannels(appContext.applicationContext, remoteConfigUtils)
 		disableGDPRCompliance()
 		cleverTapAPI?.ctPushAmpListener = this

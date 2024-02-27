@@ -204,12 +204,11 @@ abstract class BaseFcmService: FirebaseMessagingService() {
 				if (regToken?.isNotEmpty() == true) {
 					Timber.tag(FCM_TAG).i("Registration ID received : $regToken")
 					val isNewRegIdStored = DeviceInfo.storeRegistrationId(regToken)
-					val isUpdatedAppVersionStored = DeviceInfo.storeAppVersion(BuildConfig.VERSION_NAME)
 					val isTokenSentToServer = DeviceInfo.getIsTokenSentToServer()
 
 					ClevertapManager.registerPushNotification(regToken)
 
-					if (isNewRegIdStored || isUpdatedAppVersionStored || !isTokenSentToServer) {
+					if (isNewRegIdStored || !isTokenSentToServer) {
 						Timber.tag(FCM_TAG).i("Updating Token")
 						context?.let {
 							DeviceInfo.storeIsTokenSentToServer(false)
