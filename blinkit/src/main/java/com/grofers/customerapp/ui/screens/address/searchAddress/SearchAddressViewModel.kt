@@ -90,7 +90,8 @@ class SearchAddressViewModel(
 				userAddresses.importAddressData?.bannerData?.let {
 					addressHashMap[AddressViewHolderType.IMPORT_ADDRESS_BANNER] =
 						arrayListOf(AddressUtils.getImportAddressBanner(it))
-				} ?: importHeaderData.postValue(userAddresses.importAddressData?.headerData)
+				}
+				importHeaderData.postValue(userAddresses.importAddressData?.headerData)
 				if (starterConfig?.areZAddressesImported == true) {
 					AddressUtils.trackZAddressesAdded(userAddresses, starterConfig?.highlightedAddressIds)
 				}
