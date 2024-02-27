@@ -342,6 +342,11 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 						AddressViewHolderType.SAVED_LOCATION_ITEM, AddressViewHolderType.RECENT_LOCATION_ITEM -> ResourceUtils.getDimensionPixelOffset(
 							dimen.sushi_spacing_base
 						)
+						AddressViewHolderType.IMPORT_ADDRESS_BANNER -> {
+							if (prevItem != AddressViewHolderType.CURRENT_LOCATION) {
+								ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
+							} else 0
+						}
 						else -> 0
 					}
 				}
@@ -443,24 +448,8 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 
 			if (sectionConfig?.isFullScreenBottomSheet == true) return@observe
 
-			it?.let {
-				binding.importButton.visibility = View.VISIBLE
-				binding.searchAddressTitle.text = it.title
-				binding.importButton.setButtonData(ButtonData().apply {
-					text = it.rightButtonText
-					prefixIcon = IconData(
-						_code = ICON_CODE_IMPORT, color = ColorData(
-							ColorName.RED, VariationType.VARIATION_500
-						), size = ResourceUtils.getDimensionPixelSize(dimen.dimen_16)
-					)
-					color = ColorData(ColorName.RED, VariationType.VARIATION_500)
-					type = ButtonType.TEXT
-					size = ButtonSize.SMALL
-				}, dimen.dimen_4)
-			} ?: kotlin.run {
-				binding.searchAddressTitle.text = ResourceUtils.getString(R.string.select_a_location)
-				binding.importButton.visibility = View.GONE
-			}
+			setSearchAddressTitle(it?.title)
+			setHeaderRightButton(it?.rightButtonText)
 		}
 
 		viewModel.loaderVisibilityLd.observe(viewLifecycleOwner) { showLoader ->
@@ -558,6 +547,33 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			responsePair.second?.actions?.getNotEmpty()?.let {
 				ActionManager.performActions(context, it)
 			}
+		}
+	}
+
+	private fun setHeaderRightButton(rightButtonText: String?) {
+		rightButtonText?.let {
+			binding.importButton.visibility = View.VISIBLE
+			binding.importButton.setButtonData(ButtonData().apply {
+				text = it
+				prefixIcon = IconData(
+					_code = ICON_CODE_IMPORT, color = ColorData(
+						ColorName.RED, VariationType.VARIATION_500
+					), size = ResourceUtils.getDimensionPixelSize(dimen.dimen_16)
+				)
+				color = ColorData(ColorName.RED, VariationType.VARIATION_500)
+				type = ButtonType.TEXT
+				size = ButtonSize.SMALL
+			}, dimen.dimen_4)
+		} ?: run {
+			binding.importButton.visibility = View.GONE
+		}
+	}
+
+	private fun setSearchAddressTitle(title: String?) {
+		title?.let {
+			binding.searchAddressTitle.text = it
+		} ?: run {
+			binding.searchAddressTitle.text = ResourceUtils.getString(R.string.select_a_location)
 		}
 	}
 
