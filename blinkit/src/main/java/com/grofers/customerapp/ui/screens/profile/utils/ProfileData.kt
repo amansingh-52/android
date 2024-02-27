@@ -71,6 +71,9 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 							item
 						} else null
 					}
+					ProfileFragment.ITEM_RATE_US -> {
+						if (remoteConfigUtils.showAppRating == true) item else null
+					}
 					else -> item
 				}
 			}
