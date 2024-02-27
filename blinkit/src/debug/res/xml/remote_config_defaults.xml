@@ -518,4 +518,8 @@
 		<key>should_trigger_web_view_fallback_for_support</key>
 		<value>true</value>
 	</entry>
+	<entry>
+		<key>show_app_rating</key>
+		<value>true</value>
+	</entry>
 </defaultsMap>
