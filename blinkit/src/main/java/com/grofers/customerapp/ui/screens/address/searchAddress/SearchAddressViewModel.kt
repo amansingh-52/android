@@ -34,6 +34,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import timber.log.Timber
 
 class SearchAddressViewModel(
 	private val apiRepo: LocationRepo, private val placesClient: PlacesClient
@@ -283,7 +284,8 @@ class SearchAddressViewModel(
 	private fun getShareAddressExceptionHandler(id: Int): CoroutineExceptionHandler {
 		return CoroutineExceptionHandler { _, throwable ->
 			viewModelScope.launch(Dispatchers.Main) {
-				showToast(throwable.message ?: ResourceUtils.getString(R.string.something_went_wrong_please_try_again))
+				showToast(ResourceUtils.getString(R.string.something_went_wrong_please_try_again))
+				Timber.e(throwable)
 			}
 			_shareAddressResponseLd.postValue(Pair(id, null))
 		}
