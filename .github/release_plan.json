@@ -2,15 +2,15 @@
 	"branch_cut_time": "Thursday at 11 PM",
 	"features": {
 		"PF": [
-			"View Caching and Shared Pool",
 			"BottomSheet Revamp",
-			"Remote Config GSON Optimisations",
-			"Feed Optimisations for Scroll Improvement",
-			"Exponential Backoff on Retry button Across Pages"
+			"Exponential Backoff on Retry button Across Pages",
+			"BOM and android libs update",
+			"View Caching and Shared Pool"
 		],
 		"FEED": [
 			"FAB refresh on feed change",
-			"Change stepper size in finds for you"
+			"Identify API call source in feed",
+			"Full page lottie support on layout pages"
 		],
 		"PLP": [
 		],
@@ -19,11 +19,12 @@
 		"PDP": [
 		],
 		"CART": [
-			"Print Cart Merge"
+			"Print Cart Merge",
+			"Make config calls on Address change from Cart"
 		],
 		"POX": [
-			"Ad tag support in refferal banner",
-			"Revamp UI fixes"
+			"Map snippet optimisation",
+			"Header snippet revamp"
 		],
 		"PAAS": [
 		],
