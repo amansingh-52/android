@@ -176,9 +176,9 @@ class FeedingIndiaReceiptBottomSheet :
             onServerError(errorMessage)
         }
 
-        binding.noContentView.setTextButtonClickListener {
+        binding.noContentView.setTextButtonClickListener ({
             getDataFromServer()
-        }
+        }, NoContentViewType.TYPE_SOMETHING_WRONG)
     }
 
     private fun trackBottomSheetClickEvents() {

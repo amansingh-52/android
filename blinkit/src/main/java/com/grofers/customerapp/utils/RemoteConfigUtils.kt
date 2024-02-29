@@ -215,6 +215,9 @@ class RemoteConfigUtils {
 	fun getConfigJsonString(parameterName: String?): String? =
 		parameterName?.let { firebaseRemoteConfig?.getString(it) }
 
+	fun getConfigJsonLong(parameterName: String?): Long? =
+		parameterName?.let { firebaseRemoteConfig?.getLong(it) }
+
 	fun isNewRuleSetEvaluatorEnabled(): Boolean =
 		firebaseRemoteConfig?.getBoolean(ENABLE_NEW_RULE_SET_EVALUATOR) ?: false
 
@@ -250,5 +253,7 @@ class RemoteConfigUtils {
 		const val IS_AVIF_IMAGE_ENABLED = "is_avif_image_enabled"
 		const val APP_ICON_V2 = "app_icon_v2"
 		const val SHOULD_TRIGGER_WEB_VIEW_FALLBACK_FOR_SUPPORT = "should_trigger_web_view_fallback_for_support"
+		const val MAX_NETWORK_RETRY_THROTTLE_DELAY = "max_network_retry_throttle_delay"
+		const val NETWORK_RETRY_THROTTLE_TIME_MULTIPLIER = "network_retry_throttle_time_multiplier"
 	}
 }

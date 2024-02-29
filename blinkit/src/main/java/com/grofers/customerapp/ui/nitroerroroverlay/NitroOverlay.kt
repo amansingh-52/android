@@ -264,7 +264,7 @@ class NitroOverlay<T: NitroOverlayData> @JvmOverloads constructor(
 					setBackgroundColor(data.backgroundColor)
 					it.setItem(data.ncvData)
 					it.setSolidButtonClickListener(data.ncvSolidButtonRefreshClickListener)
-					it.setTextButtonClickListener(data.ncvTextButtonRefreshClickListener)
+					it.setTextButtonClickListener(data.ncvTextButtonRefreshClickListener, data.ncvType)
 				} else {
 					it.visibility = View.GONE
 				}

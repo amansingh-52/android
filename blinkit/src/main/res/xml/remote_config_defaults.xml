@@ -519,4 +519,12 @@
 		<key>activity_rv_pool_config</key>
 		<value>{ "is_enabled": true, "count": 5, "max_count": 8 }</value>
 	</entry>
+	<entry>
+		<key>max_network_retry_throttle_delay</key>
+		<value>15000</value>
+	</entry>
+	<entry>
+		<key>network_retry_throttle_time_multiplier</key>
+		<value>600</value>
+	</entry>
 </defaultsMap>
