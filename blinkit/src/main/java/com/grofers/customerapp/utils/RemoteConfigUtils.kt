@@ -215,16 +215,8 @@ class RemoteConfigUtils {
 	fun getConfigJsonString(parameterName: String?): String? =
 		parameterName?.let { firebaseRemoteConfig?.getString(it) }
 
-	val viewCacheEnabledPages: List<String>?
-		get() {
-			val value = firebaseRemoteConfig?.getString(VIEW_CACHE_ENABLED_PAGES)
-			return try {
-				Gson().fromJson(value, object: TypeToken<List<String>>() {}.type)
-			} catch (e: Exception) {
-				e.printStackTrace()
-				listOf()
-			}
-		}
+	fun getConfigJsonLong(parameterName: String?): Long? =
+		parameterName?.let { firebaseRemoteConfig?.getLong(it) }
 
 	fun isNewRuleSetEvaluatorEnabled(): Boolean =
 		firebaseRemoteConfig?.getBoolean(ENABLE_NEW_RULE_SET_EVALUATOR) ?: false
@@ -253,7 +245,6 @@ class RemoteConfigUtils {
 		const val NON_SUPPORTED_BLINKIT_DEEPLINKS = "non_supported_blinkit_deeplinks"
 		const val SPLASH_TYPE = "splash_type"
 		const val PRINT_COMPRESSION_CONFIG = "print_compression_config"
-		const val VIEW_CACHE_ENABLED_PAGES = "view_cache_enabled_pages"
 		const val SHOW_APP_UPDATE_IN_PROFILE = "show_app_update_in_profile"
 		const val SHOW_APP_RATING = "show_app_rating"
 		const val SHOW_ACCOUNT_PRIVACY_IN_PROFILE = "show_account_privacy_in_profile"
@@ -262,5 +253,7 @@ class RemoteConfigUtils {
 		const val IS_AVIF_IMAGE_ENABLED = "is_avif_image_enabled"
 		const val APP_ICON_V2 = "app_icon_v2"
 		const val SHOULD_TRIGGER_WEB_VIEW_FALLBACK_FOR_SUPPORT = "should_trigger_web_view_fallback_for_support"
+		const val MAX_NETWORK_RETRY_THROTTLE_DELAY = "max_network_retry_throttle_delay"
+		const val NETWORK_RETRY_THROTTLE_TIME_MULTIPLIER = "network_retry_throttle_time_multiplier"
 	}
 }

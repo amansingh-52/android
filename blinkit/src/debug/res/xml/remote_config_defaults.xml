@@ -519,7 +519,29 @@
 		<value>true</value>
 	</entry>
 	<entry>
+		<key>snippets_cache_config</key>
+		<value>
+			{ "grofers://search-products.*": { "product_card_horizontal_type_2": { "count": 6, "max_count": 9 },
+			"image_text_vr_type_header": { "count": 6, "max_count": 9 } }, "grofers://home.*": {
+			"image_text_view_type_promise_time": { "count": 1, "max_count": 1 }, "search_bar_vr": { "count": 2,
+			"max_count": 2 }, "product_card_type_unbounded": { "count": 9, "max_count": 15 }, "cart_strip_v2_vr": {
+			"count": 1, "max_count": 1 }, "image_text_vr_type_header": { "count": 5, "max_count": 8 } } }
+		</value>
+	</entry>
+	<entry>
+		<key>activity_rv_pool_config</key>
+		<value>{ "is_enabled": true, "count": 5, "max_count": 8 }</value>
+	</entry>
+	<entry>
 		<key>show_app_rating</key>
 		<value>true</value>
+	</entry>
+	<entry>
+		<key>max_network_retry_throttle_delay</key>
+		<value>15000</value>
+	</entry>
+	<entry>
+		<key>network_retry_throttle_time_multiplier</key>
+		<value>600</value>
 	</entry>
 </defaultsMap>

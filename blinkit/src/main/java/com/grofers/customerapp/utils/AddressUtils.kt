@@ -35,9 +35,10 @@ import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionTyp
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType.SOURCE_FAR_AWAY_ADDRESS_PROMPT
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
-import com.blinkit.commonWidgetizedUiKit.models.actions.OpenCwBottomSheetData
-import com.blinkit.commonWidgetizedUiKit.models.actions.OpenCwBottomSheetData.BottomSheetHeight
-import com.blinkit.commonWidgetizedUiKit.models.actions.PageIdentifier
+import com.blinkit.commonWidgetizedUiKit.models.actions.bottomsheet.OpenCwBottomSheetDataV2
+import com.blinkit.commonWidgetizedUiKit.models.actions.bottomsheet.config.CwBottomSheetConfig
+import com.blinkit.commonWidgetizedUiKit.models.actions.bottomsheet.config.CwBottomSheetConfig.PageType
+import com.blinkit.commonWidgetizedUiKit.models.actions.bottomsheet.config.base.BaseBottomSheetConfig.HeightConfig
 import com.blinkit.commonWidgetizedUiKit.ui.repository.helper.tracking.TrackingRepoHelper
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -625,14 +626,12 @@ object AddressUtils {
 	}
 
 	fun getFarAwayAddressPromptAction(source: SearchAddressScreenSource? = null) = ActionItemData(
-		actionType = QdActionItemsConstant.OPEN_BOTTOM_SHEET, actionData = OpenCwBottomSheetData(
+		actionType = QdActionItemsConstant.OPEN_BOTTOM_SHEET_V2, actionData = OpenCwBottomSheetDataV2(
 			data = AddressCWPageFetcher.getPage(PageConstant.FAR_AWAY_ADDRESS_PROMPT, source),
-			height = BottomSheetHeight(
-				shouldWrap = true,
-			),
-			pageIdentifier = PageIdentifier.FAR_AWAY_ADD_ADDRESS,
-			windowBgColorData = ColorData(
-				type = ColorName.BLACK, tint = VariationType.VARIATION_900, transparency = 0.15
+			config = CwBottomSheetConfig.default().copyV2(
+				pageType = PageType.FAR_AWAY_ADD_ADDRESS,
+				bgColor = ColorData(type = ColorName.BLACK, transparency = 0.15),
+				heightConfig = HeightConfig(shouldWrap = true)
 			)
 		)
 	)

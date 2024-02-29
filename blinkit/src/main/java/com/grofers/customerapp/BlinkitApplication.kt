@@ -7,6 +7,7 @@ import android.app.Application
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.os.Process
 import android.view.View
 import androidx.annotation.MainThread
@@ -129,6 +130,7 @@ import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDataModel
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
+import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.config.userstate.AppUserState
@@ -389,10 +391,15 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			override fun openHomeScreen(
 				context: Context?, params: Map<String, Any>, shouldClearTask: Boolean, shouldOpenInNewTask: Boolean
 			) {
-				context?.startActivity(Intent(context, HomeActivity::class.java).apply {
+				val model = HomeActivity.getModel(params.mapValues { it.value.toString() })
+
+				context?.startActivity(Intent(context, model.clazz).apply {
 					if (shouldOpenInNewTask) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 					if (shouldClearTask) addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
 					putExtra(CommonLib.BundleConstants.QUERY_PARAMS, HashMap(params))
+					putExtras(Bundle().apply {
+						putSerializable(QDDeeplinkHelper.MODEL, model)
+					})
 				})
 			}
 
@@ -435,6 +442,9 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			override fun getRemoteConfigJsonString(parameterName: String?): String? =
 				remoteConfigUtils.getConfigJsonString(parameterName)
 
+			override fun getRemoteConfigLongValue(parameterName: String?): Long? =
+				remoteConfigUtils.getConfigJsonLong(parameterName)
+
 			override fun checkForAppUpdate(fragmentActivity: FragmentActivity?, inAppUpdateData: InAppUpdateData) {
 				fragmentActivity ?: return
 
@@ -456,8 +466,6 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			override fun onAddressChanged() {
 				CartDataProvider.handleOfseOnAddressChange()
 			}
-
-			override fun getViewCacheEnabledPages(): List<String>? = remoteConfigUtils.viewCacheEnabledPages
 
 			override fun isNonDismissibleAeroBarVisible(activity: Activity?): Boolean =
 				isAeroBarSupported(activity) && AeroBarHelperV2.isNonDismissibleAeroBarVisible

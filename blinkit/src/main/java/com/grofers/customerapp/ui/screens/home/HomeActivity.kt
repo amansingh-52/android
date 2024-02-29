@@ -32,6 +32,7 @@ import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallba
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.IOverlayMediaHandler
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHandler
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.PageRefreshCallback
+import com.blinkit.blinkitCommonsKit.base.api.Constants.SOURCE_DEEPLINK
 import com.blinkit.blinkitCommonsKit.base.constants.RenderedPage
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTraceAttributes
@@ -51,19 +52,14 @@ import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.PromptType
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
+import com.blinkit.blinkitCommonsKit.models.base.IExtrasProvider
+import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.store.volatileData.modifiers.OneTimeIdentifierModifier
-import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper
-import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper.ViewCacheHelperData
-import com.blinkit.blinkitCommonsKit.ui.cache.helpers.CartStripV2CacheHelper
-import com.blinkit.blinkitCommonsKit.ui.cache.helpers.HeaderCacheHelper
-import com.blinkit.blinkitCommonsKit.ui.cache.helpers.ProductCardTypeUnboundedCacheHelper
-import com.blinkit.blinkitCommonsKit.ui.cache.helpers.PromiseTimeCacheHelper
-import com.blinkit.blinkitCommonsKit.ui.cache.helpers.SearchBarCacheHelper
+import com.blinkit.blinkitCommonsKit.ui.customviews.adapter.recycledviewpool.ActivityRecycledViewPoolManager
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
-import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
@@ -74,8 +70,8 @@ import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigge
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.OPEN_LOGIN
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.SESSION_LOCATION_REFRESH
 import com.blinkit.blinkitCommonsKit.utils.enums.NotificationPermissionState
-import com.blinkit.blinkitCommonsKit.utils.extensions.dismissOpenedDialogsFragments
-import com.blinkit.blinkitCommonsKit.utils.extensions.doForAllFragments
+import com.blinkit.blinkitCommonsKit.utils.extensions.dismissAllDialogs
+import com.blinkit.blinkitCommonsKit.utils.extensions.doForAllStartedStateFragments
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
@@ -91,8 +87,8 @@ import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.style.constants.ToolbarType
 import com.blinkit.commonWidgetizedUiKit.ui.view.fragment.CwFragment
 import com.blinkit.commonWidgetizedUiKit.ui.view.interfaces.PageIdProvider
-import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.extensions.setStatusBarType
-import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.interfaces.ICwPageLevelComponents
+import com.blinkit.commonWidgetizedUiKit.ui.view.pagelevel.interfaces.ICwPageLevelComponents
+import com.blinkit.commonWidgetizedUiKit.ui.view.pagelevel.toolbar.extensions.setStatusBarType
 import com.blinkit.commonWidgetizedUiKit.utils.getPageNameFromUrl
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
@@ -209,7 +205,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(this,
+	override val permissionRequester = BasePermissionRequester(
+		this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -217,16 +214,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private var processedDeeplink: String? = null
 
 	private val homeViewModel by viewModels<HomeViewModel>()
-
-	private val viewCacheDataList by lazy {
-		listOf(
-			ViewCacheHelperData(PromiseTimeCacheHelper(), 1, 1),
-			ViewCacheHelperData(SearchBarCacheHelper(), 2, 2),
-			ViewCacheHelperData(CartStripV2CacheHelper(), 1, 1),
-			ViewCacheHelperData(ProductCardTypeUnboundedCacheHelper(), 9, 15),
-			ViewCacheHelperData(HeaderCacheHelper(), 5, 8),
-		)
-	}
 
 	private val appLaunchLocationResultCallback by lazy {
 		getDeviceLocationResultCallback(
@@ -504,7 +491,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				performLocationOrFeedFetch(inSessionLocationResultCallback)
 			}
 			if (it[OPEN_LOGIN] == true) {
-				dismissOpenedDialogsFragments()
+				dismissAllDialogs()
 				startActivityLogin(ACCESS_TOKEN)
 			}
 		}
@@ -550,10 +537,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		QuickDeliveryLib.stackManager.startStack(QuickDeliveryLib.SDK_ROOT_STACK)
 		defaultNavigationBarColor = window.navigationBarColor
 		splashUtils.startSplash(this, binding.splash, this)
-
-		if (CommonUtils.isViewCacheEnabled(PageConstant.FEED)) {
-			ViewListCacheHelper.cache(this, viewCacheDataList, lifecycleScope)
-		}
+		ActivityRecycledViewPoolManager.initRvPool(this@HomeActivity, binding.fragmentContainer)
 	}
 
 	private fun setUpObservers() {
@@ -991,12 +975,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		BlinkitAnalyticsLibCommunicatorImpl.onDestroy()
 		AeroBar.removeAeroBarObservables(this)
 		AeroBarV2.removeAeroBarObservables(this)
-		ViewListCacheHelper.clear(this, viewCacheDataList)
-	}
-
-	override fun onLowMemory() {
-		super.onLowMemory()
-		ViewListCacheHelper.clear(this, viewCacheDataList)
 	}
 
 	override fun onAeroBarAboutToBeShown() {
@@ -1154,12 +1132,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		return null
 	}
 
-	companion object {
-
-		private const val TAG_FEED_FRAGMENT = "feed_fragment"
-		private const val SEARCH_ADDRESS_BOTTOM_SHEET_TAG = "SearchAddressBottomSheet"
-	}
-
 	override fun getViewVisibilityLD(): LiveData<Boolean> {
 		return homeViewModel.aerobarVisibilityLD
 	}
@@ -1255,13 +1227,13 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	override fun onDialogAttach() {
-		doForAllFragments { fragment ->
+		doForAllStartedStateFragments { fragment ->
 			(fragment.takeUnless { it is DialogFragment } as? DialogLifecycleObserver)?.onDialogAttach()
 		}
 	}
 
 	override fun onDialogDetach() {
-		doForAllFragments { fragment ->
+		doForAllStartedStateFragments { fragment ->
 			(fragment.takeUnless { it is DialogFragment } as? DialogLifecycleObserver)?.onDialogDetach()
 		}
 	}
@@ -1272,5 +1244,24 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			true
 		}
 		else -> super.handleAction(actionItem)
+	}
+
+	class HomeModel(
+		override val extras: MutableMap<String, Any> = mutableMapOf(),
+	): QDPageModel, IExtrasProvider {
+
+		override val clazz: Class<*>
+			get() = HomeActivity::class.java
+	}
+
+	companion object {
+
+		private const val TAG_FEED_FRAGMENT = "feed_fragment"
+		private const val SEARCH_ADDRESS_BOTTOM_SHEET_TAG = "SearchAddressBottomSheet"
+
+		@JvmStatic
+		fun getModel(params: Map<String, String> = mutableMapOf()) = HomeModel(
+			extras = mutableMapOf(SOURCE_DEEPLINK to UrlUtils.mergeUrlAndQueryParams(DeeplinkUtils.getUriForHome().toString(),params))
+		)
 	}
 }

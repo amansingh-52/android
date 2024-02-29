@@ -3,11 +3,12 @@ package com.grofers.customerapp.common.deeplink
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.base.QDBaseModel
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils.getDeleteAccountDeeplink
 import com.blinkit.blinkitCommonsKit.utils.extensions.getQueryParameters
-import com.blinkit.commonWidgetizedUiKit.ui.view.CwActivity
+import com.blinkit.commonWidgetizedUiKit.ui.view.activity.CwActivity
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.aboutUs.AboutUsActivity
 import com.grofers.customerapp.ui.screens.address.searchAddress.view.SearchAddressActivity
@@ -51,9 +52,9 @@ object BlinkitModelFetcher {
 		BlinkitPageConstant.SEARCH_ADDRESS -> SearchAddressActivity.getModel(queryParameters)
 		BlinkitPageConstant.NON_SERVICEABLE -> NonServiceableViewActivity.getModel()
 		BlinkitPageConstant.PROFILE -> ProfileActivity.getModel(queryParameters)
-		BlinkitPageConstant.DELETE_ACCOUNT_PRIVACY_PAGE -> CwActivity.getModel(
-			getDeleteAccountDeeplink(hostPage), queryParameters
-		)
+		BlinkitPageConstant.DELETE_ACCOUNT_PRIVACY_PAGE -> {
+			CwActivity.getModel(ApiParams(getDeleteAccountDeeplink(hostPage)), queryParameters)
+		}
 		BlinkitPageConstant.WEB_PAGE_FULL -> ChromeCustomTab.getWebPageModel(queryParameters)
 		BlinkitPageConstant.WEB_EXTERNAL -> ChromeCustomTab.getWebModel(queryParameters)
 		else -> null

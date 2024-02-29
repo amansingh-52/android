@@ -1,13 +1,20 @@
 package com.grofers.customerapp.ui.nitroerroroverlay.nocontentview
 
 import android.content.Context
+import android.os.CountDownTimer
 import android.util.AttributeSet
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.annotation.StyleRes
+import androidx.lifecycle.findViewTreeLifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.tracking.Utils.trackError
+import com.blinkit.blinkitCommonsKit.utils.DateTimeUtil.getMinuteAndSecondsFromTime
+import com.blinkit.blinkitCommonsKit.utils.helpers.ExponentialThrottleClickListener
+import com.blinkit.blinkitCommonsKit.utils.extensions.prependZeroIfSingleDigit
 import com.grofers.blinkitanalytics.events.models.EventConstants.Name
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.BlinkitNoContentViewBinding
@@ -15,16 +22,21 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.name
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.models.NoContentViewData
+import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
 import com.zomato.ui.atomiclib.annotations.ButtonType
+import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.button.ButtonData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
+import com.zomato.ui.atomiclib.data.text.TextData
+import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.init.AtomicUiKit
 import com.zomato.ui.atomiclib.utils.INVALID_INT
@@ -35,6 +47,7 @@ import com.zomato.ui.atomiclib.utils.setLayoutSize
 import com.zomato.ui.atomiclib.utils.setMargin
 import com.zomato.ui.atomiclib.utils.setPaddingDimens
 import com.zomato.ui.atomiclib.utils.setTextData
+import com.zomato.ui.atomiclib.utils.setTextDataWithMarkdown
 import timber.log.Timber
 
 /**
@@ -43,6 +56,9 @@ import timber.log.Timber
  */
 
 private const val NCV_TAG = "NCV"
+private const val MIN_CLICK_COUNT_BEFORE_THROTTLE = 2
+private const val DEFAULT_MAX_NETWORK_RETRY_THROTTLE = 15000L
+private const val DEFAULT_RETRY_RETRY_TIME_MULTIPLIER = 600L
 
 class NoContentView @JvmOverloads constructor(
 	context: Context, attrs: AttributeSet? = null, @StyleRes defStyleAttr: Int = 0
@@ -51,12 +67,24 @@ class NoContentView @JvmOverloads constructor(
 	private val binding = BlinkitNoContentViewBinding.inflate(LayoutInflater.from(context), this, true)
 
 	private var ncvData = NoContentViewData()
+	private var previousNcvType: Int? = null
+	private val exponentialThrottleClickListener by lazy {
+		ExponentialThrottleClickListener(
+			minClickCountBeforeThrottle = MIN_CLICK_COUNT_BEFORE_THROTTLE,
+			maxThrottleDelay = QuickDeliveryLib.quickDeliverySDKCallback.getRemoteConfigLongValue(RemoteConfigUtils.MAX_NETWORK_RETRY_THROTTLE_DELAY)
+				?: DEFAULT_MAX_NETWORK_RETRY_THROTTLE,
+			throttleTimeMultiplierFactor = QuickDeliveryLib.quickDeliverySDKCallback.getRemoteConfigLongValue(
+				RemoteConfigUtils.NETWORK_RETRY_THROTTLE_TIME_MULTIPLIER
+			) ?: DEFAULT_RETRY_RETRY_TIME_MULTIPLIER
+		) {}
+	}
 
 	init {
 		getStuffFromXml(attrs)
 	}
 
 	override fun setItem(item_T: NoContentViewData) {
+		previousNcvType = ncvData.ncvType
 		ncvData = item_T
 		populateNoContentViewData()
 	}
@@ -69,10 +97,26 @@ class NoContentView @JvmOverloads constructor(
 		}
 	}
 
-	fun setTextButtonClickListener(onButtonClickListener: OnButtonClickListener?) {
-		binding.ncvTextButton.setOnClickListener {
-			if (NetworkUtils.isNetworkAvailable(context)) {
-				onButtonClickListener?.onClick(it)
+	fun setTextButtonClickListener(
+		onButtonClickListener: OnButtonClickListener?,
+		ncvType: Int
+	) {
+		if (ncvType == NoContentViewType.TYPE_SOMETHING_WRONG) {
+			exponentialThrottleClickListener.updateProperties {
+				if (NetworkUtils.isNetworkAvailable(context)) {
+					onButtonClickListener?.onClick(it)
+				}
+			}
+			binding.ncvTextButton.setOnClickListener(exponentialThrottleClickListener)
+			exponentialThrottleClickListener.remainingTimeForThrottleCoolDown?.let {
+				binding.ncvTextButton.visibility = View.GONE
+				getThrottleCoolDownTimer(it).start()
+			}
+		} else {
+			binding.ncvTextButton.setOnClickListener {
+				if (NetworkUtils.isNetworkAvailable(context)) {
+					onButtonClickListener?.onClick(it)
+				}
 			}
 		}
 	}
@@ -115,7 +159,8 @@ class NoContentView @JvmOverloads constructor(
 			NoContentViewType.TYPE_SOMETHING_WRONG -> {
 				ncvData.imageDrawableId = R.drawable.server_error
 				ncvData.titleTextId = R.string.something_went_wrong
-				ncvData.subtitleTextId = R.string.something_went_wrong_subtitle
+				ncvData.subtitleTextId =
+					if (ncvData.ncvType == previousNcvType) R.string.something_went_wrong_retry_subtitle else R.string.something_went_wrong_subtitle
 				ncvData.textButtonData = getTextButtonData()
 			}
 			NoContentViewType.TYPE_EMPTY_CONTENT -> {
@@ -288,5 +333,36 @@ class NoContentView @JvmOverloads constructor(
 				Constants.ERROR_TYPE to ncvData.ncvType.name()
 			)
 		})
+	}
+
+	private fun getThrottleCoolDownTimer(counterTime: Long) = object : CountDownTimer(counterTime, 1000L) {
+		override fun onTick(millisUntilFinished: Long) {
+			binding.root.findViewTreeLifecycleOwner()?.lifecycleScope?.launchWhenStarted {
+				val (minutes, seconds) = getMinuteAndSecondsFromTime(millisUntilFinished)
+				binding.ncvRetryLaterText.setTextDataWithMarkdown(
+					ZTextData.create(
+						textData = TextData(
+							ResourceUtils.getString(
+								R.string.something_went_wrong_retry_cool_down,
+								minutes.prependZeroIfSingleDigit(),
+								seconds.prependZeroIfSingleDigit()
+							),
+							font = TextSizeData(FontName.MEDIUM, VariationType.VARIATION_300),
+							color = ColorData(ColorName.GREY, VariationType.VARIATION_500),
+							isMarkdown = 1
+						),
+						textViewType = ZTextViewType.SEMIBOLD_400,
+						textColorRes = com.blinkit.commonWidgetizedUiKit.R.color.sushi_black
+					)
+				)
+			}
+		}
+
+		override fun onFinish() {
+			binding.root.findViewTreeLifecycleOwner()?.lifecycleScope?.launchWhenStarted {
+				binding.ncvRetryLaterText.visibility = View.GONE
+				binding.ncvTextButton.visibility = View.VISIBLE
+			}
+		}
 	}
 }

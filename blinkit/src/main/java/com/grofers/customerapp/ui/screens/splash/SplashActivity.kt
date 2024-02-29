@@ -16,6 +16,7 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.hideStatusAndNavigationBar
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.utils.Utils
+import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper
 
 class SplashActivity: AppCompatActivity() {
 
@@ -57,14 +58,20 @@ class SplashActivity: AppCompatActivity() {
 
 	private fun onSplashCompleted() {
 		val oldIntent = intent
+
+		val model = HomeActivity.getModel()
+
 		val newIntent = Intent(
-			oldIntent.action, oldIntent.data, this, HomeActivity::class.java
+			oldIntent.action, oldIntent.data, this, model.clazz
 		).apply {
 			putExtras(oldIntent)
 			putExtra(CommonLib.BundleConstants.SOURCE, splashSource)
 			if (VERSION.SDK_INT >= VERSION_CODES.LOLLIPOP_MR1) {
 				putExtra(Intent.EXTRA_REFERRER, referrer)
 			}
+			putExtras(Bundle().apply {
+				putSerializable(QDDeeplinkHelper.MODEL, model)
+			})
 		}
 		startActivity(newIntent)
 		finish()

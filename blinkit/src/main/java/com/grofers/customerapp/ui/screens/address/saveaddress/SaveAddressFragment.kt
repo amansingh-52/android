@@ -207,7 +207,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 	}
 
 	override fun getTheme(): Int {
-		return R.style.CustomBottomSheetThemeColor600
+		return R.style.QDCustomBottomSheetDialogTheme
 	}
 
 	private fun observeContainerHeightChanges() {
