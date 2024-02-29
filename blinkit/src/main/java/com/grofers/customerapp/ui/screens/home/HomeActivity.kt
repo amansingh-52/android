@@ -71,7 +71,7 @@ import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.OPEN_LOGIN
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.SESSION_LOCATION_REFRESH
 import com.blinkit.blinkitCommonsKit.utils.enums.NotificationPermissionState
 import com.blinkit.blinkitCommonsKit.utils.extensions.dismissAllDialogs
-import com.blinkit.blinkitCommonsKit.utils.extensions.doForAllFragments
+import com.blinkit.blinkitCommonsKit.utils.extensions.doForAllStartedStateFragments
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
@@ -1227,13 +1227,13 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	override fun onDialogAttach() {
-		doForAllFragments { fragment ->
+		doForAllStartedStateFragments { fragment ->
 			(fragment.takeUnless { it is DialogFragment } as? DialogLifecycleObserver)?.onDialogAttach()
 		}
 	}
 
 	override fun onDialogDetach() {
-		doForAllFragments { fragment ->
+		doForAllStartedStateFragments { fragment ->
 			(fragment.takeUnless { it is DialogFragment } as? DialogLifecycleObserver)?.onDialogDetach()
 		}
 	}
