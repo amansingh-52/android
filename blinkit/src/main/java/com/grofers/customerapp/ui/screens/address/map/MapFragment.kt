@@ -395,7 +395,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 			removeToolbarElevation()
 		}
 		binding.shadow.setVisibility(!showFloatingSearchBar)
-		binding.searchBar.setSearchBarInteraction(object: QdSearchBar.SearchBarInteraction {
+		binding.searchBar.setInteraction(object: QdSearchBar.SearchBarInteraction {
 			override fun onSearchBarClicked(item: QdSearchBarData?) {
 				trackMapClick(MapClickSource.SEARCH_BAR)
 				openSearchAddressActivity(ResourceUtils.getString(R.string.change_location))
