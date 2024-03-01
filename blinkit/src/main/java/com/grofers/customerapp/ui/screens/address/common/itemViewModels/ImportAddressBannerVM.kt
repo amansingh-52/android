@@ -1,7 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.common.itemViewModels
 
 import androidx.core.view.doOnAttach
-import androidx.core.view.setPadding
 import com.blinkit.blinkitCommonsKit.databinding.QdLayoutCrystalSnippetV2Type1Binding
 import com.blinkit.blinkitCommonsKit.ui.animation.AnimationType
 import com.blinkit.blinkitCommonsKit.utils.extensions.getAnimationStateListener
@@ -32,7 +31,6 @@ class ImportAddressBannerVM(
 		binding.rightButton.setOnClickListener {
 			binding.root.performClick()
 		}
-		binding.root.setPadding(ResourceUtils.getDimensionPixelSize(R.dimen.size_12))
 		binding.root.stateListAnimator = AnimationType.SCALE_EFFECT.getAnimationStateListener(binding.root.context)
 		binding.root.doOnAttach {
 			if (currentData?.isTracked == false) {

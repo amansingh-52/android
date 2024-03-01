@@ -64,6 +64,7 @@ import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
+import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppRefresh
@@ -179,6 +180,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import java.net.URLDecoder
 import java.util.UUID
 import javax.inject.Inject
 
@@ -241,6 +243,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	override fun setup(savedInstanceState: Bundle?) {
 		super.setup(savedInstanceState)
 
+		decodeIntent()
 		resetConfigs()
 		trackAppLaunch()
 		checkForDeeplink(savedInstanceState)
@@ -269,7 +272,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun checkForDeeplink(savedInstanceState: Bundle?) {
-
 		GlobalAppStore
 			.getStore()
 			.dispatch(GlobalPaymentFlowActions.RequestPaymentClientCreation(PaymentServiceType.BLINKIT.value))
@@ -423,6 +425,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private fun isThirdPartyDeeplink(intentDeeplink: String?): Boolean = intentDeeplink.isAppFlyersLink()
 
 	private fun handleAppsflyerAppLink() {
+		AppsFlyerLib.getInstance().setDebugLog(HostAppHelper.isLoggingEnabled())
 		AppsFlyerLib.getInstance().performOnDeepLinking(intent, this)
 		AppsFlyerLib.getInstance().subscribeForDeepLink {
 			when (it.status) {
@@ -470,6 +473,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		}.toMap()
 		if (queryParameters[CommonLib.CUSTOM_HANDLING] == "true") return true
 		return false
+	}
+
+	override fun setIntent(newIntent: Intent?) {
+		super.setIntent(newIntent)
+		decodeIntent()
 	}
 
 	override fun onNewIntent(newIntent: Intent?) {
@@ -938,6 +946,14 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		return false
 	}
 
+	private fun decodeIntent() {
+		try {
+			intent.data = intent.dataString?.let { Uri.parse(URLDecoder.decode(it, "UTF-8")) } ?: intent.data
+		} catch (e: Exception) {
+			Timber.e(e)
+		}
+	}
+
 	private fun setIntentDeeplink(savedInstanceState: Bundle? = null) {
 		intentDeeplink =
 			savedInstanceState?.getString(BundleConstants.HOME_INTENT_DEEPLINK) ?: intent.getDeeplinkString()
@@ -1060,8 +1076,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			var uri = Uri.parse(DeeplinkUtils.sanitizeUrl(updatedDeeplink))
 			if (uri.scheme == getString(R.string.scheme_http) || uri.scheme == getString(R.string.scheme_https)) {
 				uri = DeeplinkUtils.convertWebToAppLink(intent, updatedDeeplink)
-				processedDeeplink = uri.toString()
-				parsedDeepLinkFromWeb = uri.toString()
+				parsedDeepLinkFromWeb = uri.toString().let { UrlUtils.getDecodedUrl(it) ?: it }
 			}
 
 			processedDeeplink = if (TextUtils.isEmpty(parsedDeepLinkFromWeb)) updatedDeeplink else parsedDeepLinkFromWeb

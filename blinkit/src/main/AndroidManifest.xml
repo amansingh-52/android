@@ -160,7 +160,7 @@
 				<data android:pathPrefix="/cn"/>
 				<data android:pathPrefix="/cart"/>
 				<data android:pathPrefix="/dc"/>
-
+				<data android:pathPrefix="/mobile"/>
 			</intent-filter>
 
 			<!-- Appsflyer App Links -->
@@ -177,6 +177,10 @@
 				<data
 					android:host="blinit.onelink.me"
 					android:pathPrefix="/9ngH"
+					android:scheme="https"/>
+				<data
+					android:host="${PLACEHOLDER_LIT_AF_HOST}"
+					android:pathPrefix="/7k2G"
 					android:scheme="https"/>
 			</intent-filter>
 
@@ -392,9 +396,19 @@
 			android:name="CLEVERTAP_BACKGROUND_SYNC"
 			android:value="1"/>
 
+		<meta-data android:name="CHANNEL" android:value="${PLACEHOLDER_LIT_CHANNEL}"/>
+
 		<meta-data
 			android:name="AmazonAPIKey"
 			android:value="@string/amazon_pay_api_key"/>
+
+		<receiver
+			android:name="com.appsflyer.SingleInstallBroadcastReceiver"
+			android:exported="true">
+			<intent-filter>
+				<action android:name="com.android.vending.INSTALL_REFERRER"/>
+			</intent-filter>
+		</receiver>
 
 		<!-- Otherwise, the default initializer will still run, wiping out your custom initialization and its HiltWorkerFactory -->
 		<provider
