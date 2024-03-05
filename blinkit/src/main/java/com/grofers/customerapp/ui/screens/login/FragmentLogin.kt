@@ -531,6 +531,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	private fun setupZLoginCard() {
 		binding.zomatoLoginCard.setup(zLoginButtonClickListener = {
+			trackZLoginClicked(clientId ?: BLINKIT_IN_ZOMATO)
 			safeLet(
 				zToken, clientId
 			) { ztoken, clientId ->
@@ -541,6 +542,20 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				showPhoneLoginBottomSheet()
 			}
 		})
+	}
+
+	private fun trackZLoginClicked(entrySourceId: String) {
+		InteractionAnalytics.trackClick(
+			hashMapOf(
+				Pair(
+					Constants.EVENT_NAME, EventConstants.Key.Login.ZOMATO_LOGIN_CLICKED
+				), Pair(
+					EventConstants.Key.CTA_TEXT, LOGIN_WITH_ZOMATO
+				), Pair(
+					EventConstants.Key.ENTRY_SOURCE_ID, entrySourceId
+				)
+			)
+		)
 	}
 
 	private fun showPhoneLoginBottomSheet(args: Bundle? = null) {
@@ -650,17 +665,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	private fun onZButtonClicked() {
 		if (NetworkUtils.isNetworkAvailable(activity)) {
-			InteractionAnalytics.trackClick(
-				hashMapOf(
-					Pair(
-						Constants.EVENT_NAME, EventConstants.Key.Login.ZOMATO_LOGIN_CLICKED
-					), Pair(
-						EventConstants.Key.CTA_TEXT, LOGIN_WITH_ZOMATO
-					), Pair(
-						EventConstants.Key.ENTRY_SOURCE_ID, HostAppType.BLINKIT.type
-					)
-				)
-			)
+			trackZLoginClicked(HostAppType.BLINKIT.type)
 			val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
 			intent.putExtra(CLIENT_ID, HostAppType.BLINKIT.type)
 			binding.clPhone.pbLoginButton.visibility = View.VISIBLE
