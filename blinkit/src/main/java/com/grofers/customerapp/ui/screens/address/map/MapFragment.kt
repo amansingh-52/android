@@ -199,17 +199,6 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 		_mapView.layoutParams = layoutParams
 		_mapView.onCreate(getGoogleMapBundle(bundle))
 		_mapView.getMapAsync(getOnMapReadyCallback())
-		context?.let {
-			val vectorDrawable = ResourceUtils.getDrawable(R.drawable.poi_marker)
-			_markerHeight = vectorDrawable.intrinsicHeight
-			val bitmap = Bitmap.createBitmap(
-				vectorDrawable.intrinsicWidth, vectorDrawable.intrinsicHeight, Bitmap.Config.ARGB_8888
-			)
-			val canvas = Canvas(bitmap)
-			vectorDrawable.setBounds(0, 0, canvas.width, canvas.height)
-			vectorDrawable.draw(canvas)
-			poiMarker = BitmapDescriptorFactory.fromBitmap(bitmap)
-		}
 	}
 
 	private fun getOnMapReadyCallback(): OnMapReadyCallback {
@@ -222,6 +211,9 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 	}
 
 	private fun afterMapReady() {
+
+		updatePoiMarker()
+
 		_googleMap?.let { map ->
 			map.uiSettings.isCompassEnabled = false
 			map.uiSettings.isMyLocationButtonEnabled = false
@@ -243,6 +235,20 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 				map.setPadding(0, 0, 0, it.height + extraPaddingForLogo)
 			}
 			setMapStartingLocation(0)
+		}
+	}
+
+	private fun updatePoiMarker() {
+		context?.let {
+			val vectorDrawable = ResourceUtils.getDrawable(R.drawable.poi_marker)
+			_markerHeight = vectorDrawable.intrinsicHeight
+			val bitmap = Bitmap.createBitmap(
+				vectorDrawable.intrinsicWidth, vectorDrawable.intrinsicHeight, Bitmap.Config.ARGB_8888
+			)
+			val canvas = Canvas(bitmap)
+			vectorDrawable.setBounds(0, 0, canvas.width, canvas.height)
+			vectorDrawable.draw(canvas)
+			poiMarker = BitmapDescriptorFactory.fromBitmap(bitmap)
 		}
 	}
 
@@ -361,7 +367,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 			MapEntrySource.ADD_ADDRESS_WITH_REFRESH, MapEntrySource.SELECT_ADDRESS_WITHOUT_REFRESH -> {
 				binding.mapLocalityView.enterAddress.text = getString(R.string.confirm_location_and_proceed)
 			}
-			MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH-> {
+			MapEntrySource.EDIT_ADDRESS_WITHOUT_REFRESH, MapEntrySource.EDIT_ADDRESS_WITH_REFRESH -> {
 				binding.mapLocalityView.enterAddress.text = getString(R.string.edit_address_details)
 				updateLabelIcons()
 			}
@@ -468,7 +474,8 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 				type = ButtonType.SOLID
 				size = ButtonSize.SMALL
 				bgColor = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
-				contentDescription = AccessibilityVoiceOverData(accessibilityTextToRead = ResourceUtils.getString(R.string.permission_off_cta_text))
+				contentDescription =
+					AccessibilityVoiceOverData(accessibilityTextToRead = ResourceUtils.getString(R.string.permission_off_cta_text))
 			})
 			trackWarningShown(hashMapOf(Constants.EVENT_NAME to EventConstants.Name.LOCATION_DISABLED_WARNING_SHOWN))
 		}
@@ -680,7 +687,10 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 								else NoContentViewType.TYPE_NO_INTERNET
 							ncvTextButtonRefreshClickListener = OnButtonClickListener {
 								viewModel.getLocationInfo(
-									getLatLong() ?: LocationHelper.defaultLocation, getAddressId(), pageSource = pageSource, queryMeta = queryMeta
+									getLatLong() ?: LocationHelper.defaultLocation,
+									getAddressId(),
+									pageSource = pageSource,
+									queryMeta = queryMeta
 								)
 							}
 							ncvData.screenType = it.screenType
