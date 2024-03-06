@@ -2,15 +2,12 @@
 	"branch_cut_time": "Thursday at 11 PM",
 	"features": {
 		"PF": [
-			"BottomSheet Revamp",
-			"Exponential Backoff on Retry button Across Pages",
 			"BOM and android libs update",
-			"View Caching and Shared Pool"
+			"Referrer and Source Deeplink Added"
 		],
 		"FEED": [
-			"FAB refresh on feed change",
-			"Identify API call source in feed",
-			"Full page lottie support on layout pages"
+			"Full page lottie support on layout pages",
+			"Lottie support on stepper"
 		],
 		"PLP": [
 		],
@@ -19,16 +16,17 @@
 		"PDP": [
 		],
 		"CART": [
-			"Print Cart Merge",
 			"Make config calls on Address change from Cart"
 		],
 		"POX": [
-			"Map snippet optimisation",
-			"Header snippet revamp"
+			"Header snippet revamp",
+			"Add to cart handling on Top Carousel Items"
 		],
 		"PAAS": [
+			"Individual Print Config"
 		],
 		"OTHER": [
+			"Import Address from Z bottom sheet for new user on Feed"
 		]
 	}
 }
