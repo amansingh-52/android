@@ -12,7 +12,7 @@ import java.io.Serializable
 
 enum class AppIcon(val key: String) {
 
-	DEFAULT("DEFAULT"), HFS("HFS"), VALENTINES("VALENTINES");
+	DEFAULT("DEFAULT"), HFS("HFS"), HOLI("HOLI");
 
 	val componentName by lazy {
 		ComponentName(BlinkitApplication.getApplicationContext(), "$PLAY_STORE_PACKAGE_NAME.$key")
