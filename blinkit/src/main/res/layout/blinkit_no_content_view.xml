@@ -67,4 +67,11 @@
 		app:buttonType="text"
 		tools:text="Second Button Me"/>
 
+	<com.zomato.ui.atomiclib.atom.ZTextView
+		android:id="@+id/ncv_retry_later_text"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_marginTop="@dimen/qd_margin_20"
+		android:visibility="gone"/>
+
 </LinearLayout>

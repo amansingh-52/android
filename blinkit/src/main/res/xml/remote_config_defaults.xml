@@ -505,4 +505,12 @@
 		<key>should_trigger_web_view_fallback_for_support</key>
 		<value>true</value>
 	</entry>
+	<entry>
+		<key>max_network_retry_throttle_delay</key>
+		<value>15000</value>
+	</entry>
+	<entry>
+		<key>network_retry_throttle_time_multiplier</key>
+		<value>600</value>
+	</entry>
 </defaultsMap>

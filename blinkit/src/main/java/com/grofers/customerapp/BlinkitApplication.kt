@@ -435,6 +435,9 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			override fun getRemoteConfigJsonString(parameterName: String?): String? =
 				remoteConfigUtils.getConfigJsonString(parameterName)
 
+			override fun getRemoteConfigLongValue(parameterName: String?): Long? =
+				remoteConfigUtils.getConfigJsonLong(parameterName)
+
 			override fun checkForAppUpdate(fragmentActivity: FragmentActivity?, inAppUpdateData: InAppUpdateData) {
 				fragmentActivity ?: return
 

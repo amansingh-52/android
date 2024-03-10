@@ -9,4 +9,34 @@
 		<item name="android:statusBarColor">@color/sushi_white</item>
 	</style>
 
+	<style name="Base.Theme.Sushi.ThemeColor" parent="Base.Theme.Sushi">
+		<item name="themeColor050">@color/sushi_green_050</item>
+		<item name="themeColor100">@color/sushi_green_100</item>
+		<item name="themeColor200">@color/sushi_green_200</item>
+		<item name="themeColor300">@color/sushi_green_300</item>
+		<item name="themeColor400">@color/sushi_green_400</item>
+		<item name="themeColor500">@color/sushi_green_700</item>
+		<item name="themeColor600">@color/sushi_green_500</item>
+		<item name="themeColor700">@color/sushi_green_600</item>
+		<item name="themeColor800">@color/sushi_green_800</item>
+		<item name="themeColor900">@color/sushi_green_900</item>
+		<item name="colorAccent">@color/sushi_green_700</item>
+		<item name="accentColor">@color/sushi_green_700</item>
+		<item name="themeColorName">green</item>
+	</style>
+
+	<style name="ThemeOverlay.OkraFont" parent="">
+		<item name="fontFamilyThin">@font/okra_thin</item>
+		<item name="fontFamilyExtraLight">@font/okra_extralight</item>
+		<item name="fontFamilyLight">@font/okra_light</item>
+		<item name="fontFamilyRegular">@font/okra_regular</item>
+		<item name="fontFamilyMedium">@font/okra_medium</item>
+		<item name="fontFamilySemiBold">@font/okra_semibold</item>
+		<item name="fontFamilyBold">@font/okra_bold</item>
+		<item name="fontFamilyExtraBold">@font/okra_extrabold</item>
+		<item name="fontFamilyIcon">@font/wasabicons</item>
+		<item name="android:fontFamily">?fontFamilyRegular</item>
+		<item name="sushiIconAppearance">@style/TextAppearance.Sushi.Icon</item>
+		<item name="circleIconTextStyle">@style/Widget.Sushi.CircleIconView</item>
+	</style>
 </resources>

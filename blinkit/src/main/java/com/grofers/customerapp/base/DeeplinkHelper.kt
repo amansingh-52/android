@@ -13,7 +13,7 @@ import com.blinkit.blinkitCommonsKit.models.base.QDBaseModel
 import com.blinkit.blinkitCommonsKit.models.base.QDBottomSheetModel
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
-import com.blinkit.blinkitCommonsKit.utils.extensions.dismissOpenedDialogsFragments
+import com.blinkit.blinkitCommonsKit.utils.extensions.dismissAllDialogs
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.grofers.customerapp.common.deeplink.BlinkitModelFetcher
@@ -98,7 +98,7 @@ object DeeplinkHelper {
 			is QDBottomSheetModel -> {
 				(context as? FragmentActivity)?.let { fragmentActivity ->
 					fragmentActivity.lifecycleScope.launchWhenStarted {
-						fragmentActivity.dismissOpenedDialogsFragments()
+						fragmentActivity.dismissAllDialogs()
 						model.bottomSheetDialogFragment.showSafely(
 							fragmentActivity.supportFragmentManager, model.bottomSheetDialogFragment.tag
 						)
