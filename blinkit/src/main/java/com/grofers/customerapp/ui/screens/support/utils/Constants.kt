@@ -25,6 +25,7 @@ object Constants {
 	const val ZOMATO_LOGIN_CONSENT_SCREEN = "com.application.zomato.loginConsent"
 	const val BLINKIT_IN_ZOMATO = "blinkit_in_zomato"
 	const val CLIENT_ID = "client_id"
+	const val LIT_CLIENT_ID = "blinkit_lit"
 	const val DEEPLINK_SOURCE = "deeplink_source"
 	const val B_IN_Z = "B_IN_Z"
 	const val ZTOKEN = "z_token"
