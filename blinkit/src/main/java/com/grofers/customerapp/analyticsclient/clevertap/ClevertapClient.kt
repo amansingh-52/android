@@ -80,6 +80,8 @@ class ClevertapClient(private val context: Context): AnalyticsClient {
 			pTraits.getAcquisitionAttributes().getAcquisitionData().campaign
 		userProfile[EventConstants.Key.Global.INSTALL_MEDIUM] =
 			pTraits.getAcquisitionAttributes().getAcquisitionData().medium
+		userProfile[EventConstants.Key.Global.INSTALL_REFERRER] =
+			pTraits.getAcquisitionAttributes().getAcquisitionData().referrer
 		//notification permission
 		ClevertapManager.getUserNotificationPermissionMap()?.let {
 			userProfile.putAll(it)

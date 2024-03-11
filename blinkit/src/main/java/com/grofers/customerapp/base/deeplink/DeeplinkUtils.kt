@@ -6,6 +6,7 @@ import android.text.TextUtils
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils.appendQueryParams
+import com.grofers.customerapp.BlinkitApplication
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils.getQueryParameterSafely
 import com.grofers.customerapp.R.string
 import com.grofers.customerapp.common.CommonLib
@@ -357,4 +358,9 @@ object DeeplinkUtils {
 		}
 		return sanitizedUrl
 	}
+
+	fun sanitizeReferrer(referrer: Uri?): String? = referrer
+		?.toString()
+		?.removePrefix("android-app://")
+		?.takeIf { it != BlinkitApplication.getApplicationContext().packageName }
 }

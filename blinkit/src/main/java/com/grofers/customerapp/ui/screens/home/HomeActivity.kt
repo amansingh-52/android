@@ -155,6 +155,7 @@ import com.grofers.customerapp.utils.Utils.getDeeplinkString
 import com.grofers.customerapp.utils.Utils.setAppEntrySourceForHeaders
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
+import com.grofers.quickdelivery.base.tracking.AppSessionManager
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper.trackDeeplinkFailure
 import com.grofers.quickdelivery.config.ConfigCall
@@ -426,7 +427,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private fun isThirdPartyDeeplink(intentDeeplink: String?): Boolean = intentDeeplink.isAppFlyersLink()
 
 	private fun handleAppsflyerAppLink() {
-		AppsFlyerLib.getInstance().setDebugLog(HostAppHelper.isLoggingEnabled())
 		AppsFlyerLib.getInstance().performOnDeepLinking(intent, this)
 		AppsFlyerLib.getInstance().subscribeForDeepLink {
 			when (it.status) {
@@ -949,7 +949,10 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 	private fun decodeIntent() {
 		try {
-			intent.data = intent.dataString?.let { Uri.parse(URLDecoder.decode(it, "UTF-8")) } ?: intent.data
+			intent.data = intent.dataString?.let {
+				AppSessionManager.sessionLaunchSource = it
+				Uri.parse(URLDecoder.decode(it, "UTF-8"))
+			} ?: intent.data
 		} catch (e: Exception) {
 			Timber.e(e)
 		}
@@ -1068,11 +1071,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			} else {
 				deeplink
 			}
-			BlinkitAnalyticsLibCommunicatorImpl.onSessionAttributesChanged(
-				SessionLaunchModel(
-					deeplink
-				)
-			)
+			BlinkitAnalyticsLibCommunicatorImpl.onSessionAttributesChanged(SessionLaunchModel(AppSessionManager.sessionLaunchSource))
 			var parsedDeepLinkFromWeb = ""
 			var uri = Uri.parse(DeeplinkUtils.sanitizeUrl(updatedDeeplink))
 			if (uri.scheme == getString(R.string.scheme_http) || uri.scheme == getString(R.string.scheme_https)) {
@@ -1091,7 +1090,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				PreferencesManager.putString(BundleConstants.DEEPLINK_TYPE, uri.host)
 			}
 
-			processedDeeplink?.let { DeeplinkSourceManager.handleDeeplink(intent, it) }
+			processedDeeplink?.let { finalDeeplink ->
+				DeeplinkSourceManager.handleDeeplink(intent, finalDeeplink, DeeplinkUtils.sanitizeReferrer(referrer))
+			}
 		}
 	}
 
