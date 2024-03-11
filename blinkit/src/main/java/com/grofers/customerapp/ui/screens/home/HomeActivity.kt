@@ -65,6 +65,7 @@ import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils
+import com.blinkit.blinkitCommonsKit.utils.UrlUtils.getQueryParameterSafely
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppRefresh
@@ -74,8 +75,8 @@ import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigge
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.OPEN_LOGIN
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.SESSION_LOCATION_REFRESH
 import com.blinkit.blinkitCommonsKit.utils.enums.NotificationPermissionState
-import com.blinkit.blinkitCommonsKit.utils.extensions.dismissOpenedDialogsFragments
-import com.blinkit.blinkitCommonsKit.utils.extensions.doForAllFragments
+import com.blinkit.blinkitCommonsKit.utils.extensions.dismissAllDialogs
+import com.blinkit.blinkitCommonsKit.utils.extensions.doForAllStartedStateFragments
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
@@ -91,8 +92,8 @@ import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.style.constants.ToolbarType
 import com.blinkit.commonWidgetizedUiKit.ui.view.fragment.CwFragment
 import com.blinkit.commonWidgetizedUiKit.ui.view.interfaces.PageIdProvider
-import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.extensions.setStatusBarType
-import com.blinkit.commonWidgetizedUiKit.ui.view.toolbar.interfaces.ICwPageLevelComponents
+import com.blinkit.commonWidgetizedUiKit.ui.view.pagelevel.interfaces.ICwPageLevelComponents
+import com.blinkit.commonWidgetizedUiKit.ui.view.pagelevel.toolbar.extensions.setStatusBarType
 import com.blinkit.commonWidgetizedUiKit.utils.getPageNameFromUrl
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
@@ -469,7 +470,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		// referral link
 		val uri = Uri.parse(deeplink)
 		val queryParameters = uri.queryParameterNames.map {
-			Pair(it, uri.getQueryParameter(it) as Any?)
+			Pair(it, uri.getQueryParameterSafely(it) as Any?)
 		}.toMap()
 		if (queryParameters[CommonLib.CUSTOM_HANDLING] == "true") return true
 		return false
@@ -504,7 +505,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				performLocationOrFeedFetch(inSessionLocationResultCallback)
 			}
 			if (it[OPEN_LOGIN] == true) {
-				dismissOpenedDialogsFragments()
+				dismissAllDialogs()
 				startActivityLogin(ACCESS_TOKEN)
 			}
 		}
@@ -1117,7 +1118,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		val deeplink = deeplinkValue.deepLinkValue
 		val uri = Uri.parse(deeplink)
 		val queryParameters = uri.queryParameterNames.map {
-			Pair(it, uri.getQueryParameter(it) as Any?)
+			Pair(it, uri.getQueryParameterSafely(it) as Any?)
 		}.toMap()
 		deeplink?.let {
 			// referral flow
@@ -1255,13 +1256,13 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	override fun onDialogAttach() {
-		doForAllFragments { fragment ->
+		doForAllStartedStateFragments { fragment ->
 			(fragment.takeUnless { it is DialogFragment } as? DialogLifecycleObserver)?.onDialogAttach()
 		}
 	}
 
 	override fun onDialogDetach() {
-		doForAllFragments { fragment ->
+		doForAllStartedStateFragments { fragment ->
 			(fragment.takeUnless { it is DialogFragment } as? DialogLifecycleObserver)?.onDialogDetach()
 		}
 	}

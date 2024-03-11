@@ -224,11 +224,11 @@
 
 		<!-- if activity-alias EnabledState is enabled, change Default Icon from AppIcon and Remote config default value Too -->
 		<activity-alias
-			android:name="com.grofers.customerapp.VALENTINES"
+			android:name="com.grofers.customerapp.HOLI"
 			android:enabled="false"
 			android:targetActivity=".ui.screens.splash.SplashActivity"
-			android:icon="@mipmap/ic_launcher_valentines"
-			android:roundIcon="@mipmap/ic_launcher_valentines_round"
+			android:icon="@mipmap/ic_launcher_holi"
+			android:roundIcon="@mipmap/ic_launcher_holi_round"
 			android:label="@string/app_name"
 			android:exported="true">
 

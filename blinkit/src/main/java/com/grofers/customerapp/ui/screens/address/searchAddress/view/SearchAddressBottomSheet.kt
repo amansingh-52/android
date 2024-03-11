@@ -30,7 +30,7 @@ import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource
 import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource.SELECT_ADDRESS_WITHOUT_REFRESH
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource.SELECT_ADDRESS_SCREEN
-import com.blinkit.blinkitCommonsKit.ui.BottomSheetPropertiesProvider
+import com.blinkit.blinkitCommonsKit.ui.DialogPropertiesProvider
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.utils.ColorUtil
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
@@ -115,7 +115,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddressBinding>(),
-	LocationSearchAdapter.LocationInteraction, GenericActionsCallback, BottomSheetPropertiesProvider {
+	LocationSearchAdapter.LocationInteraction, GenericActionsCallback, DialogPropertiesProvider {
 
 	@Inject
 	lateinit var placesClient: PlacesClient
@@ -126,7 +126,8 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	private var searchAdapter: LocationSearchAdapter? = null
 	private var searchQuery = ""
 
-	override val shouldDismissOnActionTrigger: Boolean = false
+	override val shouldPersistOnNewDialogOpen: Boolean = false
+	override val shouldPersistOnActionTrigger: Boolean = true
 
 	private val starterConfig by lazy {
 		(arguments?.getSerializable(DEEPLINK_MODEL) as? SearchAddressActivityModel)?.starterConfig
