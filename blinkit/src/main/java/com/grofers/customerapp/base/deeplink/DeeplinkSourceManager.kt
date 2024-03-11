@@ -3,6 +3,7 @@ package com.grofers.customerapp.base.deeplink
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import com.blinkit.blinkitCommonsKit.utils.UrlUtils.getQueryParameterSafely
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
@@ -70,9 +71,9 @@ object DeeplinkSourceManager {
 		intent: Intent?
 	) {
 
-		deeplinkUri.getQueryParameter(UTM_CAMPAIGN)?.let { properties[CAMPAIGN] = it }
-		deeplinkUri.getQueryParameter(UTM_MEDIUM)?.let { properties[MEDIUM] = it }
-		deeplinkUri.getQueryParameter(UTM_SOURCE)?.let { properties[SOURCE] = it }
+		deeplinkUri.getQueryParameterSafely(UTM_CAMPAIGN)?.let { properties[CAMPAIGN] = it }
+		deeplinkUri.getQueryParameterSafely(UTM_MEDIUM)?.let { properties[MEDIUM] = it }
+		deeplinkUri.getQueryParameterSafely(UTM_SOURCE)?.let { properties[SOURCE] = it }
 		properties[SOURCE_NAME] = getDeeplinkSourceFromBundle(intent)
 
 		updateAcquisitionParams(properties)
