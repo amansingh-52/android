@@ -65,6 +65,7 @@ import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils
+import com.blinkit.blinkitCommonsKit.utils.UrlUtils.getQueryParameterSafely
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppRefresh
@@ -469,7 +470,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		// referral link
 		val uri = Uri.parse(deeplink)
 		val queryParameters = uri.queryParameterNames.map {
-			Pair(it, uri.getQueryParameter(it) as Any?)
+			Pair(it, uri.getQueryParameterSafely(it) as Any?)
 		}.toMap()
 		if (queryParameters[CommonLib.CUSTOM_HANDLING] == "true") return true
 		return false
@@ -1117,7 +1118,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		val deeplink = deeplinkValue.deepLinkValue
 		val uri = Uri.parse(deeplink)
 		val queryParameters = uri.queryParameterNames.map {
-			Pair(it, uri.getQueryParameter(it) as Any?)
+			Pair(it, uri.getQueryParameterSafely(it) as Any?)
 		}.toMap()
 		deeplink?.let {
 			// referral flow

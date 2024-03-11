@@ -6,6 +6,7 @@ import android.text.TextUtils
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils.appendQueryParams
+import com.blinkit.blinkitCommonsKit.utils.UrlUtils.getQueryParameterSafely
 import com.grofers.customerapp.R.string
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
@@ -218,7 +219,7 @@ object DeeplinkUtils {
 		return SUPPORTED_ROUTES_MAP[PageConstant.SEARCH_LISTING] == (webUri.pathSegments?.getSafely(
 			0
 		) ?: "") && !TextUtils.isEmpty(
-			webUri.getQueryParameter(
+			webUri.getQueryParameterSafely(
 				WEB_GET_SEARCH_QUERY_PARAM
 			)
 		)
