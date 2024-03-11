@@ -31,8 +31,8 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
-import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.Provider
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
@@ -76,6 +76,7 @@ import com.grofers.customerapp.ui.screens.login.utils.RootViewDeferringInsetsCal
 import com.grofers.customerapp.ui.screens.login.utils.TranslateDeferringInsetsAnimationCallback
 import com.grofers.customerapp.ui.screens.support.utils.Constants.BLINKIT_IN_ZOMATO
 import com.grofers.customerapp.ui.screens.support.utils.Constants.CLIENT_ID
+import com.grofers.customerapp.ui.screens.support.utils.Constants.LIT_CLIENT_ID
 import com.grofers.customerapp.ui.screens.support.utils.Constants.TOKEN
 import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_CONTENT_PROVIDER_LOGIN_BUTTON
 import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_LOGIN_CONSENT_SCREEN
@@ -135,7 +136,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	private var zToken: String? = null
 
 	private val isLoginWithZEnabled by lazy {
-		BuildConfig.DEBUG.not() && (activity as? ActivityLogin)?.remoteConfigUtils?.isLoginWithZEnabled == true && LoginSignUpUtils.isLoginWithZEnabledFlavour()
+		BuildConfig.DEBUG.not() && (activity as? ActivityLogin)?.remoteConfigUtils?.isLoginWithZEnabled == true
 	}
 
 	private val zomatoConsentScreenLauncher =
@@ -507,7 +508,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 					})
 				}
 				if (clientId == null) {
-					clientId = BLINKIT_IN_ZOMATO
+					clientId = getClientID(BLINKIT_IN_ZOMATO)
 				}
 				val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
 				intent.putExtra(HIDE_LOADER, true)
@@ -531,7 +532,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	private fun setupZLoginCard() {
 		binding.zomatoLoginCard.setup(zLoginButtonClickListener = {
-			trackZLoginClicked(clientId ?: BLINKIT_IN_ZOMATO)
+			trackZLoginClicked(clientId ?: getClientID(BLINKIT_IN_ZOMATO))
 			safeLet(
 				zToken, clientId
 			) { ztoken, clientId ->
@@ -665,9 +666,10 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	private fun onZButtonClicked() {
 		if (NetworkUtils.isNetworkAvailable(activity)) {
-			trackZLoginClicked(HostAppType.BLINKIT.type)
+			val clientId = getClientID(HostAppType.BLINKIT.type)
+			trackZLoginClicked(clientId)
 			val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
-			intent.putExtra(CLIENT_ID, HostAppType.BLINKIT.type)
+			intent.putExtra(CLIENT_ID, clientId)
 			binding.clPhone.pbLoginButton.visibility = View.VISIBLE
 			loginVM?.setShowLoaderValue(true)
 			zomatoConsentScreenLauncher.launch(intent)
@@ -895,6 +897,9 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 			binding.clPhone.inputPhone, ControlFocusInsetsAnimationCallback(binding.clPhone.inputPhone)
 		)
 	}
+
+	private fun getClientID(defaultID: String) =
+		if (BuildConfig.FLAVOR == HostAppFlavor.LIT.flavor) LIT_CLIENT_ID else defaultID
 
 	private fun valueAnimate() {
 		if (!isInResumedState()) {
