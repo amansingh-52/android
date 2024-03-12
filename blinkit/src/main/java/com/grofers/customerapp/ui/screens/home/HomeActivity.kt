@@ -24,6 +24,7 @@ import com.blinkit.blinkitCommonsKit.base.DialogLifecycleObserver
 import com.blinkit.blinkitCommonsKit.base.ILoadingStateNotifier
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.BlinkitActionKey
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.FetchApiActionData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData.Companion.getInAppUpdateActionItem
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.SnackBarData.Companion.getDefaultSnackBarData
@@ -110,6 +111,7 @@ import com.grofers.customerapp.base.deeplink.DeeplinkUtils
 import com.grofers.customerapp.base.fcm.NotificationUtil
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants
+import com.grofers.customerapp.common.CommonLib.BundleConstants.POST_LOGIN_ACTIONS
 import com.grofers.customerapp.common.CommonLib.SharedPrefsKeys.APP_LAUNCH_TO_FEED_RENDER_COUNT
 import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
@@ -160,6 +162,9 @@ import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper.trackDeeplinkFailure
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
+import com.grofers.quickdelivery.config.constants.FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
+import com.grofers.quickdelivery.config.constants.FetchConfigState.AUTO_SELECT_NEAREST_ADDRESS
+import com.grofers.quickdelivery.config.constants.FetchConfigState.PROFILE_LOGIN
 import com.grofers.quickdelivery.config.response.PrimaryConfigResponse
 import com.grofers.quickdelivery.config.response.SecondaryConfigResponse
 import com.grofers.quickdelivery.init.QuickDeliveryLib
@@ -211,7 +216,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(this,
+	override val permissionRequester = BasePermissionRequester(
+		this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -345,17 +351,19 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				Utils.putAttributeInAppLaunchTraces(
 					PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.LOGIN.name
 				)
-				onLoginSuccess(
-					intent?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
-						?: FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
-				)
+				val fetchConfigState = intent?.extras?.get(BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
+					?: APP_LAUNCH_WITH_ONBOARDING_LOGIN
+				onLoginSuccess(result.data?.extras, fetchConfigState)
 			}
 
 			else -> {}
 		}
 	}
 
-	private fun onLoginSuccess(fetchConfigState: FetchConfigState) {
+	private fun onLoginSuccess(extras: Bundle?, fetchConfigState: FetchConfigState) {
+
+		val postLoginActions = extras?.get(POST_LOGIN_ACTIONS) as? Array<ActionItemData>
+
 		when {
 			LocationHelper.isPreviousLatLonPresent() -> {
 				fetchFeedAndConfigs(fetchConfigState, null)
@@ -368,6 +376,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 			else -> startAddressOnboardingFlow()
 		}
+
+		ActionManager.performActions(this, postLoginActions?.toList())
 	}
 
 	override fun customStatusBar(): QdStatusBarConfig {
@@ -607,6 +617,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			}
 		}
 
+
 		lifecycleScope.launch {
 			AddressUtils.getAppAddressRefreshFlow().collectLatest {
 				AppRefreshHelper.triggerAppRefresh(
@@ -619,6 +630,17 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				)
 				QuickDeliveryLib.quickDeliverySDKCallback.onAddressChanged()
 				fetchFeedAndConfigs(it.fetchConfigState, it.selectedAddress, true)
+			}
+		}
+
+		lifecycleScope.launch {
+			AddressUtils.getAutoSelectNearestAddressFlow().collectLatest {
+				when (it) {
+					AUTO_SELECT_NEAREST_ADDRESS -> {
+						homeViewModel.fetchNearestAddress(it)
+					}
+					else -> {}
+				}
 			}
 		}
 
@@ -687,6 +709,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				splashUtils.handleSplashAdsData(t?.first?.splashAds)
 			}
 		})
+
+		homeViewModel.fetchApiLiveData.observe(this) { ActionManager.performActions(this, it?.actions) }
 	}
 
 	private fun handleNonServiceableCase() {
@@ -1027,21 +1051,20 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
 		super.onActivityResult(requestCode, resultCode, data)
 		inAppUpdateUtils.handleActivityResult(requestCode, resultCode)
+
 		when (resultCode) {
-			ActivityLogin.CODE_FINISH -> {
-				finish()
-			}
+			ActivityLogin.CODE_FINISH -> finish()
 			ActivityLogin.RESULT_LOGIN_SUCCESS -> {
-				onLoginSuccess(
-					intent?.extras?.get(CommonLib.BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
-						?: FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
-				)
+				val fetchConfigState =
+					intent?.extras?.get(BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
+						?: APP_LAUNCH_WITH_ONBOARDING_LOGIN
+				onLoginSuccess(data?.extras, fetchConfigState)
 			}
+
 			ProfileActivity.RESULT_LOGIN_SUCCESSFUL -> {
-				onLoginSuccess(
-					data?.extras?.get(BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
-						?: FetchConfigState.PROFILE_LOGIN
-				)
+				val fetchConfigState = data?.extras?.get(BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
+					?: PROFILE_LOGIN
+				onLoginSuccess(data?.extras, fetchConfigState)
 			}
 			ProfileActivity.RESULT_LOGOUT_SUCCESSFUL -> {
 				onLogoutSuccessful(
@@ -1271,6 +1294,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	override fun handleAction(actionItem: ActionItemData?): Boolean = when (val actionData = actionItem?.actionData) {
 		is UpdateAeroBarVisibilityData -> {
 			HomeAerobarHelper.updateAerobarVisibilty(this, actionData)
+			true
+		}
+
+		is FetchApiActionData -> {
+			homeViewModel.fetchApiActionData(actionData)
 			true
 		}
 		else -> super.handleAction(actionItem)

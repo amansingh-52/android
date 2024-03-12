@@ -277,6 +277,8 @@ public class CommonLib {
 
 		public static final String IMPORTED_ADDRESS_IDS = "imported_address_ids";
 
+		public static final String POST_LOGIN_ACTIONS = "post_login_actions";
+
 		/**
 		 * source of the activity
 		 */

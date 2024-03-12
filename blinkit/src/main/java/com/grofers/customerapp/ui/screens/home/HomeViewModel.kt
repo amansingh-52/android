@@ -3,6 +3,7 @@ package com.grofers.customerapp.ui.screens.home
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.FetchApiActionData
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
@@ -28,11 +29,13 @@ import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarData
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
+import com.grofers.quickdelivery.config.constants.FetchConfigState.AUTO_SELECT_NEAREST_ADDRESS
 import com.grofers.quickdelivery.service.store.informationStripRuleset.actions.InformationStripRulesAction
 import com.zomato.commons.common.SingleLiveEvent
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -82,6 +85,21 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider 
 		}
 	}
 
+	fun fetchNearestAddress(
+		fetchConfigState: FetchConfigState
+	) {
+		viewModelScope.launch(apiCoroutineContext) {
+			viewModelScope.launch(apiCoroutineContext) {
+				ConfigCall.fetchPrimaryConfigAndFeed(
+					fetchConfigState, null
+				)
+			}
+			viewModelScope.launch(apiCoroutineContext) {
+				ConfigCall.fetchSecondaryConfig(fetchConfigState)
+			}
+		}
+	}
+
 	fun fetchReferralPopup() {
 		val gameId = PreferencesManager.get(
 			CommonLib.SharedPrefsKeys.GAME_IDENTIFIER, ""
@@ -100,6 +118,15 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider 
 					CommonLib.SharedPrefsKeys.GAME_IDENTIFIER
 				)
 			}
+		}
+	}
+
+	fun fetchApiActionData(fetchApiData: FetchApiActionData) {
+		viewModelScope.launch(Dispatchers.IO + getExceptionHandlerForFetchApi(fetchApiData.failureActions)) {
+			fetchApiData.debounceTime?.let { delay(it) }
+
+			val response = homeRepository.callBackendActionFetchApi(fetchApiData)
+			fetchApiMutableLiveData.postValue(response)
 		}
 	}
 
@@ -173,7 +200,7 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider 
 
 	fun triggerAppRefresh(fetchConfigState: FetchConfigState) {
 		when (fetchConfigState) {
-			FetchConfigState.MANUAL_LOCATION_UPDATE, FetchConfigState.IN_SESSION_LOCATION_FETCH -> {
+			FetchConfigState.MANUAL_LOCATION_UPDATE, FetchConfigState.IN_SESSION_LOCATION_FETCH, AUTO_SELECT_NEAREST_ADDRESS -> {
 				AppRefreshHelper.triggerAppRefresh(
 					AppRefreshTrigger.MANUAL_LOCATION_CHANGE, LocationAndAddressAppRefresh(
 						AddressAndLocationHelper.getSelectedAppLocation(),

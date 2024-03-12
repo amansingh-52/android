@@ -45,6 +45,7 @@ import com.grofers.customerapp.base.toolbar.BaseToolbarFragment
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.databinding.FragmentCompleteregBinding
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
+import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.login.models.Verification
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.tracking.Constants
@@ -78,6 +79,10 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 	private var verifyPhoneCallback: VerifyPhoneCallback? = null
 	private var statusBarCallbackCallback: StatusBarCallback? = null
 	private var isReceiverRegistered: Boolean = false
+
+	private val source by lazy {
+		arguments?.getString(CommonLib.BundleConstants.SOURCE)
+	}
 
 	override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
 		unpackBundle(savedInstanceState)
@@ -297,7 +302,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 		requestCode?.let {
 			mPhoneNumber?.let { phoneNumber ->
 				loginVM?.verifyOtp(
-					it, phoneNumber
+					it, phoneNumber, getLoginSource(source)
 				)
 			}
 		}
@@ -387,6 +392,12 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 				readSmsThroughRetriever(message)
 			}
 		}
+
+	private fun getLoginSource(entrySource: String?): String? = when (entrySource) {
+		LoginEntrySource.PROFILE.name -> LoginConstants.SOURCE_PROFILE
+		LoginEntrySource.APP_LAUNCH.name -> LoginConstants.SOURCE_ONBOARDING
+		else -> entrySource
+	}
 
 	private val smsListener = object: BroadcastReceiver() {
 		override fun onReceive(context: Context?, intent: Intent?) {
