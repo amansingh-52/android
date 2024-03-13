@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.home
 
+import com.blinkit.blinkitCommonsKit.base.api.interfaces.FetchApiService
 import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
 import com.blinkit.blinkitCommonsKit.models.FetchApiResponseModel
 import com.google.gson.JsonObject
@@ -10,7 +11,7 @@ import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Query
 
-interface HomeApi {
+interface HomeApi: FetchApiService {
 
 	@GET("v1/location_info")
 	suspend fun getLocationInfo(

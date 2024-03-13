@@ -483,6 +483,10 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				)
 			}
 
+			override fun autoSelectNearestAddress() {
+				AddressUtils.autoSelectNearestAddress(fetchConfigState = FetchConfigState.AUTO_SELECT_NEAREST_ADDRESS)
+			}
+
 			override fun isNewRuleSetEvaluatorEnabled() = remoteConfigUtils.isNewRuleSetEvaluatorEnabled()
 
 			override fun isAvifImageEnabled(): Boolean = remoteConfigUtils.isAvifImageEnabled()

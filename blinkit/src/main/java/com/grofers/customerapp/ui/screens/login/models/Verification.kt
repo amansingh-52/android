@@ -4,6 +4,7 @@ import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
 import com.grofers.customerapp.common.User
 import com.grofers.customerapp.common.models.application.UserAttributes
+import com.zomato.ui.atomiclib.data.action.ActionItemData
 import java.io.Serializable
 
 data class Verification(
@@ -16,4 +17,5 @@ data class Verification(
 	@Expose @SerializedName("referee_benefit") var refereeBenefit: String? = null,
 	@Expose @SerializedName("referral_code") var referralCode: String? = null,
 	@Expose @SerializedName("user_profile_data") var userAttributes: UserAttributes? = null,
+	@Expose @SerializedName("post_login_actions") var postLoginActions: List<ActionItemData>? = null
 ): Serializable
