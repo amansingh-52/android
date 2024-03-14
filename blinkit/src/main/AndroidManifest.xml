@@ -151,14 +151,15 @@
 				<data android:path="/"/>
 				<data android:path="${PLACEHOLDER_LIT}"/>
 				<data android:path="${PLACEHOLDER_PAAN}"/>
-				<data android:pathPrefix="/cln"/>
+				<data android:pathPrefix="/cart"/>
 				<data android:pathPrefix="/s"/>
 				<data android:pathPrefix="/brand"/>
+				<data android:pathPrefix="/store"/>
 				<data android:pathPrefix="/recipe"/>
 				<data android:pathPrefix="/usecase"/>
 				<data android:pathPrefix="/prn"/>
+				<data android:pathPrefix="/cln"/>
 				<data android:pathPrefix="/cn"/>
-				<data android:pathPrefix="/cart"/>
 				<data android:pathPrefix="/dc"/>
 				<data android:pathPrefix="/mobile"/>
 			</intent-filter>

@@ -9,11 +9,11 @@ import androidx.browser.customtabs.CustomTabsIntent.SHARE_STATE_ON
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.grofers.customerapp.R
+import com.grofers.customerapp.base.deeplink.analytics.DeeplinkAnalytics
+import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkErrorType
 import com.grofers.customerapp.common.GrofersToast
 import com.grofers.customerapp.utils.RemoteConfigUtils
-import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper
 import com.zomato.commons.helpers.ResourceUtils
-import com.zomato.ui.atomiclib.utils.activity
 import timber.log.Timber
 
 /**
@@ -37,9 +37,7 @@ object ChromeCustomTab {
 				loadWhitelistedUrl(context, url, tabBuilder)
 			} else {
 				GrofersToast(context).showToastMessage(ResourceUtils.getString(R.string.unknown_url))
-				Timber.e(IllegalStateException(url))
-				QDDeeplinkHelper.trackDeeplinkFailure(url, context.activity()?.intent)
-
+				DeeplinkAnalytics.trackDeeplinkFailure(context, url, DeeplinkErrorType.NOT_WHITELISTED_URL)
 			}
 		}
 	}

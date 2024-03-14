@@ -19,9 +19,7 @@ import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.grofers.customerapp.BlinkitApplication
-import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.R
-import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.builderOneTimeRequest
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
@@ -142,9 +140,7 @@ abstract class BaseFcmService: FirebaseMessagingService() {
 					notificationManager?.notify(notificationType, mBuilder)
 				}
 			}
-			DeeplinkSourceManager.notificationViewed(
-				notificationType, payloadBundle.toHashMap()
-			)
+			NotificationUtil.trackNotificationViewed(notificationType, payloadBundle.toHashMap())
 		}
 	}
 

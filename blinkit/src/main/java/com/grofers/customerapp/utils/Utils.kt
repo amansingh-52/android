@@ -6,19 +6,11 @@ import android.net.Uri
 import android.provider.Settings
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
-import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues
-import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
-import com.blinkit.blinkitCommonsKit.utils.DeeplinkSource
-import com.clevertap.android.sdk.CleverTapAPI
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.events.models.EventConstants.Name
 import com.grofers.customerapp.base.BaseActivity
-import com.grofers.customerapp.base.deeplink.DeeplinkUtils.isFromWeb
-import com.grofers.customerapp.base.fcm.NotificationUtil
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.CommonLib.BundleConstants
-import com.grofers.customerapp.common.isAppFlyersLink
 import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.ui.screens.splash.SplashActivity
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
@@ -85,14 +77,6 @@ object Utils {
 		)
 	}
 
-	fun Intent.getDeeplinkString(): String? = dataString ?: getStringExtra(BundleConstants.DEEPLINK_URI)
-
-	fun setAppEntrySourceForHeaders(intent: Intent?) {
-		val entrySource =
-			if (intent?.getDeeplinkString() == null) HeaderValues.ENTRY_SOURCE_DEFAULT else HeaderValues.ENTRY_SOURCE_EXTERNAL
-		KeyValueCacheUtils.setAppEntrySource(entrySource)
-	}
-
 	/**
 	 * When Process starts from normal scenarios, activity count is 0 and opening activity is SplashActivity
 	 * If it's not Splash Activity, we reset the app by opening home screen.
@@ -106,14 +90,5 @@ object Utils {
 				Constants.EVENT_NAME to Name.APP_LOGOUT_DIALOGUE_OPTION_CLICK, EventConstants.Key.CLICK_SOURCE to source
 			)
 		)
-	}
-
-	@DeeplinkSource
-	fun getDeeplinkSourceFromBundle(intent: Intent?): String = when {
-		intent?.getDeeplinkString().isAppFlyersLink() -> DeeplinkSource.APPSFLYER
-		CleverTapAPI.getNotificationInfo(intent?.extras).fromCleverTap -> DeeplinkSource.CLEVERTAP
-		NotificationUtil.isFromNotification(intent) -> DeeplinkSource.FIREBASE
-		intent?.isFromWeb() == true -> DeeplinkSource.WEB
-		else -> DeeplinkSource.DEFAULT
 	}
 }

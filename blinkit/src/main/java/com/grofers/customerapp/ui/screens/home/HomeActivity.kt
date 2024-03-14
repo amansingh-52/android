@@ -99,21 +99,24 @@ import com.blinkit.commonWidgetizedUiKit.utils.getPageNameFromUrl
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
-import com.grofers.blinkitanalytics.identification.model.SessionLaunchModel
 import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.R
 import com.grofers.customerapp.appupdate.InAppUpdateAnalyticsHelper
 import com.grofers.customerapp.appupdate.InAppUpdateUtils
 import com.grofers.customerapp.base.BaseLocationActivity
 import com.grofers.customerapp.base.DeeplinkHelper
-import com.grofers.customerapp.base.deeplink.DeeplinkSourceManager
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils
+import com.grofers.customerapp.base.deeplink.DeeplinkUtils.getDeeplink
+import com.grofers.customerapp.base.deeplink.DeeplinkUtils.setAppEntrySourceForHeaders
+import com.grofers.customerapp.base.deeplink.WebLinkConverter
+import com.grofers.customerapp.base.deeplink.analytics.DeeplinkAnalytics
+import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkErrorType
+import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkEventName
 import com.grofers.customerapp.base.fcm.NotificationUtil
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants
 import com.grofers.customerapp.common.CommonLib.BundleConstants.POST_LOGIN_ACTIONS
 import com.grofers.customerapp.common.CommonLib.SharedPrefsKeys.APP_LAUNCH_TO_FEED_RENDER_COUNT
-import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
@@ -153,13 +156,9 @@ import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.SplashListener
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
-import com.grofers.customerapp.utils.Utils.getDeeplinkString
-import com.grofers.customerapp.utils.Utils.setAppEntrySourceForHeaders
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
-import com.grofers.quickdelivery.base.tracking.AppSessionManager
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper.trackDeeplinkFailure
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.config.constants.FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
@@ -293,10 +292,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.DEEPLINK.name)
 		} ?: Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.DEFAULT.name)
 
-		if (NotificationUtil.isFromNotification(intent)) {
-			handleNotificationAnalytics(intentDeeplink)
-		}
-		if (!isThirdPartyDeeplink(intentDeeplink)) {
+		handleNotificationAnalytics(intentDeeplink)
+
+		if (intentDeeplink.isAppFlyersLink().not()) {
 			saveDeeplinkFromUrl(intentDeeplink)
 		}
 
@@ -426,40 +424,30 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun handleNotificationAnalytics(deeplink: String?) {
+		if (NotificationUtil.isFromNotification(intent).not()) return
+
 		val notificationBundle = intent.getBundleExtra(BundleConstants.NOTIFICATION_BUNDLE)
 		val notificationTypeId = intent.getIntExtra(BundleConstants.NOTIFICATION_TYPE_ID, -1)
-		DeeplinkSourceManager.notificationClicked(deeplink, notificationTypeId, notificationBundle)
+		NotificationUtil.trackNotificationClicked(deeplink, notificationTypeId, notificationBundle)
 	}
 
 	override fun isSkipCachedLocationUsage(): Boolean = false
 
-	//Checks if deeplink is from AppsFlyer
-	private fun isThirdPartyDeeplink(intentDeeplink: String?): Boolean = intentDeeplink.isAppFlyersLink()
-
 	private fun handleAppsflyerAppLink() {
 		AppsFlyerLib.getInstance().performOnDeepLinking(intent, this)
-		AppsFlyerLib.getInstance().subscribeForDeepLink {
-			when (it.status) {
-				DeepLinkResult.Status.FOUND -> {
-					Timber.i("Deep link found")
-				}
-				DeepLinkResult.Status.NOT_FOUND -> {
-					trackDeeplinkFailure(it.deepLink.toString(), intent)
-					Timber.e(Throwable("Deep link not found : $it + $intentDeeplink"))
-					return@subscribeForDeepLink
-				}
-				else -> {
-					trackDeeplinkFailure(it.deepLink.toString(), intent)
-					Timber.tag("Appsflyer Error").e(DeeplinkException(it.error.name))
-					return@subscribeForDeepLink
-				}
-			}
-			val deepLinkObj = it.deepLink
+		AppsFlyerLib.getInstance().subscribeForDeepLink { result ->
+			DeeplinkAnalytics.handleAppsflyer(this, result)
+
+			if (result.status != DeepLinkResult.Status.FOUND) return@subscribeForDeepLink
+
+			val deepLinkObj = result.deepLink
 			try {
-				val deeplink = handleAppsFlyerDeferredDeeplink(deepLinkObj)
+				val deeplink = result.getDeeplink()
 				Timber.i("The DeepLink data is: $deeplink")
-				if (!TextUtils.isEmpty(deeplink)) {
-					saveDeeplinkFromUrl(deeplink)
+
+				if (!deeplink.isNullOrEmpty()) {
+					DeeplinkAnalytics.trackDeeplinkEvent(DeeplinkEventName.DEFERRED_CLIENT_DEEPLINK_HANDLED, deeplink)
+					saveDeeplinkFromUrl(deeplink, result.deepLink.isDeferred == true)
 					if (requiresCustomHandling(deeplink)) {
 						handleCustomDeeplink(deepLinkObj)
 					} else if (isFeedShown) {
@@ -468,10 +456,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 						GlobalAppStore.getStore().dispatch(AppsFlyerDeeplinkAction.SetDeeplink(deeplink ?: ""))
 					}
 				}
-			} catch (e: java.lang.Exception) {
-				trackDeeplinkFailure(it.deepLink.toString(), intent)
-				Timber.e(Throwable("Appsflyer DeepLink object parsing error : ${e.message}"))
-				return@subscribeForDeepLink
+			} catch (e: Exception) {
+				Timber.e(e)
+				DeeplinkAnalytics.trackDeeplinkFailure(
+					this, deepLinkObj.toString(), DeeplinkErrorType.APPSFLYER_EXCEPTION
+				)
 			}
 		}
 	}
@@ -499,10 +488,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 		setAppEntrySourceForHeaders(intent)
 
-		if (NotificationUtil.isFromNotification(intent)) {
-			handleNotificationAnalytics(intentDeeplink)
-		}
-		if (!isThirdPartyDeeplink(intentDeeplink)) {
+		handleNotificationAnalytics(intentDeeplink)
+
+		if (intentDeeplink.isAppFlyersLink().not()) {
 			saveDeeplinkFromUrl(intentDeeplink)
 			handleNativeDeeplink()
 		}
@@ -973,18 +961,14 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 	private fun decodeIntent() {
 		try {
-			intent.data = intent.dataString?.let {
-				AppSessionManager.sessionLaunchSource = it
-				Uri.parse(URLDecoder.decode(it, "UTF-8"))
-			} ?: intent.data
+			intent.data = intent.dataString?.let { UrlUtils.getDecodedUri(it) } ?: intent.data
 		} catch (e: Exception) {
 			Timber.e(e)
 		}
 	}
 
 	private fun setIntentDeeplink(savedInstanceState: Bundle? = null) {
-		intentDeeplink =
-			savedInstanceState?.getString(BundleConstants.HOME_INTENT_DEEPLINK) ?: intent.getDeeplinkString()
+		intentDeeplink = savedInstanceState?.getString(BundleConstants.HOME_INTENT_DEEPLINK) ?: intent.getDeeplink()
 	}
 
 	private fun canPromptForLocationPermission(): Boolean {
@@ -1084,7 +1068,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		}
 	}
 
-	private fun saveDeeplinkFromUrl(deeplink: String?) {
+	private fun saveDeeplinkFromUrl(deeplink: String?, isDeferred: Boolean = false) {
 		processedDeeplink = deeplink
 		if (deeplink?.isNotEmpty() == true) {
 			val updatedDeeplink = if (deeplink.contains(getString(R.string.filter_blinkit_full_scheme))) {
@@ -1094,27 +1078,17 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			} else {
 				deeplink
 			}
-			BlinkitAnalyticsLibCommunicatorImpl.onSessionAttributesChanged(SessionLaunchModel(AppSessionManager.sessionLaunchSource))
 			var parsedDeepLinkFromWeb = ""
 			var uri = Uri.parse(DeeplinkUtils.sanitizeUrl(updatedDeeplink))
 			if (uri.scheme == getString(R.string.scheme_http) || uri.scheme == getString(R.string.scheme_https)) {
-				uri = DeeplinkUtils.convertWebToAppLink(intent, updatedDeeplink)
+				uri = WebLinkConverter.getAppUriFromWebLink(this, updatedDeeplink)
 				parsedDeepLinkFromWeb = uri.toString().let { UrlUtils.getDecodedUrl(it) ?: it }
 			}
 
 			processedDeeplink = if (TextUtils.isEmpty(parsedDeepLinkFromWeb)) updatedDeeplink else parsedDeepLinkFromWeb
 
-			if (!TextUtils.isEmpty(uri.host) && TextUtils.isEmpty(
-					PreferencesManager.get(
-						BundleConstants.DEEPLINK_TYPE, null
-					)
-				)
-			) {
-				PreferencesManager.putString(BundleConstants.DEEPLINK_TYPE, uri.host)
-			}
-
 			processedDeeplink?.let { finalDeeplink ->
-				DeeplinkSourceManager.handleDeeplink(intent, finalDeeplink, DeeplinkUtils.sanitizeReferrer(referrer))
+				DeeplinkAnalytics.setDeeplink(this, finalDeeplink, isDeferred)
 			}
 		}
 	}
@@ -1223,7 +1197,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 					isFeedRendered = true
 				}
 				// do not show permission prompts in deeplink flow
-				if (intent.getDeeplinkString().isNullOrEmpty()) {
+				if (intent.getDeeplink().isNullOrEmpty()) {
 					showPermissionPrompt()
 				}
 			}
