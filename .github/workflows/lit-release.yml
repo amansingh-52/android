@@ -104,7 +104,7 @@ jobs:
         run: mkdir -p ~/.gradle ; cp ci-cd/gradle.properties ~/.gradle/gradle.properties
 
       - name: Set up JDK
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v4.1.0
         with:
           java-version-file: ./quick-delivery-sdk/droid-libs/dependency-management/.java-version
           distribution: "adopt"
