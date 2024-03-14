@@ -122,6 +122,7 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
+import com.grofers.customerapp.utils.Utils.getWorkManagerInitializationExceptionHandler
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
@@ -717,9 +718,13 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		QuickDeliveryLib.initUserDataAndDependents(userDataModel)
 	}
 
-	override fun getWorkManagerConfiguration(): Configuration =
+	override val workManagerConfiguration: Configuration =
 		Configuration.Builder().setExecutor(Dispatchers.Default.asExecutor()).setWorkerFactory(
 			EntryPoints.get(this, HiltWorkerFactoryEntryPoint::class.java).workerFactory()
+		).setInitializationExceptionHandler(
+			getWorkManagerInitializationExceptionHandler(
+				this@BlinkitApplication, ::initWorkManagerAndDependents
+			)
 		).setTaskExecutor(Dispatchers.Default.asExecutor()).build()
 
 	private fun initWorkManagerAndDependents() {

@@ -110,7 +110,7 @@ import com.zomato.ui.atomiclib.utils.getScreenWidth
 import com.zomato.ui.atomiclib.utils.setIconData
 import com.zomato.ui.atomiclib.utils.setTextData
 import kotlinx.coroutines.flow.collectLatest
-import payments.zomato.setBottomMargin
+import payments.zomato.paymentkit.ui.setBottomMargin
 import timber.log.Timber
 
 class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener {

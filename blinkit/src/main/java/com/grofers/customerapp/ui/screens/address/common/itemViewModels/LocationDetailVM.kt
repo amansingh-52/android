@@ -55,7 +55,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import payments.zomato.setVisibility
+import payments.zomato.paymentkit.ui.setVisibility
 import java.util.*
 
 /**

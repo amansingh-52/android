@@ -1,15 +1,15 @@
 package com.grofers.customerapp.ui.screens.address.map
 
+import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.MapFragmentBinding
-import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawable
 import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawableWithStroke
 import com.zomato.ui.atomiclib.utils.setTextData
-import payments.zomato.setVisibility
+import payments.zomato.paymentkit.ui.setVisibility
 
 class MapUtil {
 
