@@ -13,8 +13,10 @@ data class ZomatoChatAuthResponse(
 
 		data class Payload(
 			@SerializedName("displayName") @Expose val displayName: String,
-			@SerializedName("uid") @Expose val userId: String, @SerializedName("clientId") @Expose val clientId: Int,
-			@SerializedName("email") @Expose val email: String
+			@SerializedName("uid") @Expose val userId: String,
+			@SerializedName("clientId") @Expose val clientId: Int,
+			@SerializedName("email") @Expose val email: String,
+			@Expose @SerializedName("exp") val tokenExpiryTime: Long?
 		)
 	}
 }

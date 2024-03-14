@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-	xmlns:tools="http://schemas.android.com/tools"
-	package="com.grofers.customerapp">
+	xmlns:tools="http://schemas.android.com/tools">
 
 	<permission
 		android:name="${applicationId}.permission.C2D_MESSAGE"
@@ -151,14 +150,15 @@
 				<data android:path="/"/>
 				<data android:path="${PLACEHOLDER_LIT}"/>
 				<data android:path="${PLACEHOLDER_PAAN}"/>
-				<data android:pathPrefix="/cln"/>
+				<data android:pathPrefix="/cart"/>
 				<data android:pathPrefix="/s"/>
 				<data android:pathPrefix="/brand"/>
+				<data android:pathPrefix="/store"/>
 				<data android:pathPrefix="/recipe"/>
 				<data android:pathPrefix="/usecase"/>
 				<data android:pathPrefix="/prn"/>
+				<data android:pathPrefix="/cln"/>
 				<data android:pathPrefix="/cn"/>
-				<data android:pathPrefix="/cart"/>
 				<data android:pathPrefix="/dc"/>
 				<data android:pathPrefix="/mobile"/>
 			</intent-filter>

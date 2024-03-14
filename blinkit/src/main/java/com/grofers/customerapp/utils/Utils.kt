@@ -1,33 +1,30 @@
 package com.grofers.customerapp.utils
 
 import android.app.Activity
+import android.app.Application
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.core.util.Consumer
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
-import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues
-import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
-import com.blinkit.blinkitCommonsKit.utils.DeeplinkSource
-import com.clevertap.android.sdk.CleverTapAPI
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.events.models.EventConstants.Name
 import com.grofers.customerapp.base.BaseActivity
-import com.grofers.customerapp.base.deeplink.DeeplinkUtils.isFromWeb
-import com.grofers.customerapp.base.fcm.NotificationUtil
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.CommonLib.BundleConstants
-import com.grofers.customerapp.common.isAppFlyersLink
 import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.ui.screens.splash.SplashActivity
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.init.QuickDeliveryLib
+import timber.log.Timber
 
 object Utils {
 
 	private const val PACKAGE = "package"
+	private const val WORK_MANAGER_DB = "androidx.work.util.preferences"
+	private const val WORK_MANGER_SHARED_PREF = "androidx.work.util.preferences"
 
 	fun launchSystemSettingsDialog(activity: BaseActivity<*>, requestCode: Int) {
 		val dialogBox: CustomDialogBox =
@@ -85,14 +82,6 @@ object Utils {
 		)
 	}
 
-	fun Intent.getDeeplinkString(): String? = dataString ?: getStringExtra(BundleConstants.DEEPLINK_URI)
-
-	fun setAppEntrySourceForHeaders(intent: Intent?) {
-		val entrySource =
-			if (intent?.getDeeplinkString() == null) HeaderValues.ENTRY_SOURCE_DEFAULT else HeaderValues.ENTRY_SOURCE_EXTERNAL
-		KeyValueCacheUtils.setAppEntrySource(entrySource)
-	}
-
 	/**
 	 * When Process starts from normal scenarios, activity count is 0 and opening activity is SplashActivity
 	 * If it's not Splash Activity, we reset the app by opening home screen.
@@ -108,12 +97,30 @@ object Utils {
 		)
 	}
 
-	@DeeplinkSource
-	fun getDeeplinkSourceFromBundle(intent: Intent?): String = when {
-		intent?.getDeeplinkString().isAppFlyersLink() -> DeeplinkSource.APPSFLYER
-		CleverTapAPI.getNotificationInfo(intent?.extras).fromCleverTap -> DeeplinkSource.CLEVERTAP
-		NotificationUtil.isFromNotification(intent) -> DeeplinkSource.FIREBASE
-		intent?.isFromWeb() == true -> DeeplinkSource.WEB
-		else -> DeeplinkSource.DEFAULT
+	fun getWorkManagerInitializationExceptionHandler(
+		context: Application, initialize: () -> Unit
+	): Consumer<Throwable> = object: Consumer<Throwable> {
+
+		var retryCount = 0
+
+		override fun accept(t: Throwable) {
+
+			if (retryCount < 3) {
+
+				retryCount++
+
+				// Ref: https://stackoverflow.com/a/77458951
+				with(context) {
+					deleteDatabase(WORK_MANAGER_DB)
+					getSharedPreferences(
+						WORK_MANGER_SHARED_PREF, android.content.Context.MODE_PRIVATE
+					)?.edit()?.clear()?.apply()
+					initialize()
+				}
+			} else {
+				Timber.e(t)
+				throw t
+			}
+		}
 	}
 }

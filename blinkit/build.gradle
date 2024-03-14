@@ -39,6 +39,8 @@ def rnBundleVersionCode = 1009002001
 def rnBundleVersionName = "9.2.1"
 
 android {
+	namespace = "com.grofers.customerapp"
+
 	buildFeatures {
 		dataBinding true
 		viewBinding true
@@ -237,7 +239,6 @@ dependencies {
 	kapt "androidx.hilt:hilt-compiler"
 
 	// Firebase Android SDKs mapped to Declared BoM version
-	implementation platform("com.google.firebase:firebase-bom")
 	implementation "com.google.firebase:firebase-config-ktx"
 	implementation "com.google.firebase:firebase-messaging"
 	implementation "com.google.firebase:firebase-config"
@@ -281,9 +282,8 @@ dependencies {
 	implementation "com.zomato.kits:network-kit-release"
 	implementation "com.zomato.kits:chatsdk-release"
 	implementation "com.zomato.karma:karma-release"
-	implementation "paymentsandroidsdk:ui-release"
-	implementation "paymentsandroidsdk:utility-release"
-	implementation "paymentsandroidsdk:paymentkit-release"
+	implementation "paymentsandroidsdk:editionwallet-release"
+	implementation "com.zomato.kits:jumbo2-release"
 
 	// TrueCaller
 	implementation "com.truecaller.android.sdk:truecaller-sdk"

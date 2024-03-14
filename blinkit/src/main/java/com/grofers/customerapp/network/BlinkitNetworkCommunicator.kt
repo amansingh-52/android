@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Bundle
 import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
 import com.blinkit.blinkitCommonsKit.network.QuickDeliveryNetworkKit
-import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
@@ -26,7 +25,7 @@ import timber.log.Timber
 
 object BlinkitNetworkCommunicator: CoreKitMainAppCommunicator {
 
-	override fun getComponentName(): String = NetworkConstants.HeaderValues.APP_CLIENT_VALUE
+	override fun getComponentName(): String = HeaderValues.APP_CLIENT_VALUE
 
 	override fun getCountryId(): Int = 0
 
@@ -102,5 +101,7 @@ object BlinkitNetworkCommunicator: CoreKitMainAppCommunicator {
 
 	override fun startFirebasePerfTrace(request: Request) {}
 	override fun stopFirebasePerfTrace(request: Request, response: Response) {}
-	override fun tokenRefreshInterceptor(tag: String): Interceptor?= null
+	override fun tokenRefreshInterceptor(tag: String): Interceptor? = null
+	override fun isInternalBuild() = HostAppHelper.isLoggingEnabled()
+	override fun onCdnCallComplete(contentSize: Long, url: String) {}
 }

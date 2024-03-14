@@ -80,6 +80,8 @@ import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
 import com.grofers.customerapp.analyticsclient.rudder.RudderClient
 import com.grofers.customerapp.appupdate.InAppUpdateUtils
 import com.grofers.customerapp.base.DeeplinkHelper
+import com.grofers.customerapp.base.deeplink.analytics.DeeplinkAnalytics
+import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkErrorType
 import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
 import com.grofers.customerapp.common.CommonLib
@@ -120,7 +122,7 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
-import com.grofers.customerapp.utils.Utils.getDeeplinkSourceFromBundle
+import com.grofers.customerapp.utils.Utils.getWorkManagerInitializationExceptionHandler
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
@@ -424,8 +426,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				}
 			}
 
-			override fun openExternalDeeplink(context: Context?, webUrl: String?) {
-				if (context != null && webUrl != null) {
+			override fun openExternalDeeplink(context: Context, webUrl: String?) {
+				if (webUrl != null) {
 					ChromeCustomTab.openCustomTab(webUrl, context, remoteConfigUtils = remoteConfigUtils)
 				}
 			}
@@ -520,7 +522,12 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				}
 			}
 
-			override fun getDeeplinkSource(intent: Intent?): String = getDeeplinkSourceFromBundle(intent)
+			override fun trackDeeplinkFailure(context: Context, deeplink: String, isExternal: Boolean) =
+				DeeplinkAnalytics.trackDeeplinkFailure(
+					context,
+					deeplink,
+					if (isExternal) DeeplinkErrorType.EXTERNAL_UNSUPPORTED else DeeplinkErrorType.IN_APP_LINK_UNSUPPORTED
+				)
 
 			override fun isAeroBarSupported(activity: Activity?): Boolean = activity is AeroBarObservableV2
 		}
@@ -549,7 +556,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		HostAppHelper.setHostAppConstants(
 			HostAppConstants(
 				HostAppType.BLINKIT,
-				HostAppFlavor.getHostAppFlavorFromValue(BuildConfig.FLAVOR),
+				HostAppFlavor.getHostAppFlavor(BuildConfig.FLAVOR),
 				getClientRequestKey(),
 				AppVersion(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME),
 				AppVersion(BuildConfig.RN_BUNDLE_VERSION_CODE, BuildConfig.RN_BUNDLE_VERSION_NAME),
@@ -711,9 +718,13 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		QuickDeliveryLib.initUserDataAndDependents(userDataModel)
 	}
 
-	override fun getWorkManagerConfiguration(): Configuration =
+	override val workManagerConfiguration: Configuration =
 		Configuration.Builder().setExecutor(Dispatchers.Default.asExecutor()).setWorkerFactory(
 			EntryPoints.get(this, HiltWorkerFactoryEntryPoint::class.java).workerFactory()
+		).setInitializationExceptionHandler(
+			getWorkManagerInitializationExceptionHandler(
+				this@BlinkitApplication, ::initWorkManagerAndDependents
+			)
 		).setTaskExecutor(Dispatchers.Default.asExecutor()).build()
 
 	private fun initWorkManagerAndDependents() {

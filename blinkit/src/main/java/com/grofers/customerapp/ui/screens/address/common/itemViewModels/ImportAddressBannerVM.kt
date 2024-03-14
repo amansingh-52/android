@@ -17,7 +17,7 @@ import com.zomato.ui.atomiclib.utils.setImageData
 import com.zomato.ui.atomiclib.utils.setMargin
 import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawable
 import com.zomato.ui.atomiclib.utils.setTextData
-import payments.zomato.setVisibility
+import payments.zomato.paymentkit.ui.setVisibility
 
 class ImportAddressBannerVM(
 	private val binding: QdLayoutCrystalSnippetV2Type1Binding, interactionListener: LocationInteraction?
