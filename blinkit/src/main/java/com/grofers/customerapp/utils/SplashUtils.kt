@@ -10,6 +10,7 @@ import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.airbnb.lottie.LottieAnimationView
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.extensions.hideStatusAndNavigationBars
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.setConstraints
@@ -32,7 +33,6 @@ import com.zomato.ui.atomiclib.utils.dpToPX
 import com.zomato.ui.atomiclib.utils.setLayoutSize
 import com.zomato.ui.atomiclib.utils.setTextData
 import com.zomato.zimageloader.GlideApp
-import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
@@ -49,8 +49,6 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 
 	private val splashType by lazy { remoteConfigUtils.splashType }
 
-	private val exceptionHandler = CoroutineExceptionHandler { _, throwable -> Timber.e(throwable) }
-
 	private var splashListener: SplashListener? = null
 	private var isAnimationStarted: Boolean = false
 	private var isAnimationEnded: Boolean = false
@@ -60,7 +58,7 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 	private var splashAdBitmap: Bitmap? = null
 
 	fun prefetchActiveSplashAd(applicationContext: Context) {
-		ProcessLifecycleOwner.get().lifecycleScope.launch(Dispatchers.IO + exceptionHandler) {
+		ProcessLifecycleOwner.get().lifecycleScope.launch(Dispatchers.IO + CommonUtils.loggerExceptionHandler) {
 			val splashAds = PreferencesManager.getObject(
 				SPLASH_ADS, object: TypeToken<List<SplashAdData>?>() {}.type, emptyList<SplashAdData>()
 			).filter { it.image?.url.isNullOrEmpty().not() }
@@ -142,7 +140,7 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 	}
 
 	fun handleSplashAdsData(ads: List<SplashAdData>? = null) {
-		GlobalScope.launch(Dispatchers.IO + exceptionHandler) {
+		GlobalScope.launch(Dispatchers.IO + CommonUtils.loggerExceptionHandler) {
 			val splashAds = (ads?.filter { it.image?.url.isNullOrEmpty().not() } ?: emptyList()).let {
 				if (it.size > MAX_SPLASH_AD_COUNT) it.subList(0, MAX_SPLASH_AD_COUNT) else it
 			}
