@@ -2,12 +2,10 @@
 	"branch_cut_time": "Thursday at 11 PM",
 	"features": {
 		"PF": [
-			"BOM and android libs update",
-			"Referrer and Source Deeplink Added"
+			"Gradle, Java and Library Version Bump",
+			"Deeplink Events Table Added"
 		],
 		"FEED": [
-			"Full page lottie support on layout pages",
-			"Lottie support on stepper"
 		],
 		"PLP": [
 		],
@@ -16,17 +14,17 @@
 		"PDP": [
 		],
 		"CART": [
-			"Make config calls on Address change from Cart"
+			"Make config calls on Address change from Cart",
+			"BxGy",
+			"Print Cart Merge"
 		],
 		"POX": [
-			"Header snippet revamp",
-			"Add to cart handling on Top Carousel Items"
+			"Header snippet revamp"
 		],
 		"PAAS": [
 			"Individual Print Config"
 		],
 		"OTHER": [
-			"Import Address from Z bottom sheet for new user on Feed"
 		]
 	}
 }
