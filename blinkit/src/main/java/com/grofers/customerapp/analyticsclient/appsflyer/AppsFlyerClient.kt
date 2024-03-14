@@ -3,6 +3,7 @@ package com.grofers.customerapp.analyticsclient.appsflyer
 import android.content.Context
 import com.appsflyer.AppsFlyerLib
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.grofers.blinkitanalytics.base.AnalyticsClient
 import com.grofers.blinkitanalytics.base.Destination
 import com.grofers.blinkitanalytics.identification.CommonAnalyticsAttributes
@@ -25,7 +26,7 @@ class AppsFlyerClient(val context: Context): AnalyticsClient {
 	override fun init() {
 		appsFlyer = AppsFlyerLib.getInstance().init(BuildConfig.APPS_FLYER_KEY, null, context)
 		appsFlyer.start(context)
-		if (BuildConfig.DEBUG) {
+		if (HostAppHelper.isLoggingEnabled()) {
 			appsFlyer.setDebugLog(true)
 		}
 		PreferencesManager.putStringNow(Constants.APPSFLYER_APP_INSTANCE_ID, appsFlyer.getAppsFlyerUID(context))

@@ -100,16 +100,23 @@ data class AddressRefreshPayload(
 	val source: MapEntrySource?,
 	val fetchConfigState: FetchConfigState,
 	val selectedAddress: Address? = null,
-	val pageId: Int? = null
+	val pageId: Int? = null,
+	val shouldFetchNearestAddress: Boolean? = null
 )
 
 object AddressUtils {
 
 	private val appAddressRefreshFlow = MutableSharedFlow<AddressRefreshPayload>()
+	private val autoSelectNearestAddressFlow = MutableSharedFlow<FetchConfigState>()
+
 	private const val INVALID_KEY = "is_invalid"
 
 	fun getAppAddressRefreshFlow(): SharedFlow<AddressRefreshPayload> {
 		return appAddressRefreshFlow
+	}
+
+	fun getAutoSelectNearestAddressFlow(): SharedFlow<FetchConfigState> {
+		return autoSelectNearestAddressFlow
 	}
 
 	fun getDisplayString(address: Address?): String {
@@ -539,6 +546,12 @@ object AddressUtils {
 					}
 				}
 			}
+		}
+	}
+
+	fun autoSelectNearestAddress(fetchConfigState: FetchConfigState) {
+		ProcessLifecycleOwner.get().lifecycleScope.launch {
+			autoSelectNearestAddressFlow.emit(fetchConfigState)
 		}
 	}
 
