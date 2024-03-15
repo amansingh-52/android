@@ -515,4 +515,8 @@
 		<key>network_retry_throttle_time_multiplier</key>
 		<value>600</value>
 	</entry>
+	<entry>
+		<key>show_app_rating</key>
+		<value>true</value>
+	</entry>
 </defaultsMap>
