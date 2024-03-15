@@ -2,7 +2,7 @@ name: Scheduled Branch Cut
 
 on:
   schedule:
-    - cron: '30 17 * * THU'
+    - cron: '30 15 * * THU'
 
 concurrency:
   group: ${{ github.workflow }}
