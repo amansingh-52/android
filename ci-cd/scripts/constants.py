@@ -84,12 +84,7 @@ PULL_REQUEST_PATTERN = "\((#\d+)\)"
 #
 # Message Validity
 #
-INVALID_CHANGELOG_MESSAGE_LIST = [
-	'merge', 'merging', 'conflict', 'sync',
-	'version bump', 'bump version',
-	'branch cut',
-	'ci cd', 'ci-cd'
-]
+INVALID_CHANGELOG_MESSAGE_LIST = ['ci cd', 'ci-cd']
 
 VALID_MESSAGE_TEAM_IDENTIFIERS = ['PF', 'FEED', 'PLP', 'SLP', 'PDP', 'CART', 'POX', 'PAAS', 'OTHER']
 
