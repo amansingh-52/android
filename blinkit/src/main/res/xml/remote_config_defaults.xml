@@ -513,4 +513,12 @@
 		<key>network_retry_throttle_time_multiplier</key>
 		<value>600</value>
 	</entry>
+	<entry>
+		<key>show_app_rating</key>
+		<value>true</value>
+	</entry>
+	<entry>
+		<key>insufficient_inventory_toast</key>
+		<value>Sorry, we have limited quantity available for this item!</value>
+	</entry>
 </defaultsMap>

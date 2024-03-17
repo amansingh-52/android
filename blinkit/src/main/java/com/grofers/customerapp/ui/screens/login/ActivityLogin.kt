@@ -41,6 +41,7 @@ import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.interfaces.StatusBarCallback
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.CommonLib.BundleConstants.POST_LOGIN_ACTIONS
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.ActivityLoginBinding
@@ -333,6 +334,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 				val fragment = FragmentCompleteRegistration()
 				fragment.setConfigureStatusBarCallback(this)
 				bundle?.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
+				bundle?.putString(CommonLib.BundleConstants.SOURCE, loginArgumentsModel.source.toString())
 				bundle?.putBoolean(
 					CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, oneTapOtpRequest
 				)
@@ -420,7 +422,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 		}
 	}
 
-	override fun onSuccessResponse(verification: Verification?, loginMethod:String) {
+	override fun onSuccessResponse(verification: Verification?, loginMethod: String) {
 		this.verification = verification
 		verification?.let {
 			if (CommonLib.isUserVerifiedByServer(it)) {
@@ -454,14 +456,17 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 					showGrofersToast(it.message)
 				}
 				LoginSignUpUtils.requiresLogin = false
-				setResult(
-					RESULT_OK, Intent().putExtra(
+				val intent = Intent().apply {
+					putExtra(
 						CommonLib.BundleConstants.FETCH_CONFIG_STATE, when (loginArgumentsModel.source) {
 							LoginEntrySource.APP_LAUNCH -> FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
 							else -> FetchConfigState.PROFILE_LOGIN
 						}
 					)
-				)
+
+					putExtra(POST_LOGIN_ACTIONS, it.postLoginActions?.toTypedArray())
+				}
+				setResult(RESULT_OK, intent)
 				InstantCartHelper.removeInstantCartData()
 				finish()
 				DeeplinkHelper.handleDeeplinkPostLogin()
