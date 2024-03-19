@@ -1,9 +1,11 @@
 {
-	"branch_cut_time": "Thursday at 11 PM",
+	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Gradle, Java and Library Version Bump",
-			"Deeplink Events Table Added"
+			"Zomato Kits Version Bump",
+			"Clevertap Xioami SDK remove",
+			"Error Tracking on Application Init",
+			"Degraded Mode Api Call Handling"
 		],
 		"FEED": [
 		],
@@ -14,17 +16,17 @@
 		"PDP": [
 		],
 		"CART": [
-			"Make config calls on Address change from Cart",
 			"BxGy",
 			"Print Cart Merge"
 		],
 		"POX": [
-			"Header snippet revamp"
+			"ATC Support on Featured Products"  
 		],
 		"PAAS": [
 			"Individual Print Config"
 		],
 		"OTHER": [
+			"Union Assortment"
 		]
 	}
 }
