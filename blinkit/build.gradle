@@ -94,8 +94,6 @@ android {
 			resValue "string", "maps_api_key", MAPS_API_DEBUG_KEY
 			resValue "string", "clevertap_id", CLEVERTAP_DEBUG_ID
 			resValue "string", "clevertap_token", CLEVERTAP_DEBUG_TOKEN
-			resValue "string", "xiaomi_app_key", ""
-			resValue "string", "xiaomi_app_id", ""
 			resValue "string", "amazon_pay_api_key", AMAZON_PAY_DEBUG_KEY
 		}
 		release {
@@ -113,8 +111,6 @@ android {
 			resValue "string", "maps_api_key", MAPS_API_RELEASE_KEY
 			resValue "string", "clevertap_id", CLEVERTAP_RELEASE_ID
 			resValue "string", "clevertap_token", CLEVERTAP_RELEASE_TOKEN
-			resValue "string", "xiaomi_app_key", XIAOMI_RELEASE_KEY
-			resValue "string", "xiaomi_app_id", XIAOMI_APP_ID
 			resValue "string", "amazon_pay_api_key", AMAZON_PAY_RELEASE_KEY
 		}
 		benchmark {
@@ -196,9 +192,6 @@ dependencies {
 	implementation project(":common-widgetized-ui-kit")
 	implementation project(":quick-delivery-sdk")
 
-	// AARs
-	implementation(group: "", name: "MiPush_SDK_Client_5_1_5-G_3rd", version: "", ext: "aar")
-
 	// Logging
 	implementation "com.jakewharton.timber:timber"
 
@@ -258,7 +251,6 @@ dependencies {
 	// Notifications
 	implementation "com.clevertap.android:clevertap-android-sdk"
 	implementation "com.clevertap.android:push-templates"
-	implementation "com.clevertap.android:clevertap-xiaomi-sdk"
 
 	// Google Play
 	implementation "com.google.android.play:app-update"
