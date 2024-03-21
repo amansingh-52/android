@@ -4,96 +4,80 @@ import android.content.Context
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common.DATA_SENT_TO_CT
 import com.clevertap.android.sdk.CleverTapAPI
-import com.grofers.blinkitanalytics.base.AnalyticsClient
 import com.grofers.blinkitanalytics.base.Destination
+import com.grofers.blinkitanalytics.base.client.AnalyticsClient
+import com.grofers.blinkitanalytics.base.client.models.EventPayload
 import com.grofers.blinkitanalytics.events.models.EventConstants
-import com.grofers.blinkitanalytics.identification.CommonAnalyticsAttributes
+import com.grofers.blinkitanalytics.identification.CommonAnalyticsAttributesImpl
 import com.grofers.customerapp.base.fcm.ClevertapManager
 
-class ClevertapClient(private val context: Context): AnalyticsClient {
+class ClevertapClient(applicationContext: Context): AnalyticsClient(applicationContext) {
 
 	private var clevertapInstance: CleverTapAPI? = null
 
-	override fun key(): String {
-		return Destination.CLEVERTAP.name
+	override fun key(): String = Destination.CLEVERTAP.name
+
+	override fun _init(applicationContext: Context) {
+		clevertapInstance = CleverTapAPI.getDefaultInstance(applicationContext)
 	}
 
-	init {
-		init()
+	override fun _screen(payload: EventPayload) {
+		clevertapInstance?.pushEvent(payload.name, payload.properties)
 	}
 
-	override fun init() {
-		clevertapInstance = CleverTapAPI.getDefaultInstance(context)
-	}
-
-	override fun screen(
-		screenName: String,
-		screenProperties: Map<String, Any?>?,
-		pTraits: CommonAnalyticsAttributes,
-		tableNames: List<String>?
-	) {
-		clevertapInstance?.pushEvent(screenName, screenProperties)
-	}
-
-	override fun identify(pTraits: CommonAnalyticsAttributes) {
+	override fun _identify() {
 		if (!PreferencesManager.getBoolean(DATA_SENT_TO_CT, false)) {
-			clevertapInstance?.onUserLogin(getUserProfile(pTraits))
+			clevertapInstance?.onUserLogin(getUserProfile())
 			PreferencesManager.putBoolean(DATA_SENT_TO_CT, true)
 		} else {
-			clevertapInstance?.pushProfile(getUserProfile(pTraits))
+			clevertapInstance?.pushProfile(getUserProfile())
 		}
 	}
 
-	override fun track(
-		eventName: String,
-		eventProperties: Map<String, Any?>?,
-		pTraits: CommonAnalyticsAttributes,
-		tableNames: List<String>?
-	) {
-		clevertapInstance?.pushEvent(eventName, eventProperties)
+	override fun _track(payload: EventPayload) {
+		clevertapInstance?.pushEvent(payload.name, payload.properties)
 	}
 
-	override fun login(pTraits: CommonAnalyticsAttributes) {
-		clevertapInstance?.onUserLogin(getUserProfile(pTraits))
+	override fun login() {
+		clevertapInstance?.onUserLogin(getUserProfile())
 		PreferencesManager.putBoolean(DATA_SENT_TO_CT, true)
 	}
 
-	private fun getUserProfile(pTraits: CommonAnalyticsAttributes): Map<String, Any?> {
+	private fun getUserProfile(): Map<String, Any?> {
 		val userProfile = mutableMapOf<String, Any?>()
+
 		// user
-		userProfile[EventConstants.Key.Clevertap.IDENTITY] = pTraits.getUserAttributes().getUser().userId
-		userProfile[EventConstants.Key.Global.USER_ID] = pTraits.getUserAttributes().getUser().userId
+		val userAttrs = CommonAnalyticsAttributesImpl.getUserAttributes()
+		userProfile[EventConstants.Key.Clevertap.IDENTITY] = userAttrs.getUser().userId
+		userProfile[EventConstants.Key.Global.USER_ID] = userAttrs.getUser().userId
+
 		// session
-		userProfile[EventConstants.Key.Global.SESSION_UUID] = pTraits.getSessionAttributes().getSessionId()
-		userProfile[EventConstants.Key.Global.SESSION_LAUNCH_SOURCE] =
-			pTraits.getSessionAttributes().getSessionLaunchData()?.deeplink
+		val sessionAttrs = CommonAnalyticsAttributesImpl.getSessionAttributes()
+		userProfile[EventConstants.Key.Global.SESSION_UUID] = sessionAttrs.getSessionId()
+		userProfile[EventConstants.Key.Global.SESSION_LAUNCH_SOURCE] = sessionAttrs.getSessionLaunchData()?.deeplink
+
 		// backend
-		userProfile.putAll(pTraits.getBackendAttributes().getAttributes() ?: mutableMapOf())
+		userProfile.putAll(CommonAnalyticsAttributesImpl.getBackendAttributes().getAttributes() ?: mutableMapOf())
+
 		// frontend
-		userProfile.putAll(pTraits.getCustomFrontendAttributes().getAttributes() ?: mutableMapOf())
-		userProfile[EventConstants.Key.CART_ID] =
-			pTraits.getCustomFrontendAttributes().getCartAttributes().getCart().cartId
+		val frontendAttrs = CommonAnalyticsAttributesImpl.getCustomFrontendAttributes()
+		userProfile.putAll(frontendAttrs.getAttributes() ?: mutableMapOf())
+		userProfile[EventConstants.Key.CART_ID] = frontendAttrs.getCartAttributes().getCart().cartId
+
 		//acquisition
-		userProfile[EventConstants.Key.Global.INSTALL_SOURCE] =
-			pTraits.getAcquisitionAttributes().getAcquisitionData().source
-		userProfile[EventConstants.Key.Global.INSTALL_CAMPAIGN] =
-			pTraits.getAcquisitionAttributes().getAcquisitionData().campaign
-		userProfile[EventConstants.Key.Global.INSTALL_MEDIUM] =
-			pTraits.getAcquisitionAttributes().getAcquisitionData().medium
-		userProfile[EventConstants.Key.Global.INSTALL_REFERRER] =
-			pTraits.getAcquisitionAttributes().getAcquisitionData().referrer
+		val acquisitionAttrs = CommonAnalyticsAttributesImpl.getAcquisitionAttributes()
+		userProfile[EventConstants.Key.Global.INSTALL_SOURCE] = acquisitionAttrs.getAcquisitionData().source
+		userProfile[EventConstants.Key.Global.INSTALL_CAMPAIGN] = acquisitionAttrs.getAcquisitionData().campaign
+		userProfile[EventConstants.Key.Global.INSTALL_MEDIUM] = acquisitionAttrs.getAcquisitionData().medium
+		userProfile[EventConstants.Key.Global.INSTALL_REFERRER] = acquisitionAttrs.getAcquisitionData().referrer
+
 		//notification permission
-		ClevertapManager.getUserNotificationPermissionMap()?.let {
-			userProfile.putAll(it)
-		}
+		ClevertapManager.getUserNotificationPermissionMap()?.let { userProfile.putAll(it) }
+
 		return userProfile
 	}
 
-	override fun reset() {
+	override fun logout() {
 		PreferencesManager.putBoolean(DATA_SENT_TO_CT, false)
-	}
-
-	override fun flush() {
-		// no op
 	}
 }
