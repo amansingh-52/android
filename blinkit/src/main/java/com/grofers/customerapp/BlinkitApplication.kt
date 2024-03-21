@@ -7,6 +7,8 @@ import android.app.Application
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
+import android.os.Build
+import android.os.Build.VERSION
 import android.os.Process
 import android.view.View
 import androidx.annotation.MainThread
@@ -23,7 +25,7 @@ import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.Performance
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.startTrace
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.stopSubTrace
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager.stopTrace
-import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants.ApplicationEndToHomeOnCreate
+import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants.ApplicationOnCreate
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.firebase.analytics.FirebaseAnalyticsLogger
@@ -36,6 +38,7 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants
 import com.blinkit.blinkitCommonsKit.base.timber.DebugTree
 import com.blinkit.blinkitCommonsKit.base.timber.LoggerTree
+import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
@@ -52,7 +55,6 @@ import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.OPEN_LOGIN
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.SESSION_LOCATION_REFRESH
-import com.blinkit.blinkitCommonsKit.utils.extensions.runCatchingWithLog
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.blinkit.blinkitCommonsKit.utils.helpers.AppForegroundTriggerManager
@@ -71,9 +73,10 @@ import com.google.android.libraries.places.api.Places
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.PermissionType
-import com.grofers.blinkitanalytics.base.AnalyticsClient
+import com.grofers.blinkitanalytics.base.client.AnalyticsClient
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
+import com.grofers.blinkitanalytics.events.models.EventConstants.Name
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
 import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
@@ -139,6 +142,7 @@ import com.grofers.quickdelivery.service.database.cart.CartItem
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
 import com.grofers.quickdelivery.ui.pagetransformer.transformers.cart_preview.CartPreviewPageTransformer
 import com.library.zomato.jumbo2.Jumbo
+import com.library.zomato.jumbo2.tables.StackTrace
 import com.pluto.Pluto
 import com.pluto.plugins.exceptions.PlutoExceptionsPlugin
 import com.pluto.plugins.layoutinspector.PlutoLayoutInspectorPlugin
@@ -166,7 +170,6 @@ import dagger.hilt.EntryPoints
 import dagger.hilt.InstallIn
 import dagger.hilt.android.HiltAndroidApp
 import dagger.hilt.components.SingletonComponent
-import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.async
@@ -181,6 +184,44 @@ import timber.log.Timber
 import java.net.UnknownHostException
 import java.util.concurrent.CancellationException
 import javax.inject.Inject
+
+private const val GLOBAL_STORE = "GLOBAL_STORE"
+
+private const val REMOTE_CONFIG_DEPENDENTS = "REMOTE_CONFIG_DEPENDENTS"
+
+private const val DATABASE_AND_DEPENDENTS = "DATABASE_AND_DEPENDENTS"
+
+private const val UI_KIT_AND_DEPENDENTS = "UI_KIT_AND_DEPENDENTS"
+private const val UI_KIT = "UI_KIT"
+private const val SPLASH_PREFETCH = "SPLASH_PREFETCH"
+
+private const val TRANSFORMERS = "TRANSFORMERS"
+
+private const val ANALYTICS_AND_DEPENDENTS = "ANALYTICS_AND_DEPENDENTS"
+private const val RUDDER = "RUDDER"
+private const val FIREBASE = "FIREBASE"
+private const val APPSFLYER = "APPSFLYER"
+private const val CLEVERTAP = "CLEVERTAP"
+
+private const val USER_DATA_AND_DEPENDENTS = "USER_DATA_AND_DEPENDENTS"
+
+private const val CRASHLYTICS_AND_ANALYTICS_KEYS = "CRASHLYTICS_AND_ANALYTICS_KEYS"
+private const val FIREBASE_INSTANCE_ID = "FIREBASE_INSTANCE_ID"
+private const val ANDROID_ID = "ANDROID_ID"
+private const val USER_ID = "USER_ID"
+
+private const val PLACES = "PLACES"
+
+private const val LEAK_CANARY = "LEAK_CANARY"
+
+private const val APP_ICON = "APP_ICON"
+
+private const val NETWORK_KIT_AND_DEPENDENTS = "NETWORK_KIT_AND_DEPENDENTS"
+private const val WORK_MANAGER_AND_DEPENDENTS = "WORK_MANAGER_AND_DEPENDENTS"
+private const val NOTIFICATION = "NOTIFICATION"
+private const val JUMBO = "JUMBO"
+private const val PAYMENTS = "PAYMENTS"
+private const val DROID_LIBS_NETWORK_KIT = "DROID_LIBS_NETWORK_KIT"
 
 @HiltAndroidApp
 class BlinkitApplication: Application(), Configuration.Provider,
@@ -231,21 +272,21 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
 		runBlocking {
-			val functionList = mutableListOf<suspend () -> Unit>().apply {
-				add { initGlobalAppStoreAndDependents() }
-				add { initRemoteConfigDependents() }
-				add { initDatabaseAndDependents() }
-				add { initUIKitAndDependents() }
-				add { initTransformersAndDependents() }
-				add { initAnalyticsAndDependents() }
-				add { initUserDataAndDependents() }
-				add { initCrashlyticsAndAnalyticsKeys() }
-				add { initPlaces() }
-				add { initLeakCanary() }
-				add { initAppIconUtil() }
-			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.toMutableList()
+			val functionList = mutableListOf<Pair<String, suspend () -> Unit>>().apply {
+				add(GLOBAL_STORE to { initGlobalAppStore() })
+				add(REMOTE_CONFIG_DEPENDENTS to { initRemoteConfigDependents() })
+				add(DATABASE_AND_DEPENDENTS to { initDatabaseAndDependents() })
+				add(UI_KIT_AND_DEPENDENTS to { initUIKitAndDependents() })
+				add(TRANSFORMERS to { initTransformers() })
+				add(ANALYTICS_AND_DEPENDENTS to { initAnalyticsAndDependents() })
+				add(USER_DATA_AND_DEPENDENTS to { initUserDataAndDependents() })
+				add(CRASHLYTICS_AND_ANALYTICS_KEYS to { initCrashlyticsAndAnalyticsKeys() })
+				add(PLACES to { initPlaces() })
+				add(LEAK_CANARY to { initLeakCanary() })
+				add(APP_ICON to { initAppIconUtil() })
+			}.map { launch(Dispatchers.IO) { runCatchingWithLog(it.first) { it.second() } } }.toMutableList()
 
-			functionList.add(launch(Dispatchers.Main.immediate) { runCatchingWithLog { initNetworkKitAndDependents() } })
+			functionList.add(launch(Dispatchers.Main.immediate) { runCatchingWithLog(NETWORK_KIT_AND_DEPENDENTS) { initNetworkKitAndDependents() } })
 
 			functionList.joinAll()
 		}
@@ -255,8 +296,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 		stopTrace(ApplicationOnCreate.NAME)
 
-		startTrace(ApplicationEndToHomeOnCreate.NAME)
-		startSubTrace(ApplicationEndToHomeOnCreate.NAME, ApplicationEndToHomeOnCreate.APPLICATION_TO_SPLASH_ON_CREATE)
+		startTrace(PerformanceTracesConstants.APPLICATION_END_TO_HOME_ON_CREATE)
 
 		FirebaseCrashLogger.dropUIBreadCrumb(this.javaClass.simpleName, UIType.APPLICATION, UIEventType.ON_CREATE_END)
 	}
@@ -587,10 +627,10 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		QuickDeliveryLib.initAnalyticsMainThread()
 	}
 
-	private fun initGlobalAppStoreAndDependents() {
+	private fun initGlobalAppStore() {
 		startSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.APP_STORE)
 
-		QuickDeliveryLib.initGlobalAppStoreAndDependents()
+		QuickDeliveryLib.initGlobalAppStore()
 
 		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.APP_STORE)
 	}
@@ -614,25 +654,25 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		ZImageLoader.initialise(this)
 
 		runBlocking {
-			mutableListOf<suspend () -> Unit>().apply {
-				add {
+			mutableListOf<Pair<String, suspend () -> Unit>>().apply {
+				add(UI_KIT to {
 					UIKit.initialize(
 						this@BlinkitApplication, QuickDeliveryLib.getUIKitBridgeProvider(UIKitBridgeProviderImpl)
 					)
 
 					QuickDeliveryLib.initUIKitAndDependents()
-				}
-				add { initSplashPrefetch() }
-			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.joinAll()
+				})
+				add(SPLASH_PREFETCH to { initSplashPrefetch() })
+			}.map { launch(Dispatchers.IO) { runCatchingWithLog(it.first) { it.second() } } }.joinAll()
 		}
 
 		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.UI_KIT)
 	}
 
-	private fun initTransformersAndDependents() {
+	private fun initTransformers() {
 		startSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.TRANSFORMERS)
 
-		QuickDeliveryLib.initTransformersAndDependents()
+		QuickDeliveryLib.initTransformers()
 
 		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.TRANSFORMERS)
 	}
@@ -646,13 +686,13 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.NETWORK_KIT)
 
 		runBlocking {
-			val functionList = mutableListOf<suspend () -> Unit>().apply {
-				add { initWorkManagerAndDependents() }
-				add { PaymentsGlobalStore.initCommunicator(PaymentSdkCommunicatorImpl()) }
-			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.toMutableList()
+			val functionList = mutableListOf<Pair<String, suspend () -> Unit>>().apply {
+				add(WORK_MANAGER_AND_DEPENDENTS to { initWorkManagerAndDependents() })
+				add(PAYMENTS to { PaymentsGlobalStore.initCommunicator(PaymentSdkCommunicatorImpl()) })
+			}.map { launch(Dispatchers.IO) { runCatchingWithLog(it.first) { it.second() } } }.toMutableList()
 
-			functionList.addAll(mutableListOf<suspend () -> Unit>().apply {
-				add {
+			functionList.add(launch(Dispatchers.Main.immediate) {
+				runCatchingWithLog(DROID_LIBS_NETWORK_KIT) {
 					// Needed for Non Play-Store In App Updates of Android Libs to work. TODO: Migrate to Android Libs NetworkKit
 					NetworkKit.init(this@BlinkitApplication, object: NetworkKitPreferences {
 						override fun getAppVersionCode(): Int = BuildConfig.VERSION_CODE
@@ -660,28 +700,29 @@ class BlinkitApplication: Application(), Configuration.Provider,
 						override fun getAppClient(): String = NetworkConstants.HeaderValues.CLIENT_ID
 						override fun isNotificationNetworkLoggingEnabled(): Boolean = false
 					})
+					AppForegroundTriggerManager.init()
 				}
-				add { AppForegroundTriggerManager.init() }
-			}.map { launch(Dispatchers.Main.immediate) { runCatchingWithLog { it.invoke() } } })
+			})
 
 			functionList.joinAll()
 		}
+
 		initLottieLib()
 	}
 
 	private fun initAnalyticsAndDependents() {
-		QuickDeliveryLib.initAnalyticsAndDependents()
-
 		startSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.ANALYTICS_CLIENTS)
 
+		QuickDeliveryLib.initAnalyticsAndDependents()
+
 		runBlocking {
-			val clients = mutableListOf<Deferred<AnalyticsClient?>>().apply {
-				add(async(Dispatchers.IO) { runCatchingWithLog { RudderClient(applicationContext) } })
-				add(async(Dispatchers.IO) { runCatchingWithLog { FirebaseClient(applicationContext) } })
-				add(async(Dispatchers.IO) { runCatchingWithLog { AppsFlyerClient(applicationContext) } })
-				add(async(Dispatchers.IO) { runCatchingWithLog { ClevertapClient(applicationContext) } })
-			}.awaitAll()
-			BlinkitAnalyticsLib.addHostClients(clients.filterNotNull())
+			val clients = mutableListOf<Pair<String, suspend () -> AnalyticsClient>>().apply {
+				add(RUDDER to { RudderClient(applicationContext) })
+				add(FIREBASE to { FirebaseClient(applicationContext) })
+				add(APPSFLYER to { AppsFlyerClient(applicationContext) })
+				add(CLEVERTAP to { ClevertapClient(applicationContext) })
+			}.map { async(Dispatchers.IO) { runCatchingWithLog(it.first) { it.second() } } }.awaitAll().filterNotNull()
+			BlinkitAnalyticsLib.addHostClients(clients)
 		}
 
 		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.ANALYTICS_CLIENTS)
@@ -731,10 +772,10 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		WorkManager.initialize(this@BlinkitApplication, workManagerConfiguration)
 
 		runBlocking {
-			mutableListOf<suspend () -> Unit>().apply {
-				add { initNotifications() }
-				add { initJumboAndDependents() }
-			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.joinAll()
+			mutableListOf<Pair<String, suspend () -> Unit>>().apply {
+				add(NOTIFICATION to { initNotifications() })
+				add(JUMBO to { initJumboAndDependents() })
+			}.map { launch(Dispatchers.IO) { runCatchingWithLog(it.first) { it.second() } } }.joinAll()
 		}
 	}
 
@@ -759,23 +800,23 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 	private fun initCrashlyticsAndAnalyticsKeys() {
 		runBlocking {
-			mutableListOf<suspend () -> Unit>().apply {
-				add { fetchFirebaseInstanceId() }
-				add {
+			mutableListOf<Pair<String, suspend () -> Unit>>().apply {
+				add(FIREBASE_INSTANCE_ID to { fetchFirebaseInstanceId() })
+				add(ANDROID_ID to {
 					DeviceInfo.getAndroidId()
 					FirebaseAnalyticsLogger.setKey(
 						DeviceInfoConstants.ANDROID_ID, PreferencesManager.get(
 							DeviceInfoConstants.ANDROID_ID, NetworkConstants.HeaderValues.DEFAULT_VALUE
 						)
 					)
-				}
-				add {
+				})
+				add(USER_ID to {
 					PreferencesManager.getLong(SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }?.toString()?.let {
 						FirebaseCrashLogger.setUserId(it)
 						FirebaseAnalyticsLogger.setUserId(it)
 					}
-				}
-			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.joinAll()
+				})
+			}.map { launch(Dispatchers.IO) { runCatchingWithLog(it.first) { it.second() } } }.joinAll()
 		}
 	}
 
@@ -827,9 +868,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 	}
 
 	private fun initLottieLib() {
-		Lottie.initialize(
-			LottieConfig.Builder().setNetworkFetcher(BLottieNetworkFetcherImpl()).build()
-		)
+		Lottie.initialize(LottieConfig.Builder().setNetworkFetcher(BLottieNetworkFetcherImpl()).build())
 	}
 
 	private fun fetchFirebaseInstanceId() {
@@ -903,6 +942,27 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 	override fun onException(e: Throwable) {
 		Timber.e(e)
+	}
+
+	private suspend inline fun <R> runCatchingWithLog(name: String, crossinline block: suspend () -> R): R? = try {
+		block()
+	} catch (e: Exception) {
+		Timber.e(e)
+
+		InteractionAnalytics.trackAction(
+			hashMapOf(
+				AnalyticsConstants.EVENT_NAME to Name.APP_STARTUP_ERROR,
+				com.blinkit.blinkitCommonsKit.tracking.Constants.APP_TYPE to NetworkConstants.HeaderValues.CLIENT_ID,
+				com.blinkit.blinkitCommonsKit.tracking.Constants.DEVICE_NAME to String.format(
+					"%s %s", Build.MANUFACTURER, Build.MODEL
+				),
+				com.blinkit.blinkitCommonsKit.tracking.Constants.OS_VERSION to VERSION.SDK_INT.toString(),
+				com.blinkit.blinkitCommonsKit.tracking.Constants.ERROR_TYPE to name,
+				com.blinkit.blinkitCommonsKit.tracking.Constants.ERROR_MESSAGE to e.message,
+				com.blinkit.blinkitCommonsKit.tracking.Constants.ERROR_CONTEXT to StackTrace(e.stackTraceToString()).toJSONObject(),
+			)
+		)
+		null
 	}
 
 	@EntryPoint
