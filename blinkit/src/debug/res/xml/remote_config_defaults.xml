@@ -176,18 +176,20 @@
 	<entry>
 		<key>web_internal_domains</key>
 		<value>
-			["https://www.grofers.com","https://grofers.com","https://www.blinkit.com","https://blinkit.com","https://blinkit.in",
-			"https://grofer.io", "https://web-consumer-stage.grofer.io/", "https://grofer.io",
+			["https://www.grofers.com", "https://grofers.com", "https://www.blinkit.com", "https://blinkit.com",
+			"https://blinkit.in", "https://grofer.io", "https://web-consumer-stage.grofer.io/",
 			"https://web2-consumer-stage.grofer.io/", "http://inappsupport-oms-stage.grofer.io",
-			"https://in-app-support.grofer.io"]
+			"https://in-app-support.grofer.io", "https://in-app-support-crm.prod-sgp-k8s.grofer.io/",
+			"https://in-app-support-pre-prod-crm.prod-sgp-k8s.grofer.io/", "https://www.feedingindia.org/"]
 		</value>
 	</entry>
 	<entry>
 		<key>web_whitelisted_domains</key>
 		<value>["https://www.surveymonkey.com", "https://docs.google.com", "https://www.instagram.com/letsblinkit/",
-			"https://form.typeform.com/to/bIvDbm9l", "https://link.zomato.com/", "https://blinkit.unicornstore.in",
-			"https://www.feedingindia.org/", "https://play.google.com/store/apps/uservoting/Apps",
-			"https://go.onelink.me/", "https://zomato.onelink.me/", "https://zoma.to/"]
+			"https://form.typeform.com/to/bIvDbm9l", "https://blinkit.unicornstore.in", "https://www.feedingindia.org/",
+			"https://play.google.com/store/apps/uservoting/Apps", "https://go.onelink.me/",
+			"https://zomato.onelink.me/", "https://zoma.to/", "https://link.zomato.com/",
+			"https://iphone-web-1.blinkit.com"]
 		</value>
 	</entry>
 	<entry>

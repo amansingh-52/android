@@ -19,7 +19,3 @@ plugins {
 }
 
 apply from: project(":dependency-management").file("build-helper.gradle")
-
-ext {
-	droidFluxVersion = "0.3.6"
-}

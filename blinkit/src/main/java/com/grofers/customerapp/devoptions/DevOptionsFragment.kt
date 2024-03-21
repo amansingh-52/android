@@ -518,7 +518,7 @@ class DevOptionsFragment: DialogFragment() { companion object {
 	}
 
 	private fun setAppIconSwitch() {
-		val iconList = AppIcon.values().map { it.key.lowercase().capitalizeText() }
+		val iconList = AppIcon.entries.map { it.key.lowercase().capitalizeText() }
 		binding.appIconDropDown.adapter = ArrayAdapter(
 			requireContext(), android.R.layout.simple_spinner_item, iconList
 		)

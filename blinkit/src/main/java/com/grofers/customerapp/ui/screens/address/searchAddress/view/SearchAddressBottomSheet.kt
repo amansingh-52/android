@@ -110,7 +110,7 @@ import com.zomato.ui.atomiclib.utils.setImageData
 import com.zomato.ui.atomiclib.utils.setImageDataWithVisibility
 import com.zomato.ui.atomiclib.utils.setPaddingFromLayoutConfigData
 import dagger.hilt.android.AndroidEntryPoint
-import payments.zomato.setVisibility
+import payments.zomato.paymentkit.ui.setVisibility
 import javax.inject.Inject
 
 @AndroidEntryPoint

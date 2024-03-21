@@ -59,7 +59,7 @@ object AppIconUtil {
 	}
 
 	private fun enableAppIconIfNoneEnabled(applicationContext: Context) {
-		if (AppIcon.values().none { it.isEnabled(applicationContext) }) {
+		if (AppIcon.entries.none { it.isEnabled(applicationContext) }) {
 			updateAppIcon(applicationContext)
 		}
 	}
@@ -68,7 +68,7 @@ object AppIconUtil {
 
 		val packageManager = applicationContext.packageManager
 
-		AppIcon.values().filter { it != appIcon }.forEach { icon ->
+		AppIcon.entries.filter { it != appIcon }.forEach { icon ->
 			packageManager.setComponentEnabledSetting(
 				icon.componentName, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP
 			)

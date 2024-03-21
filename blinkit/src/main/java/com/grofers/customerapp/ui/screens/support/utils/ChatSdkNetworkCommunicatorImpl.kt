@@ -1,7 +1,10 @@
 package com.grofers.customerapp.ui.screens.support.utils
 
 import android.util.Pair
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
+import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.grofers.customerapp.BuildConfig
 import com.zomato.chatsdk.init.ChatSdkNetworkCommunicator
 
@@ -16,11 +19,11 @@ object ChatSdkNetworkCommunicatorImpl: ChatSdkNetworkCommunicator {
 	}
 
 	override fun isInternalAppBuild(): Boolean {
-		return false
+		return HostAppHelper.isLoggingEnabled()
 	}
 
 	override fun isStagingServerEnabled(): Boolean {
-		return false
+		return PreferencesManager.getBoolean(Common.PREPROD_CHECKED, false)
 	}
 
 	override fun stagingServerCookieName(): String {

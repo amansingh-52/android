@@ -12,9 +12,7 @@ object ChatSdkUiCommunicatorImpl: ChatSdkUiCommunicator {
 	override fun getDrawableFromParentApp(type: ChatSdkErrorStates): Int {
 		return when (type) {
 			ChatSdkErrorStates.NO_INTERNET_STATE -> R.drawable.no_internet
-			ChatSdkErrorStates.SOMETHING_WENT_WRONG -> R.drawable.server_error
-			ChatSdkErrorStates.FORBIDDEN_PAGE -> R.drawable.server_error
-			ChatSdkErrorStates.RETRY_EXCEEDED -> R.drawable.server_error
+			ChatSdkErrorStates.SOMETHING_WENT_WRONG, ChatSdkErrorStates.FORBIDDEN_PAGE, ChatSdkErrorStates.RETRY_EXCEEDED, ChatSdkErrorStates.OS_DOWNTIME -> R.drawable.server_error
 		}
 	}
 
@@ -32,6 +30,7 @@ object ChatSdkUiCommunicatorImpl: ChatSdkUiCommunicator {
 			ChatSdkErrorStates.SOMETHING_WENT_WRONG -> com.zomato.chatsdk.R.string.chat_sdk_retry_text
 			ChatSdkErrorStates.FORBIDDEN_PAGE -> com.zomato.chatsdk.R.string.chat_sdk_forbidden_page_text
 			ChatSdkErrorStates.RETRY_EXCEEDED -> com.zomato.chatsdk.R.string.chat_sdk_retry_exceeded_text
+			else -> com.zomato.chatsdk.R.string.chat_sdk_retry_text
 		}
 	}
 }

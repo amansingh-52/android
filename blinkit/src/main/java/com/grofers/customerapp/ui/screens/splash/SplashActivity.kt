@@ -13,6 +13,7 @@ import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.Performance
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants.ApplicationEndToHomeOnCreate
 import com.blinkit.blinkitCommonsKit.utils.extensions.hideStatusAndNavigationBars
+import com.grofers.customerapp.base.deeplink.analytics.DeeplinkAnalytics
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.utils.Utils
@@ -56,6 +57,8 @@ class SplashActivity: AppCompatActivity() {
 	}
 
 	private fun onSplashCompleted() {
+		DeeplinkAnalytics.init(this)
+
 		val oldIntent = intent
 		val newIntent = Intent(
 			oldIntent.action, oldIntent.data, this, HomeActivity::class.java

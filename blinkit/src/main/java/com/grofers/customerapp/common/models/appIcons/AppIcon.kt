@@ -30,7 +30,7 @@ enum class AppIcon(val key: String) {
 	}
 }
 
-fun AppIconPayload?.toAppIcon() = AppIcon.values().find { it.key == this?.icon }
+fun AppIconPayload?.toAppIcon() = AppIcon.entries.find { it.key == this?.icon }
 
 fun HashMap<String, String>.toAppIconPayload() =
 	AppIconPayload(_icon = this[APP_ICON], iconTimestamp = this[AppIconPayload.ICON_TIMESTAMP]?.toLongOrNull())

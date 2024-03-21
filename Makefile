@@ -37,6 +37,9 @@ endif
 clean:
 	./gradlew $(OFFLINE_TOKEN) clean
 
+assemble:
+	./gradlew $(OFFLINE_TOKEN) $(variant)
+
 install:
 	./gradlew $(OFFLINE_TOKEN) $(variant) && $(run_command)
 
