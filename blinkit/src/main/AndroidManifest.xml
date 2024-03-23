@@ -407,6 +407,12 @@
 			</intent-filter>
 		</receiver>
 
+		<service
+			android:name="com.clevertap.android.sdk.pushnotification.amp.CTBackgroundJobService"
+			android:enabled="false"
+			android:exported="false"
+			tools:ignore="MissingClass"/>
+
 		<!-- Otherwise, the default initializer will still run, wiping out your custom initialization and its HiltWorkerFactory -->
 		<provider
 			android:name="androidx.startup.InitializationProvider"
