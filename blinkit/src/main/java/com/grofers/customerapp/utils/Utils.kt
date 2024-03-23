@@ -1,11 +1,9 @@
 package com.grofers.customerapp.utils
 
 import android.app.Activity
-import android.app.Application
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import androidx.core.util.Consumer
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -18,13 +16,10 @@ import com.grofers.customerapp.ui.screens.splash.SplashActivity
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.init.QuickDeliveryLib
-import timber.log.Timber
 
 object Utils {
 
 	private const val PACKAGE = "package"
-	private const val WORK_MANAGER_DB = "androidx.work.util.preferences"
-	private const val WORK_MANGER_SHARED_PREF = "androidx.work.util.preferences"
 
 	fun launchSystemSettingsDialog(activity: BaseActivity<*>, requestCode: Int) {
 		val dialogBox: CustomDialogBox =
@@ -95,32 +90,5 @@ object Utils {
 				Constants.EVENT_NAME to Name.APP_LOGOUT_DIALOGUE_OPTION_CLICK, EventConstants.Key.CLICK_SOURCE to source
 			)
 		)
-	}
-
-	fun getWorkManagerInitializationExceptionHandler(
-		context: Application, initialize: () -> Unit
-	): Consumer<Throwable> = object: Consumer<Throwable> {
-
-		var retryCount = 0
-
-		override fun accept(t: Throwable) {
-
-			if (retryCount < 3) {
-
-				retryCount++
-
-				// Ref: https://stackoverflow.com/a/77458951
-				with(context) {
-					deleteDatabase(WORK_MANAGER_DB)
-					getSharedPreferences(
-						WORK_MANGER_SHARED_PREF, android.content.Context.MODE_PRIVATE
-					)?.edit()?.clear()?.apply()
-					initialize()
-				}
-			} else {
-				Timber.e(t)
-				throw t
-			}
-		}
 	}
 }
