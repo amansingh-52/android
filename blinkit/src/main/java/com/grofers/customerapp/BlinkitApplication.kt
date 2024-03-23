@@ -769,7 +769,9 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		).setTaskExecutor(Dispatchers.Default.asExecutor()).build()
 
 	private fun initWorkManagerAndDependents() {
-		WorkManager.initialize(this@BlinkitApplication, workManagerConfiguration)
+		if (WorkManager.isInitialized().not()) {
+			WorkManager.initialize(this@BlinkitApplication, workManagerConfiguration)
+		}
 
 		runBlocking {
 			mutableListOf<Pair<String, suspend () -> Unit>>().apply {
