@@ -29,7 +29,7 @@ class JumboAppCommunicatorImpl(private val context: Context): JumboAppCommunicat
 		return HeaderValues.CLIENT_ID
 	}
 
-	override fun getDeviceId() = PreferencesManager.get(PREF_KEY_JUMBO_ADV_ID, null).getNotEmpty()
+	override fun getDeviceId() = PreferencesManager.get(PREF_KEY_JUMBO_ADV_ID, "")
 
 	override fun getUserId(): String {
 		return PreferencesManager.getLong(CommonLib.SharedPrefsKeys.USER_ID, -1).toString()
@@ -43,10 +43,12 @@ class JumboAppCommunicatorImpl(private val context: Context): JumboAppCommunicat
 		return PreferencesManager.getLong(CITY_ID, 0).toInt()
 	}
 
-	override fun getExtraHeaders(): HashMap<String?, String?> {
-		return hashMapOf(
-			Pair(Constants.IP_ADDRESS, NetworkUtils.getIpAddress())
-		)
+	override fun getExtraHeaders(): HashMap<String, String> {
+		return hashMapOf<String, String>().apply {
+			NetworkUtils.getIpAddress()?.let {
+				Pair(Constants.IP_ADDRESS, it)
+			}
+		}
 	}
 
 	override fun getOldSharedPreferences(): SharedPreferences? {

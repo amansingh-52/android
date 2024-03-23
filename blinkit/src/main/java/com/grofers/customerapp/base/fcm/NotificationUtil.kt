@@ -12,13 +12,18 @@ import android.text.TextUtils
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common.APP_ICON
 import com.clevertap.android.sdk.CleverTapAPI
 import com.google.gson.Gson
+import com.grofers.blinkitanalytics.ImpressionAnalytics
+import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.BuildConfig
-import com.grofers.customerapp.base.deeplink.DeeplinkUtils
+import com.grofers.customerapp.base.deeplink.WebLinkConverter
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants.DEEPLINK_URI
+import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.models.appIcons.AppIconPayload
 import com.grofers.customerapp.common.models.notification.DiscountCoupon
+import com.grofers.customerapp.common.toHashMap
+import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.zomato.chatsdk.activities.ChatSDKDeepLinkRouter
 import com.zomato.commons.helpers.toBundle
@@ -30,6 +35,14 @@ object NotificationUtil {
 	private var mNotificationManager: NotificationManager? = null
 	private const val GCM_TITLE = "gcm_title"
 	private const val GCM_ALERT = "gcm_alert"
+
+	private const val TYPE = "type"
+	private const val PAYLOAD = "payload"
+	private const val NOTIFICATION_SENT_TS = "notification_sent_ts"
+	private const val SENT_TIMESTAMP = "sent_ts"
+	private const val NOTIFICATION_ID = "notification_id"
+	private const val NOTIFICATION_TYPE = "notification_type"
+	private const val URL = "url"
 
 	fun isNotValidPayload(notificationPayload: HashMap<String, String>): Boolean {
 		val isExpired = (notificationPayload[BaseFcmService.EXPIRY_TIMESTAMP]?.substring(0, 10)?.toLongOrNull()
@@ -78,8 +91,8 @@ object NotificationUtil {
 
 	fun getUpdatedDeeplink(payloadMap: Map<String, String>): String {
 		val deeplink =
-			payloadMap[BaseFcmService.CT_NOTIFICATION_DEEPLINK].takeUnless { it.isNullOrEmpty() } ?: DeeplinkUtils
-				.getUriForHome()
+			payloadMap[BaseFcmService.CT_NOTIFICATION_DEEPLINK].takeUnless { it.isNullOrEmpty() } ?: WebLinkConverter
+				.getHomeUri()
 				.toString()
 		val campaignId = payloadMap[BaseFcmService.CT_NOTIFICATION_CAMPAIGN_ID].toString()
 		val uriBuilder = Uri.parse(deeplink).buildUpon()
@@ -168,6 +181,26 @@ object NotificationUtil {
 
 	fun setNotificationManager(notificationManager: NotificationManager?) {
 		mNotificationManager = notificationManager
+	}
+
+	fun trackNotificationViewed(notificationTypeId: Int, properties: HashMap<String, Any?>) {
+		properties[NOTIFICATION_TYPE] = notificationTypeId
+		properties[Constants.EVENT_NAME] = EventConstants.Name.NOTIFICATION_VIEWED
+		ImpressionAnalytics.viewShown(properties)
+	}
+
+	fun trackNotificationClicked(intentDeeplink: String?, notificationTypeId: Int, bundle: Bundle?) {
+		val notificationPayload = bundle?.toHashMap() ?: hashMapOf()
+		val properties = hashMapOf(
+			URL to intentDeeplink,
+			PAYLOAD to notificationPayload.toString(),
+			TYPE to notificationPayload[TYPE],
+			SENT_TIMESTAMP to notificationPayload[NOTIFICATION_SENT_TS],
+			NOTIFICATION_TYPE to notificationTypeId,
+			NOTIFICATION_ID to notificationPayload[NOTIFICATION_ID],
+			Constants.EVENT_NAME to EventConstants.Name.NOTIFICATION_CLICKED
+		)
+		InteractionAnalytics.trackClick(properties)
 	}
 
 	private fun launchIntent(deeplink: String?): Intent? {

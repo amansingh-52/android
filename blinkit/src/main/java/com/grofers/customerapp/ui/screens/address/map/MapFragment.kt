@@ -96,7 +96,7 @@ import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawa
 import com.zomato.ui.atomiclib.utils.setPartiallyRoundedRectangleBackgroundDrawableWithStroke
 import com.zomato.ui.atomiclib.utils.setTextData
 import dagger.hilt.android.AndroidEntryPoint
-import payments.zomato.setVisibility
+import payments.zomato.paymentkit.ui.setVisibility
 import javax.inject.Inject
 import com.grofers.blinkitanalytics.events.models.EventConstants as EventConstant2
 

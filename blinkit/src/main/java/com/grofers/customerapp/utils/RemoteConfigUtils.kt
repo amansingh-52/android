@@ -124,7 +124,7 @@ class RemoteConfigUtils {
 		get() = firebaseRemoteConfig?.getBoolean(IS_TRUECALLER_ENABLED) ?: false
 	val splashType: String
 		get() = firebaseRemoteConfig?.getString(SPLASH_TYPE)?.takeIf { splashType ->
-			splashType in SplashType.values().map { it.name }
+			splashType in SplashType.entries.map { it.name }
 		} ?: SplashType.IMAGE.name
 	val shouldTriggerWebViewFallback: Boolean
 		get() = firebaseRemoteConfig?.getBoolean(SHOULD_TRIGGER_WEB_VIEW_FALLBACK_FOR_SUPPORT) ?: true

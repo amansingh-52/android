@@ -24,6 +24,7 @@ public class CommonLib {
 
 	public static final String APP_VERSION_NAME = BuildConfig.VERSION_NAME;
 	public static final String DEEPLINK_BRAND_SUGGESTION_TYPE = "5";
+	public static final String AF_DP = "af_dp";
 	public static final String DEEPLINK_SUB_1 = "deep_link_sub1";
 	public static final float PI = 3.14159f;
 	public static final String DEFAULT = "-NA-";

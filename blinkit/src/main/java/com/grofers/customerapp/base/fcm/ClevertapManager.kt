@@ -46,7 +46,6 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 
 	fun init(appContext: BlinkitApplication, remoteConfigUtils: RemoteConfigUtils) {
 		this.remoteConfigUtils = remoteConfigUtils
-		CleverTapAPI.enableXiaomiPushOn(PushConstants.XIAOMI_MIUI_DEVICES)
 		cleverTapAPI = CleverTapAPI.getDefaultInstance(appContext.applicationContext)
 		cleverTapAPI?.ctPushNotificationListener = this
 		CleverTapAPI.setDebugLevel(if (HostAppHelper.isLoggingEnabled()) CleverTapAPI.LogLevel.DEBUG else CleverTapAPI.LogLevel.OFF)

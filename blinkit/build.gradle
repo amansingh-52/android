@@ -22,11 +22,11 @@ def final defaultApplicationId = "com.grofers.customerapp"
 def final litApplicationId = "com.grofers.customerapp.lit"
 def final debugAppSuffix = ".staging"
 
-// Ex: (280150991) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 098/099 | PATCH VERSION: 1
+// Ex: (280151010) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 100/101 | PATCH VERSION: 0
 def final versionPrefix = 28
 def final versionMajor = 15
-def final versionMinor = 99
-def final versionPatch = 1
+def final versionMinor = 101
+def final versionPatch = 0
 
 // if this logic is updated, need to update template logic in Utils for DisplayAppVersion
 def appVersionCode = versionPrefix * 10000000 + versionMajor * 10000 + versionMinor * 10 + versionPatch
@@ -39,6 +39,8 @@ def rnBundleVersionCode = 1009002001
 def rnBundleVersionName = "9.2.1"
 
 android {
+	namespace = "com.grofers.customerapp"
+
 	buildFeatures {
 		dataBinding true
 		viewBinding true
@@ -92,8 +94,6 @@ android {
 			resValue "string", "maps_api_key", MAPS_API_DEBUG_KEY
 			resValue "string", "clevertap_id", CLEVERTAP_DEBUG_ID
 			resValue "string", "clevertap_token", CLEVERTAP_DEBUG_TOKEN
-			resValue "string", "xiaomi_app_key", ""
-			resValue "string", "xiaomi_app_id", ""
 			resValue "string", "amazon_pay_api_key", AMAZON_PAY_DEBUG_KEY
 		}
 		release {
@@ -111,8 +111,6 @@ android {
 			resValue "string", "maps_api_key", MAPS_API_RELEASE_KEY
 			resValue "string", "clevertap_id", CLEVERTAP_RELEASE_ID
 			resValue "string", "clevertap_token", CLEVERTAP_RELEASE_TOKEN
-			resValue "string", "xiaomi_app_key", XIAOMI_RELEASE_KEY
-			resValue "string", "xiaomi_app_id", XIAOMI_APP_ID
 			resValue "string", "amazon_pay_api_key", AMAZON_PAY_RELEASE_KEY
 		}
 		benchmark {
@@ -194,9 +192,6 @@ dependencies {
 	implementation project(":common-widgetized-ui-kit")
 	implementation project(":quick-delivery-sdk")
 
-	// AARs
-	implementation(group: "", name: "MiPush_SDK_Client_5_1_5-G_3rd", version: "", ext: "aar")
-
 	// Logging
 	implementation "com.jakewharton.timber:timber"
 
@@ -237,7 +232,6 @@ dependencies {
 	kapt "androidx.hilt:hilt-compiler"
 
 	// Firebase Android SDKs mapped to Declared BoM version
-	implementation platform("com.google.firebase:firebase-bom")
 	implementation "com.google.firebase:firebase-config-ktx"
 	implementation "com.google.firebase:firebase-messaging"
 	implementation "com.google.firebase:firebase-config"
@@ -257,7 +251,6 @@ dependencies {
 	// Notifications
 	implementation "com.clevertap.android:clevertap-android-sdk"
 	implementation "com.clevertap.android:push-templates"
-	implementation "com.clevertap.android:clevertap-xiaomi-sdk"
 
 	// Google Play
 	implementation "com.google.android.play:app-update"
@@ -281,9 +274,8 @@ dependencies {
 	implementation "com.zomato.kits:network-kit-release"
 	implementation "com.zomato.kits:chatsdk-release"
 	implementation "com.zomato.karma:karma-release"
-	implementation "paymentsandroidsdk:ui-release"
-	implementation "paymentsandroidsdk:utility-release"
-	implementation "paymentsandroidsdk:paymentkit-release"
+	implementation "paymentsandroidsdk:editionwallet-release"
+	implementation "com.zomato.kits:jumbo2-release"
 
 	// TrueCaller
 	implementation "com.truecaller.android.sdk:truecaller-sdk"

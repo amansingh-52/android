@@ -640,8 +640,6 @@
 -dontnote org.apache.commons.codec.**
 -dontnote org.apache.http.**
 
--keep class com.xiaomi.** { *; }
-
 -keep class com.hianalytics.android.**{*;}
 -keep class com.huawei.updatesdk.**{*;}
 -keep class com.huawei.hms.**{*;}

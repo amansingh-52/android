@@ -19,7 +19,6 @@ object BlinkitPageConstant {
 	const val SEARCH_ADDRESS = "search_address"
 	const val NON_SERVICEABLE = "non_serviceable"
 	const val WEB_PAGE_FULL = "webpage-full"
-	const val IN_APP_WEB = PageConstant.IN_APP_WEB
 	const val PROFILE = PageConstant.PROFILE
 	const val WEB_EXTERNAL = PageConstant.WEB_EXTERNAL
 	const val DEEPLINK_PROVIDER = PageConstant.DEEPLINK_PROVIDER

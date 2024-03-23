@@ -13,16 +13,19 @@ import com.blinkit.blinkitCommonsKit.models.base.QDBaseModel
 import com.blinkit.blinkitCommonsKit.models.base.QDBottomSheetModel
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
+import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.extensions.dismissAllDialogs
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
+import com.grofers.customerapp.base.deeplink.analytics.DeeplinkAnalytics
+import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkErrorType
+import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkEventName
 import com.grofers.customerapp.common.deeplink.BlinkitModelFetcher
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.ui.webviews.QDCustomTabModel
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper
-import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper.onDeepLinkSupported
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 
 /**
@@ -35,21 +38,15 @@ object DeeplinkHelper {
 
 	fun handleDeeplinkActionData(
 		context: Context, deeplink: String, extraParams: Map<String, Any>? = null
-	) {
-		BlinkitModelFetcher.getCustomIntent(context, deeplink)?.also {
-
-			onDeepLinkSupported(context, deeplink, extraParams) {
-				fireDeeplink(context, customIntent = it)
-			}
-
-		} ?: BlinkitModelFetcher.getModel(deeplink, extraParams)?.also {
-
-			onDeepLinkSupported(context, deeplink, extraParams) {
-				fireDeeplink(context, model = it)
-			}
-
-		} ?: QuickDeliveryLib.handleDeeplink(context, deeplink)
-	}
+	): Boolean = BlinkitModelFetcher.getCustomIntent(context, deeplink)?.let {
+		QDDeeplinkHelper.onDeepLinkSupported(context, deeplink, extraParams) {
+			fireDeeplink(context, customIntent = it)
+		}
+	} ?: BlinkitModelFetcher.getModel(deeplink, extraParams)?.let {
+		QDDeeplinkHelper.onDeepLinkSupported(context, deeplink, extraParams) {
+			fireDeeplink(context, model = it)
+		}
+	} ?: QuickDeliveryLib.handleDeeplink(context, deeplink)
 
 	fun handleDeeplinkPostLogin() {
 		safeLet(
@@ -68,16 +65,15 @@ object DeeplinkHelper {
 			return true
 		}
 
-		if (ignoreDeeplink(context, model)) return false
+		if (ignoreDeeplink(context, model)) return true
 
-		when (model) {
+		return when (model) {
 
 			is QDCustomTabModel -> {
 				model.url?.let {
-					ChromeCustomTab.openCustomTab(
-						it, context, remoteConfigUtils = model.remoteConfigUtils
-					)
-				}
+					ChromeCustomTab.openCustomTab(it, context, remoteConfigUtils = model.remoteConfigUtils)
+					true
+				} ?: false
 			}
 
 			is QDPageModel -> {
@@ -93,6 +89,8 @@ object DeeplinkHelper {
 				} ?: run {
 					context.startActivity(intent)
 				}
+
+				true
 			}
 
 			is QDBottomSheetModel -> {
@@ -103,20 +101,22 @@ object DeeplinkHelper {
 							fragmentActivity.supportFragmentManager, model.bottomSheetDialogFragment.tag
 						)
 					}
-				}
+					true
+				} ?: false
 			}
+
+			else -> false
 		}
-		return true
 	}
 
-	fun openNativeDeeplink(
-		context: Context, deeplink: String?, remoteConfigUtils: RemoteConfigUtils
-	) {
-		if (deeplink.isNullOrEmpty() || Uri.parse(deeplink).host == null) {
-			return
-		}
+	fun openNativeDeeplink(context: Context, deeplink: String?, remoteConfigUtils: RemoteConfigUtils) {
+		if (deeplink.isNullOrEmpty() || Uri.parse(deeplink).host == null) return
 
-		handleDeeplinkActionData(context, deeplink, mapOf(Pair("remote_config", remoteConfigUtils)))
+		val isDeeplinkHandled =
+			handleDeeplinkActionData(context, deeplink, mapOf(Pair("remote_config", remoteConfigUtils)))
+
+		if (isDeeplinkHandled) DeeplinkAnalytics.trackDeeplinkEvent(DeeplinkEventName.DEEPLINK_HANDLED, deeplink)
+		else DeeplinkAnalytics.trackDeeplinkFailure(context, deeplink, DeeplinkErrorType.IN_APP_LINK_UNSUPPORTED)
 	}
 
 	private fun ignoreDeeplink(context: Context, model: QDBaseModel?): Boolean {

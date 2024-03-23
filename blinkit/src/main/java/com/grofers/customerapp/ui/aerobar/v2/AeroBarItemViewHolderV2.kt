@@ -7,9 +7,9 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import androidx.core.content.res.ResourcesCompat
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants.EVENT_NAME
-import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants.ID
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsEvent
 import com.blinkit.blinkitCommonsKit.tracking.Constants.CLICK_SOURCE
+import com.blinkit.blinkitCommonsKit.utils.ViewUtils
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.grofers.blinkitanalytics.InteractionAnalytics.trackClick
 import com.grofers.blinkitanalytics.events.models.EventConstants.Key.Global.AEROBAR_ID
@@ -53,7 +53,6 @@ import com.zomato.ui.atomiclib.utils.setImageDataWithVisibility
 import com.zomato.ui.atomiclib.utils.setMargin
 import com.zomato.ui.atomiclib.utils.setTalkbackText
 import com.zomato.ui.atomiclib.utils.setTextDataWithMarkdown
-import payments.zomato.ui.android.utils.ViewUtils
 
 class AeroBarItemViewHolderV2(private val root: View) {
 
@@ -134,7 +133,8 @@ class AeroBarItemViewHolderV2(private val root: View) {
 				compoundButtonContainer,
 				bgColor,
 				root.resources.getDimensionPixelOffset(spacing6).toFloat(),
-				borderColor
+				borderColor,
+				ResourceUtils.getDimensionPixelOffset(R.dimen.sushi_spacing_pico)
 			)
 			setTextView(
 				compoundButtonTitle, data.compoundBtnActionTitleData, ZTextViewType.SEMIBOLD_200

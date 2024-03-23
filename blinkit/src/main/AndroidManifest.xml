@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-	xmlns:tools="http://schemas.android.com/tools"
-	package="com.grofers.customerapp">
+	xmlns:tools="http://schemas.android.com/tools">
 
 	<permission
 		android:name="${applicationId}.permission.C2D_MESSAGE"
@@ -149,18 +148,22 @@
 				<data android:host="*.grofers.com"/>
 				<data android:host="*.blinkit.com"/>
 				<data android:path="/"/>
+				<data android:path="/s"/>
+				<data android:path="/dc"/>
+				<data android:path="/mobile"/>
 				<data android:path="${PLACEHOLDER_LIT}"/>
 				<data android:path="${PLACEHOLDER_PAAN}"/>
-				<data android:pathPrefix="/cln"/>
-				<data android:pathPrefix="/s"/>
-				<data android:pathPrefix="/brand"/>
-				<data android:pathPrefix="/recipe"/>
-				<data android:pathPrefix="/usecase"/>
-				<data android:pathPrefix="/prn"/>
-				<data android:pathPrefix="/cn"/>
 				<data android:pathPrefix="/cart"/>
-				<data android:pathPrefix="/dc"/>
-				<data android:pathPrefix="/mobile"/>
+				<data android:pathPrefix="/s/"/>
+				<data android:pathPrefix="/brand/"/>
+				<data android:pathPrefix="/store/"/>
+				<data android:pathPrefix="/recipe/"/>
+				<data android:pathPrefix="/usecase/"/>
+				<data android:pathPrefix="/prn/"/>
+				<data android:pathPrefix="/cln/"/>
+				<data android:pathPrefix="/cn/"/>
+				<data android:pathPrefix="/dc/"/>
+				<data android:pathPrefix="/mobile/"/>
 			</intent-filter>
 
 			<!-- Appsflyer App Links -->
@@ -384,12 +387,6 @@
 			android:value="1"
 			tools:replace="android:value"/>
 		<meta-data
-			android:name="CLEVERTAP_XIAOMI_APP_KEY"
-			android:value="@string/xiaomi_app_key"/>
-		<meta-data
-			android:name="CLEVERTAP_XIAOMI_APP_ID"
-			android:value="@string/xiaomi_app_id"/>
-		<meta-data
 			android:name="CLEVERTAP_NOTIFICATION_ICON"
 			android:value="app_logo"/>
 		<meta-data
@@ -409,6 +406,12 @@
 				<action android:name="com.android.vending.INSTALL_REFERRER"/>
 			</intent-filter>
 		</receiver>
+
+		<service
+			android:name="com.clevertap.android.sdk.pushnotification.amp.CTBackgroundJobService"
+			android:enabled="false"
+			android:exported="false"
+			tools:ignore="MissingClass"/>
 
 		<!-- Otherwise, the default initializer will still run, wiping out your custom initialization and its HiltWorkerFactory -->
 		<provider
