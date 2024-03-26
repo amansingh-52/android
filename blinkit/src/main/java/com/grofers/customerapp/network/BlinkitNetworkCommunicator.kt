@@ -3,7 +3,6 @@ package com.grofers.customerapp.network
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import com.blinkit.blinkitCommonsKit.network.NetworkPreferences
 import com.blinkit.blinkitCommonsKit.network.QuickDeliveryNetworkKit
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils
@@ -15,7 +14,6 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.library.zomato.jumbo2.tables.AuthMetrics.RenewTokenFlowType
 import com.zomato.commons.common.CoreKitMainAppCommunicator
-import com.zomato.commons.network.NetworkConfig
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
@@ -49,9 +47,7 @@ object BlinkitNetworkCommunicator: CoreKitMainAppCommunicator {
 	}
 
 	override fun reInitNetworkKit() {
-		QuickDeliveryNetworkKit.init(
-			BlinkitApplication.getApplicationContext(), NetworkConfig(NetworkPreferences.create())
-		)
+		QuickDeliveryNetworkKit.init(BlinkitApplication.getApplicationContext())
 	}
 
 	override fun getAppType(): String {
