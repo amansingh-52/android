@@ -629,6 +629,7 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 	@MainThread
 	private fun initAnalyticsMainThread() {
+		Jumbo.initialize(JumboAppCommunicatorImpl(this))
 		QuickDeliveryLib.initAnalyticsMainThread()
 	}
 
@@ -775,7 +776,6 @@ class BlinkitApplication: Application(), Configuration.Provider,
 	}
 
 	private fun initJumboAndDependents() {
-		Jumbo.initialize(JumboAppCommunicatorImpl(this))
 		if (Jumbo.isSessionValid().not()) {
 			Jumbo.updateSessionId()
 			Jumbo.scheduleJumboSyncService(JUMBO_SYNC_DURATION)

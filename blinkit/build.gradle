@@ -274,7 +274,7 @@ dependencies {
 	implementation "com.zomato.kits:network-kit-release"
 	implementation "com.zomato.kits:chatsdk-release"
 	implementation "com.zomato.karma:karma-release"
-	implementation "paymentsandroidsdk:editionwallet-release"
+	implementation "com.zomato.kits:paymentkit-release"
 	implementation "com.zomato.kits:jumbo2-release"
 
 	// TrueCaller
