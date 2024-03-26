@@ -14,7 +14,6 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.FragmentActivity
 import androidx.hilt.work.HiltWorkerFactory
 import androidx.work.Configuration
-import androidx.work.WorkManager
 import com.airbnb.lottie.Lottie
 import com.airbnb.lottie.LottieConfig
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
@@ -122,7 +121,6 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
-import com.grofers.customerapp.utils.Utils.getWorkManagerInitializationExceptionHandler
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
@@ -647,7 +645,8 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 		runBlocking {
 			val functionList = mutableListOf<suspend () -> Unit>().apply {
-				add { initWorkManagerAndDependents() }
+				add { initNotifications() }
+				add { initJumboAndDependents() }
 				add { PaymentsGlobalStore.initCommunicator(PaymentSdkCommunicatorImpl()) }
 			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.toMutableList()
 
@@ -718,27 +717,13 @@ class BlinkitApplication: Application(), Configuration.Provider,
 		QuickDeliveryLib.initUserDataAndDependents(userDataModel)
 	}
 
-	override val workManagerConfiguration: Configuration =
-		Configuration.Builder().setExecutor(Dispatchers.Default.asExecutor()).setWorkerFactory(
-			EntryPoints.get(this, HiltWorkerFactoryEntryPoint::class.java).workerFactory()
-		).setInitializationExceptionHandler(
-			getWorkManagerInitializationExceptionHandler(
-				this@BlinkitApplication, ::initWorkManagerAndDependents
-			)
-		).setTaskExecutor(Dispatchers.Default.asExecutor()).build()
-
-	private fun initWorkManagerAndDependents() {
-		if (WorkManager.isInitialized().not()) {
-			WorkManager.initialize(this@BlinkitApplication, workManagerConfiguration)
-		}
-
-		runBlocking {
-			mutableListOf<suspend () -> Unit>().apply {
-				add { initNotifications() }
-				add { initJumboAndDependents() }
-			}.map { launch(Dispatchers.IO) { runCatchingWithLog { it.invoke() } } }.joinAll()
-		}
-	}
+	override val workManagerConfiguration: Configuration = Configuration
+		.Builder()
+		.setExecutor(Dispatchers.Default.asExecutor())
+		.setWorkerFactory(EntryPoints.get(this, HiltWorkerFactoryEntryPoint::class.java).workerFactory())
+		.setInitializationExceptionHandler { t -> Timber.e(t) }
+		.setTaskExecutor(Dispatchers.Default.asExecutor())
+		.build()
 
 	private fun initSplashPrefetch() {
 		splashUtils.prefetchActiveSplashAd(this)
