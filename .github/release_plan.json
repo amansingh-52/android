@@ -2,10 +2,9 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Zomato Kits Version Bump",
-			"Clevertap Xioami SDK remove",
-			"Error Tracking on Application Init",
-			"Degraded Mode Api Call Handling"
+			"Degraded Mode API Call Handling",
+			"ScreenShot Observe Event",
+			"Auto Select Z Import Address"
 		],
 		"FEED": [
 		],
@@ -20,13 +19,11 @@
 			"Print Cart Merge"
 		],
 		"POX": [
-			"ATC Support on Featured Products"  
 		],
 		"PAAS": [
-			"Individual Print Config"
 		],
 		"OTHER": [
-			"Union Assortment"
+			"Config Call on Login from any screen"
 		]
 	}
 }
