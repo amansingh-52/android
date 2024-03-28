@@ -523,4 +523,12 @@
 		<key>insufficient_inventory_toast</key>
 		<value>Sorry, we have limited quantity available for this item!</value>
 	</entry>
+	<entry>
+		<key>is_degraded_mode_enabled</key>
+		<value>false</value>
+	</entry>
+	<entry>
+		<key>use_new_cart_order_item</key>
+		<value>true</value>
+	</entry>
 </defaultsMap>

@@ -22,10 +22,6 @@ import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
-import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
-import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState
-import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger
-import com.blinkit.blinkitCommonsKit.utils.apprefresh.models.AppRefreshData
 import com.blinkit.blinkitCommonsKit.utils.extensions.FragmentStackMethod.REPLACE
 import com.blinkit.blinkitCommonsKit.utils.extensions.enumValueOrNull
 import com.blinkit.blinkitCommonsKit.utils.extensions.getQueryParams
@@ -239,8 +235,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 					BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()
 					BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
 						UserModel(
-							verification.user?.id.toString(),
-							_androidId = DeviceInfo.getAndroidId()
+							verification.user?.id.toString(), _androidId = DeviceInfo.getAndroidId()
 						)
 					)
 					trackLoginSuccessful(EventConstants.Key.Login.OTP)
@@ -281,7 +276,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 			intent.putExtra(
 				CommonLib.BundleConstants.FETCH_CONFIG_STATE, when (loginArgumentsModel.source) {
 					LoginEntrySource.APP_LAUNCH -> FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
-					else -> FetchConfigState.PROFILE_LOGIN
+					else -> FetchConfigState.LOGIN
 				}
 			)
 			setResult(RESULT_OK, intent)
@@ -430,19 +425,15 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 				DeviceInfo.setUserAttributes(it.userAttributes)
 				BaseFcmService.initFcm(this, true)
 				saveUserDataInSharedPreferences(it)
-				if (loginArgumentsModel.source == LoginEntrySource.ACCESS_TOKEN) {
-					AppRefreshHelper.triggerAppRefresh(
-						AppRefreshTrigger.ACCESS_TOKEN_REFRESH, AppRefreshData(AppRefreshState.TRIGGERED)
-					)
-				}
 				BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()
 				BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
 					UserModel(
-						it.user?.id.toString(),
-						_androidId = DeviceInfo.getAndroidId()
+						it.user?.id.toString(), _androidId = DeviceInfo.getAndroidId()
 					)
 				)
-				QuickDeliveryLib.refreshAccessToken(it.accessToken ?: "")
+				QuickDeliveryLib.refreshAccessToken(
+					accessToken = it.accessToken.orEmpty(), shouldTriggerAppRefresh = false
+				)
 				it.user?.let { user ->
 					UserDetailsHelper.initUserDetails(
 						UserDetails(
@@ -460,7 +451,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 					putExtra(
 						CommonLib.BundleConstants.FETCH_CONFIG_STATE, when (loginArgumentsModel.source) {
 							LoginEntrySource.APP_LAUNCH -> FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
-							else -> FetchConfigState.PROFILE_LOGIN
+							else -> FetchConfigState.LOGIN
 						}
 					)
 

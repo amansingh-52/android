@@ -20,18 +20,18 @@ import timber.log.Timber
 
 object DeeplinkAnalytics {
 
+	var sourceDeeplink: String? = null
+		private set(value) {
+			field = value
+			BlinkitAnalyticsLibCommunicatorImpl.onSessionAttributesChanged(SessionLaunchModel(value))
+		}
+
 	private var sessionDeeplinkEvent: DeeplinkEvent? = null
 		set(value) {
 			field = value
 			sourceDeeplink = sessionDeeplinkEvent?.sourceDeeplink
 
 			trackDeeplinkEvent(DeeplinkEventName.DEEPLINK_RECEIVED)
-		}
-
-	private var sourceDeeplink: String? = null
-		set(value) {
-			field = value
-			BlinkitAnalyticsLibCommunicatorImpl.onSessionAttributesChanged(SessionLaunchModel(value))
 		}
 
 	fun init(activity: Activity) {

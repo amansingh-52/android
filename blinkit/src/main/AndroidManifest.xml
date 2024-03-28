@@ -63,6 +63,8 @@
 	<uses-permission android:name="android.permission.READ_MEDIA_AUDIO"/>
 	<uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
 	<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+	<!-- New permissions for Android 14 -->
+	<uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE" />
 	<!-- Required to maintain app compatibility. -->
 	<uses-permission
 		android:name="android.permission.READ_EXTERNAL_STORAGE"
