@@ -25,6 +25,8 @@ import com.google.gson.Gson
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarHelperV2
 import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarData
+import com.grofers.customerapp.ui.screens.home.interfaces.IConfigCallVM
+import com.grofers.customerapp.ui.screens.home.repository.HomeRepository
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
@@ -39,7 +41,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider {
+class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider, IConfigCallVM {
 
 	val showAerobarEventV2: MutableLiveData<Triple<Boolean, Boolean, Boolean>> = MutableLiveData()
 	val showAerobarEvent = SingleLiveEvent<Pair<Boolean, Boolean>>()
@@ -69,12 +71,18 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider 
 	private var missingLocationPermissionPromptData: MissingLocationPermissionPromptData? = null
 	private var isLocationRequestedInThisSession = false
 
-	suspend fun fetchNearestAddress(
-		fetchConfigState: FetchConfigState
-	) {
-		ConfigCall.fetchConfigAndTriggerRefresh(
-			fetchConfigState = fetchConfigState
-		)
+	override fun fetchPrimaryConfigAndPages(fetchConfigState: FetchConfigState, selectedAddress: Address?) {
+		viewModelScope.launch {
+			ConfigCall.fetchConfigAndPages(
+				fetchConfigState = fetchConfigState, selectedAddress = selectedAddress
+			)
+		}
+	}
+
+	override fun prefetchPages() {
+		viewModelScope.launch(exceptionHandlerForLogger) {
+			ConfigCall.prefetchPages()
+		}
 	}
 
 	fun fetchReferralPopup() {
@@ -230,7 +238,7 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider 
 		_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.ERROR(getScreenType(), {
 			setLoadingOverlay()
 			viewModelScope.launch {
-				ConfigCall.fetchConfigAndTriggerRefresh(fetchConfigState)
+				ConfigCall.fetchConfigAndPages(fetchConfigState)
 			}
 		}))
 	}
@@ -253,17 +261,6 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider 
 						aerobarDataApiResponse.data?.aeroBarList, 0
 					), aerobarDataApiResponse.data?.pollingInterval
 				)
-			)
-		}
-	}
-
-	fun fetchConfigAndTriggerRefresh(
-		fetchConfigState: FetchConfigState,
-		selectedAddress: Address?,
-	) {
-		viewModelScope.launch {
-			ConfigCall.fetchConfigAndTriggerRefresh(
-				fetchConfigState = fetchConfigState, selectedAddress = selectedAddress
 			)
 		}
 	}

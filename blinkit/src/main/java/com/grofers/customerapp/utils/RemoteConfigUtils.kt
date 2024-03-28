@@ -267,5 +267,6 @@ class RemoteConfigUtils {
 		const val SHOULD_TRIGGER_WEB_VIEW_FALLBACK_FOR_SUPPORT = "should_trigger_web_view_fallback_for_support"
 		const val MAX_NETWORK_RETRY_THROTTLE_DELAY = "max_network_retry_throttle_delay"
 		const val NETWORK_RETRY_THROTTLE_TIME_MULTIPLIER = "network_retry_throttle_time_multiplier"
+		const val IS_DEGRADED_MODE_ENABLED = "is_degraded_mode_enabled"
 	}
 }

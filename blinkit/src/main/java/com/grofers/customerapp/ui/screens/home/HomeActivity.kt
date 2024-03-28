@@ -14,7 +14,6 @@ import androidx.activity.result.contract.ActivityResultContracts.StartActivityFo
 import androidx.activity.viewModels
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import com.appsflyer.AppsFlyerLib
 import com.appsflyer.deeplink.DeepLink
@@ -75,18 +74,15 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.dismissAllDialogs
 import com.blinkit.blinkitCommonsKit.utils.extensions.doForAllStartedStateFragments
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.getSerializable
-import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.blinkit.blinkitCommonsKit.utils.extensions.showStatusAndNavigationBars
 import com.blinkit.blinkitCommonsKit.utils.helpers.DeviceDetailsHelper
 import com.blinkit.blinkitCommonsKit.utils.helpers.OverlayMediaHandler
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
-import com.blinkit.commonWidgetizedUiKit.constants.CwConstants
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.CwToolbarConfig
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.style.CwToolbarStyle
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.style.constants.ToolbarType
-import com.blinkit.commonWidgetizedUiKit.ui.view.fragment.CwFragment
 import com.blinkit.commonWidgetizedUiKit.ui.view.interfaces.PageIdProvider
 import com.blinkit.commonWidgetizedUiKit.ui.view.pagelevel.interfaces.ICwPageLevelComponents
 import com.blinkit.commonWidgetizedUiKit.ui.view.pagelevel.toolbar.extensions.setStatusBarType
@@ -136,6 +132,10 @@ import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
 import com.grofers.customerapp.ui.screens.address.invalidaddress.InvalidAddressBottomSheet
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
+import com.grofers.customerapp.ui.screens.home.helpers.ConfigCallHelper
+import com.grofers.customerapp.ui.screens.home.helpers.FeedSetupHelper
+import com.grofers.customerapp.ui.screens.home.helpers.HomeAerobarHelper
+import com.grofers.customerapp.ui.screens.home.interfaces.ConfigCallsHandler
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.interfaces.ILoginInteractor
 import com.grofers.customerapp.ui.screens.login.interfaces.ILogoutInteractor
@@ -153,7 +153,6 @@ import com.grofers.customerapp.utils.Utils
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.Constants
-import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.config.constants.FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
 import com.grofers.quickdelivery.config.constants.FetchConfigState.AUTO_SELECT_NEAREST_ADDRESS
@@ -189,7 +188,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	GenericActionsCallback, SplashListener, IPermissionRequestHandler, PageRenderingLifecycleCallback,
 	ICwPageLevelComponents, PageIdProvider, ILoadingStateNotifier, AppUpdateListener by InAppUpdateAnalyticsHelper(),
 	BackPressPropagator, AeroBarApiDataCommunicatorV2, AeroBarCommunicatorV2, AeroBarObservableV2,
-	DialogLifecycleObserver, IOverlayMediaHandler by OverlayMediaHandler() {
+	DialogLifecycleObserver, IOverlayMediaHandler by OverlayMediaHandler(), ConfigCallsHandler {
 
 	@Inject
 	lateinit var inAppUpdateUtils: InAppUpdateUtils
@@ -208,7 +207,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(this,
+	override val permissionRequester = BasePermissionRequester(
+		this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -216,6 +216,10 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private var processedDeeplink: String? = null
 
 	private val homeViewModel by viewModels<HomeViewModel>()
+
+	private val feedSetupHelper by lazy { FeedSetupHelper(this, binding.fragmentContainer.id) }
+
+	private val configCallHelper by lazy { ConfigCallHelper(this, homeViewModel) }
 
 	private val viewCacheDataList by lazy {
 		listOf(
@@ -264,7 +268,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 	private fun resetConfigs() {
 		QuickDeliveryLib.stackManager.registerDefaultActivity(this)
-		ConfigCall.invalidate()
+		configCallHelper.invalidate()
 	}
 
 	private fun checkForDeeplink(savedInstanceState: Bundle?) {
@@ -307,26 +311,24 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 						lat = location.latitude, lon = location.longitude
 					)
 				)
-				fetchFeedAndConfigs(successState, selectedAddress)
+
+				configCallHelper.fetchConfigAndPages(successState, selectedAddress)
 			}
 
 			override fun showLoader() {
-				if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity) && shouldShowLoaderBeforeLoginScreen(
-						successState
-					)
-				) {
-					homeViewModel.setLoadingOverlay()
+				if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
+					this@HomeActivity.showLoader(successState)
 				}
 			}
 
 			override fun hideLoader() {
 				if (!CommonUtils.checkIfActivityIsDestroyed(this@HomeActivity)) {
-					homeViewModel.removeOverlay()
+					this@HomeActivity.hideLoader()
 				}
 			}
 
 			override fun failed() {
-				fetchFeedAndConfigs(failureState, null)
+				configCallHelper.fetchConfigAndPages(failureState)
 			}
 		}
 	}
@@ -353,7 +355,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 		when {
 			LocationHelper.isPreviousLatLonPresent() -> {
-				fetchFeedAndConfigs(fetchConfigState, null)
+				configCallHelper.fetchConfigAndPages(fetchConfigState)
 			}
 
 			LocationHelper.canFetchDeviceLocation() -> {
@@ -400,6 +402,16 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	override fun onRestart() {
 		super.onRestart()
 		splashUtils.stopSplash(binding.splash, isFeedShown)
+	}
+
+	override fun showLoader(fetchConfigState: FetchConfigState) {
+		if (shouldShowLoaderBeforeLoginScreen(fetchConfigState)) {
+			homeViewModel.setLoadingOverlay()
+		}
+	}
+
+	override fun hideLoader() {
+		homeViewModel.removeOverlay()
 	}
 
 	private fun registerReceivers() {
@@ -501,10 +513,15 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private fun handleNativeDeeplink() {
 		if (isInStartedState() && LocationHelper.isPreviousLatLonPresent()) {
 			GlobalAppStore.getStore().dispatch(AppsFlyerDeeplinkAction.ClearState)
-			DeeplinkHelper.openNativeDeeplink(this, processedDeeplink, remoteConfigUtils)
-			processedDeeplink = null
-			intentDeeplink = null
+			val isDeeplinkHandled = DeeplinkHelper.openAppStartDeeplink(this, processedDeeplink, remoteConfigUtils)
+			feedSetupHelper.setupFeed(isDeeplinkHandled.not(), configCallHelper) { processedDeeplink }
+			resetDeeplink()
 		}
+	}
+
+	private fun resetDeeplink() {
+		processedDeeplink = null
+		intentDeeplink = null
 	}
 
 	override fun onLogoutSuccessful(fetchConfigState: FetchConfigState) {
@@ -512,26 +529,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun refreshConfig(fetchConfigState: FetchConfigState) {
-		intentDeeplink = null
-		processedDeeplink = null
-		fetchFeedAndConfigs(fetchConfigState, null)
-	}
-
-	private fun setupFeed(fetchConfigState: FetchConfigState) {
-		binding.shimmerBackground.visibility = View.GONE
-		if (supportFragmentManager.findFragmentByTag(TAG_FEED_FRAGMENT) == null) {
-			lifecycleScope.launchWhenResumed {
-				supportFragmentManager.openFragment(
-					CwFragment.newInstance(
-						CwFragment.getModel(
-							apiParams = ApiParams(url = CwConstants.Api.FEED_PATH, showLoader = false)
-						), false
-					), binding.fragmentContainer.id, tag = TAG_FEED_FRAGMENT
-				)
-			}
-		} else {
-			homeViewModel.triggerAppRefresh(fetchConfigState)
-		}
+		resetDeeplink()
+		configCallHelper.fetchConfigAndPages(fetchConfigState)
 	}
 
 	private fun setUpViews() {
@@ -545,6 +544,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun setUpObservers() {
+		configCallHelper.setupConfigFlowObservers()
+
 		homeViewModel.aerobarsData.observe(this) { data ->
 			data?.let { (aerobarList, pollingInterval) ->
 				aeroBarApiDataCommunicatorV2?.pushApiDataToAerobar(
@@ -559,22 +560,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				}
 				else -> {
 					binding.shimmerBackground.visibility = View.GONE
-				}
-			}
-		}
-
-		lifecycleScope.launch {
-			ConfigCall.primaryConfigFlow.collectLatest {
-				when (it) {
-					is PrimaryCallRequestModel.Success -> {
-						if (it.response.isServiceArea) {
-							redirectToHome(it)
-						}
-					}
-					is PrimaryCallRequestModel.Failure -> {
-						homeViewModel.setConfigLoadingErrorOverlay(it.fetchConfigState)
-					}
-					else -> {}
 				}
 			}
 		}
@@ -602,18 +587,14 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 		lifecycleScope.launch {
 			AddressUtils.getAppAddressRefreshFlow().collectLatest {
-				if (canFetchConfig() && shouldShowLoaderBeforeLoginScreen(it.fetchConfigState)) {
-					homeViewModel.setLoadingOverlay()
-				}
+				showLoader(it.fetchConfigState)
 			}
 		}
 
 		lifecycleScope.launch {
 			AddressUtils.getAutoSelectNearestAddressFlow().collectLatest {
 				when (it) {
-					AUTO_SELECT_NEAREST_ADDRESS -> {
-						homeViewModel.fetchNearestAddress(it)
-					}
+					AUTO_SELECT_NEAREST_ADDRESS -> configCallHelper.fetchConfigAndPages(it)
 					else -> {}
 				}
 			}
@@ -677,14 +658,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			}
 		}
 
-		//Please Do not change this to lambda expression "https://stackoverflow.com/questions/47025233/android-lifecycle-library-cannot-add-the-same-observer-with-different-lifecycle"
-		ConfigCall.secondaryConfigLD.observe(this, object: Observer<Pair<SecondaryConfigResponse?, FetchConfigState>?> {
-			override fun onChanged(t: Pair<SecondaryConfigResponse?, FetchConfigState>?) {
-				ProfileBanner.referralProperties = t?.first?.referralProperties
-				splashUtils.handleSplashAdsData(t?.first?.splashAds)
-			}
-		})
-
 		homeViewModel.fetchApiLiveData.observe(this) { ActionManager.performActions(this, it?.actions) }
 	}
 
@@ -729,20 +702,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			FetchConfigState.IN_SESSION_LOCATION_FETCH
 		) || !PreferencesManager.getBoolean(
 			CommonLib.SharedPrefsKeys.SHOW_ONBOARDING, true
-		) || LoginSignUpUtils.isUserLoggedIn()
-	}
-
-	private fun fetchFeedAndConfigs(
-		fetchConfigState: FetchConfigState,
-		selectedAddress: Address?,
-		showLoader: Boolean = true,
-	) {
-		if (canFetchConfig()) {
-			if (showLoader && shouldShowLoaderBeforeLoginScreen(fetchConfigState)) {
-				homeViewModel.setLoadingOverlay()
-			}
-			homeViewModel.fetchConfigAndTriggerRefresh(fetchConfigState, selectedAddress)
-		}
+		) || LoginSignUpUtils.isUserLoggedIn() || intentDeeplink.isNullOrEmpty().not()
 	}
 
 	override fun startActivityLogin(
@@ -754,8 +714,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 		if (isLoginScreenDeeplink()) {
 			paramsDeeplink = processedDeeplink
-			processedDeeplink = null
-			intentDeeplink = null
+			resetDeeplink()
 			intent.action = null
 			intent.data = null
 		}
@@ -791,7 +750,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			Utils.putAttributeInAppLaunchTraces(
 				PerformanceTraceAttributes.LOCATION_FETCH_TYPE, LocationFetchType.SESSION_LAST_LOCATION.name
 			)
-			fetchFeedAndConfigs(FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION, null)
+			configCallHelper.fetchConfigAndPages(FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION)
 		}
 	}
 
@@ -819,18 +778,43 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		BlinkitAnalyticsLibCommunicatorImpl.onCartAttributesChanged(CartDataProvider.getCartId())
 	}
 
+	override fun handlePrimaryConfigResponse(primaryCallData: PrimaryCallRequestModel) {
+
+		when (primaryCallData) {
+			is PrimaryCallRequestModel.Success -> redirectToHome(primaryCallData)
+			is PrimaryCallRequestModel.Failure -> homeViewModel.setConfigLoadingErrorOverlay(primaryCallData.fetchConfigState)
+			else -> {}
+		}
+	}
+
+	override fun handleSecondaryConfigResponse(secondaryConfigData: SecondaryConfigResponse) {
+		ProfileBanner.referralProperties = secondaryConfigData.referralProperties
+		splashUtils.handleSplashAdsData(secondaryConfigData.splashAds)
+	}
+
 	private fun redirectToHome(primaryCallSuccessData: PrimaryCallRequestModel.Success) {
+
 		val response = primaryCallSuccessData.response
 		val configState = primaryCallSuccessData.fetchConfigState
+
 		updateAutoSelectedAddress(response)
 		checkAndShowSearchAddressBottomSheet(configState, response.nearestAddresses)
-		setupFeed(configState)
+		setupFeedOrRefreshApp(configState)
 		HomeAerobarHelper.setupAerobar(this, response)
 		fetchReferralActions()
 		// Please don't change the order of checkForUpdates & handleNativeDeeplink
 		checkForUpdates(response)
 		handleNativeDeeplink()
 		setAvailableAppUpdateVersionCode(response)
+	}
+
+	private fun setupFeedOrRefreshApp(fetchConfigState: FetchConfigState) {
+		binding.shimmerBackground.visibility = View.GONE
+
+		if (supportFragmentManager.findFragmentByTag(TAG_FEED_FRAGMENT) == null && feedSetupHelper.feedSetupJob == null) feedSetupHelper.setupFeed(
+			configCallHelper = configCallHelper
+		) { processedDeeplink }
+		else homeViewModel.triggerAppRefresh(fetchConfigState)
 	}
 
 	private fun checkAndShowSearchAddressBottomSheet(
@@ -901,8 +885,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	override fun getContainerIdForAeroBar() = R.id.aerobar_container
-
-	private fun canFetchConfig() = LocationHelper.isPreviousLatLonPresent()
 
 	private fun startAddressOnboardingFlow() {
 		binding.shimmerBackground.visibility = View.VISIBLE
@@ -1134,7 +1116,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 	companion object {
 
-		private const val TAG_FEED_FRAGMENT = "feed_fragment"
+		const val TAG_FEED_FRAGMENT = "feed_fragment"
 		private const val SEARCH_ADDRESS_BOTTOM_SHEET_TAG = "SearchAddressBottomSheet"
 	}
 

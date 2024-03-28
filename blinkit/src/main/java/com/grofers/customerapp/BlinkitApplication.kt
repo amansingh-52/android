@@ -44,7 +44,9 @@ import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource.DEFAULT_SCREEN
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
+import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues
 import com.blinkit.blinkitCommonsKit.network.interceptor.ImageInterceptor
+import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil.ERROR_TRACKING_KEYS
@@ -83,6 +85,7 @@ import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
 import com.grofers.customerapp.analyticsclient.rudder.RudderClient
 import com.grofers.customerapp.appupdate.InAppUpdateUtils
 import com.grofers.customerapp.base.DeeplinkHelper
+import com.grofers.customerapp.base.DeeplinkHelper.isSourceDeeplinkDegraded
 import com.grofers.customerapp.base.deeplink.analytics.DeeplinkAnalytics
 import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkErrorType
 import com.grofers.customerapp.base.fcm.BaseFcmService
@@ -124,6 +127,7 @@ import com.grofers.customerapp.utils.AppIconUtil
 import com.grofers.customerapp.utils.AppStartListenersHelper
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.customerapp.utils.RemoteConfigUtils.Parameters.IS_DEGRADED_MODE_ENABLED
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
 import com.grofers.quickdelivery.base.cart.CartDataProvider
@@ -579,6 +583,10 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 			override fun addAppStartListeners() {
 				AppStartListenersHelper.init()
 			}
+
+			override fun isDegradedAppLaunch(): Boolean = (remoteConfigUtils
+				.getConfigJsonString(IS_DEGRADED_MODE_ENABLED)
+				.toBoolean() && KeyValueCacheUtils.getAppEntrySource() == HeaderValues.ENTRY_SOURCE_EXTERNAL) || isSourceDeeplinkDegraded()
 		}
 	}
 

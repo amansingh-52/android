@@ -65,7 +65,7 @@ object AppStartListenersHelper: CoroutineScope by ProcessLifecycleOwner.get().li
 						)
 					)
 					QuickDeliveryLib.quickDeliverySDKCallback.onAddressChanged()
-					ConfigCall.fetchConfigAndTriggerRefresh(it.fetchConfigState, it.selectedAddress)
+					ConfigCall.fetchConfigAndPages(it.fetchConfigState, it.selectedAddress)
 				}
 			}
 		}
