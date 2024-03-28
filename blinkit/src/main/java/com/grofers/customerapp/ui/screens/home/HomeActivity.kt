@@ -68,10 +68,6 @@ import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils.getQueryParameterSafely
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
-import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppRefresh
-import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
-import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState.LOADING
-import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger.MANUAL_LOCATION_CHANGE
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.OPEN_LOGIN
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.SESSION_LOCATION_REFRESH
 import com.blinkit.blinkitCommonsKit.utils.enums.NotificationPermissionState
@@ -117,7 +113,6 @@ import com.grofers.customerapp.common.CommonLib.BundleConstants
 import com.grofers.customerapp.common.CommonLib.BundleConstants.POST_LOGIN_ACTIONS
 import com.grofers.customerapp.common.CommonLib.SharedPrefsKeys.APP_LAUNCH_TO_FEED_RENDER_COUNT
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
-import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.isAppFlyersLink
@@ -162,7 +157,7 @@ import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.config.constants.FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
 import com.grofers.quickdelivery.config.constants.FetchConfigState.AUTO_SELECT_NEAREST_ADDRESS
-import com.grofers.quickdelivery.config.constants.FetchConfigState.PROFILE_LOGIN
+import com.grofers.quickdelivery.config.models.PrimaryCallRequestModel
 import com.grofers.quickdelivery.config.response.PrimaryConfigResponse
 import com.grofers.quickdelivery.config.response.SecondaryConfigResponse
 import com.grofers.quickdelivery.init.QuickDeliveryLib
@@ -185,7 +180,6 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import timber.log.Timber
-import java.net.URLDecoder
 import java.util.UUID
 import javax.inject.Inject
 
@@ -214,8 +208,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(
-		this,
+	override val permissionRequester = BasePermissionRequester(this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -572,11 +565,16 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 		lifecycleScope.launch {
 			ConfigCall.primaryConfigFlow.collectLatest {
-				it?.let {
-					when (it.first.isServiceArea) {
-						false -> handleNonServiceableCase()
-						else -> redirectToHome(it)
+				when (it) {
+					is PrimaryCallRequestModel.Success -> {
+						if (it.response.isServiceArea) {
+							redirectToHome(it)
+						}
 					}
+					is PrimaryCallRequestModel.Failure -> {
+						homeViewModel.setConfigLoadingErrorOverlay(it.fetchConfigState)
+					}
+					else -> {}
 				}
 			}
 		}
@@ -604,16 +602,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 		lifecycleScope.launch {
 			AddressUtils.getAppAddressRefreshFlow().collectLatest {
-				AppRefreshHelper.triggerAppRefresh(
-					MANUAL_LOCATION_CHANGE, LocationAndAddressAppRefresh(
-						AddressAndLocationHelper.getSelectedAppLocation(),
-						AddressAndLocationHelper.getCurrentAddress(),
-						LOADING,
-						pageId = it.pageId,
-					)
-				)
-				QuickDeliveryLib.quickDeliverySDKCallback.onAddressChanged()
-				fetchFeedAndConfigs(it.fetchConfigState, it.selectedAddress, true)
+				if (canFetchConfig() && shouldShowLoaderBeforeLoginScreen(it.fetchConfigState)) {
+					homeViewModel.setLoadingOverlay()
+				}
 			}
 		}
 
@@ -697,12 +688,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		homeViewModel.fetchApiLiveData.observe(this) { ActionManager.performActions(this, it?.actions) }
 	}
 
-	private fun handleNonServiceableCase() {
-		DeeplinkHelper.handleDeeplinkActionData(
-			this, BlinkitPageConstant.NON_SERVICEABLE.toDeeplink()
-		)
-	}
-
 	private fun performActions(actionList: List<ActionItemData>) {
 		this.runSafely { actionList.forEach { it.actionIdentifier = pageId } }
 		BlinkitCommonsKitInit.blinkitCommonsKitCallback.performActions(this, actionList)
@@ -739,7 +724,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		// check for loader visibility only for app launch cases
 		return fetchConfigState in listOf(
 			FetchConfigState.MANUAL_LOCATION_UPDATE,
-			FetchConfigState.PROFILE_LOGIN,
+			FetchConfigState.LOGIN,
 			FetchConfigState.LOGOUT,
 			FetchConfigState.IN_SESSION_LOCATION_FETCH
 		) || !PreferencesManager.getBoolean(
@@ -756,9 +741,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			if (showLoader && shouldShowLoaderBeforeLoginScreen(fetchConfigState)) {
 				homeViewModel.setLoadingOverlay()
 			}
-			homeViewModel.fetchFeedAndConfigs(
-				fetchConfigState, selectedAddress
-			)
+			homeViewModel.fetchConfigAndTriggerRefresh(fetchConfigState, selectedAddress)
 		}
 	}
 
@@ -836,16 +819,18 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		BlinkitAnalyticsLibCommunicatorImpl.onCartAttributesChanged(CartDataProvider.getCartId())
 	}
 
-	private fun redirectToHome(refreshConfigData: Pair<PrimaryConfigResponse, FetchConfigState>) {
-		updateAutoSelectedAddress(refreshConfigData.first)
-		checkAndShowSearchAddressBottomSheet(refreshConfigData.second, refreshConfigData.first.nearestAddresses)
-		setupFeed(refreshConfigData.second)
-		HomeAerobarHelper.setupAerobar(this, refreshConfigData.first)
+	private fun redirectToHome(primaryCallSuccessData: PrimaryCallRequestModel.Success) {
+		val response = primaryCallSuccessData.response
+		val configState = primaryCallSuccessData.fetchConfigState
+		updateAutoSelectedAddress(response)
+		checkAndShowSearchAddressBottomSheet(configState, response.nearestAddresses)
+		setupFeed(configState)
+		HomeAerobarHelper.setupAerobar(this, response)
 		fetchReferralActions()
 		// Please don't change the order of checkForUpdates & handleNativeDeeplink
-		checkForUpdates(refreshConfigData.first)
+		checkForUpdates(response)
 		handleNativeDeeplink()
-		setAvailableAppUpdateVersionCode(refreshConfigData.first)
+		setAvailableAppUpdateVersionCode(response)
 	}
 
 	private fun checkAndShowSearchAddressBottomSheet(
@@ -1034,15 +1019,14 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		when (resultCode) {
 			ActivityLogin.CODE_FINISH -> finish()
 			ActivityLogin.RESULT_LOGIN_SUCCESS -> {
-				val fetchConfigState =
-					intent?.extras?.get(BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
-						?: APP_LAUNCH_WITH_ONBOARDING_LOGIN
+				val fetchConfigState = intent?.extras?.get(BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
+					?: APP_LAUNCH_WITH_ONBOARDING_LOGIN
 				onLoginSuccess(data?.extras, fetchConfigState)
 			}
 
 			ProfileActivity.RESULT_LOGIN_SUCCESSFUL -> {
-				val fetchConfigState = data?.extras?.get(BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
-					?: PROFILE_LOGIN
+				val fetchConfigState =
+					data?.extras?.get(BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState ?: FetchConfigState.LOGIN
 				onLoginSuccess(data?.extras, fetchConfigState)
 			}
 			ProfileActivity.RESULT_LOGOUT_SUCCESSFUL -> {

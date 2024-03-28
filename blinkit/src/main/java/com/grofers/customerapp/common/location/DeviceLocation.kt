@@ -29,7 +29,6 @@ import com.google.android.gms.location.LocationSettingsStatusCodes
 import com.google.android.gms.location.SettingsClient
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.common.EventConstants
-import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.models.LocationConfigs
 import com.grofers.customerapp.common.location.utils.SSIDLocationUtils
 import com.grofers.customerapp.utils.Utils
@@ -126,6 +125,7 @@ object DeviceLocation: LocationListener {
 	 * Creates a callback for receiving location events.
 	 */
 	private fun createLocationCallback() {
+		mLocationCallback?.let { mFusedLocationClient?.removeLocationUpdates(it) }
 		mLocationCallback = object: LocationCallback() {
 			override fun onLocationResult(locationResult: LocationResult) {
 				locationFetchingFallbackJob?.cancel()

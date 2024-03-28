@@ -54,6 +54,7 @@ import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.OPEN_LOGIN
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.SESSION_LOCATION_REFRESH
+import com.blinkit.blinkitCommonsKit.utils.extensions.doOnLastActive
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.blinkit.blinkitCommonsKit.utils.helpers.AppForegroundTriggerManager
@@ -63,6 +64,8 @@ import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.AppVersion
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
+import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandler
+import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentRequestCode
 import com.blinkit.commonWidgetizedUiKit.init.CwUiKitInitializer
 import com.blinkit.droiddex.DroidDex
 import com.blinkit.network.NetworkKit
@@ -120,6 +123,7 @@ import com.grofers.customerapp.uikit.PaymentSdkCommunicatorImpl
 import com.grofers.customerapp.uikit.UIKitBridgeProviderImpl
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.AppIconUtil
+import com.grofers.customerapp.utils.AppStartListenersHelper
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.SplashUtils
@@ -445,10 +449,17 @@ class BlinkitApplication: Application(), Configuration.Provider,
 
 			override fun openLoginScreen(context: Context?, accessTokenRefresh: Boolean) {
 				val source = if (accessTokenRefresh) LoginEntrySource.ACCESS_TOKEN else LoginEntrySource.OTHERS
-				context?.startActivity(Intent(context, ActivityLogin::class.java).apply {
-					flags = Intent.FLAG_ACTIVITY_NEW_TASK
-					putExtra(CommonLib.BundleConstants.SOURCE, source)
-				})
+				try {
+					context?.doOnLastActive<IntentHandler> { intentHandler ->
+						intentHandler.intentHandlerForResult.launch(IntentRequestCode.LOGIN,
+							Intent(context, ActivityLogin::class.java).apply {
+								putExtra(CommonLib.BundleConstants.SOURCE, source)
+							})
+						true
+					}
+				} catch (e: Exception) {
+					Timber.e(e)
+				}
 			}
 
 			override fun openSupportChatScreen(
@@ -575,6 +586,14 @@ class BlinkitApplication: Application(), Configuration.Provider,
 				)
 
 			override fun isAeroBarSupported(activity: Activity?): Boolean = activity is AeroBarObservableV2
+
+			override fun saveAddress(address: Address) {
+				LocationHelper.saveAddress(address)
+			}
+
+			override fun addAppStartListeners() {
+				AppStartListenersHelper.init()
+			}
 		}
 	}
 
@@ -845,7 +864,9 @@ class BlinkitApplication: Application(), Configuration.Provider,
 	}
 
 	private fun initChat() {
-		ZCommons.initializeApp(this, ZCommonsCommunicatorImpl, ZCommonsCommunicatorImpl, ChatCoreNetworkConstants.CHAT)
+		ZCommons.initializeApp(
+			this, ZCommonsCommunicatorImpl, ZCommonsCommunicatorImpl, ChatCoreNetworkConstants.CHAT
+		)
 		ChatSdk.initialize(this, ZomatoChatSdkImpl(remoteConfigUtils.shouldTriggerWebViewFallback))
 	}
 

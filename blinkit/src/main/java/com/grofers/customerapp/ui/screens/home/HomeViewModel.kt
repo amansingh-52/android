@@ -23,7 +23,6 @@ import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigge
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.models.AppRefreshData
 import com.google.gson.Gson
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarHelperV2
 import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarData
 import com.grofers.customerapp.utils.RemoteConfigUtils
@@ -70,34 +69,12 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider 
 	private var missingLocationPermissionPromptData: MissingLocationPermissionPromptData? = null
 	private var isLocationRequestedInThisSession = false
 
-	fun fetchFeedAndConfigs(
-		fetchConfigState: FetchConfigState, selectedAddress: Address?,
-	) {
-		viewModelScope.launch(apiCoroutineContext) {
-			viewModelScope.launch(apiCoroutineContext) {
-				ConfigCall.fetchPrimaryConfigAndFeed(
-					fetchConfigState, selectedAddress
-				) { LocationHelper.saveAddress(it) }
-			}
-			viewModelScope.launch(apiCoroutineContext) {
-				ConfigCall.fetchSecondaryConfig(fetchConfigState)
-			}
-		}
-	}
-
-	fun fetchNearestAddress(
+	suspend fun fetchNearestAddress(
 		fetchConfigState: FetchConfigState
 	) {
-		viewModelScope.launch(apiCoroutineContext) {
-			viewModelScope.launch(apiCoroutineContext) {
-				ConfigCall.fetchPrimaryConfigAndFeed(
-					fetchConfigState, null
-				)
-			}
-			viewModelScope.launch(apiCoroutineContext) {
-				ConfigCall.fetchSecondaryConfig(fetchConfigState)
-			}
-		}
+		ConfigCall.fetchConfigAndTriggerRefresh(
+			fetchConfigState = fetchConfigState
+		)
 	}
 
 	fun fetchReferralPopup() {
@@ -214,7 +191,7 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider 
 					AppRefreshTrigger.LOGOUT, AppRefreshData(TRIGGERED)
 				)
 			}
-			FetchConfigState.PROFILE_LOGIN -> {
+			FetchConfigState.LOGIN -> {
 				AppRefreshHelper.triggerAppRefresh(
 					AppRefreshTrigger.ACCESS_TOKEN_REFRESH, AppRefreshData(TRIGGERED)
 				)
@@ -249,6 +226,15 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider 
 		)
 	}
 
+	fun setConfigLoadingErrorOverlay(fetchConfigState: FetchConfigState) {
+		_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.ERROR(getScreenType(), {
+			setLoadingOverlay()
+			viewModelScope.launch {
+				ConfigCall.fetchConfigAndTriggerRefresh(fetchConfigState)
+			}
+		}))
+	}
+
 	fun removeOverlay() {
 		_loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.NONE(getScreenType())
 	}
@@ -267,6 +253,17 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider 
 						aerobarDataApiResponse.data?.aeroBarList, 0
 					), aerobarDataApiResponse.data?.pollingInterval
 				)
+			)
+		}
+	}
+
+	fun fetchConfigAndTriggerRefresh(
+		fetchConfigState: FetchConfigState,
+		selectedAddress: Address?,
+	) {
+		viewModelScope.launch {
+			ConfigCall.fetchConfigAndTriggerRefresh(
+				fetchConfigState = fetchConfigState, selectedAddress = selectedAddress
 			)
 		}
 	}

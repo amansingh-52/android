@@ -10,6 +10,7 @@ import com.grofers.customerapp.databinding.ActivityNonServiceViewBinding
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.quickdelivery.base.ViewBindingActivity
 import com.grofers.quickdelivery.config.ConfigCall
+import com.grofers.quickdelivery.config.models.PrimaryCallRequestModel
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import java.io.Serializable
@@ -28,7 +29,12 @@ class NonServiceableViewActivity: ViewBindingActivity<ActivityNonServiceViewBind
 
 		lifecycleScope.launch {
 			ConfigCall.primaryConfigFlow.collectLatest {
-				if (it?.first?.isServiceArea == true) finish()
+				when (it) {
+					is PrimaryCallRequestModel.Success -> {
+						if (it.response.isServiceArea) finish()
+					}
+					else -> {}
+				}
 			}
 		}
 	}
