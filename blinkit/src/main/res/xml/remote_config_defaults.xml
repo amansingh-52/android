@@ -527,4 +527,8 @@
 		<key>is_degraded_mode_enabled</key>
 		<value>false</value>
 	</entry>
+	<entry>
+		<key>use_new_cart_order_item</key>
+		<value>true</value>
+	</entry>
 </defaultsMap>

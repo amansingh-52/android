@@ -48,13 +48,10 @@ class RemoteConfigUtils {
 	}
 
 	private fun activateRemoteConfig(onSuccessfulCallback: (() -> Unit)? = null) {
-		firebaseRemoteConfig
-			?.activate()
-			?.addOnFailureListener { e ->
+		firebaseRemoteConfig?.activate()?.addOnFailureListener { e ->
 				Timber.i("Remote Config Activation Error: ${e.message}")
 				Timber.e(e)
-			}
-			?.addOnSuccessListener {
+			}?.addOnSuccessListener {
 				Timber.i("Remote Config activated")
 				onSuccessfulCallback?.invoke()
 			}
@@ -226,13 +223,14 @@ class RemoteConfigUtils {
 			}
 		}
 
-	fun getConfigJsonLong(parameterName: String?): Long? =
-		parameterName?.let { firebaseRemoteConfig?.getLong(it) }
+	fun getConfigJsonLong(parameterName: String?): Long? = parameterName?.let { firebaseRemoteConfig?.getLong(it) }
 
 	fun isNewRuleSetEvaluatorEnabled(): Boolean =
 		firebaseRemoteConfig?.getBoolean(ENABLE_NEW_RULE_SET_EVALUATOR) ?: false
 
 	fun isAvifImageEnabled(): Boolean = firebaseRemoteConfig?.getBoolean(IS_AVIF_IMAGE_ENABLED) ?: false
+
+	fun isNewCartOrderItemEnabled(): Boolean = firebaseRemoteConfig?.getBoolean(USE_NEW_CART_ORDER_ITEM) ?: true
 
 	companion object Parameters {
 
@@ -268,5 +266,6 @@ class RemoteConfigUtils {
 		const val MAX_NETWORK_RETRY_THROTTLE_DELAY = "max_network_retry_throttle_delay"
 		const val NETWORK_RETRY_THROTTLE_TIME_MULTIPLIER = "network_retry_throttle_time_multiplier"
 		const val IS_DEGRADED_MODE_ENABLED = "is_degraded_mode_enabled"
+		const val USE_NEW_CART_ORDER_ITEM = "use_new_cart_order_item"
 	}
 }

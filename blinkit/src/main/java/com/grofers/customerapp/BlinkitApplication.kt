@@ -36,6 +36,7 @@ import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Device
 import com.blinkit.blinkitCommonsKit.base.timber.DebugTree
 import com.blinkit.blinkitCommonsKit.base.timber.LoggerTree
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
+import com.blinkit.blinkitCommonsKit.cart.models.CartItemData
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
@@ -142,7 +143,6 @@ import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.config.userstate.AppUserState
 import com.grofers.quickdelivery.init.QuickDeliveryLib
-import com.grofers.quickdelivery.service.database.cart.CartItem
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
 import com.grofers.quickdelivery.ui.pagetransformer.transformers.cart_preview.CartPreviewPageTransformer
 import com.library.zomato.jumbo2.Jumbo
@@ -493,7 +493,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				)
 			}
 
-			override fun onCartItemUpdated(items: List<CartItem>?) {
+			override fun onCartItemUpdated(items: List<CartItemData>?) {
 				CartPreviewPageTransformer.transformData(items)
 			}
 
@@ -587,6 +587,8 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 			override fun isDegradedAppLaunch(): Boolean = (remoteConfigUtils
 				.getConfigJsonString(IS_DEGRADED_MODE_ENABLED)
 				.toBoolean() && KeyValueCacheUtils.getAppEntrySource() == HeaderValues.ENTRY_SOURCE_EXTERNAL) || isSourceDeeplinkDegraded()
+
+			override fun isNewCartOrderItemEnabled(): Boolean = remoteConfigUtils.isNewCartOrderItemEnabled()
 		}
 	}
 
