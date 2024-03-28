@@ -6,10 +6,6 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.fragment.app.FragmentManager
-import androidx.work.Constraints
-import androidx.work.ListenableWorker
-import androidx.work.NetworkType
-import androidx.work.OneTimeWorkRequest
 import com.blinkit.blinkitCommonsKit.models.address.Coordinate
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.google.android.gms.maps.model.LatLng
@@ -71,14 +67,6 @@ fun Bundle.toHashMap(): HashMap<String, Any?> {
 }
 
 fun Bundle.toStringMap(): Map<String, String> = this.toHashMap().map { e -> e.key to e.value.toString() }.toMap()
-
-fun builderOneTimeRequest(clazz: Class<out ListenableWorker>): OneTimeWorkRequest {
-	return OneTimeWorkRequest.Builder(clazz).setConstraints(requiresInternet()).build()
-}
-
-private fun requiresInternet(): Constraints {
-	return Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-}
 
 fun String?.isAppFlyersLink(): Boolean {
 	if (this == null) return false

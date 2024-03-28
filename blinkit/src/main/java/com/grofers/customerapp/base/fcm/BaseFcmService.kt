@@ -10,7 +10,10 @@ import android.os.Bundle
 import android.text.TextUtils
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
+import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.google.android.gms.tasks.Task
@@ -21,7 +24,6 @@ import com.google.gson.reflect.TypeToken
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.DeeplinkException
-import com.grofers.customerapp.common.builderOneTimeRequest
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.models.notification.NotificationActions
 import com.grofers.customerapp.common.toHashMap
@@ -45,10 +47,8 @@ abstract class BaseFcmService: FirebaseMessagingService() {
 		val title = payloadMap[TITLE]
 		val message = payloadMap[MESSAGE]
 		val imageUrl = payloadMap[IMAGE_URL]
-		val summeryTitle =
-			if (payloadMap[SUMMARY_TITLE].isNullOrEmpty()) title else payloadMap[SUMMARY_TITLE]
-		val summeryText =
-			if (payloadMap[SUMMARY_TEXT].isNullOrEmpty()) message else payloadMap[SUMMARY_TEXT]
+		val summeryTitle = if (payloadMap[SUMMARY_TITLE].isNullOrEmpty()) title else payloadMap[SUMMARY_TITLE]
+		val summeryText = if (payloadMap[SUMMARY_TEXT].isNullOrEmpty()) message else payloadMap[SUMMARY_TEXT]
 		val notificationType = payloadMap[TYPE_ID]?.toIntOrNull() ?: 0
 		val notificationChannelId = payloadMap[CHANNEL_ID] ?: ""
 		val listType = object: TypeToken<List<NotificationActions?>?>() {}.type
@@ -208,11 +208,12 @@ abstract class BaseFcmService: FirebaseMessagingService() {
 						Timber.tag(FCM_TAG).i("Updating Token")
 						context?.let {
 							DeviceInfo.storeIsTokenSentToServer(false)
-							WorkManager.getInstance(it).beginUniqueWork(
-								Constants.REGISTRATION_WORKER,
-								ExistingWorkPolicy.REPLACE,
-								builderOneTimeRequest(RegistrationWorker::class.java)
-							).enqueue()
+							val workRequest = OneTimeWorkRequestBuilder<RegistrationWorker>().setConstraints(
+								Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+							).build()
+							WorkManager.getInstance(it).enqueueUniqueWork(
+								Constants.REGISTRATION_WORKER, ExistingWorkPolicy.REPLACE, workRequest
+							)
 						}
 					} else {
 						Timber.tag(FCM_TAG).i("Token Already Updated")
