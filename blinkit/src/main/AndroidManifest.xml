@@ -193,11 +193,11 @@
 		<activity-alias
 			android:name="com.grofers.customerapp.DEFAULT"
 			android:enabled="true"
-			android:targetActivity=".ui.screens.splash.SplashActivity"
+			android:exported="true"
 			android:icon="@mipmap/ic_launcher"
-			android:roundIcon="@mipmap/ic_launcher_round"
 			android:label="@string/app_name"
-			android:exported="true">
+			android:roundIcon="@mipmap/ic_launcher_round"
+			android:targetActivity=".ui.screens.splash.SplashActivity">
 
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN"/>
@@ -211,11 +211,11 @@
 		<activity-alias
 			android:name="com.grofers.customerapp.HFS"
 			android:enabled="false"
-			android:targetActivity=".ui.screens.splash.SplashActivity"
+			android:exported="true"
 			android:icon="@mipmap/ic_launcher_hfs"
-			android:roundIcon="@mipmap/ic_launcher_hfs_round"
 			android:label="@string/app_name"
-			android:exported="true">
+			android:roundIcon="@mipmap/ic_launcher_hfs_round"
+			android:targetActivity=".ui.screens.splash.SplashActivity">
 
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN"/>
@@ -229,11 +229,11 @@
 		<activity-alias
 			android:name="com.grofers.customerapp.HOLI"
 			android:enabled="false"
-			android:targetActivity=".ui.screens.splash.SplashActivity"
+			android:exported="true"
 			android:icon="@mipmap/ic_launcher_holi"
-			android:roundIcon="@mipmap/ic_launcher_holi_round"
 			android:label="@string/app_name"
-			android:exported="true">
+			android:roundIcon="@mipmap/ic_launcher_holi_round"
+			android:targetActivity=".ui.screens.splash.SplashActivity">
 
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN"/>
@@ -393,7 +393,9 @@
 			android:name="CLEVERTAP_BACKGROUND_SYNC"
 			android:value="1"/>
 
-		<meta-data android:name="CHANNEL" android:value="${PLACEHOLDER_LIT_CHANNEL}"/>
+		<meta-data
+			android:name="CHANNEL"
+			android:value="${PLACEHOLDER_LIT_CHANNEL}"/>
 
 		<meta-data
 			android:name="AmazonAPIKey"
@@ -412,18 +414,6 @@
 			android:enabled="false"
 			android:exported="false"
 			tools:ignore="MissingClass"/>
-
-		<!-- Otherwise, the default initializer will still run, wiping out your custom initialization and its HiltWorkerFactory -->
-		<provider
-			android:name="androidx.startup.InitializationProvider"
-			android:authorities="${applicationId}.androidx-startup"
-			android:exported="false"
-			tools:node="merge">
-			<meta-data
-				android:name="androidx.work.WorkManagerInitializer"
-				android:value="androidx.startup"
-				tools:node="remove"/>
-		</provider>
 	</application>
 
 </manifest>

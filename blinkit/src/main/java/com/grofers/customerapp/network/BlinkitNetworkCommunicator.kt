@@ -3,7 +3,7 @@ package com.grofers.customerapp.network
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import com.blinkit.blinkitCommonsKit.network.QuickDeliveryNetworkKit
+import com.grofers.quickdelivery.common.network.QuickDeliveryNetworkKit
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper

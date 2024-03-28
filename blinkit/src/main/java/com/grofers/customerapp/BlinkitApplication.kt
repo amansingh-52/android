@@ -14,8 +14,6 @@ import android.view.View
 import androidx.annotation.MainThread
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.FragmentActivity
-import androidx.hilt.work.HiltWorkerFactory
-import androidx.work.Configuration
 import com.airbnb.lottie.Lottie
 import com.airbnb.lottie.LottieConfig
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
@@ -163,13 +161,8 @@ import com.zomato.zimageloader.EventListener
 import com.zomato.zimageloader.GlideApp
 import com.zomato.zimageloader.NetworkClientCommunicator
 import com.zomato.zimageloader.ZImageLoader
-import dagger.hilt.EntryPoint
-import dagger.hilt.EntryPoints
-import dagger.hilt.InstallIn
 import dagger.hilt.android.HiltAndroidApp
-import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.joinAll
@@ -221,8 +214,8 @@ private const val PAYMENTS = "PAYMENTS"
 private const val DROID_LIBS_NETWORK_KIT = "DROID_LIBS_NETWORK_KIT"
 
 @HiltAndroidApp
-class BlinkitApplication: Application(), Configuration.Provider,
-	CoreKitMainAppCommunicator by BlinkitNetworkCommunicator, NetworkClientCommunicator, EventListener {
+class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNetworkCommunicator,
+	NetworkClientCommunicator, EventListener {
 
 	@Inject
 	lateinit var remoteConfigUtils: RemoteConfigUtils
@@ -236,14 +229,6 @@ class BlinkitApplication: Application(), Configuration.Provider,
 	init {
 		instance = this
 	}
-
-	override val workManagerConfiguration: Configuration = Configuration
-		.Builder()
-		.setExecutor(Dispatchers.Default.asExecutor())
-		.setWorkerFactory(EntryPoints.get(this, HiltWorkerFactoryEntryPoint::class.java).workerFactory())
-		.setInitializationExceptionHandler { t -> Timber.e(t) }
-		.setTaskExecutor(Dispatchers.Default.asExecutor())
-		.build()
 
 	override fun onCreate() {
 
@@ -949,13 +934,6 @@ class BlinkitApplication: Application(), Configuration.Provider,
 			)
 		)
 		null
-	}
-
-	@EntryPoint
-	@InstallIn(SingletonComponent::class)
-	interface HiltWorkerFactoryEntryPoint {
-
-		fun workerFactory(): HiltWorkerFactory
 	}
 
 	companion object {
