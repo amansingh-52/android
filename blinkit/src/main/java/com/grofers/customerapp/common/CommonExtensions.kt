@@ -72,14 +72,6 @@ fun Bundle.toHashMap(): HashMap<String, Any?> {
 
 fun Bundle.toStringMap(): Map<String, String> = this.toHashMap().map { e -> e.key to e.value.toString() }.toMap()
 
-fun builderOneTimeRequest(clazz: Class<out ListenableWorker>): OneTimeWorkRequest {
-	return OneTimeWorkRequest.Builder(clazz).setConstraints(requiresInternet()).build()
-}
-
-private fun requiresInternet(): Constraints {
-	return Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
-}
-
 fun String?.isAppFlyersLink(): Boolean {
 	if (this == null) return false
 

@@ -1,7 +1,6 @@
 package com.grofers.customerapp.base.fcm
 
 import android.content.Context
-import androidx.hilt.work.HiltWorker
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
@@ -10,18 +9,15 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.deviceInfo.DeviceInfoRepo
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.util.UUID
 
-@HiltWorker
-class RegistrationWorker @AssistedInject constructor(
-	@Assisted ctx: Context, @Assisted params: WorkerParameters, private val deviceInfoRepo: DeviceInfoRepo
-): CoroutineWorker(ctx, params) {
+class RegistrationWorker(ctx: Context, params: WorkerParameters): CoroutineWorker(ctx, params) {
+
+	private val deviceInfoRepo by lazy { DeviceInfoRepo() }
 
 	override suspend fun doWork(): Result {
 		return try {
