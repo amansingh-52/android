@@ -22,10 +22,10 @@ def final defaultApplicationId = "com.grofers.customerapp"
 def final litApplicationId = "com.grofers.customerapp.lit"
 def final debugAppSuffix = ".staging"
 
-// Ex: (280151012) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 100/101 | PATCH VERSION: 2
+// Ex: (280151022) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 102/103 | PATCH VERSION: 2
 def final versionPrefix = 28
 def final versionMajor = 15
-def final versionMinor = 101
+def final versionMinor = 102
 def final versionPatch = 2
 
 // if this logic is updated, need to update template logic in Utils for DisplayAppVersion
@@ -274,7 +274,7 @@ dependencies {
 	implementation "com.zomato.kits:network-kit-release"
 	implementation "com.zomato.kits:chatsdk-release"
 	implementation "com.zomato.karma:karma-release"
-	implementation "paymentsandroidsdk:editionwallet-release"
+	implementation "com.zomato.kits:paymentkit-release"
 	implementation "com.zomato.kits:jumbo2-release"
 
 	// TrueCaller

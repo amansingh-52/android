@@ -37,7 +37,6 @@ import com.blinkit.blinkitCommonsKit.base.constants.RenderedPage
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTraceAttributes
 import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
-import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants.ApplicationEndToHomeOnCreate
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
@@ -258,10 +257,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun postSetup() {
-		PerformanceMonitoringManager.stopSubTrace(
-			ApplicationEndToHomeOnCreate.NAME, ApplicationEndToHomeOnCreate.SPLASH_ON_CREATE_TO_HOME_ON_CREATE
-		)
-		PerformanceMonitoringManager.stopTrace(ApplicationEndToHomeOnCreate.NAME)
+		PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.APPLICATION_END_TO_HOME_ON_CREATE)
 		registerReceivers()
 		setUpViews()
 		try {
@@ -1000,7 +996,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		splashUtils.stopSplash(binding.splash, isFeedShown)
 		super.onDestroy()
 
-		BlinkitAnalyticsLibCommunicatorImpl.onDestroy()
 		AeroBar.removeAeroBarObservables(this)
 		AeroBarV2.removeAeroBarObservables(this)
 		ViewListCacheHelper.clear(this, viewCacheDataList)
