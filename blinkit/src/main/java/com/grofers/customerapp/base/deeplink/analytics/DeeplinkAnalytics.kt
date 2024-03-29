@@ -18,6 +18,8 @@ import com.grofers.customerapp.base.deeplink.analytics.models.DeeplinkEvent
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import timber.log.Timber
 
+private const val PLAY_STORE_APP_LAUNCH_LINK = "https://play.google.com/apps/launch?id=com.grofers.customerapp"
+
 object DeeplinkAnalytics {
 
 	var sourceDeeplink: String? = null
@@ -132,9 +134,10 @@ object DeeplinkAnalytics {
 
 	private fun isDeeplinkFailureEventValid(deeplink: String): Boolean {
 		val uri = Uri.parse(deeplink)
-		return when (uri.host) {
-			PageConstant.HOME -> false
-			PageConstant.LOGIN -> LoginSignUpUtils.isUserLoggedIn().not()
+		return when {
+			uri.host == PageConstant.HOME -> false
+			uri.host == PageConstant.LOGIN -> LoginSignUpUtils.isUserLoggedIn().not()
+			deeplink.startsWith(PLAY_STORE_APP_LAUNCH_LINK) -> false
 			else -> true
 		}
 	}
