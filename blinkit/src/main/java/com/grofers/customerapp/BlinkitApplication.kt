@@ -45,9 +45,7 @@ import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource.DEFAULT_SCREEN
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
-import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues
 import com.blinkit.blinkitCommonsKit.network.interceptor.ImageInterceptor
-import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil.ERROR_TRACKING_KEYS
@@ -586,7 +584,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 
 			override fun isDegradedAppLaunch(): Boolean = (remoteConfigUtils
 				.getConfigJsonString(IS_DEGRADED_MODE_ENABLED)
-				.toBoolean() && KeyValueCacheUtils.getAppEntrySource() == HeaderValues.ENTRY_SOURCE_EXTERNAL) || isSourceDeeplinkDegraded()
+				.toBoolean() && DeeplinkAnalytics.sourceDeeplink != null) || isSourceDeeplinkDegraded()
 
 			override fun isNewCartOrderItemEnabled(): Boolean = remoteConfigUtils.isNewCartOrderItemEnabled()
 		}

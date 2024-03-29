@@ -14,8 +14,10 @@ import com.grofers.blinkitanalytics.identification.model.SessionLaunchModel
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils.getDeeplink
 import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkErrorType
 import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkEventName
+import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkMode
 import com.grofers.customerapp.base.deeplink.analytics.models.DeeplinkEvent
 import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.grofers.quickdelivery.init.QuickDeliveryLib
 import timber.log.Timber
 
 private const val PLAY_STORE_APP_LAUNCH_LINK = "https://play.google.com/apps/launch?id=com.grofers.customerapp"
@@ -32,6 +34,10 @@ object DeeplinkAnalytics {
 		set(value) {
 			field = value
 			sourceDeeplink = sessionDeeplinkEvent?.sourceDeeplink
+
+			//set mode after source deeplink is set
+			field?.mode = if (QuickDeliveryLib.quickDeliverySDKCallback.isDegradedAppLaunch()) DeeplinkMode.DEGRADED
+			else DeeplinkMode.NON_DEGRADED
 
 			trackDeeplinkEvent(DeeplinkEventName.DEEPLINK_RECEIVED)
 		}
