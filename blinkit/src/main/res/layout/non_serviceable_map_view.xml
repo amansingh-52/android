@@ -13,7 +13,7 @@
 		android:id="@+id/nsa_title"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:text="Oops!"
+		android:text="@string/non_serviceable_map_title"
 		android:textColor="@color/black"
 		android:textSize="@dimen/font_size_xmedium"
 		app:textFontWeight="bold"/>
@@ -25,7 +25,7 @@
 		android:layout_height="wrap_content"
 		android:lines="2"
 		android:textColor="#4F4F4F"
-		android:text="Blinkit not available at this location at the moment. please select a different location"
+		android:text="@string/non_serviceable_map_subtitle"
 		android:textSize="@dimen/font_size_tiny"/>
 
 	<com.zomato.ui.atomiclib.atom.ZButton
@@ -34,7 +34,7 @@
 		android:layout_height="wrap_content"
 		android:layout_marginTop="@dimen/margin_20"
 		android:textAllCaps="false"
-		android:text="go to current location"
+		android:text="@string/use_current_location"
 		app:buttonColor="@color/GRG1"/>
 
 	<com.zomato.ui.atomiclib.atom.ZButton
@@ -44,6 +44,6 @@
 		android:textColor="@color/GRG1"
 		android:layout_marginTop="@dimen/margin_20"
 		android:textAllCaps="false"
-		android:text="select location manually"
+		android:text="@string/select_location_manually"
 		app:buttonType="text"/>
 </LinearLayout>
