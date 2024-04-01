@@ -48,6 +48,12 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
+      - name: Checkout QD Branch
+        run: |
+          git submodule set-branch -b ${{ env.BRANCH }} ${{ env.SUB_REPOSITORY_NAME }}
+          git submodule sync
+          git submodule update --init --recursive --remote
+
       - name: Copy CI gradle.properties
         run: mkdir -p ~/.gradle ; cp ci-cd/gradle.properties ~/.gradle/gradle.properties
 
