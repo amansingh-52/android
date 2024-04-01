@@ -60,7 +60,7 @@ jobs:
 
     needs: check-actor
 
-    runs-on: ubuntu-latest
+    runs-on: stage-mobile-runners
 
     steps:
       - name: Set inputs to ENV
