@@ -10,6 +10,7 @@ import com.grofers.customerapp.databinding.ActivityAboutUsBinding
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
 import com.grofers.customerapp.utils.FragmentTransitionUtil.getBackwardAnimatedFragmentTransaction
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.zomato.ui.atomiclib.utils.runSafelyFragmentActivity
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -43,15 +44,20 @@ class AboutUsActivity: BaseActivity<ActivityAboutUsBinding>() {
 	}
 
 	override fun loadFragment(bundle: Bundle?, fragmentId: Int, tag: String?) {
-		if (!isActivityDestroyed() && !isActivityStopped && fragmentId == ID_ABOUT_US) {
-			val fragment = AboutUsFragment.newInstance(bundle)
-			getBackwardAnimatedFragmentTransaction(supportFragmentManager)
-				.replace(R.id.aboutus_container, fragment)
-				.commit()
-		} else if (!isActivityDestroyed() && !isActivityStopped && fragmentId == ID_ABOUT_US_DETAIL) {
-			val url = bundle?.getString(CommonLib.BundleConstants.URL)
-			url?.let {
-				ChromeCustomTab.openCustomTab(url, this, remoteConfigUtils = remoteConfigUtils)
+		runSafelyFragmentActivity {
+			when (fragmentId) {
+				ID_ABOUT_US -> {
+					val fragment = AboutUsFragment.newInstance(bundle)
+					getBackwardAnimatedFragmentTransaction(supportFragmentManager)
+						.replace(R.id.aboutus_container, fragment)
+						.commit()
+				}
+				ID_ABOUT_US_DETAIL -> {
+					bundle?.getString(CommonLib.BundleConstants.URL)?.let {
+						ChromeCustomTab.openCustomTab(it, this, remoteConfigUtils = remoteConfigUtils)
+					}
+				}
+				else -> {}
 			}
 		}
 	}

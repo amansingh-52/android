@@ -81,7 +81,6 @@ import com.grofers.blinkitanalytics.events.models.EventConstants.Name
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
 import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
-import com.grofers.customerapp.analyticsclient.rudder.RudderClient
 import com.grofers.customerapp.appupdate.InAppUpdateUtils
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.DeeplinkHelper.isSourceDeeplinkDegraded
@@ -195,7 +194,6 @@ private const val SPLASH_PREFETCH = "SPLASH_PREFETCH"
 private const val TRANSFORMERS = "TRANSFORMERS"
 
 private const val ANALYTICS_AND_DEPENDENTS = "ANALYTICS_AND_DEPENDENTS"
-private const val RUDDER = "RUDDER"
 private const val FIREBASE = "FIREBASE"
 private const val APPSFLYER = "APPSFLYER"
 private const val CLEVERTAP = "CLEVERTAP"
@@ -438,7 +436,8 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				val source = if (accessTokenRefresh) LoginEntrySource.ACCESS_TOKEN else LoginEntrySource.OTHERS
 				try {
 					context?.doOnLastActive<IntentHandler> { intentHandler ->
-						intentHandler.intentHandlerForResult.launch(IntentRequestCode.LOGIN,
+						intentHandler.intentHandlerForResult.launch(
+							IntentRequestCode.LOGIN,
 							Intent(context, ActivityLogin::class.java).apply {
 								putExtra(CommonLib.BundleConstants.SOURCE, source)
 							})
@@ -736,7 +735,6 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 
 		runBlocking {
 			val clients = mutableListOf<Pair<String, suspend () -> AnalyticsClient>>().apply {
-				add(RUDDER to { RudderClient(applicationContext) })
 				add(FIREBASE to { FirebaseClient(applicationContext) })
 				add(APPSFLYER to { AppsFlyerClient(applicationContext) })
 				add(CLEVERTAP to { ClevertapClient(applicationContext) })

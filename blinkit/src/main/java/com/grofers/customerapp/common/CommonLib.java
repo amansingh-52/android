@@ -262,8 +262,6 @@ public class CommonLib {
 	}
 
 	public static class BundleConstants {
-		public static final String ONE_TAP_OTP_REQUEST = "paytm_one_tap_otp_request";
-
 		public static final String MAP_ENTRY_SOURCE = "map_entry_source";
 
 		public static final String MAP_TITLE = "map_title";
@@ -284,8 +282,6 @@ public class CommonLib {
 		 * source of the activity
 		 */
 		public static final String SOURCE = "source";
-
-		public static final String ENTRY_SOURCE = "entry_source";
 
 		public static final String SCREEN_UUID = "screen_uuid";
 
@@ -336,9 +332,6 @@ public class CommonLib {
 
 		public static final String CART_ID = "cart_id";
 		public static final String QUERY_PARAMS = "query_params";
-		public static final String REFERRAL_CODE = "referral_code";
-		public static final String REDIRECT_DEEPLINK = "redirect_deeplink";
-		public static final String IS_REFERRAL_FLOW_ENABLED = "is_referral_flow_enabled";
 
 		/**
 		 * The constant AMOUNT.

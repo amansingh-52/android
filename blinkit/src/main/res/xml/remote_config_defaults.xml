@@ -453,10 +453,6 @@
 		<value>3</value>
 	</entry>
 	<entry>
-		<key>is_truecaller_enabled</key>
-		<value>false</value>
-	</entry>
-	<entry>
 		<key>splash_type</key>
 		<value>IMAGE</value>
 	</entry>

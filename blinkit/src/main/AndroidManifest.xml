@@ -5,7 +5,6 @@
 	<permission
 		android:name="${applicationId}.permission.C2D_MESSAGE"
 		android:protectionLevel="signature"/>
-	<uses-sdk tools:overrideLibrary="com.truecaller.android.sdk"/>
 
 	<queries>
 		<package android:name="com.android.chrome"/>
@@ -24,7 +23,6 @@
 		<package android:name="com.whatsapp"/>
 		<package android:name="com.twitter.android"/>
 		<package android:name="com.instagram.android"/>
-		<package android:name="com.truecaller"/>
 		<package android:name="com.google.android.apps.messaging"/>
 		<package android:name="com.android.mms"/>
 		<package android:name="com.Slack"/>
@@ -255,9 +253,6 @@
 				android:name="android.support.FILE_PROVIDER_PATHS"
 				android:resource="@xml/provider_paths"/>
 		</provider>
-		<!-- Truecaller SDK partner key -->        <meta-data
-		android:name="com.truecaller.android.sdk.PartnerKey"
-		android:value="@string/truecaller_key"/>
 
 		<activity
 			android:name=".ui.screens.profile.views.ProfileActivity"
