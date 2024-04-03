@@ -2,9 +2,9 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Degraded Mode API Call Handling",
-			"ScreenShot Observe Event",
-			"Auto Select Z Import Address"
+			"Rudder & TrueCaller SDK Remove",
+			"App Startup Time Improvement (Splash Activity Removed)",
+			"App Startup Time Metrics Logging"
 		],
 		"FEED": [
 		],
@@ -15,15 +15,16 @@
 		"PDP": [
 		],
 		"CART": [
-			"BxGy",
 			"Print Cart Merge"
 		],
 		"POX": [
+			"ATC Support on Featured Products",
+			"Scratch Card"
 		],
 		"PAAS": [
+			"New IPC Design"
 		],
 		"OTHER": [
-			"Config Call on Login from any screen"
 		]
 	}
 }
