@@ -116,17 +116,35 @@
 		tools:replace="android:supportsRtl,android:allowBackup,android:theme,android:fullBackupContent"
 		tools:targetApi="S">
 
+		<provider
+			android:name="androidx.core.content.FileProvider"
+			android:authorities="${applicationId}.provider;${applicationId}.fileprovider;${applicationId}.chatFileProvider"
+			android:exported="false"
+			android:grantUriPermissions="true"
+			tools:replace="android:authorities">
+			<meta-data
+				android:name="android.support.FILE_PROVIDER_PATHS"
+				android:resource="@xml/provider_paths"/>
+		</provider>
 		<activity
-			android:name=".ui.screens.splash.SplashActivity"
+			android:name=".ui.screens.profile.views.ProfileActivity"
+			android:exported="false"
+			android:screenOrientation="portrait"/>
+
+		<activity
+			android:name=".ui.screens.home.HomeActivity"
 			android:exported="true"
-			android:launchMode="singleTop"
+			android:launchMode="singleTask"
 			android:screenOrientation="portrait"
-			android:theme="@style/SplashTheme">
+			android:theme="@style/SplashTheme"
+			tools:node="merge">
+
 			<intent-filter>
 				<action android:name="com.grofers.customerapp.IS_BLINKIT_INSTALLED"/>
 
 				<category android:name="android.intent.category.DEFAULT"/>
 			</intent-filter>
+
 			<intent-filter>
 				<data android:scheme="@string/filter_grofers"/>
 				<data android:scheme="@string/filter_blinkit"/>
@@ -189,7 +207,7 @@
 
 		</activity>
 
-		<!-- if activity-alias EnabledState is enabled, change Default Icon from AppIcon and Remote config default value Too -->
+		<!--if activity-alias EnabledState is enabled, change Default Icon from AppIcon and Remote config default value Too-->
 		<activity-alias
 			android:name="com.grofers.customerapp.DEFAULT"
 			android:enabled="true"
@@ -197,7 +215,7 @@
 			android:icon="@mipmap/ic_launcher"
 			android:label="@string/app_name"
 			android:roundIcon="@mipmap/ic_launcher_round"
-			android:targetActivity=".ui.screens.splash.SplashActivity">
+			android:targetActivity=".ui.screens.home.HomeActivity">
 
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN"/>
@@ -207,7 +225,7 @@
 			</intent-filter>
 		</activity-alias>
 
-		<!-- if activity-alias EnabledState is enabled, change Default Icon from AppIcon and Remote config default value Too -->
+		<!--if activity-alias EnabledState is enabled, change Default Icon from AppIcon and Remote config default value Too-->
 		<activity-alias
 			android:name="com.grofers.customerapp.HFS"
 			android:enabled="false"
@@ -215,7 +233,7 @@
 			android:icon="@mipmap/ic_launcher_hfs"
 			android:label="@string/app_name"
 			android:roundIcon="@mipmap/ic_launcher_hfs_round"
-			android:targetActivity=".ui.screens.splash.SplashActivity">
+			android:targetActivity=".ui.screens.home.HomeActivity">
 
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN"/>
@@ -225,7 +243,7 @@
 			</intent-filter>
 		</activity-alias>
 
-		<!-- if activity-alias EnabledState is enabled, change Default Icon from AppIcon and Remote config default value Too -->
+		<!--if activity-alias EnabledState is enabled, change Default Icon from AppIcon and Remote config default value Too-->
 		<activity-alias
 			android:name="com.grofers.customerapp.HOLI"
 			android:enabled="false"
@@ -233,7 +251,7 @@
 			android:icon="@mipmap/ic_launcher_holi"
 			android:label="@string/app_name"
 			android:roundIcon="@mipmap/ic_launcher_holi_round"
-			android:targetActivity=".ui.screens.splash.SplashActivity">
+			android:targetActivity=".ui.screens.home.HomeActivity">
 
 			<intent-filter>
 				<action android:name="android.intent.action.MAIN"/>
@@ -243,29 +261,6 @@
 			</intent-filter>
 		</activity-alias>
 
-		<provider
-			android:name="androidx.core.content.FileProvider"
-			android:authorities="${applicationId}.provider;${applicationId}.fileprovider;${applicationId}.chatFileProvider"
-			android:exported="false"
-			android:grantUriPermissions="true"
-			tools:replace="android:authorities">
-			<meta-data
-				android:name="android.support.FILE_PROVIDER_PATHS"
-				android:resource="@xml/provider_paths"/>
-		</provider>
-
-		<activity
-			android:name=".ui.screens.profile.views.ProfileActivity"
-			android:exported="false"
-			android:screenOrientation="portrait"/>
-
-		<activity
-			android:name=".ui.screens.home.HomeActivity"
-			android:exported="false"
-			android:launchMode="singleTask"
-			android:screenOrientation="portrait"
-			android:theme="@style/QDTheme.NoActionBar"
-			tools:node="merge"/>
 		<activity
 			android:name=".ui.screens.address.map.MapActivity"
 			android:exported="false"

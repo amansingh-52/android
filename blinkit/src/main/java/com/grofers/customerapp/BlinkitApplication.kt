@@ -72,12 +72,16 @@ import com.blinkit.network.preferences.interfaces.NetworkKitPreferences
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.google.firebase.analytics.FirebaseAnalytics
+import com.grofers.blinkitanalytics.AnalyticsManager
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.PermissionType
+import com.grofers.blinkitanalytics.base.Destination
 import com.grofers.blinkitanalytics.base.client.AnalyticsClient
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.blinkitanalytics.events.models.EventConstants.Name
+import com.grofers.blinkitanalytics.networking.AnalyticsConfigFetcher
+import com.grofers.blinkitanalytics.screen.ScreenEventName.Homepage
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
 import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
@@ -136,6 +140,7 @@ import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDataModel
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
+import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.config.userstate.AppUserState
@@ -541,7 +546,6 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				if (Utils.isFromProcessDeath(activity).not()) return false
 
 				Utils.trackAppLaunchFromProcessDeath(activity.componentName.shortClassName)
-				activity.finish()
 				openHomeScreen(applicationContext, hashMapOf(SESSION_LOCATION_REFRESH to true), true)
 
 				return true
@@ -733,6 +737,8 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 
 		QuickDeliveryLib.initAnalyticsAndDependents()
 
+		Utils.addDefaultEventDestinations()
+
 		runBlocking {
 			val clients = mutableListOf<Pair<String, suspend () -> AnalyticsClient>>().apply {
 				add(FIREBASE to { FirebaseClient(applicationContext) })
@@ -743,6 +749,8 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 		}
 
 		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.ANALYTICS_CLIENTS)
+
+		AnalyticsConfigFetcher.retrieveAnalyticsConfigFromCache(this)
 
 		BlinkitAnalyticsLib.analyticsModelProvider(
 			AnalyticsInitModel(remoteConfigUtils.analyticsConfigCacheExpiryMillis,

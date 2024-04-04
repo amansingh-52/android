@@ -3,8 +3,8 @@ APPLICATION_ID_STAGING = com.grofers.customerapp.staging
 LIT_APPLICATION_ID = com.grofers.customerapp.lit
 LIT_APPLICATION_ID_STAGING = com.grofers.customerapp.lit.staging
 
-RUN_COMMAND = adb shell am start -n $(APPLICATION_ID)/com.grofers.customerapp.ui.screens.splash.SplashActivity
-RUN_COMMAND_STAGING = adb shell am start -n $(APPLICATION_ID_STAGING)/com.grofers.customerapp.ui.screens.splash.SplashActivity
+RUN_COMMAND = adb shell monkey -p $(APPLICATION_ID) -c android.intent.category.LAUNCHER 1
+RUN_COMMAND_STAGING = adb shell monkey -p $(APPLICATION_ID_STAGING) -c android.intent.category.LAUNCHER 1
 
 offline?=true
 variant?=iDD
