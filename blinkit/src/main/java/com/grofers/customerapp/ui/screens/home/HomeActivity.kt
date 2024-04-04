@@ -3,6 +3,7 @@ package com.grofers.customerapp.ui.screens.home
 import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.res.Resources.Theme
 import android.graphics.Color
 import android.location.Location
 import android.net.Uri
@@ -51,6 +52,7 @@ import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.PromptType
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.store.volatileData.modifiers.OneTimeIdentifierModifier
+import com.blinkit.blinkitCommonsKit.tracking.Utils
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper.ViewCacheHelperData
 import com.blinkit.blinkitCommonsKit.ui.cache.helpers.CartStripV2CacheHelper
@@ -149,7 +151,6 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.SplashListener
 import com.grofers.customerapp.utils.SplashUtils
-import com.grofers.customerapp.utils.Utils
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.Constants
@@ -183,6 +184,7 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.util.UUID
 import javax.inject.Inject
+import com.grofers.customerapp.utils.Utils as ConsumerAppUtils
 
 @AndroidEntryPoint
 class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservable, ILogoutInteractor,
@@ -245,14 +247,27 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		)
 	}
 
+	override fun getTheme(): Theme {
+		val theme = super.getTheme()
+		theme.applyStyle(R.style.QDTheme_NoActionBar, true)
+		return theme
+	}
+
 	override fun setup(savedInstanceState: Bundle?) {
 		super.setup(savedInstanceState)
-
+		startAppLaunchTraces()
+		DeeplinkAnalytics.init(this)
 		decodeIntent()
 		resetConfigs()
 		trackAppLaunch()
 		checkForDeeplink(savedInstanceState)
 		postSetup()
+	}
+
+	private fun startAppLaunchTraces() {
+		PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE)
+		PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER)
+		PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_CONFIG_RESPONSE)
 	}
 
 	private fun postSetup() {
@@ -422,7 +437,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 	private fun trackAppLaunch() {
 		updateUserAnalyticsAttributes()
-		Utils.trackAppLaunchEvents()
+		ConsumerAppUtils.trackAppLaunchEvents()
 		DeviceDetailsHelper.init(this)
 	}
 
@@ -484,10 +499,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	override fun onNewIntent(newIntent: Intent?) {
+		DeeplinkAnalytics.init(this)
 		this.intent = newIntent
 		super.onNewIntent(newIntent)
-
 		setIntentDeeplink()
+		AppsFlyerLib.getInstance().performOnDeepLinking(intent, this)
 
 		setAppEntrySourceForHeaders(intent)
 

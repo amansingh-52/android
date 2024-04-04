@@ -84,10 +84,10 @@ object DeeplinkHelper {
 			}
 
 			is QDPageModel -> {
-				val bundle = Bundle()
-				bundle.putSerializable(DEEPLINK_MODEL, model)
-				val intent = Intent(context, model.clazz)
-				intent.putExtras(bundle)
+				val intent = Intent(context, model.clazz).apply {
+					(model as? IntentDataProvider)?.let { flags = it.flag }
+					putExtras(Bundle().apply { putSerializable(DEEPLINK_MODEL, model) })
+				}
 
 				safeLet(
 					(model as? IRequestCodeProvider)?.requestCode, (context as? FragmentActivity)

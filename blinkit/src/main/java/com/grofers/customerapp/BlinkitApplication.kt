@@ -72,16 +72,19 @@ import com.blinkit.network.preferences.interfaces.NetworkKitPreferences
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.google.firebase.analytics.FirebaseAnalytics
+import com.grofers.blinkitanalytics.AnalyticsManager
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.PermissionType
+import com.grofers.blinkitanalytics.base.Destination
 import com.grofers.blinkitanalytics.base.client.AnalyticsClient
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.blinkitanalytics.events.models.EventConstants.Name
+import com.grofers.blinkitanalytics.networking.AnalyticsConfigFetcher
+import com.grofers.blinkitanalytics.screen.ScreenEventName.Homepage
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
 import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
-import com.grofers.customerapp.analyticsclient.rudder.RudderClient
 import com.grofers.customerapp.appupdate.InAppUpdateUtils
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.DeeplinkHelper.isSourceDeeplinkDegraded
@@ -137,6 +140,7 @@ import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDataModel
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
+import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.config.userstate.AppUserState
@@ -195,7 +199,6 @@ private const val SPLASH_PREFETCH = "SPLASH_PREFETCH"
 private const val TRANSFORMERS = "TRANSFORMERS"
 
 private const val ANALYTICS_AND_DEPENDENTS = "ANALYTICS_AND_DEPENDENTS"
-private const val RUDDER = "RUDDER"
 private const val FIREBASE = "FIREBASE"
 private const val APPSFLYER = "APPSFLYER"
 private const val CLEVERTAP = "CLEVERTAP"
@@ -438,7 +441,8 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				val source = if (accessTokenRefresh) LoginEntrySource.ACCESS_TOKEN else LoginEntrySource.OTHERS
 				try {
 					context?.doOnLastActive<IntentHandler> { intentHandler ->
-						intentHandler.intentHandlerForResult.launch(IntentRequestCode.LOGIN,
+						intentHandler.intentHandlerForResult.launch(
+							IntentRequestCode.LOGIN,
 							Intent(context, ActivityLogin::class.java).apply {
 								putExtra(CommonLib.BundleConstants.SOURCE, source)
 							})
@@ -542,7 +546,6 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				if (Utils.isFromProcessDeath(activity).not()) return false
 
 				Utils.trackAppLaunchFromProcessDeath(activity.componentName.shortClassName)
-				activity.finish()
 				openHomeScreen(applicationContext, hashMapOf(SESSION_LOCATION_REFRESH to true), true)
 
 				return true
@@ -734,9 +737,10 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 
 		QuickDeliveryLib.initAnalyticsAndDependents()
 
+		Utils.addDefaultEventDestinations()
+
 		runBlocking {
 			val clients = mutableListOf<Pair<String, suspend () -> AnalyticsClient>>().apply {
-				add(RUDDER to { RudderClient(applicationContext) })
 				add(FIREBASE to { FirebaseClient(applicationContext) })
 				add(APPSFLYER to { AppsFlyerClient(applicationContext) })
 				add(CLEVERTAP to { ClevertapClient(applicationContext) })
@@ -745,6 +749,8 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 		}
 
 		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.ANALYTICS_CLIENTS)
+
+		AnalyticsConfigFetcher.retrieveAnalyticsConfigFromCache(this)
 
 		BlinkitAnalyticsLib.analyticsModelProvider(
 			AnalyticsInitModel(remoteConfigUtils.analyticsConfigCacheExpiryMillis,

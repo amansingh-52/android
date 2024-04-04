@@ -32,13 +32,6 @@ class LoginRepo: BaseApiPageFetcher<Verification>, RetrofitRepo<LoginApi>(LoginA
 		return service.verifyPhone(params.toMap())
 	}
 
-	suspend fun verifyTruecaller(payload: String, signature: String): Verification {
-		val params: HashMap<String, String> = HashMap()
-		params[ApiConstants.Params.PAYLOAD] = payload
-		params[ApiConstants.Params.SIGNATURE] = signature
-		return service.verifyTruecaller(params.toMap())
-	}
-
 	suspend fun verifyZlogin(ztoken: String, clientId: String?): Verification {
 		val params: HashMap<String, String> = HashMap()
 		params[ApiConstants.Params.ZTOKEN] = ztoken

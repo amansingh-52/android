@@ -1,20 +1,15 @@
 package com.grofers.customerapp.base
 
-import android.R
 import android.content.pm.PackageManager
 import android.net.ParseException
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Handler
-import android.view.View
-import android.view.inputmethod.InputMethodManager
 import androidx.annotation.CallSuper
-import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.Fragment
 import androidx.viewbinding.ViewBinding
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
+import com.grofers.customerapp.R
 import com.grofers.customerapp.base.interfaces.ChangeFragment
 import com.grofers.customerapp.base.interfaces.PermissionListener
 import com.grofers.customerapp.common.CommonLib
@@ -30,89 +25,7 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 	 */
 	var notShownYet: Boolean = true
 
-	/**
-	 * Sets activity stopped.
-	 *
-	 * @param isActivityStopped the is activity stopped
-	 */
-	var isActivityStopped = false
-		protected set
-	private var activityDestroyed = false
-	private var screenEntrySource: String? = null
-	protected var fragmentContainerID = 0
-	private var uniqueId: String? = null
-	private var savedState: Bundle? = null
-
-	override fun preSetup(savedInstanceState: Bundle?) {
-		super.preSetup(savedInstanceState)
-		savedState = savedInstanceState
-	}
-
-	override fun setup(savedInstanceState: Bundle?) {
-		super.setup(savedInstanceState)
-
-		if (savedState == null) savedState = intent.extras
-		populateAttrsFromBundle(savedState)
-		savedState = null
-	}
-
-	private fun populateAttrsFromBundle(savedInstanceState: Bundle?) {
-		if (savedInstanceState != null) {
-			// source
-			if (savedInstanceState.containsKey(CommonLib.BundleConstants.DEEPLINK)) {
-				val deeplink = savedInstanceState.getString(CommonLib.BundleConstants.DEEPLINK)
-				if (deeplink != null) {
-					val parsedDeeplink = Uri.parse(deeplink)
-					screenEntrySource = parsedDeeplink.getQueryParameter(CommonLib.BundleConstants.ENTRY_SOURCE)
-				}
-			} else if (savedInstanceState.containsKey(CommonLib.BundleConstants.ENTRY_SOURCE)) {
-				screenEntrySource = savedInstanceState.getString(CommonLib.BundleConstants.ENTRY_SOURCE)
-			}
-			// unique id
-			if (savedInstanceState.containsKey(CommonLib.BundleConstants.SCREEN_UUID)) {
-				uniqueId = savedInstanceState.getString(CommonLib.BundleConstants.SCREEN_UUID)
-			}
-		}
-	}
-
-	/**
-	 * Is activity destroyed.
-	 *
-	 * @return the boolean
-	 */
-	fun isActivityDestroyed(): Boolean {
-		return isDestroyed
-	}
-
-	/**
-	 * Sets activity destroyed.
-	 *
-	 * @param activityDestroyed the activity destroyed
-	 */
-	protected fun setActivityDestroyed(activityDestroyed: Boolean) {
-		this.activityDestroyed = activityDestroyed
-	}
-
-	override fun onStart() {
-		super.onStart()
-		activityDestroyed = false
-		isActivityStopped = false
-	}
-
-	open fun getContainerIdForAeroBar(): Int {
-		return R.id.content
-	}
-
-	override fun onStop() {
-		isActivityStopped = true
-		super.onStop()
-	}
-
-	override fun onSaveInstanceState(outState: Bundle) {
-		super.onSaveInstanceState(outState)
-		outState.putString(CommonLib.BundleConstants.SCREEN_UUID, uniqueId)
-		outState.putString(CommonLib.BundleConstants.ENTRY_SOURCE, screenEntrySource)
-	}
+	open fun getContainerIdForAeroBar(): Int = R.id.content
 
 	override fun loadFragment(bundle: Bundle?, fragmentId: Int, tag: String?) {
 		if (supportFragmentManager.isStateSaved) return
@@ -122,27 +35,6 @@ abstract class BaseActivity<VB: ViewBinding>: ViewBindingActivity<VB>(), ChangeF
 			else -> {
 			}
 		}
-	}
-
-	fun hideKeyboard(view: View?) {
-		Handler().post {
-			val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-			if (view != null) imm.hideSoftInputFromWindow(view.windowToken, 0)
-		}
-	}
-
-	fun showKeyboard(view: View) {
-		view.postDelayed({
-			view.requestFocus()
-			val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager
-			imm.showSoftInput(view, InputMethodManager.RESULT_UNCHANGED_SHOWN)
-		}, 50)
-	}
-
-	fun showDialog(dialogFragment: DialogFragment, tag: String?) {
-		if (!dialogFragment.isAdded) dialogFragment.showSafely(
-			supportFragmentManager, tag
-		)
 	}
 
 	val currentFragment: Fragment?

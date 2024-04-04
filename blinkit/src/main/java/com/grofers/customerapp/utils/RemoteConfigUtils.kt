@@ -117,8 +117,6 @@ class RemoteConfigUtils {
 		get() = firebaseRemoteConfig?.getBoolean(IS_LOGIN_WITH_Z_ENABLED) ?: false
 	val getMinAppLaunchCountForNotificationPrompt: Long
 		get() = firebaseRemoteConfig?.getLong(MIN_APP_LAUNCH_COUNT_FOR_NOTIFICATION_PROMPT)?.takeIf { it > 0 } ?: 3
-	val isTrueCallerEnabled: Boolean
-		get() = firebaseRemoteConfig?.getBoolean(IS_TRUECALLER_ENABLED) ?: false
 	val splashType: String
 		get() = firebaseRemoteConfig?.getString(SPLASH_TYPE)?.takeIf { splashType ->
 			splashType in SplashType.entries.map { it.name }
@@ -249,7 +247,6 @@ class RemoteConfigUtils {
 		const val IS_KARMA_SDK_ENABLED = "is_karma_sdk_enabled"
 		const val IS_NOTIFICATION_DEFER_ENABLED = "is_notif_defer_enabled"
 		const val IS_LOGIN_WITH_Z_ENABLED = "is_login_with_z_enabled"
-		const val IS_TRUECALLER_ENABLED = "is_truecaller_enabled"
 		const val MIN_APP_LAUNCH_COUNT_FOR_NOTIFICATION_PROMPT = "min_app_launch_count_for_notification_prompt"
 		const val NON_SUPPORTED_BLINKIT_DEEPLINKS = "non_supported_blinkit_deeplinks"
 		const val SPLASH_TYPE = "splash_type"

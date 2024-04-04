@@ -88,9 +88,6 @@ android {
 
 			applicationIdSuffix = debugAppSuffix
 
-			buildConfigField "String", "RUDDER_WRITE_KEY", RUDDER_DEBUG_WRITE_KEY
-
-			resValue "string", "truecaller_key", TRUECALLER_DEBUG_KEY
 			resValue "string", "maps_api_key", MAPS_API_DEBUG_KEY
 			resValue "string", "clevertap_id", CLEVERTAP_DEBUG_ID
 			resValue "string", "clevertap_token", CLEVERTAP_DEBUG_TOKEN
@@ -105,9 +102,6 @@ android {
 
 			proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
 
-			buildConfigField "String", "RUDDER_WRITE_KEY", RUDDER_RELEASE_WRITE_KEY
-
-			resValue "string", "truecaller_key", TRUECALLER_RELEASE_KEY
 			resValue "string", "maps_api_key", MAPS_API_RELEASE_KEY
 			resValue "string", "clevertap_id", CLEVERTAP_RELEASE_ID
 			resValue "string", "clevertap_token", CLEVERTAP_RELEASE_TOKEN
@@ -243,11 +237,6 @@ dependencies {
 	implementation "com.android.installreferrer:installreferrer"
 	implementation "com.appsflyer:af-android-sdk"
 
-	// Analytics
-	implementation("com.rudderstack.android.sdk:core") {
-		exclude group: "com.google.code.gson", module: "gson"
-	}
-
 	// Notifications
 	implementation "com.clevertap.android:clevertap-android-sdk"
 	implementation "com.clevertap.android:push-templates"
@@ -276,9 +265,6 @@ dependencies {
 	implementation "com.zomato.karma:karma-release"
 	implementation "com.zomato.kits:paymentkit-release"
 	implementation "com.zomato.kits:jumbo2-release"
-
-	// TrueCaller
-	implementation "com.truecaller.android.sdk:truecaller-sdk"
 
 	// Benchmark
 	implementation "androidx.profileinstaller:profileinstaller"
