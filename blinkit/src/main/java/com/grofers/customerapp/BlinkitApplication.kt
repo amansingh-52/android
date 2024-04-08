@@ -7,6 +7,9 @@ import android.app.Application
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
+import android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
+import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+import android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
 import android.os.Build
 import android.os.Build.VERSION
 import android.os.Process
@@ -72,16 +75,13 @@ import com.blinkit.network.preferences.interfaces.NetworkKitPreferences
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.google.firebase.analytics.FirebaseAnalytics
-import com.grofers.blinkitanalytics.AnalyticsManager
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.PermissionType
-import com.grofers.blinkitanalytics.base.Destination
 import com.grofers.blinkitanalytics.base.client.AnalyticsClient
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.blinkitanalytics.events.models.EventConstants.Name
 import com.grofers.blinkitanalytics.networking.AnalyticsConfigFetcher
-import com.grofers.blinkitanalytics.screen.ScreenEventName.Homepage
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
 import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
@@ -140,7 +140,6 @@ import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDataModel
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
-import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.config.userstate.AppUserState
@@ -347,7 +346,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 					openHomeScreen(
 						QuickDeliveryLib.stackManager.peekRunningActivity()?.get(), params = hashMapOf(
 							OPEN_LOGIN to true, SESSION_LOCATION_REFRESH to true
-						), shouldOpenInNewTask = false
+						)
 					)
 
 					showToast(ResourceUtils.getString(R.string.logged_out_other_device))
@@ -428,10 +427,10 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 			override fun getDeviceInfoDefaultStringValue(): String = DeviceInfo.DEFAULT
 
 			override fun openHomeScreen(
-				context: Context?, params: Map<String, Any>, shouldClearTask: Boolean, shouldOpenInNewTask: Boolean
+				context: Context?, params: Map<String, Any>, shouldClearTask: Boolean
 			) {
 				context?.startActivity(Intent(context, HomeActivity::class.java).apply {
-					if (shouldOpenInNewTask) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+					addFlags(FLAG_ACTIVITY_NEW_TASK or FLAG_ACTIVITY_CLEAR_TOP or FLAG_ACTIVITY_SINGLE_TOP)
 					if (shouldClearTask) addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
 					putExtra(CommonLib.BundleConstants.QUERY_PARAMS, HashMap(params))
 				})
