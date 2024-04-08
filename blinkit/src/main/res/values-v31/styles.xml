@@ -4,7 +4,6 @@
 	<style name="SplashTheme" parent="@style/QDTheme.NoActionBar">
 		<item name="android:windowBackground">@drawable/splash</item>
 		<item name="android:windowSplashScreenBackground">@color/splash_color</item>
-		<item name="android:navigationBarColor">@color/splash_color</item>
 		<item name="android:windowSplashScreenAnimatedIcon">@color/color_transparent</item>
 		<item name="android:statusBarColor">@color/splash_color</item>
 	</style>

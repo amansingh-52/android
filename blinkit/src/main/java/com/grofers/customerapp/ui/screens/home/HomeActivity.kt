@@ -138,6 +138,7 @@ import com.grofers.customerapp.ui.screens.home.helpers.ConfigCallHelper
 import com.grofers.customerapp.ui.screens.home.helpers.FeedSetupHelper
 import com.grofers.customerapp.ui.screens.home.helpers.HomeAerobarHelper
 import com.grofers.customerapp.ui.screens.home.interfaces.ConfigCallsHandler
+import com.grofers.customerapp.ui.screens.INTENT_RECEIVER_SOURCE
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.interfaces.ILoginInteractor
 import com.grofers.customerapp.ui.screens.login.interfaces.ILogoutInteractor
@@ -256,7 +257,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	override fun setup(savedInstanceState: Bundle?) {
 		super.setup(savedInstanceState)
 		startAppLaunchTraces()
-		DeeplinkAnalytics.init(this)
 		decodeIntent()
 		resetConfigs()
 		trackAppLaunch()
@@ -265,9 +265,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun startAppLaunchTraces() {
-		PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE)
-		PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER)
-		PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_CONFIG_RESPONSE)
+		if (intent.hasExtra(BundleConstants.SOURCE) && intent.extras?.getString(BundleConstants.SOURCE) != INTENT_RECEIVER_SOURCE) {
+			ConsumerAppUtils.startAppLaunchTraces()
+		}
 	}
 
 	private fun postSetup() {
@@ -499,7 +499,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	override fun onNewIntent(newIntent: Intent?) {
-		DeeplinkAnalytics.init(this)
 		this.intent = newIntent
 		super.onNewIntent(newIntent)
 		setIntentDeeplink()
