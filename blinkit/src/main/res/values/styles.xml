@@ -3,6 +3,7 @@
 	<style name="SplashTheme" parent="@style/QDTheme.NoActionBar">
 		<item name="android:windowBackground">@drawable/splash</item>
 		<item name="android:statusBarColor">@color/splash_color</item>
+		<item name="android:navigationBarColor">@color/splash_color</item>
 	</style>
 
 	<style name="ZUITheme.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar">

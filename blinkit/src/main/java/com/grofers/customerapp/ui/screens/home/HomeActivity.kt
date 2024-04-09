@@ -249,7 +249,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	override fun getTheme(): Theme {
-		val theme = super.getTheme()
+		val theme = resources.newTheme()
 		theme.applyStyle(R.style.QDTheme_NoActionBar, true)
 		return theme
 	}
