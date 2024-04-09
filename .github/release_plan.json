@@ -1,9 +1,7 @@
 {
-	"branch_cut_time": "Thursday at 9 PM",
+	"branch_cut_time": "Friday at 9 PM",
 	"features": {
 		"PF": [
-			"Rudder & TrueCaller SDK Remove",
-			"App Startup Time Improvement (Splash Activity Removed)",
 			"App Startup Time Metrics Logging"
 		],
 		"FEED": [
@@ -15,16 +13,15 @@
 		"PDP": [
 		],
 		"CART": [
-			"Print Cart Merge"
 		],
 		"POX": [
-			"ATC Support on Featured Products",
 			"Scratch Card"
 		],
 		"PAAS": [
 			"New IPC Design"
 		],
 		"OTHER": [
+		        "Search in Saved Addresses"
 		]
 	}
 }
