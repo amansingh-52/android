@@ -15,7 +15,6 @@ import com.clevertap.android.pushtemplates.PushTemplateNotificationHandler
 import com.clevertap.android.sdk.CleverTapAPI
 import com.clevertap.android.sdk.interfaces.NotificationHandler
 import com.clevertap.android.sdk.pushnotification.CTPushNotificationListener
-import com.clevertap.android.sdk.pushnotification.PushConstants
 import com.clevertap.android.sdk.pushnotification.amp.CTPushAmpListener
 import com.clevertap.android.sdk.pushnotification.fcm.CTFcmMessageHandler
 import com.google.firebase.messaging.RemoteMessage
@@ -200,6 +199,9 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 	private fun triggerClevertapNotification(context: Context, remoteMessage: RemoteMessage?) {
 		remoteMessage ?: return
 
+		remoteMessage.data[BaseFcmService.CT_NOTIFICATION_SMALL_ICON_COLOR] =
+			BaseFcmService.CT_NOTIFICATION_DEFAULT_SMALL_ICON_COLOR
+
 		CTFcmMessageHandler().createNotification(context, remoteMessage)
 		clevertapAnalyticsHandler.notificationViewed(remoteMessage.data)
 	}
@@ -207,6 +209,10 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 	// To handle only pushNotifications
 	private fun triggerClevertapNotification(context: Context, payload: Bundle?) {
 		payload ?: return
+
+		payload.putString(
+			BaseFcmService.CT_NOTIFICATION_SMALL_ICON_COLOR, BaseFcmService.CT_NOTIFICATION_DEFAULT_SMALL_ICON_COLOR
+		)
 
 		CleverTapAPI.createNotification(context, payload)
 		clevertapAnalyticsHandler.notificationViewed(payload.toStringMap())
