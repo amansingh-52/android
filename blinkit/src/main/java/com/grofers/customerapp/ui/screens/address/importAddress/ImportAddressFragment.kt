@@ -86,13 +86,24 @@ class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>()
 		}
 
 		viewModel.responseLd.observe(viewLifecycleOwner) {
+
 			setButton(ButtonData().apply {
 				text = getCtaText(it.addresses?.size ?: 0)
 				type = ButtonType.SOLID
 				size = ButtonSize.LARGE
 				bgColor = ColorData(type = ColorName.GREY, tint = VariationType.VARIATION_300)
 			})
+
 			(binding.rvView.adapter as? BlinkitUniversalAdapter)?.setItems(viewModel.applyTransformation(it))
+
+			val preSelectedIds: List<String>? = it.addresses
+				?.filter { address -> address.uiData?.isChecked == true }
+				?.mapNotNull { address -> address.uiData?.formId }
+
+			if (preSelectedIds != null) {
+				viewModel.addAddressesToMap(preSelectedIds)
+			}
+
 		}
 
 		viewModel.importAddressResponseLd.observe(viewLifecycleOwner) {
@@ -181,7 +192,7 @@ class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>()
 			rv.adapter = BlinkitUniversalAdapter(RendererListHelper.getCommonVerticalRendererList(object:
 				BlinkitSnippetInteractionProvider(BlinkitInteractionSources.IMPORT_ADDRESS) {
 				override fun onTypeCompoundButtonSelected(currentData: CompoundButtonDataType?) {
-					currentData?.id?.let { viewModel.addAddressToMap(it) }
+					currentData?.id?.let { viewModel.addAddressesToMap(listOf(it)) }
 				}
 
 				override fun onTypeCompoundButtonUnSelected(currentData: CompoundButtonDataType?) {

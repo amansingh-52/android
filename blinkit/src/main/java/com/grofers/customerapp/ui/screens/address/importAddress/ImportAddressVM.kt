@@ -76,11 +76,13 @@ class ImportAddressVM(private val repo: ImportAddressRepo): BaseViewModel(), ISc
 		}
 	}
 
-	fun addAddressToMap(id: String) {
-		_responseLd.value?.addresses?.find { it.uiData?.formId == id }?.let { address ->
-			_importedAddressesMapLd.value?.let {
-				it[id] = address
-				_importedAddressesMapLd.postValue(it)
+	fun addAddressesToMap(idList: List<String>) {
+		idList.forEach { id ->
+			_responseLd.value?.addresses?.find { it.uiData?.formId == id }?.let { address ->
+				_importedAddressesMapLd.value?.let {
+					it[id] = address
+					_importedAddressesMapLd.postValue(it)
+				}
 			}
 		}
 	}
@@ -120,7 +122,7 @@ class ImportAddressVM(private val repo: ImportAddressRepo): BaseViewModel(), ISc
 				),
 				titleLayoutConfigData = LayoutConfigData(marginStart = R.dimen.sushi_spacing_base),
 				cornerRadius = 12f,
-				isChecked = false,
+				isChecked = it.uiData?.isChecked,
 				id = it.uiData?.formId,
 				buttonType = CompoundButtonType.CHECK_BOX,
 				titleTag = TagData(

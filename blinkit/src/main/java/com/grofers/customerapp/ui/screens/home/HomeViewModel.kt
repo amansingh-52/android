@@ -23,9 +23,10 @@ import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigge
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.models.AppRefreshData
 import com.google.gson.Gson
 import com.grofers.customerapp.common.CommonLib
-import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarHelperV2
 import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarData
+import com.grofers.customerapp.ui.screens.home.interfaces.IConfigCallVM
+import com.grofers.customerapp.ui.screens.home.repository.HomeRepository
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
@@ -40,7 +41,7 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider {
+class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider, IConfigCallVM {
 
 	val showAerobarEventV2: MutableLiveData<Triple<Boolean, Boolean, Boolean>> = MutableLiveData()
 	val showAerobarEvent = SingleLiveEvent<Pair<Boolean, Boolean>>()
@@ -70,33 +71,17 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider 
 	private var missingLocationPermissionPromptData: MissingLocationPermissionPromptData? = null
 	private var isLocationRequestedInThisSession = false
 
-	fun fetchFeedAndConfigs(
-		fetchConfigState: FetchConfigState, selectedAddress: Address?,
-	) {
-		viewModelScope.launch(apiCoroutineContext) {
-			viewModelScope.launch(apiCoroutineContext) {
-				ConfigCall.fetchPrimaryConfigAndFeed(
-					fetchConfigState, selectedAddress
-				) { LocationHelper.saveAddress(it) }
-			}
-			viewModelScope.launch(apiCoroutineContext) {
-				ConfigCall.fetchSecondaryConfig(fetchConfigState)
-			}
+	override fun fetchPrimaryConfigAndPages(fetchConfigState: FetchConfigState, selectedAddress: Address?) {
+		viewModelScope.launch {
+			ConfigCall.fetchConfigAndPages(
+				fetchConfigState = fetchConfigState, selectedAddress = selectedAddress
+			)
 		}
 	}
 
-	fun fetchNearestAddress(
-		fetchConfigState: FetchConfigState
-	) {
-		viewModelScope.launch(apiCoroutineContext) {
-			viewModelScope.launch(apiCoroutineContext) {
-				ConfigCall.fetchPrimaryConfigAndFeed(
-					fetchConfigState, null
-				)
-			}
-			viewModelScope.launch(apiCoroutineContext) {
-				ConfigCall.fetchSecondaryConfig(fetchConfigState)
-			}
+	override fun prefetchPages() {
+		viewModelScope.launch(exceptionHandlerForLogger) {
+			ConfigCall.prefetchPages()
 		}
 	}
 
@@ -214,7 +199,7 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider 
 					AppRefreshTrigger.LOGOUT, AppRefreshData(TRIGGERED)
 				)
 			}
-			FetchConfigState.PROFILE_LOGIN -> {
+			FetchConfigState.LOGIN -> {
 				AppRefreshHelper.triggerAppRefresh(
 					AppRefreshTrigger.ACCESS_TOKEN_REFRESH, AppRefreshData(TRIGGERED)
 				)
@@ -247,6 +232,15 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider 
 				getScreenType(), null
 			)
 		)
+	}
+
+	fun setConfigLoadingErrorOverlay(fetchConfigState: FetchConfigState) {
+		_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.ERROR(getScreenType(), {
+			setLoadingOverlay()
+			viewModelScope.launch {
+				ConfigCall.fetchConfigAndPages(fetchConfigState)
+			}
+		}))
 	}
 
 	fun removeOverlay() {

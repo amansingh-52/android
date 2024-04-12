@@ -1,4 +1,4 @@
-package com.grofers.customerapp.ui.screens.home
+package com.grofers.customerapp.ui.screens.home.repository
 
 import com.blinkit.blinkitCommonsKit.base.api.interfaces.FetchApiService
 import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse

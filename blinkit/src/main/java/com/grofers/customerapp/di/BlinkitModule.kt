@@ -6,7 +6,7 @@ import com.google.android.libraries.places.api.net.PlacesClient
 import com.grofers.customerapp.appupdate.InAppUpdateUtils
 import com.grofers.customerapp.common.GrofersToast
 import com.grofers.customerapp.ui.screens.address.map.MapUtil
-import com.grofers.customerapp.ui.screens.home.HomeRepository
+import com.grofers.customerapp.ui.screens.home.repository.HomeRepository
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.SplashUtils
 import dagger.Module

@@ -22,11 +22,11 @@ def final defaultApplicationId = "com.grofers.customerapp"
 def final litApplicationId = "com.grofers.customerapp.lit"
 def final debugAppSuffix = ".staging"
 
-// Ex: (280151031) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 102/103 | PATCH VERSION: 1
+// Ex: (280151060) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 106/107 | PATCH VERSION: 0
 def final versionPrefix = 28
 def final versionMajor = 15
-def final versionMinor = 103
-def final versionPatch = 1
+def final versionMinor = 106
+def final versionPatch = 0
 
 // if this logic is updated, need to update template logic in Utils for DisplayAppVersion
 def appVersionCode = versionPrefix * 10000000 + versionMajor * 10000 + versionMinor * 10 + versionPatch
@@ -49,7 +49,7 @@ android {
 	defaultConfig {
 		applicationId defaultApplicationId
 
-		manifestPlaceholders = [PLACEHOLDER_LIT: "", PLACEHOLDER_PAAN: "", PLACEHOLDER_LIT_CHANNEL: "",PLACEHOLDER_LIT_AF_HOST: ""]
+		manifestPlaceholders = [PLACEHOLDER_LIT: "", PLACEHOLDER_PAAN: "", PLACEHOLDER_LIT_CHANNEL: "", PLACEHOLDER_LIT_AF_HOST: ""]
 
 		versionCode appVersionCode
 		versionName appVersionName
@@ -88,9 +88,6 @@ android {
 
 			applicationIdSuffix = debugAppSuffix
 
-			buildConfigField "String", "RUDDER_WRITE_KEY", RUDDER_DEBUG_WRITE_KEY
-
-			resValue "string", "truecaller_key", TRUECALLER_DEBUG_KEY
 			resValue "string", "maps_api_key", MAPS_API_DEBUG_KEY
 			resValue "string", "clevertap_id", CLEVERTAP_DEBUG_ID
 			resValue "string", "clevertap_token", CLEVERTAP_DEBUG_TOKEN
@@ -105,9 +102,6 @@ android {
 
 			proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
 
-			buildConfigField "String", "RUDDER_WRITE_KEY", RUDDER_RELEASE_WRITE_KEY
-
-			resValue "string", "truecaller_key", TRUECALLER_RELEASE_KEY
 			resValue "string", "maps_api_key", MAPS_API_RELEASE_KEY
 			resValue "string", "clevertap_id", CLEVERTAP_RELEASE_ID
 			resValue "string", "clevertap_token", CLEVERTAP_RELEASE_TOKEN
@@ -162,7 +156,7 @@ android {
 		lit {
 			dimension "environment"
 
-			manifestPlaceholders = [PLACEHOLDER_LIT: "/lit", PLACEHOLDER_PAAN: "/paan", PLACEHOLDER_LIT_CHANNEL: "blinkit",PLACEHOLDER_LIT_AF_HOST: "blinkit-lit.onelink.me"]
+			manifestPlaceholders = [PLACEHOLDER_LIT: "/lit", PLACEHOLDER_PAAN: "/paan", PLACEHOLDER_LIT_CHANNEL: "blinkit", PLACEHOLDER_LIT_AF_HOST: "blinkit-lit.onelink.me"]
 
 			// For Paan APK
 			applicationId = litApplicationId
@@ -243,11 +237,6 @@ dependencies {
 	implementation "com.android.installreferrer:installreferrer"
 	implementation "com.appsflyer:af-android-sdk"
 
-	// Analytics
-	implementation("com.rudderstack.android.sdk:core") {
-		exclude group: "com.google.code.gson", module: "gson"
-	}
-
 	// Notifications
 	implementation "com.clevertap.android:clevertap-android-sdk"
 	implementation "com.clevertap.android:push-templates"
@@ -276,9 +265,6 @@ dependencies {
 	implementation "com.zomato.karma:karma-release"
 	implementation "com.zomato.kits:paymentkit-release"
 	implementation "com.zomato.kits:jumbo2-release"
-
-	// TrueCaller
-	implementation "com.truecaller.android.sdk:truecaller-sdk"
 
 	// Benchmark
 	implementation "androidx.profileinstaller:profileinstaller"

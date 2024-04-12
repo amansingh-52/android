@@ -6,11 +6,8 @@
 	<string name="filter_blinkit">blinkit</string>
 	<string name="host_grofers_com">grofers.com</string>
 	<string name="host_blinkit_com">blinkit.com</string>
-	<string name="package_name_truecaller">com.truecaller</string>
 	<string name="str_privacy_policty">Privacy Policy</string>
 	<string name="str_terms_conditions">Terms &amp; Conditions</string>
-	<string name="truecaller_not_updated">Truecaller app not updated. Please login using your phone number</string>
-	<string name="truecaller_login_error_message">Sign in failed, please ensure you are logged in on truecaller app</string>
 	<string name="something_went_wrong_try_again">Something went wrong! Please try again.</string>
 	<string name="logged_in_text">You have been logged in</string>
 	<string name="filter_blinkit_full_scheme">blinkit://</string>

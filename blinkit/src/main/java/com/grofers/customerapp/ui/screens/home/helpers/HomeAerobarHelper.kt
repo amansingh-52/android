@@ -1,4 +1,4 @@
-package com.grofers.customerapp.ui.screens.home
+package com.grofers.customerapp.ui.screens.home.helpers
 
 import androidx.lifecycle.LifecycleOwner
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateAeroBarVisibilityData
@@ -9,6 +9,7 @@ import com.grofers.customerapp.ui.aerobar.AeroBarHelper
 import com.grofers.customerapp.ui.aerobar.v2.AeroBarV2
 import com.grofers.customerapp.ui.aerobar.v2.helpers.AeroBarHelperV2
 import com.grofers.customerapp.ui.aerobar.v2.interfaces.AeroBarObservableV2
+import com.grofers.customerapp.ui.screens.home.HomeViewModel
 import com.grofers.quickdelivery.common.preferences.Constants.EnabledFeatures
 import com.grofers.quickdelivery.config.response.PrimaryConfigResponse
 import com.grofers.quickdelivery.config.response.isFeatureEnabled

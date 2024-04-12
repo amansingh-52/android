@@ -7,6 +7,9 @@ import android.app.Application
 import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
+import android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
+import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
+import android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
 import android.os.Build
 import android.os.Build.VERSION
 import android.os.Process
@@ -36,6 +39,7 @@ import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Device
 import com.blinkit.blinkitCommonsKit.base.timber.DebugTree
 import com.blinkit.blinkitCommonsKit.base.timber.LoggerTree
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
+import com.blinkit.blinkitCommonsKit.cart.models.CartItemData
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
@@ -52,6 +56,7 @@ import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.OPEN_LOGIN
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.SESSION_LOCATION_REFRESH
+import com.blinkit.blinkitCommonsKit.utils.extensions.doOnLastActive
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.blinkit.blinkitCommonsKit.utils.helpers.AppForegroundTriggerManager
@@ -61,6 +66,8 @@ import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.AppVersion
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
+import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandler
+import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentRequestCode
 import com.blinkit.commonWidgetizedUiKit.init.CwUiKitInitializer
 import com.blinkit.droiddex.DroidDex
 import com.blinkit.network.NetworkKit
@@ -74,12 +81,13 @@ import com.grofers.blinkitanalytics.base.client.AnalyticsClient
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.blinkitanalytics.events.models.EventConstants.Name
+import com.grofers.blinkitanalytics.networking.AnalyticsConfigFetcher
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
 import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
-import com.grofers.customerapp.analyticsclient.rudder.RudderClient
 import com.grofers.customerapp.appupdate.InAppUpdateUtils
 import com.grofers.customerapp.base.DeeplinkHelper
+import com.grofers.customerapp.base.DeeplinkHelper.isSourceDeeplinkDegraded
 import com.grofers.customerapp.base.deeplink.analytics.DeeplinkAnalytics
 import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkErrorType
 import com.grofers.customerapp.base.fcm.BaseFcmService
@@ -118,8 +126,10 @@ import com.grofers.customerapp.uikit.PaymentSdkCommunicatorImpl
 import com.grofers.customerapp.uikit.UIKitBridgeProviderImpl
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.AppIconUtil
+import com.grofers.customerapp.utils.AppStartListenersHelper
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.customerapp.utils.RemoteConfigUtils.Parameters.IS_DEGRADED_MODE_ENABLED
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
 import com.grofers.quickdelivery.base.cart.CartDataProvider
@@ -134,7 +144,6 @@ import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.config.userstate.AppUserState
 import com.grofers.quickdelivery.init.QuickDeliveryLib
-import com.grofers.quickdelivery.service.database.cart.CartItem
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
 import com.grofers.quickdelivery.ui.pagetransformer.transformers.cart_preview.CartPreviewPageTransformer
 import com.library.zomato.jumbo2.Jumbo
@@ -189,7 +198,6 @@ private const val SPLASH_PREFETCH = "SPLASH_PREFETCH"
 private const val TRANSFORMERS = "TRANSFORMERS"
 
 private const val ANALYTICS_AND_DEPENDENTS = "ANALYTICS_AND_DEPENDENTS"
-private const val RUDDER = "RUDDER"
 private const val FIREBASE = "FIREBASE"
 private const val APPSFLYER = "APPSFLYER"
 private const val CLEVERTAP = "CLEVERTAP"
@@ -338,7 +346,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 					openHomeScreen(
 						QuickDeliveryLib.stackManager.peekRunningActivity()?.get(), params = hashMapOf(
 							OPEN_LOGIN to true, SESSION_LOCATION_REFRESH to true
-						), shouldOpenInNewTask = false
+						)
 					)
 
 					showToast(ResourceUtils.getString(R.string.logged_out_other_device))
@@ -419,10 +427,10 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 			override fun getDeviceInfoDefaultStringValue(): String = DeviceInfo.DEFAULT
 
 			override fun openHomeScreen(
-				context: Context?, params: Map<String, Any>, shouldClearTask: Boolean, shouldOpenInNewTask: Boolean
+				context: Context?, params: Map<String, Any>, shouldClearTask: Boolean
 			) {
 				context?.startActivity(Intent(context, HomeActivity::class.java).apply {
-					if (shouldOpenInNewTask) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+					addFlags(FLAG_ACTIVITY_NEW_TASK or FLAG_ACTIVITY_CLEAR_TOP or FLAG_ACTIVITY_SINGLE_TOP)
 					if (shouldClearTask) addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
 					putExtra(CommonLib.BundleConstants.QUERY_PARAMS, HashMap(params))
 				})
@@ -430,10 +438,18 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 
 			override fun openLoginScreen(context: Context?, accessTokenRefresh: Boolean) {
 				val source = if (accessTokenRefresh) LoginEntrySource.ACCESS_TOKEN else LoginEntrySource.OTHERS
-				context?.startActivity(Intent(context, ActivityLogin::class.java).apply {
-					flags = Intent.FLAG_ACTIVITY_NEW_TASK
-					putExtra(CommonLib.BundleConstants.SOURCE, source)
-				})
+				try {
+					context?.doOnLastActive<IntentHandler> { intentHandler ->
+						intentHandler.intentHandlerForResult.launch(
+							IntentRequestCode.LOGIN,
+							Intent(context, ActivityLogin::class.java).apply {
+								putExtra(CommonLib.BundleConstants.SOURCE, source)
+							})
+						true
+					}
+				} catch (e: Exception) {
+					Timber.e(e)
+				}
 			}
 
 			override fun openSupportChatScreen(
@@ -478,7 +494,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				)
 			}
 
-			override fun onCartItemUpdated(items: List<CartItem>?) {
+			override fun onCartItemUpdated(items: List<CartItemData>?) {
 				CartPreviewPageTransformer.transformData(items)
 			}
 
@@ -529,7 +545,6 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				if (Utils.isFromProcessDeath(activity).not()) return false
 
 				Utils.trackAppLaunchFromProcessDeath(activity.componentName.shortClassName)
-				activity.finish()
 				openHomeScreen(applicationContext, hashMapOf(SESSION_LOCATION_REFRESH to true), true)
 
 				return true
@@ -560,6 +575,20 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				)
 
 			override fun isAeroBarSupported(activity: Activity?): Boolean = activity is AeroBarObservableV2
+
+			override fun saveAddress(address: Address) {
+				LocationHelper.saveAddress(address)
+			}
+
+			override fun addAppStartListeners() {
+				AppStartListenersHelper.init()
+			}
+
+			override fun isDegradedAppLaunch(): Boolean = (remoteConfigUtils
+				.getConfigJsonString(IS_DEGRADED_MODE_ENABLED)
+				.toBoolean() && DeeplinkAnalytics.sourceDeeplink != null) || isSourceDeeplinkDegraded()
+
+			override fun isNewCartOrderItemEnabled(): Boolean = remoteConfigUtils.isNewCartOrderItemEnabled()
 		}
 	}
 
@@ -707,9 +736,10 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 
 		QuickDeliveryLib.initAnalyticsAndDependents()
 
+		Utils.addDefaultEventDestinations()
+
 		runBlocking {
 			val clients = mutableListOf<Pair<String, suspend () -> AnalyticsClient>>().apply {
-				add(RUDDER to { RudderClient(applicationContext) })
 				add(FIREBASE to { FirebaseClient(applicationContext) })
 				add(APPSFLYER to { AppsFlyerClient(applicationContext) })
 				add(CLEVERTAP to { ClevertapClient(applicationContext) })
@@ -718,6 +748,8 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 		}
 
 		stopSubTrace(ApplicationOnCreate.NAME, ApplicationOnCreate.ANALYTICS_CLIENTS)
+
+		AnalyticsConfigFetcher.retrieveAnalyticsConfigFromCache(this)
 
 		BlinkitAnalyticsLib.analyticsModelProvider(
 			AnalyticsInitModel(remoteConfigUtils.analyticsConfigCacheExpiryMillis,
@@ -830,7 +862,9 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 	}
 
 	private fun initChat() {
-		ZCommons.initializeApp(this, ZCommonsCommunicatorImpl, ZCommonsCommunicatorImpl, ChatCoreNetworkConstants.CHAT)
+		ZCommons.initializeApp(
+			this, ZCommonsCommunicatorImpl, ZCommonsCommunicatorImpl, ChatCoreNetworkConstants.CHAT
+		)
 		ChatSdk.initialize(this, ZomatoChatSdkImpl(remoteConfigUtils.shouldTriggerWebViewFallback))
 	}
 
