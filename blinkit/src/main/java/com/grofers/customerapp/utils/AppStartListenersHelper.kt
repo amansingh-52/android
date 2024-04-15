@@ -8,7 +8,6 @@ import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppR
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState.LOADING
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger.MANUAL_LOCATION_CHANGE
-import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
@@ -17,13 +16,21 @@ import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.models.PrimaryCallRequestModel
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 object AppStartListenersHelper: CoroutineScope by ProcessLifecycleOwner.get().lifecycleScope {
 
+	private var primaryConfigListenerJob: Job? = null
+	private var addressChangeListenerJob: Job? = null
 	fun init() {
 		addAppStartListeners()
+	}
+
+	fun removeListeners() {
+		primaryConfigListenerJob?.cancel()
+		addressChangeListenerJob?.cancel()
 	}
 
 	private fun addAppStartListeners() {
@@ -32,15 +39,17 @@ object AppStartListenersHelper: CoroutineScope by ProcessLifecycleOwner.get().li
 	}
 
 	private fun setPrimaryConfigListener() {
-		launch(CommonUtils.loggerExceptionHandler) {
+		primaryConfigListenerJob?.cancel()
+		primaryConfigListenerJob = launch(CommonUtils.loggerExceptionHandler) {
 			ConfigCall.primaryConfigFlow.collectLatest {
 				when (it) {
 					is PrimaryCallRequestModel.Success -> {
 						if (it.response.isServiceArea.not()) {
-							DeeplinkHelper.handleDeeplinkActionData(
-								BlinkitApplication.getApplicationContext(),
-								BlinkitPageConstant.NON_SERVICEABLE.toDeeplink()
-							)
+							QuickDeliveryLib.stackManager.peekRunningActivity()?.get()?.let { peekActivity ->
+								DeeplinkHelper.handleDeeplinkActionData(
+									peekActivity, BlinkitPageConstant.NON_SERVICEABLE.toDeeplink()
+								)
+							}
 						}
 					}
 					is PrimaryCallRequestModel.Failure -> {
@@ -53,7 +62,8 @@ object AppStartListenersHelper: CoroutineScope by ProcessLifecycleOwner.get().li
 	}
 
 	private fun setAddressChangeListener() {
-		launch(CommonUtils.loggerExceptionHandler) {
+		addressChangeListenerJob?.cancel()
+		addressChangeListenerJob = launch(CommonUtils.loggerExceptionHandler) {
 			AddressUtils.getAppAddressRefreshFlow().collectLatest {
 				if (LocationHelper.isPreviousLatLonPresent()) {
 					AppRefreshHelper.triggerAppRefresh(

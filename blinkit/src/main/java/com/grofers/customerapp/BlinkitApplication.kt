@@ -584,6 +584,10 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				AppStartListenersHelper.init()
 			}
 
+			override fun removeAppStartListeners() {
+				AppStartListenersHelper.removeListeners()
+			}
+
 			override fun isDegradedAppLaunch(): Boolean = (remoteConfigUtils
 				.getConfigJsonString(IS_DEGRADED_MODE_ENABLED)
 				.toBoolean() && DeeplinkAnalytics.sourceDeeplink != null) || isSourceDeeplinkDegraded()
