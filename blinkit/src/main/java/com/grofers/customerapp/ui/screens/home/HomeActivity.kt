@@ -160,7 +160,6 @@ import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.config.constants.FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
 import com.grofers.quickdelivery.config.constants.FetchConfigState.AUTO_SELECT_NEAREST_ADDRESS
 import com.grofers.quickdelivery.config.models.PrimaryCallRequestModel
-import com.grofers.quickdelivery.config.models.PrimaryCallRequestModel.Failure
 import com.grofers.quickdelivery.config.response.PrimaryConfigResponse
 import com.grofers.quickdelivery.config.response.SecondaryConfigResponse
 import com.grofers.quickdelivery.init.QuickDeliveryLib
@@ -257,6 +256,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	override fun setup(savedInstanceState: Bundle?) {
 		super.setup(savedInstanceState)
 		startAppLaunchTraces()
+		performLocationOrFeedFetch(appLaunchLocationResultCallback)
 		decodeIntent()
 		resetConfigs()
 		trackAppLaunch()
@@ -1152,7 +1152,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	override fun onAnimationStart() {
-		performLocationOrFeedFetch(appLaunchLocationResultCallback)
 	}
 
 	override fun onAnimationEnd() {
@@ -1198,7 +1197,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	override fun notifyLoadingState(loadingErrorState: LoadingErrorState, apiParams: ApiParams?) {
 		getPageNameFromUrl(apiParams?.url)?.let {
 			// PrimaryConfigFlow check is added because of the race condition of setting and removing overlay
-			if (it == RenderedPage.FEED.pageName && ConfigCall.primaryConfigFlow.value !is Failure) {
+			if (it == RenderedPage.FEED.pageName && ConfigCall.primaryConfigFlow.value !is PrimaryCallRequestModel.Failure) {
 				if (loadingErrorState == LoadingErrorState.NONE || loadingErrorState == LoadingErrorState.ERROR) {
 					homeViewModel.removeOverlay()
 				} else if (loadingErrorState == LoadingErrorState.LOADING) {
