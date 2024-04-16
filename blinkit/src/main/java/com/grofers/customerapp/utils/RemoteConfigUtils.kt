@@ -264,5 +264,6 @@ class RemoteConfigUtils {
 		const val NETWORK_RETRY_THROTTLE_TIME_MULTIPLIER = "network_retry_throttle_time_multiplier"
 		const val IS_DEGRADED_MODE_ENABLED = "is_degraded_mode_enabled"
 		const val USE_NEW_CART_ORDER_ITEM = "use_new_cart_order_item"
+		const val IS_SAVED_ADDRESS_IN_LOCATION_SEARCH_ENABLED = "is_saved_address_in_location_search_enabled"
 	}
 }

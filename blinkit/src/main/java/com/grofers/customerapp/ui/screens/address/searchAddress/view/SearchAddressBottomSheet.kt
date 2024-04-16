@@ -339,7 +339,9 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 								ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
 							} else 0
 						}
-						AddressViewHolderType.SAVED_LOCATION_ITEM, AddressViewHolderType.RECENT_LOCATION_ITEM -> ResourceUtils.getDimensionPixelOffset(
+						AddressViewHolderType.SAVED_LOCATION_ITEM,
+						AddressViewHolderType.SAVED_ADDRESS_ITEM_IN_SEARCH,
+						AddressViewHolderType.RECENT_LOCATION_ITEM -> ResourceUtils.getDimensionPixelOffset(
 							dimen.sushi_spacing_base
 						)
 						AddressViewHolderType.IMPORT_ADDRESS_BANNER -> {
@@ -797,7 +799,9 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		super.onAddressClick(data)
 		sendEvent(data?.type ?: AddressViewHolderType.TOP_SNIPPET)
 		when (data?.type) {
-			AddressViewHolderType.SAVED_LOCATION_ITEM, AddressViewHolderType.RECENT_LOCATION_ITEM -> {
+			AddressViewHolderType.SAVED_LOCATION_ITEM,
+			AddressViewHolderType.RECENT_LOCATION_ITEM,
+			AddressViewHolderType.SAVED_ADDRESS_ITEM_IN_SEARCH -> {
 				proceedToUpdateAddress(data)
 			}
 		}
@@ -858,6 +862,9 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			}
 			AddressViewHolderType.SUGGESTION_ITEM -> {
 				clickSource = EventConstants.Value.SEARCH_RESULT
+			}
+			AddressViewHolderType.SAVED_ADDRESS_ITEM_IN_SEARCH -> {
+				clickSource = EventConstants.Value.SAVED_ADDRESS_IN_SEARCH
 			}
 		}
 		InteractionAnalytics.trackClick(hashMapOf<String, Any?>(

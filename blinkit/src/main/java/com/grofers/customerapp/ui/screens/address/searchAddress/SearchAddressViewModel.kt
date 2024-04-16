@@ -7,6 +7,7 @@ import com.blinkit.blinkitCommonsKit.base.constants.AddressViewHolderType
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys
+import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.viewmodel.interfaces.IScreenTypeProvider
 import com.blinkit.blinkitCommonsKit.models.FetchApiResponseModel
@@ -15,8 +16,11 @@ import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
 import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.google.android.libraries.places.api.net.PlacesClient
+import com.grofers.blinkitanalytics.InteractionAnalytics
+import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.ui.screens.address.common.LocationRepo
@@ -25,7 +29,9 @@ import com.grofers.customerapp.ui.screens.address.common.models.HeaderData
 import com.grofers.customerapp.ui.screens.address.common.models.LocationInfoQuery
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.isValidList
+import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.common.preferences.models.AddressIdState
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.zomato.commons.helpers.ResourceUtils
@@ -34,6 +40,7 @@ import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import timber.log.Timber
 
 class SearchAddressViewModel(
@@ -155,7 +162,7 @@ class SearchAddressViewModel(
 		val lenQuery = query.length
 		when {
 			lenQuery > 2 -> {
-				fetchSuggestionsFromAPI(query)
+				fetchLocationSuggestions(query)
 			}
 			else -> {
 				onClearSearchResults()
@@ -163,9 +170,35 @@ class SearchAddressViewModel(
 		}
 	}
 
+	private fun searchSavedUserAddress(query: String) {
+		curatedAddressMapLiveData.postValue(curatedAddressMapLiveData.value?.apply {
+			remove(AddressViewHolderType.SAVED_ADDRESS_ITEM_IN_SEARCH)
+		})
+		val queryWords = CommonUtils.processForSearch(query).split(" ")
+		val savedUserAddresses = curatedAddressMapLiveData.value?.get(AddressViewHolderType.SAVED_LOCATION_ITEM)
+		val resultList = savedUserAddresses?.filterIsInstance<Address>()?.filter { address ->
+			queryWords.any { queryWord ->
+				queryWord.length > 2 && queryWord in (AddressUtils.getDisplayString(address).lowercase() + address.label?.lowercase())
+			}
+		}
+		InteractionAnalytics.trackAction(
+			hashMapOf(
+				AnalyticsConstants.EVENT_NAME to EventConstants.Name.SAVED_ADDRESS_IN_LOCATION_SEARCH,
+				Constants.SEARCH_QUERY to query,
+				Constants.SEARCH_RESULT_COUNT to (resultList?.size ?: 0)
+			)
+		)
+		if (resultList != null) {
+			curatedAddressMapLiveData.postValue(curatedAddressMapLiveData.value?.apply {
+				put(AddressViewHolderType.SAVED_ADDRESS_ITEM_IN_SEARCH, ArrayList(resultList))
+			})
+		}
+	}
+
 	fun onClearSearchResults() {
 		curatedAddressMapLiveData.postValue(curatedAddressMapLiveData.value?.apply {
 			remove(AddressViewHolderType.SUGGESTION_ITEM)
+			remove(AddressViewHolderType.SAVED_ADDRESS_ITEM_IN_SEARCH)
 		})
 	}
 
@@ -192,9 +225,28 @@ class SearchAddressViewModel(
 		}
 	}
 
-	private fun fetchSuggestionsFromAPI(query: String) {
+	private fun fetchLocationSuggestions(query: String) {
 		searchSuggestionJob?.cancel()
 		searchSuggestionJob = viewModelScope.launch(apiCoroutineContext) {
+			launch(exceptionHandlerForLogger + Dispatchers.Default){
+				if (savedAddressInSearchEnabled()) {
+					searchSavedUserAddress(query)
+				}
+			}
+			fetchLocationSuggestionsFromApi(query)
+		}
+	}
+
+	private fun savedAddressInSearchEnabled(): Boolean {
+		return QuickDeliveryLib.quickDeliverySDKCallback
+			.getRemoteConfigJsonString(RemoteConfigUtils.IS_SAVED_ADDRESS_IN_LOCATION_SEARCH_ENABLED)
+			?.toBooleanStrictOrNull() ?: true
+	}
+
+	 private suspend fun fetchLocationSuggestionsFromApi(
+		query: String
+	) {
+		withContext(Dispatchers.IO) {
 			apiRepo.getSearchSuggestions(
 				query, LocationHelper.getCurrentLat(), LocationHelper.getCurrentLong(), placesClient
 			) { response ->
@@ -213,7 +265,6 @@ class SearchAddressViewModel(
 					})
 				}
 			}
-
 		}
 	}
 
@@ -225,6 +276,21 @@ class SearchAddressViewModel(
 		addressMap: HashMap<Int, ArrayList<RecyclerViewDataInterface>>
 	): List<RecyclerViewDataInterface> {
 		val searchAddressItems: ArrayList<RecyclerViewDataInterface> = arrayListOf()
+
+		getCuratedSavedAddress(
+			addressMap[AddressViewHolderType.SAVED_ADDRESS_ITEM_IN_SEARCH],
+		)?.let {
+			searchAddressItems.addAll(it)
+			if (!addressMap.containsKey(AddressViewHolderType.SUGGESTION_ITEM)) {
+				return searchAddressItems
+			}
+		}
+		//Suggestions from Google
+		if (addressMap.containsKey(AddressViewHolderType.SUGGESTION_ITEM) && addressMap[AddressViewHolderType.SUGGESTION_ITEM].isValidList()) {
+			searchAddressItems.addAll(addressMap[AddressViewHolderType.SUGGESTION_ITEM] ?: listOf())
+			return searchAddressItems
+		}
+
 		if (starterConfig?.sectionsConfig?.showCurrentLocation == true) {
 			searchAddressItems.add(AddressUtils.currentLocationItem)
 		}
@@ -239,10 +305,6 @@ class SearchAddressViewModel(
 			return searchAddressItems
 		}
 
-		if (addressMap.containsKey(AddressViewHolderType.SUGGESTION_ITEM) && addressMap[AddressViewHolderType.SUGGESTION_ITEM].isValidList()) {
-			searchAddressItems.addAll(addressMap[AddressViewHolderType.SUGGESTION_ITEM] ?: listOf())
-			return searchAddressItems
-		}
 
 		if (addressMap.containsKey(AddressViewHolderType.SAVED_LOCATION_ITEM) && addressMap[AddressViewHolderType.SAVED_LOCATION_ITEM].isValidList()) {
 			searchAddressItems.add(AddressUtils.savedAddressHeader)
@@ -259,6 +321,20 @@ class SearchAddressViewModel(
 		}
 
 		return searchAddressItems
+	}
+
+	private fun getCuratedSavedAddress(
+		savedAddressItemList: ArrayList<RecyclerViewDataInterface>?
+	): List<Address>? {
+		return savedAddressItemList?.filterIsInstance<Address>()?.mapNotNull { address ->
+			val clonedAddressObject = CommonUtils.clone(address, Address::class.java)
+			clonedAddressObject?.apply {
+				uiData?.tooltipType = null
+				showBackground = false
+				uiData?.hideAllIcons = true
+				addressType = AddressViewHolderType.SAVED_ADDRESS_ITEM_IN_SEARCH
+			}
+		}
 	}
 
 	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
