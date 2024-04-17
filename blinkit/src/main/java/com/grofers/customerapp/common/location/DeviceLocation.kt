@@ -9,13 +9,11 @@ import android.os.Looper
 import androidx.core.app.ActivityCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
-import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTraceAttributes
-import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
+import com.grofers.quickdelivery.common.performance.constants.Traces.AppLaunch
+import com.blinkit.blinkitCommonsKit.base.performance.fpm.FirebasePerformanceManager
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationFetchType
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
-import com.blinkit.blinkitCommonsKit.tracking.Utils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.ResolvableApiException
@@ -32,6 +30,7 @@ import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.location.models.LocationConfigs
 import com.grofers.customerapp.common.location.utils.SSIDLocationUtils
+import com.grofers.quickdelivery.common.performance.utils.PerformanceUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -77,7 +76,7 @@ object DeviceLocation: LocationListener {
 		this.locationResultCallback = locationResultCallback
 		this.locationUpdateType = locationUpdateType
 		locationConfigs?.let { this.locationConfigs = it }
-		PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH)
+		FirebasePerformanceManager.startTrace(AppLaunch.DEVICE_LOCATION_START_TO_FETCH)
 		startLocationTracking(isSkipCachedLocation)
 	}
 
@@ -323,17 +322,13 @@ object DeviceLocation: LocationListener {
 			if (shouldReturnFetchedLocation()) {
 				hideLoader()
 				gotLocation(location)
-				PerformanceMonitoringManager.putAttribute(
-					PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH,
-					PerformanceTraceAttributes.LOCATION_FETCH_TYPE,
+				FirebasePerformanceManager.putAttribute(
+					AppLaunch.DEVICE_LOCATION_START_TO_FETCH,
+					AppLaunch.LOCATION_FETCH_TYPE,
 					locationFetchType.name
 				)
-				Utils.putAttributeInAppLaunchTraces(
-					PerformanceTraceAttributes.LOCATION_FETCH_TYPE, locationFetchType.name
-				)
-				PerformanceMonitoringManager.stopTrace(
-					PerformanceTracesConstants.DEVICE_LOCATION_START_TO_FETCH
-				)
+				PerformanceUtils.putAttributeInAppLaunchTraces(AppLaunch.LOCATION_FETCH_TYPE, locationFetchType.name)
+				FirebasePerformanceManager.stopTrace(AppLaunch.DEVICE_LOCATION_START_TO_FETCH)
 			}
 		}
 	}

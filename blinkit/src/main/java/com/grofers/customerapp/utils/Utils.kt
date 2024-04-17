@@ -4,8 +4,8 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
-import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
+import com.grofers.quickdelivery.common.performance.constants.Traces.AppLaunch
+import com.blinkit.blinkitCommonsKit.base.performance.fpm.FirebasePerformanceManager
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsEvent.AppLaunchDeviceDetails
 import com.grofers.blinkitanalytics.AnalyticsManager
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -20,6 +20,7 @@ import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.common.performance.constants.Traces
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 
 object Utils {
@@ -106,6 +107,9 @@ object Utils {
 				AppLaunchDeviceDetails.event to listOf(
 					Destination.JUMBO.name to listOf(JumboTable.APP_METRIC_EVENTS)
 				),
+				Traces.ApplicationOnCreate.NAME to listOf(
+					Destination.JUMBO.name to listOf(JumboTable.APP_METRIC_EVENTS)
+				),
 				EventConstants.Name.APP_STARTUP_ERROR to listOf(
 					Destination.JUMBO.name to listOf(JumboTable.APP_ERROR_METRICS)
 				),
@@ -161,8 +165,8 @@ object Utils {
 	}
 
 	fun startAppLaunchTraces() {
-		PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE)
-		PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER)
-		PerformanceMonitoringManager.startTrace(PerformanceTracesConstants.APP_LAUNCH_TO_CONFIG_RESPONSE)
+		FirebasePerformanceManager.startTrace(AppLaunch.APP_LAUNCH_TO_SPLASH_COMPLETE)
+		FirebasePerformanceManager.startTrace(AppLaunch.APP_LAUNCH_TO_FEED_RENDER)
+		FirebasePerformanceManager.startTrace(AppLaunch.APP_LAUNCH_TO_CONFIG_RESPONSE)
 	}
 }

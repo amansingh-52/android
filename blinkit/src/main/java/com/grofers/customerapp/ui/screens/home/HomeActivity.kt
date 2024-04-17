@@ -33,14 +33,14 @@ import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallba
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.IOverlayMediaHandler
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHandler
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.PageRefreshCallback
-import com.blinkit.blinkitCommonsKit.base.constants.RenderedPage
-import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceMonitoringManager
-import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTraceAttributes
-import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.PerformanceTracesConstants
+import com.grofers.quickdelivery.common.performance.constants.RenderedPage
+import com.blinkit.blinkitCommonsKit.base.performance.fpm.FirebasePerformanceManager
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.interaction.PageRenderingLifecycleCallback
+import com.grofers.quickdelivery.common.performance.constants.Traces.AppLaunch
+import com.grofers.quickdelivery.common.performance.constants.Traces.PageRender
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys.NOTIFICATION_PERMISSION_STATE
@@ -52,7 +52,6 @@ import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.PromptType
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.store.volatileData.modifiers.OneTimeIdentifierModifier
-import com.blinkit.blinkitCommonsKit.tracking.Utils
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper.ViewCacheHelperData
 import com.blinkit.blinkitCommonsKit.ui.cache.helpers.CartStripV2CacheHelper
@@ -155,6 +154,7 @@ import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.common.performance.utils.PerformanceUtils
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.config.constants.FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
@@ -184,7 +184,7 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.util.UUID
 import javax.inject.Inject
-import com.grofers.customerapp.utils.Utils as ConsumerAppUtils
+import com.grofers.customerapp.utils.Utils
 
 @AndroidEntryPoint
 class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservable, ILogoutInteractor,
@@ -266,12 +266,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 	private fun startAppLaunchTraces() {
 		if (intent.hasExtra(BundleConstants.SOURCE) && intent.extras?.getString(BundleConstants.SOURCE) != INTENT_RECEIVER_SOURCE) {
-			ConsumerAppUtils.startAppLaunchTraces()
+			Utils.startAppLaunchTraces()
 		}
 	}
 
 	private fun postSetup() {
-		PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.APPLICATION_END_TO_HOME_ON_CREATE)
 		registerReceivers()
 		setUpViews()
 		try {
@@ -299,8 +298,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 		intentDeeplink?.let {
 			Timber.i("App Launched with Deeplink $intentDeeplink")
-			Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.DEEPLINK.name)
-		} ?: Utils.putAttributeInAppLaunchTraces(PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.DEFAULT.name)
+			PerformanceUtils.putAttributeInAppLaunchTraces(AppLaunch.APP_LAUNCH_TYPE, AppLaunchType.DEEPLINK.name)
+		} ?: PerformanceUtils.putAttributeInAppLaunchTraces(AppLaunch.APP_LAUNCH_TYPE, AppLaunchType.DEFAULT.name)
 
 		handleNotificationAnalytics(intentDeeplink)
 
@@ -354,9 +353,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		showStatusAndNavigationBars()
 		when (result.resultCode) {
 			Activity.RESULT_OK -> {
-				Utils.putAttributeInAppLaunchTraces(
-					PerformanceTraceAttributes.APP_LAUNCH_TYPE, AppLaunchType.LOGIN.name
-				)
+				PerformanceUtils.putAttributeInAppLaunchTraces(AppLaunch.APP_LAUNCH_TYPE, AppLaunchType.LOGIN.name)
 				val fetchConfigState = intent?.extras?.get(BundleConstants.FETCH_CONFIG_STATE) as? FetchConfigState
 					?: APP_LAUNCH_WITH_ONBOARDING_LOGIN
 				onLoginSuccess(result.data?.extras, fetchConfigState)
@@ -437,7 +434,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 	private fun trackAppLaunch() {
 		updateUserAnalyticsAttributes()
-		ConsumerAppUtils.trackAppLaunchEvents()
+		Utils.trackAppLaunchEvents()
 		DeviceDetailsHelper.init(this)
 	}
 
@@ -764,8 +761,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				remoteConfigUtils.locationConfigData
 			)
 		} else if (LocationHelper.isPreviousLatLonPresent()) {
-			Utils.putAttributeInAppLaunchTraces(
-				PerformanceTraceAttributes.LOCATION_FETCH_TYPE, LocationFetchType.SESSION_LAST_LOCATION.name
+			PerformanceUtils.putAttributeInAppLaunchTraces(
+				AppLaunch.LOCATION_FETCH_TYPE, LocationFetchType.SESSION_LAST_LOCATION.name
 			)
 			configCallHelper.fetchConfigAndPages(FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION)
 		}
@@ -852,7 +849,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		currentStatusBarConfig = QdStatusBarConfig(
 			QdStatusBarConfig.StatusBarColorType.LIGHT, ResourceUtils.getColor(R.color.GRC9)
 		)
-		PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_SPLASH_COMPLETE)
+		FirebasePerformanceManager.stopTrace(AppLaunch.APP_LAUNCH_TO_SPLASH_COMPLETE)
 		startNextActivity()
 		setUpObservers()
 	}
@@ -1163,8 +1160,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	override fun onPageRenderingCompleted(pageName: String?) {
 		pageName.let { url ->
 			if (url == RenderedPage.FEED.pageName) {
-				PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.FEED_PAGE_LAUNCH_TO_RENDER)
-				PerformanceMonitoringManager.stopTrace(PerformanceTracesConstants.APP_LAUNCH_TO_FEED_RENDER)
+				FirebasePerformanceManager.stopTrace(PageRender.FEED_PAGE_LAUNCH_TO_RENDER)
+				FirebasePerformanceManager.stopTrace(AppLaunch.APP_LAUNCH_TO_FEED_RENDER)
 				if (!isFeedRendered) {
 					// It should be IntNow and not Int as we need to put real time count in Preferences
 					PreferencesManager.putIntNow(
