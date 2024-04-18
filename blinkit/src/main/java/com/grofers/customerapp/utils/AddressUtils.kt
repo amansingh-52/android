@@ -165,6 +165,7 @@ object AddressUtils {
 		address: Address?,
 		entrySource: MapEntrySource?,
 		screenTitle: String,
+		placeId: String? = null,
 		searchAddressScreenSource: SearchAddressScreenSource? = null,
 		pageSource: String? = null,
 		queryMeta: String? = null
@@ -186,6 +187,7 @@ object AddressUtils {
 				putSerializable(CommonLib.BundleConstants.ADDRESS, address)
 				putSerializable(CommonLib.BundleConstants.SOURCE, pageSource)
 				putSerializable(CommonLib.BundleConstants.QUERY_META, queryMeta)
+				putSerializable(CommonLib.BundleConstants.PLACE_ID, placeId)
 			})
 		}
 	}

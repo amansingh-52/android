@@ -53,10 +53,10 @@ class SearchAddressViewModel(
 	val importHeaderData = MutableLiveData<HeaderData?>()
 	val shareAddressResponseLd: LiveData<Pair<Int, FetchApiResponseModel?>>
 		get() = _shareAddressResponseLd
-	val locationInfoLiveData: LiveData<ApiLocationInfoResponse>
+	val locationInfoLiveData: LiveData<Pair<String, ApiLocationInfoResponse>>
 		get() = _locationInfoLiveData
 
-	private val _locationInfoLiveData: MutableLiveData<ApiLocationInfoResponse> = MutableLiveData()
+	private val _locationInfoLiveData: MutableLiveData<Pair<String, ApiLocationInfoResponse>> = MutableLiveData()
 	private val _shareAddressResponseLd = MutableLiveData<Pair<Int, FetchApiResponseModel?>>()
 
 	private var searchSuggestionJob: Job? = null
@@ -178,7 +178,9 @@ class SearchAddressViewModel(
 		val savedUserAddresses = curatedAddressMapLiveData.value?.get(AddressViewHolderType.SAVED_LOCATION_ITEM)
 		val resultList = savedUserAddresses?.filterIsInstance<Address>()?.filter { address ->
 			queryWords.any { queryWord ->
-				queryWord.length > 2 && queryWord in (AddressUtils.getDisplayString(address).lowercase() + address.label?.lowercase())
+				queryWord.length > 2 && queryWord in (AddressUtils
+					.getDisplayString(address)
+					.lowercase() + address.label?.lowercase())
 			}
 		}
 		InteractionAnalytics.trackAction(
@@ -220,15 +222,28 @@ class SearchAddressViewModel(
 					queryMeta = queryMeta
 				)
 			)
-			KeyValueCacheUtils.setLocationInfo(itemLocationInfo)
-			_locationInfoLiveData.postValue(itemLocationInfo)
+			googlePlaces.placeId?.takeUnless {
+				LocationHelper.isAddressEquator(
+					itemLocationInfo.coordinate.lat, itemLocationInfo.coordinate.lon
+				)
+			}?.let { placeId ->
+				(KeyValueCacheUtils.getLocationInfoMap() ?: hashMapOf()).apply { put(placeId, itemLocationInfo) }.also {
+					KeyValueCacheUtils.setLocationInfoMap(it)
+				}
+				_locationInfoLiveData.postValue(Pair(placeId, itemLocationInfo))
+			} ?: run {
+				showLoader(false)
+				withContext(Dispatchers.Main) {
+					showToast(ResourceUtils.getString(R.string.something_went_wrong_please_try_again))
+				}
+			}
 		}
 	}
 
 	private fun fetchLocationSuggestions(query: String) {
 		searchSuggestionJob?.cancel()
 		searchSuggestionJob = viewModelScope.launch(apiCoroutineContext) {
-			launch(exceptionHandlerForLogger + Dispatchers.Default){
+			launch(exceptionHandlerForLogger + Dispatchers.Default) {
 				if (savedAddressInSearchEnabled()) {
 					searchSavedUserAddress(query)
 				}
@@ -243,7 +258,7 @@ class SearchAddressViewModel(
 			?.toBooleanStrictOrNull() ?: true
 	}
 
-	 private suspend fun fetchLocationSuggestionsFromApi(
+	private suspend fun fetchLocationSuggestionsFromApi(
 		query: String
 	) {
 		withContext(Dispatchers.IO) {
