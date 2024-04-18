@@ -15,7 +15,6 @@ import com.blinkit.blinkitCommonsKit.models.address.DisplayAddressModel
 import com.blinkit.blinkitCommonsKit.models.address.FieldTemplate
 import com.blinkit.blinkitCommonsKit.models.address.Polygon
 import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.KeyValueCacheUtils
-import com.blinkit.blinkitCommonsKit.store.keyValueCache.state.utils.LOCATION_INFO
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTag
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTagField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
@@ -87,7 +86,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 
 		val receiverDetails = CartDataProvider.getOfseContactData(locationInfoQuery.addressId)
 
-		val locationInfo = KeyValueCacheUtils.getLocationInfo() ?: run {
+		val locationInfo = KeyValueCacheUtils.getLocationInfoMap()?.get(locationInfoQuery.placeId) ?: run {
 			service.getLocationInfo(
 				placeID = locationInfoQuery.placeId,
 				lat = locationInfoQuery.lat,
@@ -103,7 +102,6 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 				queryMeta = locationInfoQuery.queryMeta
 			)
 		}
-		KeyValueCacheUtils.removeKeyValueData(LOCATION_INFO)
 		displayAddressModel = locationInfo.displayAddress
 		// if location info is not a place id api and
 		// user is moving pin inside the same polygon
@@ -131,7 +129,8 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 	private fun isLatLonInsideCurrentPolygon(lat: String?, lon: String?): Boolean {
 		if (lat == null || lon == null) return false
 		return currentPolygon?.let {
-			AddressUtils.isPointInsidePolygon(LatLng(lat.toDouble(), lon.toDouble()),
+			AddressUtils.isPointInsidePolygon(
+				LatLng(lat.toDouble(), lon.toDouble()),
 				it.coordinates.map { LatLng(it.latitude, it.longitude) })
 		} ?: false
 	}
@@ -164,8 +163,7 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 			queryMeta = queryMeta
 		) else {
 			service.getUserAddressList(
-				source = pageSource,
-				queryMeta = queryMeta
+				source = pageSource, queryMeta = queryMeta
 			)
 		}
 	}

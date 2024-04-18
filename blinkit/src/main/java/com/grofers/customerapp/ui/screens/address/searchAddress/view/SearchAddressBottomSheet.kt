@@ -339,7 +339,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 								ResourceUtils.getDimensionPixelOffset(dimen.sushi_spacing_base)
 							} else 0
 						}
-						AddressViewHolderType.SAVED_LOCATION_ITEM, AddressViewHolderType.RECENT_LOCATION_ITEM -> ResourceUtils.getDimensionPixelOffset(
+						AddressViewHolderType.SAVED_LOCATION_ITEM, AddressViewHolderType.SAVED_ADDRESS_ITEM_IN_SEARCH, AddressViewHolderType.RECENT_LOCATION_ITEM -> ResourceUtils.getDimensionPixelOffset(
 							dimen.sushi_spacing_base
 						)
 						AddressViewHolderType.IMPORT_ADDRESS_BANNER -> {
@@ -424,22 +424,28 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		}
 
 		viewModel.locationInfoLiveData.observe(viewLifecycleOwner) {
+
+			val (placeId, locationInfo) = it
+
 			val address = Address(
-				lat = it.coordinate.lat,
-				lon = it.coordinate.lon,
-				displayLineFirst = it.displayAddress.title,
-				displayLineSecond = it.displayAddress.description
+				lat = locationInfo.coordinate.lat,
+				lon = locationInfo.coordinate.lon,
+				displayLineFirst = locationInfo.displayAddress.title,
+				displayLineSecond = locationInfo.displayAddress.description
 			)
+
 			AddressUtils.openMapActivity(
-				activity,
-				address,
-				if (starterConfig?.pageSource == SOURCE_FAR_AWAY_ADDRESS_PROMPT.name) MapEntrySource.ADD_ADDRESS_WITH_REFRESH else MapEntrySource.SEARCH_SUGGESTION,
-				if (starterConfig?.pageSource == SOURCE_FAR_AWAY_ADDRESS_PROMPT.name) ResourceUtils.getString(
+				context = activity,
+				address = address,
+				entrySource = if (starterConfig?.pageSource == SOURCE_FAR_AWAY_ADDRESS_PROMPT.name) MapEntrySource.ADD_ADDRESS_WITH_REFRESH else MapEntrySource.SEARCH_SUGGESTION,
+				screenTitle = if (starterConfig?.pageSource == SOURCE_FAR_AWAY_ADDRESS_PROMPT.name) ResourceUtils.getString(
 					R.string.add_address
 				) else ResourceUtils.getString(R.string.confirm_location_title),
-				starterConfig?.source
+				placeId = placeId,
+				searchAddressScreenSource = starterConfig?.source
 			)
-			if (it.isServiceable) {
+
+			if (locationInfo.isServiceable) {
 				viewModel.storeSuggestedAddress(address)
 			}
 		}
@@ -797,7 +803,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 		super.onAddressClick(data)
 		sendEvent(data?.type ?: AddressViewHolderType.TOP_SNIPPET)
 		when (data?.type) {
-			AddressViewHolderType.SAVED_LOCATION_ITEM, AddressViewHolderType.RECENT_LOCATION_ITEM -> {
+			AddressViewHolderType.SAVED_LOCATION_ITEM, AddressViewHolderType.RECENT_LOCATION_ITEM, AddressViewHolderType.SAVED_ADDRESS_ITEM_IN_SEARCH -> {
 				proceedToUpdateAddress(data)
 			}
 		}
@@ -858,6 +864,9 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			}
 			AddressViewHolderType.SUGGESTION_ITEM -> {
 				clickSource = EventConstants.Value.SEARCH_RESULT
+			}
+			AddressViewHolderType.SAVED_ADDRESS_ITEM_IN_SEARCH -> {
+				clickSource = EventConstants.Value.SAVED_ADDRESS_IN_SEARCH
 			}
 		}
 		InteractionAnalytics.trackClick(hashMapOf<String, Any?>(

@@ -4,9 +4,9 @@ import android.os.Bundle
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
-import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.UpdateFormFieldSnippetType2
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
+import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.interaction.BaseBlinkitSnippetInteractionProvider
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsEvent
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
@@ -71,13 +71,20 @@ class SaveAddressViewModel(
 	private var selectedFormFieldData: FormFieldDataType2? = null
 	private var selectedRadioButtonId: String? = null
 
-	fun getLocationInfo(latLng: LatLng, addressId: Int?, isPinMoved: Boolean = false, pageSource: String? = null, queryMeta: String? = null) {
+	fun getLocationInfo(
+		latLng: LatLng,
+		addressId: Int?,
+		isPinMoved: Boolean = false,
+		pageSource: String? = null,
+		queryMeta: String? = null,
+		placeId: String? = null
+	) {
 		_locationInfoJob?.cancel()
 		_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.NONE(getScreenType()))
 		_locationInfoJob = viewModelScope.launch(apiCoroutineContext) {
 			val locationInfo = repo.getLocationInfo(
 				LocationInfoQuery(
-					placeId = null,
+					placeId = placeId,
 					lat = latLng.latitude.toString(),
 					lon = latLng.longitude.toString(),
 					poi = true,
