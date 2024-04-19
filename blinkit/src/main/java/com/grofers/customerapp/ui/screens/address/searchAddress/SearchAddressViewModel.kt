@@ -223,13 +223,14 @@ class SearchAddressViewModel(
 				)
 			)
 			googlePlaces.placeId?.takeUnless {
-				LocationHelper.isAddressEquator(
+				it.isEmpty() || LocationHelper.isAddressEquator(
 					itemLocationInfo.coordinate.lat, itemLocationInfo.coordinate.lon
 				)
 			}?.let { placeId ->
 				(KeyValueCacheUtils.getLocationInfoMap() ?: hashMapOf()).apply { put(placeId, itemLocationInfo) }.also {
 					KeyValueCacheUtils.setLocationInfoMap(it)
 				}
+				apiRepo.resetAutoCompleteSessionToken()
 				_locationInfoLiveData.postValue(Pair(placeId, itemLocationInfo))
 			} ?: run {
 				showLoader(false)
