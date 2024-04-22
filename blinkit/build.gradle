@@ -38,6 +38,14 @@ def appApiVersionCode = appVersionCode % 100000000
 def rnBundleVersionCode = 1009002001
 def rnBundleVersionName = "9.2.1"
 
+def isMinificationEnabled = true
+def localPropsFile = rootProject.file("local.properties")
+if (localPropsFile.exists()) {
+	def localProps = new Properties()
+	localPropsFile.withInputStream { localProps.load(it) }
+	isMinificationEnabled = localProps.getProperty("isMinificationEnabled", isMinificationEnabled.toString()).toBoolean()
+}
+
 android {
 	namespace = "com.grofers.customerapp"
 
@@ -97,8 +105,8 @@ android {
 			signingConfig signingConfigs.release
 
 			debuggable false
-			minifyEnabled true
-			shrinkResources true
+			minifyEnabled isMinificationEnabled
+			shrinkResources isMinificationEnabled
 
 			proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
 

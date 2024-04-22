@@ -19,3 +19,17 @@ plugins {
 }
 
 apply from: project(":dependency-management").file("build-helper.gradle")
+
+def localProps = new Properties()
+def localPropsFile = rootProject.file("local.properties")
+if (localPropsFile.exists()) {
+	localPropsFile.withInputStream { localProps.load(it) }
+
+	if (localProps["isMinificationEnabled"] == null) {
+		localProps.setProperty("isMinificationEnabled", "true")
+		localPropsFile.newWriter().withWriter { writer -> localProps.store(writer, null)}
+	}
+} else {
+	localProps.setProperty("isMinificationEnabled", "true")
+	localProps.store(new FileWriter(localPropsFile), "Local Properties")
+}
