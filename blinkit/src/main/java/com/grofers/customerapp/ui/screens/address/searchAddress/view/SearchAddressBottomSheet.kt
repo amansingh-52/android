@@ -37,6 +37,7 @@ import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.QdActionItemsConstant.DISMISS_BOTTOM_SHEET
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType.SOURCE_FAR_AWAY_ADDRESS_PROMPT
+import com.blinkit.blinkitCommonsKit.utils.extensions.dismissSafely
 import com.blinkit.blinkitCommonsKit.utils.extensions.getNotEmpty
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.setDebounceClickListener
@@ -618,7 +619,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	}
 
 	private fun finishBottomSheetActivity() {
-		dismiss()
+		dismissSafely()
 		(activity as? SearchAddressActivity)?.finish()
 	}
 
@@ -678,7 +679,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 
 	override fun onImportAddressClicked() {
 		super.onImportAddressClicked()
-		dismiss()
+		dismissSafely()
 		(activity as? IImportAddressCallback)?.onImportAddressClicked()
 	}
 

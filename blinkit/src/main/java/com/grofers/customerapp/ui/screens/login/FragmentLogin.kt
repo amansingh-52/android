@@ -28,6 +28,7 @@ import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.lifecycle.Lifecycle.State
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.base.data.Address
@@ -38,6 +39,7 @@ import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.getQueryParams
+import com.blinkit.blinkitCommonsKit.utils.extensions.isAtLeastState
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
@@ -690,6 +692,8 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	) {
 		when (requestCode) {
 			RC_HINT -> {
+				if (isAtLeastState(State.CREATED).not()) return
+
 				if (resultCode == Activity.RESULT_OK) {
 					val credential: Credential? = data?.getParcelableExtra(Credential.EXTRA_KEY)
 					credential?.id?.takeIf { id -> isValidMobile(id.trim { it <= ' ' }) }?.let {
