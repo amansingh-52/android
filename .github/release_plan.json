@@ -1,8 +1,10 @@
 {
-	"branch_cut_time": "Friday at 9 PM",
+	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"App Startup Time Metrics Logging"
+			"Baseline Profile",
+			"Zomato Login ANR fix",
+			"Analytics Refractor"
 		],
 		"FEED": [
 		],
@@ -18,10 +20,10 @@
 			"Scratch Card"
 		],
 		"PAAS": [
-			"New IPC Design"
+			"IPC Design Update"
 		],
 		"OTHER": [
-		        "Search in Saved Addresses"
+		        "Ratings support in Product Cards"
 		]
 	}
 }
