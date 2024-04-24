@@ -94,6 +94,7 @@ import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
+import com.grofers.customerapp.common.deviceInfo.DeviceInfo.PREF_KEY_JUMBO_ADV_ID
 import com.grofers.customerapp.common.deviceInfo.KarmaSdkBridgeImpl
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
@@ -784,6 +785,9 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 					PreferencesManager.getLong(SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }?.toString()?.let {
 						FirebaseCrashLogger.setUserId(it)
 						FirebaseAnalyticsLogger.setUserId(it)
+					}
+					PreferencesManager.get(PREF_KEY_JUMBO_ADV_ID, null).takeIf { it.isNotEmpty() }?.let {
+						FirebaseCrashLogger.setKey(NetworkConstants.Headers.DEVICE_ID, it)
 					}
 				})
 			}.map { launch(Dispatchers.IO) { runCatchingWithLog(it.first) { it.second() } } }.joinAll()
