@@ -2,12 +2,17 @@ package com.grofers.customerapp.utils
 
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
+import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppRefresh
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState.LOADING
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger.MANUAL_LOCATION_CHANGE
+import com.blinkit.droiddex.DroidDex
+import com.blinkit.droiddex.constants.PerformanceClass
+import com.blinkit.droiddex.constants.PerformanceClass.Companion.name
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
@@ -24,18 +29,16 @@ object AppStartListenersHelper: CoroutineScope by ProcessLifecycleOwner.get().li
 
 	private var primaryConfigListenerJob: Job? = null
 	private var addressChangeListenerJob: Job? = null
+
 	fun init() {
-		addAppStartListeners()
+		setPrimaryConfigListener()
+		setAddressChangeListener()
+		addDroidDexListenersForCrashlytics()
 	}
 
 	fun removeListeners() {
 		primaryConfigListenerJob?.cancel()
 		addressChangeListenerJob?.cancel()
-	}
-
-	private fun addAppStartListeners() {
-		setPrimaryConfigListener()
-		setAddressChangeListener()
 	}
 
 	private fun setPrimaryConfigListener() {
@@ -77,6 +80,20 @@ object AppStartListenersHelper: CoroutineScope by ProcessLifecycleOwner.get().li
 					QuickDeliveryLib.quickDeliverySDKCallback.onAddressChanged()
 					ConfigCall.fetchConfigAndPages(it.fetchConfigState, it.selectedAddress)
 				}
+			}
+		}
+	}
+
+	private fun addDroidDexListenersForCrashlytics() {
+		listOf(
+			PerformanceClass.CPU,
+			PerformanceClass.MEMORY,
+			PerformanceClass.STORAGE,
+			PerformanceClass.NETWORK,
+			PerformanceClass.BATTERY
+		).forEach { pc ->
+			DroidDex.getPerformanceLevelLd(pc).observe(ProcessLifecycleOwner.get()) { level ->
+				FirebaseCrashLogger.setKey(pc.name().lowercase() + Constants.LEVEL, level.name)
 			}
 		}
 	}
