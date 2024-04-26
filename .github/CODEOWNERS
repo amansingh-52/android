@@ -23,3 +23,6 @@
 /blinkit/src/main/java/com/grofers/customerapp/common/location @gauravaggarwal93
 /blinkit/src/main/java/com/grofers/customerapp/common/helpers/LocationHelper.kt @gauravaggarwal93
 /blinkit/src/main/java/com/grofers/customerapp/BlinkitApplication.kt @gauravaggarwal93 @krayong-work
+/blinkit/src/main/java/com/grofers/customerapp/base/fcm @himanshu24yadav @gauravaggarwal93
+/blinkit/src/main/java/com/grofers/customerapp/base/DeeplinkHelper.kt @krayong-work @himanshu24yadav
+/blinkit/src/main/java/com/grofers/customerapp/base/deeplink/WebLinkConverter.kt @krayong-work @himanshu24yadav
