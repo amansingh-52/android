@@ -81,6 +81,7 @@ import com.grofers.blinkitanalytics.base.client.AnalyticsClient
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.blinkitanalytics.events.models.EventConstants.Name
+import com.grofers.blinkitanalytics.integrations.jumbo.constants.JumboTable
 import com.grofers.blinkitanalytics.networking.AnalyticsConfigFetcher
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
@@ -962,8 +963,8 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 	} catch (e: Exception) {
 		Timber.e(e)
 
-		InteractionAnalytics.trackAction(
-			hashMapOf(
+		Jumbo.sendToJumboWithObjectMap(
+			JumboTable.APP_ERROR_METRICS, hashMapOf(
 				AnalyticsConstants.EVENT_NAME to Name.APP_STARTUP_ERROR,
 				com.blinkit.blinkitCommonsKit.tracking.Constants.APP_TYPE to NetworkConstants.HeaderValues.CLIENT_ID,
 				com.blinkit.blinkitCommonsKit.tracking.Constants.DEVICE_NAME to String.format(
@@ -973,6 +974,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				com.blinkit.blinkitCommonsKit.tracking.Constants.ERROR_TYPE to name,
 				com.blinkit.blinkitCommonsKit.tracking.Constants.ERROR_MESSAGE to e.message,
 				com.blinkit.blinkitCommonsKit.tracking.Constants.ERROR_CONTEXT to StackTrace(e.stackTraceToString()).toJSONObject(),
+				com.blinkit.blinkitCommonsKit.tracking.Constants.APP_VERSION to BuildConfig.VERSION_NAME
 			)
 		)
 		null
