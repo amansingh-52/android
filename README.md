@@ -128,9 +128,9 @@ basis.
 Open Android Studio Terminal (View > Tool Windows > Terminal), and run the following command in it.
 This command builds the app, installs it on your phone, and runs it.
 
-`./gradlew i<Flavor First Letter><Build Type First Letter> --offline && adb shell am start -n <ApplicationId>/com.grofers.customerapp.ui.screens.splash.SplashActivity`
+`./gradlew i<Flavor First Letter><Build Type First Letter> --offline && adb shell monkey -p <ApplicationId> -c android.intent.category.LAUNCHER 1`
 
-Eg: `./gradlew iNR --offline && adb shell am start -n com.grofers.customerapp/com.grofers.customerapp.ui.screens.splash.SplashActivity`
+Eg: `./gradlew iNR --offline && adb shell monkey -p com.grofers.customerapp -c android.intent.category.LAUNCHER 1`
 
 The `--offline` flag causes cached versions of gradle dependencies to be used, resulting in
 significant performance improvement. However, on the rare occassion when some gradle file has

@@ -7,6 +7,16 @@
 					{
 						"snippet": {
 							"data": {
+								"bg_color_hex": "#F7FAFF",
+								"top_radius": 8,
+								"elevation": 8
+							},
+							"widget_type": "multiple_offer_strip_snippet_wrapper"
+						}
+					},
+					{
+						"snippet": {
+							"data": {
 								"click_action": {
 									"type": "dismiss_bottom_sheet"
 								},
@@ -275,7 +285,7 @@
 						"id": "express"
 					},
 					"container_layout_config": {
-						"padding": "0,12,0,12",
+						"padding": "0,0,0,0",
 						"corner_radius": 16
 					},
 					"items": [
@@ -307,6 +317,8 @@
 									}
 								},
 								"layout_config": {
+									"padding_top": 12,
+									"padding_bottom": 12,
 									"padding_left": 0,
 									"padding_right": 0
 								},
@@ -315,7 +327,7 @@
 							"widget_type": "cart_shipment_data"
 						}
 					],
-					"bg_color_hex": "#FFFFFF"
+					"bg_color_hex": "#F4F6FB"
 				},
 				"widget_type": "grid_container_vr",
 				"layout_config": {
@@ -328,7 +340,7 @@
 						"id": "ExpressLongTail"
 					},
 					"container_layout_config": {
-						"padding": "0,12,0,12",
+						"padding": "0,0,0,0",
 						"corner_radius": 16
 					},
 					"items": [
@@ -360,6 +372,8 @@
 									}
 								},
 								"layout_config": {
+									"padding_top": 12,
+									"padding_bottom": 12,
 									"padding_left": 0,
 									"padding_right": 0
 								},
@@ -368,7 +382,7 @@
 							"widget_type": "cart_shipment_data"
 						}
 					],
-					"bg_color_hex": "#FFFFFF"
+					"bg_color_hex": "#F4F6FB"
 				},
 				"widget_type": "grid_container_vr",
 				"layout_config": {
@@ -381,7 +395,7 @@
 						"id": "longtail"
 					},
 					"container_layout_config": {
-						"padding": "0,12,0,12",
+						"padding": "0,0,0,0",
 						"corner_radius": 16
 					},
 					"items": [
@@ -413,6 +427,8 @@
 									}
 								},
 								"layout_config": {
+									"padding_top": 12,
+									"padding_bottom": 12,
 									"padding_left": 0,
 									"padding_right": 0
 								},
@@ -421,7 +437,7 @@
 							"widget_type": "cart_shipment_data"
 						}
 					],
-					"bg_color_hex": "#FFFFFF"
+					"bg_color_hex": "#F4F6FB"
 				},
 				"widget_type": "grid_container_vr",
 				"layout_config": {
@@ -434,7 +450,7 @@
 						"id": "unicorn"
 					},
 					"container_layout_config": {
-						"padding": "0,12,0,12",
+						"padding": "0,0,0,0",
 						"corner_radius": 16
 					},
 					"items": [
@@ -466,6 +482,8 @@
 									}
 								},
 								"layout_config": {
+									"padding_top": 12,
+									"padding_bottom": 12,
 									"padding_left": 0,
 									"padding_right": 0
 								},
@@ -474,7 +492,7 @@
 							"widget_type": "cart_shipment_data"
 						}
 					],
-					"bg_color_hex": "#FFFFFF"
+					"bg_color_hex": "#F4F6FB"
 				},
 				"widget_type": "grid_container_vr",
 				"layout_config": {

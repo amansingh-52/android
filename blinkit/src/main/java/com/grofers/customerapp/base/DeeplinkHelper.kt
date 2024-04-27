@@ -13,7 +13,8 @@ import com.blinkit.blinkitCommonsKit.models.base.QDBaseModel
 import com.blinkit.blinkitCommonsKit.models.base.QDBottomSheetModel
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
-import com.blinkit.blinkitCommonsKit.utils.PageConstant
+import com.blinkit.blinkitCommonsKit.utils.UrlUtils
+import com.blinkit.blinkitCommonsKit.utils.UrlUtils.getQueryParameterSafely
 import com.blinkit.blinkitCommonsKit.utils.extensions.dismissAllDialogs
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
@@ -33,6 +34,7 @@ import com.grofers.quickdelivery.init.QuickDeliveryLib
  */
 
 const val DEEPLINK_MODEL = "model"
+private const val DEGRADED_DEEPLINK_QUERY_PARAM = "direct_link"
 
 object DeeplinkHelper {
 
@@ -57,6 +59,11 @@ object DeeplinkHelper {
 		}
 	}
 
+	fun isSourceDeeplinkDegraded() = DeeplinkAnalytics.sourceDeeplink
+	?.let { UrlUtils.getDecodedUri(it) }
+	?.getQueryParameterSafely(DEGRADED_DEEPLINK_QUERY_PARAM)
+	.toBoolean()
+
 	private fun fireDeeplink(
 		context: Context, model: QDBaseModel? = null, customIntent: Intent? = null
 	): Boolean {
@@ -77,10 +84,10 @@ object DeeplinkHelper {
 			}
 
 			is QDPageModel -> {
-				val bundle = Bundle()
-				bundle.putSerializable(DEEPLINK_MODEL, model)
-				val intent = Intent(context, model.clazz)
-				intent.putExtras(bundle)
+				val intent = Intent(context, model.clazz).apply {
+					(model as? IntentDataProvider)?.let { flags = it.flag }
+					putExtras(Bundle().apply { putSerializable(DEEPLINK_MODEL, model) })
+				}
 
 				safeLet(
 					(model as? IRequestCodeProvider)?.requestCode, (context as? FragmentActivity)
@@ -109,14 +116,16 @@ object DeeplinkHelper {
 		}
 	}
 
-	fun openNativeDeeplink(context: Context, deeplink: String?, remoteConfigUtils: RemoteConfigUtils) {
-		if (deeplink.isNullOrEmpty() || Uri.parse(deeplink).host == null) return
+	fun openAppStartDeeplink(context: Context, deeplink: String?, remoteConfigUtils: RemoteConfigUtils): Boolean {
+		if (deeplink.isNullOrEmpty() || Uri.parse(deeplink).host == null) return false
 
 		val isDeeplinkHandled =
 			handleDeeplinkActionData(context, deeplink, mapOf(Pair("remote_config", remoteConfigUtils)))
 
 		if (isDeeplinkHandled) DeeplinkAnalytics.trackDeeplinkEvent(DeeplinkEventName.DEEPLINK_HANDLED, deeplink)
 		else DeeplinkAnalytics.trackDeeplinkFailure(context, deeplink, DeeplinkErrorType.IN_APP_LINK_UNSUPPORTED)
+
+		return isDeeplinkHandled
 	}
 
 	private fun ignoreDeeplink(context: Context, model: QDBaseModel?): Boolean {

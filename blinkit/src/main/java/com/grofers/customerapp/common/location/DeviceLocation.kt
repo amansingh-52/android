@@ -15,6 +15,7 @@ import com.blinkit.blinkitCommonsKit.base.core.performanceMonitoring.Performance
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationFetchType
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.tracking.Utils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.ResolvableApiException
@@ -29,10 +30,8 @@ import com.google.android.gms.location.LocationSettingsStatusCodes
 import com.google.android.gms.location.SettingsClient
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.common.EventConstants
-import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.models.LocationConfigs
 import com.grofers.customerapp.common.location.utils.SSIDLocationUtils
-import com.grofers.customerapp.utils.Utils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -126,6 +125,7 @@ object DeviceLocation: LocationListener {
 	 * Creates a callback for receiving location events.
 	 */
 	private fun createLocationCallback() {
+		mLocationCallback?.let { mFusedLocationClient?.removeLocationUpdates(it) }
 		mLocationCallback = object: LocationCallback() {
 			override fun onLocationResult(locationResult: LocationResult) {
 				locationFetchingFallbackJob?.cancel()

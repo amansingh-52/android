@@ -48,13 +48,10 @@ class RemoteConfigUtils {
 	}
 
 	private fun activateRemoteConfig(onSuccessfulCallback: (() -> Unit)? = null) {
-		firebaseRemoteConfig
-			?.activate()
-			?.addOnFailureListener { e ->
+		firebaseRemoteConfig?.activate()?.addOnFailureListener { e ->
 				Timber.i("Remote Config Activation Error: ${e.message}")
 				Timber.e(e)
-			}
-			?.addOnSuccessListener {
+			}?.addOnSuccessListener {
 				Timber.i("Remote Config activated")
 				onSuccessfulCallback?.invoke()
 			}
@@ -120,8 +117,6 @@ class RemoteConfigUtils {
 		get() = firebaseRemoteConfig?.getBoolean(IS_LOGIN_WITH_Z_ENABLED) ?: false
 	val getMinAppLaunchCountForNotificationPrompt: Long
 		get() = firebaseRemoteConfig?.getLong(MIN_APP_LAUNCH_COUNT_FOR_NOTIFICATION_PROMPT)?.takeIf { it > 0 } ?: 3
-	val isTrueCallerEnabled: Boolean
-		get() = firebaseRemoteConfig?.getBoolean(IS_TRUECALLER_ENABLED) ?: false
 	val splashType: String
 		get() = firebaseRemoteConfig?.getString(SPLASH_TYPE)?.takeIf { splashType ->
 			splashType in SplashType.entries.map { it.name }
@@ -226,13 +221,14 @@ class RemoteConfigUtils {
 			}
 		}
 
-	fun getConfigJsonLong(parameterName: String?): Long? =
-		parameterName?.let { firebaseRemoteConfig?.getLong(it) }
+	fun getConfigJsonLong(parameterName: String?): Long? = parameterName?.let { firebaseRemoteConfig?.getLong(it) }
 
 	fun isNewRuleSetEvaluatorEnabled(): Boolean =
 		firebaseRemoteConfig?.getBoolean(ENABLE_NEW_RULE_SET_EVALUATOR) ?: false
 
 	fun isAvifImageEnabled(): Boolean = firebaseRemoteConfig?.getBoolean(IS_AVIF_IMAGE_ENABLED) ?: false
+
+	fun isNewCartOrderItemEnabled(): Boolean = firebaseRemoteConfig?.getBoolean(USE_NEW_CART_ORDER_ITEM) ?: true
 
 	companion object Parameters {
 
@@ -251,7 +247,6 @@ class RemoteConfigUtils {
 		const val IS_KARMA_SDK_ENABLED = "is_karma_sdk_enabled"
 		const val IS_NOTIFICATION_DEFER_ENABLED = "is_notif_defer_enabled"
 		const val IS_LOGIN_WITH_Z_ENABLED = "is_login_with_z_enabled"
-		const val IS_TRUECALLER_ENABLED = "is_truecaller_enabled"
 		const val MIN_APP_LAUNCH_COUNT_FOR_NOTIFICATION_PROMPT = "min_app_launch_count_for_notification_prompt"
 		const val NON_SUPPORTED_BLINKIT_DEEPLINKS = "non_supported_blinkit_deeplinks"
 		const val SPLASH_TYPE = "splash_type"
@@ -267,5 +262,7 @@ class RemoteConfigUtils {
 		const val SHOULD_TRIGGER_WEB_VIEW_FALLBACK_FOR_SUPPORT = "should_trigger_web_view_fallback_for_support"
 		const val MAX_NETWORK_RETRY_THROTTLE_DELAY = "max_network_retry_throttle_delay"
 		const val NETWORK_RETRY_THROTTLE_TIME_MULTIPLIER = "network_retry_throttle_time_multiplier"
+		const val IS_DEGRADED_MODE_ENABLED = "is_degraded_mode_enabled"
+		const val USE_NEW_CART_ORDER_ITEM = "use_new_cart_order_item"
 	}
 }

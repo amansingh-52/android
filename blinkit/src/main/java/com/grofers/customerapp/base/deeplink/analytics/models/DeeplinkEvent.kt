@@ -41,7 +41,6 @@ class DeeplinkEvent {
 
 	@DeeplinkMode
 	var mode: String? = null
-		private set
 
 	var referrer: String? = null
 		private set

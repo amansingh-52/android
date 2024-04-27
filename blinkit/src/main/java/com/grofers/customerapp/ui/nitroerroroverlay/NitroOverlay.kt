@@ -45,6 +45,18 @@ class NitroOverlay<T: NitroOverlayData> @JvmOverloads constructor(
 
 	var data: T? = null
 
+
+	private val DEFAULT_SMALL_HEIGHT by lazy {
+		2 * ResourceUtils.getDimensionPixelOffset(com.blinkit.base.core.R.dimen.nitro_dummy_bottom_space)
+	}
+
+	private val DEFAULT_PADDING by lazy {
+		ResourceUtils.getDimensionPixelOffset(com.blinkit.base.core.R.dimen.size_48)
+	}
+
+	private val SCREEN_HEIGHT by lazy { ResourceUtils.getDisplayMetrics().heightPixels }
+
+
 	@OverlaySizeType
 	private var overlaySizeType: Int = UNSET_VALUE
 
@@ -272,14 +284,5 @@ class NitroOverlay<T: NitroOverlayData> @JvmOverloads constructor(
 				it.visibility = View.GONE
 			}
 		}
-	}
-
-	companion object {
-
-		private val DEFAULT_SMALL_HEIGHT = 2 * ResourceUtils.getDimensionPixelOffset(R.dimen.nitro_dummy_bottom_space)
-
-		private val DEFAULT_PADDING = ResourceUtils.getDimensionPixelOffset(R.dimen.size_48)
-
-		private val SCREEN_HEIGHT = ViewUtils.screenHeight
 	}
 }

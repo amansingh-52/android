@@ -130,7 +130,7 @@
 													},
 													"subtitle": {
 														"alignment": "center",
-														"text": "All the data (including your profile name, number, email) will be permanently deleted in 30 days. This information can't be recovered once your account is deleted.",
+														"text": "All data associated with this account will be deleted in accordance with our privacy policy. You will not be able to retrieve this information once deleted.",
 														"color": {
 															"tint": "900",
 															"type": "grey"

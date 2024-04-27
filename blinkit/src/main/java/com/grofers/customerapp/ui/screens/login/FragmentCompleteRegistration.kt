@@ -57,7 +57,6 @@ import java.util.regex.Pattern
 class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBinding>() {
 
 	private val GROFERS_LOGIN_REGEX = "[0-9]{4}"
-	private val ONE_TAP_LOGIN_REGEX = "[0-9]{6}"
 	private val ARG_PHONE_NUMBER = "phone_number"
 	private val ARG_SMS_SENT = "sms_sent"
 	private val ARG_RESEND_OTP = "sms_sent"
@@ -69,12 +68,9 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 	private var timer: CountDownTimer? = null
 	private var mPhoneNumber: String? = null
 	private var requestCode: String? = null
-	private var referralCode: String? = null
 	private var maxOtpLength = 4
-	private var payableAmount = 0
 	private var smsSent = false
 	private var isResend = false
-	private var oneTapOtpRequest = false
 	private var isOTPAutoDetect = false
 	private var verifyPhoneCallback: VerifyPhoneCallback? = null
 	private var statusBarCallbackCallback: StatusBarCallback? = null
@@ -95,7 +91,6 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 
 	fun setObserver() {
 		loginVM?.verifyOtpLd?.observe(viewLifecycleOwner) { responseBody: Verification ->
-			verifyPhoneCallback?.setReferralCode(referralCode)
 			verifyPhoneCallback?.onSuccessResponse(responseBody, EventConstants.Key.Login.OTP)
 			if (!CommonLib.isUserVerifiedByServer(responseBody)) {
 				binding.tvToastMessage.visibility = View.VISIBLE
@@ -139,9 +134,6 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 			mPhoneNumber = bundle.getString(ARG_PHONE_NUMBER)
 			smsSent = bundle.getBoolean(ARG_SMS_SENT, false)
 			isResend = bundle.getBoolean(ARG_RESEND_OTP, false)
-			payableAmount = bundle.getInt(CommonLib.BundleConstants.AMOUNT, 0)
-			oneTapOtpRequest = bundle.getBoolean(CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, false)
-			referralCode = bundle.getString(CommonLib.BundleConstants.REFERRAL_CODE)
 		}
 	}
 
@@ -252,14 +244,11 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 		if (timer != null) timer?.cancel()
 	}
 
-	override fun onSaveInstanceState(outstate: Bundle) {
-		super.onSaveInstanceState(outstate)
-		outstate.putBoolean(ARG_SMS_SENT, smsSent)
-		outstate.putBoolean(ARG_RESEND_OTP, isResend)
-		outstate.putString(ARG_PHONE_NUMBER, mPhoneNumber)
-		outstate.putBoolean(CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, oneTapOtpRequest)
-		outstate.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
-		outstate.putString(CommonLib.BundleConstants.REFERRAL_CODE, referralCode)
+	override fun onSaveInstanceState(outState: Bundle) {
+		super.onSaveInstanceState(outState)
+		outState.putBoolean(ARG_SMS_SENT, smsSent)
+		outState.putBoolean(ARG_RESEND_OTP, isResend)
+		outState.putString(ARG_PHONE_NUMBER, mPhoneNumber)
 	}
 
 	private fun requestOtp() {
@@ -372,8 +361,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 
 	private fun readSmsThroughRetriever(message: String?) {
 		message.getNotEmpty()?.let {
-			val matcher =
-				Pattern.compile(if (oneTapOtpRequest) ONE_TAP_LOGIN_REGEX else GROFERS_LOGIN_REGEX).matcher(it)
+			val matcher = Pattern.compile(GROFERS_LOGIN_REGEX).matcher(it)
 			if (matcher.find()) {
 				requestCode = matcher.group().trim { it <= ' ' }
 				binding.otpEditText.setText(requestCode)

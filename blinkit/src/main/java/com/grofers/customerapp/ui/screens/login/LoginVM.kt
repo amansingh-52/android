@@ -21,8 +21,6 @@ class LoginVM(private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
 		get() = _verifyOtpLd
 	val verifyUserLd: LiveData<Verification>
 		get() = _verifyUserLd
-	val verifyTruecallerLd: LiveData<Verification>
-		get() = _verifyTruecallerLd
 	val verifyZloginLd: LiveData<Verification>
 		get() = _verifyZloginLd
 	val isErrorLd: LiveData<Boolean>
@@ -35,7 +33,6 @@ class LoginVM(private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
 	private var _requestOtpLd = MutableLiveData<NumberVerification>()
 	private val _verifyOtpLd = MutableLiveData<Verification>()
 	private val _verifyUserLd = MutableLiveData<Verification>()
-	private val _verifyTruecallerLd = MutableLiveData<Verification>()
 	private val _verifyZloginLd = MutableLiveData<Verification>()
 	private val _isErrorLd = MutableLiveData<Boolean>(false)
 	private val _fetchUserDetailsLd = MutableLiveData<UserDetailResponse>()
@@ -66,13 +63,6 @@ class LoginVM(private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
 		viewModelScope.launch(apiCoroutineContext) {
 			val verifyUserResponse = repo.verifyUser(phone)
 			_verifyUserLd.postValue(verifyUserResponse)
-		}
-	}
-
-	fun verifyTruecaller(payload: String, signature: String) {
-		viewModelScope.launch(apiCoroutineContext) {
-			val verifyTrueCallerResponse = repo.verifyTruecaller(payload, signature)
-			_verifyTruecallerLd.postValue(verifyTrueCallerResponse)
 		}
 	}
 
@@ -114,5 +104,4 @@ class LoginVM(private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
 			_fetchUserDetailsLd.postValue(fetchUserDetailsResponse)
 		}
 	}
-
 }

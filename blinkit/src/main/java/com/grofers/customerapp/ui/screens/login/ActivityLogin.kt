@@ -1,17 +1,12 @@
 package com.grofers.customerapp.ui.screens.login
 
 import android.content.Intent
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
-import android.os.Looper
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
-import androidx.core.util.Supplier
-import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
-import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.firebase.analytics.FirebaseAnalyticsLogger
 import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
@@ -22,10 +17,6 @@ import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
-import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
-import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState
-import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger
-import com.blinkit.blinkitCommonsKit.utils.apprefresh.models.AppRefreshData
 import com.blinkit.blinkitCommonsKit.utils.extensions.FragmentStackMethod.REPLACE
 import com.blinkit.blinkitCommonsKit.utils.extensions.enumValueOrNull
 import com.blinkit.blinkitCommonsKit.utils.extensions.getQueryParams
@@ -64,10 +55,6 @@ import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
 import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
-import com.truecaller.android.sdk.ITrueCallback
-import com.truecaller.android.sdk.TrueError
-import com.truecaller.android.sdk.TrueProfile
-import com.truecaller.android.sdk.TruecallerSDK
 import com.zomato.chatsdk.chatuikit.helpers.hideKeyboard
 import com.zomato.commons.helpers.ResourceUtils
 import dagger.hilt.android.AndroidEntryPoint
@@ -76,43 +63,31 @@ import dagger.hilt.android.AndroidEntryPoint
  * Created by Abhi1 on 09/01/15.
  */
 @AndroidEntryPoint
-class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickListener, ITrueCallback,
-	VerifyPhoneCallback, StatusBarCallback, Provider {
+class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickListener, VerifyPhoneCallback,
+	StatusBarCallback {
 
-	private val LOG_TAG = ActivityLogin::class.java.simpleName
-	private val ID_TAKE_PHONE_NUMBER = 1
 	private val ID_NU_LOGIN = 3
 	private val ARG_IS_CALL_MADE = "call_made"
 	private val ARG_PHONE_NUMBER = "phone_number"
 	private val ARG_APICALL_COUNT = "api_call_count"
 	private val DEFAULT_SLEEP_TIME = 2000L
-	private val TAG_COMPLETE_REGISTRATION = "complete_registration"
 	private val CALL_COUNT_LIMIT = 7
-	private val ADDRESS_ACTIVITY = "address_activity"
-	private val ACTIVITY_TO_OPEN = "activity_to_open"
 	private val ARG_CURRENT_FRAGMENT_ID = "current_fragment_id"
-	private val TAG_TAKE_PHONE_NUMBER = "take_phone_number"
-	private val TRUECALLER_VERIFY_REQUEST = 1
 
 	var smsSent = false
-	private val trueCallerSdkManger by lazy {
-		TruecallerSdkManager()
-	}
 	private var currentId = 0
 	private var call = false
 	private var phone: String? = null
 	private var callCount = 0
 	private var handler: Handler? = null
 	private lateinit var runnable: Runnable
-	private var oneTapOtpRequest = false
-	private var payableAmount = 0
-	private var verificationBundle: Bundle? = null
 	private var bundle: Bundle? = null
-	private var referralCode: String? = null
-	private var redirectUrl: String? = null
-	private var verification: Verification? = null
-	private var isOpenedFromBackPress = false
-	private lateinit var loginVM: LoginVM
+
+	private val loginVM by lazy {
+		ViewModelProvider(this, ViewModelProviderFactory(LoginVM::class.java) {
+			LoginVM(LoginRepo())
+		})[LoginVM::class.java]
+	}
 
 	private val loginArgumentsModel by lazy {
 		(intent.extras?.getSerializable(DEEPLINK_MODEL) as? LoginModel) ?: LoginModel(
@@ -126,7 +101,6 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 	override fun setup(savedInstanceState: Bundle?) {
 		super.setup(savedInstanceState)
 
-		setupViewModel()
 		if (savedInstanceState == null) {
 			currentId = -1
 			smsSent = false
@@ -134,21 +108,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 			callCount = 0
 			if (intent != null) {
 				bundle = Bundle()
-				oneTapOtpRequest = intent.getBooleanExtra(CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, false)
-				payableAmount = intent.getIntExtra(CommonLib.BundleConstants.AMOUNT, 0)
-				referralCode = intent.getStringExtra(CommonLib.BundleConstants.REFERRAL_CODE)
-				redirectUrl = intent.getStringExtra(CommonLib.BundleConstants.REDIRECT_DEEPLINK)
-				bundle?.putString(CommonLib.BundleConstants.REFERRAL_CODE, referralCode)
-				bundle?.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
-				bundle?.putString(
-					CommonLib.BundleConstants.SOURCE, loginArgumentsModel.source?.toString()
-				)
-				bundle?.putBoolean(CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, oneTapOtpRequest)
-				var isReferralFlowEnabled = false
-				isReferralFlowEnabled = isReferralFlowEnabled || !TextUtils.isEmpty(referralCode)
-				bundle?.putBoolean(
-					CommonLib.BundleConstants.IS_REFERRAL_FLOW_ENABLED, isReferralFlowEnabled
-				)
+				bundle?.putString(CommonLib.BundleConstants.SOURCE, loginArgumentsModel.source?.toString())
 				val extraParams: HashMap<String, Any?> = HashMap()
 				loginArgumentsModel.intentDeeplink?.let {
 					val deeplinkParams = it.getQueryParams()
@@ -167,8 +127,6 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 			}
 			openLoginFragment(bundle)
 		} else {
-			oneTapOtpRequest = savedInstanceState.getBoolean(CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, false)
-			payableAmount = savedInstanceState.getInt(CommonLib.BundleConstants.AMOUNT, 0)
 			currentId = savedInstanceState.getInt(ARG_CURRENT_FRAGMENT_ID)
 			call = savedInstanceState.getBoolean(ARG_IS_CALL_MADE)
 			phone = savedInstanceState.getString(ARG_PHONE_NUMBER)
@@ -177,17 +135,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 		}
 		handler = Handler()
 		runnable = Runnable { makeApiCall() }
-		trueCallerSdkManger.initTruecaller(this, this, remoteConfigUtils)
 		setResult(CODE_UPDATE_COLORS)
-	}
-
-	private fun setupViewModel() {
-		val supplier = Supplier { LoginVM(LoginRepo()) }
-		loginVM = ViewModelProvider(
-			this, ViewModelProviderFactory(LoginVM::class.java, supplier)
-		).get(
-			LoginVM::class.java
-		)
 	}
 
 	private fun openLoginFragment(bundle: Bundle?) {
@@ -208,7 +156,6 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 
 	public override fun onResume() {
 		super.onResume()
-		fragmentContainerID = R.id.login_container
 		if (call) {
 			callCount = 0
 			val handler = Handler()
@@ -226,28 +173,25 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 	private fun verifyUser() {
 		call = false
 		callCount++
-		if (::loginVM.isInitialized) {
-			phone?.let { loginVM.verifyUser(it) }
-			loginVM.verifyUserLd.observe(this) { verification: Verification ->
-				if (verification.isVerified) {
-					saveUserDataInSharedPreferences(verification)
-					if (!TextUtils.isEmpty(verification.message)) {
-						showGrofersToast(verification.message)
-					}
-					showGrofersToast(getString(R.string.logged_in_text))
-					finishActivityWithSuccess(verification)
-					BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()
-					BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
-						UserModel(
-							verification.user?.id.toString(),
-							_androidId = DeviceInfo.getAndroidId()
-						)
+		phone?.let { loginVM.verifyUser(it) }
+		loginVM.verifyUserLd.observe(this) { verification: Verification ->
+			if (verification.isVerified) {
+				saveUserDataInSharedPreferences(verification)
+				if (!TextUtils.isEmpty(verification.message)) {
+					showGrofersToast(verification.message)
+				}
+				showGrofersToast(getString(R.string.logged_in_text))
+				finishActivityWithSuccess(verification)
+				BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()
+				BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
+					UserModel(
+						verification.user?.id.toString(), _androidId = DeviceInfo.getAndroidId()
 					)
-					trackLoginSuccessful(EventConstants.Key.Login.OTP)
-				} else {
-					if (::runnable.isInitialized) {
-						handler?.postDelayed(runnable, DEFAULT_SLEEP_TIME)
-					}
+				)
+				trackLoginSuccessful(EventConstants.Key.Login.OTP)
+			} else {
+				if (::runnable.isInitialized) {
+					handler?.postDelayed(runnable, DEFAULT_SLEEP_TIME)
 				}
 			}
 		}
@@ -266,32 +210,28 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 	}
 
 	private fun finishActivityWithSuccess(verification: Verification) {
-		if (!TextUtils.isEmpty(redirectUrl)) {
-//            deeplinkAction.performAction(this, redirectUrl, null);
-		} else {
-			val bundle = Bundle()
-			bundle.putParcelable(CommonLib.BundleConstants.USER, verification.user)
-			val intent = Intent()
-			intent.putExtras(bundle)
-			intent.putExtra(
-				CommonLib.BundleConstants.LOGIN_TYPE_KEY, getIntent().getIntExtra(
-					CommonLib.BundleConstants.LOGIN_TYPE_KEY, -1
-				)
+		val bundle = Bundle()
+		bundle.putParcelable(CommonLib.BundleConstants.USER, verification.user)
+		val intent = Intent()
+		intent.putExtras(bundle)
+		intent.putExtra(
+			CommonLib.BundleConstants.LOGIN_TYPE_KEY, getIntent().getIntExtra(
+				CommonLib.BundleConstants.LOGIN_TYPE_KEY, -1
 			)
-			intent.putExtra(
-				CommonLib.BundleConstants.FETCH_CONFIG_STATE, when (loginArgumentsModel.source) {
-					LoginEntrySource.APP_LAUNCH -> FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
-					else -> FetchConfigState.PROFILE_LOGIN
-				}
-			)
-			setResult(RESULT_OK, intent)
-		}
+		)
+		intent.putExtra(
+			CommonLib.BundleConstants.FETCH_CONFIG_STATE, when (loginArgumentsModel.source) {
+				LoginEntrySource.APP_LAUNCH -> FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
+				else -> FetchConfigState.LOGIN
+			}
+		)
+		setResult(RESULT_OK, intent)
 		finish()
 	}
 
 	private fun makeApiCall() {
 		if (checkCallCountLimit(callCount)) {
-			if (!oneTapOtpRequest) verifyUser()
+			verifyUser()
 		} else {
 			showGrofersToast("could not verify the number")
 		}
@@ -304,7 +244,6 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 	override fun onBackPressed() {
 		when {
 			currentId == ID_COMPLETE_REGISTRATION -> {
-				isOpenedFromBackPress = true
 				hideKeyboard(this)
 				currentId = ID_NU_LOGIN
 				supportFragmentManager.popBackStack()
@@ -330,14 +269,9 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 				supportFragmentManager.openFragment(fragment, R.id.login_container, REPLACE, false, tag)
 			}
 			ID_COMPLETE_REGISTRATION -> {
-				verificationBundle = bundle
 				val fragment = FragmentCompleteRegistration()
 				fragment.setConfigureStatusBarCallback(this)
-				bundle?.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
 				bundle?.putString(CommonLib.BundleConstants.SOURCE, loginArgumentsModel.source.toString())
-				bundle?.putBoolean(
-					CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, oneTapOtpRequest
-				)
 				fragment.arguments = bundle
 				getForwardAnimatedFragmentTransaction(
 					supportFragmentManager
@@ -363,86 +297,26 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 		outState.putBoolean(ARG_IS_CALL_MADE, call)
 		outState.putString(ARG_PHONE_NUMBER, phone)
 		outState.putInt(ARG_APICALL_COUNT, callCount)
-		outState.putBoolean(CommonLib.BundleConstants.ONE_TAP_OTP_REQUEST, oneTapOtpRequest)
-		outState.putInt(CommonLib.BundleConstants.AMOUNT, payableAmount)
 	}
 
 	override fun onButtonClicked(view: View?) {}
 
-	override fun onSuccessProfileShared(trueProfile: TrueProfile) {
-		verifyTrueCaller(trueProfile)
-	}
-
-	override fun onFailureProfileShared(trueError: TrueError) {
-		val handler = Handler(Looper.getMainLooper())
-		handler.postDelayed({
-			if (trueError.errorType == TrueError.ERROR_TYPE_NETWORK) {
-				val bundle = Bundle()
-				bundle.putInt(
-					CommonLib.BundleConstants.API_CALL_ID, TRUECALLER_VERIFY_REQUEST
-				)
-				showGrofersToast(getString(R.string.emptycases_no_internet))
-			} else if (trueError.errorType == TrueError.ERROR_TYPE_CONTINUE_WITH_DIFFERENT_NUMBER) {
-				supportFragmentManager
-					.findFragmentByTag(FragmentLogin.TAG)
-					?.takeIf { it.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) }
-					?.let {
-						(it as? FragmentLogin)?.showKeyboardAndFocusInputPhone()
-					}
-			} else if (trueError.errorType == TrueError.ERROR_TYPE_TRUESDK_TOO_OLD) {
-				showGrofersToast(getString(R.string.truecaller_not_updated))
-			} else if (trueError.errorType != TrueError.ERROR_TYPE_USER_DENIED && trueError.errorType != TrueError.ERROR_TYPE_UNAUTHORIZED_USER) {
-				showGrofersToast(getString(R.string.truecaller_login_error_message))
-			}
-
-		}, 0)
-	}
-
-	override fun onVerificationRequired(error: TrueError?) {
-		if (error != null) {
-			onFailureProfileShared(error)
-		}
-	}
-
-	override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && lifecycle.currentState.isAtLeast(
-				Lifecycle.State.STARTED
-			)
-		) if (trueCallerSdkManger
-				.getTruecallerSdkInstanceSafely(this, this, remoteConfigUtils)
-				.onActivityResultObtained(this, requestCode, resultCode, data)
-		) return
-		super.onActivityResult(requestCode, resultCode, data)
-	}
-
-	private fun verifyTrueCaller(trueProfile: TrueProfile) {
-		loginVM.verifyTruecaller(trueProfile.payload, trueProfile.signature)
-		loginVM.verifyTruecallerLd.observe(this) { verification: Verification? ->
-			onSuccessResponse(verification, EventConstants.Key.Login.TRUECALLER)
-		}
-	}
-
 	override fun onSuccessResponse(verification: Verification?, loginMethod: String) {
-		this.verification = verification
 		verification?.let {
 			if (CommonLib.isUserVerifiedByServer(it)) {
 				trackLoginSuccessful(loginMethod)
 				DeviceInfo.setUserAttributes(it.userAttributes)
 				BaseFcmService.initFcm(this, true)
 				saveUserDataInSharedPreferences(it)
-				if (loginArgumentsModel.source == LoginEntrySource.ACCESS_TOKEN) {
-					AppRefreshHelper.triggerAppRefresh(
-						AppRefreshTrigger.ACCESS_TOKEN_REFRESH, AppRefreshData(AppRefreshState.TRIGGERED)
-					)
-				}
 				BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()
 				BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
 					UserModel(
-						it.user?.id.toString(),
-						_androidId = DeviceInfo.getAndroidId()
+						it.user?.id.toString(), _androidId = DeviceInfo.getAndroidId()
 					)
 				)
-				QuickDeliveryLib.refreshAccessToken(it.accessToken ?: "")
+				QuickDeliveryLib.refreshAccessToken(
+					accessToken = it.accessToken.orEmpty(), shouldTriggerAppRefresh = false
+				)
 				it.user?.let { user ->
 					UserDetailsHelper.initUserDetails(
 						UserDetails(
@@ -460,7 +334,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 					putExtra(
 						CommonLib.BundleConstants.FETCH_CONFIG_STATE, when (loginArgumentsModel.source) {
 							LoginEntrySource.APP_LAUNCH -> FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
-							else -> FetchConfigState.PROFILE_LOGIN
+							else -> FetchConfigState.LOGIN
 						}
 					)
 
@@ -478,10 +352,6 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 				)
 			}
 		}
-	}
-
-	override fun setReferralCode(referralCode: String?) {
-		this.referralCode = referralCode
 	}
 
 	companion object {
@@ -508,20 +378,6 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 
 	override fun update(statusBarConfig: QdStatusBarConfig?) {
 		statusBarConfig?.let { configureStatusBar(it, true) }
-	}
-
-	override fun onDestroy() {
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-			TruecallerSDK.clear()
-		}
-		super.onDestroy()
-	}
-
-	override fun <T> get(clazz: Class<T>): T? {
-		return when {
-			clazz == TruecallerSdkManager::class.java -> trueCallerSdkManger as? T?
-			else -> null
-		}
 	}
 }
 

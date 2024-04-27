@@ -8,7 +8,6 @@ import android.graphics.Rect
 import android.graphics.Typeface
 import android.location.Location
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextUtils
@@ -29,9 +28,9 @@ import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import androidx.lifecycle.Lifecycle.State
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
-import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
@@ -40,6 +39,7 @@ import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.getQueryParams
+import com.blinkit.blinkitCommonsKit.utils.extensions.isAtLeastState
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
@@ -521,8 +521,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				phoneNumber?.let {
 					showPhoneLoginBottomSheet(Bundle().apply {
 						putString(
-							PhoneLoginBottomSheetFragment.PHONE_NUMBER,
-							it
+							PhoneLoginBottomSheetFragment.PHONE_NUMBER, it
 						)
 					})
 				}
@@ -625,39 +624,6 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 		} else {
 			setInactiveContinueButtonStyle()
 		}
-		setupTrueCaller()
-	}
-
-	private fun setupTrueCaller() {
-		if ((activity as? ActivityLogin)?.remoteConfigUtils?.isTrueCallerEnabled == true && isTrueCallerPresent() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1 && BuildConfig.FLAVOR != HostAppFlavor.LIT.flavor) {
-			binding.clPhone.loginButton.visibility = View.VISIBLE
-			binding.clPhone.middleText.visibility = View.VISIBLE
-			binding.clPhone.loginButton.roundedRectBgDrawableWithStrokeAndFeedback(
-				backgroundColor = ResourceUtils.getColor(R.color.sushi_blue_500),
-				cornerRadius = ResourceUtils.getDimension(R.dimen.sushi_spacing_base),
-				strokeColor = ResourceUtils.getColor(R.color.sushi_blue_500),
-				rippleColor = ResourceUtils.getColor(R.color.sushi_blue_600)
-			)
-			setBottomMargin(binding.clPhone.continueButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base))
-			setBottomMargin(binding.clPhone.loginButton, ResourceUtils.getDimension(R.dimen.dimen_24))
-			binding.clPhone.loginButtonImage.setImageDrawable(ResourceUtils.getDrawable(R.drawable.truecaller))
-			binding.clPhone.loginButton.setOnClickListener {
-				if (isTrueCallerPresent()) {
-					getTruecallerSdkManager()?.onTrueCallerClicked(requireActivity())
-				}
-			}
-		}
-	}
-
-	private fun isTrueCallerPresent(): Boolean {
-		(activity as? ActivityLogin)?.let {
-			return CommonLib.isPackageInstalled(
-				getString(R.string.package_name_truecaller), context
-			) && getTruecallerSdkManager()?.getTruecallerSdkInstanceSafely(
-				it, it, it.remoteConfigUtils
-			)?.isUsable ?: false
-		}
-		return false
 	}
 
 	private fun onContinueClicked() {
@@ -726,6 +692,8 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	) {
 		when (requestCode) {
 			RC_HINT -> {
+				if (isAtLeastState(State.CREATED).not()) return
+
 				if (resultCode == Activity.RESULT_OK) {
 					val credential: Credential? = data?.getParcelableExtra(Credential.EXTRA_KEY)
 					credential?.id?.takeIf { id -> isValidMobile(id.trim { it <= ' ' }) }?.let {
@@ -865,10 +833,6 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	override fun getCustomScreenProperties(): HashMap<String, Any?>? {
 		return null
-	}
-
-	private fun getTruecallerSdkManager(): TruecallerSdkManager? {
-		return (activity as? Provider)?.get(TruecallerSdkManager::class.java)
 	}
 
 	private fun addGlobalLayoutListener() {
