@@ -55,7 +55,7 @@ def includeLibs(String path, String libPrefix, String... libs) {
 	}
 }
 
-includeLibs(".", null, "blinkit", "macrobenchmark")
+includeLibs(".", null, "blinkit","baselineprofile")
 
 includeLibs(
 	"quick-delivery-sdk", null,
