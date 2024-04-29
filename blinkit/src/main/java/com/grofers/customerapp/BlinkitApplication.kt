@@ -26,10 +26,9 @@ import com.blinkit.blinkitCommonsKit.base.firebase.analytics.FirebaseAnalyticsLo
 import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
 import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.constants.UIEventType
 import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.constants.UIType
-import com.grofers.quickdelivery.common.performance.constants.Traces.ApplicationOnCreate
-import com.blinkit.blinkitCommonsKit.base.performance.jumbo.AnalyticsPerformanceManager
 import com.blinkit.blinkitCommonsKit.base.performance.droiddex.DeviceClassificationType
 import com.blinkit.blinkitCommonsKit.base.performance.droiddex.getDeviceClassificationCount
+import com.blinkit.blinkitCommonsKit.base.performance.jumbo.AnalyticsPerformanceManager
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants
 import com.blinkit.blinkitCommonsKit.base.timber.DebugTree
@@ -138,6 +137,7 @@ import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDataModel
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
+import com.grofers.quickdelivery.common.performance.constants.Traces.ApplicationOnCreate
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.config.userstate.AppUserState
@@ -203,7 +203,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 	override fun onCreate() {
 
 		if (isMainProcess().not()) {
-			Timber.i("isMainProcess returned . Initialization Check -> QD = ${QuickDeliveryLib.isInitialized}  CommonsKit = ${BlinkitCommonsKitInit.isInitialized} CwUiKit = ${CwUiKitInitializer.isInitialized}")
+			FirebaseCrashLogger.log("isMainProcess returned . Initialization Check -> QD = ${QuickDeliveryLib.isInitialized}  CommonsKit = ${BlinkitCommonsKitInit.isInitialized} CwUiKit = ${CwUiKitInitializer.isInitialized}")
 			return
 		}
 
@@ -402,7 +402,8 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				val source = if (accessTokenRefresh) LoginEntrySource.ACCESS_TOKEN else LoginEntrySource.OTHERS
 				try {
 					context?.doOnLastActive<IntentHandler> { intentHandler ->
-						intentHandler.intentHandlerForResult.launch(IntentRequestCode.LOGIN,
+						intentHandler.intentHandlerForResult.launch(
+							IntentRequestCode.LOGIN,
 							Intent(context, ActivityLogin::class.java).apply {
 								putExtra(CommonLib.BundleConstants.SOURCE, source)
 							})
@@ -503,7 +504,11 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 			override fun appRefreshTimeInMillis(): Long = remoteConfigUtils.appRefreshTimeInMs
 
 			override fun restartSessionOnProcessDeath(activity: Activity): Boolean {
-				if (Utils.isFromProcessDeath(activity).not()) return false
+				if (Utils.isFromProcessDeath(activity).not()) {
+					// TODO: to be removed by Ankit
+					Timber.i("Process not killed")
+					return false
+				}
 
 				Utils.trackAppLaunchFromProcessDeath(activity.componentName.shortClassName)
 				openHomeScreen(applicationContext, hashMapOf(SESSION_LOCATION_REFRESH to true), true)
