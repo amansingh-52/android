@@ -11,9 +11,9 @@ plugins {
 	alias(libs.plugins.firebase.crashlytics)
 	alias(libs.plugins.firebase.perf)
 
-	alias(libs.plugins.androidx.baselineProfile)
-
 	alias(libs.plugins.dagger.hilt)
+
+	alias(libs.plugins.androidx.baseline.profile)
 }
 
 
@@ -132,6 +132,14 @@ android {
 //	 baselineProfile {
 //	 	dexLayoutOptimization = true
 //	 }
+
+	/**
+	 * Used in generating baseline profiles.
+	 * Commented because AGP 8.0.2 doesn't support  dexLayoutOptimization
+	 */
+	// baselineProfile {
+	// 	dexLayoutOptimization = true
+	// }
 
 	flavorDimensions = ["environment"]
 	productFlavors {

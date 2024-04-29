@@ -1,34 +1,22 @@
 import java.nio.charset.StandardCharsets
 
 plugins {
-	id 'com.android.test'
-	id 'org.jetbrains.kotlin.android'
-	id 'androidx.baselineprofile'
+	alias(libs.plugins.android.test)
+
+	alias(libs.plugins.jetbrains.kotlin.android)
+
+	alias(libs.plugins.androidx.baseline.profile)
 }
 
 android {
-	namespace 'com.blinkit.baselineprofile'
-	compileSdk libs.versions.compileSdk.get().toInteger()
-
-	buildFeatures {
-		buildConfig = true
-	}
-
-	def javaVersion = project(":dependency-management").file(".java-version").getText(StandardCharsets.UTF_8.name()).trim()
-	kotlinOptions {
-		jvmTarget = javaVersion
-	}
+	namespace = "com.blinkit.baselineprofile"
 
 	defaultConfig {
-		minSdk libs.versions.minSdk.get().toInteger()
-		targetSdk libs.versions.targetSdk.get().toInteger()
-		testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 		testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "LOW-BATTERY,EMULATOR"
 		experimentalProperties["android.experimental.self-instrumenting"] = true
 	}
 
 	targetProjectPath = ":blinkit"
-
 
 	buildTypes {
 
@@ -38,7 +26,6 @@ android {
 			matchingFallbacks = ["release"]
 		}
 	}
-
 
 	flavorDimensions "environment"
 	productFlavors {
@@ -62,7 +49,10 @@ baselineProfile {
 }
 
 dependencies {
+	// Dependency Management
 	implementation platform(project(":dependency-management"))
+
+	// Testing
 	implementation "androidx.test.ext:junit"
 	implementation "androidx.test.espresso:espresso-core"
 	implementation "androidx.test.uiautomator:uiautomator"
