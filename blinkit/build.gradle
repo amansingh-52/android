@@ -11,6 +11,8 @@ plugins {
 	alias(libs.plugins.firebase.crashlytics)
 	alias(libs.plugins.firebase.perf)
 
+	alias(libs.plugins.androidx.baselineProfile)
+
 	alias(libs.plugins.dagger.hilt)
 }
 
@@ -56,7 +58,7 @@ android {
 
 	defaultConfig {
 		applicationId defaultApplicationId
-
+		testInstrumentationRunnerArguments suppressErrors: 'DEBUGGABLE,EMULATOR,LOW_BATTERY,UNLOCKED'
 		manifestPlaceholders = [PLACEHOLDER_LIT: "", PLACEHOLDER_PAAN: "", PLACEHOLDER_LIT_CHANNEL: "", PLACEHOLDER_LIT_AF_HOST: ""]
 
 		versionCode appVersionCode
@@ -91,7 +93,6 @@ android {
 			debuggable true
 			minifyEnabled false
 			shrinkResources false
-
 			proguardFile "proguard-project.txt"
 
 			applicationIdSuffix = debugAppSuffix
@@ -115,14 +116,22 @@ android {
 			resValue "string", "clevertap_token", CLEVERTAP_RELEASE_TOKEN
 			resValue "string", "amazon_pay_api_key", AMAZON_PAY_RELEASE_KEY
 		}
-		benchmark {
-			initWith release
 
+		baselineProfile {
+			initWith buildTypes.release
 			signingConfig signingConfigs.debug
-
-			matchingFallbacks = ["release"]
+			matchingFallbacks = ['release']
+			proguardFile 'benchmark-rules.pro'
 		}
 	}
+/**
+ * Used in   : generating baseline profiles
+ * Commented : because `dexLayoutOptimization` is not supported in
+ *             AGP 8.0.2.
+ */
+//	 baselineProfile {
+//	 	dexLayoutOptimization = true
+//	 }
 
 	flavorDimensions = ["environment"]
 	productFlavors {
@@ -176,9 +185,12 @@ android {
 	}
 }
 
+
+
 dependencies {
 	// Dependency Management
 	implementation platform(project(":dependency-management"))
+	baselineProfile project(':baselineprofile')
 	kapt platform(project(":dependency-management"))
 	ksp platform(project(":dependency-management"))
 
