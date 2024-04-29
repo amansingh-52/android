@@ -249,7 +249,6 @@ public class CommonLib {
 		public static final String ACQUIRE_MEDIUM = "acquire_medium";
 
 		public static final String ADDRESS_LINE_FIRST = "address_line_first";
-
 	}
 
 	public static class DialogConstants {
@@ -265,6 +264,8 @@ public class CommonLib {
 		public static final String MAP_ENTRY_SOURCE = "map_entry_source";
 
 		public static final String MAP_TITLE = "map_title";
+
+		public static final String PLACE_ID = "place_id";
 
 		public static final String TITLE = "title";
 

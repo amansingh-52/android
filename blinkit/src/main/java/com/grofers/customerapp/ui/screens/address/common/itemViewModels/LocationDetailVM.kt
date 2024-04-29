@@ -99,7 +99,11 @@ class LocationDetailVM(
 			if (addressDetail.uiData?.showBorderAnimation == true) {
 				setBorderColorAnimation()
 			}
-			setIcons()
+			if (addressDetail.uiData?.hideAllIcons == true) {
+				hideAllIcons()
+			} else {
+				setIcons()
+			}
 			updateTitleLabel(addressDetail)
 			setClickability()
 			setTitle(addressDetail)
@@ -161,6 +165,12 @@ class LocationDetailVM(
 				)
 			)
 		}
+	}
+
+	private fun hideAllIcons() {
+		itemBinding.firstIcon.setVisibility(false)
+		itemBinding.secondIcon.setVisibility(false)
+		itemBinding.rightIcon.setVisibility(false)
 	}
 
 	private fun setIcons() {

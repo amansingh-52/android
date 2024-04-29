@@ -110,6 +110,7 @@ class EventConstants {
 		const val DETECT_MY_LOCATION = "detect_my_location"
 		const val RECENT_SEARCH = "recent_search"
 		const val SAVED_ADDRESS = "saved_address"
+		const val SAVED_ADDRESS_IN_SEARCH = "saved_address_in_search"
 
 		object DialogClickSource {
 
