@@ -160,6 +160,9 @@ object Utils {
 				DeeplinkEventName.APPSFLYER_CONVERSION_FAILURE to listOf(
 					Destination.JUMBO.name to listOf(JumboTable.DEEPLINK_EVENTS),
 				),
+				EventConstants.Name.CRASH_DETECTED to listOf(
+					Destination.JUMBO.name to listOf(JumboTable.APP_ERROR_METRICS)
+				),
 			)
 		)
 	}
