@@ -7,7 +7,6 @@ import android.content.Intent
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.location.Location
-import android.net.Uri
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextUtils
@@ -74,13 +73,12 @@ import com.grofers.customerapp.ui.screens.login.models.Verification
 import com.grofers.customerapp.ui.screens.login.utils.ControlFocusInsetsAnimationCallback
 import com.grofers.customerapp.ui.screens.login.utils.RootViewDeferringInsetsCallback
 import com.grofers.customerapp.ui.screens.login.utils.TranslateDeferringInsetsAnimationCallback
+import com.grofers.customerapp.ui.screens.login.utils.ZLoginUtil
 import com.grofers.customerapp.ui.screens.support.utils.Constants.BLINKIT_IN_ZOMATO
 import com.grofers.customerapp.ui.screens.support.utils.Constants.CLIENT_ID
 import com.grofers.customerapp.ui.screens.support.utils.Constants.LIT_CLIENT_ID
 import com.grofers.customerapp.ui.screens.support.utils.Constants.TOKEN
-import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_CONTENT_PROVIDER_LOGIN_BUTTON
 import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_LOGIN_CONSENT_SCREEN
-import com.grofers.customerapp.ui.screens.support.utils.Constants.ZOMATO_SHOW_LOGIN_BUTTON
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils.RC_HINT
 import com.grofers.customerapp.utils.LoginSignUpUtils.fetchLoginHints
@@ -110,8 +108,8 @@ import com.zomato.ui.atomiclib.utils.getScreenWidth
 import com.zomato.ui.atomiclib.utils.setIconData
 import com.zomato.ui.atomiclib.utils.setTextData
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 import payments.zomato.paymentkit.ui.setBottomMargin
-import timber.log.Timber
 
 class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener {
 
@@ -123,6 +121,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	private var valueAnimator: ValueAnimator? = null
 	var isShowingBottomSheet = false
 	var phoneNumber: String? = null
+
 
 	private val source by lazy {
 		arguments?.getString(CommonLib.BundleConstants.SOURCE)
@@ -136,7 +135,11 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	private var zToken: String? = null
 
 	private val isLoginWithZEnabled by lazy {
-		BuildConfig.DEBUG.not() && (activity as? ActivityLogin)?.remoteConfigUtils?.isLoginWithZEnabled == true
+		(activity as? ActivityLogin)?.remoteConfigUtils?.isLoginWithZEnabled == true
+	}
+
+	private val zLoginUtil by lazy {
+		ZLoginUtil(isLoginWithZEnabled)
 	}
 
 	private val zomatoConsentScreenLauncher =
@@ -155,12 +158,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	private val zomatoLoginLauncher =
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-			binding.nitroOverlay.apply {
-				visibility = View.GONE
-				setItem(NitroOverlayData().apply {
-					overlayType = OverlayType.NONE
-				})
-			}
+			hideProgressOverlay()
 			if (result.resultCode == Activity.RESULT_OK) {
 				result.data?.getStringExtra(TOKEN)?.takeIf { it.isNotBlank() }?.let {
 					detectLocation()
@@ -176,6 +174,15 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				setDefaultScreen()
 			}
 		}
+
+	private fun hideProgressOverlay() {
+		binding.nitroOverlay.apply {
+			visibility = View.GONE
+			setItem(NitroOverlayData().apply {
+				overlayType = OverlayType.NONE
+			})
+		}
+	}
 
 	private fun showZLoginView() {
 		binding.zomatoLoginCard.root.visibility = View.VISIBLE
@@ -264,8 +271,11 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				LoginEntrySource.APP_LAUNCH.name -> {
 					binding.backButton.visibility = View.GONE
 					binding.skipLogin.visibility = View.VISIBLE
-					if (!canFetchZToken()) {
-						detectLocation()
+					lifecycleScope.launch {
+						zLoginUtil.canFetchZToken(context, onTrue = { // do nothing
+						}, onFalse = {
+							detectLocation()
+						})
 					}
 				}
 				else -> {
@@ -468,64 +478,42 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 		)
 	}
 
-	private fun canLoginWithZomato(): Boolean {
-		try {
-			val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
-			val canZomatoAppHandleLoginConsent = activity?.packageManager?.let { intent.resolveActivity(it) } != null
-			var isUserLoggedInOnZomato = false
-			val cursor = activity?.contentResolver?.query(
-				Uri.parse(ZOMATO_CONTENT_PROVIDER_LOGIN_BUTTON), arrayOf(ZOMATO_SHOW_LOGIN_BUTTON), null, null, null
-			)
-
-			cursor?.let {
-				if (it.moveToFirst()) {
-					// A MatrixCursor is returned by ZomatoDataContentProvider
-					isUserLoggedInOnZomato = it.getString(0).toBooleanStrictOrNull() ?: false
-				}
-				it.close()
-			}
-			return canZomatoAppHandleLoginConsent && isUserLoggedInOnZomato
-		} catch (e: Exception) {
-			Timber.e(e)
-		}
-		return false
-	}
-
-	private fun canFetchZToken(): Boolean {
-		return LoginSignUpUtils.zLoginEnabled || (isLoginWithZEnabled && canLoginWithZomato())
-	}
-
 	private fun getZToken() {
-		if (canFetchZToken()) {
-			setupZLoginCard()
-			if (!LoginSignUpUtils.zLoginEnabled) {
-				binding.nitroOverlay.apply {
-					visibility = View.VISIBLE
-					setItem(NitroOverlayData().apply {
-						overlayType = OverlayType.PROGRESS_VIEW
-						overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
-						progressBarSizeType = ProgressBarSizeType.DEFAULT
-					})
+		binding.nitroOverlay.apply {
+			visibility = View.VISIBLE
+			setItem(NitroOverlayData().apply {
+				overlayType = OverlayType.PROGRESS_VIEW
+				overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
+				progressBarSizeType = ProgressBarSizeType.DEFAULT
+			})
+		}
+		lifecycleScope.launch {
+			zLoginUtil.canFetchZToken(context, onTrue = {
+				setupZLoginCard()
+				if (!LoginSignUpUtils.zLoginEnabled) {
+					if (clientId == null) {
+						clientId = getClientID(BLINKIT_IN_ZOMATO)
+					}
+					val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
+					intent.putExtra(HIDE_LOADER, true)
+					intent.putExtra(DISMISS_ON_ERROR, true)
+					intent.putExtra(CLIENT_ID, clientId)
+					zomatoLoginLauncher.launch(intent)
+				} else {
+					showZLoginView()
+					loginVM?.fetchUserDetailsLd?.value?.data?.userDetails?.let { setZDetails(it) }
+					phoneNumber?.let {
+						showPhoneLoginBottomSheet(Bundle().apply {
+							putString(
+								PhoneLoginBottomSheetFragment.PHONE_NUMBER, it
+							)
+						})
+					}
+					hideProgressOverlay()
 				}
-				if (clientId == null) {
-					clientId = getClientID(BLINKIT_IN_ZOMATO)
-				}
-				val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
-				intent.putExtra(HIDE_LOADER, true)
-				intent.putExtra(DISMISS_ON_ERROR, true)
-				intent.putExtra(CLIENT_ID, clientId)
-				zomatoLoginLauncher.launch(intent)
-			} else {
-				showZLoginView()
-				loginVM?.fetchUserDetailsLd?.value?.data?.userDetails?.let { setZDetails(it) }
-				phoneNumber?.let {
-					showPhoneLoginBottomSheet(Bundle().apply {
-						putString(
-							PhoneLoginBottomSheetFragment.PHONE_NUMBER, it
-						)
-					})
-				}
-			}
+			}, onFalse = {
+				hideProgressOverlay()
+			})
 		}
 	}
 
@@ -570,40 +558,43 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 			binding.zomatoLoginCard.zLoginButton.visibility = View.VISIBLE
 			return
 		}
-		if (canFetchZToken()) {
-			// Visibility of button is checked as not visible here because at the time of rendering,
-			// the button is in gone state and we change the visibility here, when this method is called again
-			// from onResume this code will not execute since the button is in Visible state now
-			if (binding.clPhone.loginButton.visibility != View.VISIBLE || binding.zomatoLoginCard.zLoginButton.visibility != View.VISIBLE) {
-				ImpressionAnalytics.viewShown(
-					hashMapOf(
-						Pair(
-							Constants.EVENT_NAME, EventConstants.Key.Login.ZOMATO_LOGIN_SHOWN
+
+		lifecycleScope.launch {
+			zLoginUtil.canFetchZToken(context, onTrue = {
+				// Visibility of button is checked as not visible here because at the time of rendering,
+				// the button is in gone state and we change the visibility here, when this method is called again
+				// from onResume this code will not execute since the button is in Visible state now
+				if (binding.clPhone.loginButton.visibility != View.VISIBLE || binding.zomatoLoginCard.zLoginButton.visibility != View.VISIBLE) {
+					ImpressionAnalytics.viewShown(
+						hashMapOf(
+							Pair(
+								Constants.EVENT_NAME, EventConstants.Key.Login.ZOMATO_LOGIN_SHOWN
+							)
 						)
 					)
-				)
-			}
+				}
 
-			binding.clPhone.loginButton.setOnClickListener {
-				onZButtonClicked()
-			}
-			binding.clPhone.loginButton.visibility = View.VISIBLE
-			binding.zomatoLoginCard.zLoginButton.visibility = View.VISIBLE
-			binding.clPhone.middleText.visibility = View.VISIBLE
-			binding.clPhone.zHelpText.visibility = View.VISIBLE
-			setBottomMargin(
-				binding.clPhone.continueButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base)
-			)
-			binding.clPhone.loginButton.roundedRectBgDrawableWithStrokeAndFeedback(
-				backgroundColor = ResourceUtils.getColor(color.sushi_red_500),
-				cornerRadius = ResourceUtils.getDimension(R.dimen.sushi_spacing_base),
-				strokeColor = ResourceUtils.getColor(color.sushi_red_500),
-				rippleColor = ResourceUtils.getColor(color.sushi_red_600)
-			)
-			binding.clPhone.loginButtonImage.setImageDrawable(ResourceUtils.getDrawable(R.drawable.zomato))
-			return
+				binding.clPhone.loginButton.setOnClickListener {
+					onZButtonClicked()
+				}
+				binding.clPhone.loginButton.visibility = View.VISIBLE
+				binding.zomatoLoginCard.zLoginButton.visibility = View.VISIBLE
+				binding.clPhone.middleText.visibility = View.VISIBLE
+				binding.clPhone.zHelpText.visibility = View.VISIBLE
+				setBottomMargin(
+					binding.clPhone.continueButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base)
+				)
+				binding.clPhone.loginButton.roundedRectBgDrawableWithStrokeAndFeedback(
+					backgroundColor = ResourceUtils.getColor(color.sushi_red_500),
+					cornerRadius = ResourceUtils.getDimension(R.dimen.sushi_spacing_base),
+					strokeColor = ResourceUtils.getColor(color.sushi_red_500),
+					rippleColor = ResourceUtils.getColor(color.sushi_red_600)
+				)
+				binding.clPhone.loginButtonImage.setImageDrawable(ResourceUtils.getDrawable(R.drawable.zomato))
+			}, onFalse = {
+				setDefaultScreen()
+			})
 		}
-		setDefaultScreen()
 	}
 
 	private fun setDefaultScreen() {
@@ -967,6 +958,11 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 		super.onStop()
 		removeGlobalLayoutListener()
 		loginVM?.resetRequestOtp()
+	}
+
+	override fun onDestroy() {
+		zLoginUtil.close()
+		super.onDestroy()
 	}
 }
 
