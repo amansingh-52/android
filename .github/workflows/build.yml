@@ -44,7 +44,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  GITHUB_TOKEN: ${{ secrets.GH_ARGO_TRACK }}
+  GITHUB_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
   REPOSITORY: ${{ vars.REPOSITORY }}
 
 jobs:
