@@ -12,7 +12,7 @@ concurrency:
 permissions: write-all
 
 env:
-  GITHUB_TOKEN: ${{ secrets.GH_ARGO_TRACK }}
+  GITHUB_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
 
 jobs:
   pull-request:
