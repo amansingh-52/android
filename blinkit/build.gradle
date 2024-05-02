@@ -12,6 +12,8 @@ plugins {
 	alias(libs.plugins.firebase.perf)
 
 	alias(libs.plugins.dagger.hilt)
+
+	alias(libs.plugins.androidx.baseline.profile)
 }
 
 
@@ -22,10 +24,10 @@ def final defaultApplicationId = "com.grofers.customerapp"
 def final litApplicationId = "com.grofers.customerapp.lit"
 def final debugAppSuffix = ".staging"
 
-// Ex: (280151090) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 108/109 | PATCH VERSION: 0
+// Ex: (280151100) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 110/111 | PATCH VERSION: 0
 def final versionPrefix = 28
 def final versionMajor = 15
-def final versionMinor = 109
+def final versionMinor = 110
 def final versionPatch = 0
 
 // if this logic is updated, need to update template logic in Utils for DisplayAppVersion
@@ -38,6 +40,14 @@ def appApiVersionCode = appVersionCode % 100000000
 def rnBundleVersionCode = 1009002001
 def rnBundleVersionName = "9.2.1"
 
+def isMinificationEnabled = true
+def localPropsFile = rootProject.file("local.properties")
+if (localPropsFile.exists()) {
+	def localProps = new Properties()
+	localPropsFile.withInputStream { localProps.load(it) }
+	isMinificationEnabled = localProps.getProperty("isMinificationEnabled", isMinificationEnabled.toString()).toBoolean()
+}
+
 android {
 	namespace = "com.grofers.customerapp"
 
@@ -48,7 +58,7 @@ android {
 
 	defaultConfig {
 		applicationId defaultApplicationId
-
+		testInstrumentationRunnerArguments suppressErrors: 'DEBUGGABLE,EMULATOR,LOW_BATTERY,UNLOCKED'
 		manifestPlaceholders = [PLACEHOLDER_LIT: "", PLACEHOLDER_PAAN: "", PLACEHOLDER_LIT_CHANNEL: "", PLACEHOLDER_LIT_AF_HOST: ""]
 
 		versionCode appVersionCode
@@ -83,7 +93,6 @@ android {
 			debuggable true
 			minifyEnabled false
 			shrinkResources false
-
 			proguardFile "proguard-project.txt"
 
 			applicationIdSuffix = debugAppSuffix
@@ -97,8 +106,8 @@ android {
 			signingConfig signingConfigs.release
 
 			debuggable false
-			minifyEnabled true
-			shrinkResources true
+			minifyEnabled isMinificationEnabled
+			shrinkResources isMinificationEnabled
 
 			proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
 
@@ -107,14 +116,30 @@ android {
 			resValue "string", "clevertap_token", CLEVERTAP_RELEASE_TOKEN
 			resValue "string", "amazon_pay_api_key", AMAZON_PAY_RELEASE_KEY
 		}
-		benchmark {
-			initWith release
 
+		baselineProfile {
+			initWith buildTypes.release
 			signingConfig signingConfigs.debug
-
-			matchingFallbacks = ["release"]
+			matchingFallbacks = ['release']
+			proguardFile 'benchmark-rules.pro'
 		}
 	}
+/**
+ * Used in   : generating baseline profiles
+ * Commented : because `dexLayoutOptimization` is not supported in
+ *             AGP 8.0.2.
+ */
+//	 baselineProfile {
+//	 	dexLayoutOptimization = true
+//	 }
+
+	/**
+	 * Used in generating baseline profiles.
+	 * Commented because AGP 8.0.2 doesn't support  dexLayoutOptimization
+	 */
+	// baselineProfile {
+	// 	dexLayoutOptimization = true
+	// }
 
 	flavorDimensions = ["environment"]
 	productFlavors {
@@ -168,9 +193,12 @@ android {
 	}
 }
 
+
+
 dependencies {
 	// Dependency Management
 	implementation platform(project(":dependency-management"))
+	baselineProfile project(':baselineprofile')
 	kapt platform(project(":dependency-management"))
 	ksp platform(project(":dependency-management"))
 
