@@ -10,11 +10,11 @@ import androidx.core.app.ActivityCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.grofers.quickdelivery.common.performance.constants.Traces.AppLaunch
-import com.blinkit.blinkitCommonsKit.base.performance.fpm.FirebasePerformanceManager
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationFetchType
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
+import com.blinkit.performance.Performance
 import com.google.android.gms.common.api.ApiException
 import com.google.android.gms.common.api.ResolvableApiException
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -76,7 +76,7 @@ object DeviceLocation: LocationListener {
 		this.locationResultCallback = locationResultCallback
 		this.locationUpdateType = locationUpdateType
 		locationConfigs?.let { this.locationConfigs = it }
-		FirebasePerformanceManager.startTrace(AppLaunch.DEVICE_LOCATION_START_TO_FETCH)
+		Performance.FIREBASE.startTrace(AppLaunch.DEVICE_LOCATION_START_TO_FETCH)
 		startLocationTracking(isSkipCachedLocation)
 	}
 
@@ -322,13 +322,13 @@ object DeviceLocation: LocationListener {
 			if (shouldReturnFetchedLocation()) {
 				hideLoader()
 				gotLocation(location)
-				FirebasePerformanceManager.putAttribute(
+				Performance.FIREBASE.setAttribute(
 					AppLaunch.DEVICE_LOCATION_START_TO_FETCH,
 					AppLaunch.LOCATION_FETCH_TYPE,
 					locationFetchType.name
 				)
 				PerformanceUtils.putAttributeInAppLaunchTraces(AppLaunch.LOCATION_FETCH_TYPE, locationFetchType.name)
-				FirebasePerformanceManager.stopTrace(AppLaunch.DEVICE_LOCATION_START_TO_FETCH)
+				Performance.FIREBASE.stopTrace(AppLaunch.DEVICE_LOCATION_START_TO_FETCH)
 			}
 		}
 	}

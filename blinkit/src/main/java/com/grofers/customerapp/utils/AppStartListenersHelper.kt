@@ -2,7 +2,6 @@ package com.grofers.customerapp.utils
 
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
 import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
@@ -10,6 +9,7 @@ import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppR
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshState.LOADING
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.constants.AppRefreshTrigger.MANUAL_LOCATION_CHANGE
+import com.blinkit.crashmonitoring.CrashMonitoring
 import com.blinkit.droiddex.DroidDex
 import com.blinkit.droiddex.constants.PerformanceClass
 import com.blinkit.droiddex.constants.PerformanceClass.Companion.name
@@ -93,7 +93,7 @@ object AppStartListenersHelper: CoroutineScope by ProcessLifecycleOwner.get().li
 			PerformanceClass.BATTERY
 		).forEach { pc ->
 			DroidDex.getPerformanceLevelLd(pc).observe(ProcessLifecycleOwner.get()) { level ->
-				FirebaseCrashLogger.setKey(pc.name().lowercase() + Constants.LEVEL, level.name)
+				CrashMonitoring.FIREBASE.setKey(pc.name().lowercase() + Constants.LEVEL, level.name)
 			}
 		}
 	}

@@ -3,11 +3,11 @@ package com.grofers.customerapp.ui.bottomnavbar.utils
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import com.grofers.quickdelivery.common.performance.constants.Traces.PageRender
-import com.blinkit.blinkitCommonsKit.base.performance.fpm.FirebasePerformanceManager
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.commonWidgetizedUiKit.constants.CwConstants
 import com.blinkit.commonWidgetizedUiKit.ui.view.fragment.CwFragment
+import com.blinkit.performance.Performance
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabData
 import com.grofers.customerapp.ui.bottomnavbar.models.BottomTabIds
 import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment
@@ -23,7 +23,7 @@ object TabsFragmentProvider {
 		bundle.putBoolean(VIEW_PAGER_FRAGMENT, true)
 		return when {
 			tabData.tabId == BottomTabIds.HOME_TAB.route -> {
-				FirebasePerformanceManager.startTrace(PageRender.FEED_PAGE_LAUNCH_TO_RENDER)
+				Performance.FIREBASE.startTrace(PageRender.FEED_PAGE_LAUNCH_TO_RENDER)
 				CwFragment.newInstance(
 					CwFragment.getModel(apiParams = ApiParams(CwConstants.Deeplink.FEED_DEEPLINK)), true
 				)

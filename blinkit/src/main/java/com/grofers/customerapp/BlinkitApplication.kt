@@ -10,8 +10,6 @@ import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
-import android.os.Build
-import android.os.Build.VERSION
 import android.os.Process
 import android.view.View
 import androidx.annotation.MainThread
@@ -19,20 +17,17 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.FragmentActivity
 import com.airbnb.lottie.Lottie
 import com.airbnb.lottie.LottieConfig
+import com.blinkit.analytics.Analytics
+import com.blinkit.base.core.utils.timber.DebugTree
+import com.blinkit.base.core.utils.timber.LoggerTree
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 import com.blinkit.blinkitCommonsKit.base.data.Address
-import com.blinkit.blinkitCommonsKit.base.firebase.analytics.FirebaseAnalyticsLogger
-import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.FirebaseCrashLogger
-import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.constants.UIEventType
-import com.blinkit.blinkitCommonsKit.base.firebase.crashlytics.constants.UIType
 import com.blinkit.blinkitCommonsKit.base.performance.droiddex.DeviceClassificationType
 import com.blinkit.blinkitCommonsKit.base.performance.droiddex.getDeviceClassificationCount
 import com.blinkit.blinkitCommonsKit.base.performance.jumbo.AnalyticsPerformanceManager
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants
-import com.blinkit.blinkitCommonsKit.base.timber.DebugTree
-import com.blinkit.blinkitCommonsKit.base.timber.LoggerTree
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
 import com.blinkit.blinkitCommonsKit.cart.models.CartItemData
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
@@ -44,6 +39,9 @@ import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource.DEFAULT_SCREEN
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.network.interceptor.ImageInterceptor
+import com.blinkit.blinkitCommonsKit.tracking.Constants.ERROR_CONTEXT
+import com.blinkit.blinkitCommonsKit.tracking.Constants.ERROR_MESSAGE
+import com.blinkit.blinkitCommonsKit.tracking.Constants.ERROR_TYPE
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
 import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil.ERROR_TRACKING_KEYS
@@ -64,9 +62,13 @@ import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
 import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandler
 import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentRequestCode
 import com.blinkit.commonWidgetizedUiKit.init.CwUiKitInitializer
-import com.blinkit.droiddex.DroidDex
+import com.blinkit.crashmonitoring.CrashMonitoring
+import com.blinkit.crashmonitoring.constants.UIEvent
+import com.blinkit.crashmonitoring.constants.UIType
+import com.blinkit.devicedetails.DeviceDetails
 import com.blinkit.network.NetworkKit
 import com.blinkit.network.preferences.interfaces.NetworkKitPreferences
+import com.blinkit.performance.Performance
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.google.firebase.analytics.FirebaseAnalytics
@@ -76,7 +78,6 @@ import com.grofers.blinkitanalytics.base.client.AnalyticsClient
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
 import com.grofers.blinkitanalytics.events.models.EventConstants.Name
-import com.grofers.blinkitanalytics.integrations.jumbo.constants.JumboTable
 import com.grofers.blinkitanalytics.networking.AnalyticsConfigFetcher
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
@@ -137,6 +138,8 @@ import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDataModel
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
+import com.grofers.quickdelivery.base.tracking.Constants.FLAVOR
+import com.grofers.quickdelivery.common.errorMonitoring.BUncaughtExceptionHandler
 import com.grofers.quickdelivery.common.performance.constants.Traces.ApplicationOnCreate
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
@@ -182,6 +185,7 @@ import timber.log.Timber
 import java.net.UnknownHostException
 import java.util.concurrent.CancellationException
 import javax.inject.Inject
+import com.blinkit.blinkitCommonsKit.tracking.Utils as TrackingUtils
 
 @HiltAndroidApp
 class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNetworkCommunicator,
@@ -201,13 +205,15 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 	}
 
 	override fun onCreate() {
-
 		if (isMainProcess().not()) {
-			FirebaseCrashLogger.log("isMainProcess returned . Initialization Check -> QD = ${QuickDeliveryLib.isInitialized}  CommonsKit = ${BlinkitCommonsKitInit.isInitialized} CwUiKit = ${CwUiKitInitializer.isInitialized}")
+			CrashMonitoring.FIREBASE.log("isMainProcess returned . Initialization Check -> QD = ${QuickDeliveryLib.isInitialized}  CommonsKit = ${BlinkitCommonsKitInit.isInitialized} CwUiKit = ${CwUiKitInitializer.isInitialized}")
 			return
 		}
 
-		FirebaseCrashLogger.dropUIBreadCrumb(this.javaClass.simpleName, UIType.APPLICATION, UIEventType.ON_CREATE_START)
+		dropBreadCrumb(UIEvent.ON_CREATE_START)
+		CrashMonitoring.FIREBASE.setKey(FLAVOR, BuildConfig.FLAVOR)
+
+		initJumbo()
 
 		ActivityLifecycleCallback.register(this)
 
@@ -215,6 +221,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 
 		super.onCreate()
 
+		Performance.FIREBASE.addDefaultAttribute(FLAVOR, BuildConfig.FLAVOR)
 		AnalyticsPerformanceManager.startTrace(ApplicationOnCreate.NAME)
 
 		initLoggers()
@@ -227,7 +234,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 
 		initRemoteConfig()
 
-		initJumboAndAnalyticsManagers()
+		initAnalyticsManagers()
 
 		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
@@ -258,12 +265,11 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 
 		AnalyticsPerformanceManager.endTrace(ApplicationOnCreate.NAME)
 
-		FirebaseCrashLogger.dropUIBreadCrumb(this.javaClass.simpleName, UIType.APPLICATION, UIEventType.ON_CREATE_END)
+		dropBreadCrumb(UIEvent.ON_CREATE_END)
 	}
 
 	@MainThread
 	private fun initLoggers() {
-		FirebaseCrashLogger.init(true)
 		if (BuildConfig.DEBUG || BuildConfig.FLAVOR == HostAppFlavor.DEV.flavor) {
 			Timber.plant(LoggerTree(), DebugTree())
 		} else {
@@ -418,7 +424,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				context: Context?, type: String?, source: String?, orderId: String?, cartId: String?
 			) {
 				context?.startActivity(Intent(context, CustomerSupportActivity::class.java).apply {
-					flags = Intent.FLAG_ACTIVITY_NEW_TASK
+					flags = FLAG_ACTIVITY_NEW_TASK
 					putExtra(CommonLib.BundleConstants.ORDER_ID, orderId)
 					putExtra(CommonLib.BundleConstants.CART_ID, cartId)
 				})
@@ -614,14 +620,23 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 	}
 
 	@MainThread
-	private fun initJumboAndAnalyticsManagers() {
-		startApplicationSubTrace(ApplicationOnCreate.JUMBO_AND_ANALYTICS_MANAGERS)
+	private fun initJumbo() {
+		startApplicationSubTrace(ApplicationOnCreate.JUMBO)
 
 		Jumbo.initialize(JumboAppCommunicatorImpl(this))
 
+		endApplicationSubTrace(ApplicationOnCreate.JUMBO)
+
+		BUncaughtExceptionHandler.init(this)
+	}
+
+	@MainThread
+	private fun initAnalyticsManagers() {
+		startApplicationSubTrace(ApplicationOnCreate.ANALYTICS_MANAGERS)
+
 		QuickDeliveryLib.initAnalyticsMainThread()
 
-		endApplicationSubTrace(ApplicationOnCreate.JUMBO_AND_ANALYTICS_MANAGERS)
+		endApplicationSubTrace(ApplicationOnCreate.ANALYTICS_MANAGERS)
 	}
 
 	private fun initGlobalAppStore() {
@@ -645,7 +660,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 	}
 
 	private fun initUIKitAndDependents() {
-		initDroidDex()
+		initDeviceDetails()
 
 		initImageLoader()
 
@@ -781,7 +796,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				add(ApplicationOnCreate.FIREBASE_INSTANCE_ID to { fetchFirebaseInstanceId() })
 				add(ApplicationOnCreate.ANDROID_ID to {
 					DeviceInfo.getAndroidId()
-					FirebaseAnalyticsLogger.setKey(
+					Analytics.FIREBASE.setKey(
 						DeviceInfoConstants.ANDROID_ID, PreferencesManager.get(
 							DeviceInfoConstants.ANDROID_ID, NetworkConstants.HeaderValues.DEFAULT_VALUE
 						)
@@ -789,11 +804,11 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				})
 				add(ApplicationOnCreate.USER_ID to {
 					PreferencesManager.getLong(SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }?.toString()?.let {
-						FirebaseCrashLogger.setUserId(it)
-						FirebaseAnalyticsLogger.setUserId(it)
+						CrashMonitoring.FIREBASE.setUserId(it)
+						Analytics.FIREBASE.setUserId(it)
 					}
 					PreferencesManager.get(PREF_KEY_JUMBO_ADV_ID, null).takeIf { it.isNotEmpty() }?.let {
-						FirebaseCrashLogger.setKey(NetworkConstants.Headers.DEVICE_ID, it)
+						CrashMonitoring.FIREBASE.setKey(NetworkConstants.Headers.DEVICE_ID, it)
 					}
 				})
 			}.map { launch(Dispatchers.IO) { runCatchingWithLog(it.first) { it.second() } } }.joinAll()
@@ -822,10 +837,10 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 		}
 	}
 
-	private fun initDroidDex() {
-		startApplicationSubTrace(ApplicationOnCreate.DROID_DEX)
-		DroidDex.init(this, HostAppHelper.isLoggingEnabled())
-		endApplicationSubTrace(ApplicationOnCreate.DROID_DEX)
+	private fun initDeviceDetails() {
+		startApplicationSubTrace(ApplicationOnCreate.DEVICE_DETAILS)
+		DeviceDetails.init(this, HostAppHelper.isLoggingEnabled())
+		endApplicationSubTrace(ApplicationOnCreate.DEVICE_DETAILS)
 	}
 
 	private fun initImageLoader() {
@@ -873,16 +888,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 	}
 
 	private fun fetchFirebaseInstanceId() {
-		FirebaseAnalytics.getInstance(this).appInstanceId.addOnCompleteListener { task ->
-			if (task.isSuccessful) {
-				val firebaseInstanceId = PreferencesManager.get(Constants.FIREBASE_APP_INSTANCE_ID, null)
-				task.result?.takeIf { firebaseInstanceId != it }?.let {
-					PreferencesManager.putString(Constants.FIREBASE_APP_INSTANCE_ID, it)
-				} ?: takeIf { firebaseInstanceId.isEmpty() }?.run {
-					Timber.e(Throwable("Firebase App Instance ID not found"))
-				}
-			}
-		}
+		Analytics.FIREBASE.getInstanceId { PreferencesManager.putString(Constants.FIREBASE_APP_INSTANCE_ID, it) }
 	}
 
 	@SuppressLint("FirebaseCrashLoggerLogUsage")
@@ -891,12 +897,13 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 			it.pid == Process.myPid() && it.processName == packageName
 		} ?: false
 	} catch (e: Exception) {
-		FirebaseCrashLogger.logException(Throwable("isMainProcess: ${e.message}"))
+		CrashMonitoring.FIREBASE.logException(Throwable("isMainProcess: ${e.message}"))
 		false
 	}
 
 	override fun onTrimMemory(level: Int) {
 		super.onTrimMemory(level)
+		dropBreadCrumb(UIEvent.ON_TRIM_MEMORY, level.toString())
 		try {
 			// gets this Callback when the UI gets hidden, to avoid app kill experience while app icon switch
 			if (level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
@@ -913,6 +920,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 
 	override fun onLowMemory() {
 		super.onLowMemory()
+		dropBreadCrumb(UIEvent.ON_LOW_MEMORY)
 		try {
 			if (isMainProcess()) {
 				GlideApp.get(this).onLowMemory()
@@ -960,23 +968,22 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 	} catch (e: Exception) {
 		Timber.e(e)
 
-		Jumbo.sendToJumboWithObjectMap(
-			JumboTable.APP_ERROR_METRICS, hashMapOf(
-				AnalyticsConstants.EVENT_NAME to Name.APP_STARTUP_ERROR,
-				com.blinkit.blinkitCommonsKit.tracking.Constants.APP_TYPE to NetworkConstants.HeaderValues.CLIENT_ID,
-				com.blinkit.blinkitCommonsKit.tracking.Constants.DEVICE_NAME to String.format(
-					"%s %s", Build.MANUFACTURER, Build.MODEL
-				),
-				com.blinkit.blinkitCommonsKit.tracking.Constants.OS_VERSION to VERSION.SDK_INT.toString(),
-				com.blinkit.blinkitCommonsKit.tracking.Constants.ERROR_TYPE to name,
-				com.blinkit.blinkitCommonsKit.tracking.Constants.ERROR_MESSAGE to e.message,
-				com.blinkit.blinkitCommonsKit.tracking.Constants.ERROR_CONTEXT to StackTrace(e.stackTraceToString()).toJSONObject(),
-				com.blinkit.blinkitCommonsKit.tracking.Constants.APP_VERSION to BuildConfig.VERSION_NAME
+		TrackingUtils.trackErrorToJumbo(
+			eventName = Name.APP_STARTUP_ERROR, payload = hashMapOf(
+				ERROR_TYPE to name,
+				ERROR_MESSAGE to e.message,
+				ERROR_CONTEXT to StackTrace(e.stackTraceToString()).toJSONObject(),
 			)
 		)
 		null
 	} finally {
 		endApplicationSubTrace(name)
+	}
+
+	private fun dropBreadCrumb(@UIEvent event: String, description: String? = null) {
+		CrashMonitoring.FIREBASE.dropUIBreadCrumb(
+			UIType.APPLICATION, event, javaClass.canonicalName ?: javaClass.simpleName, description
+		)
 	}
 
 	companion object {

@@ -22,6 +22,7 @@
 		<item name="themeColor900">@color/sushi_green_900</item>
 		<item name="colorAccent">@color/sushi_green_700</item>
 		<item name="accentColor">@color/sushi_green_700</item>
+		<item name="brandColor">@color/sushi_green_700</item>
 		<item name="themeColorName">green</item>
 	</style>
 

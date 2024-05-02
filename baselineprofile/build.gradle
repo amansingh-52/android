@@ -1,5 +1,3 @@
-import java.nio.charset.StandardCharsets
-
 plugins {
 	alias(libs.plugins.android.test)
 
@@ -19,7 +17,6 @@ android {
 	targetProjectPath = ":blinkit"
 
 	buildTypes {
-
 		baselineProfile {
 			debuggable = false
 			signingConfig = debug.signingConfig
@@ -50,7 +47,7 @@ baselineProfile {
 
 dependencies {
 	// Dependency Management
-	implementation platform(project(":dependency-management"))
+	implementation(platform(projects.dependencyManagement))
 
 	// Testing
 	implementation "androidx.test.ext:junit"

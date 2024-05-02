@@ -34,7 +34,6 @@ import com.blinkit.blinkitCommonsKit.base.action.interfaces.IOverlayMediaHandler
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHandler
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.PageRefreshCallback
 import com.grofers.quickdelivery.common.performance.constants.RenderedPage
-import com.blinkit.blinkitCommonsKit.base.performance.fpm.FirebasePerformanceManager
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
@@ -88,6 +87,7 @@ import com.blinkit.commonWidgetizedUiKit.ui.view.interfaces.PageIdProvider
 import com.blinkit.commonWidgetizedUiKit.ui.view.pagelevel.interfaces.ICwPageLevelComponents
 import com.blinkit.commonWidgetizedUiKit.ui.view.pagelevel.toolbar.extensions.setStatusBarType
 import com.blinkit.commonWidgetizedUiKit.utils.getPageNameFromUrl
+import com.blinkit.performance.Performance
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -495,9 +495,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		decodeIntent()
 	}
 
-	override fun onNewIntent(newIntent: Intent?) {
-		this.intent = newIntent
-		super.onNewIntent(newIntent)
+	override fun onNewIntent(intent: Intent) {
+		this.intent = intent
+		super.onNewIntent(intent)
 		setIntentDeeplink()
 		AppsFlyerLib.getInstance().performOnDeepLinking(intent, this)
 
@@ -510,7 +510,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			handleNativeDeeplink()
 		}
 
-		newIntent?.getSerializable<HashMap<*, *>>(BundleConstants.QUERY_PARAMS)?.let {
+		intent?.getSerializable<HashMap<*, *>>(BundleConstants.QUERY_PARAMS)?.let {
 			if (it[BlinkitActionKey.PAGE_REFRESH].toString().toBoolean()) {
 				(supportFragmentManager.findFragmentByTag(TAG_FEED_FRAGMENT) as? PageRefreshCallback)?.refreshPage()
 			}
@@ -849,7 +849,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		currentStatusBarConfig = QdStatusBarConfig(
 			QdStatusBarConfig.StatusBarColorType.LIGHT, ResourceUtils.getColor(R.color.GRC9)
 		)
-		FirebasePerformanceManager.stopTrace(AppLaunch.APP_LAUNCH_TO_SPLASH_COMPLETE)
+		Performance.FIREBASE.stopTrace(AppLaunch.APP_LAUNCH_TO_SPLASH_COMPLETE)
 		startNextActivity()
 		setUpObservers()
 	}
@@ -1160,8 +1160,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	override fun onPageRenderingCompleted(pageName: String?) {
 		pageName.let { url ->
 			if (url == RenderedPage.FEED.pageName) {
-				FirebasePerformanceManager.stopTrace(PageRender.FEED_PAGE_LAUNCH_TO_RENDER)
-				FirebasePerformanceManager.stopTrace(AppLaunch.APP_LAUNCH_TO_FEED_RENDER)
+				Performance.FIREBASE.stopTrace(PageRender.FEED_PAGE_LAUNCH_TO_RENDER)
+				Performance.FIREBASE.stopTrace(AppLaunch.APP_LAUNCH_TO_FEED_RENDER)
 				if (!isFeedRendered) {
 					// It should be IntNow and not Int as we need to put real time count in Preferences
 					PreferencesManager.putIntNow(
