@@ -2,8 +2,10 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Baseline Profile",
-			"Zomato Login ANR fix",
+			"Zomato Kits Bump",
+			"Trace and Request Id in App Request Metrics",
+			"API Metrics",
+			"Zomato Login ANR fixes",
 			"Analytics Refractor"
 		],
 		"FEED": [
@@ -17,10 +19,10 @@
 		"CART": [
 		],
 		"POX": [
-			"Scratch Card"
+			"Scratch Card",
+			"Ads in Delivered State"
 		],
 		"PAAS": [
-			"IPC Design Update"
 		],
 		"OTHER": [
 		        "Ratings support in Product Cards"
