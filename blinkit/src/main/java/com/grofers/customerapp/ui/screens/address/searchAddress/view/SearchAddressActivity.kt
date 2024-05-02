@@ -160,7 +160,7 @@ class SearchAddressActivity: BaseLocationActivity<ActivitySearchAddressBinding>(
 		)
 	}
 
-	override fun onNewIntent(intent: Intent?) {
+	override fun onNewIntent(intent: Intent) {
 		super.onNewIntent(intent)
 		this.intent = intent
 		setup(intent?.extras)

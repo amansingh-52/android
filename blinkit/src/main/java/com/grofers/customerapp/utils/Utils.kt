@@ -5,8 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import com.grofers.quickdelivery.common.performance.constants.Traces.AppLaunch
-import com.blinkit.blinkitCommonsKit.base.performance.fpm.FirebasePerformanceManager
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsEvent.AppLaunchDeviceDetails
+import com.blinkit.performance.Performance
 import com.grofers.blinkitanalytics.AnalyticsManager
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.Destination
@@ -168,8 +168,8 @@ object Utils {
 	}
 
 	fun startAppLaunchTraces() {
-		FirebasePerformanceManager.startTrace(AppLaunch.APP_LAUNCH_TO_SPLASH_COMPLETE)
-		FirebasePerformanceManager.startTrace(AppLaunch.APP_LAUNCH_TO_FEED_RENDER)
-		FirebasePerformanceManager.startTrace(AppLaunch.APP_LAUNCH_TO_CONFIG_RESPONSE)
+		Performance.FIREBASE.startTrace(AppLaunch.APP_LAUNCH_TO_SPLASH_COMPLETE)
+		Performance.FIREBASE.startTrace(AppLaunch.APP_LAUNCH_TO_FEED_RENDER)
+		Performance.FIREBASE.startTrace(AppLaunch.APP_LAUNCH_TO_CONFIG_RESPONSE)
 	}
 }

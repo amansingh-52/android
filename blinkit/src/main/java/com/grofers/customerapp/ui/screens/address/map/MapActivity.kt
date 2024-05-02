@@ -44,7 +44,7 @@ class MapActivity: BaseLocationActivity<MapActivityBinding>() {
 		)[SaveAddressViewModel::class.java]
 	}
 
-	override fun onNewIntent(intent: Intent?) {
+	override fun onNewIntent(intent: Intent) {
 		super.onNewIntent(intent)
 		viewModel.updateMapLocation(intent?.extras)
 	}

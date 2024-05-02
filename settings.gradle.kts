@@ -1,0 +1,88 @@
+@file:Suppress("UnstableApiUsage")
+
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
+pluginManagement {
+//	includeBuild("quick-delivery-sdk/droid-libs/plugins")
+	repositories {
+		gradlePluginPortal()
+		google()
+		maven {
+			url = uri("https://maven.pkg.github.com/grofers/*")
+			credentials {
+				username = "Blinkit"
+				password = System.getenv("READ_ARTIFACTS_TOKEN")
+			}
+		}
+		mavenCentral()
+		mavenLocal()
+	}
+}
+
+dependencyResolutionManagement {
+	repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+	versionCatalogs {
+		create("libs") {
+			from(files("quick-delivery-sdk/droid-libs/dependency-management/libs.versions.toml"))
+		}
+	}
+	repositories {
+		google()
+		maven {
+			url = uri("https://maven.pkg.github.com/Zomato/*")
+			credentials {
+				username = "Zomato"
+				password = System.getenv("READ_ARTIFACTS_TOKEN")
+			}
+		}
+		maven {
+			url = uri("https://maven.pkg.github.com/grofers/*")
+			credentials {
+				username = "Blinkit"
+				password = System.getenv("READ_ARTIFACTS_TOKEN")
+			}
+		}
+		mavenCentral()
+		maven { url = uri("https://jitpack.io") }
+		flatDir {
+			dirs("blinkit/libs")
+			dirs("quick-delivery-sdk/blinkit-commons-kit/libs")
+		}
+		mavenLocal()
+	}
+}
+
+rootProject.name = "Android"
+
+fun Settings.includeLibs(path: String, prefix: String? = null, vararg libs: String) {
+	libs.forEach { lib ->
+		val name = if (prefix != null) "${prefix}:${lib}" else lib
+
+		include(":${name}")
+		project(":${name}").projectDir = File(settingsDir, "${path}/${lib}")
+	}
+}
+
+includeLibs(".", null, "blinkit", "baselineprofile")
+
+includeLibs(
+	"quick-delivery-sdk", null,
+
+	"analytics-notifier", "blinkit-analytics", "blinkit-commons-kit", "common-widgetized-ui-kit", "quick-delivery-sdk"
+)
+
+includeLibs(
+	"quick-delivery-sdk/droid-libs", null,
+
+	"dependency-management",
+
+	"preferences", "device-details",
+
+	"analytics", "performance", "crash-monitoring",
+
+	"network"
+)
+
+includeLibs("quick-delivery-sdk/droid-libs/app-update", "app-update", "core", "playstore", "nonplaystore")
+includeLibs("quick-delivery-sdk/droid-libs/base", "base", "core", "utility")
+includeLibs("quick-delivery-sdk/droid-libs/lint", "lint", "rules")
