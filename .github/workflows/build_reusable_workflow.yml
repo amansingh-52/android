@@ -29,7 +29,7 @@ on:
         type: string
 
 env:
-  GITHUB_TOKEN: ${{ secrets.GH_ARGO_TRACK }}
+  GITHUB_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
   REPOSITORY: ${{ vars.REPOSITORY }}
   SUB_REPOSITORY: ${{ vars.SUB_REPOSITORY }}
   SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
