@@ -506,10 +506,9 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 			override fun restartSessionOnProcessDeath(activity: Activity): Boolean {
 				if (Utils.isFromProcessDeath(activity).not()) {
 					// TODO: to be removed by Ankit
-					Timber.i("Process not killed")
+					Timber.i("Process not killed - Activity: ${activity.javaClass.simpleName} Categories: ${activity.intent.categories} Stack Count: ${QuickDeliveryLib.stackManager.getActivityStackCount()}")
 					return false
 				}
-
 				Utils.trackAppLaunchFromProcessDeath(activity.componentName.shortClassName)
 				openHomeScreen(applicationContext, hashMapOf(SESSION_LOCATION_REFRESH to true), true)
 
