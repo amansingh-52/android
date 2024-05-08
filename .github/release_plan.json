@@ -2,11 +2,8 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Zomato Kits Bump",
-			"Trace and Request Id in App Request Metrics",
-			"API Metrics",
-			"Zomato Login ANR fixes",
-			"Analytics Refractor"
+			"Network and Analytics Migrated to Droid Libs",
+			"GSON & Glide Memory Optimisations"
 		],
 		"FEED": [
 		],
@@ -17,15 +14,15 @@
 		"PDP": [
 		],
 		"CART": [
+			"Cart Api Debouncing"
 		],
 		"POX": [
-			"Scratch Card",
-			"Ads in Delivered State"
 		],
 		"PAAS": [
+			"Preview snippet bind optimisation"
 		],
 		"OTHER": [
-		        "Ratings support in Product Cards"
+		        "PIP in Tabbed Pages"
 		]
 	}
 }
