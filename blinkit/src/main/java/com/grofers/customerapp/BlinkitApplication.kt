@@ -28,7 +28,6 @@ import com.blinkit.blinkitCommonsKit.base.performance.droiddex.getDeviceClassifi
 import com.blinkit.blinkitCommonsKit.base.performance.jumbo.AnalyticsPerformanceManager
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants
-import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
 import com.blinkit.blinkitCommonsKit.cart.models.CartItemData
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
@@ -71,7 +70,6 @@ import com.blinkit.network.preferences.interfaces.NetworkKitPreferences
 import com.blinkit.performance.Performance
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
-import com.google.firebase.analytics.FirebaseAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.PermissionType
 import com.grofers.blinkitanalytics.base.client.AnalyticsClient
@@ -672,7 +670,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 
 					QuickDeliveryLib.initUIKitAndDependents()
 				})
-				add(ApplicationOnCreate.SPLASH_PREFETCH to { initSplashPrefetch() })
+				add(ApplicationOnCreate.SPLASH_PRELOAD to { initSplashPreload() })
 			}.map { launch(Dispatchers.IO) { runCatchingWithLog(it.first) { it.second() } } }.joinAll()
 		}
 	}
@@ -764,8 +762,8 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 		QuickDeliveryLib.initUserDataAndDependents(userDataModel)
 	}
 
-	private fun initSplashPrefetch() {
-		splashUtils.prefetchActiveSplashAd(this)
+	private fun initSplashPreload() {
+		splashUtils.preloadActiveSplashAd(this)
 	}
 
 	private fun initNotifications() {
