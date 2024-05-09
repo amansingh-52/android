@@ -34,6 +34,8 @@ jobs:
   check-validity-automated:
     name: Fail if No Pull requests exists with Required Label
 
+    needs: check-validity-manually
+
     runs-on: self-hosted
 
     steps:
@@ -77,7 +79,7 @@ jobs:
   branch-cut:
     name: Branch Cut
 
-    needs: check-validity
+    needs: check-validity-automated
 
     uses: ./.github/workflows/branch_cut_reusable_workflow.yml
 
