@@ -29,15 +29,20 @@ def create_pr(repository, current_branch, target_branch, pr_title, pr_body, comm
 
 
 def create_sub_repository_pr(repository, update_type, current_branch, target_branch, merge_pr):
-	major_version, minor_version, patch_version = get_new_versions(
-		update_type,
-		get_current_major_version(repository),
-		get_current_minor_version(repository),
-		get_current_patch_version(repository)
-	)
-	new_version_with_v = create_version_name_with_v(major_version, minor_version, patch_version)
+	if update_type == 'none':
+		major_version, minor_version, patch_version = get_current_major_version(repository), get_current_minor_version(
+			repository), get_current_patch_version(repository)
+	else:
+		major_version, minor_version, patch_version = get_new_versions(
+			update_type,
+			get_current_major_version(repository),
+			get_current_minor_version(repository),
+			get_current_patch_version(repository)
+		)
 
-	pr_title = BRANCH_CUT_PR_NAME_TEMPLATE.format(current_branch, target_branch, new_version_with_v).strip()
+	version_with_v = create_version_name_with_v(major_version, minor_version, patch_version)
+
+	pr_title = BRANCH_CUT_PR_NAME_TEMPLATE.format(current_branch, target_branch, version_with_v).strip()
 
 	commits = get_commits_between_branches(repository, current_branch, target_branch)
 
@@ -47,16 +52,21 @@ def create_sub_repository_pr(repository, update_type, current_branch, target_bra
 
 
 def create_repository_pr(repository, sub_repository_pull_url, update_type, current_branch, target_branch, merge_pr):
-	major_version, minor_version, patch_version = get_new_versions(
-		update_type,
-		get_current_major_version(repository),
-		get_current_minor_version(repository),
-		get_current_patch_version(repository)
-	)
-	new_version_with_v = create_version_name_with_v(major_version, minor_version, patch_version)
+	if update_type == 'none':
+		major_version, minor_version, patch_version = get_current_major_version(repository), get_current_minor_version(
+			repository), get_current_patch_version(repository)
+	else:
+		major_version, minor_version, patch_version = get_new_versions(
+			update_type,
+			get_current_major_version(repository),
+			get_current_minor_version(repository),
+			get_current_patch_version(repository)
+		)
+
+	version_with_v = create_version_name_with_v(major_version, minor_version, patch_version)
 
 	pr_title = BRANCH_CUT_PR_NAME_TEMPLATE.format(
-		CURRENT_BRANCH_NAME, TARGET_BRANCH_NAME, new_version_with_v).strip()
+		CURRENT_BRANCH_NAME, TARGET_BRANCH_NAME, version_with_v).strip()
 
 	commits = get_commits_between_branches(repository, current_branch, target_branch)
 
