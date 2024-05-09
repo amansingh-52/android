@@ -240,6 +240,7 @@ jobs:
           track: ${{ env.PLAYSTORE_RELEASE_TRACK }}
 
       - name: Build Others with Gradle
+        continue-on-error: true
         run: |
           ./gradlew blinkit:assembleDevRelease
           ./gradlew blinkit:assembleDevDebug

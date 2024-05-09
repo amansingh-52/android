@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: '30 15 * * THU'
 
+  workflow_dispatch:
+
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: true
@@ -19,7 +21,17 @@ env:
   GRADLE_FILE: ${{ vars.GRADLE_FILE }}
 
 jobs:
-  check-validity:
+  check-validity-manually:
+    name: Fail if Github Actor is not in approved list for branch cut
+
+    runs-on: self-hosted
+
+    steps:
+      - name: Fail if Github Actor is not in approved list for create_and_merge
+        if: ${{ github.event_name == 'workflow_dispatch' && !contains(fromJson('["gauravaggarwal93", "himanshu24yadav", "gupta-shubham93", "krayong-work"]'), github.actor) }}
+        run: exit 1
+
+  check-validity-automated:
     name: Fail if No Pull requests exists with Required Label
 
     runs-on: self-hosted
@@ -93,6 +105,24 @@ jobs:
 
     secrets: inherit
 
+  build-beta-release-apk:
+    name: Build Beta Release APK
+
+    needs: branch-cut
+
+    if: ${{ needs.branch-cut.outputs.merge_success == 'true' }}
+
+    uses: ./.github/workflows/build_reusable_workflow.yml
+
+    with:
+      build_flavor: 'Beta'
+      build_type: 'Release'
+      branch: 'beta_release'
+      qd_branch: 'beta_release'
+      create_aab: false
+
+    secrets: inherit
+
   build-debug-apk:
     name: Build Debug APK
 
@@ -116,7 +146,7 @@ jobs:
 
     if: ${{ !cancelled() }}
 
-    needs: [ build-debug-apk, build-release-apk ]
+    needs: [ build-debug-apk, build-release-apk, build-beta-release-apk ]
 
     runs-on: self-hosted
 

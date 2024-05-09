@@ -40,7 +40,7 @@ on:
 permissions: write-all
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.inputs.branch }}-${{ github.event.inputs.qd_branch }}-${{ github.event.inputs.build_type }}
+  group: ${{ github.workflow }}-${{ github.event.inputs.branch }}-${{ github.event.inputs.qd_branch }}-${{ github.event.inputs.build_flavor }}-${{ github.event.inputs.build_type }}
   cancel-in-progress: true
 
 env:
