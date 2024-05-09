@@ -256,7 +256,7 @@
 			{
 				"data": {
 					"title": {
-						"text": "Note* : All the data associated with this account (including your profile name, number, photos, reviews) will be permanently deleted in 30 days. This information can’t be recovered once the account is deleted.",
+						"text": "Note* : All data associated with this account will be deleted in accordance with our privacy policy. You will not be able to retrieve this information once deleted.",
 						"color": {
 							"tint": "800",
 							"type": "grey"
