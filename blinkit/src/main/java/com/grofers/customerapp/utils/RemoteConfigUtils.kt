@@ -1,6 +1,7 @@
 package com.grofers.customerapp.utils
 
 import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeUploadFile.PrintCompressionConfigData
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
@@ -16,6 +17,7 @@ import com.grofers.customerapp.common.location.models.LocationConfigs
 import com.grofers.customerapp.common.models.appIcons.AppIconPayload
 import com.grofers.customerapp.common.models.cart.DialogBoxData
 import com.grofers.customerapp.common.models.notification.NotificationChannels
+import com.grofers.quickdelivery.config.response.SecondaryConfigResponse.SplashAdData
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import timber.log.Timber
@@ -49,12 +51,12 @@ class RemoteConfigUtils {
 
 	private fun activateRemoteConfig(onSuccessfulCallback: (() -> Unit)? = null) {
 		firebaseRemoteConfig?.activate()?.addOnFailureListener { e ->
-				Timber.i("Remote Config Activation Error: ${e.message}")
-				Timber.e(e)
-			}?.addOnSuccessListener {
-				Timber.i("Remote Config activated")
-				onSuccessfulCallback?.invoke()
-			}
+			Timber.i("Remote Config Activation Error: ${e.message}")
+			Timber.e(e)
+		}?.addOnSuccessListener {
+			Timber.i("Remote Config activated")
+			onSuccessfulCallback?.invoke()
+		}
 	}
 
 	private fun fetchFirebaseRemoteConfig() {
@@ -117,10 +119,6 @@ class RemoteConfigUtils {
 		get() = firebaseRemoteConfig?.getBoolean(IS_LOGIN_WITH_Z_ENABLED) ?: false
 	val getMinAppLaunchCountForNotificationPrompt: Long
 		get() = firebaseRemoteConfig?.getLong(MIN_APP_LAUNCH_COUNT_FOR_NOTIFICATION_PROMPT)?.takeIf { it > 0 } ?: 3
-	val splashType: String
-		get() = firebaseRemoteConfig?.getString(SPLASH_TYPE)?.takeIf { splashType ->
-			splashType in SplashType.entries.map { it.name }
-		} ?: SplashType.IMAGE.name
 	val shouldTriggerWebViewFallback: Boolean
 		get() = firebaseRemoteConfig?.getBoolean(SHOULD_TRIGGER_WEB_VIEW_FALLBACK_FOR_SUPPORT) ?: true
 
@@ -221,6 +219,16 @@ class RemoteConfigUtils {
 			}
 		}
 
+	fun getDynamicSplashData(): List<SplashAdData>? {
+		val value = firebaseRemoteConfig?.getString(DYNAMIC_SPLASH)
+		return try {
+			BlinkitCommonsKitInit.gson.fromJson(value, object: TypeToken<List<SplashAdData>?>() {}.type)
+		} catch (t: Throwable) {
+			Timber.e(t)
+			listOf()
+		}
+	}
+
 	fun getConfigJsonLong(parameterName: String?): Long? = parameterName?.let { firebaseRemoteConfig?.getLong(it) }
 
 	fun isNewRuleSetEvaluatorEnabled(): Boolean =
@@ -249,7 +257,6 @@ class RemoteConfigUtils {
 		const val IS_LOGIN_WITH_Z_ENABLED = "is_login_with_z_enabled"
 		const val MIN_APP_LAUNCH_COUNT_FOR_NOTIFICATION_PROMPT = "min_app_launch_count_for_notification_prompt"
 		const val NON_SUPPORTED_BLINKIT_DEEPLINKS = "non_supported_blinkit_deeplinks"
-		const val SPLASH_TYPE = "splash_type"
 		const val PRINT_COMPRESSION_CONFIG = "print_compression_config"
 		const val VIEW_CACHE_ENABLED_PAGES = "view_cache_enabled_pages"
 		const val SHOW_APP_UPDATE_IN_PROFILE = "show_app_update_in_profile"
@@ -265,5 +272,6 @@ class RemoteConfigUtils {
 		const val IS_DEGRADED_MODE_ENABLED = "is_degraded_mode_enabled"
 		const val USE_NEW_CART_ORDER_ITEM = "use_new_cart_order_item"
 		const val IS_SAVED_ADDRESS_IN_LOCATION_SEARCH_ENABLED = "is_saved_address_in_location_search_enabled"
+		const val DYNAMIC_SPLASH = "dynamic_splash"
 	}
 }

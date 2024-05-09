@@ -33,14 +33,10 @@ import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallba
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.IOverlayMediaHandler
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.IPermissionRequestHandler
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.PageRefreshCallback
-import com.grofers.quickdelivery.common.performance.constants.RenderedPage
-import com.blinkit.blinkitCommonsKit.base.performance.fpm.FirebasePerformanceManager
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.interaction.PageRenderingLifecycleCallback
-import com.grofers.quickdelivery.common.performance.constants.Traces.AppLaunch
-import com.grofers.quickdelivery.common.performance.constants.Traces.PageRender
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys.NOTIFICATION_PERMISSION_STATE
@@ -75,6 +71,7 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.dismissAllDialogs
 import com.blinkit.blinkitCommonsKit.utils.extensions.doForAllStartedStateFragments
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.getSerializable
+import com.blinkit.blinkitCommonsKit.utils.extensions.hideStatusAndNavigationBars
 import com.blinkit.blinkitCommonsKit.utils.extensions.showStatusAndNavigationBars
 import com.blinkit.blinkitCommonsKit.utils.helpers.DeviceDetailsHelper
 import com.blinkit.blinkitCommonsKit.utils.helpers.OverlayMediaHandler
@@ -88,6 +85,7 @@ import com.blinkit.commonWidgetizedUiKit.ui.view.interfaces.PageIdProvider
 import com.blinkit.commonWidgetizedUiKit.ui.view.pagelevel.interfaces.ICwPageLevelComponents
 import com.blinkit.commonWidgetizedUiKit.ui.view.pagelevel.toolbar.extensions.setStatusBarType
 import com.blinkit.commonWidgetizedUiKit.utils.getPageNameFromUrl
+import com.blinkit.performance.Performance
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -131,13 +129,13 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.NoContentViewType
+import com.grofers.customerapp.ui.screens.INTENT_RECEIVER_SOURCE
 import com.grofers.customerapp.ui.screens.address.invalidaddress.InvalidAddressBottomSheet
 import com.grofers.customerapp.ui.screens.address.map.MapActivity
 import com.grofers.customerapp.ui.screens.home.helpers.ConfigCallHelper
 import com.grofers.customerapp.ui.screens.home.helpers.FeedSetupHelper
 import com.grofers.customerapp.ui.screens.home.helpers.HomeAerobarHelper
 import com.grofers.customerapp.ui.screens.home.interfaces.ConfigCallsHandler
-import com.grofers.customerapp.ui.screens.INTENT_RECEIVER_SOURCE
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.interfaces.ILoginInteractor
 import com.grofers.customerapp.ui.screens.login.interfaces.ILogoutInteractor
@@ -149,11 +147,14 @@ import com.grofers.customerapp.ui.screens.support.utils.Constants.INTENT_DEEPLIN
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
-import com.grofers.customerapp.utils.SplashListener
 import com.grofers.customerapp.utils.SplashUtils
+import com.grofers.customerapp.utils.Utils
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.common.performance.constants.RenderedPage
+import com.grofers.quickdelivery.common.performance.constants.Traces.AppLaunch
+import com.grofers.quickdelivery.common.performance.constants.Traces.PageRender
 import com.grofers.quickdelivery.common.performance.utils.PerformanceUtils
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
@@ -184,12 +185,11 @@ import kotlinx.coroutines.launch
 import timber.log.Timber
 import java.util.UUID
 import javax.inject.Inject
-import com.grofers.customerapp.utils.Utils
 
 @AndroidEntryPoint
 class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservable, ILogoutInteractor,
 	ViewStateListener, AerobarLayoutListener, ILoginInteractor, InteractionClickHandler, Provider,
-	GenericActionsCallback, SplashListener, IPermissionRequestHandler, PageRenderingLifecycleCallback,
+	GenericActionsCallback, SplashUtils.Listener, IPermissionRequestHandler, PageRenderingLifecycleCallback,
 	ICwPageLevelComponents, PageIdProvider, ILoadingStateNotifier, AppUpdateListener by InAppUpdateAnalyticsHelper(),
 	BackPressPropagator, AeroBarApiDataCommunicatorV2, AeroBarCommunicatorV2, AeroBarObservableV2,
 	DialogLifecycleObserver, IOverlayMediaHandler by OverlayMediaHandler(), ConfigCallsHandler {
@@ -415,7 +415,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 	override fun onRestart() {
 		super.onRestart()
-		splashUtils.stopSplash(binding.splash, isFeedShown)
+		splashUtils.stopSplash(lifecycleScope, binding.splash, isFeedShown)
 	}
 
 	override fun showLoader(fetchConfigState: FetchConfigState) {
@@ -495,9 +495,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		decodeIntent()
 	}
 
-	override fun onNewIntent(newIntent: Intent?) {
-		this.intent = newIntent
-		super.onNewIntent(newIntent)
+	override fun onNewIntent(intent: Intent) {
+		this.intent = intent
+		super.onNewIntent(intent)
 		setIntentDeeplink()
 		AppsFlyerLib.getInstance().performOnDeepLinking(intent, this)
 
@@ -510,7 +510,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			handleNativeDeeplink()
 		}
 
-		newIntent?.getSerializable<HashMap<*, *>>(BundleConstants.QUERY_PARAMS)?.let {
+		intent?.getSerializable<HashMap<*, *>>(BundleConstants.QUERY_PARAMS)?.let {
 			if (it[BlinkitActionKey.PAGE_REFRESH].toString().toBoolean()) {
 				(supportFragmentManager.findFragmentByTag(TAG_FEED_FRAGMENT) as? PageRefreshCallback)?.refreshPage()
 			}
@@ -550,7 +550,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private fun setUpViews() {
 		QuickDeliveryLib.stackManager.startStack(QuickDeliveryLib.SDK_ROOT_STACK)
 		defaultNavigationBarColor = window.navigationBarColor
-		splashUtils.startSplash(this, binding.splash, this)
+		hideStatusAndNavigationBars()
+		splashUtils.startSplash(lifecycleScope, binding.splash, this)
 
 		if (CommonUtils.isViewCacheEnabled(PageConstant.FEED)) {
 			ViewListCacheHelper.cache(this, viewCacheDataList, lifecycleScope)
@@ -849,7 +850,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		currentStatusBarConfig = QdStatusBarConfig(
 			QdStatusBarConfig.StatusBarColorType.LIGHT, ResourceUtils.getColor(R.color.GRC9)
 		)
-		FirebasePerformanceManager.stopTrace(AppLaunch.APP_LAUNCH_TO_SPLASH_COMPLETE)
+		Performance.FIREBASE.stopTrace(AppLaunch.APP_LAUNCH_TO_SPLASH_COMPLETE)
 		startNextActivity()
 		setUpObservers()
 	}
@@ -912,7 +913,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 		currentStatusBarConfig?.takeIf { !isFeedShown }?.let { configureStatusBar(it) }
 		isFeedShown = true
-		splashUtils.stopSplash(binding.splash, isFeedShown)
+		splashUtils.stopSplash(lifecycleScope, binding.splash, isFeedShown)
 		window.navigationBarColor = Color.parseColor(String.format("#%06X", 0xFFFFFF and defaultNavigationBarColor))
 	}
 
@@ -974,7 +975,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	override fun onDestroy() {
-		splashUtils.stopSplash(binding.splash, isFeedShown)
+		splashUtils.stopSplash(lifecycleScope, binding.splash, isFeedShown)
 		super.onDestroy()
 
 		AeroBar.removeAeroBarObservables(this)
@@ -1148,10 +1149,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		}
 	}
 
-	override fun onAnimationStart() {
-	}
-
-	override fun onAnimationEnd() {
+	override fun onSplashAnimationEnd() {
 		lifecycleScope.launchWhenResumed {
 			onAnimationFinished()
 		}
@@ -1160,8 +1158,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	override fun onPageRenderingCompleted(pageName: String?) {
 		pageName.let { url ->
 			if (url == RenderedPage.FEED.pageName) {
-				FirebasePerformanceManager.stopTrace(PageRender.FEED_PAGE_LAUNCH_TO_RENDER)
-				FirebasePerformanceManager.stopTrace(AppLaunch.APP_LAUNCH_TO_FEED_RENDER)
+				Performance.FIREBASE.stopTrace(PageRender.FEED_PAGE_LAUNCH_TO_RENDER)
+				Performance.FIREBASE.stopTrace(AppLaunch.APP_LAUNCH_TO_FEED_RENDER)
 				if (!isFeedRendered) {
 					// It should be IntNow and not Int as we need to put real time count in Preferences
 					PreferencesManager.putIntNow(

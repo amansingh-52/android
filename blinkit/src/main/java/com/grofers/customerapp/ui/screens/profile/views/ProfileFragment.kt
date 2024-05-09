@@ -13,6 +13,7 @@ import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.BlinkitDeeplinkActionData
 import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.LogoutActionData
+import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
@@ -48,6 +49,8 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandler
 import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandlerForResult
+import com.blinkit.commonWidgetizedUiKit.models.page.response.success.updater.payloads.UpdatePartialSnippetData
+import com.blinkit.commonWidgetizedUiKit.ui.view.adapterupdater.itemupdater.CwAdapterUpdater
 import com.blinkit.commonWidgetizedUiKit.ui.view.interfaces.PageIdProvider
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -122,7 +125,7 @@ import com.grofers.quickdelivery.base.tracking.Constants as TrackConstants
 
 @AndroidEntryPoint
 class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), InteractionClickHandler, Provider,
-	ManageInstrumentInteractions by PaymentActionMapper, IntentHandler, PageIdProvider {
+	ManageInstrumentInteractions by PaymentActionMapper, IntentHandler, PageIdProvider, GenericActionsCallback {
 
 	override val pageId = UUID.randomUUID().toString().hashCode()
 
@@ -208,13 +211,16 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 				override fun onCrystalSnippetType6Clicked(data: CrystalSnippetDataType6?) {
 					super.onCrystalSnippetType6Clicked(data)
 					data?.clickAction?.let {
-						customAttributes[EventConstants.Key.CLICK_SOURCE] = "app update available"
+						customAttributes[EventConstants.Key.CLICK_SOURCE] = data.title?.text?.lowercase()
 						customAttributes[AVAILABLE_UPDATE_VERSION] = data.titleTag?.tagText?.text
 						InteractionAnalytics.trackClick(customAttributes)
 						ActionManager.performAction(
 							context.activity(), it
 						)
 					}
+					ActionManager.performActions(
+						context.activity(), data?.secondaryClickActions
+					)
 				}
 			}),
 			ImageTextViewRendererType13(object: ZImageTextSnippetType13.ImageTextSnippetInteractionType13 {
@@ -242,6 +248,17 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 							customAttributes[EventConstants.Key.CLICK_SOURCE] = "your badges"
 							InteractionAnalytics.trackClick(customAttributes)
 							safeLet(context, (data.actionItemData?.actionData as? BlinkitDeeplinkActionData)?.deeplink) { context, deeplink ->
+								DeeplinkHelper.handleDeeplinkActionData(
+									context, deeplink
+								)
+							}
+						}
+						COLLECTED_COUPONS -> {
+							customAttributes[EventConstants.Key.CLICK_SOURCE] = "collected coupons"
+							InteractionAnalytics.trackClick(customAttributes)
+							safeLet(
+								context, (data.actionItemData?.actionData as? BlinkitDeeplinkActionData)?.deeplink
+							) { context, deeplink ->
 								DeeplinkHelper.handleDeeplinkActionData(
 									context, deeplink
 								)
@@ -388,6 +405,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 		const val ITEM_DEV_OPTIONS = "Dev options"
 		const val APP_UPDATE_SOURCE_PROFILE = "Profile"
 		const val YOUR_BADGES = "Your badges"
+		const val COLLECTED_COUPONS = "Collected coupons"
 
 		fun newInstance(bundle: Bundle?) = ProfileFragment().apply {
 			arguments = bundle ?: Bundle()
@@ -481,6 +499,21 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 				else -> {}
 			}
 		}
+	}
+
+	override fun handleAction(actionItem: ActionItemData?): Boolean {
+		return when (val data = actionItem?.actionData) {
+			is UpdatePartialSnippetData -> {
+				updateAdapterWithData(data.updaterData)
+				true
+			}
+			else -> super.handleAction(actionItem)
+		}
+	}
+
+	private fun updateAdapterWithData(data: Any?) {
+		data ?: return
+		viewModel.universalListUpdateEvent.value = CwAdapterUpdater(data)
 	}
 
 	private fun addOwnerScopedActionHandler() {

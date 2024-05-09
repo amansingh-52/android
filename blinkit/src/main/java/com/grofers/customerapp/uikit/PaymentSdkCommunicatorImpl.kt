@@ -17,6 +17,8 @@ class PaymentSdkCommunicatorImpl: PaymentSdkCommunicator {
 		return BuildConfig.VERSION_CODE_API
 	}
 
+	override fun getCustomThemeStyleFromBusiness(): Int? = null
+
 	override fun getPaymentsClient(
 		context: Context, serviceType: String, countryId: String
 	): PaymentsFunctions? {
@@ -30,7 +32,7 @@ class PaymentSdkCommunicatorImpl: PaymentSdkCommunicator {
 	override fun openLoginPage(activity: Activity) {}
 
 	override fun resolveActionItemData(
-		context: Context, actionItemData: ActionItemData, apiCallActionListener: ApiCallActionListener?
+		context: Context?, actionItemData: ActionItemData?, apiCallActionListener: ApiCallActionListener?
 	) {
 	}
 

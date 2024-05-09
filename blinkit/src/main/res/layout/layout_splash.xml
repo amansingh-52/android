@@ -2,40 +2,40 @@
 <androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
-	android:background="@color/splash_color"
 	android:layout_width="match_parent"
-	android:layout_height="match_parent">
+	android:layout_height="match_parent"
+	android:background="@color/splash_color">
 
 	<com.zomato.ui.atomiclib.atom.ZRoundedImageView
-		android:id="@+id/blinkit_splash_image"
+		android:id="@+id/image"
 		android:layout_width="match_parent"
 		android:layout_height="0dp"
 		android:scaleType="centerInside"
-		app:layout_constraintTop_toTopOf="parent"
-		app:layout_constraintBottom_toTopOf="@id/splash_bottom_image"
-		android:visibility="gone"/>
+		android:visibility="gone"
+		app:layout_constraintBottom_toTopOf="@id/bottom_image"
+		app:layout_constraintTop_toTopOf="parent"/>
 
 	<com.airbnb.lottie.LottieAnimationView
-		android:id="@+id/lottie_splash"
+		android:id="@+id/lottie"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
+		android:scaleType="centerInside"
 		android:visibility="gone"
-		app:layout_constraintBottom_toTopOf="@id/splash_bottom_image"
-		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintBottom_toBottomOf="parent"
 		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintTop_toTopOf="parent"
-		app:lottie_autoPlay="true"
-		app:lottie_fileName="animations/lottie/splash.json"/>
+		app:lottie_autoPlay="true"/>
 
 	<com.zomato.ui.atomiclib.atom.ZRoundedImageView
-		android:id="@+id/splash_bottom_image"
+		android:id="@+id/bottom_image"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginHorizontal="@dimen/sushi_spacing_extra"
 		android:layout_marginBottom="@dimen/sushi_spacing_base"
 		android:scaleType="centerCrop"
 		android:visibility="gone"
-		app:layout_constraintBottom_toTopOf="@id/splash_bottom_title"
+		app:layout_constraintBottom_toTopOf="@id/bottom_title"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
 		tools:layout_height="@dimen/size_72"
@@ -43,14 +43,14 @@
 		tools:visibility="visible"/>
 
 	<com.zomato.ui.atomiclib.atom.ZTextView
-		android:id="@+id/splash_bottom_title"
+		android:id="@+id/bottom_title"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginHorizontal="@dimen/sushi_spacing_extra"
 		android:layout_marginBottom="@dimen/sushi_spacing_nano"
 		android:maxLines="1"
 		android:visibility="gone"
-		app:layout_constraintBottom_toTopOf="@id/splash_bottom_subtitle"
+		app:layout_constraintBottom_toTopOf="@id/bottom_subtitle"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
 		tools:text="Buy 2, Get 10 Free"
@@ -59,7 +59,7 @@
 		tools:visibility="visible"/>
 
 	<com.zomato.ui.atomiclib.atom.ZTextView
-		android:id="@+id/splash_bottom_subtitle"
+		android:id="@+id/bottom_subtitle"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
 		android:layout_marginHorizontal="@dimen/sushi_spacing_extra"

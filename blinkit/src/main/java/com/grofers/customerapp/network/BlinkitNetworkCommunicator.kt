@@ -3,17 +3,18 @@ package com.grofers.customerapp.network
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import com.grofers.quickdelivery.common.network.QuickDeliveryNetworkKit
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants.HeaderValues
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
-import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
+import com.google.gson.JsonElement
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.ui.screens.login.ActivityLogin
+import com.grofers.quickdelivery.common.network.QuickDeliveryNetworkKit
 import com.library.zomato.jumbo2.tables.AuthMetrics.RenewTokenFlowType
 import com.zomato.commons.common.CoreKitMainAppCommunicator
+import com.zomato.commons.network.CacheConfig
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
@@ -27,7 +28,7 @@ object BlinkitNetworkCommunicator: CoreKitMainAppCommunicator {
 
 	override fun getCountryId(): Int = 0
 
-	override fun getIsCharlesProxyEnabled(): Boolean = HostAppHelper.isLoggingEnabled()
+	override fun getIsCharlesProxyEnabled(): Boolean = BuildConfig.DEBUG
 
 	override fun getLatitudeForHeaders(): Double = AddressAndLocationHelper.getSelectedAppLocation().latitude
 
@@ -98,6 +99,11 @@ object BlinkitNetworkCommunicator: CoreKitMainAppCommunicator {
 	override fun startFirebasePerfTrace(request: Request) {}
 	override fun stopFirebasePerfTrace(request: Request, response: Response) {}
 	override fun tokenRefreshInterceptor(tag: String): Interceptor? = null
-	override fun isInternalBuild() = HostAppHelper.isLoggingEnabled()
+	override fun isInternalBuild() = BuildConfig.DEBUG
 	override fun onCdnCallComplete(contentSize: Long, url: String) {}
+
+	override fun cacheConfig(): CacheConfig? = null
+	override fun getResponseForMockingBird(pageName: String?, type: String): JsonElement? = null
+	override fun onSSLPinningFailure() {}
+	override fun isNetworkKitIntegrationInAuthEnabled(): Boolean = false
 }

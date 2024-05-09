@@ -24,10 +24,10 @@ def final defaultApplicationId = "com.grofers.customerapp"
 def final litApplicationId = "com.grofers.customerapp.lit"
 def final debugAppSuffix = ".staging"
 
-// Ex: (280151112) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 110/111 | PATCH VERSION: 2
+// Ex: (280151122) -> MAJOR VERSION: 015 | MINOR(BETA/PROD) VERSION: 112/113 | PATCH VERSION: 2
 def final versionPrefix = 28
 def final versionMajor = 15
-def final versionMinor = 111
+def final versionMinor = 112
 def final versionPatch = 2
 
 // if this logic is updated, need to update template logic in Utils for DisplayAppVersion
@@ -147,7 +147,7 @@ android {
 			dimension "environment"
 
 			dependencies {
-				implementation project(":app-update-playstore")
+				implementation(projects.appUpdate.playstore)
 			}
 		}
 		internal { dimension "environment" }
@@ -155,7 +155,7 @@ android {
 			dimension "environment"
 
 			dependencies {
-				implementation project(":app-update-playstore")
+				implementation(projects.appUpdate.playstore)
 			}
 		}
 		dev {
@@ -175,7 +175,7 @@ android {
 			dimension "environment"
 
 			dependencies {
-				implementation project(":app-update-playstore")
+				implementation(projects.appUpdate.playstore)
 			}
 		}
 		lit {
@@ -187,7 +187,7 @@ android {
 			applicationId = litApplicationId
 
 			dependencies {
-				implementation project(":app-update-nonplaystore")
+				implementation(projects.appUpdate.nonplaystore)
 			}
 		}
 	}
@@ -197,22 +197,30 @@ android {
 
 dependencies {
 	// Dependency Management
-	implementation platform(project(":dependency-management"))
-	baselineProfile project(':baselineprofile')
-	kapt platform(project(":dependency-management"))
-	ksp platform(project(":dependency-management"))
+	implementation(platform(projects.dependencyManagement))
+	kapt(platform(projects.dependencyManagement))
+	ksp(platform(projects.dependencyManagement))
 
 	// Linting
-	lintChecks project(":lint-rules")
+	lintChecks(projects.lint.rules)
+
+	// Baseline
+	baselineProfile(projects.baselineprofile)
 
 	// Internal Libraries
-	implementation project(":network")
-	implementation project(":preferences")
-	implementation project(":app-update-core")
-	implementation project(":blinkit-analytics")
-	implementation project(":blinkit-commons-kit")
-	implementation project(":common-widgetized-ui-kit")
-	implementation project(":quick-delivery-sdk")
+	implementation(projects.crashMonitoring)
+	implementation(projects.analytics)
+	implementation(projects.performance)
+	implementation(projects.deviceDetails)
+	implementation(projects.base.utility)
+	implementation(projects.base.core)
+	implementation(projects.network)
+	implementation(projects.preferences)
+	implementation(projects.appUpdate.core)
+	implementation(projects.blinkitAnalytics)
+	implementation(projects.blinkitCommonsKit)
+	implementation(projects.commonWidgetizedUiKit)
+	implementation(projects.quickDeliverySdk)
 
 	// Logging
 	implementation "com.jakewharton.timber:timber"
@@ -253,13 +261,9 @@ dependencies {
 	implementation "androidx.hilt:hilt-work"
 	kapt "androidx.hilt:hilt-compiler"
 
-	// Firebase Android SDKs mapped to Declared BoM version
-	implementation "com.google.firebase:firebase-config-ktx"
-	implementation "com.google.firebase:firebase-messaging"
+	// Firebase
 	implementation "com.google.firebase:firebase-config"
-	implementation "com.google.firebase:firebase-crashlytics"
-	implementation "com.google.firebase:firebase-analytics"
-	implementation "com.google.firebase:firebase-perf-ktx"
+	implementation "com.google.firebase:firebase-messaging"
 
 	// Installation
 	implementation "com.android.installreferrer:installreferrer"
