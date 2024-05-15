@@ -10,7 +10,7 @@ jobs:
     permissions:
       id-token: write # read is not supported
       contents: read
-    runs-on: [self-hosted, stage-runners]
+    runs-on: [self-hosted, stage-runners-canary-long-running]
     timeout-minutes: 30
     env:
       TRUFFLEHOG_BASE: ${{ github.event.pull_request.base.sha }}
