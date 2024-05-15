@@ -20,7 +20,7 @@ env:
 jobs:
   scan:
     name: sonar scan
-    runs-on: [self-hosted, stage-runners]
+    runs-on: [self-hosted, stage-runners-canary-long-running]
     timeout-minutes: 30
 
     steps:
