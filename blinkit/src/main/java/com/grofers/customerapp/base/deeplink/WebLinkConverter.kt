@@ -2,10 +2,10 @@ package com.grofers.customerapp.base.deeplink
 
 import android.content.Context
 import android.net.Uri
+import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils.appendQueryParams
 import com.grofers.customerapp.base.deeplink.analytics.DeeplinkAnalytics
-import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkErrorType
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.zomato.chatsdk.chatcorekit.utils.queriesToHashMap
@@ -61,7 +61,7 @@ object WebLinkConverter {
 			val uri = try {
 				Uri.parse(weblink)
 			} catch (e: Exception) {
-				return getDefaultUri(context, weblink, DeeplinkErrorType.WEB_LINK_CANNOT_BE_PARSED)
+				return getDefaultUri(context, weblink, DeeplinkEvent.ErrorType.WEB_LINK_CANNOT_BE_PARSED)
 			}
 
 			val queryParams = uri.queriesToHashMap()
@@ -91,16 +91,18 @@ object WebLinkConverter {
 				// Route isn't supported -> Open in Chrome Custom Tab inside the App
 				isUnsupportedWebLink(pathSegments) -> {
 					DeeplinkAnalytics.trackDeeplinkFailure(
-						context, weblink, DeeplinkErrorType.WEB_LINK_UNSUPPORTED_ROUTE
+						context, weblink, DeeplinkEvent.ErrorType.WEB_LINK_UNSUPPORTED_ROUTE
 					)
 					getFullPageWebUri(uri)
 				}
 
 				else -> null
-			} ?: getDefaultUri(context, weblink, DeeplinkErrorType.WEB_LINK_UNRESOLVED)).appendQueryParams(queryParams)
+			} ?: getDefaultUri(context, weblink, DeeplinkEvent.ErrorType.WEB_LINK_UNRESOLVED)).appendQueryParams(
+				queryParams
+			)
 		} catch (e: Exception) {
 			Timber.e(e)
-			return getDefaultUri(context, weblink, DeeplinkErrorType.WEB_LINK_EXCEPTION)
+			return getDefaultUri(context, weblink, DeeplinkEvent.ErrorType.WEB_LINK_EXCEPTION)
 		}
 	}
 
@@ -112,7 +114,7 @@ object WebLinkConverter {
 
 	fun getHomeUri(): Uri = buildUri { authority(PageConstant.HOME) }
 
-	private fun getDefaultUri(context: Context, link: String, @DeeplinkErrorType error: String): Uri {
+	private fun getDefaultUri(context: Context, link: String, @DeeplinkEvent.ErrorType error: String): Uri {
 		DeeplinkAnalytics.trackDeeplinkFailure(context, link, error)
 		return getHomeUri()
 	}

@@ -5,23 +5,19 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build.VERSION
 import android.os.Build.VERSION_CODES
-import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
-import com.blinkit.blinkitCommonsKit.utils.CommonUtils
+import com.blinkit.analytics.Analytics
+import com.blinkit.base.utility.extensions.getStackTrace
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils.getQueryParameterSafely
 import com.clevertap.android.sdk.CleverTapAPI
-import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils.getDeeplink
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils.isWebUrl
-import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkEventName
-import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkMode
-import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkSource
-import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkType
 import com.grofers.customerapp.base.fcm.NotificationUtil
 import com.grofers.customerapp.common.isAppFlyersLink
 import com.zomato.ui.atomiclib.utils.activity
+import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent as AnalyticsDeeplinkEvent
 
 class DeeplinkEvent {
 
@@ -31,15 +27,15 @@ class DeeplinkEvent {
 	var deeplink: String? = null
 		private set
 
-	@DeeplinkSource
+	@AnalyticsDeeplinkEvent.Source
 	var sourceName: String? = null
 		private set
 
-	@DeeplinkType
+	@AnalyticsDeeplinkEvent.Type
 	var deeplinkType: String? = null
 		private set
 
-	@DeeplinkMode
+	@AnalyticsDeeplinkEvent.Mode
 	var mode: String? = null
 
 	var referrer: String? = null
@@ -65,7 +61,7 @@ class DeeplinkEvent {
 		deeplink = null
 
 		sourceName = getSourceName(initialDeeplink, intent)
-		mode = DeeplinkMode.NON_DEGRADED
+		mode = AnalyticsDeeplinkEvent.Mode.NON_DEGRADED
 
 		setReferrer(activity)
 
@@ -80,7 +76,7 @@ class DeeplinkEvent {
 		this.deeplink = deeplink
 
 		if (sourceName == null) sourceName = getSourceName(deeplink, getIntent(context))
-		deeplinkType = if (isDeferred) DeeplinkType.DEFERRED else DeeplinkType.DIRECT
+		deeplinkType = if (isDeferred) AnalyticsDeeplinkEvent.Type.DEFERRED else AnalyticsDeeplinkEvent.Type.DIRECT
 
 		val deeplinkUri = UrlUtils.getDecodedUri(deeplink) ?: return
 
@@ -91,40 +87,37 @@ class DeeplinkEvent {
 		utmTerm = deeplinkUri.getQueryParameterSafely(EventConstants.Deeplink.UTM_TERM)
 	}
 
-	fun track(@DeeplinkEventName eventName: String, metadata: String? = null, error: String? = null) {
-		InteractionAnalytics.trackAction(hashMapOf<String, Any?>().apply {
-			put(AnalyticsConstants.EVENT_NAME, eventName)
-
-			put(EventConstants.Deeplink.SOURCE_DEEPLINK, sourceDeeplink)
-			put(EventConstants.Deeplink.DEEPLINK, deeplink)
-
-			put(EventConstants.Deeplink.SOURCE_NAME, sourceName)
-			put(EventConstants.Deeplink.DEEPLINK_TYPE, deeplinkType)
-			put(EventConstants.Deeplink.MODE, mode)
-
-			put(EventConstants.Deeplink.REFERRER, referrer)
-
-			put(EventConstants.Deeplink.UTM_SOURCE, utmSource)
-			put(EventConstants.Deeplink.UTM_CAMPAIGN, utmCampaign)
-			put(EventConstants.Deeplink.UTM_MEDIUM, utmMedium)
-			put(EventConstants.Deeplink.UTM_TERM, utmTerm)
-			put(EventConstants.Deeplink.UTM_CONTENT, utmContent)
-
-			put(EventConstants.Deeplink.METADATA,
-				if (error != null) metadata?.let { it + '\n' + CommonUtils.getStackTrace() }
-					?: CommonUtils.getStackTrace() else metadata)
-
-			put(EventConstants.Deeplink.ERROR, error)
-		})
+	fun track(@AnalyticsDeeplinkEvent.EventName eventName: String, metadata: String? = null, error: String? = null) {
+		Analytics.JUMBO.trackEvent {
+			AnalyticsDeeplinkEvent
+				.newBuilder(eventName)
+				.setSourceDeeplink(sourceDeeplink)
+				.setDeeplink(deeplink)
+				.setSourceName(sourceName)
+				.setDeeplinkType(deeplinkType)
+				.setMode(mode)
+				.setReferrer(referrer)
+				.setUtmSource(utmSource)
+				.setUtmCampaign(utmCampaign)
+				.setUtmMedium(utmMedium)
+				.setUtmTerm(utmTerm)
+				.setUtmContent(utmContent)
+				.setError(error)
+				.apply {
+					(if (error != null) metadata?.let { it + '\n' + getStackTrace() }
+						?: getStackTrace() else metadata)?.let { setMetaData(it) }
+				}
+				.build()
+		}
 	}
 
-	@DeeplinkSource
+	@AnalyticsDeeplinkEvent.Source
 	private fun getSourceName(deeplink: String? = null, intent: Intent? = null) = when {
-		deeplink.isAppFlyersLink() -> DeeplinkSource.APPSFLYER
-		CleverTapAPI.getNotificationInfo(intent?.extras).fromCleverTap -> DeeplinkSource.CLEVERTAP
-		NotificationUtil.isFromNotification(intent) -> DeeplinkSource.FIREBASE
-		deeplink?.isWebUrl() == true -> DeeplinkSource.WEB
-		deeplink != null -> DeeplinkSource.APP_LINK
+		deeplink.isAppFlyersLink() -> AnalyticsDeeplinkEvent.Source.APPSFLYER
+		CleverTapAPI.getNotificationInfo(intent?.extras).fromCleverTap -> AnalyticsDeeplinkEvent.Source.CLEVERTAP
+		NotificationUtil.isFromNotification(intent) -> AnalyticsDeeplinkEvent.Source.FIREBASE
+		deeplink?.isWebUrl() == true -> AnalyticsDeeplinkEvent.Source.WEB
+		deeplink != null -> AnalyticsDeeplinkEvent.Source.APP_LINK
 		else -> null
 	}
 

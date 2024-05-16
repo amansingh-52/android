@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
+import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
 import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
 import com.blinkit.blinkitCommonsKit.models.base.IntentDataProvider
 import com.blinkit.blinkitCommonsKit.models.base.QDBaseModel
@@ -19,8 +20,6 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.dismissAllDialogs
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.grofers.customerapp.base.deeplink.analytics.DeeplinkAnalytics
-import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkErrorType
-import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkEventName
 import com.grofers.customerapp.common.deeplink.BlinkitModelFetcher
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
@@ -122,8 +121,8 @@ object DeeplinkHelper {
 		val isDeeplinkHandled =
 			handleDeeplinkActionData(context, deeplink, mapOf(Pair("remote_config", remoteConfigUtils)))
 
-		if (isDeeplinkHandled) DeeplinkAnalytics.trackDeeplinkEvent(DeeplinkEventName.DEEPLINK_HANDLED, deeplink)
-		else DeeplinkAnalytics.trackDeeplinkFailure(context, deeplink, DeeplinkErrorType.IN_APP_LINK_UNSUPPORTED)
+		if (isDeeplinkHandled) DeeplinkAnalytics.trackDeeplinkEvent(DeeplinkEvent.EventName.DEEPLINK_HANDLED, deeplink)
+		else DeeplinkAnalytics.trackDeeplinkFailure(context, deeplink, DeeplinkEvent.ErrorType.IN_APP_LINK_UNSUPPORTED)
 
 		return isDeeplinkHandled
 	}

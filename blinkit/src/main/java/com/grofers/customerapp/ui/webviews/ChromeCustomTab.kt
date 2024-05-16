@@ -6,11 +6,11 @@ import android.net.Uri
 import androidx.browser.customtabs.CustomTabColorSchemeParams
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.browser.customtabs.CustomTabsIntent.SHARE_STATE_ON
+import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.deeplink.analytics.DeeplinkAnalytics
-import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkErrorType
 import com.grofers.customerapp.common.GrofersToast
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.zomato.commons.helpers.ResourceUtils
@@ -37,7 +37,7 @@ object ChromeCustomTab {
 				loadWhitelistedUrl(context, url, tabBuilder)
 			} else {
 				GrofersToast(context).showToastMessage(ResourceUtils.getString(R.string.unknown_url))
-				DeeplinkAnalytics.trackDeeplinkFailure(context, url, DeeplinkErrorType.NOT_WHITELISTED_URL)
+				DeeplinkAnalytics.trackDeeplinkFailure(context, url, DeeplinkEvent.ErrorType.NOT_WHITELISTED_URL)
 			}
 		}
 	}

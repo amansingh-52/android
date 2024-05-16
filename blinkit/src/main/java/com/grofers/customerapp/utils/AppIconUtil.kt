@@ -2,9 +2,9 @@ package com.grofers.customerapp.utils
 
 import android.content.Context
 import android.content.pm.PackageManager
+import com.blinkit.base.core.application.processobserver.AppStateListenersManager
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common.APP_ICON
-import com.blinkit.blinkitCommonsKit.utils.helpers.AppStateManager
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.models.appIcons.AppIcon
@@ -13,7 +13,7 @@ import com.grofers.customerapp.common.models.appIcons.toAppIcon
 
 object AppIconUtil {
 
-	   val appIcon
+	val appIcon
 		get() = currentAppIconPayload.toAppIcon().takeIf { BuildConfig.FLAVOR != HostAppFlavor.LIT.flavor }
 			?: AppIcon.getDefaultEnabledIcon()
 
@@ -53,7 +53,7 @@ object AppIconUtil {
 	}
 
 	private fun checkIsAppForegroundAndUpdateAppIcon(applicationContext: Context) {
-		if (AppStateManager.isInBackground) {
+		if (AppStateListenersManager.isInBackground) {
 			updateAppIcon(applicationContext)
 		}
 	}
