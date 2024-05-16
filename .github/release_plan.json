@@ -3,20 +3,22 @@
 	"features": {
 		"PF": [
 			"Network and Analytics Migrated to Droid Libs",
-			"GSON & Glide Memory Optimisations"
+			"Process Death Handling"
 		],
 		"FEED": [
 		],
 		"PLP": [
 		],
 		"SLP": [
+		       "Attribute/Filter Rail"
 		],
 		"PDP": [
 		],
 		"CART": [
-			"Cart Api Debouncing"
 		],
 		"POX": [
+			"Map Snippet Optimisation",
+			"Disable map gestures while animating"
 		],
 		"PAAS": [
 			"Preview snippet bind optimisation"
