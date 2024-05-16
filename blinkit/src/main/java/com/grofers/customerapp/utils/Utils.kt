@@ -68,8 +68,7 @@ object Utils {
 	fun trackAppLaunchFromProcessDeath(source: String) {
 		InteractionAnalytics.trackAction(
 			hashMapOf(
-				Constants.EVENT_NAME to AnalyticsEvent.AppLaunchFromProcessDeath.event,
-				Constants.SCREEN_SOURCE to source
+				Constants.EVENT_NAME to AnalyticsEvent.AppLaunchFromProcessDeath.event, Constants.SCREEN_ID to source
 			)
 		)
 	}

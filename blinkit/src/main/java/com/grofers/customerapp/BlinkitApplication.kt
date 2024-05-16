@@ -407,8 +407,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				val source = if (accessTokenRefresh) LoginEntrySource.ACCESS_TOKEN else LoginEntrySource.OTHERS
 				try {
 					context?.doOnLastActive<IntentHandler> { intentHandler ->
-						intentHandler.intentHandlerForResult.launch(
-							IntentRequestCode.LOGIN,
+						intentHandler.intentHandlerForResult.launch(IntentRequestCode.LOGIN,
 							Intent(context, ActivityLogin::class.java).apply {
 								putExtra(CommonLib.BundleConstants.SOURCE, source)
 							})
@@ -508,16 +507,13 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 
 			override fun appRefreshTimeInMillis(): Long = remoteConfigUtils.appRefreshTimeInMs
 
-			override fun restartSessionOnProcessDeath(activity: Activity): Boolean {
-				if (Utils.isFromProcessDeath(activity).not()) {
-					// TODO: to be removed by Ankit
-					Timber.i("Process not killed - Activity: ${activity.javaClass.simpleName} Categories: ${activity.intent.categories} Stack Count: ${QuickDeliveryLib.stackManager.getActivityStackCount()}")
-					return false
-				}
-				Utils.trackAppLaunchFromProcessDeath(activity.componentName.shortClassName)
-				openHomeScreen(applicationContext, hashMapOf(SESSION_LOCATION_REFRESH to true), true)
+			override fun restartSessionOnProcessDeath(activity: Activity) {
 
-				return true
+				if (Utils.isFromProcessDeath(activity)) {
+					Utils.trackAppLaunchFromProcessDeath(activity.componentName.shortClassName)
+					openHomeScreen(applicationContext, hashMapOf(SESSION_LOCATION_REFRESH to true), true)
+					activity.finish()
+				}
 			}
 
 			override suspend fun logoutUser(): Boolean = AppUserState.logoutUser(false)
