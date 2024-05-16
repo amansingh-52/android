@@ -10,12 +10,11 @@ import android.widget.LinearLayout
 import androidx.annotation.StyleRes
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import com.blinkit.blinkitCommonsKit.tracking.Constants
-import com.blinkit.blinkitCommonsKit.tracking.Utils.trackError
+import com.blinkit.analytics.Analytics
+import com.blinkit.analytics.jumbo.tables.error.AppErrorEvent
 import com.blinkit.blinkitCommonsKit.utils.DateTimeUtil.getMinuteAndSecondsFromTime
 import com.blinkit.blinkitCommonsKit.utils.helpers.ExponentialThrottleClickListener
 import com.blinkit.blinkitCommonsKit.utils.extensions.prependZeroIfSingleDigit
-import com.grofers.blinkitanalytics.events.models.EventConstants.Name
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.BlinkitNoContentViewBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
@@ -321,18 +320,18 @@ class NoContentView @JvmOverloads constructor(
 	}
 
 	private fun trackNcvImpression() {
-
 		if (ncvData.ncvType == NoContentViewType.TYPE_CUSTOM) return
 
-		trackError(eventName = Name.NO_CONTENT_VIEWED, map = with(ncvData.screenType) {
-			hashMapOf(
-				Constants.ERROR_MESSAGE to this?.errorMessage,
-				Constants.ERROR_CONTEXT to this?.stackTrace,
-				Constants.PAGE_NAME to this?.pageName,
-				Constants.ENTITY_ID to this?.url,
-				Constants.ERROR_TYPE to ncvData.ncvType.name()
-			)
-		})
+		Analytics.JUMBO.trackEvent {
+			AppErrorEvent
+				.newBuilder(AppErrorEvent.EventName.NO_CONTENT_VIEWED)
+				.setErrorType(ncvData.ncvType.name())
+				.setErrorMessage(ncvData.screenType?.errorMessage)
+				.setErrorContext(ncvData.screenType?.stackTrace)
+				.setPageName(ncvData.screenType?.pageName)
+				.setEntityId(ncvData.screenType?.url)
+				.build()
+		}
 	}
 
 	private fun getThrottleCoolDownTimer(counterTime: Long) = object : CountDownTimer(counterTime, 1000L) {

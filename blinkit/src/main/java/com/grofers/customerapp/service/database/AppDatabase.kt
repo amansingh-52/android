@@ -7,19 +7,13 @@ import androidx.room.Room
 import androidx.room.RoomDatabase
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.blinkit.analytics.jumbo.tables.error.helper.AppErrorEventHelper
 import com.blinkit.blinkitCommonsKit.base.data.Address
-import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
-import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil.ERROR_TRACKING_KEYS
-import com.grofers.blinkitanalytics.InteractionAnalytics
-import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.service.database.cart.CartDao
 import com.grofers.customerapp.service.database.cart.CartItem
 import com.grofers.customerapp.service.database.recentSearches.RecentLocationSearchesDao
 import com.grofers.customerapp.ui.aerobar.v2.db.AeroBarCoolDownDao
 import com.grofers.customerapp.ui.aerobar.v2.db.AeroBarCoolDownEntity
-import com.grofers.quickdelivery.base.init.ApiExceptionData
-import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
-import timber.log.Timber
 
 @Database(
 	entities = [Address::class, CartItem::class, AeroBarCoolDownEntity::class],
@@ -38,8 +32,8 @@ abstract class AppDatabase: RoomDatabase() {
 		private var INSTANCE: AppDatabase? = null
 
 		private val MIGRATION_38_41 = object: Migration(38, 41) {
-			override fun migrate(database: SupportSQLiteDatabase) {
-				with(database) {
+			override fun migrate(db: SupportSQLiteDatabase) {
+				with(db) {
 					execSQL(MigrationConstants.SQL_CREATE_TEMP_CART_TABLE)
 					execSQL(MigrationConstants.SQL_INSERT_INTO_TEMP_CART_TABLE)
 					execSQL(MigrationConstants.SQL_DROP_CART_TABLE)
@@ -55,15 +49,17 @@ abstract class AppDatabase: RoomDatabase() {
 				INSTANCE = localInstance
 				try {
 					localInstance.openHelper.writableDatabase
-				} catch (e: Exception) {
+				} catch (t: Throwable) {
 					localInstance.openHelper.close()
+
+					AppErrorEventHelper.trackDatabaseError(t)
+
 					val dbPath = context.getDatabasePath(DB_NAME)
 					if (SQLiteDatabase.deleteDatabase(dbPath)) {
 						localInstance = init(context)
 						INSTANCE = localInstance
 						localInstance.openHelper.writableDatabase
 					}
-					logDBException(ApiExceptionData(emptyMap(), e))
 				}
 				return localInstance
 			}
@@ -73,21 +69,6 @@ abstract class AppDatabase: RoomDatabase() {
 			return Room.databaseBuilder(
 				context.applicationContext, AppDatabase::class.java, DB_NAME
 			).addMigrations(MIGRATION_38_41).fallbackToDestructiveMigration().build()
-		}
-
-		private fun logDBException(apiExceptionData: ApiExceptionData) {
-			val map = hashMapOf<String, Any?>()
-			map[com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME] = EventConstants.Name.HTTP_ERROR
-			map[EventConstants.Key.MESSAGE] =
-				apiExceptionData.throwable?.stackTraceToString() ?: AnalyticsDefaultValue.STRING.value
-			InteractionAnalytics.trackAction(map)
-			val logMessage = String.format(
-				"%s | %s | %s",
-				"DATABASE ERROR",
-				apiExceptionData.params[NetworkLoggingUtil.STATUS_CODE],
-				apiExceptionData.params[ERROR_TRACKING_KEYS.ENDPOINT]
-			)
-			Timber.i(logMessage)
 		}
 	}
 }

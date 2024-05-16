@@ -12,7 +12,6 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseActivity
-import com.grofers.customerapp.network.BlinkitNetworkCommunicator.logAndPrintException
 import com.grofers.customerapp.ui.aerobar.common.AeroBarFailureException
 import com.grofers.customerapp.ui.aerobar.v2.interfaces.AeroBarApiDataCommunicatorV2
 import com.grofers.customerapp.ui.aerobar.v2.interfaces.AeroBarCommunicatorV2
@@ -24,6 +23,7 @@ import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.polling.SubscriberChannel
 import com.zomato.ui.lib.utils.ViewUtilConstant.INVALID_POSITION
+import timber.log.Timber
 import java.util.Stack
 
 object AeroBarV2 {
@@ -110,7 +110,7 @@ object AeroBarV2 {
 					aeroBarObservableV2?.notifyObservable(addDelayTransition)
 				}
 			} catch (e: Exception) {
-				logAndPrintException(e)
+				Timber.e(e)
 			}
 		}
 	}
@@ -170,11 +170,11 @@ object AeroBarV2 {
 			}
 		} catch (error: OutOfMemoryError) {
 			// log exception or error like OOM, ArrayStoreException etc
-			logAndPrintException(AeroBarFailureException(error, ""))
+			Timber.e(AeroBarFailureException(error, ""))
 		} catch (error: ArrayIndexOutOfBoundsException) {
 			// if we still got this error then lets it and check why its happening.
 			val message = "Type : $aerobarDataType and stack size is ${aeroBarDataStack.size}"
-			logAndPrintException(AeroBarFailureException(error, message))
+			Timber.e(AeroBarFailureException(error, message))
 		}
 		return removed
 	}

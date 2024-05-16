@@ -20,6 +20,7 @@ import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.utils.extensions.isAtLeastState
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
+import com.blinkit.devicedetails.DeviceDetails
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -76,10 +77,7 @@ class PhoneLoginBottomSheetFragment: BaseBottomSheetFragment<FragmentPhoneLoginB
 		setupHeading()
 		setupInput()
 		setupTnC()
-		if (activity != null && TextUtils.isEmpty(binding.inputPhone.text) && LoginSignUpUtils.isSimCardPresent(
-				context
-			) && !LoginSignUpUtils.isPhoneHintShown
-		) {
+		if (activity != null && TextUtils.isEmpty(binding.inputPhone.text) && DeviceDetails.isSimCardPresent() && !LoginSignUpUtils.isPhoneHintShown) {
 			shouldShowKeyBoard = false
 			LoginSignUpUtils.isPhoneHintShown = true
 			loginFrag?.let { LoginSignUpUtils.fetchLoginHints(it) }

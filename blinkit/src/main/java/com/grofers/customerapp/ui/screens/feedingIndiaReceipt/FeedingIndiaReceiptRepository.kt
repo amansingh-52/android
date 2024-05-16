@@ -1,9 +1,9 @@
 package com.grofers.customerapp.ui.screens.feedingIndiaReceipt
 
-import com.blinkit.blinkitCommonsKit.network.RetrofitRepo
+import com.blinkit.network.repository.NetworkKitRepository
 import javax.inject.Inject
 
-class FeedingIndiaReceiptRepository @Inject constructor(): RetrofitRepo<FeedingIndiaReceiptApi>(
+class FeedingIndiaReceiptRepository @Inject constructor(): NetworkKitRepository<FeedingIndiaReceiptApi>(
 	FeedingIndiaReceiptApi::class.java
 ) {
 

@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP
+import android.os.Bundle
 import android.os.Process
 import android.view.View
 import androidx.annotation.MainThread
@@ -19,14 +20,18 @@ import com.airbnb.lottie.Lottie
 import com.airbnb.lottie.LottieCompositionFactory
 import com.airbnb.lottie.LottieConfig
 import com.blinkit.analytics.Analytics
-import com.blinkit.base.core.utils.timber.DebugTree
-import com.blinkit.base.core.utils.timber.LoggerTree
+import com.blinkit.analytics.init.interfaces.AnalyticsCallback
+import com.blinkit.analytics.init.provider.AnalyticsInitProvider
+import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
+import com.blinkit.analytics.jumbo.tables.error.AppErrorEvent
+import com.blinkit.analytics.jumbo.tables.metrics.AppMetricEvent
+import com.blinkit.analytics.jumbo.tables.metrics.helper.AppMetricEventHelper
+import com.blinkit.base.core.application.processobserver.AppStateListenersManager
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.performance.droiddex.DeviceClassificationType
 import com.blinkit.blinkitCommonsKit.base.performance.droiddex.getDeviceClassificationCount
-import com.blinkit.blinkitCommonsKit.base.performance.jumbo.AnalyticsPerformanceManager
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.DeviceInfoConstants
 import com.blinkit.blinkitCommonsKit.cart.models.CartItemData
@@ -38,13 +43,8 @@ import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource.DEFAULT_SCREEN
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
-import com.blinkit.blinkitCommonsKit.network.interceptor.ImageInterceptor
-import com.blinkit.blinkitCommonsKit.tracking.Constants.ERROR_CONTEXT
-import com.blinkit.blinkitCommonsKit.tracking.Constants.ERROR_MESSAGE
-import com.blinkit.blinkitCommonsKit.tracking.Constants.ERROR_TYPE
+import com.blinkit.blinkitCommonsKit.network.lottie.BlinkitLottieNetworkFetcher
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
-import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil
-import com.blinkit.blinkitCommonsKit.utils.NetworkLoggingUtil.ERROR_TRACKING_KEYS
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.OPEN_LOGIN
@@ -53,7 +53,6 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.doOnLastActive
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showToast
 import com.blinkit.blinkitCommonsKit.utils.helpers.AppForegroundTriggerManager
-import com.blinkit.blinkitCommonsKit.utils.helpers.AppStateManager
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
@@ -65,18 +64,17 @@ import com.blinkit.commonWidgetizedUiKit.init.CwUiKitInitializer
 import com.blinkit.crashmonitoring.CrashMonitoring
 import com.blinkit.crashmonitoring.constants.UIEvent
 import com.blinkit.crashmonitoring.constants.UIType
+import com.blinkit.crashmonitoring.init.interfaces.CrashMonitoringCallback
+import com.blinkit.crashmonitoring.init.provider.CrashMonitoringInitProvider
 import com.blinkit.devicedetails.DeviceDetails
-import com.blinkit.network.NetworkKit
-import com.blinkit.network.preferences.interfaces.NetworkKitPreferences
+import com.blinkit.network.interceptors.image.ImageInterceptor
 import com.blinkit.performance.Performance
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
-import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.PermissionType
 import com.grofers.blinkitanalytics.base.client.AnalyticsClient
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
-import com.grofers.blinkitanalytics.events.models.EventConstants.Name
 import com.grofers.blinkitanalytics.networking.AnalyticsConfigFetcher
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
@@ -85,12 +83,11 @@ import com.grofers.customerapp.appupdate.InAppUpdateUtils
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.DeeplinkHelper.isSourceDeeplinkDegraded
 import com.grofers.customerapp.base.deeplink.analytics.DeeplinkAnalytics
-import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkErrorType
 import com.grofers.customerapp.base.fcm.BaseFcmService
 import com.grofers.customerapp.base.fcm.ClevertapManager
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.SharedPrefsKeys
-import com.grofers.customerapp.common.EventConstants
+import com.grofers.customerapp.common.analytics.DroidLibsAnalyticsCallback
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
@@ -99,8 +96,6 @@ import com.grofers.customerapp.common.deviceInfo.KarmaSdkBridgeImpl
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.devoptions.LeakCanaryInitializer
-import com.grofers.customerapp.network.BlinkitNetworkCommunicator
-import com.grofers.customerapp.network.lottiefetcher.BLottieNetworkFetcherImpl
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarApiData
@@ -115,7 +110,6 @@ import com.grofers.customerapp.ui.screens.login.ActivityLogin
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.support.utils.Constants
 import com.grofers.customerapp.ui.screens.support.utils.Constants.JUMBO_SYNC_DURATION
-import com.grofers.customerapp.ui.screens.support.utils.JumboAppCommunicatorImpl
 import com.grofers.customerapp.ui.screens.support.utils.ZomatoChatSdkImpl
 import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.grofers.customerapp.ui.webviews.ChromeCustomTab
@@ -130,15 +124,12 @@ import com.grofers.customerapp.utils.RemoteConfigUtils.Parameters.IS_DEGRADED_MO
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
 import com.grofers.quickdelivery.base.cart.CartDataProvider
-import com.grofers.quickdelivery.base.init.ApiExceptionData
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
 import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDataModel
 import com.grofers.quickdelivery.base.init.UserDetails
-import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.Constants.FLAVOR
-import com.grofers.quickdelivery.common.errorMonitoring.BUncaughtExceptionHandler
 import com.grofers.quickdelivery.common.performance.constants.Traces.ApplicationOnCreate
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
@@ -147,7 +138,6 @@ import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.ui.customViews.aerobar.AerobarData
 import com.grofers.quickdelivery.ui.pagetransformer.transformers.cart_preview.CartPreviewPageTransformer
 import com.library.zomato.jumbo2.Jumbo
-import com.library.zomato.jumbo2.tables.StackTrace
 import com.pluto.Pluto
 import com.pluto.plugins.exceptions.PlutoExceptionsPlugin
 import com.pluto.plugins.layoutinspector.PlutoLayoutInspectorPlugin
@@ -155,7 +145,6 @@ import com.zomato.android.zcommons.init.ZCommons
 import com.zomato.chatsdk.chatcorekit.network.helpers.ChatCoreNetworkConstants
 import com.zomato.chatsdk.init.ChatSdk
 import com.zomato.chatsdk.init.ZCommonsCommunicatorImpl
-import com.zomato.commons.common.CoreKitMainAppCommunicator
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.network.HttpManager.createThirdPartyOkHttpClient
@@ -182,13 +171,11 @@ import okhttp3.OkHttpClient
 import payments.zomato.paymentkit.common.PaymentsGlobalStore
 import timber.log.Timber
 import java.net.UnknownHostException
-import java.util.concurrent.CancellationException
 import javax.inject.Inject
-import com.blinkit.blinkitCommonsKit.tracking.Utils as TrackingUtils
 
 @HiltAndroidApp
-class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNetworkCommunicator,
-	NetworkClientCommunicator, EventListener {
+class BlinkitApplication: Application(), NetworkClientCommunicator, EventListener, AnalyticsInitProvider,
+	CrashMonitoringInitProvider {
 
 	@Inject
 	lateinit var remoteConfigUtils: RemoteConfigUtils
@@ -203,6 +190,13 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 		instance = this
 	}
 
+	override fun getCrashMonitoringCallback(): CrashMonitoringCallback = object: CrashMonitoringCallback {
+		override fun isDebugLoggingEnabled(): Boolean =
+			BuildConfig.DEBUG || BuildConfig.FLAVOR == HostAppFlavor.DEV.flavor
+	}
+
+	override fun getAnalyticsCallback(context: Context): AnalyticsCallback = DroidLibsAnalyticsCallback(context)
+
 	override fun onCreate() {
 		if (isMainProcess().not()) {
 			CrashMonitoring.FIREBASE.log("isMainProcess returned . Initialization Check -> QD = ${QuickDeliveryLib.isInitialized}  CommonsKit = ${BlinkitCommonsKitInit.isInitialized} CwUiKit = ${CwUiKitInitializer.isInitialized}")
@@ -212,18 +206,15 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 		dropBreadCrumb(UIEvent.ON_CREATE_START)
 		CrashMonitoring.FIREBASE.setKey(FLAVOR, BuildConfig.FLAVOR)
 
-		initJumbo()
-
 		ActivityLifecycleCallback.register(this)
 
-		AppStateManager.init()
+		AppStateListenersManager.init()
 
 		super.onCreate()
 
 		Performance.FIREBASE.addDefaultAttribute(FLAVOR, BuildConfig.FLAVOR)
-		AnalyticsPerformanceManager.startTrace(ApplicationOnCreate.NAME)
-
-		initLoggers()
+		Performance.FIREBASE.startTrace(ApplicationOnCreate.NAME)
+		Performance.JUMBO.startTrace(ApplicationOnCreate.NAME)
 
 		initQuickDeliveryAndDependents()
 
@@ -262,40 +253,14 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 		// "appLifecycle" object is registered for activity lifecycle callbacks therefore on main thread
 		initPluto()
 
-		AnalyticsPerformanceManager.endTrace(ApplicationOnCreate.NAME)
+		Performance.FIREBASE.stopTrace(ApplicationOnCreate.NAME)
+		Performance.JUMBO.stopTrace(ApplicationOnCreate.NAME)
 
 		dropBreadCrumb(UIEvent.ON_CREATE_END)
 	}
 
-	@MainThread
-	private fun initLoggers() {
-		if (BuildConfig.DEBUG || BuildConfig.FLAVOR == HostAppFlavor.DEV.flavor) {
-			Timber.plant(LoggerTree(), DebugTree())
-		} else {
-			Timber.plant(LoggerTree())
-		}
-	}
-
 	private val quickDeliveryCallback by lazy {
 		object: QuickDeliverySDKCallback {
-
-			override fun logApiException(apiExceptionData: ApiExceptionData) {
-				if (apiExceptionData.throwable !is CancellationException) {
-					val map = hashMapOf<String, Any?>()
-					map.putAll(apiExceptionData.params)
-					map[com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME] = EventConstants.Name.HTTP_ERROR
-					map[EventConstants.Key.MESSAGE] =
-						apiExceptionData.throwable?.stackTraceToString() ?: AnalyticsDefaultValue.STRING.value
-					InteractionAnalytics.trackAction(map)
-				}
-				val logMessage = String.format(
-					"%s | %s | %s",
-					"NETWORK ERROR",
-					apiExceptionData.params[NetworkLoggingUtil.STATUS_CODE],
-					apiExceptionData.params[ERROR_TRACKING_KEYS.ENDPOINT]
-				)
-				Timber.i(logMessage)
-			}
 
 			override fun requestSdkInitialisation(listener: SdkInitListener) {}
 
@@ -407,8 +372,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				val source = if (accessTokenRefresh) LoginEntrySource.ACCESS_TOKEN else LoginEntrySource.OTHERS
 				try {
 					context?.doOnLastActive<IntentHandler> { intentHandler ->
-						intentHandler.intentHandlerForResult.launch(
-							IntentRequestCode.LOGIN,
+						intentHandler.intentHandlerForResult.launch(IntentRequestCode.LOGIN,
 							Intent(context, ActivityLogin::class.java).apply {
 								putExtra(CommonLib.BundleConstants.SOURCE, source)
 							})
@@ -417,6 +381,14 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				} catch (e: Exception) {
 					Timber.e(e)
 				}
+			}
+
+			override fun openLoginScreen(context: Context, bundle: Bundle, source: String) {
+				context.startActivity(Intent(context, ActivityLogin::class.java).apply {
+					flags = FLAG_ACTIVITY_NEW_TASK
+					putExtras(bundle)
+					putExtra(CommonLib.BundleConstants.SOURCE, source)
+				})
 			}
 
 			override fun openSupportChatScreen(
@@ -508,16 +480,12 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 
 			override fun appRefreshTimeInMillis(): Long = remoteConfigUtils.appRefreshTimeInMs
 
-			override fun restartSessionOnProcessDeath(activity: Activity): Boolean {
-				if (Utils.isFromProcessDeath(activity).not()) {
-					// TODO: to be removed by Ankit
-					Timber.i("Process not killed - Activity: ${activity.javaClass.simpleName} Categories: ${activity.intent.categories} Stack Count: ${QuickDeliveryLib.stackManager.getActivityStackCount()}")
-					return false
+			override fun restartSessionOnProcessDeath(activity: Activity) {
+				if (Utils.isFromProcessDeath(activity)) {
+					AppMetricEventHelper.trackAppLaunchFromProcessDeath(activity)
+					openHomeScreen(applicationContext, hashMapOf(SESSION_LOCATION_REFRESH to true), true)
+					activity.finish()
 				}
-				Utils.trackAppLaunchFromProcessDeath(activity.componentName.shortClassName)
-				openHomeScreen(applicationContext, hashMapOf(SESSION_LOCATION_REFRESH to true), true)
-
-				return true
 			}
 
 			override suspend fun logoutUser(): Boolean = AppUserState.logoutUser(false)
@@ -541,7 +509,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				DeeplinkAnalytics.trackDeeplinkFailure(
 					context,
 					deeplink,
-					if (isExternal) DeeplinkErrorType.EXTERNAL_UNSUPPORTED else DeeplinkErrorType.IN_APP_LINK_UNSUPPORTED
+					if (isExternal) DeeplinkEvent.ErrorType.EXTERNAL_UNSUPPORTED else DeeplinkEvent.ErrorType.IN_APP_LINK_UNSUPPORTED
 				)
 
 			override fun isAeroBarSupported(activity: Activity?): Boolean = activity is AeroBarObservableV2
@@ -618,17 +586,6 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 	}
 
 	@MainThread
-	private fun initJumbo() {
-		startApplicationSubTrace(ApplicationOnCreate.JUMBO)
-
-		Jumbo.initialize(JumboAppCommunicatorImpl(this))
-
-		endApplicationSubTrace(ApplicationOnCreate.JUMBO)
-
-		BUncaughtExceptionHandler.init(this)
-	}
-
-	@MainThread
 	private fun initAnalyticsManagers() {
 		startApplicationSubTrace(ApplicationOnCreate.ANALYTICS_MANAGERS)
 
@@ -689,27 +646,20 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 		runBlocking {
 			val functionList = mutableListOf<Pair<String, suspend () -> Unit>>().apply {
 				add(ApplicationOnCreate.NOTIFICATION to { initNotifications() })
-				add(ApplicationOnCreate.JUMBO_SESSION to { initJumboAndDependents() })
+				add(ApplicationOnCreate.JUMBO_SESSION to { initJumboSessionAndDependents() })
 				add(ApplicationOnCreate.PAYMENTS to { PaymentsGlobalStore.initCommunicator(PaymentSdkCommunicatorImpl()) })
 			}.map { launch(Dispatchers.IO) { runCatchingWithLog(it.first) { it.second() } } }.toMutableList()
 
 			functionList.add(launch(Dispatchers.Main.immediate) {
-				runCatchingWithLog(ApplicationOnCreate.DROID_LIBS_NETWORK_KIT) {
-					// Needed for Non Play-Store In App Updates of Android Libs to work. TODO: Migrate to Android Libs NetworkKit
-					NetworkKit.init(this@BlinkitApplication, object: NetworkKitPreferences {
-						override fun getAppVersionCode(): Int = BuildConfig.VERSION_CODE
-						override fun getAppVersionName(): String = BuildConfig.VERSION_NAME
-						override fun getAppClient(): String = NetworkConstants.HeaderValues.CLIENT_ID
-						override fun isNotificationNetworkLoggingEnabled(): Boolean = false
-					})
-					AppForegroundTriggerManager.init()
+				runCatchingWithLog(ApplicationOnCreate.LOTTIE) {
+					Lottie.initialize(LottieConfig.Builder().setNetworkFetcher(BlinkitLottieNetworkFetcher()).build())
 				}
 			})
 
 			functionList.joinAll()
 		}
 
-		initLottieLib()
+		AppForegroundTriggerManager.init()
 	}
 
 	private fun initAnalyticsAndDependents() {
@@ -777,7 +727,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 		endApplicationSubTrace(ApplicationOnCreate.CLEVERTAP_NOTIFICATION)
 	}
 
-	private fun initJumboAndDependents() {
+	private fun initJumboSessionAndDependents() {
 		startApplicationSubTrace(ApplicationOnCreate.JUMBO_SESSION)
 		if (Jumbo.isSessionValid().not()) {
 			Jumbo.updateSessionId()
@@ -795,9 +745,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 				add(ApplicationOnCreate.ANDROID_ID to {
 					DeviceInfo.getAndroidId()
 					Analytics.FIREBASE.setKey(
-						DeviceInfoConstants.ANDROID_ID, PreferencesManager.get(
-							DeviceInfoConstants.ANDROID_ID, NetworkConstants.HeaderValues.DEFAULT_VALUE
-						)
+						DeviceInfoConstants.ANDROID_ID, PreferencesManager.get(DeviceInfoConstants.ANDROID_ID, "")
 					)
 				})
 				add(ApplicationOnCreate.USER_ID to {
@@ -879,12 +827,6 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 		AppIconUtil.initialize(this)
 	}
 
-	private fun initLottieLib() {
-		startApplicationSubTrace(ApplicationOnCreate.LOTTIE)
-		Lottie.initialize(LottieConfig.Builder().setNetworkFetcher(BLottieNetworkFetcherImpl()).build())
-		endApplicationSubTrace(ApplicationOnCreate.LOTTIE)
-	}
-
 	private fun fetchFirebaseInstanceId() {
 		Analytics.FIREBASE.getInstanceId { PreferencesManager.putString(Constants.FIREBASE_APP_INSTANCE_ID, it) }
 	}
@@ -928,7 +870,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 			if (isMainProcess()) {
 				GlideApp.get(this).onLowMemory()
 
-				// clearing LottieComposition in-memory cache size
+				// Clearing LottieComposition in-memory cache size
 				evictLottieInMemoryCache()
 			}
 		} catch (e: Exception) {
@@ -937,7 +879,7 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 	}
 
 	override fun getOkHttpClient(): OkHttpClient =
-		createThirdPartyOkHttpClient(NetworkConstants.BLINKIT_CDN_TAG, listOf(ImageInterceptor()))
+		createThirdPartyOkHttpClient(NetworkConstants.QUICK_DELIVERY_TAG, listOf(ImageInterceptor()))
 
 	override fun getCrossFadeConfig(): CrossFadeConfig = CrossFadeConfig(true, 400)
 
@@ -959,28 +901,39 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 		Timber.e(e)
 	}
 
+	private fun evictLottieInMemoryCache() {
+		/**
+		 * Setting the size to 1 trims down the list size to 1, eventually releasing memory.
+		 * Then, setting the default size to 20 for upcoming Lottie animations to cache.
+		 */
+		LottieCompositionFactory.setMaxCacheSize(1)
+		LottieCompositionFactory.setMaxCacheSize(20)
+	}
+
 	private fun startApplicationSubTrace(subTraceName: String, attrs: HashMap<String, String>? = null) {
-		AnalyticsPerformanceManager.startSubTrace(ApplicationOnCreate.NAME, subTraceName)
-		AnalyticsPerformanceManager.putSubTraceAttributes(ApplicationOnCreate.NAME, subTraceName, attrs ?: emptyMap())
+		Performance.JUMBO.startSubTrace(ApplicationOnCreate.NAME, subTraceName)
+		Performance.JUMBO.setAttributes(ApplicationOnCreate.NAME, subTraceName, attrs ?: emptyMap())
 	}
 
 	private fun endApplicationSubTrace(subTraceName: String) {
-		AnalyticsPerformanceManager.endSubTrace(ApplicationOnCreate.NAME, subTraceName)
+		Performance.JUMBO.stopSubTrace(ApplicationOnCreate.NAME, subTraceName)
 	}
 
 	private suspend inline fun <R> runCatchingWithLog(name: String, crossinline block: suspend () -> R): R? = try {
 		startApplicationSubTrace(name)
 		block()
-	} catch (e: Exception) {
-		Timber.e(e)
+	} catch (t: Throwable) {
+		Timber.e(t)
 
-		TrackingUtils.trackErrorToJumbo(
-			eventName = Name.APP_STARTUP_ERROR, payload = hashMapOf(
-				ERROR_TYPE to name,
-				ERROR_MESSAGE to e.message,
-				ERROR_CONTEXT to StackTrace(e.stackTraceToString()).toJSONObject(),
-			)
-		)
+		Analytics.JUMBO.trackEvent {
+			AppErrorEvent
+				.newBuilder(AppErrorEvent.EventName.APP_STARTUP_ERROR)
+				.setErrorType(name)
+				.setErrorMessage(t.message)
+				.setErrorContext(t.stackTraceToString())
+				.build()
+		}
+
 		null
 	} finally {
 		endApplicationSubTrace(name)
@@ -990,15 +943,6 @@ class BlinkitApplication: Application(), CoreKitMainAppCommunicator by BlinkitNe
 		CrashMonitoring.FIREBASE.dropUIBreadCrumb(
 			UIType.APPLICATION, event, javaClass.canonicalName ?: javaClass.simpleName, description
 		)
-	}
-
-	private fun evictLottieInMemoryCache() {
-		/**
-		Setting the size to 1 trims down the list size to 1, eventually releasing memory.
-		Then, setting the default size to 20 for upcoming Lottie animations to cache.
-		 */
-		LottieCompositionFactory.setMaxCacheSize(1)
-		LottieCompositionFactory.setMaxCacheSize(20)
 	}
 
 	companion object {

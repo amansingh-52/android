@@ -138,11 +138,7 @@ object DeviceLocation: LocationListener {
 							) {
 								onLocationFetchSuccess(it)
 								stopDeviceLocationUpdates()
-								context?.get()?.let { ctx ->
-									SSIDLocationUtils.addSSIDLocation(
-										ctx, it.latitude, it.longitude
-									)
-								}
+								SSIDLocationUtils.addSSIDLocation(it.latitude, it.longitude)
 							} else {
 								locationResultCallback?.apply { showLoader() }
 							}
@@ -169,7 +165,7 @@ object DeviceLocation: LocationListener {
 			if (locationConfigs.useLocationFromCache && !isSkipCachedLocation) {
 				locationResultCallback?.showLoader()
 				CoroutineScope(Dispatchers.IO).launch {
-					SSIDLocationUtils.fetchCachedLocationIfPresent(context) {
+					SSIDLocationUtils.fetchCachedLocationIfPresent {
 						it?.let { location ->
 							locationFetchingFallbackJob?.cancel()
 							CoroutineScope(Dispatchers.Main).launch {

@@ -11,11 +11,11 @@ import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.lifecycle.LifecycleCoroutineScope
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import com.blinkit.analytics.Analytics
+import com.blinkit.analytics.jumbo.tables.error.AppErrorEvent
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.airbnb.lottie.LottieComposition
 import com.airbnb.lottie.LottieCompositionFactory
-import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.tracking.Constants
-import com.blinkit.blinkitCommonsKit.tracking.Utils
 import com.blinkit.blinkitCommonsKit.utils.extensions.setConstraints
 import com.blinkit.droiddex.DroidDex
 import com.blinkit.droiddex.constants.PerformanceClass
@@ -26,7 +26,6 @@ import com.bumptech.glide.request.RequestListener
 import com.bumptech.glide.request.target.Target
 import com.google.gson.reflect.TypeToken
 import com.grofers.blinkitanalytics.ImpressionAnalytics
-import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.LayoutSplashBinding
@@ -370,13 +369,15 @@ class SplashUtils @Inject constructor(private val remoteConfigUtils: RemoteConfi
 
 	private fun trackSplashScreenError(@AdErrorType error: String, throwable: Throwable) {
 		Timber.tag(error).e(throwable)
-		Utils.trackError(
-			eventName = EventConstants.Name.SPLASH_SCREEN_ERROR, map = hashMapOf(
-				Constants.ERROR_TYPE to error,
-				Constants.ERROR_MESSAGE to throwable.message,
-				Constants.ERROR_CONTEXT to throwable.stackTraceToString(),
-			)
-		)
+
+		Analytics.JUMBO.trackEvent {
+			AppErrorEvent
+				.newBuilder(AppErrorEvent.EventName.SPLASH_SCREEN_ERROR)
+				.setErrorType(error)
+				.setErrorMessage(throwable.message)
+				.setErrorContext(throwable.stackTraceToString())
+				.build()
+		}
 	}
 
 	private fun getCoroutineContext(

@@ -5,10 +5,11 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import com.blinkit.analytics.Analytics
+import com.blinkit.analytics.jumbo.tables.devlogging.DevLoggingEvent
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.base.QDBottomSheetModel
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
-import com.blinkit.blinkitCommonsKit.tracking.Utils
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
@@ -43,7 +44,7 @@ internal class FeedSetupHelper(private val homeActivity: FragmentActivity, priva
 			return
 		}
 
-		Utils.trackDebugEvent(Value.FEED_SETUP_DELAYED)
+		Analytics.JUMBO.trackEvent { DevLoggingEvent.newBuilder(Value.FEED_SETUP_DELAYED).build() }
 
 		//  add observer to setUpFeed on next resume event
 		addObserverToOpenFeedOnResume(configCallHelper, getProcessedDeeplink)
@@ -75,7 +76,7 @@ internal class FeedSetupHelper(private val homeActivity: FragmentActivity, priva
 		openFeedFragment(containerId)
 		feedSetupJob?.complete(Unit)
 
-		Utils.trackDebugEvent(Value.FEED_SETUP_CALLED)
+		Analytics.JUMBO.trackEvent { DevLoggingEvent.newBuilder(Value.FEED_SETUP_CALLED).build() }
 	}
 
 	private fun openFeedFragment(containerId: Int) {
@@ -93,7 +94,9 @@ internal class FeedSetupHelper(private val homeActivity: FragmentActivity, priva
 			delay(5000)
 
 			if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-				Utils.trackDebugEvent(Value.FEED_SETUP_CALLED_FROM_FALLBACK)
+				Analytics.JUMBO.trackEvent {
+					DevLoggingEvent.newBuilder(Value.FEED_SETUP_CALLED_FROM_FALLBACK).build()
+				}
 				openFeed(configCallHelper, containerId)
 			}
 		}
