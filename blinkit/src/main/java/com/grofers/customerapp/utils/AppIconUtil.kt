@@ -53,7 +53,7 @@ object AppIconUtil {
 	}
 
 	private fun checkIsAppForegroundAndUpdateAppIcon(applicationContext: Context) {
-		if (AppStateListenersManager.isInBackground) {
+		if (AppStateListenersManager.isInBackground.value) {
 			updateAppIcon(applicationContext)
 		}
 	}
