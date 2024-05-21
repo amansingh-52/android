@@ -362,7 +362,7 @@
 			tools:replace="android:value"/>
 		<meta-data
 			android:name="CLEVERTAP_USE_GOOGLE_AD_ID"
-			android:value="1"
+			android:value="0"
 			tools:replace="android:value"/>
 		<meta-data
 			android:name="CLEVERTAP_NOTIFICATION_ICON"
