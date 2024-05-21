@@ -161,8 +161,8 @@
 				<data android:scheme="https"/>
 				<data android:host="@string/host_grofers_com"/>
 				<data android:host="@string/host_blinkit_com"/>
-				<data android:host="*.grofers.com"/>
-				<data android:host="*.blinkit.com"/>
+				<data android:host="www.grofers.com"/>
+				<data android:host="www.blinkit.com"/>
 				<data android:path="/"/>
 				<data android:path="/s"/>
 				<data android:path="/dc"/>
@@ -237,24 +237,6 @@
 			android:icon="@mipmap/ic_launcher_hfs"
 			android:label="@string/app_name"
 			android:roundIcon="@mipmap/ic_launcher_hfs_round"
-			android:targetActivity=".ui.screens.home.HomeActivity">
-
-			<intent-filter>
-				<action android:name="android.intent.action.MAIN"/>
-
-				<category android:name="android.intent.category.DEFAULT"/>
-				<category android:name="android.intent.category.LAUNCHER"/>
-			</intent-filter>
-		</activity-alias>
-
-		<!--if activity-alias EnabledState is enabled, change Default Icon from AppIcon and Remote config default value Too-->
-		<activity-alias
-			android:name="com.grofers.customerapp.HOLI"
-			android:enabled="false"
-			android:exported="true"
-			android:icon="@mipmap/ic_launcher_holi"
-			android:label="@string/app_name"
-			android:roundIcon="@mipmap/ic_launcher_holi_round"
 			android:targetActivity=".ui.screens.home.HomeActivity">
 
 			<intent-filter>
@@ -380,7 +362,7 @@
 			tools:replace="android:value"/>
 		<meta-data
 			android:name="CLEVERTAP_USE_GOOGLE_AD_ID"
-			android:value="1"
+			android:value="0"
 			tools:replace="android:value"/>
 		<meta-data
 			android:name="CLEVERTAP_NOTIFICATION_ICON"

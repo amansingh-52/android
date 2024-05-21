@@ -138,6 +138,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 	private lateinit var _mapView: MapView
 	private var pageSource: String? = null
 	private var queryMeta: String? = null
+	private var placeId: String? = null
 
 	@Inject
 	lateinit var mapUtil: MapUtil
@@ -291,9 +292,12 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 			)
 		) {
 			trackPinShift(currentLatLng)
-			viewModel.getLocationInfo(
-				currentLatLng, getAddressId(), _isFirstPinDrop.not(), pageSource = pageSource, queryMeta = queryMeta
-			)
+			viewModel.getLocationInfo(currentLatLng,
+				getAddressId(),
+				_isFirstPinDrop.not(),
+				pageSource = pageSource,
+				queryMeta = queryMeta,
+				placeId = placeId.takeIf { _isFirstPinDrop })
 		}
 	}
 
@@ -341,6 +345,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 	}
 
 	override fun setup() {
+		initArgs()
 		setToolbarTitle()
 		binding.mapView.addView(_mapView)
 		tooltipLayerView = binding.poiTitleContainer
@@ -348,6 +353,10 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 		setObservers()
 		setClickListeners()
 		setupViews()
+	}
+
+	private fun initArgs() {
+		placeId = arguments?.getString(CommonLib.BundleConstants.PLACE_ID)
 	}
 
 	private fun setToolbarTitle() {

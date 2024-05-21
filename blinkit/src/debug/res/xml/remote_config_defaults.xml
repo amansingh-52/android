@@ -540,5 +540,9 @@
 		<key>use_new_cart_order_item</key>
 		<value>true</value>
 	</entry>
+	<entry>
+		<key>is_saved_address_in_location_search_enabled</key>
+		<value>true</value>
+	</entry>
 
 </defaultsMap>

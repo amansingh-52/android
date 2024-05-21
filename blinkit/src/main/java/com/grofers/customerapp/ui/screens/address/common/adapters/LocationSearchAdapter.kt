@@ -49,6 +49,7 @@ class LocationSearchAdapter(private val interactionListener: LocationInteraction
 				AddressViewHolderType.ADD_ADDRESS -> getAddAddressFieldVH(viewGroup)
 				AddressViewHolderType.SECTION_HEADER -> getSectionHeaderVH(viewGroup)
 				AddressViewHolderType.SAVED_LOCATION_ITEM -> getLocationItemVH(viewGroup)
+				AddressViewHolderType.SAVED_ADDRESS_ITEM_IN_SEARCH -> getLocationItemVH(viewGroup)
 				AddressViewHolderType.RECENT_LOCATION_ITEM -> getRecentLocationItemVH(viewGroup)
 				AddressViewHolderType.SUGGESTION_ITEM -> getSuggestionItemVH(viewGroup)
 				AddressViewHolderType.IMPORT_ADDRESS_BANNER -> getImportBannerItemVH(viewGroup)

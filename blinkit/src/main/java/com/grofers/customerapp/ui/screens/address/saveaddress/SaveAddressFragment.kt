@@ -270,7 +270,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		properties[Constants.LATITUDE] = _curAddress?.lat
 		properties[Constants.LONGITUDE] = _curAddress?.lon
 		properties[Constants.LABEL] = viewModel.getSelectedTagText()
-		properties[Constants.INVALID_IDS] = viewModel.getInvalidFields()
+		properties[Constants.INVALID_IDS] = viewModel.getInvalidFieldIds()
 		properties[EventConstants.Key.DEVICE_LAT] = AddressAndLocationHelper.currentDeviceLocation?.latitude ?: 0.0
 		properties[EventConstants.Key.DEVICE_LON] = AddressAndLocationHelper.currentDeviceLocation?.longitude ?: 0.0
 		InteractionAnalytics.trackClick(properties)

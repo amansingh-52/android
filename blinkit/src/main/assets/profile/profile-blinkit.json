@@ -84,6 +84,33 @@
 						"click_action": {
 							"type": "open_address_book"
 						}
+					},
+					{
+						"title": {
+							"text": "Collected coupons"
+						},
+						"icon": {
+							"code": "e8f9",
+							"bg_color": {
+								"tint": "100",
+								"type": "grey"
+							},
+							"color": {
+								"tint": "500",
+								"type": "grey"
+							},
+							"font_size": "16"
+
+						},
+						"right_icon": {
+							"code": "e92f",
+							"color": {
+								"tint": "500",
+								"type": "grey"
+							},
+							"font_size": "700"
+						},
+						"deeplink": "grofers://layout?widget_layout_id=collected_coupon&milestone_type=SCRATCH_CARD"
 					}
 				]
 			},

@@ -31,6 +31,7 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 
 	private const val DEV_OPTIONS_TEXT = "Dev options"
 	private const val BADGES_SECTION_HEADER_TEXT = "BADGES 2023"
+	private const val COLLECTED_COUPONS_TEXT = "COLLECTED COUPONS"
 
 	fun create(data: SideMenuData, remoteConfigUtils: RemoteConfigUtils): ProfileData {
 		val sections = ArrayList<ProfileSections>()
@@ -58,6 +59,9 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 						if (isAppUpdateAvailable() && remoteConfigUtils.showInAppUpdate == true) item.apply {
 							tag?.tagText?.text = InAppUpdateUtils.availableAppVersionCode?.displayVersionName()
 						} else null
+					}
+					ProfileFragment.COLLECTED_COUPONS -> {
+						item.takeIf { isCouponsSectionEnabled() }
 					}
 					else -> item
 				}
@@ -147,5 +151,8 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 
 	private fun isBadgesDisabled() =
 		ConfigCall.primaryConfigResponse.isFeatureEnabled(PrimaryConfigResponse.SHOW_BADGES).not()
+
+	private fun isCouponsSectionEnabled() =
+		ConfigCall.primaryConfigResponse.isFeatureEnabled(PrimaryConfigResponse.SCRATCH_CARD)
 }
 }
