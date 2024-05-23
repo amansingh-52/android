@@ -40,6 +40,7 @@ import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.LocationDetails
 import com.blinkit.blinkitCommonsKit.models.UserAddress
+import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource.DEFAULT_SCREEN
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
@@ -445,6 +446,19 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 			override fun onAddressChanged() {
 				CartDataProvider.handleOfseOnAddressChange()
+			}
+
+			override fun openLocationMap(
+				context: Context?, address: Address?, entrySource: MapEntrySource?, screenTitle: String?
+			) {
+				val location = LocationHelper.getPreviousLatLng()
+
+				AddressUtils.openMapActivity(
+					context = context,
+					address = address ?: Address(lat = location.latitude, lon = location.longitude),
+					entrySource = entrySource ?: MapEntrySource.ADD_ADDRESS_WITH_REFRESH,
+					screenTitle = screenTitle ?: getString(R.string.add_address),
+				)
 			}
 
 			override fun getViewCacheEnabledPages(): List<String>? = remoteConfigUtils.viewCacheEnabledPages
