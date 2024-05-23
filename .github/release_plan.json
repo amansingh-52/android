@@ -2,29 +2,25 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Network and Analytics Migrated to Droid Libs",
-			"Process Death Handling"
+			"API Metrics"
 		],
 		"FEED": [
 		],
 		"PLP": [
 		],
 		"SLP": [
-		       "Attribute/Filter Rail"
 		],
 		"PDP": [
 		],
 		"CART": [
+			"Z Import Address",
+			"Add Support of linked offers in multiple-offer strip"
 		],
 		"POX": [
-			"Map Snippet Optimisation",
-			"Disable map gestures while animating"
 		],
 		"PAAS": [
-			"Preview snippet bind optimisation"
 		],
 		"OTHER": [
-		        "PIP in Tabbed Pages"
 		]
 	}
 }
