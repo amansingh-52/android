@@ -1,10 +1,9 @@
 package com.grofers.customerapp.common.location.utils
 
-import android.content.Context
 import android.location.Location
 import android.location.LocationManager
+import com.blinkit.devicedetails.DeviceDetails
 import com.grofers.customerapp.common.location.models.SSIDLocation
-import com.grofers.customerapp.utils.NetworkUtils
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -32,26 +31,19 @@ object SSIDLocationUtils {
 		}
 	}
 
-	private suspend fun getLocationIfPresent(context: Context): Location? {
-		return withContext(Dispatchers.IO) {
-			if (isUseWifiBasedLocationCaching(context)) {
-				val wifiSSID = NetworkUtils.getSSID(context)
-				if (wifiSSID != NetworkUtils.UNKNOWN_SSID) {
-					return@withContext readLocationFromPref(wifiSSID)
-				}
+	private suspend fun getLocationIfPresent(): Location? = withContext(Dispatchers.IO) {
+		if (shouldUseWifiBasedLocationCaching()) {
+			DeviceDetails.getSSID()?.let { wifiSSID ->
+				return@withContext readLocationFromPref(wifiSSID)
 			}
-			null
 		}
+		null
 	}
 
-	private fun isUseWifiBasedLocationCaching(context: Context): Boolean {
-		return !NetworkUtils.isConnectionMetered(context)
-	}
+	private fun shouldUseWifiBasedLocationCaching(): Boolean = DeviceDetails.isConnectionMetered()
 
-	suspend fun fetchCachedLocationIfPresent(
-		context: Context, onComplete: (locationFromSSID: Location?) -> Unit
-	) {
-		onComplete(getLocationIfPresent(context))
+	suspend fun fetchCachedLocationIfPresent(onComplete: (locationFromSSID: Location?) -> Unit) {
+		onComplete(getLocationIfPresent())
 	}
 
 	private suspend fun saveSSIDLocationToPref(
@@ -74,13 +66,10 @@ object SSIDLocationUtils {
 		)
 	}
 
-	fun addSSIDLocation(context: Context, latitude: Double, longitude: Double) {
+	fun addSSIDLocation(latitude: Double, longitude: Double) {
 		CoroutineScope(Dispatchers.IO).launch {
-			if (isUseWifiBasedLocationCaching(context)) {
-				val wifiSSID = NetworkUtils.getSSID(context)
-				if (wifiSSID != NetworkUtils.UNKNOWN_SSID) {
-					saveSSIDLocationToPref(wifiSSID, latitude, longitude)
-				}
+			if (shouldUseWifiBasedLocationCaching()) {
+				DeviceDetails.getSSID()?.let { saveSSIDLocationToPref(it, latitude, longitude) }
 			}
 		}
 	}

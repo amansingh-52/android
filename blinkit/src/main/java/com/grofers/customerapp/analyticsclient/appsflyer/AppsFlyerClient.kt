@@ -3,6 +3,7 @@ package com.grofers.customerapp.analyticsclient.appsflyer
 import android.content.Context
 import com.appsflyer.AppsFlyerConversionListener
 import com.appsflyer.AppsFlyerLib
+import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.grofers.blinkitanalytics.base.Destination
@@ -11,7 +12,6 @@ import com.grofers.blinkitanalytics.base.client.models.EventPayload
 import com.grofers.blinkitanalytics.identification.CommonAnalyticsAttributesImpl
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.base.deeplink.analytics.DeeplinkAnalytics
-import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkEventName
 import com.grofers.customerapp.ui.screens.support.utils.Constants
 
 class AppsFlyerClient(
@@ -55,20 +55,22 @@ class AppsFlyerClient(
 	}
 
 	override fun onConversionDataSuccess(p0: MutableMap<String, Any>?) {
-		DeeplinkAnalytics.trackDeeplinkEvent(DeeplinkEventName.APPSFLYER_CONVERSION_SUCCESS, metadata = p0?.toString())
+		DeeplinkAnalytics.trackDeeplinkEvent(
+			DeeplinkEvent.EventName.APPSFLYER_CONVERSION_SUCCESS, metadata = p0?.toString()
+		)
 	}
 
 	override fun onConversionDataFail(p0: String?) {
-		DeeplinkAnalytics.trackDeeplinkEvent(DeeplinkEventName.APPSFLYER_CONVERSION_FAILURE, error = p0)
+		DeeplinkAnalytics.trackDeeplinkEvent(DeeplinkEvent.EventName.APPSFLYER_CONVERSION_FAILURE, error = p0)
 	}
 
 	override fun onAppOpenAttribution(p0: MutableMap<String, String>?) {
 		DeeplinkAnalytics.trackDeeplinkEvent(
-			DeeplinkEventName.APPSFLYER_APP_OPEN_ATTRIBUTION_SUCCESS, metadata = p0?.toString()
+			DeeplinkEvent.EventName.APPSFLYER_APP_OPEN_ATTRIBUTION_SUCCESS, metadata = p0?.toString()
 		)
 	}
 
 	override fun onAttributionFailure(p0: String?) {
-		DeeplinkAnalytics.trackDeeplinkEvent(DeeplinkEventName.APPSFLYER_APP_OPEN_ATTRIBUTION_FAILURE, error = p0)
+		DeeplinkAnalytics.trackDeeplinkEvent(DeeplinkEvent.EventName.APPSFLYER_APP_OPEN_ATTRIBUTION_FAILURE, error = p0)
 	}
 }

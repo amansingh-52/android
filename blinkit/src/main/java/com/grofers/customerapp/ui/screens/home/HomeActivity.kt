@@ -19,6 +19,7 @@ import androidx.lifecycle.lifecycleScope
 import com.appsflyer.AppsFlyerLib
 import com.appsflyer.deeplink.DeepLink
 import com.appsflyer.deeplink.DeepLinkResult
+import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
 import com.blinkit.appupdate.core.interfaces.AppUpdateListener
 import com.blinkit.blinkitCommonsKit.base.DialogLifecycleObserver
 import com.blinkit.blinkitCommonsKit.base.ILoadingStateNotifier
@@ -73,7 +74,6 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.extensions.hideStatusAndNavigationBars
 import com.blinkit.blinkitCommonsKit.utils.extensions.showStatusAndNavigationBars
-import com.blinkit.blinkitCommonsKit.utils.helpers.DeviceDetailsHelper
 import com.blinkit.blinkitCommonsKit.utils.helpers.OverlayMediaHandler
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
@@ -100,8 +100,6 @@ import com.grofers.customerapp.base.deeplink.DeeplinkUtils.getDeeplink
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils.setAppEntrySourceForHeaders
 import com.grofers.customerapp.base.deeplink.WebLinkConverter
 import com.grofers.customerapp.base.deeplink.analytics.DeeplinkAnalytics
-import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkErrorType
-import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkEventName
 import com.grofers.customerapp.base.fcm.NotificationUtil
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants
@@ -435,7 +433,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private fun trackAppLaunch() {
 		updateUserAnalyticsAttributes()
 		Utils.trackAppLaunchEvents()
-		DeviceDetailsHelper.init(this)
 	}
 
 	private fun handleNotificationAnalytics(deeplink: String?) {
@@ -461,7 +458,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				Timber.i("The DeepLink data is: $deeplink")
 
 				if (!deeplink.isNullOrEmpty()) {
-					DeeplinkAnalytics.trackDeeplinkEvent(DeeplinkEventName.DEFERRED_CLIENT_DEEPLINK_HANDLED, deeplink)
+					DeeplinkAnalytics.trackDeeplinkEvent(
+						DeeplinkEvent.EventName.DEFERRED_CLIENT_DEEPLINK_HANDLED, deeplink
+					)
 					saveDeeplinkFromUrl(deeplink, result.deepLink.isDeferred == true)
 					if (requiresCustomHandling(deeplink)) {
 						handleCustomDeeplink(deepLinkObj)
@@ -474,7 +473,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			} catch (e: Exception) {
 				Timber.e(e)
 				DeeplinkAnalytics.trackDeeplinkFailure(
-					this, deepLinkObj.toString(), DeeplinkErrorType.APPSFLYER_EXCEPTION
+					this, deepLinkObj.toString(), DeeplinkEvent.ErrorType.APPSFLYER_EXCEPTION
 				)
 			}
 		}

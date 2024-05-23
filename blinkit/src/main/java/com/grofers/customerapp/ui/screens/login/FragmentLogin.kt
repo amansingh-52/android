@@ -44,6 +44,7 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
+import com.blinkit.devicedetails.DeviceDetails
 import com.google.android.gms.auth.api.credentials.Credential
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -83,7 +84,6 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils.RC_HINT
 import com.grofers.customerapp.utils.LoginSignUpUtils.fetchLoginHints
 import com.grofers.customerapp.utils.LoginSignUpUtils.getIndianMobileNumber
-import com.grofers.customerapp.utils.LoginSignUpUtils.isSimCardPresent
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidIndiaMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidMobile
 import com.grofers.customerapp.utils.LoginSignUpUtils.setup
@@ -379,10 +379,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 			if (!isInResumedState()) {
 				return@setOnFocusChangeListener
 			}
-			if (activity != null && TextUtils.isEmpty(binding.clPhone.inputPhone.text) && isSimCardPresent(
-					context
-				) && !LoginSignUpUtils.isPhoneHintShown
-			) {
+			if (activity != null && TextUtils.isEmpty(binding.clPhone.inputPhone.text) && DeviceDetails.isSimCardPresent() && !LoginSignUpUtils.isPhoneHintShown) {
 				binding.clPhone.inputPhone.showSoftInputOnFocus = false
 				LoginSignUpUtils.isPhoneHintShown = true
 				fetchLoginHints(this)
