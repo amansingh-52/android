@@ -847,10 +847,24 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 	@SuppressLint("FirebaseCrashLoggerLogUsage")
 	private fun isMainProcess(): Boolean = try {
-		(getSystemService(ACTIVITY_SERVICE) as? ActivityManager)?.runningAppProcesses?.any {
-			it.pid == Process.myPid() && it.processName == packageName
+		val activityManager = (getSystemService(ACTIVITY_SERVICE) as? ActivityManager)
+		val runningAppProcess = activityManager?.runningAppProcesses
+		val myPid = Process.myPid()
+		val processFound = runningAppProcess?.any {
+			it.pid == myPid && it.processName == packageName
 		} ?: false
+
+		// TODO: To be removed by naman after crash is resolved
+		if (processFound.not()) {
+			try {
+				CrashMonitoring.FIREBASE.log("isMainProcess: Process Not Found -> activityManager = $activityManager  runningAppProcess = $runningAppProcess myPid = $myPid  pidList = ${runningAppProcess?.map { it.pid }}  processNameList =  ${runningAppProcess?.map { it.processName }} packageName = $packageName ")
+			} catch (_: Exception) {
+			}
+		}
+
+		processFound
 	} catch (e: Exception) {
+		CrashMonitoring.FIREBASE.log("isMainProcess: ${e.message}")
 		CrashMonitoring.FIREBASE.logException(Throwable("isMainProcess: ${e.message}"))
 		false
 	}
