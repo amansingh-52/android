@@ -61,8 +61,8 @@ class FeedingIndiaReceiptViewModel @Inject constructor(): BaseViewModel() {
 		)
 	}
 
-	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
-		super.onErrorMain(apiRequestType, throwable)
+	override fun onErrorMain(requestType: ApiRequestType, throwable: Throwable?) {
+		super.onErrorMain(requestType, throwable)
 		_errorMessage.value = throwable?.message ?: AtomicUiKit.getString(R.string.oops_something_went_wrong)
 	}
 }

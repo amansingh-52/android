@@ -247,8 +247,8 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider,
 		_loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.NONE(getScreenType())
 	}
 
-	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
-		super.onErrorMain(apiRequestType, throwable)
+	override fun onErrorMain(requestType: ApiRequestType, throwable: Throwable?) {
+		super.onErrorMain(requestType, throwable)
 		_loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.ERROR(getScreenType().curate(throwable), null)
 	}
 
