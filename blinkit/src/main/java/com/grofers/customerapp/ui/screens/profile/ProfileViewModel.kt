@@ -28,7 +28,7 @@ class ProfileViewModel @Inject constructor(
 
 	fun fetchMockData(emptyJsonString: String) {
 		viewModelScope.launch {
-			handleResponseBase(apiFetcher.fetchMockProfile(emptyJsonString), ApiRequestType.DEFAULT)
+			handleResponseBase(ApiRequestType.DEFAULT, responseData = apiFetcher.fetchMockProfile(emptyJsonString))
 		}
 	}
 

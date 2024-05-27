@@ -1,7 +1,6 @@
 package com.grofers.customerapp.ui.screens.address.common
 
 import com.blinkit.blinkitCommonsKit.base.api.BaseRepository
-import com.blinkit.blinkitCommonsKit.base.api.interfaces.RvListHolder
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.models.address.ApiLocationInfoResponse
@@ -18,7 +17,6 @@ import com.grofers.customerapp.ui.screens.address.common.models.LocationInfoQuer
 import com.grofers.customerapp.ui.screens.address.common.models.SaveAddressResponse
 import com.grofers.customerapp.ui.screens.address.common.models.ShareAddressRequestBody
 import com.grofers.quickdelivery.base.cart.CartDataProvider
-import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import kotlinx.coroutines.flow.Flow
 import retrofit2.Response
 
@@ -54,10 +52,6 @@ class LocationRepo: BaseRepository<AddressList, LocalityApi>(LocalityApi::class.
 			)
 		}
 		return locationInfo
-	}
-
-	override fun transformData(data: AddressList): RvListHolder {
-		return CuratedDataHolder(mutableListOf())
 	}
 
 	suspend fun fetchUserAddressList(pageSource: String?, queryMeta: String? = null): AddressList {

@@ -9,7 +9,6 @@ import com.blinkit.blinkitCommonsKit.models.Pagination
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.utils.BlinkitUniversalTransformer
 import com.grofers.quickdelivery.ui.WidgetConstants.TYPE_WALLET_DETAIL
-import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import com.grofers.quickdelivery.ui.widgets.common.models.WidgetModel
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.annotations.ColorName
@@ -37,7 +36,7 @@ class WalletRepository: BaseRepository<WalletResponse, WalletApi>(WalletApi::cla
 		return service.loadNextWalletResponse(apiParams.url.orEmpty())
 	}
 
-	override fun transformData(data: WalletResponse): RvListHolder {
+	override suspend fun transformData(data: WalletResponse): RvListHolder {
 		val widgetList = mutableListOf<WidgetModel<BaseWidgetData>>()
 		val walletOrderDetailWidget = WidgetModel(type = TYPE_WALLET_DETAIL, data = data)
 		widgetList.add(walletOrderDetailWidget)
@@ -54,7 +53,7 @@ class WalletRepository: BaseRepository<WalletResponse, WalletApi>(WalletApi::cla
 		if (data.start == 0) {
 			newTransformItemList.add(0, getTransactionHeader())
 		}
-		return CuratedDataHolder(newTransformItemList, Pagination(pagination))
+		return RvListHolder(newTransformItemList, Pagination(pagination))
 	}
 
 	private fun getTransactionHeader(): V2ImageTextSnippetDataType10 {

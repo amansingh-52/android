@@ -33,6 +33,7 @@ class ZomatoChatSdkImpl(private val shouldTriggerWebViewFallback: Boolean): Chat
 						accessToken?.payload?.clientId,
 						accessToken?.payload?.userId,
 						accessToken?.payload?.displayName,
+						null,
 						accessToken?.payload?.tokenExpiryTime
 					)
 				)
@@ -70,6 +71,7 @@ class ZomatoChatSdkImpl(private val shouldTriggerWebViewFallback: Boolean): Chat
 						accessToken?.payload?.clientId,
 						accessToken?.payload?.userId,
 						accessToken?.payload?.displayName,
+						null,
 						accessToken?.payload?.tokenExpiryTime
 					)
 				)

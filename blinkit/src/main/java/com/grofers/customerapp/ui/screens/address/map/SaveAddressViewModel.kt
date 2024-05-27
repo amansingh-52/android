@@ -236,8 +236,8 @@ class SaveAddressViewModel(
 		_changeButtonClickedLd.value = true
 	}
 
-	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
-		super.onErrorMain(apiRequestType, throwable)
+	override fun onErrorMain(requestType: ApiRequestType, throwable: Throwable?) {
+		super.onErrorMain(requestType, throwable)
 		_loadingErrorOverlayDataType.value = LoadingErrorOverlayDataType.ERROR(getScreenType().curate(throwable), null)
 	}
 
