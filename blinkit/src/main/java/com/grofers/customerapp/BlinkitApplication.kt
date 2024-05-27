@@ -24,7 +24,6 @@ import com.blinkit.analytics.init.interfaces.AnalyticsCallback
 import com.blinkit.analytics.init.provider.AnalyticsInitProvider
 import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
 import com.blinkit.analytics.jumbo.tables.error.AppErrorEvent
-import com.blinkit.analytics.jumbo.tables.metrics.AppMetricEvent
 import com.blinkit.analytics.jumbo.tables.metrics.helper.AppMetricEventHelper
 import com.blinkit.base.core.application.processobserver.AppStateListenersManager
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
@@ -73,6 +72,7 @@ import com.blinkit.performance.Performance
 import com.clevertap.android.sdk.ActivityLifecycleCallback
 import com.google.android.libraries.places.api.Places
 import com.grofers.blinkitanalytics.PermissionType
+import com.grofers.blinkitanalytics.base.Destination
 import com.grofers.blinkitanalytics.base.client.AnalyticsClient
 import com.grofers.blinkitanalytics.base.init.AnalyticsInitModel
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLib
@@ -80,6 +80,7 @@ import com.grofers.blinkitanalytics.networking.AnalyticsConfigFetcher
 import com.grofers.customerapp.analyticsclient.appsflyer.AppsFlyerClient
 import com.grofers.customerapp.analyticsclient.clevertap.ClevertapClient
 import com.grofers.customerapp.analyticsclient.firebase.FirebaseClient
+import com.grofers.customerapp.analyticsclient.jumbo.JumboAdditionalPropertiesProvider
 import com.grofers.customerapp.appupdate.InAppUpdateUtils
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.base.DeeplinkHelper.isSourceDeeplinkDegraded
@@ -699,6 +700,8 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 			AnalyticsInitModel(remoteConfigUtils.analyticsConfigCacheExpiryMillis,
 				DeviceInfo.getAdvertisingId().takeIf { it != DeviceInfo.DEFAULT })
 		)
+
+		BlinkitAnalyticsLib.provideAdditionalProperties(mapOf(Destination.JUMBO.name to JumboAdditionalPropertiesProvider()))
 	}
 
 	private fun initUserDataAndDependents() {
