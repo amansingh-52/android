@@ -4,7 +4,6 @@ import android.content.Context
 import android.os.Build.VERSION
 import android.os.Build.VERSION_CODES
 import android.os.Bundle
-import android.telephony.TelephonyManager
 import android.text.SpannableString
 import android.text.SpannableStringBuilder
 import android.text.Spanned
@@ -18,6 +17,7 @@ import android.view.ViewOutlineProvider
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.devicedetails.DeviceDetails
 import com.google.android.gms.auth.api.credentials.CredentialPickerConfig
 import com.google.android.gms.auth.api.credentials.Credentials
 import com.google.android.gms.auth.api.credentials.HintRequest
@@ -88,12 +88,6 @@ object LoginSignUpUtils {
 	@JvmStatic
 	fun getIndianMobileNumber(mobileNumber: String): String {
 		return mobileNumber.substring(mobileNumber.length - INDIAN_MOBILE_NUMBER_DIGITS)
-	}
-
-	@JvmStatic
-	fun isSimCardPresent(context: Context?): Boolean {
-		return context?.let { TelephonyManager.SIM_STATE_READY == (it.getSystemService(Context.TELEPHONY_SERVICE) as TelephonyManager).simState }
-			?: false
 	}
 
 	@JvmStatic

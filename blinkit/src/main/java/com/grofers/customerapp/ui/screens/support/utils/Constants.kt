@@ -9,16 +9,12 @@ object Constants {
 	const val JUMBO_SYNC_DURATION = 3600
 	const val STAGING_SERVER_COOKIE_NAME = "forceserver"
 	const val STAGING_SERVER_COOKIE_VALUE = "aa132"
-	const val JUMBO_URL = "https://jumbo.blinkit.com/"
-	const val JUMBO_SOURCE = "android"
-	const val JUMBO_MARKET_TYPE = "android_market"
 	const val DEFAULT_CLIENT_ID = 10
 	const val PAYLOAD_FLOWTYPE = "flowType"
 	const val PAYLOAD_ORDER_ID = "order_id"
 	const val PAYLOAD_CART_ID = "cart_id"
 	const val FLOWTYPE_VALUE = "support"
 	const val REGISTRATION_WORKER = "RegistrationWorker"
-	const val IP_ADDRESS = "ip_address"
 	const val FIREBASE_APP_INSTANCE_ID = "firebase_app_instance_id"
 	const val FAILED_API_RESPONSE_CODE = -1
 	const val APPSFLYER_APP_INSTANCE_ID = "appsflyer_app_instance_id"

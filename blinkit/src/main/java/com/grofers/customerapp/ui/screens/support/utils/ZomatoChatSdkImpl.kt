@@ -92,4 +92,6 @@ class ZomatoChatSdkImpl(private val shouldTriggerWebViewFallback: Boolean): Chat
 	override fun setSDKOpenedSuccess(flowType: String) {}
 
 	override fun dropUIBreadCrumb(uiName: String?, uiType: String, uiEventType: String) {}
+
+	override fun getPlaceQueryMap(): HashMap<String, String> = hashMapOf()
 }

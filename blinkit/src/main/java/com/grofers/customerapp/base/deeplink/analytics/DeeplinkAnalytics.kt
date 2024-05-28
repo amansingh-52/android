@@ -12,13 +12,11 @@ import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.identification.model.AcquisitionModel
 import com.grofers.blinkitanalytics.identification.model.SessionLaunchModel
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils.getDeeplink
-import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkErrorType
-import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkEventName
-import com.grofers.customerapp.base.deeplink.analytics.constants.DeeplinkMode
 import com.grofers.customerapp.base.deeplink.analytics.models.DeeplinkEvent
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import timber.log.Timber
+import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent as AnalyticsDeeplinkEvent
 
 private const val PLAY_STORE_APP_LAUNCH_LINK = "https://play.google.com/apps/launch?id=com.grofers.customerapp"
 
@@ -36,10 +34,11 @@ object DeeplinkAnalytics {
 			sourceDeeplink = sessionDeeplinkEvent?.sourceDeeplink
 
 			//set mode after source deeplink is set
-			field?.mode = if (QuickDeliveryLib.quickDeliverySDKCallback.isDegradedAppLaunch()) DeeplinkMode.DEGRADED
-			else DeeplinkMode.NON_DEGRADED
+			field?.mode =
+				if (QuickDeliveryLib.quickDeliverySDKCallback.isDegradedAppLaunch()) AnalyticsDeeplinkEvent.Mode.DEGRADED
+				else AnalyticsDeeplinkEvent.Mode.NON_DEGRADED
 
-			trackDeeplinkEvent(DeeplinkEventName.DEEPLINK_RECEIVED)
+			trackDeeplinkEvent(AnalyticsDeeplinkEvent.EventName.DEEPLINK_RECEIVED)
 		}
 
 	fun init(activity: Activity) {
@@ -57,20 +56,22 @@ object DeeplinkAnalytics {
 			)
 		)
 
-		trackDeeplinkEvent(DeeplinkEventName.DEEPLINK_PROCESSED)
+		trackDeeplinkEvent(AnalyticsDeeplinkEvent.EventName.DEEPLINK_PROCESSED)
 		trackDeeplinkFired(deeplinkEvent)
 	}
 
 	fun trackDeeplinkEvent(
-		@DeeplinkEventName eventName: String, metadata: String? = null, error: String? = null
+		@AnalyticsDeeplinkEvent.EventName eventName: String, metadata: String? = null, error: String? = null
 	) {
 		val deeplinkEvent = sessionDeeplinkEvent ?: return
 		trackDeeplinkEvent(deeplinkEvent, eventName, metadata, error)
 	}
 
-	fun trackDeeplinkFailure(context: Context, deeplink: String, @DeeplinkErrorType error: String? = null) {
+	fun trackDeeplinkFailure(
+		context: Context, deeplink: String, @AnalyticsDeeplinkEvent.ErrorType error: String? = null
+	) {
 		if (isDeeplinkFailureEventValid(deeplink).not()) {
-			trackDeeplinkEvent(DeeplinkEventName.DEEPLINK_HANDLED, deeplink)
+			trackDeeplinkEvent(AnalyticsDeeplinkEvent.EventName.DEEPLINK_HANDLED, deeplink)
 			return
 		}
 
@@ -78,26 +79,28 @@ object DeeplinkAnalytics {
 			(context as? Activity)?.let { init(it) }
 			setDeeplink(context, deeplink)
 		}
-		trackDeeplinkEvent(deeplinkEvent, DeeplinkEventName.DEEPLINK_FAILED, error = error)
+		trackDeeplinkEvent(deeplinkEvent, AnalyticsDeeplinkEvent.EventName.DEEPLINK_FAILED, error = error)
 		trackDeeplinkError(deeplinkEvent)
 	}
 
 	fun handleAppsflyer(context: Context, deepLinkResult: DeepLinkResult) {
 		trackDeeplinkEvent(
-			DeeplinkEventName.DEFERRED_CLIENT_DEEPLINK_RECEIVED, metadata = deepLinkResult.toString()
+			AnalyticsDeeplinkEvent.EventName.DEFERRED_CLIENT_DEEPLINK_RECEIVED, metadata = deepLinkResult.toString()
 		)
 		when (deepLinkResult.status) {
 			DeepLinkResult.Status.ERROR -> {
 				trackDeeplinkEvent(
-					DeeplinkEventName.DEFERRED_CLIENT_RESULT_ERROR, error = "APPSFLYER_${deepLinkResult.error?.name}"
+					AnalyticsDeeplinkEvent.EventName.DEFERRED_CLIENT_RESULT_ERROR,
+					error = "APPSFLYER_${deepLinkResult.error?.name}"
 				)
 				trackDeeplinkFailure(
-					context, deepLinkResult.getDeeplink() ?: "", DeeplinkErrorType.APPSFLYER_ERROR_STATUS
+					context, deepLinkResult.getDeeplink() ?: "", AnalyticsDeeplinkEvent.ErrorType.APPSFLYER_ERROR_STATUS
 				)
 			}
 			DeepLinkResult.Status.FOUND -> {
 				trackDeeplinkEvent(
-					DeeplinkEventName.DEFERRED_CLIENT_RESULT_FOUND, metadata = deepLinkResult.deepLink.toString()
+					AnalyticsDeeplinkEvent.EventName.DEFERRED_CLIENT_RESULT_FOUND,
+					metadata = deepLinkResult.deepLink.toString()
 				)
 			}
 			else -> {}
@@ -106,7 +109,7 @@ object DeeplinkAnalytics {
 
 	private fun trackDeeplinkEvent(
 		deeplinkEvent: DeeplinkEvent,
-		@DeeplinkEventName eventName: String,
+		@AnalyticsDeeplinkEvent.EventName eventName: String,
 		metadata: String? = null,
 		error: String? = null
 	) {

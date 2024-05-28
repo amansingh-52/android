@@ -539,7 +539,7 @@ class DevOptionsFragment: DialogFragment() { companion object {
 
 	private fun getChangedAppVersion(): Int {
 		PreferencesManager.get(
-			Constants.Common.DEV_APP_VERSION, NetworkConstants.HeaderValues.DEFAULT_VALUE
+			Constants.Common.DEV_APP_VERSION, ""
 		).takeIf { it.isNotEmpty() }?.let {
 			return it.toInt()
 		}

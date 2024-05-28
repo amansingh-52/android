@@ -4,8 +4,10 @@ import android.location.LocationManager
 import androidx.core.content.ContextCompat.getSystemService
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
 import com.blinkit.blinkitCommonsKit.models.LocationDetails
 import com.blinkit.blinkitCommonsKit.models.UserAddress
+import com.blinkit.devicedetails.DeviceDetails
 import com.google.android.gms.maps.model.LatLng
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.BlinkitApplication
@@ -61,6 +63,9 @@ object LocationHelper {
 		)
 		properties["new_latitude"] = address?.lat ?: EventConstants.Value.DUMMY_INT
 		properties["new_longitude"] = address?.lon ?: EventConstants.Value.DUMMY_INT
+		DeviceDetails.getSSID(BlinkitApplication.getApplicationContext())?.let { ssid ->
+			properties[AnalyticsConstants.SSID] = ssid
+		}
 		InteractionAnalytics.trackAction(properties)
 	}
 
@@ -128,6 +133,9 @@ object LocationHelper {
 		properties["new_address_id"] = address?.id ?: EventConstants.Value.DUMMY_INT
 		properties["new_latitude"] = address?.lat ?: EventConstants.Value.DUMMY_INT
 		properties["new_longitude"] = address?.lon ?: EventConstants.Value.DUMMY_INT
+		DeviceDetails.getSSID(BlinkitApplication.getApplicationContext())?.let { ssid ->
+			properties[AnalyticsConstants.SSID] = ssid
+		}
 		InteractionAnalytics.trackAction(properties)
 	}
 
