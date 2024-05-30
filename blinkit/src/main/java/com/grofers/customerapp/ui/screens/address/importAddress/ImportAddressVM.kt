@@ -140,8 +140,8 @@ class ImportAddressVM(private val repo: ImportAddressRepo): BaseViewModel(), ISc
 		}?.toMutableList()))
 	}
 
-	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
-		super.onErrorMain(apiRequestType, throwable)
+	override fun onErrorMain(requestType: ApiRequestType, throwable: Throwable?) {
+		super.onErrorMain(requestType, throwable)
 		_loadingErrorOverlayDataType.postValue(
 			LoadingErrorOverlayDataType.ERROR(getScreenType().curate(throwable), refreshClickListener = {
 				fetchInitialData()
