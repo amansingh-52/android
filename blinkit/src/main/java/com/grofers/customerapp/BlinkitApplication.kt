@@ -42,6 +42,7 @@ import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource.DEFAULT_SCREEN
+import com.blinkit.blinkitCommonsKit.models.base.MediaType
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.network.lottie.BlinkitLottieNetworkFetcher
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
@@ -546,6 +547,9 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 				.toBoolean() && DeeplinkAnalytics.sourceDeeplink != null) || isSourceDeeplinkDegraded()
 
 			override fun isNewCartOrderItemEnabled(): Boolean = remoteConfigUtils.isNewCartOrderItemEnabled()
+
+			override fun getMediaFileSizeThreshold(mediaType: MediaType): Long? =
+				remoteConfigUtils.getMediaFileSizeThreshold(mediaType)
 		}
 	}
 
