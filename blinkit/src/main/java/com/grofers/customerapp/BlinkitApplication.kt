@@ -229,6 +229,8 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 		initAnalyticsManagers()
 
+		ClevertapManager.resetIfRequiredForMergedProfiles(this)
+
 		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
 		runBlocking {

@@ -9,6 +9,7 @@ import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.clevertap.android.pushtemplates.PushTemplateNotificationHandler
@@ -34,6 +35,9 @@ private const val DEFAULT_GROUP_ID = "default"
 private const val DEFAULT_GROUP_NAME = "Grofers"
 const val CHANNEL_ID_OTHERS = "others"
 
+private const val IS_CLEVERTAP_REINIT_FOR_MERGED_PROFILES = "is_clevertap_reinit_for_merged_profiles"
+private const val CLEVERTAP_SHARED_PREFERENCES_FILE = "WizRocket"
+
 object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 
 	// making sure context is always application context
@@ -53,6 +57,28 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 		cleverTapAPI?.ctPushAmpListener = this
 
 		(PushTemplateNotificationHandler() as? NotificationHandler)?.let { CleverTapAPI.setNotificationHandler(it) }
+	}
+
+	fun resetIfRequiredForMergedProfiles(context: Context): Boolean {
+		try {
+			if (PreferencesManager.getBoolean(IS_CLEVERTAP_REINIT_FOR_MERGED_PROFILES, false)) return false
+
+			val clevertapPref = context.getSharedPreferences(CLEVERTAP_SHARED_PREFERENCES_FILE, Context.MODE_PRIVATE)
+			val isClevertapPrefCleared = clevertapPref.edit().clear().commit()
+
+			if (isClevertapPrefCleared) {
+				Timber.i("CleverTap Preferences Cleared & ReInit Started")
+				PreferencesManager.putBoolean(IS_CLEVERTAP_REINIT_FOR_MERGED_PROFILES, true)
+				CleverTapAPI.setInstances(null)
+			} else {
+				Timber.e(Throwable("CleverTap Preferences Clear Failed"))
+			}
+
+			return isClevertapPrefCleared
+		} catch (t: Throwable) {
+			Timber.e(t)
+			return false
+		}
 	}
 
 	override fun onNotificationClickedPayloadReceived(payload: HashMap<String, Any?>) {
