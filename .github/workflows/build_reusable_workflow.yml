@@ -41,7 +41,7 @@ jobs:
   build_apk:
     name: Build APK
 
-    runs-on: stage-mobile-runners
+    runs-on: blinkit-ci-action-runner-mobile
 
     steps:
       - name: Set inputs to ENV
@@ -81,16 +81,6 @@ jobs:
 
       - name: Make gradlew executable
         run: chmod +x ./gradlew
-
-      - name: Set up JDK
-        uses: actions/setup-java@v4.1.0
-        with:
-          java-version-file: ./quick-delivery-sdk/droid-libs/dependency-management/.java-version
-          distribution: "adopt"
-          cache: "gradle"
-
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v2
 
       - name: Build with Gradle
         env:
