@@ -3,12 +3,16 @@ package com.grofers.customerapp.uikit
 import android.content.Context
 import android.view.View
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
+import com.blinkit.blinkitCommonsKit.models.base.MediaType
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils.checkIfMediaThresholdExceed
 import com.google.gson.Gson
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.R
 import com.grofers.customerapp.base.DeeplinkHelper
+import com.grofers.customerapp.utils.RemoteConfigUtils.Parameters.SHOULD_USE_CUSTOM_EXO_DATA_SOURCE
 import com.grofers.quickdelivery.base.action.ActionManager
+import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.BaseGsonParser
 import com.zomato.ui.atomiclib.data.interfaces.DimensionInterface
@@ -139,5 +143,13 @@ object UIKitBridgeProviderImpl: UIKitBridgeProvider {
 
 	override fun triggerDeeplink(context: Context, link: String) {
 		DeeplinkHelper.handleDeeplinkActionData(context, link)
+	}
+
+	override fun shouldUseCustomExoDataSource(): Boolean = QuickDeliveryLib.quickDeliverySDKCallback
+		.getRemoteConfigJsonString(SHOULD_USE_CUSTOM_EXO_DATA_SOURCE)
+		?.toBooleanStrictOrNull() ?: true
+
+	override fun onVideoSizeFetched(url: String, size: Long) {
+		checkIfMediaThresholdExceed(url, size, MediaType.VIDEO)
 	}
 }
