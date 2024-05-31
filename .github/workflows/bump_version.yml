@@ -57,7 +57,6 @@ jobs:
         with:
           token: ${{ env.GITHUB_TOKEN }}
           ref: ${{ env.BRANCH }}
-          submodules: recursive
           fetch-depth: 0
 
       - name: Setup python
