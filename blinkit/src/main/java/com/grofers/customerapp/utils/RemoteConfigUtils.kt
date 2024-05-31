@@ -1,8 +1,8 @@
 package com.grofers.customerapp.utils
 
+import com.blinkit.base.utility.constants.MediaType
 import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
-import com.blinkit.blinkitCommonsKit.models.base.MediaType
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeUploadFile.PrintCompressionConfigData
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
 import com.blinkit.blinkitCommonsKit.utils.helpers.RemoteConfigJsonHelper
@@ -242,9 +242,10 @@ class RemoteConfigUtils {
 
 	fun isNewCartOrderItemEnabled(): Boolean = firebaseRemoteConfig?.getBoolean(USE_NEW_CART_ORDER_ITEM) ?: true
 
-	fun getMediaFileSizeThreshold(mediaType: MediaType): Long? = getConfigJsonString(MEDIA_SIZE_THRESHOLD_IN_KB)?.let {
-		mediaThresholdConfigHelper.getConvertedValue(it)?.get(mediaType.name.lowercase())
-	}
+	fun getMediaFileSizeThreshold(@MediaType mediaType: String): Long? =
+		getConfigJsonString(MEDIA_SIZE_THRESHOLD_IN_KB)?.let {
+			mediaThresholdConfigHelper.getConvertedValue(it)?.get(mediaType.lowercase())
+		}
 
 	companion object Parameters {
 

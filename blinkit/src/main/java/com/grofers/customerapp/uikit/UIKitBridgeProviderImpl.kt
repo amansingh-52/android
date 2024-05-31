@@ -2,8 +2,8 @@ package com.grofers.customerapp.uikit
 
 import android.content.Context
 import android.view.View
+import com.blinkit.base.utility.constants.MediaType
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.blinkitCommonsKit.models.base.MediaType
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils.checkIfMediaThresholdExceed
 import com.google.gson.Gson
