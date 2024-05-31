@@ -26,6 +26,7 @@ import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
 import com.blinkit.analytics.jumbo.tables.error.AppErrorEvent
 import com.blinkit.analytics.jumbo.tables.metrics.helper.AppMetricEventHelper
 import com.blinkit.base.core.application.processobserver.AppStateListenersManager
+import com.blinkit.base.utility.constants.MediaType
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 import com.blinkit.blinkitCommonsKit.base.data.Address
@@ -42,7 +43,6 @@ import com.blinkit.blinkitCommonsKit.models.UserAddress
 import com.blinkit.blinkitCommonsKit.models.address.MapEntrySource
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource
 import com.blinkit.blinkitCommonsKit.models.address.SearchAddressScreenSource.DEFAULT_SCREEN
-import com.blinkit.blinkitCommonsKit.models.base.MediaType
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
 import com.blinkit.blinkitCommonsKit.network.lottie.BlinkitLottieNetworkFetcher
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorStateData
@@ -550,7 +550,7 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 			override fun isNewCartOrderItemEnabled(): Boolean = remoteConfigUtils.isNewCartOrderItemEnabled()
 
-			override fun getMediaFileSizeThreshold(mediaType: MediaType): Long? =
+			override fun getMediaFileSizeThreshold(@MediaType mediaType: String): Long? =
 				remoteConfigUtils.getMediaFileSizeThreshold(mediaType)
 		}
 	}
