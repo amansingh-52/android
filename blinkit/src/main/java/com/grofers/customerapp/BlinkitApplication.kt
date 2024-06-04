@@ -26,6 +26,7 @@ import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
 import com.blinkit.analytics.jumbo.tables.error.AppErrorEvent
 import com.blinkit.analytics.jumbo.tables.metrics.helper.AppMetricEventHelper
 import com.blinkit.base.core.application.processobserver.AppStateListenersManager
+import com.blinkit.base.utility.constants.MediaType
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 import com.blinkit.blinkitCommonsKit.base.data.Address
@@ -227,6 +228,8 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 		initRemoteConfig()
 
 		initAnalyticsManagers()
+
+		ClevertapManager.resetIfRequiredForMergedProfiles(this)
 
 		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
@@ -546,6 +549,9 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 				.toBoolean() && DeeplinkAnalytics.sourceDeeplink != null) || isSourceDeeplinkDegraded()
 
 			override fun isNewCartOrderItemEnabled(): Boolean = remoteConfigUtils.isNewCartOrderItemEnabled()
+
+			override fun getMediaFileSizeThreshold(@MediaType mediaType: String): Long? =
+				remoteConfigUtils.getMediaFileSizeThreshold(mediaType)
 		}
 	}
 

@@ -531,4 +531,12 @@
 		<key>is_saved_address_in_location_search_enabled</key>
 		<value>true</value>
 	</entry>
+	<entry>
+		<key>should_use_custom_exo_data_source</key>
+		<value>true</value>
+	</entry>
+	<entry>
+		<key>media_size_threshold_in_kb</key>
+		<value>{"video": 4096, "image": 200, "lottie": 400}</value>
+	</entry>
 </defaultsMap>
