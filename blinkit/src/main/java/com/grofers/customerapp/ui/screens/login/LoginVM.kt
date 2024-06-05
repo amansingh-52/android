@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseApiVMImpl
+import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
 import com.grofers.customerapp.ui.screens.login.models.NumberVerification
@@ -74,8 +75,8 @@ class LoginVM(private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
 		}
 	}
 
-	override fun onErrorMain(apiRequestType: ApiRequestType, throwable: Throwable?) {
-		super.onErrorMain(apiRequestType, throwable)
+	override fun onErrorMain(requestType: ApiRequestType, throwable: Throwable?) {
+		super.onErrorMain(requestType, throwable)
 		_isErrorLd.postValue(true)
 		_showLoader.postValue(false)
 	}
@@ -84,8 +85,7 @@ class LoginVM(private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
 		_showLoader.postValue(showLoader)
 	}
 
-	override suspend fun handleResult(responseData: Verification, apiRequestType: ApiRequestType) {
-//        TODO("Not yet implemented")
+	override suspend fun handleResult(requestType: ApiRequestType, apiParams: ApiParams?, responseData: Verification) {
 	}
 
 	fun fetchUserDetails(ztoken: String, clientId: String) {

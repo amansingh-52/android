@@ -1,9 +1,11 @@
 package com.grofers.customerapp.utils
 
+import com.blinkit.base.utility.constants.MediaType
 import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeUploadFile.PrintCompressionConfigData
 import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
+import com.blinkit.blinkitCommonsKit.utils.helpers.RemoteConfigJsonHelper
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import com.google.gson.Gson
@@ -25,6 +27,8 @@ import timber.log.Timber
 class RemoteConfigUtils {
 
 	private var firebaseRemoteConfig: FirebaseRemoteConfig? = null
+
+	private val mediaThresholdConfigHelper by lazy { RemoteConfigJsonHelper.create<Map<String, Long>>() }
 
 	fun init() {
 		initFirebaseRemoteConfig()
@@ -238,6 +242,11 @@ class RemoteConfigUtils {
 
 	fun isNewCartOrderItemEnabled(): Boolean = firebaseRemoteConfig?.getBoolean(USE_NEW_CART_ORDER_ITEM) ?: true
 
+	fun getMediaFileSizeThreshold(@MediaType mediaType: String): Long? =
+		getConfigJsonString(MEDIA_SIZE_THRESHOLD_IN_KB)?.let {
+			mediaThresholdConfigHelper.getConvertedValue(it)?.get(mediaType.lowercase())
+		}
+
 	companion object Parameters {
 
 		const val CACHE_EXPIRATION = "cache_expiration_seconds"
@@ -273,5 +282,7 @@ class RemoteConfigUtils {
 		const val USE_NEW_CART_ORDER_ITEM = "use_new_cart_order_item"
 		const val IS_SAVED_ADDRESS_IN_LOCATION_SEARCH_ENABLED = "is_saved_address_in_location_search_enabled"
 		const val DYNAMIC_SPLASH = "dynamic_splash"
+		const val SHOULD_USE_CUSTOM_EXO_DATA_SOURCE = "should_use_custom_exo_data_source"
+		const val MEDIA_SIZE_THRESHOLD_IN_KB = "media_size_threshold_in_kb"
 	}
 }

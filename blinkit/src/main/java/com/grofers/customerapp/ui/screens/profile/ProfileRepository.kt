@@ -20,7 +20,6 @@ import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.base.tracking.SnippetTrackingMeta
 import com.grofers.quickdelivery.ui.UniversalTransformer
-import com.grofers.quickdelivery.ui.widgets.CuratedDataHolder
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
@@ -29,7 +28,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-class ProfileRepository @Inject constructor(private val remoteConfigUtils: RemoteConfigUtils): BaseRepository<ProfileResponse, ProfileApi>(ProfileApi::class.java) {
+class ProfileRepository @Inject constructor(private val remoteConfigUtils: RemoteConfigUtils):
+	BaseRepository<ProfileResponse, ProfileApi>(ProfileApi::class.java) {
 
 	override suspend fun fetchPageDataFromApi(
 		apiParams: ApiParams?, forceRefresh: Boolean
@@ -41,7 +41,7 @@ class ProfileRepository @Inject constructor(private val remoteConfigUtils: Remot
 		Gson().fromJson(emptyJsonString, ProfileResponse::class.java)
 	}
 
-	override fun transformData(data: ProfileResponse): RvListHolder {
+	override suspend fun transformData(data: ProfileResponse): RvListHolder {
 		val transformItems: MutableList<UniversalRvData>? =
 			data.sideMenuData?.let { CurateProfileData().curateData(ProfileData.create(it, remoteConfigUtils)) }
 		if (ProfileBanner.referralProperties != null && LoginSignUpUtils.isUserLoggedIn()) {
@@ -49,7 +49,7 @@ class ProfileRepository @Inject constructor(private val remoteConfigUtils: Remot
 				0, getReferralBanner()
 			)
 		}
-		return CuratedDataHolder(transformItems ?: mutableListOf())
+		return RvListHolder(transformItems ?: mutableListOf())
 	}
 
 	private fun getEmptyProfileJsonFromAssets(): String {
