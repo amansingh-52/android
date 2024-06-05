@@ -2,7 +2,8 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"API Metrics"
+			"BlinkitTextView extends View",
+			"Frozen Frame optimization"
 		],
 		"FEED": [
 		],
@@ -13,14 +14,14 @@
 		"PDP": [
 		],
 		"CART": [
-			"Z Import Address",
-			"Add Support of linked offers in multiple-offer strip"
 		],
 		"POX": [
+			"Map View and Snippet optimization"
 		],
 		"PAAS": [
 		],
 		"OTHER": [
+			"Added support for endTimestamp in AppIcon"
 		]
 	}
 }
