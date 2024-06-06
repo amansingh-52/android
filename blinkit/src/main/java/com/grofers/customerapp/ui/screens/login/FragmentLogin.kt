@@ -75,6 +75,7 @@ import com.grofers.customerapp.ui.screens.login.utils.ControlFocusInsetsAnimatio
 import com.grofers.customerapp.ui.screens.login.utils.RootViewDeferringInsetsCallback
 import com.grofers.customerapp.ui.screens.login.utils.TranslateDeferringInsetsAnimationCallback
 import com.grofers.customerapp.ui.screens.login.utils.ZLoginUtil
+import com.grofers.customerapp.ui.screens.login.utils.ZOMATO_LOGIN_TAG
 import com.grofers.customerapp.ui.screens.support.utils.Constants.BLINKIT_IN_ZOMATO
 import com.grofers.customerapp.ui.screens.support.utils.Constants.CLIENT_ID
 import com.grofers.customerapp.ui.screens.support.utils.Constants.LIT_CLIENT_ID
@@ -110,6 +111,7 @@ import com.zomato.ui.atomiclib.utils.setTextData
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import payments.zomato.paymentkit.ui.setBottomMargin
+import timber.log.Timber
 
 class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener {
 
@@ -144,33 +146,42 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	private val zomatoConsentScreenLauncher =
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-			if (result.resultCode == Activity.RESULT_OK) {
-				result.data?.getStringExtra(TOKEN)?.takeIf { it.isNotBlank() }?.let {
-					loginVM?.verifyZlogin(it, null)
-				} ?: run {
+			try {
+				if (result.resultCode == Activity.RESULT_OK) {
+					result.data?.getStringExtra(TOKEN)?.takeIf { it.isNotBlank() }?.let {
+						loginVM?.verifyZlogin(it, null)
+					} ?: run {
+						loginVM?.setButtonLoader(false)
+						showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
+					}
+				} else if (result.resultCode == Activity.RESULT_CANCELED) {
 					loginVM?.setButtonLoader(false)
-					showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
 				}
-			} else if (result.resultCode == Activity.RESULT_CANCELED) {
+			} catch (t: Throwable) {
+				Timber.e(Throwable("${ZOMATO_LOGIN_TAG}: ${t.message}", t))
 				loginVM?.setButtonLoader(false)
 			}
 		}
 
 	private val zomatoLoginLauncher =
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-			hideProgressOverlay()
-			if (result.resultCode == Activity.RESULT_OK) {
-				result.data?.getStringExtra(TOKEN)?.takeIf { it.isNotBlank() }?.let {
-					detectLocation()
-					LoginSignUpUtils.zLoginEnabled = true
-					zToken = it
-					showZLoginView()
-					binding.zomatoLoginCard.shimmer.visibility = View.VISIBLE
-					fetchZDetails()
-				} ?: run {
-					showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
+			try {
+				if (result.resultCode == Activity.RESULT_OK) {
+					result.data?.getStringExtra(TOKEN)?.takeIf { it.isNotBlank() }?.let {
+						detectLocation()
+						LoginSignUpUtils.zLoginEnabled = true
+						zToken = it
+						showZLoginView()
+						binding.zomatoLoginCard.shimmer.visibility = View.VISIBLE
+						fetchZDetails()
+					} ?: run {
+						showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
+					}
+				} else {
+					setDefaultScreen()
 				}
-			} else {
+			} catch (t: Throwable) {
+				Timber.e(Throwable("${ZOMATO_LOGIN_TAG}: ${t.message}", t))
 				setDefaultScreen()
 			}
 		}
@@ -485,17 +496,23 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 			})
 		}
 		lifecycleScope.launch {
+			val onFalse = { hideProgressOverlay() }
 			zLoginUtil.canFetchZToken(context, onTrue = {
 				setupZLoginCard()
 				if (!LoginSignUpUtils.zLoginEnabled) {
 					if (clientId == null) {
 						clientId = getClientID(BLINKIT_IN_ZOMATO)
 					}
-					val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
-					intent.putExtra(HIDE_LOADER, true)
-					intent.putExtra(DISMISS_ON_ERROR, true)
-					intent.putExtra(CLIENT_ID, clientId)
-					zomatoLoginLauncher.launch(intent)
+					try {
+						val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
+						intent.putExtra(HIDE_LOADER, true)
+						intent.putExtra(DISMISS_ON_ERROR, true)
+						intent.putExtra(CLIENT_ID, clientId)
+						zomatoLoginLauncher.launch(intent)
+					} catch (t: Throwable) {
+						Timber.e(Throwable("${ZOMATO_LOGIN_TAG}: ${t.message}", t))
+						onFalse()
+					}
 				} else {
 					showZLoginView()
 					loginVM?.fetchUserDetailsLd?.value?.data?.userDetails?.let { setZDetails(it) }
@@ -508,9 +525,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 					}
 					hideProgressOverlay()
 				}
-			}, onFalse = {
-				hideProgressOverlay()
-			})
+			}, onFalse)
 		}
 	}
 
@@ -622,11 +637,15 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 		if (NetworkUtils.isNetworkAvailable(activity)) {
 			val clientId = getClientID(HostAppType.BLINKIT.type)
 			trackZLoginClicked(clientId)
-			val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
-			intent.putExtra(CLIENT_ID, clientId)
-			binding.clPhone.pbLoginButton.visibility = View.VISIBLE
-			loginVM?.setShowLoaderValue(true)
-			zomatoConsentScreenLauncher.launch(intent)
+			try {
+				val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
+				intent.putExtra(CLIENT_ID, clientId)
+				binding.clPhone.pbLoginButton.visibility = View.VISIBLE
+				loginVM?.setShowLoaderValue(true)
+				zomatoConsentScreenLauncher.launch(intent)
+			} catch (t: Throwable) {
+				Timber.e(Throwable("${ZOMATO_LOGIN_TAG}: ${t.message}", t))
+			}
 		} else {
 			showGrofersToast(ResourceUtils.getString(R.string.emptycases_no_internet))
 		}
