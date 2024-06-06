@@ -165,6 +165,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	private val zomatoLoginLauncher =
 		registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+			hideProgressOverlay()
 			try {
 				if (result.resultCode == Activity.RESULT_OK) {
 					result.data?.getStringExtra(TOKEN)?.takeIf { it.isNotBlank() }?.let {
