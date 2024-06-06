@@ -25,6 +25,8 @@ import java.lang.ref.WeakReference
 
 private const val CAN_LOGIN_WITH_ZOMATO_CACHE_TIMEOUT = 6000
 
+const val ZOMATO_LOGIN_TAG = "ZOMATO_LOGIN"
+
 class ZLoginUtil(isLoginWithZEnabled: Boolean): Closeable {
 
 	private var isLoginWithZEnabled: Boolean
@@ -68,8 +70,14 @@ class ZLoginUtil(isLoginWithZEnabled: Boolean): Closeable {
 			return@coroutineScope
 		}
 
-		val canLogin = LoginSignUpUtils.zLoginEnabled || (isLoginWithZEnabled && canLoginWithZomato(context))
-		canLogin.ternary(onTrue, onFalse)
+		try {
+			val canLogin = LoginSignUpUtils.zLoginEnabled || (isLoginWithZEnabled && canLoginWithZomato(context))
+			canLogin.ternary(onTrue, onFalse)
+		} catch (t: Throwable) {
+			Timber.e(Throwable("${ZOMATO_LOGIN_TAG}: ${t.message}", t))
+			Timber.tag(ZOMATO_LOGIN_TAG).e(t)
+			onFalse()
+		}
 	}
 
 	private suspend fun canLoginWithZomato(context: Context): Boolean = mutex.withLock {
