@@ -40,7 +40,7 @@ object SSIDLocationUtils {
 		null
 	}
 
-	private fun shouldUseWifiBasedLocationCaching(): Boolean = DeviceDetails.isConnectionMetered()
+	private fun shouldUseWifiBasedLocationCaching(): Boolean = DeviceDetails.isConnectionMetered().not()
 
 	suspend fun fetchCachedLocationIfPresent(onComplete: (locationFromSSID: Location?) -> Unit) {
 		onComplete(getLocationIfPresent())
