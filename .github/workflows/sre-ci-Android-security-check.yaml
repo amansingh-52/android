@@ -10,7 +10,7 @@ jobs:
     permissions:
       id-token: write # read is not supported
       contents: read
-    runs-on: [self-hosted, stage-runners-canary-long-running]
+    runs-on: blinkit-ci-action-runner-default
     timeout-minutes: 30
     env:
       TRUFFLEHOG_BASE: ${{ github.event.pull_request.base.sha }}
