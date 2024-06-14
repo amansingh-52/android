@@ -7,7 +7,7 @@ import androidx.annotation.IntDef
  * Copyright (c) 2022 Blinkit. All rights reserved.
  */
 @IntDef(
-	OverlayType.NONE, OverlayType.NO_CONTENT_VIEW, OverlayType.PROGRESS_VIEW, OverlayType.SHIMMER_VIEW
+	OverlayType.NONE, OverlayType.NO_CONTENT_VIEW, OverlayType.PROGRESS_VIEW, OverlayType.SHIMMER_VIEW, OverlayType.LOTTIE_VIEW
 )
 @Retention(AnnotationRetention.SOURCE)
 annotation class OverlayType {
@@ -18,5 +18,6 @@ annotation class OverlayType {
 		const val NO_CONTENT_VIEW = 1
 		const val PROGRESS_VIEW = 2
 		const val SHIMMER_VIEW = 3
+		const val LOTTIE_VIEW = 4
 	}
 }

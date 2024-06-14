@@ -476,9 +476,10 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 					binding.nitroOverlay.apply {
 						visibility = View.VISIBLE
 						setItem(NitroOverlayData().apply {
-							overlayType = OverlayType.PROGRESS_VIEW
+							overlayType = OverlayType.SHIMMER_VIEW
 							overlaySizeType = OverlaySizeType.FULL_SCREEN
 							progressBarSizeType = ProgressBarSizeType.DEFAULT
+							shimmerLayoutID = R.layout.default_shimmer
 							backgroundColor = ResourceUtils.getColor(R.color.color_transparent)
 							ncvData = NoContentViewData(bgColor = ResourceUtils.getColor(R.color.color_transparent))
 						})

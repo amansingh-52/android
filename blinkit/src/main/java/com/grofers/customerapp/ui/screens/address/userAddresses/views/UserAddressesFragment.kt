@@ -77,7 +77,7 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 		)[UserAddressesViewModel::class.java]
 	}
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
 		setUpRecyclerView()
 		initObservers()
 		viewModel.fetchUserAddresses()
@@ -154,9 +154,10 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 					binding.nitroOverlay.apply {
 						visibility = View.VISIBLE
 						setItem(NitroOverlayData().apply {
-							overlayType = OverlayType.PROGRESS_VIEW
+							overlayType = OverlayType.SHIMMER_VIEW
 							overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
 							progressBarSizeType = ProgressBarSizeType.DEFAULT
+							shimmerLayoutID = R.layout.default_shimmer
 						})
 					}
 				}

@@ -29,6 +29,7 @@ import com.blinkit.base.core.application.processobserver.AppStateListenersManage
 import com.blinkit.base.utility.constants.MediaType
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
+import com.blinkit.blinkitCommonsKit.base.action.interfaces.TransitionProvider
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.performance.droiddex.DeviceClassificationType
 import com.blinkit.blinkitCommonsKit.base.performance.droiddex.getDeviceClassificationCount
@@ -517,9 +518,9 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 				}
 			}
 
-			override fun handleDeeplink(context: Context?, deeplink: String?, extraParams: Map<String, Any>?) {
+			override fun handleDeeplink(context: Context?, deeplink: String?, extraParams: Map<String, Any>?, transitionProvider: TransitionProvider?) {
 				safeLet(context, deeplink) { ctx, link ->
-					DeeplinkHelper.handleDeeplinkActionData(ctx, link, extraParams)
+					DeeplinkHelper.handleDeeplinkActionData(ctx, link, extraParams, transitionProvider)
 				}
 			}
 
@@ -573,15 +574,13 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 				.toString()
 		}
 
-		HostAppHelper.setHostAppConstants(
-			HostAppConstants(
-				HostAppType.BLINKIT,
-				HostAppFlavor.getHostAppFlavor(BuildConfig.FLAVOR),
-				getClientRequestKey(),
-				AppVersion(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME),
-				AppVersion(BuildConfig.RN_BUNDLE_VERSION_CODE, BuildConfig.RN_BUNDLE_VERSION_NAME),
-				BuildConfig.VERSION_CODE_API
-			)
+		HostAppHelper.hostAppConstants = HostAppConstants(
+			HostAppType.BLINKIT,
+			HostAppFlavor.getHostAppFlavor(BuildConfig.FLAVOR),
+			getClientRequestKey(),
+			AppVersion(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME),
+			AppVersion(BuildConfig.RN_BUNDLE_VERSION_CODE, BuildConfig.RN_BUNDLE_VERSION_NAME),
+			BuildConfig.VERSION_CODE_API
 		)
 	}
 

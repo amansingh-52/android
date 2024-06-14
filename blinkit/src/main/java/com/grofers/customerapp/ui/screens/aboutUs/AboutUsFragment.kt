@@ -24,7 +24,7 @@ class AboutUsFragment: BaseToolbarFragment<FragmentAboutUsBinding>() {
 	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentAboutUsBinding
 		get() = FragmentAboutUsBinding::inflate
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
 		binding.titleAboutUs.text = getString(R.string.title_aboutUs)
 
 		HostAppHelper.getAppVersion()?.name?.let {

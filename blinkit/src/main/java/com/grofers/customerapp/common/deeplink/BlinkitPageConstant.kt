@@ -1,5 +1,6 @@
 package com.grofers.customerapp.common.deeplink
 
+import com.blinkit.blinkitCommonsKit.utils.DeeplinkRoutes
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 
 /**
@@ -8,7 +9,7 @@ import com.blinkit.blinkitCommonsKit.utils.PageConstant
 
 object BlinkitPageConstant {
 
-	const val GROCERY = PageConstant.GROCERY
+	const val GROCERY = DeeplinkRoutes.GROCERY
 	const val LOGIN = PageConstant.LOGIN
 	const val WALLET = PageConstant.WALLET
 	const val NOTIFICATION_PREFERENCES = PageConstant.NOTIFICATION_PREFERENCES

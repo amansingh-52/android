@@ -8,6 +8,7 @@ import android.os.Bundle
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
+import com.blinkit.blinkitCommonsKit.base.action.interfaces.TransitionProvider
 import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
 import com.blinkit.blinkitCommonsKit.models.base.IntentDataProvider
 import com.blinkit.blinkitCommonsKit.models.base.QDBaseModel
@@ -38,7 +39,7 @@ private const val DEGRADED_DEEPLINK_QUERY_PARAM = "direct_link"
 object DeeplinkHelper {
 
 	fun handleDeeplinkActionData(
-		context: Context, deeplink: String, extraParams: Map<String, Any>? = null
+		context: Context, deeplink: String, extraParams: Map<String, Any>? = null, transitionProvider: TransitionProvider? = null
 	): Boolean = BlinkitModelFetcher.getCustomIntent(context, deeplink)?.let {
 		QDDeeplinkHelper.onDeepLinkSupported(context, deeplink, extraParams) {
 			fireDeeplink(context, customIntent = it)
@@ -47,7 +48,7 @@ object DeeplinkHelper {
 		QDDeeplinkHelper.onDeepLinkSupported(context, deeplink, extraParams) {
 			fireDeeplink(context, model = it)
 		}
-	} ?: QuickDeliveryLib.handleDeeplink(context, deeplink)
+	} ?: QuickDeliveryLib.handleDeeplink(context, deeplink, transitionProvider)
 
 	fun handleDeeplinkPostLogin() {
 		safeLet(
