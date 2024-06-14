@@ -491,9 +491,10 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 		binding.nitroOverlay.apply {
 			visibility = View.VISIBLE
 			setItem(NitroOverlayData().apply {
-				overlayType = OverlayType.PROGRESS_VIEW
+				overlayType = OverlayType.SHIMMER_VIEW
 				overlaySizeType = OverlaySizeType.FULL_SCREEN_NO_BOUNDS
 				progressBarSizeType = ProgressBarSizeType.DEFAULT
+				shimmerLayoutID = R.layout.default_shimmer
 			})
 		}
 		lifecycleScope.launch {
@@ -748,7 +749,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 		const val DISMISS_ON_ERROR = "dismiss_on_error"
 	}
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
 		setupView()
 		setupViewModel()
 		setupListener()

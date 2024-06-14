@@ -210,7 +210,7 @@ class CurateProfileData { companion object {
 				)
 			), ActionItemData(
 				actionData = UpdatePartialSnippetData(
-					UpdaterDataType.UPDATE_VIEW_VISIBILITY, UpdateViewVisibilityData(
+					UpdaterDataType.UPDATE_VIEW_VISIBILITY, updaterData = UpdateViewVisibilityData(
 						Visibility.GONE, ViewType.LEFT_IMAGE_TAG, ProfileFragment.COLLECTED_COUPONS
 					)
 				)

@@ -8,18 +8,11 @@ import androidx.lifecycle.lifecycleScope
 import com.blinkit.analytics.Analytics
 import com.blinkit.analytics.jumbo.tables.devlogging.DevLoggingEvent
 import com.blinkit.blinkitCommonsKit.models.ApiParams
-import com.blinkit.blinkitCommonsKit.models.base.QDBottomSheetModel
-import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
-import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
-import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.commonWidgetizedUiKit.constants.CwConstants.Api
 import com.blinkit.commonWidgetizedUiKit.ui.view.fragment.CwFragment
 import com.grofers.blinkitanalytics.events.models.EventConstants.Value
-import com.grofers.customerapp.common.deeplink.BlinkitModelFetcher
 import com.grofers.customerapp.ui.screens.home.HomeActivity
-import com.grofers.quickdelivery.common.deeplink.QDModelFetcher
-import com.grofers.quickdelivery.init.QuickDeliveryLib
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -39,7 +32,7 @@ internal class FeedSetupHelper(private val homeActivity: FragmentActivity, priva
 		feedSetupJob = (feedSetupJob ?: CompletableDeferred()).also { it.start() }
 
 		//  setup feed if non degraded session or no deeplink to process and return
-		if (shouldOpenFeed(getProcessedDeeplink) || forceSetup) {
+		if (DegradedModeUtil.isDisabled(homeActivity, getProcessedDeeplink) || forceSetup) {
 			openFeed(configCallHelper, containerId)
 			return
 		}
@@ -50,14 +43,23 @@ internal class FeedSetupHelper(private val homeActivity: FragmentActivity, priva
 		addObserverToOpenFeedOnResume(configCallHelper, getProcessedDeeplink)
 	}
 
+	fun resetSetupJob() {
+		feedSetupJob?.cancel()
+		feedSetupJob = null
+	}
+
 	private fun addObserverToOpenFeedOnResume(configCallHelper: ConfigCallHelper, processedDeeplink: () -> String?) {
 		// set up fallback that checks after a delay if activity is still in resumed state then call setup feed
 		val fallBackJob = feedSetupFallback(configCallHelper, containerId)
 
 		val observer = object: LifecycleEventObserver {
 			override fun onStateChanged(owner: LifecycleOwner, event: Lifecycle.Event) {
-				if (event == Lifecycle.Event.ON_RESUME && shouldOpenFeed(processedDeeplink)) {
+				if (DegradedModeUtil.isDisabled(
+						homeActivity, processedDeeplink
+					) && event == Lifecycle.Event.ON_RESUME
+				) {
 					fallBackJob.cancel()
+
 					openFeed(configCallHelper, containerId)
 					lifecycle.removeObserver(this)
 				}
@@ -91,7 +93,7 @@ internal class FeedSetupHelper(private val homeActivity: FragmentActivity, priva
 
 	private fun feedSetupFallback(configCallHelper: ConfigCallHelper, containerId: Int) =
 		homeActivity.lifecycleScope.launch {
-			delay(5000)
+			delay(DegradedModeUtil.DEGRADED_MODE_FALLBACK_INTERVAL)
 
 			if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
 				Analytics.JUMBO.trackEvent {
@@ -100,18 +102,4 @@ internal class FeedSetupHelper(private val homeActivity: FragmentActivity, priva
 				openFeed(configCallHelper, containerId)
 			}
 		}
-
-	private fun shouldOpenFeed(processedDeeplink: () -> String?): Boolean =
-		QuickDeliveryLib.quickDeliverySDKCallback.isDegradedAppLaunch().not() || processedDeeplink()?.let {
-			val model = BlinkitModelFetcher.getModel(it, null) ?: QDModelFetcher.getModel(it, null, null)
-
-			val isDeeplinkTargetActivityTransparent =
-				safeLet(homeActivity, (model as? QDPageModel)?.clazz) { context, clazz ->
-					CommonUtils.isActivityTransparent(context, clazz)
-				} ?: false
-
-			val isHomePageLandingDeeplink = model is QDBottomSheetModel || isDeeplinkTargetActivityTransparent
-
-			isHomePageLandingDeeplink
-		} ?: true
 }

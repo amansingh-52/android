@@ -59,7 +59,7 @@ class WalletFragment: BaseToolbarFragment<FragmentWalletBinding>() {
 		)
 	}
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
 		initViews()
 		initObserver()
 	}

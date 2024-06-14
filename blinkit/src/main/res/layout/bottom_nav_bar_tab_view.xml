@@ -1,57 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
-<merge
-	xmlns:android="http://schemas.android.com/apk/res/android"
+<merge xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="wrap_content"
-	tools:orientation="vertical"
 	tools:parentTag="androidx.constraintlayout.widget.ConstraintLayout">
 
-	<LinearLayout
-		android:id="@+id/icon_container"
-		android:layout_width="wrap_content"
-		android:layout_height="@dimen/size_26"
-		android:layout_marginTop="14dp"
-		android:layout_marginBottom="@dimen/sushi_spacing_nano"
-		android:gravity="center_horizontal|top"
-		android:orientation="vertical"
-		app:layout_constraintBottom_toTopOf="@id/text_view"
+	<com.blinkit.blinkitCommonsKit.ui.customviews.viewstub.blinkittext.BlinkitIconViewStub
+		android:id="@+id/icon"
+		android:layout_width="@dimen/size_24"
+		android:layout_height="@dimen/size_24"
+		android:layout_marginTop="@dimen/dimen_14"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toTopOf="parent">
+		app:layout_constraintTop_toTopOf="parent"/>
 
-		<com.zomato.ui.atomiclib.atom.ZRoundedImageView
-			android:id="@+id/icon"
-			android:layout_width="@dimen/size_26"
-			android:layout_height="@dimen/size_26"
-			android:textAlignment="center"
-			android:textColor="@color/sushi_avacado_700"
-			android:textSize="@dimen/size_26"
-			tools:text="@string/icon_home_line"/>
+	<com.blinkit.blinkitCommonsKit.ui.customviews.BShapeableImageView
+		android:id="@+id/image"
+		android:layout_width="@dimen/size_24"
+		android:layout_height="@dimen/size_24"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="parent"/>
 
-		<com.zomato.ui.atomiclib.animation.ZLottieAnimationView
-			android:id="@+id/lottie"
-			android:layout_width="@dimen/size_26"
-			android:layout_height="@dimen/size_26"
-			app:lottie_repeatMode="restart"/>
+	<com.zomato.ui.atomiclib.animation.ZLottieAnimationView
+		android:id="@+id/lottie"
+		android:layout_width="@dimen/size_24"
+		android:layout_height="@dimen/size_24"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"
+		app:layout_constraintTop_toTopOf="parent"/>
 
-	</LinearLayout>
+	<androidx.constraintlayout.widget.Barrier
+		android:id="@+id/top_barrier"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		app:barrierDirection="bottom"
+		app:constraint_referenced_ids="image,icon,lottie"/>
 
-	<com.zomato.ui.atomiclib.atom.ZTextView
+	<com.blinkit.base.core.customviews.textview.BlinkitTextView
 		android:id="@+id/name"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:layout_marginBottom="@dimen/sushi_spacing_macro"
-		android:ellipsize="end"
-		android:lineHeight="@dimen/sushi_spacing_extra"
-		android:maxLines="1"
-		android:textColor="?android:attr/textColorPrimary"
-		app:layout_constraintBottom_toBottomOf="parent"
+		android:layout_marginTop="@dimen/sushi_spacing_nano"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@id/icon_container"
-		app:textViewType="MEDIUM_200"
+		app:layout_constraintTop_toBottomOf="@+id/top_barrier"
 		tools:text="Home"/>
 
 </merge>

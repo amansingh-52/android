@@ -8,6 +8,8 @@ import android.graphics.Color
 import android.location.Location
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.text.TextUtils
 import android.view.LayoutInflater
 import android.view.View
@@ -16,11 +18,15 @@ import androidx.activity.viewModels
 import androidx.fragment.app.DialogFragment
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.RecyclerView
+import androidx.recyclerview.widget.RecyclerView.LayoutManager
 import com.appsflyer.AppsFlyerLib
 import com.appsflyer.deeplink.DeepLink
 import com.appsflyer.deeplink.DeepLinkResult
 import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
 import com.blinkit.appupdate.core.interfaces.AppUpdateListener
+import com.blinkit.base.core.customviews.textview.BlinkitIconView
+import com.blinkit.blinkitCommonsKit.actions.PageLevelActionValidator
 import com.blinkit.blinkitCommonsKit.base.DialogLifecycleObserver
 import com.blinkit.blinkitCommonsKit.base.ILoadingStateNotifier
 import com.blinkit.blinkitCommonsKit.base.Provider
@@ -51,12 +57,16 @@ import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.store.volatileData.modifiers.OneTimeIdentifierModifier
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper.ViewCacheHelperData
-import com.blinkit.blinkitCommonsKit.ui.cache.helpers.CartStripV2CacheHelper
-import com.blinkit.blinkitCommonsKit.ui.cache.helpers.HeaderCacheHelper
-import com.blinkit.blinkitCommonsKit.ui.cache.helpers.ProductCardTypeUnboundedCacheHelper
+import com.blinkit.blinkitCommonsKit.ui.cache.helpers.CartStripViewCacheWrapper
+import com.blinkit.blinkitCommonsKit.ui.cache.helpers.HeaderLiteCacheHelper
+import com.blinkit.blinkitCommonsKit.ui.cache.helpers.ProductUnboundedCardCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.helpers.PromiseTimeCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.cache.helpers.SearchBarCacheHelper
+import com.blinkit.blinkitCommonsKit.ui.cache.helpers.TopGroupImageSnippetCacheHelper
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
+import com.blinkit.blinkitCommonsKit.ui.customviews.stickyoverlay.interfaces.IBottomContainer
+import com.blinkit.blinkitCommonsKit.ui.customviews.stickyoverlay.interfaces.TranslateData
+import com.blinkit.blinkitCommonsKit.ui.customviews.viewstub.image.ZLottieAnimationViewStub
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
@@ -73,6 +83,7 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.doForAllStartedStateFragme
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.getSerializable
 import com.blinkit.blinkitCommonsKit.utils.extensions.hideStatusAndNavigationBars
+import com.blinkit.blinkitCommonsKit.utils.extensions.removeAllFragments
 import com.blinkit.blinkitCommonsKit.utils.extensions.showStatusAndNavigationBars
 import com.blinkit.blinkitCommonsKit.utils.helpers.OverlayMediaHandler
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
@@ -81,7 +92,10 @@ import com.blinkit.blinkitCommonsKit.utils.permissions.BasePermissionRequester
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.CwToolbarConfig
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.style.CwToolbarStyle
 import com.blinkit.commonWidgetizedUiKit.models.page.response.success.pagelevel.toolbar.style.constants.ToolbarType
+import com.blinkit.commonWidgetizedUiKit.ui.repository.cache.modifiers.CwCacheModifier
 import com.blinkit.commonWidgetizedUiKit.ui.view.interfaces.PageIdProvider
+import com.blinkit.commonWidgetizedUiKit.ui.view.interfaces.PageLevelActionValidatorProvider
+import com.blinkit.commonWidgetizedUiKit.ui.view.interfaces.RecyclerViewScrollListener
 import com.blinkit.commonWidgetizedUiKit.ui.view.pagelevel.interfaces.ICwPageLevelComponents
 import com.blinkit.commonWidgetizedUiKit.ui.view.pagelevel.toolbar.extensions.setStatusBarType
 import com.blinkit.commonWidgetizedUiKit.utils.getPageNameFromUrl
@@ -122,6 +136,11 @@ import com.grofers.customerapp.ui.aerobar.v2.interfaces.AeroBarCommunicatorV2
 import com.grofers.customerapp.ui.aerobar.v2.interfaces.AeroBarObservableV2
 import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarData
 import com.grofers.customerapp.ui.aerobar.v2.models.ConfigData
+import com.grofers.customerapp.ui.bottomnavbar.BottomNavBar
+import com.grofers.customerapp.ui.bottomnavbar.BottomNavWrapper
+import com.grofers.customerapp.ui.bottomnavbar.IBottomNavWrapperCommunicator
+import com.grofers.customerapp.ui.bottomnavbar.indicators.BottomNavBarIndicator
+import com.grofers.customerapp.ui.bottomnavbar.onboarding.BottomNavigationOnBoardingHandler.BottomNavigationOnBoardingElements
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
@@ -159,6 +178,9 @@ import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.config.constants.FetchConfigState.APP_LAUNCH_WITH_ONBOARDING_LOGIN
 import com.grofers.quickdelivery.config.constants.FetchConfigState.AUTO_SELECT_NEAREST_ADDRESS
 import com.grofers.quickdelivery.config.models.PrimaryCallRequestModel
+import com.grofers.quickdelivery.config.response.BottomNavConfigData
+import com.grofers.quickdelivery.config.response.OnBoardingConfig
+import com.grofers.quickdelivery.config.response.OnBoardingData
 import com.grofers.quickdelivery.config.response.PrimaryConfigResponse
 import com.grofers.quickdelivery.config.response.SecondaryConfigResponse
 import com.grofers.quickdelivery.init.QuickDeliveryLib
@@ -181,6 +203,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import timber.log.Timber
+import java.lang.ref.WeakReference
 import java.util.UUID
 import javax.inject.Inject
 
@@ -190,7 +213,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	GenericActionsCallback, SplashUtils.Listener, IPermissionRequestHandler, PageRenderingLifecycleCallback,
 	ICwPageLevelComponents, PageIdProvider, ILoadingStateNotifier, AppUpdateListener by InAppUpdateAnalyticsHelper(),
 	BackPressPropagator, AeroBarApiDataCommunicatorV2, AeroBarCommunicatorV2, AeroBarObservableV2,
-	DialogLifecycleObserver, IOverlayMediaHandler by OverlayMediaHandler(), ConfigCallsHandler {
+	DialogLifecycleObserver, IOverlayMediaHandler by OverlayMediaHandler(), ConfigCallsHandler,
+	RecyclerViewScrollListener, IBottomContainer, IBottomNavWrapperCommunicator, BottomNavigationOnBoardingElements,
+	PageLevelActionValidatorProvider {
 
 	@Inject
 	lateinit var inAppUpdateUtils: InAppUpdateUtils
@@ -199,6 +224,29 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	lateinit var splashUtils: SplashUtils
 
 	override val pageId: Int = UUID.randomUUID().toString().hashCode()
+
+	override val crossIconView: BlinkitIconView
+		get() = binding.onBoardingCrossIcon
+
+	override val onBoardingView: ZLottieAnimationViewStub
+		get() = binding.onBoardingIv
+
+	override val indicator: BottomNavBarIndicator
+		get() = binding.bottomNavBarIndicator
+
+	override val navigationBar: BottomNavBar
+		get() = binding.bottomNavBar
+
+	override val backdropView: View
+		get() = binding.onboardingViewBackdrop
+
+	override val onBoardingConfig: OnBoardingConfig?
+		get() = ConfigCall.primaryConfigFlow.value?.response?.bottomBarConfig?.onBoardingConfig
+
+	override val itemsOnBoardingList: List<OnBoardingData>?
+		get() = ConfigCall.primaryConfigFlow.value?.response?.bottomBarConfig?.tabs?.mapNotNull {
+			it.config?.onBoarding?.apply { id = it.id ?: "" }
+		}?.filter { it.id.isBlank().not() }
 
 	private var aeroBarApiDataCommunicatorV2: AeroBarApiDataCommunicatorV2? = null
 	private var selectedAddress: Address? = null
@@ -216,6 +264,11 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private var updateAerobarVisibilityActionPending: Boolean = false
 	private var intentDeeplink: String? = null
 	private var processedDeeplink: String? = null
+	private val isAerobarShown: Boolean
+		get() = bottomNavWrapper.getCurrentSelectedTab()?.config?.shouldShowAerobar != false && isAerobarAvailable
+
+	private val bottomNavConfigData: BottomNavConfigData?
+		get() = ConfigCall.primaryConfigResponse?.bottomBarConfig
 
 	private val homeViewModel by viewModels<HomeViewModel>()
 
@@ -223,13 +276,25 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 	private val configCallHelper by lazy { ConfigCallHelper(this, homeViewModel) }
 
+	private val bottomNavWrapper by lazy {
+		BottomNavWrapper(
+			WeakReference(this),
+			binding.viewPager,
+			binding.bottomNavBarContainer,
+			binding.bottomNavBar,
+			binding.bottomNavBarIndicator,
+			listOf(binding.aerobarContainer)
+		)
+	}
+
 	private val viewCacheDataList by lazy {
 		listOf(
 			ViewCacheHelperData(PromiseTimeCacheHelper(), 1, 1),
 			ViewCacheHelperData(SearchBarCacheHelper(), 2, 2),
-			ViewCacheHelperData(CartStripV2CacheHelper(), 1, 1),
-			ViewCacheHelperData(ProductCardTypeUnboundedCacheHelper(), 9, 15),
-			ViewCacheHelperData(HeaderCacheHelper(), 5, 8),
+			CartStripViewCacheWrapper().get(),
+			ProductUnboundedCardCacheHelper().get(),
+			ViewCacheHelperData(TopGroupImageSnippetCacheHelper(), 3, 6),
+			ViewCacheHelperData(HeaderLiteCacheHelper(), 4, 6),
 		)
 	}
 
@@ -272,9 +337,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		registerReceivers()
 		setUpViews()
 		try {
-			GlobalAppStore.getStore().addOwnerScopedStateModifier(
-				this, OneTimeIdentifierModifier()
-			)
+			GlobalAppStore.getStore().addOwnerScopedStateModifier(this, OneTimeIdentifierModifier())
+			GlobalAppStore.getStore().addOwnerScopedStateModifier(this, CwCacheModifier(pageId))
 		} catch (e: Exception) {
 			Timber.e(e)
 		}
@@ -403,14 +467,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		HomeAerobarHelper.refreshAerobars(this, homeViewModel)
 	}
 
-	private fun handleAppsFlyerDeferredDeeplink(deepLinkObj: DeepLink): String? {
-		val deeplinkValue1 = deepLinkObj.getStringValue(CommonLib.DEEPLINK_SUB_1)
-		if (deeplinkValue1 != null) {
-			return deepLinkObj.deepLinkValue?.replace(CommonLib.DEEPLINK_SUB_1, deeplinkValue1)
-		}
-		return deepLinkObj.deepLinkValue
-	}
-
 	override fun onRestart() {
 		super.onRestart()
 		splashUtils.stopSplash(lifecycleScope, binding.splash, isFeedShown)
@@ -467,7 +523,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 					} else if (isFeedShown) {
 						handleNativeDeeplink()
 					} else {
-						GlobalAppStore.getStore().dispatch(AppsFlyerDeeplinkAction.SetDeeplink(deeplink ?: ""))
+						GlobalAppStore.getStore().dispatch(AppsFlyerDeeplinkAction.SetDeeplink(deeplink))
 					}
 				}
 			} catch (e: Exception) {
@@ -482,11 +538,10 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private fun requiresCustomHandling(deeplink: String?): Boolean {
 		// referral link
 		val uri = Uri.parse(deeplink)
-		val queryParameters = uri.queryParameterNames.map {
-			Pair(it, uri.getQueryParameterSafely(it) as Any?)
-		}.toMap()
-		if (queryParameters[CommonLib.CUSTOM_HANDLING] == "true") return true
-		return false
+		val queryParameters = uri.queryParameterNames.associateWith {
+			uri.getQueryParameterSafely(it)
+		}
+		return queryParameters[CommonLib.CUSTOM_HANDLING] == "true"
 	}
 
 	override fun setIntent(newIntent: Intent?) {
@@ -526,8 +581,23 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private fun handleNativeDeeplink() {
 		if (isInStartedState() && LocationHelper.isPreviousLatLonPresent()) {
 			GlobalAppStore.getStore().dispatch(AppsFlyerDeeplinkAction.ClearState)
-			val isDeeplinkHandled = DeeplinkHelper.openAppStartDeeplink(this, processedDeeplink, remoteConfigUtils)
-			feedSetupHelper.setupFeed(isDeeplinkHandled.not(), configCallHelper) { processedDeeplink }
+
+			when {
+				bottomNavConfigData?.isValidToShow() == true -> {
+					val isHandledOnBottomNav = bottomNavWrapper.handleDeeplink(processedDeeplink)
+					if (!isHandledOnBottomNav) {
+						val isDeeplinkHandled =
+							DeeplinkHelper.openAppStartDeeplink(this, processedDeeplink, remoteConfigUtils)
+						bottomNavWrapper.handleDegradedModePostDeeplink(isDeeplinkHandled)
+					}
+				}
+				else -> {
+					val isDeeplinkHandled =
+						DeeplinkHelper.openAppStartDeeplink(this, processedDeeplink, remoteConfigUtils)
+					feedSetupHelper.setupFeed(isDeeplinkHandled.not(), configCallHelper) { processedDeeplink }
+				}
+			}
+
 			resetDeeplink()
 		}
 	}
@@ -544,6 +614,37 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private fun refreshConfig(fetchConfigState: FetchConfigState) {
 		resetDeeplink()
 		configCallHelper.fetchConfigAndPages(fetchConfigState)
+		bottomNavWrapper.fallbackToDefault()
+	}
+
+	override fun onBottomNavShown(animate: Boolean) {
+		homeViewModel.onBottomBarViewStateChange(
+			TranslateData(
+				animate, -getBottomStickyTotalHeight(), BottomNavWrapper.BOTTOM_NAV_TRANSLATION_DURATION
+			)
+		)
+	}
+
+	override fun onBottomNavHidden(animate: Boolean) {
+		homeViewModel.onBottomBarViewStateChange(
+			TranslateData(
+				animate,
+				-getBottomStickyTotalHeight(excludeBottomNav = true),
+				BottomNavWrapper.BOTTOM_NAV_TRANSLATION_DURATION
+			)
+		)
+	}
+
+	override fun onBottomNavTabSelected(position: Int?) {
+		lifecycleScope.launchWhenResumed {
+			handleAerobarVisibility()
+		}
+	}
+
+	override fun getProcessedDeeplink(): String? = processedDeeplink
+
+	override fun onBottomNavViewPagerSetupComplete() {
+		configCallHelper.makePrefetchPagesCallsIfAppLaunchedInDegradedMode()
 	}
 
 	private fun setUpViews() {
@@ -567,6 +668,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				)
 			}
 		}
+
 		homeViewModel.shimmerBgVisibility.observe(this) { showShimmer ->
 			when (entrySource) {
 				LoginEntrySource.APP_LAUNCH -> {
@@ -581,7 +683,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		homeViewModel.showAerobarEvent.observe(this) {
 			it?.let {
 				if (it.first) {
-					AeroBarHelper.showAeroBar(this, it.second, this)
+					AeroBarHelper.showAeroBar(this, it.second)
 				} else {
 					AeroBarHelper.hideAerobar(this)
 				}
@@ -807,7 +909,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun redirectToHome(primaryCallSuccessData: PrimaryCallRequestModel.Success) {
-
 		val response = primaryCallSuccessData.response
 		val configState = primaryCallSuccessData.fetchConfigState
 
@@ -816,6 +917,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		setupFeedOrRefreshApp(configState)
 		HomeAerobarHelper.setupAerobar(this, response)
 		fetchReferralActions()
+
 		// Please don't change the order of checkForUpdates & handleNativeDeeplink
 		checkForUpdates(response)
 		handleNativeDeeplink()
@@ -824,11 +926,30 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 	private fun setupFeedOrRefreshApp(fetchConfigState: FetchConfigState) {
 		binding.shimmerBackground.visibility = View.GONE
+		val bottomBarConfigData = ConfigCall.primaryConfigResponse?.bottomBarConfig
 
-		if (supportFragmentManager.findFragmentByTag(TAG_FEED_FRAGMENT) == null && feedSetupHelper.feedSetupJob == null) feedSetupHelper.setupFeed(
-			configCallHelper = configCallHelper
-		) { processedDeeplink }
-		else homeViewModel.triggerAppRefresh(fetchConfigState)
+		when {
+			// Show BottomNav and SetupViewPager
+			bottomBarConfigData?.isValidToShow() == true && bottomBarConfigData.tabs?.hashCode() != bottomNavWrapper.currentData?.tabs?.hashCode() -> {
+				bottomNavWrapper.invalidate()
+				showLoader(fetchConfigState)
+				supportFragmentManager.removeAllFragments()
+				homeViewModel.triggerAppRefresh(fetchConfigState)
+				bottomNavWrapper.setupWithViewPager(bottomBarConfigData)
+				feedSetupHelper.resetSetupJob()
+			}
+
+			// Hide BottomNav and ViewPager But Show Feed Fragment
+			supportFragmentManager.findFragmentByTag(TAG_FEED_FRAGMENT) == null && feedSetupHelper.feedSetupJob == null && bottomBarConfigData?.isValidToShow() != true -> {
+				bottomNavWrapper.invalidate()
+				supportFragmentManager.removeAllFragments()
+				feedSetupHelper.setupFeed(configCallHelper = configCallHelper) { processedDeeplink }
+			}
+
+			else -> {
+				homeViewModel.triggerAppRefresh(fetchConfigState)
+			}
+		}
 	}
 
 	private fun checkAndShowSearchAddressBottomSheet(
@@ -991,20 +1112,49 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	override fun onAeroBarShown() {
+		if (isAerobarAvailable) return
+
 		isAerobarAvailable = true
 		homeViewModel.onAeroBarShown()
 		updateAerobarVisibilityActionPending = true
-		if (isInResumedState()) {
-			binding.aerobarContainer.visibleGoneIf(true)
+		if (isInStartedState()) {
+			handleAerobarVisibility()
 			updateAerobarVisibilityActionPending = false
 		}
 	}
 
 	override fun onAeroBarHidden() {
+		if (!isAerobarAvailable) return
+
 		isAerobarAvailable = false
 		homeViewModel.onAeroBarHidden()
-		if (isInResumedState()) {
-			binding.aerobarContainer.visibility = View.GONE
+		if (isInStartedState()) {
+			handleAerobarVisibility()
+		}
+	}
+
+	private fun handleAerobarVisibility() {
+		when (isAerobarShown) {
+			true -> {
+				homeViewModel.onBottomBarViewStateChange(
+					TranslateData(
+						animate = false,
+						final = -getBottomStickyTotalHeight(),
+						BottomNavWrapper.BOTTOM_NAV_TRANSLATION_DURATION
+					)
+				)
+				binding.aerobarContainer.visibility = View.VISIBLE
+			}
+			else -> {
+				homeViewModel.onBottomBarViewStateChange(
+					TranslateData(
+						animate = false,
+						final = -getBottomStickyTotalHeight(excludeAerobar = true),
+						BottomNavWrapper.BOTTOM_NAV_TRANSLATION_DURATION
+					)
+				)
+				binding.aerobarContainer.visibility = View.GONE
+			}
 		}
 	}
 
@@ -1090,9 +1240,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private fun handleCustomDeeplink(deeplinkValue: DeepLink) {
 		val deeplink = deeplinkValue.deepLinkValue
 		val uri = Uri.parse(deeplink)
-		val queryParameters = uri.queryParameterNames.map {
-			Pair(it, uri.getQueryParameterSafely(it) as Any?)
-		}.toMap()
+		val queryParameters = uri.queryParameterNames.associateWith {
+			uri.getQueryParameterSafely(it)
+		}
 		deeplink?.let {
 			// referral flow
 			if (it.contains(CommonLib.COLLECT_REWARDS)) {
@@ -1121,6 +1271,13 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				}
 			}
 		}
+	}
+
+	private fun getBottomStickyTotalHeight(excludeAerobar: Boolean = false, excludeBottomNav: Boolean = false): Float {
+		return (AeroBarV2.aeroBarHeight.toFloat().takeIf { isAerobarShown && !excludeAerobar }
+			?: 0F).plus(binding.bottomNavBarContainer.height
+			.toFloat()
+			.takeIf { bottomNavWrapper.isShown() && !excludeBottomNav } ?: 0F)
 	}
 
 	override fun <T> get(clazz: Class<T>): T? {
@@ -1189,15 +1346,17 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	override fun notifyLoadingState(loadingErrorState: LoadingErrorState, apiParams: ApiParams?) {
-		getPageNameFromUrl(apiParams?.url)?.let {
-			// PrimaryConfigFlow check is added because of the race condition of setting and removing overlay
-			if (it == RenderedPage.FEED.pageName && ConfigCall.primaryConfigFlow.value !is PrimaryCallRequestModel.Failure) {
-				if (loadingErrorState == LoadingErrorState.NONE || loadingErrorState == LoadingErrorState.ERROR) {
-					homeViewModel.removeOverlay()
-				} else if (loadingErrorState == LoadingErrorState.LOADING) {
-					// Need to set default status bar when feed loader is started to keep shimmer stable
-					setStatusBarType(CwToolbarConfig(style = CwToolbarStyle(type = ToolbarType.DEFAULT)))
-				}
+		val pageName = getPageNameFromUrl(apiParams?.url)
+		val currentPageName =
+			getPageNameFromUrl(bottomNavWrapper.getCurrentSelectedApiParams()?.url) ?: RenderedPage.FEED.pageName
+
+		if (currentPageName == pageName && ConfigCall.primaryConfigFlow.value !is PrimaryCallRequestModel.Failure) {
+			if (loadingErrorState == LoadingErrorState.NONE || loadingErrorState == LoadingErrorState.ERROR) {
+				homeViewModel.removeOverlay()
+				bottomNavWrapper.startOnBoardingFlow()
+			} else if (loadingErrorState == LoadingErrorState.LOADING) {
+				// Need to set default status bar when feed loader is started to keep shimmer stable
+				setStatusBarType(CwToolbarConfig(style = CwToolbarStyle(type = ToolbarType.DEFAULT)))
 			}
 		}
 	}
@@ -1249,4 +1408,38 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		}
 		else -> super.handleAction(actionItem)
 	}
+
+	override fun onScrolled(scrolledPosition: Int, layoutManager: LayoutManager, scrollState: Int, scrollDy: Int) {
+		if (bottomNavWrapper.isEnabled().not()) return
+
+		if (scrollState == RecyclerView.SCROLL_STATE_IDLE && scrolledPosition == 0) {
+			Handler(Looper.getMainLooper()).postDelayed({
+				bottomNavWrapper.show()
+			}, 200)
+			return
+		}
+
+		if (scrollState != RecyclerView.SCROLL_STATE_DRAGGING) return
+
+		when {
+			scrollDy < -10 -> bottomNavWrapper.show()
+			scrollDy > 10 -> bottomNavWrapper.hide()
+		}
+	}
+
+	override fun onScrollStateChanged(newState: Int) {}
+
+	override fun getParentBottomContainerVisibilityLD(): LiveData<TranslateData> = homeViewModel.bottomBarVisibilityLD
+
+	override fun getBottomContainerHeight(): Float = getBottomStickyTotalHeight()
+
+	override fun onBackPressed() {
+		val isBackPressedHandledWithBottomNav = bottomNavWrapper.handleBackPress()
+
+		if (!isBackPressedHandledWithBottomNav) {
+			super.onBackPressed()
+		}
+	}
+
+	override fun getActionValidator(): PageLevelActionValidator = homeViewModel.actionValidator
 }

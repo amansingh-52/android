@@ -5,6 +5,8 @@ import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import com.blinkit.analytics.jumbo.constants.JumboTable
+import com.blinkit.blinkitCommonsKit.base.ui.fragment.BaseFragment
+import com.blinkit.blinkitCommonsKit.models.base.QDActivityModel
 import com.blinkit.performance.Performance
 import com.grofers.blinkitanalytics.AnalyticsManager
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -16,6 +18,7 @@ import com.grofers.blinkitanalytics.networking.IntegrationConfig
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.common.CommonLib
+import com.grofers.customerapp.common.deeplink.BlinkitModelFetcher
 import com.grofers.customerapp.common.views.CustomDialogBox
 import com.grofers.customerapp.ui.screens.home.HomeActivity
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
@@ -112,5 +115,16 @@ object Utils {
 		Performance.FIREBASE.startTrace(AppLaunch.APP_LAUNCH_TO_SPLASH_COMPLETE)
 		Performance.FIREBASE.startTrace(AppLaunch.APP_LAUNCH_TO_FEED_RENDER)
 		Performance.FIREBASE.startTrace(AppLaunch.APP_LAUNCH_TO_CONFIG_RESPONSE)
+	}
+
+	fun getFragmentFromDeeplink(
+		deeplink: String?, isViewPagerFragment: Boolean = false, showLoader: Boolean = true
+	): BaseFragment? {
+		return deeplink?.takeIf { it.isNotEmpty() }?.let {
+			((BlinkitModelFetcher.getModel(it)
+				?: QuickDeliveryLib.fetchPageModel(it)) as? QDActivityModel)?.createFragmentInstance(
+				isViewPagerFragment, showLoader
+			)
+		}
 	}
 }

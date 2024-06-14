@@ -63,7 +63,7 @@ class ActionItemsBarVH @JvmOverloads constructor(
 			)
 		}
 		val bg = getParsedColor(
-			currentData?.bgColor, ContextCompat.getColor(context, R.color.sushi_grey_100)
+			currentData?.bgColor, ContextCompat.getColor(context, R.color.color_transparent)
 		)
 		setRoundedRectangleBackgroundDrawable(
 			binding.innerLinearLayout,
@@ -75,12 +75,6 @@ class ActionItemsBarVH @JvmOverloads constructor(
 			val actionItemBinding = LayoutProfileActionItemBinding.inflate(LayoutInflater.from(context), this, false)
 			val iconFontTextViewWithCountBadgeVH =
 				IconFontTextViewWithCountBadgeVH(context, actionItemBinding.actionIcon)
-
-			if (currentData?.bgColor.isNullOrBlank()) {
-				actionItemBinding.actionIcon.iconFont.background = null
-			} else {
-				actionItemBinding.actionIcon.iconFont.setBackgroundResource(BR.drawable.action_item_feedback)
-			}
 
 			actionItemBinding.actionText.setTextData(
 				ZTextData.create(
@@ -94,12 +88,8 @@ class ActionItemsBarVH @JvmOverloads constructor(
 			actionItemBinding.root.setOnClickListener {
 				interaction?.onActionItemClicked(actionBarItemData)
 			}
-			val layoutParams = LayoutParams(
-				ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, 1f
-			)
-			binding.innerLinearLayout.addView(
-				actionItemBinding.root, layoutParams
-			)
+			val layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT, 1f)
+			binding.innerLinearLayout.addView(actionItemBinding.root, layoutParams)
 		}
 	}
 

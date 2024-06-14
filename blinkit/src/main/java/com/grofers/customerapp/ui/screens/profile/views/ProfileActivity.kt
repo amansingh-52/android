@@ -6,8 +6,11 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import androidx.activity.result.contract.ActivityResultContracts
 import com.blinkit.appupdate.core.interfaces.AppUpdateListener
+import com.blinkit.blinkitCommonsKit.base.data.ScreenTransitionData
+import com.blinkit.blinkitCommonsKit.base.ui.fragment.ViewBindingFragment
+import com.blinkit.blinkitCommonsKit.base.ui.fragment.ViewBindingFragment.Companion.VIEW_PAGER_FRAGMENT
 import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
-import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
+import com.blinkit.blinkitCommonsKit.models.base.QDActivityModel
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
 import com.grofers.customerapp.appupdate.InAppUpdateAnalyticsHelper
 import com.grofers.customerapp.common.CommonLib
@@ -79,9 +82,15 @@ class ProfileActivity: ViewBindingActivity<ActivityProfileBinding>(), ILoginInte
 
 	data class ProfileModel(
 		override var requestCode: Int? = null, val showToolbar: Boolean? = null
-	): QDPageModel, IRequestCodeProvider {
+	): QDActivityModel, IRequestCodeProvider {
 
 		override val clazz: Class<*>
 			get() = ProfileActivity::class.java
+
+		override fun createFragmentInstance(isViewPagerFragment: Boolean, showLoader: Boolean?, screenTransitionData: ScreenTransitionData?): ViewBindingFragment<*> {
+			return ProfileFragment.newInstance(Bundle().apply {
+				putBoolean(VIEW_PAGER_FRAGMENT, true)
+			})
+		}
 	}
 }

@@ -138,7 +138,7 @@ object NitroOverlayHelper {
 							setItem(NitroOverlayData().apply {
 								overlayType = getOverlayType(
 									loadingErrorOverlayType = loadingErrorStateData.loadingErrorOverlayType,
-									defaultValue = OverlayType.PROGRESS_VIEW
+									defaultValue = OverlayType.LOTTIE_VIEW
 								)
 								overlaySizeType = getOverlaySizeType(
 									loadingErrorStateData.loadingErrorOverlaySizeType,
@@ -322,7 +322,7 @@ object NitroOverlayHelper {
 							setItem(NitroOverlayData().apply {
 								overlayType = getOverlayType(
 									loadingErrorOverlayType = loadingErrorStateData.loadingErrorOverlayType,
-									defaultValue = OverlayType.PROGRESS_VIEW
+									defaultValue = OverlayType.LOTTIE_VIEW
 								)
 								overlaySizeType = getOverlaySizeType(
 									loadingErrorStateData.loadingErrorOverlaySizeType,
@@ -438,6 +438,7 @@ object NitroOverlayHelper {
 				LoadingErrorOverlayType.NO_CONTENT_VIEW -> OverlayType.NO_CONTENT_VIEW
 				LoadingErrorOverlayType.PROGRESS_VIEW -> OverlayType.PROGRESS_VIEW
 				LoadingErrorOverlayType.SHIMMER_VIEW -> OverlayType.SHIMMER_VIEW
+				LoadingErrorOverlayType.LOTTIE_VIEW -> OverlayType.LOTTIE_VIEW
 			}
 		}
 		return defaultValue
