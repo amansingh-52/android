@@ -5,6 +5,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
 import com.blinkit.blinkitCommonsKit.actions.PageLevelActionValidator
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.FetchApiActionData
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.OfferStripChangePayload.InfoStripUpdateSource
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
@@ -120,13 +121,18 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider,
 	}
 
 	fun onAeroBarShown() {
-		val action = InformationStripRulesAction.UpdateInfoStripData(isAeroBarVisible = true)
+		val action = InformationStripRulesAction.UpdateInfoStripData(
+			isAeroBarVisible = true,
+			source = InfoStripUpdateSource.AEROBAR
+		)
 		globalStore.dispatch(action)
 		_aerobarVisibilityLD.value = true
 	}
 
 	fun onAeroBarHidden() {
-		val action = InformationStripRulesAction.UpdateInfoStripData(isAeroBarVisible = false)
+		val action = InformationStripRulesAction.UpdateInfoStripData(
+			isAeroBarVisible = false, source = InfoStripUpdateSource.AEROBAR
+		)
 		globalStore.dispatch(action)
 		_aerobarVisibilityLD.value = false
 	}
