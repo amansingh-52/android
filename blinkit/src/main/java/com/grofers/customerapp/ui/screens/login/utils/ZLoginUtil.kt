@@ -11,6 +11,7 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.ternary
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.ui.screens.support.utils.Constants
 import com.grofers.customerapp.utils.LoginSignUpUtils
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -71,7 +72,8 @@ class ZLoginUtil(isLoginWithZEnabled: Boolean): Closeable {
 		}
 
 		try {
-			val canLogin = LoginSignUpUtils.zLoginEnabled || (isLoginWithZEnabled && canLoginWithZomato(context))
+			val canLogin =
+				LoginSignUpUtils.zLoginEnabled || (isLoginWithZEnabled && canLoginWithZomato(context, onFalse))
 			canLogin.ternary(onTrue, onFalse)
 		} catch (t: Throwable) {
 			Timber.e(Throwable("${ZOMATO_LOGIN_TAG}: ${t.message}", t))
@@ -80,7 +82,7 @@ class ZLoginUtil(isLoginWithZEnabled: Boolean): Closeable {
 		}
 	}
 
-	private suspend fun canLoginWithZomato(context: Context): Boolean = mutex.withLock {
+	private suspend fun canLoginWithZomato(context: Context, onError: () -> Unit): Boolean = mutex.withLock {
 		isQueryRunning = true
 
 		if (isCacheValid()) {
@@ -100,7 +102,11 @@ class ZLoginUtil(isLoginWithZEnabled: Boolean): Closeable {
 		 * So we are executing query in a separate scope.
 		 */
 		scope?.cancel()
-		scope = CoroutineScope(Dispatchers.IO)
+
+		scope = CoroutineScope(Dispatchers.IO + CoroutineExceptionHandler { _, throwable ->
+			Timber.e(throwable)
+			onError()
+		})
 
 		//start a query job
 		val queryJob = scope?.launch {

@@ -124,7 +124,6 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	var isShowingBottomSheet = false
 	var phoneNumber: String? = null
 
-
 	private val source by lazy {
 		arguments?.getString(CommonLib.BundleConstants.SOURCE)
 	}
@@ -286,7 +285,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 					lifecycleScope.launch {
 						zLoginUtil.canFetchZToken(context, onTrue = { // do nothing
 						}, onFalse = {
-							detectLocation()
+							lifecycleSafeRun { detectLocation() }
 						})
 					}
 				}
@@ -497,34 +496,36 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 			})
 		}
 		lifecycleScope.launch {
-			val onFalse = { hideProgressOverlay() }
+			val onFalse = { lifecycleSafeRun { hideProgressOverlay() } }
 			zLoginUtil.canFetchZToken(context, onTrue = {
-				setupZLoginCard()
-				if (!LoginSignUpUtils.zLoginEnabled) {
-					if (clientId == null) {
-						clientId = getClientID(BLINKIT_IN_ZOMATO)
+				lifecycleSafeRun {
+					setupZLoginCard()
+					if (!LoginSignUpUtils.zLoginEnabled) {
+						if (clientId == null) {
+							clientId = getClientID(BLINKIT_IN_ZOMATO)
+						}
+						try {
+							val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
+							intent.putExtra(HIDE_LOADER, true)
+							intent.putExtra(DISMISS_ON_ERROR, true)
+							intent.putExtra(CLIENT_ID, clientId)
+							zomatoLoginLauncher.launch(intent)
+						} catch (t: Throwable) {
+							Timber.e(Throwable("${ZOMATO_LOGIN_TAG}: ${t.message}", t))
+							onFalse()
+						}
+					} else {
+						showZLoginView()
+						loginVM?.fetchUserDetailsLd?.value?.data?.userDetails?.let { setZDetails(it) }
+						phoneNumber?.let {
+							showPhoneLoginBottomSheet(Bundle().apply {
+								putString(
+									PhoneLoginBottomSheetFragment.PHONE_NUMBER, it
+								)
+							})
+						}
+						hideProgressOverlay()
 					}
-					try {
-						val intent = Intent(ZOMATO_LOGIN_CONSENT_SCREEN)
-						intent.putExtra(HIDE_LOADER, true)
-						intent.putExtra(DISMISS_ON_ERROR, true)
-						intent.putExtra(CLIENT_ID, clientId)
-						zomatoLoginLauncher.launch(intent)
-					} catch (t: Throwable) {
-						Timber.e(Throwable("${ZOMATO_LOGIN_TAG}: ${t.message}", t))
-						onFalse()
-					}
-				} else {
-					showZLoginView()
-					loginVM?.fetchUserDetailsLd?.value?.data?.userDetails?.let { setZDetails(it) }
-					phoneNumber?.let {
-						showPhoneLoginBottomSheet(Bundle().apply {
-							putString(
-								PhoneLoginBottomSheetFragment.PHONE_NUMBER, it
-							)
-						})
-					}
-					hideProgressOverlay()
 				}
 			}, onFalse)
 		}
@@ -572,40 +573,42 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 			return
 		}
 
-		lifecycleScope.launch {
+		viewLifecycleOwner.lifecycleScope.launch {
 			zLoginUtil.canFetchZToken(context, onTrue = {
-				// Visibility of button is checked as not visible here because at the time of rendering,
-				// the button is in gone state and we change the visibility here, when this method is called again
-				// from onResume this code will not execute since the button is in Visible state now
-				if (binding.clPhone.loginButton.visibility != View.VISIBLE || binding.zomatoLoginCard.zLoginButton.visibility != View.VISIBLE) {
-					ImpressionAnalytics.viewShown(
-						hashMapOf(
-							Pair(
-								Constants.EVENT_NAME, EventConstants.Key.Login.ZOMATO_LOGIN_SHOWN
+				lifecycleSafeRun {
+					// Visibility of button is checked as not visible here because at the time of rendering,
+					// the button is in gone state and we change the visibility here, when this method is called again
+					// from onResume this code will not execute since the button is in Visible state now
+					if (binding.clPhone.loginButton.visibility != View.VISIBLE || binding.zomatoLoginCard.zLoginButton.visibility != View.VISIBLE) {
+						ImpressionAnalytics.viewShown(
+							hashMapOf(
+								Pair(
+									Constants.EVENT_NAME, EventConstants.Key.Login.ZOMATO_LOGIN_SHOWN
+								)
 							)
 						)
-					)
-				}
+					}
 
-				binding.clPhone.loginButton.setOnClickListener {
-					onZButtonClicked()
+					binding.clPhone.loginButton.setOnClickListener {
+						onZButtonClicked()
+					}
+					binding.clPhone.loginButton.visibility = View.VISIBLE
+					binding.zomatoLoginCard.zLoginButton.visibility = View.VISIBLE
+					binding.clPhone.middleText.visibility = View.VISIBLE
+					binding.clPhone.zHelpText.visibility = View.VISIBLE
+					setBottomMargin(
+						binding.clPhone.continueButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base)
+					)
+					binding.clPhone.loginButton.roundedRectBgDrawableWithStrokeAndFeedback(
+						backgroundColor = ResourceUtils.getColor(color.sushi_red_500),
+						cornerRadius = ResourceUtils.getDimension(R.dimen.sushi_spacing_base),
+						strokeColor = ResourceUtils.getColor(color.sushi_red_500),
+						rippleColor = ResourceUtils.getColor(color.sushi_red_600)
+					)
+					binding.clPhone.loginButtonImage.setImageDrawable(ResourceUtils.getDrawable(R.drawable.zomato))
 				}
-				binding.clPhone.loginButton.visibility = View.VISIBLE
-				binding.zomatoLoginCard.zLoginButton.visibility = View.VISIBLE
-				binding.clPhone.middleText.visibility = View.VISIBLE
-				binding.clPhone.zHelpText.visibility = View.VISIBLE
-				setBottomMargin(
-					binding.clPhone.continueButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base)
-				)
-				binding.clPhone.loginButton.roundedRectBgDrawableWithStrokeAndFeedback(
-					backgroundColor = ResourceUtils.getColor(color.sushi_red_500),
-					cornerRadius = ResourceUtils.getDimension(R.dimen.sushi_spacing_base),
-					strokeColor = ResourceUtils.getColor(color.sushi_red_500),
-					rippleColor = ResourceUtils.getColor(color.sushi_red_600)
-				)
-				binding.clPhone.loginButtonImage.setImageDrawable(ResourceUtils.getDrawable(R.drawable.zomato))
 			}, onFalse = {
-				setDefaultScreen()
+				lifecycleSafeRun { setDefaultScreen() }
 			})
 		}
 	}
@@ -963,6 +966,12 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 			binding.root.viewTreeObserver?.removeOnGlobalLayoutListener(onGlobalLayoutListener)
 			onGlobalLayoutListener = null
 		}
+	}
+
+	private inline fun lifecycleSafeRun(block: () -> Unit) {
+		if (isAtLeastState(State.CREATED).not()) return
+
+		block()
 	}
 
 	override fun onStart() {
