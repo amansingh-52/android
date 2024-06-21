@@ -72,10 +72,11 @@ object NotificationUtil {
 	fun isFromNotification(intent: Intent?) =
 		intent?.getBooleanExtra(CommonLib.BundleConstants.FROM_NOTIFICATION, false) ?: false
 
-
 	fun isAppIconChangePayload(appIconPayload: HashMap<String, String>) =
 		appIconPayload.containsKey(APP_ICON) && appIconPayload.containsKey(
-			AppIconPayload.ICON_TIMESTAMP
+			AppIconPayload.START_TIMESTAMP
+		) && appIconPayload.containsKey(
+			AppIconPayload.END_TIMESTAMP
 		)
 
 	fun isCleverTapPayload(notificationBundle: Bundle): Boolean {

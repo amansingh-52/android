@@ -83,7 +83,7 @@ class RemoteConfigUtils {
 	}
 
 	private fun performOnLatestConfigActivated() {
-		AppIconUtil.saveAppIconToSharedPref(appIconPayload)
+		AppIconUtil.saveAppIconToSharedPref(getAppIcons())
 	}
 
 	val missingPermissionPromptInfo: MissingLocationPermissionPromptData?
@@ -144,18 +144,6 @@ class RemoteConfigUtils {
 				DialogBoxData()
 			}
 			return dialogBoxData
-		}
-
-	private val appIconPayload: AppIconPayload
-		get() {
-			val value = firebaseRemoteConfig?.getString(APP_ICON_V2)
-			val appIconPayload: AppIconPayload = try {
-				Gson().fromJson(value, AppIconPayload::class.java)
-			} catch (e: Exception) {
-				e.printStackTrace()
-				AppIconPayload(null, null)
-			}
-			return appIconPayload
 		}
 
 	val notificationChannelData: NotificationChannels
@@ -247,6 +235,17 @@ class RemoteConfigUtils {
 			mediaThresholdConfigHelper.getConvertedValue(it)?.get(mediaType.lowercase())
 		}
 
+	private fun getAppIcons(): List<AppIconPayload> {
+		val value = firebaseRemoteConfig?.getString(APP_ICON_V3)
+		val appIcons: List<AppIconPayload> = try {
+			BlinkitCommonsKitInit.gson.fromJson(value, object: TypeToken<List<AppIconPayload>?>() {}.type)
+		} catch (e: Exception) {
+			e.printStackTrace()
+			emptyList()
+		}
+		return appIcons
+	}
+
 	companion object Parameters {
 
 		const val CACHE_EXPIRATION = "cache_expiration_seconds"
@@ -274,7 +273,6 @@ class RemoteConfigUtils {
 		const val APP_REFRESH_TIME_IN_MS = "app_refresh_time_in_ms"
 		const val ENABLE_NEW_RULE_SET_EVALUATOR = "enable_new_rule_set_evaluator"
 		const val IS_AVIF_IMAGE_ENABLED = "is_avif_image_enabled"
-		const val APP_ICON_V2 = "app_icon_v2"
 		const val SHOULD_TRIGGER_WEB_VIEW_FALLBACK_FOR_SUPPORT = "should_trigger_web_view_fallback_for_support"
 		const val MAX_NETWORK_RETRY_THROTTLE_DELAY = "max_network_retry_throttle_delay"
 		const val NETWORK_RETRY_THROTTLE_TIME_MULTIPLIER = "network_retry_throttle_time_multiplier"
@@ -284,5 +282,6 @@ class RemoteConfigUtils {
 		const val DYNAMIC_SPLASH = "dynamic_splash"
 		const val SHOULD_USE_CUSTOM_EXO_DATA_SOURCE = "should_use_custom_exo_data_source"
 		const val MEDIA_SIZE_THRESHOLD_IN_KB = "media_size_threshold_in_kb"
+		const val APP_ICON_V3 = "app_icon_v3"
 	}
 }

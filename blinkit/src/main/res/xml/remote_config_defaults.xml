@@ -474,10 +474,6 @@
 		<value>false</value>
 	</entry>
 	<entry>
-		<key>app_icon</key>
-		<value>DEFAULT</value>
-	</entry>
-	<entry>
 		<key>app_refresh_time_in_ms</key>
 		<value>900000</value>
 	</entry>
@@ -488,12 +484,6 @@
 	<entry>
 		<key>is_avif_image_enabled</key>
 		<value>false</value>
-	</entry>
-	<entry>
-		<key>app_icon_v2</key>
-		<value>
-			{ "app_icon": default, "icon_timestamp": 1700814384 }
-		</value>
 	</entry>
 	<entry>
 		<key>show_account_privacy_in_profile</key>
