@@ -2,8 +2,7 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"BlinkitTextView extends View",
-			"Frozen Frame optimization"
+			"Cw Page Response Cache Compression"
 		],
 		"FEED": [
 		],
@@ -16,12 +15,11 @@
 		"CART": [
 		],
 		"POX": [
-			"Map View and Snippet optimization"
+			"Auto scroll restart on carousel banners"
 		],
 		"PAAS": [
 		],
 		"OTHER": [
-			"Added support for endTimestamp in AppIcon"
 		]
 	}
 }
