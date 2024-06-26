@@ -5,6 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import androidx.core.app.ActivityOptionsCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
@@ -28,6 +29,7 @@ import com.grofers.customerapp.ui.webviews.QDCustomTabModel
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.common.deeplink.QDDeeplinkHelper
 import com.grofers.quickdelivery.init.QuickDeliveryLib
+import com.zomato.ui.atomiclib.utils.activity
 
 /**
  * Created by shubhamgupta on 11/04/22
@@ -42,11 +44,11 @@ object DeeplinkHelper {
 		context: Context, deeplink: String, extraParams: Map<String, Any>? = null, transitionProvider: TransitionProvider? = null
 	): Boolean = BlinkitModelFetcher.getCustomIntent(context, deeplink)?.let {
 		QDDeeplinkHelper.onDeepLinkSupported(context, deeplink, extraParams) {
-			fireDeeplink(context, customIntent = it)
+			fireDeeplink(context, customIntent = it, transitionProvider = transitionProvider)
 		}
 	} ?: BlinkitModelFetcher.getModel(deeplink, extraParams)?.let {
 		QDDeeplinkHelper.onDeepLinkSupported(context, deeplink, extraParams) {
-			fireDeeplink(context, model = it)
+			fireDeeplink(context, model = it, transitionProvider = transitionProvider)
 		}
 	} ?: QuickDeliveryLib.handleDeeplink(context, deeplink, transitionProvider)
 
@@ -65,7 +67,8 @@ object DeeplinkHelper {
 	.toBoolean()
 
 	private fun fireDeeplink(
-		context: Context, model: QDBaseModel? = null, customIntent: Intent? = null
+		context: Context, model: QDBaseModel? = null, customIntent: Intent? = null,
+		transitionProvider: TransitionProvider? = null
 	): Boolean {
 		if (customIntent != null) {
 			context.startActivity(customIntent)
@@ -94,7 +97,17 @@ object DeeplinkHelper {
 				) { requestCode, fragmentActivity ->
 					fragmentActivity.startActivityForResult(intent, requestCode)
 				} ?: run {
-					context.startActivity(intent)
+					val options = safeLet(
+						context.activity(), transitionProvider?.sharedElementAndTransitionNameList
+					) { activity, sharedElementsList ->
+						if (CommonUtils.isTransitionInProgress) {
+							return true
+						}
+						CommonUtils.isTransitionInProgress = true
+						activity.window?.sharedElementsUseOverlay = false
+						ActivityOptionsCompat.makeSceneTransitionAnimation(activity, *sharedElementsList.toTypedArray())
+					}
+					context.startActivity(intent, options?.toBundle())
 				}
 
 				true
