@@ -110,6 +110,8 @@ class RemoteConfigUtils {
 		get() = firebaseRemoteConfig?.getBoolean(SHOW_ACCOUNT_PRIVACY_IN_PROFILE)
 	val showAppRating: Boolean?
 		get() = firebaseRemoteConfig?.getBoolean(SHOW_APP_RATING)
+	val isMaxRecycledViewsSizeChangesEnabled: Boolean?
+		get() = firebaseRemoteConfig?.getBoolean(ENABLE_MAX_RECYCLED_VIEWS_POOL_SIZE_CHANGES)
 	val analyticsConfigCacheExpiryMillis: Long
 		get() = firebaseRemoteConfig?.getLong(ANALYTICS_CONFIG_CACHE_EXPIRY_TIME_MILLIS)
 			?: AnalyticsInitConstants.defaultConfigExpiryTime
@@ -283,5 +285,6 @@ class RemoteConfigUtils {
 		const val SHOULD_USE_CUSTOM_EXO_DATA_SOURCE = "should_use_custom_exo_data_source"
 		const val MEDIA_SIZE_THRESHOLD_IN_KB = "media_size_threshold_in_kb"
 		const val APP_ICON_V3 = "app_icon_v3"
+		const val ENABLE_MAX_RECYCLED_VIEWS_POOL_SIZE_CHANGES = "enable_max_recycled_views_pool_size_changes"
 	}
 }

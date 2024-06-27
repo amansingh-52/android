@@ -10,6 +10,7 @@ import androidx.core.view.doOnLayout
 import com.blinkit.base.core.extensions.setIconData
 import com.blinkit.base.core.extensions.setTextData
 import com.blinkit.blinkitCommonsKit.base.data.PlaceholderConfig
+import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.setAnimationData
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.BottomNavBarTabViewBinding
@@ -17,6 +18,7 @@ import com.grofers.quickdelivery.config.response.BottomTabData
 import com.grofers.quickdelivery.config.response.BottomTabStateData
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
+import com.zomato.ui.atomiclib.data.SimpleImageDimension
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.dpToPX
 import com.zomato.ui.atomiclib.utils.setLayoutSize
@@ -60,7 +62,12 @@ class BottomNavTabView(context: Context): ConstraintLayout(context) {
 	}
 
 	private fun setTabState(data: BottomTabStateData?) {
-		binding.image.setImageData(
+
+		safeLet(data?.image?.width, data?.image?.height) { width, height ->
+			data?.image?.imageDimensionInterface = SimpleImageDimension(width.dpToPX(), height.dpToPX())
+		}
+
+		binding.image.setData(
 			data?.image,
 			nullVisibility = View.INVISIBLE,
 			listener = null,

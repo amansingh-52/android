@@ -560,6 +560,9 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 			override fun getMediaFileSizeThreshold(@MediaType mediaType: String): Long? =
 				remoteConfigUtils.getMediaFileSizeThreshold(mediaType)
+
+			override fun isMaxRecycledViewsSizeChangesEnabled(): Boolean =
+				remoteConfigUtils.isMaxRecycledViewsSizeChangesEnabled ?: false
 		}
 	}
 

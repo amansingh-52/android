@@ -529,4 +529,8 @@
 		<key>media_size_threshold_in_kb</key>
 		<value>{"video": 4096, "image": 200, "lottie": 400}</value>
 	</entry>
+	<entry>
+		<key>enable_max_recycled_views_pool_size_changes</key>
+		<value>true</value>
+	</entry>
 </defaultsMap>
