@@ -865,7 +865,7 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 		// TODO: To be removed by naman after crash is resolved
 		if (processFound.not()) {
 			try {
-				CrashMonitoring.FIREBASE.log("isMainProcess: Process Not Found -> activityManager = $activityManager  runningAppProcess = $runningAppProcess myPid = $myPid  pidList = ${runningAppProcess?.map { it.pid }}  processNameList =  ${runningAppProcess?.map { it.processName }} packageName = $packageName ")
+				CrashMonitoring.FIREBASE.logException(Throwable("isMainProcess: Process Not Found -> activityManager = $activityManager  runningAppProcess = $runningAppProcess myPid = $myPid  pidList = ${runningAppProcess?.map { it.pid }}  processNameList =  ${runningAppProcess?.map { it.processName }} packageName = $packageName "))
 			} catch (_: Exception) {
 			}
 		}
