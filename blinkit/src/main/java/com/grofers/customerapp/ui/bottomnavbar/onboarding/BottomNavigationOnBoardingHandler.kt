@@ -64,15 +64,14 @@ class BottomNavigationOnBoardingHandler(
 	}
 
 	fun setup() {
-		onBoardingElements.backdropView.setOnClickListener { interactionBasedExit() }
-		onBoardingElements.crossIconView.setOnClickListener { interactionBasedExit() }
-		onBoardingElements.indicator.onboardingIndicatorColor = ColorUtil.getColorFromHexOrColorData(
-			onBoardingElements.navigationBar.context,
-			onboardingIndicatorConfig?.colorHex,
-			onboardingIndicatorConfig?.color,
-			R.color.splash_color
-		)
-		onBoardingElements.onBoardingView.doOnInit { lv ->
+		onBoardingElements.backdropView?.setOnClickListener { interactionBasedExit() }
+		onBoardingElements.crossIconView?.setOnClickListener { interactionBasedExit() }
+		onBoardingElements.navigationBar?.context?.let { ctx ->
+			onBoardingElements.indicator?.onboardingIndicatorColor = ColorUtil.getColorFromHexOrColorData(
+				ctx, onboardingIndicatorConfig?.colorHex, onboardingIndicatorConfig?.color, R.color.splash_color
+			)
+		}
+		onBoardingElements.onBoardingView?.doOnInit { lv ->
 			lv.translationY = ONBOARDING_ENTRY_TRANSLATION
 			lv.isVisible = false
 			clipTopView(lv, ResourceUtils.getDimension(dimen.sushi_spacing_extra), 0)
@@ -88,9 +87,9 @@ class BottomNavigationOnBoardingHandler(
 				}
 			}
 		}
-		onBoardingElements.crossIconView.translationY = ONBOARDING_ENTRY_TRANSLATION
-		onBoardingElements.crossIconView.isVisible = false
-		onBoardingElements.backdropView.isVisible = false
+		onBoardingElements.crossIconView?.translationY = ONBOARDING_ENTRY_TRANSLATION
+		onBoardingElements.crossIconView?.isVisible = false
+		onBoardingElements.backdropView?.isVisible = false
 	}
 
 	private fun exit() {
@@ -115,16 +114,16 @@ class BottomNavigationOnBoardingHandler(
 
 	private fun openBottomSheet() {
 		val listOfEntryAnimations = listOf(getShadowEntryAnimation(), getBackgroundIvEntryAnimation())
-		onBoardingElements.navigationBar.isOnBoardingActive = true
-		onBoardingElements.navigationBar.removeOnBoardingSelection()
-		onBoardingElements.indicator.isOnBoardingActive = true
+		onBoardingElements.navigationBar?.isOnBoardingActive = true
+		onBoardingElements.navigationBar?.removeOnBoardingSelection()
+		onBoardingElements.indicator?.isOnBoardingActive = true
 
 		CommonAnimationUtil.playTogether(listOfEntryAnimations).apply {
 			addListener(object: AnimatorListenerAdapter() {
 				override fun onAnimationEnd(animation: Animator) {
-					onBoardingElements.onBoardingView.inflatedView?.let {
+					onBoardingElements.onBoardingView?.inflatedView?.let {
 						playLottieAnimation(it) {
-							onBoardingElements.indicator.showOnBoardingIndicator()?.start()
+							onBoardingElements.indicator?.showOnBoardingIndicator()?.start()
 							onBoardingAnimationStack()
 						}
 					}
@@ -138,14 +137,14 @@ class BottomNavigationOnBoardingHandler(
 		val listOfEntryAnimations = listOfNotNull(
 			getBackgroundIvExitAnimation(),
 			getShadowExitAnimation(),
-			onBoardingElements.indicator.hideOnBoardingIndicator()
+			onBoardingElements.indicator?.hideOnBoardingIndicator()
 		)
 		CommonAnimationUtil.playTogether(listOfEntryAnimations).apply {
 			addListener(object: AnimatorListenerAdapter() {
 				override fun onAnimationEnd(animation: Animator) {
 					shouldPlayOnBoarding = false
-					onBoardingElements.navigationBar.isOnBoardingActive = false
-					onBoardingElements.indicator.isOnBoardingActive = false
+					onBoardingElements.navigationBar?.isOnBoardingActive = false
+					onBoardingElements.indicator?.isOnBoardingActive = false
 					onBoardingIterator = null
 					activeOnBoardingData = null
 					callback.onComplete()
@@ -157,8 +156,8 @@ class BottomNavigationOnBoardingHandler(
 	}
 
 	private fun setOnBoardingData(data: OnBoardingData?) {
-		this.onBoardingElements.crossIconView.setIconData(data?.crossIcon)
-		this.onBoardingElements.onBoardingView.setData { lv ->
+		this.onBoardingElements.crossIconView?.setIconData(data?.crossIcon)
+		this.onBoardingElements.onBoardingView?.setData { lv ->
 			setHandlerLottieData(lv, data?.image?.animationData)
 		}
 	}
@@ -206,13 +205,13 @@ class BottomNavigationOnBoardingHandler(
 	private fun getShadowEntryAnimation(): Animator = ValueAnimator.ofFloat(0f, 1f).apply {
 		addUpdateListener {
 			val newAlpha = it.animatedValue as Float
-			onBoardingElements.backdropView.alpha = newAlpha
+			onBoardingElements.backdropView?.alpha = newAlpha
 		}
 		addListener(object: AnimatorListenerAdapter() {
 			override fun onAnimationStart(animation: Animator) {
 				super.onAnimationStart(animation)
-				onBoardingElements.backdropView.alpha = 0f
-				onBoardingElements.backdropView.isVisible = true
+				onBoardingElements.backdropView?.alpha = 0f
+				onBoardingElements.backdropView?.isVisible = true
 			}
 		})
 		duration = ONBOARDING_INDICATOR_SWITCH_ANIMATION_DURATION
@@ -222,16 +221,16 @@ class BottomNavigationOnBoardingHandler(
 		addListener(object: AnimatorListenerAdapter() {
 			override fun onAnimationStart(animation: Animator) {
 				super.onAnimationStart(animation)
-				onBoardingElements.onBoardingView.isVisible = true
-				onBoardingElements.crossIconView.isVisible = true
-				onBoardingElements.onBoardingView.inflatedView?.translationY = ONBOARDING_ENTRY_TRANSLATION
-				onBoardingElements.crossIconView.translationY = ONBOARDING_ENTRY_TRANSLATION
+				onBoardingElements.onBoardingView?.isVisible = true
+				onBoardingElements.crossIconView?.isVisible = true
+				onBoardingElements.onBoardingView?.inflatedView?.translationY = ONBOARDING_ENTRY_TRANSLATION
+				onBoardingElements.crossIconView?.translationY = ONBOARDING_ENTRY_TRANSLATION
 			}
 		})
 		addUpdateListener {
 			val translation = it.animatedValue as Float
-			onBoardingElements.onBoardingView.inflatedView?.translationY = translation
-			onBoardingElements.crossIconView.translationY = translation
+			onBoardingElements.onBoardingView?.inflatedView?.translationY = translation
+			onBoardingElements.crossIconView?.translationY = translation
 		}
 		duration = ONBOARDING_INDICATOR_SWITCH_ANIMATION_DURATION
 	}
@@ -239,16 +238,16 @@ class BottomNavigationOnBoardingHandler(
 	private fun getBackgroundIvExitAnimation(): Animator = ValueAnimator.ofFloat(0f, 1000f).apply {
 		addListener(object: AnimatorListenerAdapter() {
 			override fun onAnimationEnd(animation: Animator) {
-				onBoardingElements.onBoardingView.inflatedView?.translationY = 1000f
-				onBoardingElements.crossIconView.translationY = 1000f
-				onBoardingElements.onBoardingView.isVisible = false
-				onBoardingElements.crossIconView.isVisible = false
+				onBoardingElements.onBoardingView?.inflatedView?.translationY = 1000f
+				onBoardingElements.crossIconView?.translationY = 1000f
+				onBoardingElements.onBoardingView?.isVisible = false
+				onBoardingElements.crossIconView?.isVisible = false
 			}
 		})
 		addUpdateListener {
 			val translation = it.animatedValue as Float
-			onBoardingElements.onBoardingView.inflatedView?.translationY = translation
-			onBoardingElements.crossIconView.translationY = translation
+			onBoardingElements.onBoardingView?.inflatedView?.translationY = translation
+			onBoardingElements.crossIconView?.translationY = translation
 		}
 		duration = ONBOARDING_INDICATOR_SWITCH_ANIMATION_DURATION
 	}
@@ -256,12 +255,12 @@ class BottomNavigationOnBoardingHandler(
 	private fun getShadowExitAnimation(): Animator = ValueAnimator.ofFloat(1f, 0f).apply {
 		addListener(object: AnimatorListenerAdapter() {
 			override fun onAnimationEnd(animation: Animator) {
-				onBoardingElements.backdropView.isVisible = false
+				onBoardingElements.backdropView?.isVisible = false
 			}
 		})
 		addUpdateListener {
 			val newAlpha = it.animatedValue as Float
-			onBoardingElements.backdropView.alpha = newAlpha
+			onBoardingElements.backdropView?.alpha = newAlpha
 		}
 		duration = ONBOARDING_INDICATOR_SWITCH_ANIMATION_DURATION
 	}
@@ -273,7 +272,7 @@ class BottomNavigationOnBoardingHandler(
 					activeOnBoardingData = it.next()
 					activeOnBoardingData?.let { data ->
 						callback.selectOnBoardingTab(data.id)
-						this.onBoardingElements.crossIconView.setIconData(data.crossIcon)
+						this.onBoardingElements.crossIconView?.setIconData(data.crossIcon)
 						setOnBoardingData(activeOnBoardingData)
 					}
 				} else {
@@ -285,15 +284,15 @@ class BottomNavigationOnBoardingHandler(
 
 	interface BottomNavigationOnBoardingElements {
 
-		val crossIconView: BlinkitIconView
-		val onBoardingView: ZLottieAnimationViewStub
-		val backdropView: View
+		val crossIconView: BlinkitIconView?
+		val onBoardingView: ZLottieAnimationViewStub?
+		val backdropView: View?
 		val onBoardingConfig: OnBoardingConfig?
 		val itemsOnBoardingList: List<OnBoardingData>?
 
-		val indicator: BottomNavBarIndicator
+		val indicator: BottomNavBarIndicator?
 
-		val navigationBar: BottomNavBar
+		val navigationBar: BottomNavBar?
 	}
 
 	interface OnBoardingCallback {
