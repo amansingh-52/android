@@ -16,6 +16,7 @@ import android.view.View
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.activity.viewModels
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
@@ -26,6 +27,7 @@ import com.appsflyer.deeplink.DeepLinkResult
 import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
 import com.blinkit.appupdate.core.interfaces.AppUpdateListener
 import com.blinkit.base.core.customviews.textview.BlinkitIconView
+import com.blinkit.base.core.extensions.isAtLeastState
 import com.blinkit.blinkitCommonsKit.actions.PageLevelActionValidator
 import com.blinkit.blinkitCommonsKit.base.DialogLifecycleObserver
 import com.blinkit.blinkitCommonsKit.base.ILoadingStateNotifier
@@ -225,20 +227,20 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 	override val pageId: Int = UUID.randomUUID().toString().hashCode()
 
-	override val crossIconView: BlinkitIconView
-		get() = binding.onBoardingCrossIcon
+	override val crossIconView: BlinkitIconView?
+		get() = binding.onBoardingCrossIcon.takeIf { isAtLeastState(Lifecycle.State.CREATED) }
 
-	override val onBoardingView: ZLottieAnimationViewStub
-		get() = binding.onBoardingIv
+	override val onBoardingView: ZLottieAnimationViewStub?
+		get() = binding.onBoardingIv.takeIf { isAtLeastState(Lifecycle.State.CREATED) }
 
-	override val indicator: BottomNavBarIndicator
-		get() = binding.bottomNavBarIndicator
+	override val indicator: BottomNavBarIndicator?
+		get() = binding.bottomNavBarIndicator.takeIf { isAtLeastState(Lifecycle.State.CREATED) }
 
-	override val navigationBar: BottomNavBar
-		get() = binding.bottomNavBar
+	override val navigationBar: BottomNavBar?
+		get() = binding.bottomNavBar.takeIf { isAtLeastState(Lifecycle.State.CREATED) }
 
-	override val backdropView: View
-		get() = binding.onboardingViewBackdrop
+	override val backdropView: View?
+		get() = binding.onboardingViewBackdrop.takeIf { isAtLeastState(Lifecycle.State.CREATED) }
 
 	override val onBoardingConfig: OnBoardingConfig?
 		get() = ConfigCall.primaryConfigFlow.value?.response?.bottomBarConfig?.onBoardingConfig
