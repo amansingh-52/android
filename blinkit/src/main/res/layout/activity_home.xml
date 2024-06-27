@@ -7,10 +7,19 @@
 	android:layout_height="match_parent"
 	tools:context=".ui.screens.home.HomeActivity">
 
+	<androidx.viewpager2.widget.ViewPager2
+		android:id="@+id/view_pager"
+		android:layout_width="match_parent"
+		android:layout_height="0dp"
+		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintTop_toTopOf="parent"/>
+
 	<FrameLayout
 		android:id="@+id/fragment_container"
 		android:layout_width="match_parent"
-		android:layout_height="match_parent"/>
+		android:layout_height="0dp"
+		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintTop_toTopOf="parent"/>
 
 	<include
 		android:id="@+id/splash"
@@ -26,13 +35,77 @@
 		android:id="@+id/aerobar_container"
 		android:layout_width="match_parent"
 		android:layout_height="wrap_content"
-		app:layout_constraintBottom_toBottomOf="parent">
+		android:visibility="gone"
+		app:layout_constraintBottom_toTopOf="@id/bottom_nav_bar_container">
 
 		<View
+			android:id="@+id/aerobar_shadow"
 			android:layout_width="match_parent"
-			android:layout_height="wrap_content"/>
+			android:layout_height="wrap_content"
+			android:background="@drawable/bg_above_aerobar"/>
 
 	</FrameLayout>
+
+	<View
+		android:id="@+id/onboarding_view_backdrop"
+		android:layout_width="match_parent"
+		android:layout_height="match_parent"
+		android:alpha="0"
+		android:background="@color/color_black_alpha_eighty"
+		android:clickable="true"
+		android:focusable="true"
+		android:visibility="gone"/>
+
+	<com.blinkit.blinkitCommonsKit.ui.customviews.viewstub.image.ZLottieAnimationViewStub
+		android:id="@+id/on_boarding_iv"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:clickable="true"
+		android:focusable="true"
+		android:translationY="1000dp"
+		android:visibility="gone"
+		app:layout_constraintBottom_toTopOf="@id/bottom_nav_bar_container"
+		app:layout_constraintEnd_toEndOf="parent"
+		app:layout_constraintStart_toStartOf="parent"/>
+
+	<com.blinkit.base.core.customviews.textview.BlinkitIconView
+		android:id="@+id/on_boarding_cross_icon"
+		android:layout_width="@dimen/sushi_spacing_alone"
+		android:layout_height="@dimen/sushi_spacing_alone"
+		android:layout_margin="@dimen/sushi_spacing_macro"
+		android:clickable="true"
+		android:focusable="true"
+		android:gravity="center"
+		android:textColor="@color/color_black_alpha_eighty"
+		android:translationY="1000dp"
+		android:visibility="gone"
+		app:layout_constraintEnd_toEndOf="@id/on_boarding_iv"
+		app:layout_constraintTop_toTopOf="@id/on_boarding_iv"/>
+
+	<androidx.constraintlayout.widget.ConstraintLayout
+		android:id="@+id/bottom_nav_bar_container"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:background="@color/sushi_white"
+		android:elevation="@dimen/elevation_huge"
+		app:layout_constraintBottom_toBottomOf="parent">
+
+		<com.grofers.customerapp.ui.bottomnavbar.indicators.BottomNavBarIndicator
+			android:id="@+id/bottom_nav_bar_indicator"
+			android:layout_width="match_parent"
+			android:layout_height="match_parent"
+			android:layout_marginTop="-0.5dp"
+			app:layout_constraintTop_toTopOf="@id/bottom_nav_bar"
+			app:targetBottomNavBar="@id/bottom_nav_bar"/>
+
+		<com.grofers.customerapp.ui.bottomnavbar.BottomNavBar
+			android:id="@+id/bottom_nav_bar"
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:background="@color/transparent_white"
+			app:layout_constraintBottom_toBottomOf="parent"/>
+
+	</androidx.constraintlayout.widget.ConstraintLayout>
 
 	<com.grofers.customerapp.ui.nitroerroroverlay.NitroOverlay
 		android:id="@+id/nitro_overlay"
@@ -52,7 +125,7 @@
 		android:visibility="gone"
 		tools:visibility="visible">
 
-		<com.zomato.ui.atomiclib.atom.ZTextView
+		<com.blinkit.base.core.customviews.textview.BlinkitTextView
 			android:id="@+id/tv1l"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"

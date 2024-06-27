@@ -1,38 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-	xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
 	xmlns:app="http://schemas.android.com/apk/res-auto"
 	xmlns:tools="http://schemas.android.com/tools"
 	android:layout_width="match_parent"
 	android:layout_height="match_parent"
+	android:gravity="center"
 	android:orientation="vertical"
-	android:gravity="center"
-	tools:background="@color/sushi_black"
-	tools:ignore="MissingDefaultResource">
+	tools:background="@color/sushi_black">
 
-	<!--It generates a random string text and place it--><com.zomato.ui.atomiclib.molecules.ShimmerChildTextView
-	android:id="@+id/title"
-	android:layout_width="match_parent"
-	android:layout_height="wrap_content"
-	android:paddingStart="@dimen/sushi_spacing_loose"
-	android:paddingEnd="@dimen/sushi_spacing_loose"
-	android:gravity="center"
-	app:layout_constraintBottom_toTopOf="@id/nitro_progress"
-	app:layout_constraintTop_toTopOf="parent"
-	app:layout_constraintVertical_chainStyle="packed"
-	app:textViewType="MEDIUM_400"
-	tools:text="Some random phrase text"
-	tools:textColor="#fff"/>
-
-	<ProgressBar
-		android:id="@+id/nitro_progress"
-		style="?android:attr/progressBarStyleInverse"
-		android:layout_marginTop="@dimen/sushi_spacing_base"
-		android:indeterminateTint="?attr/themeColor500"
-		android:layout_width="wrap_content"
-		android:layout_height="wrap_content"
-		app:layout_constraintBottom_toBottomOf="parent"
+	<com.zomato.ui.atomiclib.animation.ZLottieAnimationView
+		android:id="@+id/lotte_view"
+		android:layout_width="100dp"
+		android:layout_height="100dp"
+		android:gravity="center"
+		app:layout_constraintBottom_toTopOf="@id/title"
 		app:layout_constraintEnd_toEndOf="parent"
 		app:layout_constraintStart_toStartOf="parent"
-		app:layout_constraintTop_toBottomOf="@id/title"/>
+		app:layout_constraintTop_toTopOf="parent"
+		app:layout_constraintVertical_chainStyle="packed"
+		app:lottie_autoPlay="true"
+		app:lottie_loop="true"
+		app:lottie_fileName="animations/lottie/items_loader.json"/>
+
+	<!--It generates a random string text and place it-->
+	<com.zomato.ui.atomiclib.molecules.ShimmerChildTextView
+		android:id="@+id/title"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:gravity="center"
+		android:paddingStart="@dimen/sushi_spacing_loose"
+		android:paddingEnd="@dimen/sushi_spacing_loose"
+		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintTop_toBottomOf="@id/lotte_view"
+		app:layout_constraintVertical_chainStyle="packed"
+		app:textViewType="MEDIUM_400"
+		tools:text="Some random phrase text"
+		tools:textColor="#fff"/>
+
 </androidx.constraintlayout.widget.ConstraintLayout>

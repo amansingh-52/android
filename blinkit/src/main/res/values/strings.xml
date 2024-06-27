@@ -215,6 +215,7 @@
 	<string name="something_went_wrong_retry_cool_down">Please try again after {grey-800|%s:%s}</string>
 	<string name="non_serviceable_map_title">Sorry, we\'re not here yet!</string>
 	<string name="non_serviceable_map_subtitle">Blinkit is not available at this location at the moment. Please try a different location.</string>
+    <string name="indicator_position_text">%d/%d</string>
 
 	<string-array name="host_apps_flyer_app_links">
 		<item>@string/host_apps_flyer_blinkit</item>

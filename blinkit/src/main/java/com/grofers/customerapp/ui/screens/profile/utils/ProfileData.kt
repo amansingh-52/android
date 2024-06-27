@@ -1,5 +1,6 @@
 package com.grofers.customerapp.ui.screens.profile.utils
 
+import com.blinkit.blinkitCommonsKit.utils.ColorUtil
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.grofers.customerapp.R
 import com.grofers.customerapp.appupdate.InAppUpdateUtils
@@ -87,16 +88,11 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 		})
 	}
 
-	private fun getActionItems(data: List<ActionBarItemData>): ProfileSections {
-		if (LoginSignUpUtils.isUserLoggedIn()) {
-			return ProfileSections(
-				ACTION_ITEMS, ActionItemsBarData(data, bgColor = "#EDF4FF")
-			)
-		}
-		return ProfileSections(
-			ACTION_ITEMS, ActionItemsBarData(data, bgColor = null)
+	private fun getActionItems(data: List<ActionBarItemData>): ProfileSections =
+		if (LoginSignUpUtils.isUserLoggedIn()) ProfileSections(
+			ACTION_ITEMS, ActionItemsBarData(data, bgColor = ColorUtil.getHexFromColorRes(R.color.lemon))
 		)
-	}
+		else ProfileSections(ACTION_ITEMS, ActionItemsBarData(data, bgColor =ColorUtil.getHexFromColorRes(R.color.sushi_grey_100)))
 
 	private fun getSections(sections: List<Section>, addDevOptions: Boolean = false): List<ProfileSections> {
 		val profileSections = ArrayList<ProfileSections>()

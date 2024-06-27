@@ -12,11 +12,11 @@ import com.grofers.blinkitanalytics.events.models.EventConstants.Key.Global.AERO
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.EventConstants.Key.Global.ORDER_STATE
 import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarData
+import com.grofers.customerapp.ui.aerobar.v3.AeroBarItemV3VH
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
-import com.grofers.quickdelivery.base.tracking.Constants.ID
 import com.zomato.commons.helpers.getSafely
 
-class AeroBarPagerAdapterV2(private val context: Context): PagerAdapter() {
+class AeroBarPagerAdapterV2(private val context: Context?): PagerAdapter() {
 
 	private var aeroBarDataList: ArrayList<AeroBarData?> = ArrayList()
 	private val trackedAerobarList = ArrayList<String?>()
@@ -29,24 +29,47 @@ class AeroBarPagerAdapterV2(private val context: Context): PagerAdapter() {
 	}
 
 	override fun instantiateItem(container: ViewGroup, position: Int): Any {
-		val viewHolder: AeroBarItemViewHolderV2
 		val data = aeroBarDataList.getSafely(position)
-		val view: View
-		if (container.findViewWithTag<View?>(position) == null) {
-			view = LayoutInflater.from(context).inflate(R.layout.layout_aerobar_item_v2, null)
-			view.tag = position
-			container.addView(view)
-		} else {
-			view = container.findViewWithTag(position)
-		}
-		viewHolder = AeroBarItemViewHolderV2(view)
-		viewHolder.bind(data)
+		val view = getItemView(container, position, data)
 		data?.id?.let {
 			if (!trackedAerobarList.contains(it)) {
 				trackAerobarShown(data)
 				trackedAerobarList.add(it)
 			}
 		}
+		return view
+	}
+
+	private fun getItemView(container: ViewGroup, position: Int, data: AeroBarData?): View =
+		if (AeroBarV2.aerobarV3Enabled) {
+			getItemViewV3(container, position, data)
+		} else {
+			getItemViewV2(container, position, data)
+		}
+
+	private fun getItemViewV2(container: ViewGroup, position: Int, data: AeroBarData?): View {
+		val view: View
+		if (container.findViewWithTag<View?>(position) == null) {
+			view = LayoutInflater.from(context).inflate(R.layout.layout_aerobar_item_v2, null).apply { tag = position }
+			container.addView(view)
+		} else {
+			view = container.findViewWithTag(position)
+		}
+		val viewHolder = AeroBarItemViewHolderV2(view)
+		viewHolder.bind(data)
+		return view
+	}
+
+	private fun getItemViewV3(container: ViewGroup, position: Int, data: AeroBarData?): View {
+		val view: View
+		if (container.findViewWithTag<View?>(position) == null) {
+			view = LayoutInflater.from(context).inflate(R.layout.layout_aerobar_item_v3, null).apply { tag = position }
+			container.addView(view)
+		} else {
+			view = container.findViewWithTag(position)
+		}
+		val viewHolder = AeroBarItemV3VH(view)
+		viewHolder.bind(data)
 		return view
 	}
 

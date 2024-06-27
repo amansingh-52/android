@@ -26,7 +26,7 @@ class NonServiceableViewFragment: BaseFragment<FragmentNonServiceViewBinding>() 
 	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentNonServiceViewBinding
 		get() = FragmentNonServiceViewBinding::inflate
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
 		initView()
 
 		binding.selectLocation.setOnClickListener {

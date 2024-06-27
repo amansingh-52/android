@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.util.Supplier
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.BlinkitDeeplinkActionData
@@ -45,6 +46,7 @@ import com.blinkit.blinkitCommonsKit.utils.ShareUtils.PlayStore.shareApp
 import com.blinkit.blinkitCommonsKit.utils.constants.DimenConstants.DIMEN_0
 import com.blinkit.blinkitCommonsKit.utils.constants.DimenConstants.DIMEN_12
 import com.blinkit.blinkitCommonsKit.utils.constants.DimenConstants.DIMEN_16
+import com.blinkit.blinkitCommonsKit.utils.extensions.partialSmoothScrollToPosition
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandler
@@ -111,6 +113,7 @@ import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.utils.activity
 import com.zomato.ui.atomiclib.utils.rv.adapter.UniversalAdapter
 import com.zomato.ui.atomiclib.utils.rv.viewrenderer.ZTextVR
+import com.zomato.ui.lib.data.interfaces.TopLevelNavigator
 import com.zomato.ui.lib.data.listing.TextListingData
 import com.zomato.ui.lib.organisms.snippets.imagetext.type13.ImageTextSnippetDataType13
 import com.zomato.ui.lib.organisms.snippets.imagetext.type13.ZImageTextSnippetType13
@@ -125,7 +128,7 @@ import com.grofers.quickdelivery.base.tracking.Constants as TrackConstants
 
 @AndroidEntryPoint
 class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), InteractionClickHandler, Provider,
-	ManageInstrumentInteractions by PaymentActionMapper, IntentHandler, PageIdProvider, GenericActionsCallback {
+	ManageInstrumentInteractions by PaymentActionMapper, IntentHandler, PageIdProvider, GenericActionsCallback , TopLevelNavigator {
 
 	override val pageId = UUID.randomUUID().toString().hashCode()
 
@@ -412,7 +415,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 		}
 	}
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
 		baseRvView.init()
 		initViews()
 		viewModel.universalListUpdateEvent.observe(viewLifecycleOwner) {
@@ -439,9 +442,10 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 					binding.nitroOverlay.apply {
 						visibility = View.VISIBLE
 						setItem(NitroOverlayData().apply {
-							overlayType = OverlayType.PROGRESS_VIEW
+							overlayType = OverlayType.SHIMMER_VIEW
 							overlaySizeType = OverlaySizeType.FULL_SCREEN
 							progressBarSizeType = ProgressBarSizeType.DEFAULT
+							shimmerLayoutID = R.layout.default_shimmer
 						})
 					}
 				}
@@ -589,6 +593,13 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 
 	private fun openLoginActivity() {
 		(activity as? ILoginInteractor)?.startActivityLogin(LoginEntrySource.PROFILE)
+	}
+
+	override fun goToTopLevel(): Boolean = if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+		binding.rv.partialSmoothScrollToPosition(0)
+		true
+	} else {
+		false
 	}
 
 	override fun handleClickActionEvent(actionData: ActionItemData?) {

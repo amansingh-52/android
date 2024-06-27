@@ -128,7 +128,13 @@ class DevOptionsFragment: DialogFragment() { companion object {
 	}
 
 	private fun saveAppIcon() {
-		AppIconUtil.saveAppIconToSharedPref(AppIconPayload(_icon = appIcon, iconTimestamp = System.currentTimeMillis()))
+		AppIconUtil.saveAppIconToSharedPref(
+			listOf(
+				AppIconPayload(
+					_icon = appIcon, startTimestamp = System.currentTimeMillis(), endTimestamp = Long.MAX_VALUE
+				)
+			)
+		)
 	}
 
 	private fun setDeepLinkClickListener() {

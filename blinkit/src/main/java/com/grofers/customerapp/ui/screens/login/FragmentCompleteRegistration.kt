@@ -418,7 +418,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentCompleteregBinding
 		get() = FragmentCompleteregBinding::inflate
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
 		statusBarCallbackCallback?.update(
 			QdStatusBarConfig(
 				QdStatusBarConfig.StatusBarColorType.LIGHT, ResourceUtils.getColor(R.color.GRC9)
