@@ -103,7 +103,7 @@ internal class BottomNavWrapper(
 		}
 
 	private val onBoardingHandler by lazy {
-		(activityWeakRef.get() as? BottomNavigationOnBoardingElements)?.let { onBoardingViews ->
+		(activity as? BottomNavigationOnBoardingElements)?.let { onBoardingViews ->
 			BottomNavigationOnBoardingHandler(onBoardingViews, onBoardingCallback)
 		}
 	}
@@ -225,34 +225,38 @@ internal class BottomNavWrapper(
 	}
 
 	private fun initViewPagerUI() {
-		viewPagerItemsSetupJob = null
+		activity.runSafelyFragmentActivity {
+			viewPagerItemsSetupJob = null
 
-		activity?.let { activity ->
-			viewPager2.apply {
-				isUserInputEnabled = false
-				adapter = HomeTabsFragmentAdapter(activity)
-				offscreenPageLimit = currentData?.tabs?.size ?: DEFAULT_TABS_SIZE
-				initViewPagerItemSetupJob()
+			activity?.let { activity ->
+				viewPager2.apply {
+					isUserInputEnabled = false
+					adapter = HomeTabsFragmentAdapter(activity)
+					offscreenPageLimit = currentData?.tabs?.size ?: DEFAULT_TABS_SIZE
+					initViewPagerItemSetupJob()
 
-				if (currentData?.isPageSlidingEnabled == true) {
-					registerOnPageChangeCallback(onPageChangeListener)
+					if (currentData?.isPageSlidingEnabled == true) {
+						registerOnPageChangeCallback(onPageChangeListener)
+					}
 				}
 			}
 		}
 	}
 
 	private fun initBottomNavUI() {
-		bottomNavContainer.visibility = View.VISIBLE
-		bottomNavView.setData(currentData, onBottomNavListener)
+		activity.runSafelyFragmentActivity {
+			bottomNavContainer.visibility = View.VISIBLE
+			bottomNavView.setData(currentData, onBottomNavListener)
 
-		bottomNavContainer.doOnLayout { view ->
-			val selectedTab = currentData?.tabs?.find { it.isSelected == true } ?: currentData?.tabs.getSafely(0)
-			defaultTabDeeplink = selectedTab?.deeplink
+			bottomNavContainer.doOnLayout { view ->
+				val selectedTab = currentData?.tabs?.find { it.isSelected == true } ?: currentData?.tabs.getSafely(0)
+				defaultTabDeeplink = selectedTab?.deeplink
 
-			view.postDelayed({
-				show(animate = false, force = true)
-				communicator?.onBottomNavSetupComplete(selectedTab)
-			}, 100)
+				view.postDelayed({
+					show(animate = false, force = true)
+					communicator?.onBottomNavSetupComplete(selectedTab)
+				}, 100)
+			}
 		}
 	}
 

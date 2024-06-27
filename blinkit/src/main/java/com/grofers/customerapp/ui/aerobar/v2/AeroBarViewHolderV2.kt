@@ -6,11 +6,11 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.animation.AnticipateInterpolator
 import androidx.viewpager.widget.ViewPager
-import com.blinkit.blinkitCommonsKit.cart.CartItemsHolder
+import com.blinkit.blinkitCommonsKit.ui.customviews.ThreeDotIndicator
 import com.grofers.customerapp.R
 import com.grofers.customerapp.ui.aerobar.common.AutoTransitionViewPager
 import com.grofers.customerapp.ui.aerobar.common.indicator.CircleIndicator
-import com.grofers.customerapp.ui.aerobar.common.indicator.ThreeDotsWithCountIndicator
+import com.grofers.customerapp.ui.aerobar.common.indicator.ThreeDotsIndicatorHelper
 import com.grofers.customerapp.ui.aerobar.v2.AeroBarV2.aeroBarDataArrayList
 import com.grofers.customerapp.ui.aerobar.v2.AeroBarV2.aeroBarHeight
 import com.grofers.customerapp.ui.aerobar.v2.AeroBarV2.hasInteractedOnce
@@ -26,7 +26,8 @@ class AeroBarViewHolderV2(private val root: View) {
 	private val indicator: View?
 	private val circleIndicator
 		get() = indicator as? CircleIndicator
-	private val threeDotIndicator get() = indicator as? ThreeDotsWithCountIndicator?
+	private val threeDotIndicator get() = indicator as? ThreeDotIndicator
+	private val threeDotIndicatorHelper by lazy { threeDotIndicator?.let{ ThreeDotsIndicatorHelper(it) } }
 	private val autoPageTransitionRunnable: AutoPageTransitionRunnable
 	private var isFirstItemRendered = false
 	val listener: ViewPager.OnPageChangeListener
@@ -85,7 +86,8 @@ class AeroBarViewHolderV2(private val root: View) {
 		verticalViewPager = findVerticalViewPagerById(root)
 		indicator = root.findViewById(R.id.indicator_aerobar)
 		autoPageTransitionRunnable = AutoPageTransitionRunnable()
-		threeDotIndicator?.minimumWidth = ResourceUtils.getDimensionPixelSize(R.dimen.size_48)
+		threeDotIndicator?.minimumWidth =
+			ResourceUtils.getDimensionPixelSize(com.blinkit.blinkitCommonsKit.R.dimen.size_48)
 	}
 
 	private fun findVerticalViewPagerById(root: View): AutoTransitionViewPager? {
@@ -165,17 +167,16 @@ class AeroBarViewHolderV2(private val root: View) {
 			adapter = AeroBarPagerAdapterV2(context)
 			verticalViewPager?.adapter = adapter
 			circleIndicator?.setViewPager(verticalViewPager)
-			threeDotIndicator?.setViewPager(verticalViewPager)
+			threeDotIndicatorHelper?.setViewPager(verticalViewPager)
 			(circleIndicator?.dataSetObserver
-				?: threeDotIndicator?.dataSetObserver)?.let { adapter.registerDataSetObserver(it) }
+				?: threeDotIndicatorHelper?.dataSetObserver)?.let { adapter.registerDataSetObserver(it) }
 		} else {
 			adapter = verticalViewPager.adapter as? AeroBarPagerAdapterV2?
 		}
 		val arrayList = aeroBarDataArrayList
 		verticalViewPager?.offscreenPageLimit = 3
 		adapter?.setAeroBarDataList(arrayList)
-		circleIndicator?.visibility = if (arrayList.size > 1) View.VISIBLE else View.GONE
-		threeDotIndicator?.visibility = if (arrayList.size > 1) View.VISIBLE else View.GONE
+		indicator?.visibility = if (arrayList.size > 1) View.VISIBLE else View.GONE
 	}
 
 	private fun setUpListenerToPager() {

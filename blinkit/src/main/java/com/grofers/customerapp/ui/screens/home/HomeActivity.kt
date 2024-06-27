@@ -259,8 +259,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(
-		this,
+	override val permissionRequester = BasePermissionRequester(this,
 		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -918,12 +917,18 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		checkAndShowSearchAddressBottomSheet(configState, response.nearestAddresses)
 		setupFeedOrRefreshApp(configState)
 		HomeAerobarHelper.setupAerobar(this, response)
+		setAerobarShadow()
 		fetchReferralActions()
 
 		// Please don't change the order of checkForUpdates & handleNativeDeeplink
 		checkForUpdates(response)
 		handleNativeDeeplink()
 		setAvailableAppUpdateVersionCode(response)
+	}
+
+	private fun setAerobarShadow() {
+		binding.aerobarShadow.background =
+			if (AeroBarV2.aerobarV3Enabled) ResourceUtils.getDrawable(R.drawable.bg_above_aerobar) else null
 	}
 
 	private fun setupFeedOrRefreshApp(fetchConfigState: FetchConfigState) {

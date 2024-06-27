@@ -39,6 +39,7 @@
 		app:layout_constraintBottom_toTopOf="@id/bottom_nav_bar_container">
 
 		<View
+			android:id="@+id/aerobar_shadow"
 			android:layout_width="match_parent"
 			android:layout_height="wrap_content"
 			android:background="@drawable/bg_above_aerobar"/>
@@ -124,7 +125,7 @@
 		android:visibility="gone"
 		tools:visibility="visible">
 
-		<com.zomato.ui.atomiclib.atom.ZTextView
+		<com.blinkit.base.core.customviews.textview.BlinkitTextView
 			android:id="@+id/tv1l"
 			android:layout_width="wrap_content"
 			android:layout_height="wrap_content"

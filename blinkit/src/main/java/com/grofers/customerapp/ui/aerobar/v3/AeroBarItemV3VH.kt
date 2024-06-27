@@ -6,7 +6,9 @@ import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsEvent
 import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.ui.animation.AnimationType
+import com.blinkit.blinkitCommonsKit.utils.MediaExtensionUtils
 import com.blinkit.blinkitCommonsKit.utils.extensions.getAnimationStateListenerV2
+import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants.Key.Global
 import com.grofers.customerapp.R
@@ -29,95 +31,116 @@ import com.zomato.ui.lib.data.media.Media
 class AeroBarItemV3VH(rootView: View) {
 
 	private val binding by lazy { LayoutAerobarItemV3Binding.bind(rootView) }
+	private var currentData: AeroBarData? = null
 
 	init {
 		binding.root.stateListAnimator = AnimationType.ALPHA_EFFECT.getAnimationStateListenerV2(rootView.context)
-		binding.crossIcon.setIconData(IconData(_code = ResourceUtils.getString(R.string.qd_icon_cross)))
+		setupIcon()
+		setupButton()
+		setClickListeners()
 	}
 
-	fun bind(data: AeroBarData?) {
-		setMedia(data)
-		setTitle(data)
-		setSubtitle(data)
-		setButton(data)
-		setIcon(data)
-		setRootClick(data)
+	private fun setupButton() = with(binding.button) {
+		stateListAnimator = AnimationType.ALPHA_EFFECT.getAnimationStateListenerV2(context)
+		setTextViewType(ZTextViewType.MEDIUM_100)
+		setRoundedRectangleBackgroundDrawableWithStroke(
+			this,
+			ResourceUtils.getColor(R.color.sushi_white),
+			ResourceUtils.getDimensionPixelOffset(R.dimen.sushi_spacing_mini).toFloat(),
+			ResourceUtils.getColor(R.color.sushi_grey_200),
+			ResourceUtils.getDimensionPixelSize(R.dimen.sushi_spacing_pico)
+		)
 	}
 
-	private fun setRootClick(data: AeroBarData?) {
+	private fun setClickListeners() {
 		binding.root.setOnClickListener {
-			if (data?.isCompleteAeroBarTappable != false && data?.aeroBarClickListener != null) {
-				data.aeroBarClickListener?.onAeroBarClick(data)
-				trackAerobarClicked(data, Value.BODY)
+			if (currentData?.isCompleteAeroBarTappable != false && currentData?.aeroBarClickListener != null) {
+				currentData?.aeroBarClickListener?.onAeroBarClick(currentData)
+				trackAerobarClicked(currentData, Value.BODY)
 			}
+		}
+
+		binding.button.setOnClickListener {
+			currentData?.leftActionText?.takeIf { it.isNotEmpty() }?.let {
+				currentData?.aeroBarClickListener?.onAeroBarLeftActionClick(currentData)
+			} ?: run {
+				currentData?.aeroBarClickListener?.onAeroBarRightActionClick(currentData)
+			}
+			trackAerobarClicked(currentData, Value.CTA1)
+		}
+
+		binding.crossIcon.setOnClickListener {
+			currentData?.aeroBarClickListener?.onAeroBarRightActionClick(currentData)
+			trackAerobarClicked(currentData, Value.CTA2)
 		}
 	}
 
-	private fun setIcon(data: AeroBarData?) {
-		binding.crossIcon.isVisible = data?.showRightIconAction == true
+	private fun setupIcon() = with(binding.crossIcon) {
+		setIconData(IconData(_code = ResourceUtils.getString(R.string.qd_icon_cross)))
 		setRoundedRectangleBackgroundDrawableWithStroke(
-			binding.crossIcon,
+			this,
 			ResourceUtils.getColor(R.color.sushi_white),
 			ResourceUtils.getDimensionPixelOffset(R.dimen.sushi_spacing_loose).toFloat(),
 			ResourceUtils.getColor(R.color.sushi_grey_200),
 			ResourceUtils.getDimensionPixelSize(R.dimen.sushi_spacing_pico)
 		)
-		binding.crossIcon.setOnClickListener {
-			data?.aeroBarClickListener?.onAeroBarRightActionClick(data)
-			trackAerobarClicked(data, Value.CTA2)
+	}
+
+	fun bind(data: AeroBarData?) {
+		currentData = data ?: run {
+			binding.root.isVisible = false
+			return
+		}
+		setMedia()
+		setTitle()
+		setSubtitle()
+		setButtonTextAndVisibility()
+		setIconVisibility()
+	}
+
+	private fun setIconVisibility() {
+		binding.crossIcon.isVisible = currentData?.showRightIconAction == true
+	}
+
+	private fun setButtonTextAndVisibility() {
+		getActiveButtonText().let {
+			binding.button.text = it
+			binding.button.visibleIf(it.isNullOrBlank().not())
 		}
 	}
 
-	private fun setButton(data: AeroBarData?) {
-		binding.rightButton.apply {
-			(data?.leftActionText?.takeIf { it.isNotEmpty() }
-				?: (data?.rightActionTextData?.text?.takeIf { it.isNotEmpty() }
-					?: data?.rightActionText?.takeIf { it.isNotEmpty() })?.takeIf { data?.showRightIconAction != true })?.let {
-				setTextViewType(ZTextViewType.MEDIUM_100)
-				text = it
-				isVisible = true
-				stateListAnimator = AnimationType.ALPHA_EFFECT.getAnimationStateListenerV2(context)
-				setRoundedRectangleBackgroundDrawableWithStroke(
-					this,
-					ResourceUtils.getColor(R.color.sushi_white),
-					ResourceUtils.getDimensionPixelOffset(R.dimen.sushi_spacing_mini).toFloat(),
-					ResourceUtils.getColor(R.color.sushi_grey_200),
-					ResourceUtils.getDimensionPixelSize(R.dimen.sushi_spacing_pico)
-				)
-				setOnClickListener {
-					data?.leftActionText?.takeIf { it.isNotEmpty() }?.let {
-						data.aeroBarClickListener?.onAeroBarLeftActionClick(data)
-					} ?: run {
-						data?.aeroBarClickListener?.onAeroBarRightActionClick(data)
-					}
-					trackAerobarClicked(data, Value.CTA1)
-				}
-			} ?: run {
-				isVisible = false
-			}
-		}
+	private fun getActiveButtonText(): String? {
+		val leftActionText = currentData?.leftActionText?.takeIf { it.isNotEmpty() }
+
+		val rightActionText = currentData?.rightActionTextData?.text?.takeIf { it.isNotEmpty() }
+			?: currentData?.rightActionText?.takeIf { it.isNotEmpty() }
+
+		return leftActionText ?: rightActionText.takeIf { currentData?.showRightIconAction != true }
 	}
 
-	private fun setSubtitle(data: AeroBarData?) {
+	private fun setSubtitle() {
 		binding.subtitle.setTextDataWithMarkdown(
 			ZTextData.create(
-				ZTextViewType.MEDIUM_100, data?.subtitleTextData, data?.subtitle, textColorRes = R.color.sushi_grey_700
+				ZTextViewType.MEDIUM_100,
+				currentData?.subtitleTextData,
+				currentData?.subtitle,
+				textColorRes = R.color.sushi_grey_700
 			)
 		)
 	}
 
-	private fun setTitle(data: AeroBarData?) {
+	private fun setTitle() {
 		binding.title.setTextDataWithMarkdown(
 			ZTextData.create(
-				ZTextViewType.EXTRABOLD_200, data?.titleTextData, data?.title
+				ZTextViewType.EXTRABOLD_200, currentData?.titleTextData, currentData?.title
 			)
 		)
 	}
 
-	private fun setMedia(data: AeroBarData?) {
-		binding.leftMedia.setData(data?.lottieUrl?.let {
+	private fun setMedia() {
+		binding.leftMedia.setData(currentData?.lottieUrl?.let {
 			Media(Media.MEDIA_TYPE_LOTTIE, AnimationData(it, heightRatio = 1f))
-		} ?: data?.imageUrl?.let {
+		} ?: currentData?.imageUrl?.let {
 			Media(Media.MEDIA_TYPE_LOTTIE, ImageData(it, aspectRatio = 1f))
 		})
 	}
