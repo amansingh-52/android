@@ -4,7 +4,9 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.fragment.app.FragmentActivity
 import com.blinkit.analytics.jumbo.constants.JumboTable
+import com.blinkit.base.core.analytics.ScreenTracker
 import com.blinkit.blinkitCommonsKit.base.ui.fragment.BaseFragment
 import com.blinkit.blinkitCommonsKit.models.base.QDActivityModel
 import com.blinkit.performance.Performance
@@ -126,5 +128,14 @@ object Utils {
 				isViewPagerFragment, showLoader
 			)
 		}
+	}
+
+	fun getCurrentPageName(): String = with(
+		QuickDeliveryLib.stackManager.peekRunningActivity()?.get() as? FragmentActivity
+	) {
+		this?.supportFragmentManager?.fragments
+			?.filterNotNull()
+			?.find { it.userVisibleHint || it.isVisible }
+			?.let { (it as? ScreenTracker)?.getScreenName() } ?: this?.javaClass?.simpleName.orEmpty()
 	}
 }

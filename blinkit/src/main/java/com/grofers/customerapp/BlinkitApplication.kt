@@ -31,6 +31,7 @@ import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdat
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.TransitionProvider
 import com.blinkit.blinkitCommonsKit.base.data.Address
+import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
 import com.blinkit.blinkitCommonsKit.base.performance.droiddex.DeviceClassificationType
 import com.blinkit.blinkitCommonsKit.base.performance.droiddex.getDeviceClassificationCount
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
@@ -63,6 +64,7 @@ import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
 import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandler
 import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentRequestCode
 import com.blinkit.commonWidgetizedUiKit.init.CwUiKitInitializer
+import com.blinkit.commonWidgetizedUiKit.ui.repository.cache.actions.CwCacheAction.RemoveAll
 import com.blinkit.crashmonitoring.CrashMonitoring
 import com.blinkit.crashmonitoring.constants.UIEvent
 import com.blinkit.crashmonitoring.constants.UIType
@@ -197,6 +199,8 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 	override fun getCrashMonitoringCallback(): CrashMonitoringCallback = object: CrashMonitoringCallback {
 		override fun isDebugLoggingEnabled(): Boolean =
 			BuildConfig.DEBUG || BuildConfig.FLAVOR == HostAppFlavor.DEV.flavor
+
+		override fun getCurrentPageName(): String = Utils.getCurrentPageName()
 	}
 
 	override fun getAnalyticsCallback(context: Context): AnalyticsCallback = DroidLibsAnalyticsCallback(context)
@@ -233,7 +237,6 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 		ClevertapManager.resetIfRequiredForMergedProfiles(this)
 
 		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
-
 		runBlocking {
 			val functionList = mutableListOf<Pair<String, suspend () -> Unit>>().apply {
 				add(ApplicationOnCreate.GLOBAL_STORE to { initGlobalAppStore() })
@@ -378,7 +381,8 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 				val source = if (accessTokenRefresh) LoginEntrySource.ACCESS_TOKEN else LoginEntrySource.OTHERS
 				try {
 					context?.doOnLastActive<IntentHandler> { intentHandler ->
-						intentHandler.intentHandlerForResult.launch(IntentRequestCode.LOGIN,
+						intentHandler.intentHandlerForResult.launch(
+							IntentRequestCode.LOGIN,
 							Intent(context, ActivityLogin::class.java).apply {
 								putExtra(CommonLib.BundleConstants.SOURCE, source)
 							})
@@ -518,7 +522,12 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 				}
 			}
 
-			override fun handleDeeplink(context: Context?, deeplink: String?, extraParams: Map<String, Any>?, transitionProvider: TransitionProvider?) {
+			override fun handleDeeplink(
+				context: Context?,
+				deeplink: String?,
+				extraParams: Map<String, Any>?,
+				transitionProvider: TransitionProvider?
+			) {
 				safeLet(context, deeplink) { ctx, link ->
 					DeeplinkHelper.handleDeeplinkActionData(ctx, link, extraParams, transitionProvider)
 				}
@@ -556,6 +565,8 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 			override fun isMaxRecycledViewsSizeChangesEnabled(): Boolean =
 				remoteConfigUtils.isMaxRecycledViewsSizeChangesEnabled ?: false
+
+			override fun getCurrentPageName(): String = Utils.getCurrentPageName()
 		}
 	}
 
@@ -891,7 +902,7 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 			}
 
 			if (level != TRIM_MEMORY_UI_HIDDEN && level >= TRIM_MEMORY_RUNNING_LOW) {
-				BlinkitCommonsKitInit.resetGson()
+				releaseMemory()
 			}
 
 			if (isMainProcess() && QuickDeliveryLib.stackManager.isAppLaunched()) {
@@ -908,9 +919,7 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 		try {
 			if (isMainProcess()) {
 				GlideApp.get(this).onLowMemory()
-
-				// Clearing LottieComposition in-memory cache size
-				evictLottieInMemoryCache()
+				releaseMemory()
 			}
 		} catch (e: Exception) {
 			Timber.e(e)
@@ -938,6 +947,12 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 	override fun onException(e: Throwable) {
 		Timber.e(e)
+	}
+
+	private fun releaseMemory() {
+		evictLottieInMemoryCache()
+		BlinkitCommonsKitInit.resetGson()
+		globalStore.dispatch(RemoveAll())
 	}
 
 	private fun evictLottieInMemoryCache() {
