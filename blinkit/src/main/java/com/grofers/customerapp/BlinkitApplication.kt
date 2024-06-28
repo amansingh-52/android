@@ -199,6 +199,8 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 	override fun getCrashMonitoringCallback(): CrashMonitoringCallback = object: CrashMonitoringCallback {
 		override fun isDebugLoggingEnabled(): Boolean =
 			BuildConfig.DEBUG || BuildConfig.FLAVOR == HostAppFlavor.DEV.flavor
+
+		override fun getCurrentPageName(): String = Utils.getCurrentPageName()
 	}
 
 	override fun getAnalyticsCallback(context: Context): AnalyticsCallback = DroidLibsAnalyticsCallback(context)
@@ -563,6 +565,8 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 			override fun isMaxRecycledViewsSizeChangesEnabled(): Boolean =
 				remoteConfigUtils.isMaxRecycledViewsSizeChangesEnabled ?: false
+
+			override fun getCurrentPageName(): String = Utils.getCurrentPageName()
 		}
 	}
 
