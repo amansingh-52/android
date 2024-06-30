@@ -227,20 +227,43 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 	override val pageId: Int = UUID.randomUUID().toString().hashCode()
 
+	private val isInCreatedState
+		get() = isAtLeastState(Lifecycle.State.CREATED)
+
 	override val crossIconView: BlinkitIconView?
-		get() = binding.onBoardingCrossIcon.takeIf { isAtLeastState(Lifecycle.State.CREATED) }
+		get() = if (isInCreatedState) {
+			binding.onBoardingCrossIcon
+		} else {
+			null
+		}
 
 	override val onBoardingView: ZLottieAnimationViewStub?
-		get() = binding.onBoardingIv.takeIf { isAtLeastState(Lifecycle.State.CREATED) }
+		get() = if (isInCreatedState) {
+			binding.onBoardingIv
+		} else {
+			null
+		}
 
 	override val indicator: BottomNavBarIndicator?
-		get() = binding.bottomNavBarIndicator.takeIf { isAtLeastState(Lifecycle.State.CREATED) }
+		get() = if (isInCreatedState) {
+			binding.bottomNavBarIndicator
+		} else {
+			null
+		}
 
 	override val navigationBar: BottomNavBar?
-		get() = binding.bottomNavBar.takeIf { isAtLeastState(Lifecycle.State.CREATED) }
+		get() = if (isInCreatedState) {
+			binding.bottomNavBar
+		} else {
+			null
+		}
 
 	override val backdropView: View?
-		get() = binding.onboardingViewBackdrop.takeIf { isAtLeastState(Lifecycle.State.CREATED) }
+		get() = if (isInCreatedState) {
+			binding.onboardingViewBackdrop
+		} else {
+			null
+		}
 
 	override val onBoardingConfig: OnBoardingConfig?
 		get() = ConfigCall.primaryConfigFlow.value?.response?.bottomBarConfig?.onBoardingConfig
