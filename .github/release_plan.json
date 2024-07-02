@@ -2,20 +2,25 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Cw Page Response Cache Compression"
+			"Cw Page Metrics Tracking",
+			"Exoplayer Memory Release in Low Memory cases",
+			"Page Level Memory Tracking"
 		],
 		"FEED": [
+			"Brand Spotlight"
 		],
 		"PLP": [
 		],
 		"SLP": [
+			"Add remove support in CBF"
 		],
 		"PDP": [
 		],
 		"CART": [
+			"Bill Widget Ui Revamp"
 		],
 		"POX": [
-			"Auto scroll restart on carousel banners"
+			"Video support in Track Order Ads carousel"
 		],
 		"PAAS": [
 		],
