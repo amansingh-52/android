@@ -3,7 +3,9 @@ package com.grofers.customerapp.ui.screens.home
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.viewModelScope
+import com.blinkit.blinkitCommonsKit.actions.PageLevelActionValidator
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.FetchApiActionData
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.OfferStripChangePayload.InfoStripUpdateSource
 import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
@@ -14,6 +16,7 @@ import com.blinkit.blinkitCommonsKit.base.viewmodel.interfaces.IScreenTypeProvid
 import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
+import com.blinkit.blinkitCommonsKit.ui.customviews.stickyoverlay.interfaces.TranslateData
 import com.blinkit.blinkitCommonsKit.utils.DateTimeUtil
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.models.LocationAndAddressAppRefresh
@@ -54,6 +57,10 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider,
 	val aerobarVisibilityLD: LiveData<Boolean>
 		get() = _aerobarVisibilityLD
 
+	private val _bottomBarVisibilityLD = MutableLiveData<TranslateData>()
+	val bottomBarVisibilityLD: LiveData<TranslateData>
+		get() = _bottomBarVisibilityLD
+
 	private val _referralAction = MutableLiveData<List<ActionItemData>?>()
 	val referralActionLD: LiveData<List<ActionItemData>?>
 		get() = _referralAction
@@ -70,6 +77,8 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider,
 
 	private var missingLocationPermissionPromptData: MissingLocationPermissionPromptData? = null
 	private var isLocationRequestedInThisSession = false
+
+	val actionValidator by lazy { PageLevelActionValidator() }
 
 	override fun fetchPrimaryConfigAndPages(fetchConfigState: FetchConfigState, selectedAddress: Address?) {
 		viewModelScope.launch {
@@ -92,11 +101,7 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider,
 		if (gameId.isNotEmpty()) {
 			viewModelScope.launch(Dispatchers.IO + exceptionHandlerForLogger) {
 				val params = Gson().toJsonTree(
-					hashMapOf(
-						Pair(
-							CommonLib.SharedPrefsKeys.GAME_IDENTIFIER, gameId
-						)
-					)
+					hashMapOf(Pair(CommonLib.SharedPrefsKeys.GAME_IDENTIFIER, gameId))
 				).asJsonObject
 				_referralAction.postValue(homeRepository.fetchReferralAction(params).actions)
 				PreferencesManager.deleteStringNow(
@@ -116,15 +121,24 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider,
 	}
 
 	fun onAeroBarShown() {
-		val action = InformationStripRulesAction.UpdateInfoStripData(isAeroBarVisible = true)
+		val action = InformationStripRulesAction.UpdateInfoStripData(
+			isAeroBarVisible = true,
+			source = InfoStripUpdateSource.AEROBAR
+		)
 		globalStore.dispatch(action)
 		_aerobarVisibilityLD.value = true
 	}
 
 	fun onAeroBarHidden() {
-		val action = InformationStripRulesAction.UpdateInfoStripData(isAeroBarVisible = false)
+		val action = InformationStripRulesAction.UpdateInfoStripData(
+			isAeroBarVisible = false, source = InfoStripUpdateSource.AEROBAR
+		)
 		globalStore.dispatch(action)
 		_aerobarVisibilityLD.value = false
+	}
+
+	fun onBottomBarViewStateChange(bottomBarViewData: TranslateData) {
+		_bottomBarVisibilityLD.value = bottomBarViewData
 	}
 
 	private fun shouldRefreshLocationPermissionCount(noOfDays: Int) =

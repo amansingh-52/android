@@ -344,7 +344,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 		} ?: LocationHelper.defaultLocation
 	}
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
 		initArgs()
 		setToolbarTitle()
 		binding.mapView.addView(_mapView)

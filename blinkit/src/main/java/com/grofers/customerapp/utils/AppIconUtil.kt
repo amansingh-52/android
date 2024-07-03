@@ -3,6 +3,8 @@ package com.grofers.customerapp.utils
 import android.content.Context
 import android.content.pm.PackageManager
 import com.blinkit.base.core.application.processobserver.AppStateListenersManager
+import com.blinkit.base.utility.extensions.currentTime
+import com.blinkit.base.utility.extensions.safeLet
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common.APP_ICON
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
@@ -26,14 +28,12 @@ object AppIconUtil {
 	}
 
 	fun saveAndUpdateAppIcon(appIconPayload: AppIconPayload, applicationContext: Context) {
-		saveAppIconToSharedPref(appIconPayload)
+		saveAppIconToSharedPref(listOf(appIconPayload))
 		checkIsAppForegroundAndUpdateAppIcon(applicationContext)
 	}
 
-	fun saveAppIconToSharedPref(appIconPayload: AppIconPayload?) {
-		if (shouldPutAppIconPayloadInSharedPref(appIconPayload).not()) return
-
-		PreferencesManager.putObjectNowIfDebug(APP_ICON, appIconPayload)
+	fun saveAppIconToSharedPref(appIcons: List<AppIconPayload>?) {
+		PreferencesManager.putObjectNowIfDebug(APP_ICON, findActiveAppIcon(appIcons))
 	}
 
 	fun updateAppIcon(applicationContext: Context) {
@@ -43,13 +43,15 @@ object AppIconUtil {
 		}
 	}
 
-	private fun shouldPutAppIconPayloadInSharedPref(appIconPayload: AppIconPayload?): Boolean = when {
+	private fun findActiveAppIcon(appIcons: List<AppIconPayload>?): AppIconPayload {
+		val finalAppIconList = appIcons.orEmpty() + currentAppIconPayload
+		val currentTimestamp = currentTime
 
-		appIconPayload?.icon.isNullOrBlank() || appIconPayload?.iconTimestamp == null -> false
-
-		(currentAppIconPayload.iconTimestamp ?: 0L) >= appIconPayload.iconTimestamp -> false
-
-		else -> true
+		return finalAppIconList.filter { it.icon != AppIcon.getDefaultEnabledIcon().key }.firstOrNull { appIcon ->
+			safeLet(appIcon.startTimestamp, appIcon.endTimestamp) { startTimestamp, endTimestamp ->
+				currentTimestamp in startTimestamp until endTimestamp
+			} ?: false
+		} ?: AppIconPayload.getDefaultAppIconPayload()
 	}
 
 	private fun checkIsAppForegroundAndUpdateAppIcon(applicationContext: Context) {

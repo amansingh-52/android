@@ -17,7 +17,6 @@ import androidx.annotation.MainThread
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.FragmentActivity
 import com.airbnb.lottie.Lottie
-import com.airbnb.lottie.LottieCompositionFactory
 import com.airbnb.lottie.LottieConfig
 import com.blinkit.analytics.Analytics
 import com.blinkit.analytics.init.interfaces.AnalyticsCallback
@@ -29,6 +28,7 @@ import com.blinkit.base.core.application.processobserver.AppStateListenersManage
 import com.blinkit.base.utility.constants.MediaType
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
+import com.blinkit.blinkitCommonsKit.base.action.interfaces.TransitionProvider
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.performance.droiddex.DeviceClassificationType
 import com.blinkit.blinkitCommonsKit.base.performance.droiddex.getDeviceClassificationCount
@@ -196,6 +196,8 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 	override fun getCrashMonitoringCallback(): CrashMonitoringCallback = object: CrashMonitoringCallback {
 		override fun isDebugLoggingEnabled(): Boolean =
 			BuildConfig.DEBUG || BuildConfig.FLAVOR == HostAppFlavor.DEV.flavor
+
+		override fun isJumboLoggerUncaughtExceptionHandlerEnabled(): Boolean = false
 	}
 
 	override fun getAnalyticsCallback(context: Context): AnalyticsCallback = DroidLibsAnalyticsCallback(context)
@@ -517,9 +519,14 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 				}
 			}
 
-			override fun handleDeeplink(context: Context?, deeplink: String?, extraParams: Map<String, Any>?) {
+			override fun handleDeeplink(
+				context: Context?,
+				deeplink: String?,
+				extraParams: Map<String, Any>?,
+				transitionProvider: TransitionProvider?
+			) {
 				safeLet(context, deeplink) { ctx, link ->
-					DeeplinkHelper.handleDeeplinkActionData(ctx, link, extraParams)
+					DeeplinkHelper.handleDeeplinkActionData(ctx, link, extraParams, transitionProvider)
 				}
 			}
 
@@ -552,6 +559,9 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 			override fun getMediaFileSizeThreshold(@MediaType mediaType: String): Long? =
 				remoteConfigUtils.getMediaFileSizeThreshold(mediaType)
+
+			override fun isMaxRecycledViewsSizeChangesEnabled(): Boolean =
+				remoteConfigUtils.isMaxRecycledViewsSizeChangesEnabled ?: false
 		}
 	}
 
@@ -573,15 +583,13 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 				.toString()
 		}
 
-		HostAppHelper.setHostAppConstants(
-			HostAppConstants(
-				HostAppType.BLINKIT,
-				HostAppFlavor.getHostAppFlavor(BuildConfig.FLAVOR),
-				getClientRequestKey(),
-				AppVersion(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME),
-				AppVersion(BuildConfig.RN_BUNDLE_VERSION_CODE, BuildConfig.RN_BUNDLE_VERSION_NAME),
-				BuildConfig.VERSION_CODE_API
-			)
+		HostAppHelper.hostAppConstants = HostAppConstants(
+			HostAppType.BLINKIT,
+			HostAppFlavor.getHostAppFlavor(BuildConfig.FLAVOR),
+			getClientRequestKey(),
+			AppVersion(BuildConfig.VERSION_CODE, BuildConfig.VERSION_NAME),
+			AppVersion(BuildConfig.RN_BUNDLE_VERSION_CODE, BuildConfig.RN_BUNDLE_VERSION_NAME),
+			BuildConfig.VERSION_CODE_API
 		)
 	}
 
@@ -866,7 +874,7 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 		// TODO: To be removed by naman after crash is resolved
 		if (processFound.not()) {
 			try {
-				CrashMonitoring.FIREBASE.log("isMainProcess: Process Not Found -> activityManager = $activityManager  runningAppProcess = $runningAppProcess myPid = $myPid  pidList = ${runningAppProcess?.map { it.pid }}  processNameList =  ${runningAppProcess?.map { it.processName }} packageName = $packageName ")
+				CrashMonitoring.FIREBASE.logException(Throwable("isMainProcess: Process Not Found -> activityManager = $activityManager  runningAppProcess = $runningAppProcess myPid = $myPid  pidList = ${runningAppProcess?.map { it.pid }}  processNameList =  ${runningAppProcess?.map { it.processName }} packageName = $packageName "))
 			} catch (_: Exception) {
 			}
 		}
@@ -888,10 +896,6 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 				AppIconUtil.updateAppIcon(this)
 			}
 
-			if (level != TRIM_MEMORY_UI_HIDDEN && level >= TRIM_MEMORY_RUNNING_LOW) {
-				BlinkitCommonsKitInit.resetGson()
-			}
-
 			if (isMainProcess() && QuickDeliveryLib.stackManager.isAppLaunched()) {
 				GlideApp.get(this).onTrimMemory(level)
 			}
@@ -906,9 +910,6 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 		try {
 			if (isMainProcess()) {
 				GlideApp.get(this).onLowMemory()
-
-				// Clearing LottieComposition in-memory cache size
-				evictLottieInMemoryCache()
 			}
 		} catch (e: Exception) {
 			Timber.e(e)
@@ -936,15 +937,6 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 	override fun onException(e: Throwable) {
 		Timber.e(e)
-	}
-
-	private fun evictLottieInMemoryCache() {
-		/**
-		 * Setting the size to 1 trims down the list size to 1, eventually releasing memory.
-		 * Then, setting the default size to 20 for upcoming Lottie animations to cache.
-		 */
-		LottieCompositionFactory.setMaxCacheSize(1)
-		LottieCompositionFactory.setMaxCacheSize(20)
 	}
 
 	private fun startApplicationSubTrace(subTraceName: String, attrs: HashMap<String, String>? = null) {

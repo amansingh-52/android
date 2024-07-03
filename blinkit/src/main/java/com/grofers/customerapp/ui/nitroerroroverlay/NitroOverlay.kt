@@ -12,7 +12,6 @@ import android.widget.FrameLayout
 import androidx.annotation.AttrRes
 import androidx.annotation.StyleRes
 import androidx.core.view.ViewCompat
-import com.blinkit.blinkitCommonsKit.utils.ViewUtils
 import com.blinkit.blinkitCommonsKit.utils.ViewUtils.getFullScreenHeight
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.NitroOverlayBinding
@@ -204,6 +203,7 @@ class NitroOverlay<T: NitroOverlayData> @JvmOverloads constructor(
 		notifyProgressLayout()
 		notifyShimmerLayout()
 		notifyNcvLayout()
+		notifyLottieLayout()
 	}
 
 	private fun notifyProgressLayout() {
@@ -285,4 +285,17 @@ class NitroOverlay<T: NitroOverlayData> @JvmOverloads constructor(
 			}
 		}
 	}
+
+	private fun notifyLottieLayout() {
+		if (data?.isLottieView() == true) {
+			binding.lottie.setData {
+				it.visibility = View.VISIBLE
+				it.setAnimation("animations/lottie/yellow_black_loader.json")
+				it.playAnimation()
+			}
+		} else {
+			binding.lottie.visibility = View.GONE
+		}
+	}
+
 }

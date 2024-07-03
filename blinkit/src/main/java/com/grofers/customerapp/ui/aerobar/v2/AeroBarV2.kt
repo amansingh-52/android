@@ -49,10 +49,13 @@ object AeroBarV2 {
 			return data
 		}
 	val aeroBarHeight: Int
-		get() = ResourceUtils.getDimensionPixelOffset(R.dimen.aerobar_height)
+		get() = ResourceUtils.getDimensionPixelOffset(if (aerobarV3Enabled) R.dimen.aerobar_v3_height else R.dimen.aerobar_height)
+	var aerobarV3Enabled = false
+		private set
 
-	fun init(context: Context?) {
+	fun init(context: Context?, newUiEnabled: Boolean) {
 		aeroBarCommunicatorV2 = context as? AeroBarCommunicatorV2
+		this.aerobarV3Enabled = newUiEnabled
 	}
 
 	private fun initAeroBar() {
@@ -64,7 +67,9 @@ object AeroBarV2 {
 	}
 
 	fun getAeroBarView(activity: Activity): View {
-		val view = LayoutInflater.from(activity).inflate(R.layout.layout_aerobar_v2, null)
+		val view = LayoutInflater.from(activity).inflate(
+			if (aerobarV3Enabled) R.layout.layout_aerobar_v3 else R.layout.layout_aerobar_v2, null
+		)
 		val layoutParams = FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, aeroBarHeight)
 		layoutParams.gravity = Gravity.BOTTOM
 		view.layoutParams = layoutParams
@@ -227,4 +232,5 @@ object AeroBarV2 {
 		aeroBarObservableV2s.clear()
 		initiated = false
 	}
+
 }

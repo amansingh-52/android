@@ -6,7 +6,6 @@ import android.os.Looper
 import android.view.View
 import android.widget.FrameLayout
 import androidx.core.view.isVisible
-import androidx.lifecycle.LifecycleOwner
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils.checkIfActivityIsDestroyed
 import com.grofers.customerapp.base.BaseActivity
@@ -14,21 +13,18 @@ import com.grofers.customerapp.ui.aerobar.common.AerobarLayoutListener
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 
-object AeroBarHelper {
+private const val AEROBAR_API_DATA_DISMISSED_PERSISTENT = "AEROBAR_API_DATA_DISMISSED_PERSISTENT"
+private const val AEROBAR_API_DATA_DISMISSED_NON_PERSISTENT = "AEROBAR_API_DATA_DISMISSED_NON_PERSISTENT"
+private const val DEFAULT_DELAY = 150L
 
-	const val AEROBAR_API_DATA_DISMISSED_PERSISTENT = "AEROBAR_API_DATA_DISMISSED_PERSISTENT"
-	private const val AEROBAR_API_DATA_DISMISSED_NON_PERSISTENT = "AEROBAR_API_DATA_DISMISSED_NON_PERSISTENT"
-	private const val DEFAULT_DELAY = 150L
-	private const val QUERY_PARAM_RATING = "rating"
+object AeroBarHelper {
 	private var isVisibilityForceUpdated = false
 
 	/**
 	 * Need helper functions for deeplinks
 	 */
 	@JvmOverloads
-	fun showAeroBar(
-		activity: BaseActivity<*>, notified: Boolean = false, lifecycleOwner: LifecycleOwner
-	) {
+	fun showAeroBar(activity: BaseActivity<*>, notified: Boolean = false) {
 		val rootView = getRootView(activity)
 		var aerobarView: View? = findAeroBarFromRootview(activity, rootView)
 		if (aerobarView != null && !isVisibilityForceUpdated) {
@@ -170,24 +166,6 @@ object AeroBarHelper {
 			rootView.removeView(aerobarView)
 			activity.notShownYet = true
 		}
-	}
-
-	fun getAeroBarDataFromApiData(aerobarList: ArrayList<AeroBarApiData?>): ArrayList<AeroBarData> {
-		val dataArrayList = ArrayList<AeroBarData>()
-		val set = (aeroBarStringSetPersistent ?: HashSet()).apply {
-			addAll(aeroBarStringSetNonPersistent?.filterNotNull() ?: HashSet())
-		}
-		for (apiData in aerobarList) {
-			if (apiData != null && (!set.contains(apiData.aerobarId))) {
-				dataArrayList.add(AeroBarData(apiData))
-			}
-		}
-		return dataArrayList
-	}
-
-	fun apiDataAction(aeroBarData: AeroBarData?, actionItemData: ActionItemData) {
-		AeroBar.handleClickActionEvent(actionItemData)
-		handleVisibilityAfterClick(aeroBarData, actionItemData)
 	}
 
 	private fun handleVisibilityAfterClick(

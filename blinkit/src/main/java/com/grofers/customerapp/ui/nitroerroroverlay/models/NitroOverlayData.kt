@@ -51,6 +51,8 @@ data class NitroOverlayData(
 
 	fun isProgressView(): Boolean = overlayType == OverlayType.PROGRESS_VIEW
 
+	fun isLottieView(): Boolean = overlayType == OverlayType.LOTTIE_VIEW
+
 	companion object {
 
 		var UNSET_VALUE: Int = 0

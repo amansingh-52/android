@@ -79,7 +79,8 @@
 					},
 					"identity": {
 						"id": "collapsed_button_id"
-					}
+					},
+					"padding" : "0,0,0,0"
 				},
 				"widget_type": "crystal_snippet_vr_type_1"
 			},
@@ -223,7 +224,8 @@
 								},
 								"identity": {
 									"id": "collapsed_button_id"
-								}
+								},
+								"padding" : "0,0,0,0"
 							},
 							"widget_type": "crystal_snippet_vr_type_1"
 						}
@@ -299,7 +301,8 @@
 								"click_action": null,
 								"identity": {
 									"id": "expanded_button_id"
-								}
+								},
+								"padding" : "0,0,0,0"
 							},
 							"widget_type": "crystal_snippet_vr_type_1"
 						}

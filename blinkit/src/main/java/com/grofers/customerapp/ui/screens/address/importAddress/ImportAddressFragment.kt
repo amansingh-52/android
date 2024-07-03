@@ -60,7 +60,7 @@ class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>()
 	override val bindingInflater: (LayoutInflater, ViewGroup?, Boolean) -> FragmentImportAddressBinding
 		get() = FragmentImportAddressBinding::inflate
 
-	override fun setup() {
+	override fun setup(savedInstanceState: Bundle?) {
 		setupRvView()
 		setObservers()
 		viewModel.fetchInitialData()

@@ -41,15 +41,12 @@ internal class ConfigCallHelper(private var activity: FragmentActivity, private 
 	}
 
 	fun setupConfigFlowObservers() {
-
 		activity.lifecycleScope.launch {
 			ConfigCall.primaryConfigFlow.collectLatest {
 				it ?: return@collectLatest
 
 				(it as? PrimaryCallRequestModel.Success)?.let { successModel ->
-					if (successModel.response.isServiceArea.not()) {
-						return@collectLatest
-					}
+					if (successModel.response.isServiceArea.not()) return@collectLatest
 				}
 
 				configCallsHandler?.handlePrimaryConfigResponse(it)
@@ -57,8 +54,8 @@ internal class ConfigCallHelper(private var activity: FragmentActivity, private 
 		}
 
 		//Please Do not change this to lambda expression "https://stackoverflow.com/questions/47025233/android-lifecycle-library-cannot-add-the-same-observer-with-different-lifecycle"
-
-		ConfigCall.secondaryConfigLD.observe(activity,
+		ConfigCall.secondaryConfigLD.observe(
+			activity,
 			object: Observer<Pair<SecondaryConfigResponse?, FetchConfigState>?> {
 				override fun onChanged(t: Pair<SecondaryConfigResponse?, FetchConfigState>?) {
 					t?.first?.let { response ->
