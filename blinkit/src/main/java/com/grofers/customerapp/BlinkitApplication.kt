@@ -17,7 +17,6 @@ import androidx.annotation.MainThread
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.FragmentActivity
 import com.airbnb.lottie.Lottie
-import com.airbnb.lottie.LottieCompositionFactory
 import com.airbnb.lottie.LottieConfig
 import com.blinkit.analytics.Analytics
 import com.blinkit.analytics.init.interfaces.AnalyticsCallback
@@ -197,6 +196,8 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 	override fun getCrashMonitoringCallback(): CrashMonitoringCallback = object: CrashMonitoringCallback {
 		override fun isDebugLoggingEnabled(): Boolean =
 			BuildConfig.DEBUG || BuildConfig.FLAVOR == HostAppFlavor.DEV.flavor
+
+		override fun isJumboLoggerUncaughtExceptionHandlerEnabled(): Boolean = false
 	}
 
 	override fun getAnalyticsCallback(context: Context): AnalyticsCallback = DroidLibsAnalyticsCallback(context)
@@ -518,7 +519,12 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 				}
 			}
 
-			override fun handleDeeplink(context: Context?, deeplink: String?, extraParams: Map<String, Any>?, transitionProvider: TransitionProvider?) {
+			override fun handleDeeplink(
+				context: Context?,
+				deeplink: String?,
+				extraParams: Map<String, Any>?,
+				transitionProvider: TransitionProvider?
+			) {
 				safeLet(context, deeplink) { ctx, link ->
 					DeeplinkHelper.handleDeeplinkActionData(ctx, link, extraParams, transitionProvider)
 				}
@@ -890,10 +896,6 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 				AppIconUtil.updateAppIcon(this)
 			}
 
-			if (level != TRIM_MEMORY_UI_HIDDEN && level >= TRIM_MEMORY_RUNNING_LOW) {
-				BlinkitCommonsKitInit.resetGson()
-			}
-
 			if (isMainProcess() && QuickDeliveryLib.stackManager.isAppLaunched()) {
 				GlideApp.get(this).onTrimMemory(level)
 			}
@@ -908,9 +910,6 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 		try {
 			if (isMainProcess()) {
 				GlideApp.get(this).onLowMemory()
-
-				// Clearing LottieComposition in-memory cache size
-				evictLottieInMemoryCache()
 			}
 		} catch (e: Exception) {
 			Timber.e(e)
@@ -938,15 +937,6 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 	override fun onException(e: Throwable) {
 		Timber.e(e)
-	}
-
-	private fun evictLottieInMemoryCache() {
-		/**
-		 * Setting the size to 1 trims down the list size to 1, eventually releasing memory.
-		 * Then, setting the default size to 20 for upcoming Lottie animations to cache.
-		 */
-		LottieCompositionFactory.setMaxCacheSize(1)
-		LottieCompositionFactory.setMaxCacheSize(20)
 	}
 
 	private fun startApplicationSubTrace(subTraceName: String, attrs: HashMap<String, String>? = null) {

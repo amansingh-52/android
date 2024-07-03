@@ -2,7 +2,6 @@ package com.grofers.customerapp.utils
 
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
@@ -14,7 +13,6 @@ import com.blinkit.crashmonitoring.CrashMonitoring
 import com.blinkit.droiddex.DroidDex
 import com.blinkit.droiddex.constants.PerformanceClass
 import com.blinkit.droiddex.constants.PerformanceClass.Companion.name
-import com.blinkit.droiddex.constants.PerformanceLevel
 import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
@@ -96,18 +94,7 @@ object AppStartListenersHelper: CoroutineScope by ProcessLifecycleOwner.get().li
 		).forEach { pc ->
 			DroidDex.getPerformanceLevelLd(pc).observe(ProcessLifecycleOwner.get()) { level ->
 				CrashMonitoring.FIREBASE.setKey(pc.name().lowercase() + Constants.LEVEL, level.name)
-
-				when (pc) {
-					PerformanceClass.MEMORY -> doOnMemoryLevelInfoReceived(level)
-					else -> {}
-				}
 			}
-		}
-	}
-
-	private fun doOnMemoryLevelInfoReceived(level: PerformanceLevel) {
-		if (level == PerformanceLevel.LOW) {
-			BlinkitCommonsKitInit.resetGson()
 		}
 	}
 }
