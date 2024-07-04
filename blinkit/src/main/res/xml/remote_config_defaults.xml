@@ -430,10 +430,6 @@
 		<value>Please enable device location for the best delivery experience</value>
 	</entry>
 	<entry>
-		<key>is_karma_sdk_enabled</key>
-		<value>true</value>
-	</entry>
-	<entry>
 		<key>location_configs</key>
 		<value>
 			{ "max_accuracy_in_metes": 100, "max_fetch_timeout_in_ms": 5000, "max_resolution_retry_count": 5,

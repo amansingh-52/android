@@ -5,10 +5,12 @@ import com.blinkit.analytics.constants.AppType
 import com.blinkit.base.core.analytics.BaseAnalyticsCallback
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
+import com.blinkit.devicedetails.DeviceDetails
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants.CITY_ID
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo.PREF_KEY_JUMBO_ADV_ID
+import com.grofers.quickdelivery.common.helpers.AppConfigHelper
 
 class DroidLibsAnalyticsCallback(context: Context): BaseAnalyticsCallback(context) {
 
@@ -27,4 +29,8 @@ class DroidLibsAnalyticsCallback(context: Context): BaseAnalyticsCallback(contex
 
 	override fun getCurrentLatitude(): Double? = AddressAndLocationHelper.currentDeviceLocation?.latitude
 	override fun getCurrentLongitude(): Double? = AddressAndLocationHelper.currentDeviceLocation?.longitude
+
+	override fun getJumboNodeSize(): Int = AppConfigHelper.getRemoteConfig().getJumboNodeSizeForSync()
+
+	override fun getRemainingMemoryPercentage(): Int = DeviceDetails.getRemainingMemoryPercentage()
 }
