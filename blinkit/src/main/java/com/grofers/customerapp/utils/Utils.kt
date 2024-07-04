@@ -9,6 +9,9 @@ import com.blinkit.analytics.jumbo.constants.JumboTable
 import com.blinkit.base.core.analytics.ScreenTracker
 import com.blinkit.blinkitCommonsKit.base.ui.fragment.BaseFragment
 import com.blinkit.blinkitCommonsKit.models.base.QDActivityModel
+import com.blinkit.crashmonitoring.CrashMonitoring
+import com.blinkit.crashmonitoring.constants.UIEvent
+import com.blinkit.crashmonitoring.constants.UIType
 import com.blinkit.performance.Performance
 import com.grofers.blinkitanalytics.AnalyticsManager
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -137,5 +140,11 @@ object Utils {
 			?.filterNotNull()
 			?.find { it.userVisibleHint || it.isVisible }
 			?.let { (it as? ScreenTracker)?.getScreenName() } ?: this?.javaClass?.simpleName.orEmpty()
+	}
+
+	fun dropBreadCrumb(@UIEvent event: String, description: String? = null) {
+		CrashMonitoring.FIREBASE.dropUIBreadCrumb(
+			UIType.APPLICATION, event, javaClass.canonicalName ?: javaClass.simpleName, description
+		)
 	}
 }

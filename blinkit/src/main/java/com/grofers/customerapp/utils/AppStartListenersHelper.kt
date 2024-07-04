@@ -94,6 +94,7 @@ object AppStartListenersHelper: CoroutineScope by ProcessLifecycleOwner.get().li
 		).forEach { pc ->
 			DroidDex.getPerformanceLevelLd(pc).observe(ProcessLifecycleOwner.get()) { level ->
 				CrashMonitoring.FIREBASE.setKey(pc.name().lowercase() + Constants.LEVEL, level.name)
+
 			}
 		}
 	}
