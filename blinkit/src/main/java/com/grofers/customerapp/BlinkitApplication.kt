@@ -97,7 +97,6 @@ import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo.PREF_KEY_JUMBO_ADV_ID
-import com.grofers.customerapp.common.deviceInfo.KarmaSdkBridgeImpl
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.devoptions.LeakCanaryInitializer
@@ -153,7 +152,6 @@ import com.zomato.chatsdk.init.ZCommonsCommunicatorImpl
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.network.HttpManager.createThirdPartyOkHttpClient
-import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.ZIconData
@@ -635,7 +633,6 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 	private fun initRemoteConfigDependents() {
 		QuickDeliveryLib.initRemoteConfigDependents()
-		initKarmaSdk()
 	}
 
 	private fun initDatabaseAndDependents() {
@@ -796,18 +793,6 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 				})
 			}.map { launch(Dispatchers.IO) { runCatchingWithLog(it.first) { it.second() } } }.joinAll()
 		}
-	}
-
-	private fun initKarmaSdk() {
-		val isKarmaEnabled = remoteConfigUtils.isKarmaSdkEnabled
-
-		startApplicationSubTrace(
-			ApplicationOnCreate.KARMA, hashMapOf(ApplicationOnCreate.IS_KARMA_ENABLED to isKarmaEnabled.toString())
-		)
-
-		if (isKarmaEnabled) KarmaSdk.initialise(KarmaSdkBridgeImpl())
-
-		endApplicationSubTrace(ApplicationOnCreate.KARMA)
 	}
 
 	private fun initPlaces() {
