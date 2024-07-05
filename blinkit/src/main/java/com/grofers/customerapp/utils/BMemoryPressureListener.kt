@@ -3,6 +3,10 @@ package com.grofers.customerapp.utils
 import android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_CRITICAL
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import com.blinkit.analytics.Analytics
+import com.blinkit.analytics.jumbo.tables.metrics.AppMetricEvent
+import com.blinkit.analytics.jumbo.tables.metrics.AppMetricEvent.EventName
+import com.blinkit.analytics.jumbo.tables.metrics.constants.AppMetricEventConstants
 import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
 import com.blinkit.commonWidgetizedUiKit.ui.repository.cache.actions.CwCacheAction.RemoveAll
 import com.blinkit.crashmonitoring.constants.UIEvent
@@ -22,7 +26,7 @@ object BMemoryPressureListener: IMemoryPressureCallback {
 	}
 
 	override fun onMemoryPressureDetected(level: Int) {
-		dropBreadCrumb(UIEvent.ON_TRIM_MEMORY, level.toString())
+		trackMemoryPressureDetected(level.toString())
 
 		releaseMemory()
 		releaseMemoryOnLevelBased(level)
@@ -50,6 +54,18 @@ object BMemoryPressureListener: IMemoryPressureCallback {
 
 		ProcessLifecycleOwner.get().lifecycleScope.launch(Dispatchers.Main) {
 			GlideApp.get(BlinkitApplication.getApplicationContext()).onLowMemory()
+		}
+	}
+
+	private fun trackMemoryPressureDetected(level: String) {
+		dropBreadCrumb(UIEvent.ON_TRIM_MEMORY, level)
+
+		Analytics.JUMBO.trackEvent {
+			AppMetricEvent
+				.newBuilder(EventName.MEMORY_PRESSURE_DETECTED)
+				.setScreenId(Utils.getCurrentPageName())
+				.addMetaData(mapOf(AppMetricEventConstants.LEVEL to level))
+				.build()
 		}
 	}
 }
