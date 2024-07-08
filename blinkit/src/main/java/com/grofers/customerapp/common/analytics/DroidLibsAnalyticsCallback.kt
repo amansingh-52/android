@@ -31,6 +31,4 @@ class DroidLibsAnalyticsCallback(context: Context): BaseAnalyticsCallback(contex
 	override fun getCurrentLongitude(): Double? = AddressAndLocationHelper.currentDeviceLocation?.longitude
 
 	override fun getJumboNodeSize(): Int = AppConfigHelper.getRemoteConfig().getJumboNodeSizeForSync()
-
-	override fun getRemainingMemoryPercentage(): Int = DeviceDetails.getRemainingMemoryPercentage()
 }
