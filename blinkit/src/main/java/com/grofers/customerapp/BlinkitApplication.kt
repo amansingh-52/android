@@ -64,7 +64,6 @@ import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentRequestCode
 import com.blinkit.commonWidgetizedUiKit.init.CwUiKitInitializer
 import com.blinkit.crashmonitoring.CrashMonitoring
 import com.blinkit.crashmonitoring.constants.UIEvent
-import com.blinkit.crashmonitoring.constants.UIType
 import com.blinkit.crashmonitoring.init.interfaces.CrashMonitoringCallback
 import com.blinkit.crashmonitoring.init.provider.CrashMonitoringInitProvider
 import com.blinkit.devicedetails.DeviceDetails
@@ -95,7 +94,6 @@ import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo.PREF_KEY_JUMBO_ADV_ID
-import com.grofers.customerapp.common.deviceInfo.KarmaSdkBridgeImpl
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.devoptions.LeakCanaryInitializer
@@ -121,11 +119,13 @@ import com.grofers.customerapp.uikit.UIKitBridgeProviderImpl
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.AppIconUtil
 import com.grofers.customerapp.utils.AppStartListenersHelper
+import com.grofers.customerapp.utils.BMemoryPressureListener
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils.Parameters.IS_DEGRADED_MODE_ENABLED
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
+import com.grofers.customerapp.utils.Utils.dropBreadCrumb
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
@@ -151,7 +151,6 @@ import com.zomato.chatsdk.init.ZCommonsCommunicatorImpl
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.network.HttpManager.createThirdPartyOkHttpClient
-import com.zomato.karma.KarmaSdk
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.image.ZImageData
 import com.zomato.ui.atomiclib.data.text.ZIconData
@@ -159,7 +158,6 @@ import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.lib.init.UIKit
 import com.zomato.zimageloader.CrossFadeConfig
 import com.zomato.zimageloader.EventListener
-import com.zomato.zimageloader.GlideApp
 import com.zomato.zimageloader.NetworkClientCommunicator
 import com.zomato.zimageloader.ZImageLoader
 import dagger.hilt.android.HiltAndroidApp
@@ -197,7 +195,11 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 		override fun isDebugLoggingEnabled(): Boolean =
 			BuildConfig.DEBUG || BuildConfig.FLAVOR == HostAppFlavor.DEV.flavor
 
+		override fun getCurrentPageName(): String = Utils.getCurrentPageName()
+
 		override fun isJumboLoggerUncaughtExceptionHandlerEnabled(): Boolean = false
+
+		override fun getApplicationContext(): Context = instance
 	}
 
 	override fun getAnalyticsCallback(context: Context): AnalyticsCallback = DroidLibsAnalyticsCallback(context)
@@ -379,7 +381,8 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 				val source = if (accessTokenRefresh) LoginEntrySource.ACCESS_TOKEN else LoginEntrySource.OTHERS
 				try {
 					context?.doOnLastActive<IntentHandler> { intentHandler ->
-						intentHandler.intentHandlerForResult.launch(IntentRequestCode.LOGIN,
+						intentHandler.intentHandlerForResult.launch(
+							IntentRequestCode.LOGIN,
 							Intent(context, ActivityLogin::class.java).apply {
 								putExtra(CommonLib.BundleConstants.SOURCE, source)
 							})
@@ -562,6 +565,8 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 			override fun isMaxRecycledViewsSizeChangesEnabled(): Boolean =
 				remoteConfigUtils.isMaxRecycledViewsSizeChangesEnabled ?: false
+
+			override fun getCurrentPageName(): String = Utils.getCurrentPageName()
 		}
 	}
 
@@ -629,7 +634,6 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 	private fun initRemoteConfigDependents() {
 		QuickDeliveryLib.initRemoteConfigDependents()
-		initKarmaSdk()
 	}
 
 	private fun initDatabaseAndDependents() {
@@ -650,6 +654,7 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 		runBlocking {
 			mutableListOf<Pair<String, suspend () -> Unit>>().apply {
+				add(ApplicationOnCreate.MONITORING to { initMonitoring() })
 				add(ApplicationOnCreate.UI_KIT to {
 					UIKit.initialize(
 						this@BlinkitApplication, QuickDeliveryLib.getUIKitBridgeProvider(UIKitBridgeProviderImpl)
@@ -792,18 +797,6 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 		}
 	}
 
-	private fun initKarmaSdk() {
-		val isKarmaEnabled = remoteConfigUtils.isKarmaSdkEnabled
-
-		startApplicationSubTrace(
-			ApplicationOnCreate.KARMA, hashMapOf(ApplicationOnCreate.IS_KARMA_ENABLED to isKarmaEnabled.toString())
-		)
-
-		if (isKarmaEnabled) KarmaSdk.initialise(KarmaSdkBridgeImpl())
-
-		endApplicationSubTrace(ApplicationOnCreate.KARMA)
-	}
-
 	private fun initPlaces() {
 		Places.initialize(this, getString(R.string.maps_api_key))
 	}
@@ -842,6 +835,10 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 		}
 
 		endApplicationSubTrace(ApplicationOnCreate.PLUTO)
+	}
+
+	private fun initMonitoring() {
+		BMemoryPressureListener.init()
 	}
 
 	private fun initChat() {
@@ -888,28 +885,11 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 	override fun onTrimMemory(level: Int) {
 		super.onTrimMemory(level)
-		dropBreadCrumb(UIEvent.ON_TRIM_MEMORY, level.toString())
 		try {
 
 			// gets this Callback when the UI gets hidden, to avoid app kill experience while app icon switch
 			if (level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
 				AppIconUtil.updateAppIcon(this)
-			}
-
-			if (isMainProcess() && QuickDeliveryLib.stackManager.isAppLaunched()) {
-				GlideApp.get(this).onTrimMemory(level)
-			}
-		} catch (e: Exception) {
-			Timber.e(e)
-		}
-	}
-
-	override fun onLowMemory() {
-		super.onLowMemory()
-		dropBreadCrumb(UIEvent.ON_LOW_MEMORY)
-		try {
-			if (isMainProcess()) {
-				GlideApp.get(this).onLowMemory()
 			}
 		} catch (e: Exception) {
 			Timber.e(e)
@@ -966,12 +946,6 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 		null
 	} finally {
 		endApplicationSubTrace(name)
-	}
-
-	private fun dropBreadCrumb(@UIEvent event: String, description: String? = null) {
-		CrashMonitoring.FIREBASE.dropUIBreadCrumb(
-			UIType.APPLICATION, event, javaClass.canonicalName ?: javaClass.simpleName, description
-		)
 	}
 
 	companion object {
