@@ -2,9 +2,7 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Cw Page Metrics Tracking",
-			"Exoplayer Memory Release in Low Memory cases",
-			"Page Level Memory Tracking"
+			"Cw Page Metrics Tracking"
 		],
 		"FEED": [
 			"Brand Spotlight"
@@ -16,15 +14,14 @@
 		],
 		"PDP": [
 		],
-		"CART": [
-			"Bill Widget Ui Revamp"
-		],
+		"CART": [],
 		"POX": [
-			"Video support in Track Order Ads carousel"
 		],
 		"PAAS": [
+			"Photo printing"
 		],
 		"OTHER": [
+			"Easy Returns flow"
 		]
 	}
 }
