@@ -115,10 +115,6 @@ class RemoteConfigUtils {
 	val analyticsConfigCacheExpiryMillis: Long
 		get() = firebaseRemoteConfig?.getLong(ANALYTICS_CONFIG_CACHE_EXPIRY_TIME_MILLIS)
 			?: AnalyticsInitConstants.defaultConfigExpiryTime
-	val isKarmaSdkEnabled: Boolean
-		get() = firebaseRemoteConfig?.getValue(IS_KARMA_SDK_ENABLED)?.let {
-			it.takeUnless { it.source == FirebaseRemoteConfig.VALUE_SOURCE_STATIC }
-		}?.asBoolean() ?: true
 	val isNotificationDeferEnabled: Boolean
 		get() = firebaseRemoteConfig?.getBoolean(IS_NOTIFICATION_DEFER_ENABLED) ?: false
 	val isLoginWithZEnabled: Boolean
@@ -262,7 +258,6 @@ class RemoteConfigUtils {
 		const val MISSING_PERMISSION_PROMPT_DATA = "missing_permission_prompt_data"
 		const val ACCURATE_LOCATION_ENABLED = "accurate_location_enabled"
 		const val LOCATION_CONFIGS = "location_configs"
-		const val IS_KARMA_SDK_ENABLED = "is_karma_sdk_enabled"
 		const val IS_NOTIFICATION_DEFER_ENABLED = "is_notif_defer_enabled"
 		const val IS_LOGIN_WITH_Z_ENABLED = "is_login_with_z_enabled"
 		const val MIN_APP_LAUNCH_COUNT_FOR_NOTIFICATION_PROMPT = "min_app_launch_count_for_notification_prompt"

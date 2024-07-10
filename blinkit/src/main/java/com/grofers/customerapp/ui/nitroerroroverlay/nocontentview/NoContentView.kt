@@ -13,8 +13,8 @@ import androidx.lifecycle.lifecycleScope
 import com.blinkit.analytics.Analytics
 import com.blinkit.analytics.jumbo.tables.error.AppErrorEvent
 import com.blinkit.blinkitCommonsKit.utils.DateTimeUtil.getMinuteAndSecondsFromTime
-import com.blinkit.blinkitCommonsKit.utils.helpers.ExponentialThrottleClickListener
 import com.blinkit.blinkitCommonsKit.utils.extensions.prependZeroIfSingleDigit
+import com.blinkit.blinkitCommonsKit.utils.helpers.ExponentialThrottleClickListener
 import com.grofers.customerapp.R
 import com.grofers.customerapp.databinding.BlinkitNoContentViewBinding
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlaySizeType
@@ -97,8 +97,7 @@ class NoContentView @JvmOverloads constructor(
 	}
 
 	fun setTextButtonClickListener(
-		onButtonClickListener: OnButtonClickListener?,
-		ncvType: Int
+		onButtonClickListener: OnButtonClickListener?, ncvType: Int
 	) {
 		if (ncvType == NoContentViewType.TYPE_SOMETHING_WRONG) {
 			exponentialThrottleClickListener.updateProperties {
@@ -292,7 +291,6 @@ class NoContentView @JvmOverloads constructor(
 		} catch (e: Throwable) {
 			Timber.tag(NCV_TAG).e(Throwable("$ncvData", e))
 		}
-
 	}
 
 	private fun getTextButtonData() = ButtonData().apply {
@@ -312,10 +310,14 @@ class NoContentView @JvmOverloads constructor(
 	private fun setItemSpacing(@OverlaySizeType overlaySizeType: Int?) {
 		if (overlaySizeType == OverlaySizeType.RECYCLER_VIEW_ITEM) {
 			binding.ncvTitle.setMargin(marginTop = R.dimen.sushi_spacing_macro)
-			binding.ncvLlContainer.setPaddingDimens(paddingTopDimen = R.dimen.sushi_spacing_extra, paddingBottomDimen = R.dimen.sushi_spacing_extra)
+			binding.ncvLlContainer.setPaddingDimens(
+				paddingTopDimen = R.dimen.sushi_spacing_extra, paddingBottomDimen = R.dimen.sushi_spacing_extra
+			)
 		} else {
 			binding.ncvTitle.setMargin(marginTop = R.dimen.qd_margin_20)
-			binding.ncvLlContainer.setPaddingDimens(paddingTopDimen = R.dimen.sushi_spacing_femto, paddingBottomDimen = R.dimen.sushi_spacing_femto)
+			binding.ncvLlContainer.setPaddingDimens(
+				paddingTopDimen = R.dimen.sushi_spacing_femto, paddingBottomDimen = R.dimen.sushi_spacing_femto
+			)
 		}
 	}
 
@@ -328,13 +330,13 @@ class NoContentView @JvmOverloads constructor(
 				.setErrorType(ncvData.ncvType.name())
 				.setErrorMessage(ncvData.screenType?.errorMessage)
 				.setErrorContext(ncvData.screenType?.stackTrace)
-				.setPageName(ncvData.screenType?.pageName)
+				.setPageName(ncvData.screenType?.pageName?.uppercase())
 				.setEntityId(ncvData.screenType?.url)
 				.build()
 		}
 	}
 
-	private fun getThrottleCoolDownTimer(counterTime: Long) = object : CountDownTimer(counterTime, 1000L) {
+	private fun getThrottleCoolDownTimer(counterTime: Long) = object: CountDownTimer(counterTime, 1000L) {
 		override fun onTick(millisUntilFinished: Long) {
 			binding.root.findViewTreeLifecycleOwner()?.lifecycleScope?.launchWhenStarted {
 				val (minutes, seconds) = getMinuteAndSecondsFromTime(millisUntilFinished)
