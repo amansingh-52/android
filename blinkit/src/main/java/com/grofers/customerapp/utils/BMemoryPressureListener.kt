@@ -60,10 +60,12 @@ object BMemoryPressureListener: IMemoryPressureCallback {
 	private fun trackMemoryPressureDetected(level: String) {
 		dropBreadCrumb(UIEvent.ON_TRIM_MEMORY, level)
 
+		val pageName = Utils.getCurrentPageName()
+
 		Analytics.JUMBO.trackEvent {
 			AppMetricEvent
 				.newBuilder(EventName.MEMORY_PRESSURE_DETECTED)
-				.setScreenId(Utils.getCurrentPageName())
+				.setScreenId(pageName)
 				.addMetaData(mapOf(AppMetricEventConstants.LEVEL to level))
 				.build()
 		}
