@@ -70,12 +70,14 @@ jobs:
             playstore_release_track='beta'
             branch='beta_release'
             qd_branch='beta_release'
+            user_fraction=0.01
             is_beta='true'
           else
             release_track='production'
             playstore_release_track='internal'
             branch='release'
             qd_branch='release'
+            user_fraction=1.0
             is_beta='false'
           fi
 
@@ -96,6 +98,7 @@ jobs:
           echo "BRANCH=$branch" >> $GITHUB_ENV
           echo "QD_BRANCH=$qd_branch" >> $GITHUB_ENV
           echo "IS_BETA=$is_beta" >> $GITHUB_ENV
+          echo "USER_FRACTION=$user_fraction" >> $GITHUB_ENV
 
       - uses: actions/checkout@v3
         with:
@@ -225,7 +228,7 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.SERVICE_ACCOUNT_JSON }}
           packageName: ${{ env.PACKAGE_NAME }}
           releaseFiles: ${{ env.RELEASE_AAB_FILE_PATH }}
-          userFraction: 0.01
+          userFraction: ${{ env.USER_FRACTION }}
           status: inProgress
           track: ${{ env.PLAYSTORE_RELEASE_TRACK }}
 
