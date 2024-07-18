@@ -468,7 +468,7 @@ object AddressUtils {
 		dialogBox.arguments = bundle
 		dialogBox.isCancelable = false
 		dialogBox.setNoticeDialogListener(noticeDialogListener)
-		dialogBox.show(
+		dialogBox.showSafely(
 			activity.supportFragmentManager, CommonLib.DialogConstants.LAUNCH_PERM_SETTINGS
 		)
 	}
