@@ -198,8 +198,6 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 		override fun getCurrentPageName(): String = Utils.getCurrentPageName()
 
 		override fun isJumboLoggerUncaughtExceptionHandlerEnabled(): Boolean = false
-
-		override fun getApplicationContext(): Context = instance
 	}
 
 	override fun getAnalyticsCallback(context: Context): AnalyticsCallback = DroidLibsAnalyticsCallback(context)
