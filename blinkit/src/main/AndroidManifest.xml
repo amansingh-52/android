@@ -62,7 +62,7 @@
 	<uses-permission android:name="android.permission.READ_MEDIA_VIDEO"/>
 	<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
 	<!-- New permissions for Android 14 -->
-	<uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE" />
+	<uses-permission android:name="android.permission.DETECT_SCREEN_CAPTURE"/>
 	<!-- Required to maintain app compatibility. -->
 	<uses-permission
 		android:name="android.permission.READ_EXTERNAL_STORAGE"
@@ -126,12 +126,14 @@
 				android:name="android.support.FILE_PROVIDER_PATHS"
 				android:resource="@xml/provider_paths"/>
 		</provider>
+
 		<activity
 			android:name=".ui.screens.profile.views.ProfileActivity"
 			android:exported="false"
 			android:screenOrientation="portrait"/>
 
-		<activity android:name=".ui.screens.IntentReceiverActivity"
+		<activity
+			android:name=".ui.screens.IntentReceiverActivity"
 			android:exported="true"
 			android:launchMode="singleTop"
 			android:screenOrientation="portrait"
@@ -237,6 +239,40 @@
 			android:icon="@mipmap/ic_launcher_hfs"
 			android:label="@string/app_name"
 			android:roundIcon="@mipmap/ic_launcher_hfs_round"
+			android:targetActivity=".ui.screens.home.HomeActivity">
+
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN"/>
+
+				<category android:name="android.intent.category.DEFAULT"/>
+				<category android:name="android.intent.category.LAUNCHER"/>
+			</intent-filter>
+		</activity-alias>
+
+		<activity-alias
+			android:name="com.grofers.customerapp.RAKHI"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_launcher_rakhi"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_launcher_rakhi_round"
+			android:targetActivity=".ui.screens.home.HomeActivity">
+
+			<intent-filter>
+				<action android:name="android.intent.action.MAIN"/>
+
+				<category android:name="android.intent.category.DEFAULT"/>
+				<category android:name="android.intent.category.LAUNCHER"/>
+			</intent-filter>
+		</activity-alias>
+
+		<activity-alias
+			android:name="com.grofers.customerapp.INDEPENDENCE_DAY"
+			android:enabled="false"
+			android:exported="true"
+			android:icon="@mipmap/ic_launcher_independence_day"
+			android:label="@string/app_name"
+			android:roundIcon="@mipmap/ic_launcher_independence_day_round"
 			android:targetActivity=".ui.screens.home.HomeActivity">
 
 			<intent-filter>
