@@ -128,6 +128,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	private var searchQuery = ""
 
 	override val shouldPersistOnNewDialogOpen: Boolean = false
+	override val shouldPersistPreviousDialogs: Boolean = false
 	override val shouldPersistOnActionTrigger: Boolean = true
 
 	private val starterConfig by lazy {
