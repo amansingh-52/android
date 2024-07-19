@@ -7,6 +7,7 @@ import android.provider.Settings
 import androidx.fragment.app.FragmentActivity
 import com.blinkit.analytics.jumbo.constants.JumboTable
 import com.blinkit.base.core.analytics.ScreenTracker
+import com.blinkit.base.utility.activitystackmanager.ActivityStackManager
 import com.blinkit.blinkitCommonsKit.base.ui.fragment.BaseFragment
 import com.blinkit.blinkitCommonsKit.models.base.QDActivityModel
 import com.blinkit.crashmonitoring.CrashMonitoring
@@ -75,7 +76,7 @@ object Utils {
 	 * If it's not Launcher Activity, we reset the app by opening home screen.
 	 */
 	fun isFromProcessDeath(activity: Activity): Boolean =
-		QuickDeliveryLib.stackManager.getActivityStackCount() == 0 && (activity.intent
+		ActivityStackManager.getActivityStackCount() == 0 && (activity.intent
 			.hasCategory(Intent.CATEGORY_LAUNCHER)
 			.not() && activity !is HomeActivity)
 
@@ -134,7 +135,7 @@ object Utils {
 	}
 
 	fun getCurrentPageName(): String = with(
-		QuickDeliveryLib.stackManager.peekRunningActivity()?.get() as? FragmentActivity
+		ActivityStackManager.peekRunningActivity()?.get() as? FragmentActivity
 	) {
 		this?.supportFragmentManager?.fragments
 			?.filterNotNull()
@@ -147,4 +148,7 @@ object Utils {
 			UIType.APPLICATION, event, javaClass.canonicalName ?: javaClass.simpleName, description
 		)
 	}
+
+	fun isMonitoringEnabled(remoteConfigUtils: RemoteConfigUtils, event: String, defaultValue: Boolean = true) =
+		remoteConfigUtils.getConfigJsonString(event)?.toBooleanStrictOrNull() ?: defaultValue
 }

@@ -25,6 +25,7 @@ import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
 import com.blinkit.analytics.jumbo.tables.error.AppErrorEvent
 import com.blinkit.analytics.jumbo.tables.metrics.helper.AppMetricEventHelper
 import com.blinkit.base.core.application.processobserver.AppStateListenersManager
+import com.blinkit.base.utility.activitystackmanager.ActivityStackManager
 import com.blinkit.base.utility.constants.MediaType
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
@@ -119,13 +120,16 @@ import com.grofers.customerapp.uikit.UIKitBridgeProviderImpl
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.AppIconUtil
 import com.grofers.customerapp.utils.AppStartListenersHelper
-import com.grofers.customerapp.utils.BMemoryPressureListener
 import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.grofers.customerapp.utils.Monitoring
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.customerapp.utils.RemoteConfigUtils.Parameters.IS_ACTIVITY_KILLED_LISTENER_ENABLED
 import com.grofers.customerapp.utils.RemoteConfigUtils.Parameters.IS_DEGRADED_MODE_ENABLED
+import com.grofers.customerapp.utils.RemoteConfigUtils.Parameters.IS_MEMORY_PRESSURE_LISTENER_ENABLED
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
 import com.grofers.customerapp.utils.Utils.dropBreadCrumb
+import com.grofers.customerapp.utils.Utils.isMonitoringEnabled
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
@@ -198,6 +202,12 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 		override fun getCurrentPageName(): String = Utils.getCurrentPageName()
 
 		override fun isJumboLoggerUncaughtExceptionHandlerEnabled(): Boolean = false
+
+		override fun isActivityKilledOnLowMemoryListenerEnabled(): Boolean =
+			isMonitoringEnabled(remoteConfigUtils, IS_ACTIVITY_KILLED_LISTENER_ENABLED)
+
+		override fun isMemoryPressureDetectorEnabled(): Boolean =
+			isMonitoringEnabled(remoteConfigUtils, IS_MEMORY_PRESSURE_LISTENER_ENABLED)
 	}
 
 	override fun getAnalyticsCallback(context: Context): AnalyticsCallback = DroidLibsAnalyticsCallback(context)
@@ -283,7 +293,7 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 				withContext(Dispatchers.Main) {
 					openHomeScreen(
-						QuickDeliveryLib.stackManager.peekRunningActivity()?.get(), params = hashMapOf(
+						ActivityStackManager.peekRunningActivity()?.get(), params = hashMapOf(
 							OPEN_LOGIN to true, SESSION_LOCATION_REFRESH to true
 						)
 					)
@@ -652,7 +662,7 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 		runBlocking {
 			mutableListOf<Pair<String, suspend () -> Unit>>().apply {
-				add(ApplicationOnCreate.MONITORING to { initMonitoring() })
+				add(ApplicationOnCreate.MONITORING to { Monitoring.init(this@BlinkitApplication, remoteConfigUtils) })
 				add(ApplicationOnCreate.UI_KIT to {
 					UIKit.initialize(
 						this@BlinkitApplication, QuickDeliveryLib.getUIKitBridgeProvider(UIKitBridgeProviderImpl)
@@ -833,10 +843,6 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 		}
 
 		endApplicationSubTrace(ApplicationOnCreate.PLUTO)
-	}
-
-	private fun initMonitoring() {
-		BMemoryPressureListener.init()
 	}
 
 	private fun initChat() {
