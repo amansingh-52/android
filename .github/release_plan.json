@@ -2,26 +2,33 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Cw Page Metrics Tracking"
+			"Memory consumption metrics",
+			"Frame metrics",
+			"Zomato Bom update"
 		],
 		"FEED": [
-			"Brand Spotlight"
+			"Ads Tag support in carousal",
+                	"Top Tabs Deeplink support"
 		],
 		"PLP": [
 		],
 		"SLP": [
-			"Add remove support in CBF"
 		],
 		"PDP": [
 		],
-		"CART": [],
+		"CART": [
+		       "Category based freebie"
+		],
 		"POX": [
+	        	"Video support in Ad Carousal"
 		],
 		"PAAS": [
 			"Photo printing"
 		],
 		"OTHER": [
-			"Easy Returns flow"
+			"Size variant pills in product card",
+			"New Ratings flow",
+			"Friendship bands sharing"
 		]
 	}
 }
