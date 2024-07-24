@@ -282,7 +282,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
 	override val permissionRequester = BasePermissionRequester(this,
-		{ _: Set<String>, _: ActionItemData? -> }) { _: Set<String>, _: ActionItemData? -> }
+		{ _: Set<String>, _: List<ActionItemData>? -> }) { _: Set<String>, _: List<ActionItemData>? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
 	private var intentDeeplink: String? = null
