@@ -13,6 +13,7 @@ import com.blinkit.blinkitCommonsKit.models.base.QDActivityModel
 import com.blinkit.crashmonitoring.CrashMonitoring
 import com.blinkit.crashmonitoring.constants.UIEvent
 import com.blinkit.crashmonitoring.constants.UIType
+import com.blinkit.devicedetails.DeviceDetails
 import com.blinkit.performance.Performance
 import com.grofers.blinkitanalytics.AnalyticsManager
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -66,7 +67,11 @@ object Utils {
 		InteractionAnalytics.trackAction(
 			hashMapOf(
 				Constants.EVENT_NAME to AnalyticsEvent.AppLaunch.event,
-				Constants.APP_INSTALLED to AppInfoUtils.getAppInstalledList().joinToString(",")
+				Constants.APP_INSTALLED to AppInfoUtils.getAppInstalledList().joinToString(","),
+				Constants.DATA1 to DeviceDetails.getLocale(),
+				Constants.DATA2 to DeviceDetails.getLanguageTag(),
+				Constants.DATA3 to DeviceDetails.getTimeZone(),
+				Constants.DATA4 to "${DeviceDetails.getNetworkCountryIso()}_${DeviceDetails.getSimCountryIso()}",
 			)
 		)
 	}
