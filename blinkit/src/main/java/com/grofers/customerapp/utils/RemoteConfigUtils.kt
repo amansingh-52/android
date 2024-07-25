@@ -284,5 +284,6 @@ class RemoteConfigUtils {
 		const val IS_ACTIVITY_KILLED_LISTENER_ENABLED = "is_activity_killed_listener_enabled"
 		const val IS_MEMORY_PRESSURE_LISTENER_ENABLED = "is_memory_pressure_listener_enabled"
 		const val IS_MEMORY_METRIC_TRACER_ENABLED = "is_memory_metric_tracer_enabled"
+		const val IS_FRAME_METRIC_TRACER_ENABLED = "is_frame_metric_tracer_enabled"
 	}
 }

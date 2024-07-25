@@ -14,14 +14,74 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.camelToSnakeCase
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplink
 import com.blinkit.crashmonitoring.constants.UIEvent
 import com.blinkit.crashmonitoring.metrics.base.interfaces.IMetricListener
+import com.blinkit.crashmonitoring.metrics.frame.Constants
+import com.blinkit.crashmonitoring.metrics.frame.FragmentFrameMetricTracer
 import com.blinkit.crashmonitoring.metrics.memory.appMemory.ActivityKilledOnLowMemoryListener
 import com.blinkit.crashmonitoring.metrics.memory.fragmentMemoryTracer.FragmentMemoryMetricTracer
 import com.blinkit.crashmonitoring.metrics.memory.interfaces.IActivityKilledOnLowMemoryListener
+import com.blinkit.crashmonitoring.metrics.frame.models.FrameDataWrapper
 import com.blinkit.crashmonitoring.metrics.memory.models.MemoryReading
 import com.grofers.blinkitanalytics.screen.ScreenMeta
 import com.grofers.customerapp.utils.Utils.isMonitoringEnabled
+import java.lang.ref.WeakReference
 
-object Monitoring: IActivityKilledOnLowMemoryListener, IMetricListener<Fragment, MemoryReading> {
+object Monitoring: IActivityKilledOnLowMemoryListener {
+
+	private data class PageInfo(
+		val pageName: String,
+		val pageUrl: String,
+	)
+
+	private fun getPageInfo(fragmentRef: WeakReference<Fragment>): Monitoring.PageInfo? {
+		val component = fragmentRef.get()
+		if (component == null || component is IExcludedForStackObserver) return null
+
+		val screenTrackerData = component as? ScreenTracker
+		val screenMeta = (component as? ScreenMeta)?.getScreenAttributesModel()
+		val screenTrackerName = screenTrackerData?.getScreenName()
+
+		val pageName = screenTrackerName.takeIf { it != CommonWidgetized.type } ?: screenMeta?.pageMeta?.name
+		?: screenTrackerData?.getScreenName() ?: component::class.java.simpleName
+		return PageInfo(pageName = pageName, pageUrl = screenTrackerData?.getScreenUrl().orEmpty())
+	}
+
+	private val memoryMonitoring by lazy {
+		IMetricListener { fragmentRef: WeakReference<Fragment>, metric: MemoryReading ->
+
+			val pageInfo = getPageInfo(fragmentRef)
+			val gaugeData = mapOf(
+				AppMetricEventConstants.PEAK_MEMORY_CONSUMPTION to Gauge(
+					value = metric.peakMemoryConsumption.toDouble(), unit = Unit.PERCENT
+				), AppMetricEventConstants.NET_MEMORY_CONSUMPTION to Gauge(
+					value = metric.netMemoryConsumption.toDouble(), unit = Unit.PERCENT
+				)
+			)
+
+			AppMetricEventHelper.trackFragmentMemoryReading(
+				gaugeData, pageInfo?.pageUrl.orEmpty(), pageInfo?.pageName?.camelToSnakeCase().orEmpty()
+			)
+		}
+	}
+
+	private fun getTotalFrameKey(type: String) = """${AppMetricEventConstants.TOTAL_FRAMES}$type"""
+
+	private val frameMonitoring by lazy {
+		IMetricListener { fragmentRef: WeakReference<Fragment>, metric: FrameDataWrapper ->
+
+			val pageInfo = getPageInfo(fragmentRef)
+			val gaugeData = hashMapOf<String, Gauge>(
+				getTotalFrameKey(Constants.COUNT_SUFFIX) to Gauge(
+					value = metric.count.toDouble(), unit = Unit.COUNT
+				), getTotalFrameKey(Constants.DURATION_SUFFIX) to Gauge(
+					value = metric.duration.toDouble(), unit = Unit.MS
+				)
+			)
+			metric.metricList.forEach { gaugeData.putAll(it.getGaugeData(Constants.FRAME_PERCENTAGE_DATA)) }
+			AppMetricEventHelper.trackPageFrameMetric(
+				gaugeData, pageInfo?.pageUrl.orEmpty(), pageInfo?.pageName?.camelToSnakeCase().orEmpty()
+			)
+		}
+	}
 
 	internal fun init(application: Application, remoteConfigUtils: RemoteConfigUtils) {
 		BMemoryPressureListener.init()
@@ -46,35 +106,15 @@ object Monitoring: IActivityKilledOnLowMemoryListener, IMetricListener<Fragment,
 		AppMetricEventHelper.trackActivityKilled(gaugeData, url, name.camelToSnakeCase())
 	}
 
-	override fun onMetricReceived(component: Fragment, metric: MemoryReading) {
-		if (component is IExcludedForStackObserver) return
-
-		val screenTrackerData = component as? ScreenTracker
-		val screenMeta = (component as? ScreenMeta)?.getScreenAttributesModel()
-		val screenTrackerName = screenTrackerData?.getScreenName()
-
-		val pageName = screenTrackerName.takeIf { it != CommonWidgetized.type } ?: screenMeta?.pageMeta?.name
-		?: screenTrackerData?.getScreenName() ?: component::class.java.simpleName
-
-		val gaugeData = mapOf(
-			AppMetricEventConstants.PEAK_MEMORY_CONSUMPTION to Gauge(
-				value = metric.peakMemoryConsumption.toDouble(), unit = Unit.PERCENT
-			),
-
-			AppMetricEventConstants.NET_MEMORY_CONSUMPTION to Gauge(
-				value = metric.netMemoryConsumption.toDouble(), unit = Unit.PERCENT
-			)
-		)
-
-		AppMetricEventHelper.trackFragmentMemoryReading(
-			gaugeData, screenTrackerData?.getScreenUrl().orEmpty(), pageName.camelToSnakeCase()
-		)
-	}
-
 	private fun initializeFragmentTracking(application: Application, remoteConfigUtils: RemoteConfigUtils) {
 		if (isMonitoringEnabled(remoteConfigUtils, RemoteConfigUtils.IS_MEMORY_METRIC_TRACER_ENABLED)) {
 			FragmentMemoryMetricTracer.init(application)
-			FragmentMemoryMetricTracer.registerListener(this)
+			FragmentMemoryMetricTracer.registerListener(memoryMonitoring)
+		}
+
+		if (isMonitoringEnabled(remoteConfigUtils, RemoteConfigUtils.IS_FRAME_METRIC_TRACER_ENABLED)) {
+			FragmentFrameMetricTracer.init(application)
+			FragmentFrameMetricTracer.registerListener(frameMonitoring)
 		}
 	}
 }
