@@ -28,6 +28,7 @@ import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
 import com.blinkit.appupdate.core.interfaces.AppUpdateListener
 import com.blinkit.base.core.customviews.textview.BlinkitIconView
 import com.blinkit.base.core.extensions.isAtLeastState
+import com.blinkit.base.utility.activitystackmanager.ActivityStackManager
 import com.blinkit.blinkitCommonsKit.actions.PageLevelActionValidator
 import com.blinkit.blinkitCommonsKit.base.DialogLifecycleObserver
 import com.blinkit.blinkitCommonsKit.base.ILoadingStateNotifier
@@ -368,7 +369,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun resetConfigs() {
-		QuickDeliveryLib.stackManager.registerDefaultActivity(this)
+		ActivityStackManager.registerDefaultActivity(this)
 		configCallHelper.invalidate()
 	}
 
@@ -668,7 +669,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun setUpViews() {
-		QuickDeliveryLib.stackManager.startStack(QuickDeliveryLib.SDK_ROOT_STACK)
+		ActivityStackManager.startStack(QuickDeliveryLib.SDK_ROOT_STACK)
 		defaultNavigationBarColor = window.navigationBarColor
 		hideStatusAndNavigationBars()
 		splashUtils.startSplash(lifecycleScope, binding.splash, this)

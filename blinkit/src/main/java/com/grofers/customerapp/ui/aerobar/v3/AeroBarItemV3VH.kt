@@ -6,7 +6,6 @@ import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsEvent
 import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.ui.animation.AnimationType
-import com.blinkit.blinkitCommonsKit.utils.MediaExtensionUtils
 import com.blinkit.blinkitCommonsKit.utils.extensions.getAnimationStateListenerV2
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.grofers.blinkitanalytics.InteractionAnalytics

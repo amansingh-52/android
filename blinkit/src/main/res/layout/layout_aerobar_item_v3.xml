@@ -7,7 +7,7 @@
 	android:animateLayoutChanges="true"
 	android:background="@color/color_transparent">
 
-	<com.blinkit.blinkitCommonsKit.ui.customviews.BLottieImageView
+	<com.blinkit.blinkitCommonsKit.ui.customviews.bmediaview.BMediaView
 		android:id="@+id/left_media"
 		android:layout_width="@dimen/size_32"
 		android:layout_height="@dimen/size_32"
