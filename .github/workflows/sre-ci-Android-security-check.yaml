@@ -86,7 +86,7 @@ jobs:
 
             printf "\n$ghAnnotation\n"
 
-            slack_body="{\"blocks\":[{\"type\":\"header\",\"text\":{\"type\":\"plain_text\",\"text\":\"${TRUFFLEHOG_REPOSITORY_NAME}\",\"emoji\":true}},{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"*Detected ${detectorName} credential.*\n*Found at*\n\`\`\`Secret: ${detectedSecret}\nFilename: ${fileName}\nCommit: ${repoLink}/blob/${commitId}/${fileName}#L${lineNo}\nCommited by: ${commitedBy}\nPR: ${repoLink}/pull/${TRUFFLEHOG_PULL_REQUEST_NUMBER}\`\`\`\"}},{\"type\":\"divider\"}]}"
+            slack_body="{\"blocks\":[{\"type\":\"header\",\"text\":{\"type\":\"plain_text\",\"text\":\"${TRUFFLEHOG_REPOSITORY_NAME}\",\"emoji\":true}},{\"type\":\"section\",\"text\":{\"type\":\"mrkdwn\",\"text\":\"*Detected ${detectorName} credential.*\n*Found at*\n\`\`\`Secret: ${detectedSecret}\nFilename: ${fileName}\nCommit: ${repoLink}/blob/${commitId}/${fileName}#L${lineNo}\nCommited by: ${commitedBy}\nPR: ${repoLink}/pull/${TRUFFLEHOG_PULL_REQUEST_NUMBER}\`\`\` <!subteam^S070P6BLNQ4>\"}},{\"type\":\"divider\"}]}"
 
             echo "Sending slack alert for ${detectorName}"
             curl -s -X POST -H 'Content-type: application/json' --data "${slack_body}" ${{ secrets.TRUFFLEHOG_SLACK_ALERT }}
