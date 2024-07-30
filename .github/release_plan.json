@@ -2,33 +2,31 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Memory consumption metrics",
-			"Frame metrics",
-			"Zomato Bom update"
+			"Caching Fix for Top Tabs",
+			"CW Pages Curation Time Fix"
 		],
 		"FEED": [
-			"Ads Tag support in carousal",
-                	"Top Tabs Deeplink support"
+			"Swipeable Festive Premium Card",
+			"Top Tabs Deeplink",
+			"Brand Spotlight"
 		],
 		"PLP": [
+			"Horizontal Aspiration Card"
 		],
 		"SLP": [
 		],
 		"PDP": [
+			"Incorrect Closing Behaviour Fix"
 		],
 		"CART": [
-		       "Category based freebie"
+		       "Category-based Freebie"
 		],
 		"POX": [
-	        	"Video support in Ad Carousal"
 		],
 		"PAAS": [
-			"Photo printing"
 		],
 		"OTHER": [
-			"Size variant pills in product card",
-			"New Ratings flow",
-			"Friendship bands sharing"
+			"Ratings & Reviews"
 		]
 	}
 }
