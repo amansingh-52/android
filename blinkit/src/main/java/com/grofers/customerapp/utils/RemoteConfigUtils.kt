@@ -281,5 +281,9 @@ class RemoteConfigUtils {
 		const val MEDIA_SIZE_THRESHOLD_IN_KB = "media_size_threshold_in_kb"
 		const val APP_ICON_V3 = "app_icon_v3"
 		const val ENABLE_MAX_RECYCLED_VIEWS_POOL_SIZE_CHANGES = "enable_max_recycled_views_pool_size_changes"
+		const val IS_ACTIVITY_KILLED_LISTENER_ENABLED = "is_activity_killed_listener_enabled"
+		const val IS_MEMORY_PRESSURE_LISTENER_ENABLED = "is_memory_pressure_listener_enabled"
+		const val IS_MEMORY_METRIC_TRACER_ENABLED = "is_memory_metric_tracer_enabled"
+		const val IS_FRAME_METRIC_TRACER_ENABLED = "is_frame_metric_tracer_enabled"
 	}
 }

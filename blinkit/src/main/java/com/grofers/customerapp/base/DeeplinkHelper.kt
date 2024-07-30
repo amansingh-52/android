@@ -9,6 +9,7 @@ import androidx.core.app.ActivityOptionsCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
+import com.blinkit.base.utility.activitystackmanager.ActivityStackManager
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.TransitionProvider
 import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
 import com.blinkit.blinkitCommonsKit.models.base.IntentDataProvider
@@ -54,7 +55,7 @@ object DeeplinkHelper {
 
 	fun handleDeeplinkPostLogin() {
 		safeLet(
-			CommonUtils.getPageToOpenPostLogin(), QuickDeliveryLib.stackManager.peekRunningActivity()?.get()
+			CommonUtils.getPageToOpenPostLogin(), ActivityStackManager.peekRunningActivity()?.get()
 		) { model, ctx ->
 			fireDeeplink(ctx, model)
 			CommonUtils.setPageToOpenPostLogin(null)
