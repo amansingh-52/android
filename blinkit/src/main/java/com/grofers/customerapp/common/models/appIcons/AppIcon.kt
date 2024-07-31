@@ -2,13 +2,16 @@ package com.grofers.customerapp.common.models.appIcons
 
 import android.content.ComponentName
 import android.content.Context
+import android.content.pm.ComponentInfo
 import android.content.pm.PackageManager
+import android.content.pm.PackageManager.NameNotFoundException
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common.APP_ICON
 import com.blinkit.blinkitCommonsKit.utils.ShareUtils.PlayStore.PLAY_STORE_PACKAGE_NAME
 import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
 import com.grofers.customerapp.BlinkitApplication
 import java.io.Serializable
+import java.util.Collections
 
 enum class AppIcon(val key: String) {
 
@@ -27,6 +30,25 @@ enum class AppIcon(val key: String) {
 	fun isEnabled(applicationContext: Context): Boolean {
 		val iconEnabledState = applicationContext.packageManager.getComponentEnabledSetting(this.componentName)
 		return (iconEnabledState == PackageManager.COMPONENT_ENABLED_STATE_ENABLED || (iconEnabledState == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && this == getDefaultEnabledIcon()))
+	}
+
+	fun isComponentEnabled(applicationContext: Context): Boolean {
+		val pm = applicationContext.packageManager
+		val componentEnabledSetting = pm.getComponentEnabledSetting(componentName)
+		return when (componentEnabledSetting) {
+			PackageManager.COMPONENT_ENABLED_STATE_DISABLED -> false
+			PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
+			else -> try {
+				val packageInfo = pm.getPackageInfo(applicationContext.packageName, PackageManager.GET_ACTIVITIES)
+
+				val components = arrayListOf<ComponentInfo>()
+				if (packageInfo.activities != null) Collections.addAll(components, *packageInfo.activities)
+
+				components.find { it.name == componentName.className }?.isEnabled ?: false
+			} catch (e: NameNotFoundException) {
+				false
+			}
+		}
 	}
 }
 
