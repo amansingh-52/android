@@ -35,7 +35,7 @@ object Monitoring: IActivityKilledOnLowMemoryListener {
 
 	internal fun init(application: Application, remoteConfigUtils: RemoteConfigUtils) {
 		BMemoryPressureListener.init()
-		ActivityKilledOnLowMemoryListener.registerListener(this)
+		initializeActivityKilledListener(application, remoteConfigUtils)
 		initializeFragmentTracking(application, remoteConfigUtils)
 	}
 
@@ -101,6 +101,13 @@ object Monitoring: IActivityKilledOnLowMemoryListener {
 		if (isMonitoringEnabled(remoteConfigUtils, RemoteConfigUtils.IS_FRAME_METRIC_TRACER_ENABLED)) {
 			FragmentFrameMetricTracer.init(application)
 			FragmentFrameMetricTracer.registerListener(frameMonitoring)
+		}
+	}
+
+	private fun initializeActivityKilledListener(application: Application, remoteConfigUtils: RemoteConfigUtils) {
+		if (isMonitoringEnabled(remoteConfigUtils, RemoteConfigUtils.IS_ACTIVITY_KILLED_LISTENER_ENABLED)) {
+			ActivityKilledOnLowMemoryListener.init(application)
+			ActivityKilledOnLowMemoryListener.registerListener(this)
 		}
 	}
 
