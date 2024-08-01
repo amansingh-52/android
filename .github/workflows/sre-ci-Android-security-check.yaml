@@ -13,7 +13,7 @@ jobs:
     runs-on: blinkit-ci-action-runner-default
     timeout-minutes: 30
     env:
-      TRUFFLEHOG_BASE: ${{ github.event.pull_request.base.sha }}
+      TRUFFLEHOG_BASE: ${{ github.event.repository.default_branch }}
       TRUFFLEHOG_HEAD: HEAD
       TRUFFLEHOG_RUN_ID: ${{ github.run_id }}
       TRUFFLEHOG_RUN_ATTEMPT: ${{ github.run_attempt }}
@@ -47,11 +47,11 @@ jobs:
       - name: Run TruffleHog OSS on non PRs
         if: github.event_name != 'pull_request'
         run: |
-          docker run --rm -v "$PWD:/pwd" public.ecr.aws/zomato/trufflesecurity/trufflehog:3.62.1 git file:///pwd --no-update --only-verified --json --config /pwd/"${TRUFFLEHOG_RUN_ID}"_"${TRUFFLEHOG_RUN_ATTEMPT}"_"${TRUFFLEHOG_REPOSITORY_NAME}"_trufflehog-config.yaml > /tmp/"${TRUFFLEHOG_RUN_ID}"_"${TRUFFLEHOG_RUN_ATTEMPT}"_"${TRUFFLEHOG_REPOSITORY_NAME}"_trufflehog.json
+          docker run --rm -v "$PWD:/pwd" public.ecr.aws/zomato/trufflesecurity/trufflehog:3.78.1 git file:///pwd --no-update --only-verified --json --config /pwd/"${TRUFFLEHOG_RUN_ID}"_"${TRUFFLEHOG_RUN_ATTEMPT}"_"${TRUFFLEHOG_REPOSITORY_NAME}"_trufflehog-config.yaml > /tmp/"${TRUFFLEHOG_RUN_ID}"_"${TRUFFLEHOG_RUN_ATTEMPT}"_"${TRUFFLEHOG_REPOSITORY_NAME}"_trufflehog.json
       - name: Run TruffleHog OSS on PRs
         if: github.event_name == 'pull_request'
         run: |
-          docker run --rm -v "$PWD:/pwd" public.ecr.aws/zomato/trufflesecurity/trufflehog:3.62.1 git file:///pwd --since-commit ${TRUFFLEHOG_BASE} --branch ${TRUFFLEHOG_HEAD} --no-update --only-verified --json --config /pwd/"${TRUFFLEHOG_RUN_ID}"_"${TRUFFLEHOG_RUN_ATTEMPT}"_"${TRUFFLEHOG_REPOSITORY_NAME}"_trufflehog-config.yaml > /tmp/"${TRUFFLEHOG_RUN_ID}"_"${TRUFFLEHOG_RUN_ATTEMPT}"_"${TRUFFLEHOG_REPOSITORY_NAME}"_trufflehog.json
+          docker run --rm -v "$PWD:/pwd" public.ecr.aws/zomato/trufflesecurity/trufflehog:3.78.1 git file:///pwd --since-commit ${TRUFFLEHOG_BASE} --branch ${TRUFFLEHOG_HEAD} --no-update --only-verified --json --config /pwd/"${TRUFFLEHOG_RUN_ID}"_"${TRUFFLEHOG_RUN_ATTEMPT}"_"${TRUFFLEHOG_REPOSITORY_NAME}"_trufflehog-config.yaml > /tmp/"${TRUFFLEHOG_RUN_ID}"_"${TRUFFLEHOG_RUN_ATTEMPT}"_"${TRUFFLEHOG_REPOSITORY_NAME}"_trufflehog.json
 
       - name: Handle TruffleHog results
         run: |
