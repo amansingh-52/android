@@ -4,6 +4,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.base.data.Address
+import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.ui.screens.home.interfaces.ConfigCallsHandler
 import com.grofers.customerapp.ui.screens.home.interfaces.IConfigCallVM
@@ -21,11 +22,11 @@ internal class ConfigCallHelper(private var activity: FragmentActivity, private 
 		activity as? ConfigCallsHandler
 	}
 
-	fun fetchConfigAndPages(fetchConfigState: FetchConfigState, selectedAddress: Address? = null) {
+	fun fetchConfigAndPages(fetchConfigState: FetchConfigState, selectedAddress: Address? = null, customFeedApiParams :ApiParams? = null) {
 		if (canFetchConfig()) {
 			configCallsHandler?.showLoader(fetchConfigState)
 			configCallVM.fetchPrimaryConfigAndPages(
-				fetchConfigState, selectedAddress
+				fetchConfigState, selectedAddress, customFeedApiParams
 			)
 		}
 	}

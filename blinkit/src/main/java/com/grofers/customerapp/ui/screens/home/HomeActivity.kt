@@ -78,6 +78,7 @@ import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils.getQueryParameterSafely
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
+import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.OPEN_LOGIN
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.SESSION_LOCATION_REFRESH
 import com.blinkit.blinkitCommonsKit.utils.enums.NotificationPermissionState
@@ -172,6 +173,7 @@ import com.grofers.customerapp.utils.Utils
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.common.deeplink.isFeedTopTabsDeeplink
 import com.grofers.quickdelivery.common.performance.constants.RenderedPage
 import com.grofers.quickdelivery.common.performance.constants.Traces.AppLaunch
 import com.grofers.quickdelivery.common.performance.constants.Traces.PageRender
@@ -288,6 +290,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private var updateAerobarVisibilityActionPending: Boolean = false
 	private var intentDeeplink: String? = null
 	private var processedDeeplink: String? = null
+	private var customFeedApiParams: ApiParams? = null
 	private val isAerobarShown: Boolean
 		get() = bottomNavWrapper.getCurrentSelectedTab()?.config?.shouldShowAerobar != false && isAerobarAvailable
 
@@ -343,11 +346,12 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	override fun setup(savedInstanceState: Bundle?) {
 		super.setup(savedInstanceState)
 		startAppLaunchTraces()
-		performLocationOrFeedFetch(appLaunchLocationResultCallback)
 		decodeIntent()
-		resetConfigs()
-		trackAppLaunch()
 		checkForDeeplink(savedInstanceState)
+		performLocationOrFeedFetch(appLaunchLocationResultCallback)
+		resetConfigs()
+		handleAppsflyerAppLink()
+		trackAppLaunch()
 		postSetup()
 	}
 
@@ -393,8 +397,6 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			saveDeeplinkFromUrl(intentDeeplink)
 		}
 
-		handleAppsflyerAppLink()
-
 		setAppEntrySourceForHeaders(intent)
 	}
 
@@ -410,8 +412,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 						lat = location.latitude, lon = location.longitude
 					)
 				)
-
-				configCallHelper.fetchConfigAndPages(successState, selectedAddress)
+				configCallHelper.fetchConfigAndPages(
+					successState, selectedAddress, customFeedApiParams
+				)
 			}
 
 			override fun showLoader() {
@@ -427,7 +430,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			}
 
 			override fun failed() {
-				configCallHelper.fetchConfigAndPages(failureState)
+				configCallHelper.fetchConfigAndPages(
+					failureState, customFeedApiParams = customFeedApiParams
+				)
 			}
 		}
 	}
@@ -452,7 +457,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 		when {
 			LocationHelper.isPreviousLatLonPresent() -> {
-				configCallHelper.fetchConfigAndPages(fetchConfigState)
+				configCallHelper.fetchConfigAndPages(
+					fetchConfigState, customFeedApiParams = customFeedApiParams
+				)
 			}
 
 			LocationHelper.canFetchDeviceLocation() -> {
@@ -634,7 +641,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 	private fun refreshConfig(fetchConfigState: FetchConfigState) {
 		resetDeeplink()
-		configCallHelper.fetchConfigAndPages(fetchConfigState)
+		configCallHelper.fetchConfigAndPages(fetchConfigState, customFeedApiParams = customFeedApiParams)
 		bottomNavWrapper.fallbackToDefault()
 	}
 
@@ -731,7 +738,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		lifecycleScope.launch {
 			AddressUtils.getAutoSelectNearestAddressFlow().collectLatest {
 				when (it) {
-					AUTO_SELECT_NEAREST_ADDRESS -> configCallHelper.fetchConfigAndPages(it)
+					AUTO_SELECT_NEAREST_ADDRESS -> configCallHelper.fetchConfigAndPages(
+						it, customFeedApiParams = customFeedApiParams
+					)
 					else -> {}
 				}
 			}
@@ -887,7 +896,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			PerformanceUtils.putAttributeInAppLaunchTraces(
 				AppLaunch.LOCATION_FETCH_TYPE, LocationFetchType.SESSION_LAST_LOCATION.name
 			)
-			configCallHelper.fetchConfigAndPages(FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION)
+			configCallHelper.fetchConfigAndPages(
+				FetchConfigState.APP_LAUNCH_WITH_PREVIOUS_LOCATION, customFeedApiParams = customFeedApiParams
+			)
 		}
 	}
 
@@ -919,7 +930,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 		when (primaryCallData) {
 			is PrimaryCallRequestModel.Success -> redirectToHome(primaryCallData)
-			is PrimaryCallRequestModel.Failure -> homeViewModel.setConfigLoadingErrorOverlay(primaryCallData.fetchConfigState)
+			is PrimaryCallRequestModel.Failure -> homeViewModel.setConfigLoadingErrorOverlay(
+				primaryCallData.fetchConfigState, customFeedApiParams
+			)
 			else -> {}
 		}
 	}
@@ -962,7 +975,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				showLoader(fetchConfigState)
 				supportFragmentManager.removeAllFragments()
 				homeViewModel.triggerAppRefresh(fetchConfigState)
-				bottomNavWrapper.setupWithViewPager(bottomBarConfigData)
+				bottomNavWrapper.setupWithViewPager(
+					bottomBarConfigData,
+					processedDeeplink?.takeIf { it.isFeedTopTabsDeeplink() })
 				feedSetupHelper.resetSetupJob()
 			}
 
@@ -1236,6 +1251,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				uri = WebLinkConverter.getAppUriFromWebLink(this, updatedDeeplink)
 				parsedDeepLinkFromWeb = uri.toString().let { UrlUtils.getDecodedUrl(it) ?: it }
 			}
+			if (deeplink.isFeedTopTabsDeeplink()) {
+				customFeedApiParams = getTopTabsApiParams(deeplink)
+			}
 
 			processedDeeplink = if (TextUtils.isEmpty(parsedDeepLinkFromWeb)) updatedDeeplink else parsedDeepLinkFromWeb
 
@@ -1243,6 +1261,16 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				DeeplinkAnalytics.setDeeplink(this, finalDeeplink, isDeferred)
 			}
 		}
+	}
+
+	private fun getTopTabsApiParams(deeplink: String): ApiParams {
+		val uri = Uri.parse(deeplink)
+		val allowedParams = setOf(QueryParamsKey.SELECTED_TAB_NAME, QueryParamsKey.SELECTED_TAB_TYPE)
+		return ApiParams(queryParamsMap = uri.queryParameterNames
+			.filterNotNull()
+			.filter { paramName -> paramName in allowedParams }
+			.associateWith { paramName -> uri.getQueryParameter(paramName).orEmpty() }
+			.filterValues { paramValue -> paramValue.isNotBlank() })
 	}
 
 	override fun onSaveInstanceState(outState: Bundle) {
@@ -1316,6 +1344,8 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 		const val TAG_FEED_FRAGMENT = "feed_fragment"
 		private const val SEARCH_ADDRESS_BOTTOM_SHEET_TAG = "SearchAddressBottomSheet"
+		private const val HOME_TABS_URI_SCHEME = "grofers://home_tabs/layout"
+		private const val HOME_TABS_PATH = "home_tabs/"
 	}
 
 	override fun getViewVisibilityLD(): LiveData<Boolean> {

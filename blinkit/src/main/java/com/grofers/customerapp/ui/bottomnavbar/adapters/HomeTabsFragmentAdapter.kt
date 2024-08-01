@@ -8,12 +8,14 @@ import com.blinkit.blinkitCommonsKit.base.ui.fragment.BaseFragment
 import com.blinkit.commonWidgetizedUiKit.ui.view.fragment.CwFragment
 import com.blinkit.commonWidgetizedUiKit.utils.getDefaultCwApiParams
 import com.grofers.customerapp.utils.Utils
+import com.grofers.quickdelivery.common.deeplink.isFeedTabsDeeplink
 import com.grofers.quickdelivery.config.response.BottomTabData
 import com.zomato.commons.helpers.getSafely
 import java.lang.ref.WeakReference
 import java.util.concurrent.ConcurrentHashMap
 
-class HomeTabsFragmentAdapter(activity: FragmentActivity): FragmentStateAdapter(activity) {
+class HomeTabsFragmentAdapter(activity: FragmentActivity, private val customFeedDeeplink: String? = null):
+	FragmentStateAdapter(activity) {
 
 	private val tabsList = mutableListOf<BottomTabData>()
 	private val tabFragments = ConcurrentHashMap<String?, WeakReference<Fragment>>()
@@ -36,8 +38,10 @@ class HomeTabsFragmentAdapter(activity: FragmentActivity): FragmentStateAdapter(
 
 	override fun createFragment(position: Int): Fragment {
 		val tabId = tabsList.getSafely(position)?.id
+		val deeplink = customFeedDeeplink?.takeIf { tabsList[position].deeplink.isFeedTabsDeeplink() }
+			?: tabsList[position].deeplink
 		val tabFragment = createFragmentFromDeeplink(
-			tabsList[position].deeplink, showLoader = tabsList[position].config?.showLoader ?: true
+			deeplink, showLoader = tabsList[position].config?.showLoader ?: true
 		)
 		tabFragments[tabId] = WeakReference(tabFragment)
 
