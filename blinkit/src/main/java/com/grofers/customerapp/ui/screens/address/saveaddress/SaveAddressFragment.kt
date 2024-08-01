@@ -117,9 +117,9 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 		}
 
 	override var permissionRequester =
-		BasePermissionRequester(this, ::onPermissionGranted) { _: Set<String>, _: ActionItemData? -> }
+		BasePermissionRequester(this, ::onPermissionGranted) { _: Set<String>, _: List<ActionItemData>? -> }
 
-	private fun onPermissionGranted(strings: Set<String>, actionItemData: ActionItemData?) {
+	private fun onPermissionGranted(strings: Set<String>, actionItemData: List<ActionItemData>?) {
 		CommonUtils.openContactsApp(getResultForFetchingContacts, activity)
 	}
 

@@ -2,6 +2,7 @@ package com.grofers.customerapp.utils
 
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import com.blinkit.base.utility.activitystackmanager.ActivityStackManager
 import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
@@ -48,7 +49,7 @@ object AppStartListenersHelper: CoroutineScope by ProcessLifecycleOwner.get().li
 				when (it) {
 					is PrimaryCallRequestModel.Success -> {
 						if (it.response.isServiceArea.not()) {
-							QuickDeliveryLib.stackManager.peekRunningActivity()?.get()?.let { peekActivity ->
+							ActivityStackManager.peekRunningActivity()?.get()?.let { peekActivity ->
 								DeeplinkHelper.handleDeeplinkActionData(
 									peekActivity, BlinkitPageConstant.NON_SERVICEABLE.toDeeplink()
 								)
@@ -56,7 +57,7 @@ object AppStartListenersHelper: CoroutineScope by ProcessLifecycleOwner.get().li
 						}
 					}
 					is PrimaryCallRequestModel.Failure -> {
-						QuickDeliveryLib.stackManager.endStack(QuickDeliveryLib.SDK_ROOT_STACK)
+						ActivityStackManager.endStack(QuickDeliveryLib.SDK_ROOT_STACK)
 					}
 					else -> {}
 				}
