@@ -78,6 +78,7 @@ import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils.getQueryParameterSafely
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
+import com.blinkit.blinkitCommonsKit.utils.constants.EnabledFeatures
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.OPEN_LOGIN
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.SESSION_LOCATION_REFRESH
@@ -173,6 +174,7 @@ import com.grofers.customerapp.utils.Utils
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.common.deeplink.isFeedTabsDeeplink
 import com.grofers.quickdelivery.common.deeplink.isFeedTopTabsDeeplink
 import com.grofers.quickdelivery.common.performance.constants.RenderedPage
 import com.grofers.quickdelivery.common.performance.constants.Traces.AppLaunch
@@ -620,9 +622,15 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 					}
 				}
 				else -> {
-					val isDeeplinkHandled =
-						DeeplinkHelper.openAppStartDeeplink(this, processedDeeplink, remoteConfigUtils)
-					feedSetupHelper.setupFeed(isDeeplinkHandled.not(), configCallHelper) { processedDeeplink }
+					val shouldHandleDeeplink =
+						processedDeeplink.isFeedTabsDeeplink().not() || HostAppHelper.enabledFeatures?.contains(
+							EnabledFeatures.APP_REVAMP_V_16_ENABLED
+						) == true
+					if (shouldHandleDeeplink) {
+						val isDeeplinkHandled =
+							DeeplinkHelper.openAppStartDeeplink(this, processedDeeplink, remoteConfigUtils)
+						feedSetupHelper.setupFeed(isDeeplinkHandled.not(), configCallHelper) { processedDeeplink }
+					}
 				}
 			}
 
