@@ -19,8 +19,6 @@ import com.blinkit.blinkitCommonsKit.base.tracking.helpers.AnalyticsHelper
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.ui.animation.common.postTranslateY
 import com.blinkit.blinkitCommonsKit.utils.extensions.getSerializableObject
-import com.blinkit.blinkitCommonsKit.utils.extensions.isFeedTabsDeeplink
-import com.blinkit.blinkitCommonsKit.utils.extensions.isHomeTabsDeeplink
 import com.blinkit.commonWidgetizedUiKit.R
 import com.blinkit.commonWidgetizedUiKit.constants.CwConstants
 import com.blinkit.commonWidgetizedUiKit.ui.view.fragment.CwFragment.CwFragmentModel
@@ -36,6 +34,8 @@ import com.grofers.customerapp.ui.bottomnavbar.onboarding.BottomNavigationOnBoar
 import com.grofers.customerapp.ui.bottomnavbar.onboarding.BottomNavigationOnBoardingHandler.OnBoardingCallback
 import com.grofers.customerapp.ui.screens.home.helpers.DegradedModeUtil
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
+import com.grofers.quickdelivery.common.deeplink.isFeedTabsDeeplink
+import com.grofers.quickdelivery.common.deeplink.isHomeTabsDeeplink
 import com.grofers.quickdelivery.config.response.BottomNavConfigData
 import com.grofers.quickdelivery.config.response.BottomTabData
 import com.grofers.quickdelivery.service.store.informationStripRuleset.selectors.getInformationRuleSetState
@@ -149,10 +149,10 @@ internal class BottomNavWrapper(
 		}
 	}
 
-	fun setupWithViewPager(data: BottomNavConfigData?) {
+	fun setupWithViewPager(data: BottomNavConfigData?, customFeedDeeplink: String? = null) {
 		currentData = data.takeIf { it?.isValidToShow() == true } ?: return
 
-		initViewPagerUI()
+		initViewPagerUI(customFeedDeeplink)
 		initBottomNavUI()
 		initBottomNavOnBoardingUI()
 	}
@@ -224,14 +224,14 @@ internal class BottomNavWrapper(
 		} ?: false
 	}
 
-	private fun initViewPagerUI() {
+	private fun initViewPagerUI(customFeedDeeplink: String? = null) {
 		activity.runSafelyFragmentActivity {
 			viewPagerItemsSetupJob = null
 
 			activity?.let { activity ->
 				viewPager2.apply {
 					isUserInputEnabled = false
-					adapter = HomeTabsFragmentAdapter(activity)
+					adapter = HomeTabsFragmentAdapter(activity, customFeedDeeplink)
 					offscreenPageLimit = currentData?.tabs?.size ?: DEFAULT_TABS_SIZE
 					initViewPagerItemSetupJob()
 

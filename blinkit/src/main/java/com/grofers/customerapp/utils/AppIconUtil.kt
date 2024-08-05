@@ -18,8 +18,6 @@ import com.grofers.customerapp.common.models.appIcons.AppIcon
 import com.grofers.customerapp.common.models.appIcons.AppIconPayload
 import com.grofers.customerapp.common.models.appIcons.toAppIcon
 
-private const val ENABLED_APP_ICONS = "ENABLED_APP_ICONS"
-private const val STACK_TRACE = "STACK_TRACE"
 object AppIconUtil {
 
 	val appIcon
@@ -27,28 +25,13 @@ object AppIconUtil {
 			?: AppIcon.getDefaultEnabledIcon()
 
 	private val currentAppIconPayload
-		get() = PreferencesManager.getObject(APP_ICON, AppIconPayload::class.java, AppIconPayload())
+		get() = PreferencesManager.getObject(
+			APP_ICON, AppIconPayload::class.java, AppIconPayload.getDefaultAppIconPayload()
+		)
 
 	fun initialize(applicationContext: Context) {
 		// fallback to enable app icon in case all icon gets stuck in disable state
 		enableAppIconIfNoneEnabled(applicationContext)
-	}
-
-	private fun trackIfMultipleActiveAppIcons(applicationContext: Context) {
-		val enabledAppIcons =
-			AppIcon.entries.filter { it.isComponentEnabled(applicationContext) }.takeIf { it.size > 1 }?.map { it.key }
-		enabledAppIcons ?: return
-		val enabledIconsString = enabledAppIcons.sorted().joinToString()
-		val prevActiveIcons = PreferencesManager.get(ACTIVE_APP_ICONS, "")
-		if (prevActiveIcons != enabledIconsString) {
-			val metaData = mutableMapOf<String, String>()
-			metaData[ENABLED_APP_ICONS] = enabledIconsString
-			metaData[STACK_TRACE] = getStackTrace()
-			PreferencesManager.putString(ACTIVE_APP_ICONS, enabledIconsString)
-			Analytics.JUMBO.trackEvent {
-				DevLoggingEvent.newBuilder(Value.MULTIPLE_APP_ICONS).addMetaData(metaData).build()
-			}
-		}
 	}
 
 	fun saveAndUpdateAppIcon(appIconPayload: AppIconPayload, applicationContext: Context) {
@@ -62,11 +45,15 @@ object AppIconUtil {
 
 	fun updateAppIcon(applicationContext: Context) {
 		if (appIcon.isEnabled(applicationContext).not()) {
-			disableAppIcons(applicationContext)
-			enableIcon(applicationContext)
+			switchAppIcon(applicationContext)
 		}
 
-		trackIfMultipleActiveAppIcons(applicationContext)
+		handleMultipleAppIconEnabledState(applicationContext)
+	}
+
+	private fun switchAppIcon(applicationContext: Context) {
+		disableAppIcons(applicationContext)
+		enableIcon(applicationContext)
 	}
 
 	private fun findActiveAppIcon(appIcons: List<AppIconPayload>?): AppIconPayload {
@@ -89,8 +76,6 @@ object AppIconUtil {
 	private fun enableAppIconIfNoneEnabled(applicationContext: Context) {
 		if (AppIcon.entries.none { it.isEnabled(applicationContext) }) {
 			updateAppIcon(applicationContext)
-		} else {
-			trackIfMultipleActiveAppIcons(applicationContext)
 		}
 	}
 
@@ -112,6 +97,34 @@ object AppIconUtil {
 		packageManager.setComponentEnabledSetting(
 			appIcon.componentName, PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP
 		)
+	}
+
+	// fallback to enable only 1 app icon in case multiple icon are enabled
+	private fun handleMultipleAppIconEnabledState(applicationContext: Context) {
+
+		val multipleEnabledAppIcons =
+			AppIcon.entries.filter { it.isComponentEnabled(applicationContext) }.takeIf { it.size > 1 }?.map { it.key }
+				?: return
+
+		trackMultipleActiveAppIcons(multipleEnabledAppIcons)
+		switchAppIcon(applicationContext)
+	}
+
+	private fun trackMultipleActiveAppIcons(enabledAppIcons: List<String>) {
+		val enabledIconsString = enabledAppIcons.sorted().joinToString()
+		val prevActiveIcons = PreferencesManager.get(ACTIVE_APP_ICONS, "")
+
+		if (prevActiveIcons != enabledIconsString) {
+			PreferencesManager.putString(ACTIVE_APP_ICONS, enabledIconsString)
+			val stackTrace = getStackTrace()
+			Analytics.JUMBO.trackEvent {
+				DevLoggingEvent
+					.newBuilder(Value.MULTIPLE_APP_ICONS)
+					.setScreenSource(enabledIconsString)
+					.setErrorDescription(stackTrace)
+					.build()
+			}
+		}
 	}
 }
 

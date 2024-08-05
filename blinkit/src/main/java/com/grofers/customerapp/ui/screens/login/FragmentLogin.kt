@@ -797,7 +797,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 		}
 		loginVM?.isErrorLd?.observe(this) {
 			if (it) {
-				showGrofersToast(ResourceUtils.getString(R.string.error_try_again))
+				setDefaultScreen()
 			}
 		}
 		val deeplinkFlow = GlobalAppStore.getStore().subscribe(requireActivity()) {

@@ -42,7 +42,10 @@ private const val DEGRADED_DEEPLINK_QUERY_PARAM = "direct_link"
 object DeeplinkHelper {
 
 	fun handleDeeplinkActionData(
-		context: Context, deeplink: String, extraParams: Map<String, Any>? = null, transitionProvider: TransitionProvider? = null
+		context: Context,
+		deeplink: String,
+		extraParams: Map<String, Any>? = null,
+		transitionProvider: TransitionProvider? = null
 	): Boolean = BlinkitModelFetcher.getCustomIntent(context, deeplink)?.let {
 		QDDeeplinkHelper.onDeepLinkSupported(context, deeplink, extraParams) {
 			fireDeeplink(context, customIntent = it, transitionProvider = transitionProvider)
@@ -63,12 +66,14 @@ object DeeplinkHelper {
 	}
 
 	fun isSourceDeeplinkDegraded() = DeeplinkAnalytics.sourceDeeplink
-	?.let { UrlUtils.getDecodedUri(it) }
-	?.getQueryParameterSafely(DEGRADED_DEEPLINK_QUERY_PARAM)
-	.toBoolean()
+		?.let { UrlUtils.getDecodedUri(it) }
+		?.getQueryParameterSafely(DEGRADED_DEEPLINK_QUERY_PARAM)
+		.toBoolean()
 
 	private fun fireDeeplink(
-		context: Context, model: QDBaseModel? = null, customIntent: Intent? = null,
+		context: Context,
+		model: QDBaseModel? = null,
+		customIntent: Intent? = null,
 		transitionProvider: TransitionProvider? = null
 	): Boolean {
 		if (customIntent != null) {
