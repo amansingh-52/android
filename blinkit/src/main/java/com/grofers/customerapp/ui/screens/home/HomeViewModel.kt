@@ -14,6 +14,7 @@ import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.base.viewmodel.interfaces.IScreenTypeProvider
 import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData
+import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
 import com.blinkit.blinkitCommonsKit.ui.customviews.stickyoverlay.interfaces.TranslateData
@@ -80,10 +81,12 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider,
 
 	val actionValidator by lazy { PageLevelActionValidator() }
 
-	override fun fetchPrimaryConfigAndPages(fetchConfigState: FetchConfigState, selectedAddress: Address?) {
+	override fun fetchPrimaryConfigAndPages(
+		fetchConfigState: FetchConfigState, selectedAddress: Address?, customFeedApiParams: ApiParams?
+	) {
 		viewModelScope.launch {
 			ConfigCall.fetchConfigAndPages(
-				fetchConfigState = fetchConfigState, selectedAddress = selectedAddress
+				fetchConfigState = fetchConfigState, selectedAddress = selectedAddress, customFeedApiParams
 			)
 		}
 	}
@@ -122,8 +125,7 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider,
 
 	fun onAeroBarShown() {
 		val action = InformationStripRulesAction.UpdateInfoStripData(
-			isAeroBarVisible = true,
-			source = InfoStripUpdateSource.AEROBAR
+			isAeroBarVisible = true, source = InfoStripUpdateSource.AEROBAR
 		)
 		globalStore.dispatch(action)
 		_aerobarVisibilityLD.value = true
@@ -248,11 +250,11 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider,
 		)
 	}
 
-	fun setConfigLoadingErrorOverlay(fetchConfigState: FetchConfigState) {
+	fun setConfigLoadingErrorOverlay(fetchConfigState: FetchConfigState, customFeedApiParams: ApiParams? = null) {
 		_loadingErrorOverlayDataType.postValue(LoadingErrorOverlayDataType.ERROR(getScreenType(), {
 			setLoadingOverlay()
 			viewModelScope.launch {
-				ConfigCall.fetchConfigAndPages(fetchConfigState)
+				ConfigCall.fetchConfigAndPages(fetchConfigState, customFeedApiParams = customFeedApiParams)
 			}
 		}))
 	}

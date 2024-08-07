@@ -34,8 +34,7 @@ enum class AppIcon(val key: String) {
 
 	fun isComponentEnabled(applicationContext: Context): Boolean {
 		val pm = applicationContext.packageManager
-		val componentEnabledSetting = pm.getComponentEnabledSetting(componentName)
-		return when (componentEnabledSetting) {
+		return when (pm.getComponentEnabledSetting(componentName)) {
 			PackageManager.COMPONENT_ENABLED_STATE_DISABLED -> false
 			PackageManager.COMPONENT_ENABLED_STATE_ENABLED -> true
 			else -> try {
