@@ -2,13 +2,9 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Caching Fix for Top Tabs",
-			"CW Pages Curation Time Fix"
+			"Integration of Microsoft Clarity SDK"
 		],
 		"FEED": [
-			"Swipeable Festive Premium Card",
-			"Top Tabs Deeplink",
-			"Brand Spotlight"
 		],
 		"PLP": [
 			"Horizontal Aspiration Card"
@@ -16,17 +12,17 @@
 		"SLP": [
 		],
 		"PDP": [
-			"Incorrect Closing Behaviour Fix"
 		],
 		"CART": [
-		       "Category-based Freebie"
 		],
 		"POX": [
 		],
 		"PAAS": [
 		],
 		"OTHER": [
-			"Ratings & Reviews"
+			"International Orders",
+			"Ratings and Reviews",
+			"Product card image scaling"
 		]
 	}
 }
