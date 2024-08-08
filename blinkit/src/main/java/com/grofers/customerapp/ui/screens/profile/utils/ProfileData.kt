@@ -35,9 +35,8 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 	private const val BADGES_SECTION_HEADER_TEXT = "BADGES 2023"
 	private const val COLLECTED_COUPONS_TEXT = "COLLECTED COUPONS"
 
-	private val isInternationalUserFlowDisabled by lazy {
-		UserDetailsHelper.isInternationalUserFlowEnabled().not()
-	}
+	private val isInternationalUserFlowDisabled
+		get() = UserDetailsHelper.isInternationalUserFlowEnabled().not()
 
 	fun create(data: SideMenuData, remoteConfigUtils: RemoteConfigUtils): ProfileData {
 		val sections = ArrayList<ProfileSections>()
