@@ -77,6 +77,7 @@ import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
 import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
@@ -102,6 +103,10 @@ import com.grofers.blinkitanalytics.events.models.EventConstants as EventConstan
 
 @AndroidEntryPoint
 class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
+
+	private val isInternationalFlowEnabled by lazy {
+		UserDetailsHelper.isInternationalUserFlowEnabled()
+	}
 
 	enum class MapClickSource { USE_MY_LOCATION, CONFIRM_LOCATION, ENTER_ADDRESS_DETAILS, SEARCH_BAR, CHANGE_CTA
 	}
@@ -365,10 +370,18 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 
 	private fun setupViews() {
 		setupSearchBar()
+		setUpNonServiceableView()
 		togglePromptVisibility(binding.promptShimmer.root)
 		setupBackgroundViews()
 		setupLocationPermissionPrompt()
 		setupBottomCta()
+	}
+
+	private fun setUpNonServiceableView() {
+		if (isInternationalFlowEnabled){
+			binding.nsaLayout.setLocationManually.visibility = View.GONE
+			binding.nsaLayout.useGps.text = binding.nsaLayout.setLocationManually.text
+		}
 	}
 
 	private fun setupBottomCta() {
@@ -465,7 +478,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 	}
 
 	private fun setupLocationPermissionPrompt() {
-		if (!LocationHelper.canFetchDeviceLocation()) {
+		if (!LocationHelper.canFetchDeviceLocation() && isInternationalFlowEnabled.not()) {
 			binding.locationOff.locationPermissionPrompt.apply {
 				setVisibility(true)
 				setBackgroundColor(ResourceUtils.getColor(R.color.sushi_red_050))
@@ -568,8 +581,13 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 			goToCurrentLocation()
 		}
 
+		val useGpsClickAction = if (isInternationalFlowEnabled) {
+			{ openSearchAddressActivity() }
+		} else {
+			{ goToCurrentLocation() }
+		}
 		binding.nsaLayout.useGps.setOnClickListener {
-			goToCurrentLocation()
+			useGpsClickAction()
 		}
 
 		binding.nsaLayout.setLocationManually.setOnClickListener {
@@ -675,7 +693,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 		viewModel.loadingErrorOverlayDataType.observe(viewLifecycleOwner) {
 			when (it.state) {
 				LoadingErrorState.NONE -> {
-					binding.useMyLocation.visibility = View.VISIBLE
+					binding.useMyLocation.visibility = if (isInternationalFlowEnabled) View.GONE else View.VISIBLE
 					binding.nitroOverlay.apply {
 						visibility = View.GONE
 						setItem(NitroOverlayData().apply {

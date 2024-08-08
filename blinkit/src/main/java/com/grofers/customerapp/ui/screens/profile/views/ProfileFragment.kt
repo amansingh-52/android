@@ -12,9 +12,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import com.blinkit.blinkitCommonsKit.base.Provider
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.BlinkitDeeplinkActionData
-import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.LogoutActionData
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
+import com.blinkit.blinkitCommonsKit.base.globalStore.globalStore
 import com.blinkit.blinkitCommonsKit.base.interaction.InteractionClickHandler
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants
@@ -25,20 +25,20 @@ import com.blinkit.blinkitCommonsKit.base.tracking.helpers.AnalyticsHelper
 import com.blinkit.blinkitCommonsKit.base.ui.fragment.ViewBindingFragment
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.models.LayoutConfig
-import com.blinkit.blinkitCommonsKit.ui.toolbar.ToolbarCallback
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitGenericDialogData
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitPopupData
 import com.blinkit.blinkitCommonsKit.ui.popup.BottomShowcaseData
-import com.blinkit.blinkitCommonsKit.ui.toolbar.setCallback
-import com.blinkit.blinkitCommonsKit.ui.toolbar.setToolbarTitle
 import com.blinkit.blinkitCommonsKit.ui.snippets.separator.SnippetSeparatorVR
 import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetDataType6
 import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetType6Interaction
 import com.blinkit.blinkitCommonsKit.ui.snippets.type6.CrystalSnippetViewRendererType6
 import com.blinkit.blinkitCommonsKit.ui.snippets.zTextView.ZTextViewItemVR
 import com.blinkit.blinkitCommonsKit.ui.spacing.SpacingHelper
+import com.blinkit.blinkitCommonsKit.ui.toolbar.ToolbarCallback
+import com.blinkit.blinkitCommonsKit.ui.toolbar.setCallback
+import com.blinkit.blinkitCommonsKit.ui.toolbar.setToolbarTitle
 import com.blinkit.blinkitCommonsKit.utils.LogoutType
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.ShareUtils.PlayStore.openPlayStoreForBlinkit
@@ -89,6 +89,7 @@ import com.grofers.customerapp.ui.screens.profile.utils.getLogoutAllDevicesActio
 import com.grofers.customerapp.ui.screens.profile.utils.getLogoutCurrentDeviceActionData
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
+import com.grofers.customerapp.utils.Utils.isInternationalCountryCode
 import com.grofers.customerapp.utils.Utils.trackLogoutDialogueOptionClick
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.action.ActionManager
@@ -97,8 +98,8 @@ import com.grofers.quickdelivery.base.tracking.Constants.AVAILABLE_UPDATE_VERSIO
 import com.grofers.quickdelivery.common.payments.ManageInstrumentInteractions
 import com.grofers.quickdelivery.common.payments.PaymentActionMapper
 import com.grofers.quickdelivery.common.payments.PaymentIntentResultHandler
-import com.grofers.quickdelivery.service.store.payment.actionHandler.PageLevelPaymentActionHandler
 import com.grofers.quickdelivery.config.constants.FetchConfigState
+import com.grofers.quickdelivery.service.store.payment.actionHandler.PageLevelPaymentActionHandler
 import com.zomato.chatsdk.chatuikit.helpers.onBackPressed
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
@@ -244,6 +245,15 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 							context?.let {
 								DeeplinkHelper.handleDeeplinkActionData(
 									it, BlinkitPageConstant.USER_ADDRESS.toDeeplink()
+								)
+							}
+						}
+						ITEM_SUPPORT -> {
+							customAttributes[EventConstants.Key.CLICK_SOURCE] = "customer support"
+							InteractionAnalytics.trackClick(customAttributes)
+							context?.let {
+								DeeplinkHelper.handleDeeplinkActionData(
+									it, BlinkitPageConstant.CUSTOMER_SUPPORT.toDeeplink()
 								)
 							}
 						}
@@ -393,6 +403,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 
 	companion object {
 
+		const val ITEM_SUPPORT = "Chat support"
 		const val ITEM_RATE_US = "Rate us on the Play Store"
 		const val ITEM_ABOUT = "About us"
 		const val ITEM_LOGOUT = "Log out"
@@ -563,8 +574,12 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 			).let {
 				if (it.isNotBlank()) binding.header.title.text = it
 			}
-			PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_PHONE, null).let {
-				if (it.isNotBlank()) binding.header.subtitle.text = it
+			PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_PHONE, null).let { phone ->
+				val countryCode = PreferencesManager
+					.get(CommonLib.SharedPrefsKeys.COUNTRY_CODE, null)
+					.toIntOrNull()?.takeIf { it.isInternationalCountryCode() }
+
+				if (phone.isNotBlank()) binding.header.subtitle.text = countryCode?.let { "${it} ${phone}" } ?: phone
 				else binding.header.subtitle.text = ResourceUtils.getString(R.string.profile_header_subtitle)
 			}
 			binding.header.logIn.visibility = View.GONE

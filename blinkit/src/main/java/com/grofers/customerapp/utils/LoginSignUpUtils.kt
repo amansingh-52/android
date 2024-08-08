@@ -17,7 +17,6 @@ import android.view.ViewOutlineProvider
 import android.widget.TextView
 import androidx.fragment.app.Fragment
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
-import com.blinkit.devicedetails.DeviceDetails
 import com.google.android.gms.auth.api.credentials.CredentialPickerConfig
 import com.google.android.gms.auth.api.credentials.Credentials
 import com.google.android.gms.auth.api.credentials.HintRequest
@@ -32,6 +31,7 @@ import com.grofers.customerapp.base.roundedRectBgDrawableWithStrokeAndFeedback
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.databinding.ZomatoLoginCardLayoutBinding
 import com.grofers.customerapp.ui.screens.login.FragmentLogin
+import com.grofers.customerapp.utils.Utils.isInternationalCountryCode
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.CornerRadiusData
 import com.zomato.ui.atomiclib.utils.clipView
@@ -108,6 +108,11 @@ object LoginSignUpUtils {
 			}
 		}
 		return result
+	}
+
+	fun isValidPhoneNumberLength(countryCode: Int, number: String): Boolean {
+		return if (countryCode.isInternationalCountryCode()) isMobileNumberLengthWithinRangeInclusive(number, 7, 15)
+		else isValidIndiaMobileNumber(number)
 	}
 
 	@JvmStatic
@@ -201,8 +206,7 @@ object LoginSignUpUtils {
 	}
 
 	fun ZomatoLoginCardLayoutBinding.setup(
-		zLoginButtonClickListener: View.OnClickListener,
-		phoneLoginTextClickListener: View.OnClickListener
+		zLoginButtonClickListener: View.OnClickListener, phoneLoginTextClickListener: View.OnClickListener
 	) {
 		container.apply {
 			setPartiallyRoundedRectangleBackgroundDrawableWithStroke(

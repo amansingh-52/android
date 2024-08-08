@@ -35,6 +35,7 @@ class EventConstants {
 		const val IMPORT_ADDRESS_VISIT = "Import Address Visit"
 		const val SHARE_ADDRESS_CLICKED = "Share Address Clicked"
 		const val FAR_AWAY_ADDRESS_BOTTOM_SHEET_VISIT = "Far Away Address Bottom Sheet Visit"
+		const val COUNTRY_SELECTION_BOTTOM_SHEET_VISIT = "Country Selection Bottom Sheet Visit"
 		const val FAR_AWAY_LOCATION_CLICKED = "Far Away Location Clicked"
 		const val NEAR_BY_LOCATION_CLICKED = "Near By Location Clicked"
 
@@ -111,7 +112,7 @@ class EventConstants {
 		const val RECENT_SEARCH = "recent_search"
 		const val SAVED_ADDRESS = "saved_address"
 		const val SAVED_ADDRESS_IN_SEARCH = "saved_address_in_search"
-
+		const val RATING_BAR = "rating_bar"
 		object DialogClickSource {
 
 			const val POSITIVE_BUTTON = "positive_button"

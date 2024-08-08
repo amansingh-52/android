@@ -14,6 +14,7 @@ import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.PermissionUtils
+import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import kotlin.math.floor
 
@@ -107,7 +108,7 @@ object LocationHelper {
 		sendAddressToQd(address)
 	}
 
-	fun canFetchDeviceLocation() = PermissionUtils.hasPermission(
+	fun canFetchDeviceLocation() = UserDetailsHelper.isInternationalUserFlowEnabled().not() && PermissionUtils.hasPermission(
 		PermissionUtils.REQUEST_LOCATION, BlinkitApplication.getApplicationContext()
 	) && isLocationProviderEnabled()
 
@@ -174,5 +175,16 @@ object LocationHelper {
 		).apply {
 			addressLineFirst = getCurrentAddress()
 		}
+	}
+
+	fun clearLocationAndAddress() {
+		PreferencesManager.deleteStringNow(LATITUDE)
+		PreferencesManager.deleteStringNow(LONGITUDE)
+
+
+		PreferencesManager.deleteStringNow(CURRENT_ADDRESS_ID)
+		PreferencesManager.deleteStringNow(RECIPIENTS_NAME)
+		PreferencesManager.deleteStringNow(ADDRESS_LABEL)
+		PreferencesManager.deleteStringNow(CURRENT_ADDRESS)
 	}
 }

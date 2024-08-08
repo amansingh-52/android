@@ -5,11 +5,9 @@ import android.os.Handler
 import android.os.Looper
 import android.text.TextUtils
 import android.view.View
-import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.core.view.isVisible
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils.checkIfActivityIsDestroyed
-import com.grofers.customerapp.R
 import com.grofers.customerapp.base.BaseActivity
 import com.grofers.customerapp.ui.aerobar.common.AerobarLayoutListener
 import com.grofers.customerapp.ui.aerobar.v2.AeroBarV2
@@ -22,7 +20,6 @@ import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarApiDataV2
 import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarData
 import com.grofers.customerapp.ui.aerobar.v2.models.AerobarItem
 import com.grofers.quickdelivery.base.action.ActionManager.performAction
-import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.lib.data.action.DeeplinkActionData
 
@@ -182,7 +179,7 @@ object AeroBarHelperV2 {
 					aeroBarData.aeroBarClickListener = object: AeroBarClickListener {
 						override fun onAeroBarClick(aeroBarData: AeroBarData?) {
 							if (aeroBarData != null) {
-								apiDataAction(aeroBarData)
+								handleAerobarClick(aeroBarData)
 								handleAerobarTapCoolDown(aeroBarData)
 							}
 						}
@@ -207,6 +204,13 @@ object AeroBarHelperV2 {
 						override fun onAeroBarRatingClick(aeroBarData: AeroBarData?, rating: Int) {
 							aeroBarData?.deeplink?.let {
 								fireDeeplinkFromAeroBar("$it&rating=$rating")
+								handleAerobarTapCoolDown(aeroBarData)
+							}
+							aeroBarData?.clickAction?.let { clickAction ->
+								aeroBarData.aerobarRatingData?.ratingActionMap?.get(rating)?.forEach { ratingAction ->
+									performAction(AeroBarV2.foregroundActivityContext, ratingAction)
+								}
+								performAction(AeroBarV2.foregroundActivityContext, clickAction)
 								handleAerobarTapCoolDown(aeroBarData)
 							}
 						}
@@ -256,6 +260,12 @@ object AeroBarHelperV2 {
 						override fun onAeroBarCompoundActionClick(aeroBarData: AeroBarData?) {
 							onAeroBarClick(aeroBarData)
 						}
+
+						override fun onAeroBarInit(aeroBarData: AeroBarData?) {
+							aeroBarData?.initActions?.forEach {
+								performAction(AeroBarV2.foregroundActivityContext, it)
+							}
+						}
 					}
 					dataArrayList.add(aeroBarData)
 				}
@@ -267,8 +277,11 @@ object AeroBarHelperV2 {
 		return dataArrayList
 	}
 
-	fun apiDataAction(aeroBarData: AeroBarData?) {
+	fun handleAerobarClick(aeroBarData: AeroBarData?) {
 		fireDeeplinkWithPostbackParams(aeroBarData)
+		aeroBarData?.clickAction?.let {
+			performAction(AeroBarV2.foregroundActivityContext, it)
+		}
 	}
 
 	fun fireDeeplinkFromAeroBar(deeplink: String?) {
@@ -301,7 +314,8 @@ object AeroBarHelperV2 {
 	}
 
 	fun fireDeeplinkWithPostbackParams(aeroBarData: AeroBarData?) {
-		val deeplink = aeroBarData?.deeplink
-		fireDeeplinkWithPostbackParamsHelper(aeroBarData, deeplink)
+		aeroBarData?.deeplink?.let{
+			fireDeeplinkWithPostbackParamsHelper(aeroBarData, it)
+		}
 	}
 }

@@ -83,6 +83,7 @@ import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.action.blinkitaction.OpenMapActionData
 import com.grofers.quickdelivery.base.tracking.AnalyticsDefaultValue
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.config.response.PrimaryConfigResponse
@@ -249,6 +250,8 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	}
 
 	private fun setupLocationOffLayout() {
+		if (UserDetailsHelper.isInternationalUserFlowEnabled()) return
+
 		sectionConfig?.warningType?.let {
 			binding.errorView.buttonView.setButtonData(ButtonData().apply {
 				text = if (it == LocationWarningType.FETCHING_FAILED) {

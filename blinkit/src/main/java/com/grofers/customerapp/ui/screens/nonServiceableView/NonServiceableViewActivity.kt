@@ -20,16 +20,12 @@ class NonServiceableViewActivity: ViewBindingActivity<ActivityNonServiceViewBind
 	override fun setup(savedInstanceState: Bundle?) {
 		super.setup(savedInstanceState)
 
-		supportFragmentManager.openFragment(
-			NonServiceableViewFragment.newInstance(), binding.container.id
-		)
+		supportFragmentManager.openFragment(NonServiceableViewFragment.newInstance(), binding.container.id)
 
 		lifecycleScope.launch {
 			ConfigCall.primaryConfigFlow.collectLatest {
 				when (it) {
-					is PrimaryCallRequestModel.Success -> {
-						if (it.response.isServiceArea) finish()
-					}
+					is PrimaryCallRequestModel.Loading -> finish()
 					else -> {}
 				}
 			}

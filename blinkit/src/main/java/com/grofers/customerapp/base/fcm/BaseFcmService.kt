@@ -27,6 +27,8 @@ import com.grofers.customerapp.common.DeeplinkException
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.models.notification.NotificationActions
 import com.grofers.customerapp.common.toHashMap
+import com.grofers.customerapp.libraries.clevertap.CHANNEL_ID_OTHERS
+import com.grofers.customerapp.libraries.clevertap.ClevertapSdk
 import com.grofers.customerapp.ui.screens.support.utils.Constants
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.zimageloader.ZImageLoader
@@ -204,7 +206,7 @@ abstract class BaseFcmService: FirebaseMessagingService() {
 					val isNewRegIdStored = DeviceInfo.storeRegistrationId(regToken)
 					val isTokenSentToServer = DeviceInfo.getIsTokenSentToServer()
 
-					ClevertapManager.registerPushNotification(regToken)
+					ClevertapSdk.updateToken(regToken)
 
 					if (isNewRegIdStored || !isTokenSentToServer) {
 						Timber.tag(FCM_TAG).i("Updating Token")

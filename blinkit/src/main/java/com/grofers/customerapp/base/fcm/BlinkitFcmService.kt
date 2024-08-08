@@ -3,13 +3,14 @@ package com.grofers.customerapp.base.fcm
 import android.app.PendingIntent
 import android.content.Intent
 import androidx.core.content.ContextCompat
-import com.appsflyer.AppsFlyerLib
 import com.google.firebase.messaging.RemoteMessage
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.R
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants.DEEPLINK
 import com.grofers.customerapp.common.models.appIcons.getAppIconPayload
+import com.grofers.customerapp.libraries.appsflyer.AppsflyerSdk
+import com.grofers.customerapp.libraries.clevertap.ClevertapSdk
 import com.grofers.customerapp.ui.screens.support.views.CustomerSupportActivity
 import com.grofers.customerapp.utils.AppIconUtil
 import com.zomato.chatsdk.notification.ChatSdkNotificationUtil
@@ -30,14 +31,14 @@ class BlinkitFcmService: BaseFcmService() {
 			NotificationUtil.isPayloadEmpty(payloadMap) -> {
 				Timber.tag(FCM_TAG).e(Throwable("isPayloadEmpty"))
 			}
-			NotificationUtil.isAppsflyerPayload(payloadBundle) -> {
+			AppsflyerSdk.isFromAppsflyer(payloadBundle) -> {
 				Timber.tag(FCM_TAG).i("isAppsflyerPayload $payloadBundle")
 			}
 			NotificationUtil.isAppIconChangePayload(payloadMap) -> {
 				Timber.tag(FCM_TAG).i("isAppIconChangePayload $payloadBundle")
 				AppIconUtil.saveAndUpdateAppIcon(getAppIconPayload(payloadMap), this)
 			}
-			NotificationUtil.isCleverTapPayload(payloadBundle) -> {
+			ClevertapSdk.isFromClevertap(payloadBundle) -> {
 				Timber.tag(FCM_TAG).i("isCleverTapPayload $payloadBundle")
 				ClevertapManager.checkAndHandleNotification(remotePayload = remoteMessage)
 			}
@@ -109,6 +110,6 @@ class BlinkitFcmService: BaseFcmService() {
 	override fun onNewToken(newToken: String) {
 		super.onNewToken(newToken)
 		updateFCMToken(context, newToken)
-		AppsFlyerLib.getInstance().updateServerUninstallToken(applicationContext, newToken)
+		AppsflyerSdk.updateUninstallToken(newToken)
 	}
 }

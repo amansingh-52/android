@@ -17,6 +17,7 @@ import com.grofers.customerapp.ui.screens.profile.views.ProfileFragment.Companio
 import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.Utils.displayVersionName
+import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.response.PrimaryConfigResponse
 import com.grofers.quickdelivery.config.response.isFeatureEnabled
@@ -34,13 +35,19 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 	private const val BADGES_SECTION_HEADER_TEXT = "BADGES 2023"
 	private const val COLLECTED_COUPONS_TEXT = "COLLECTED COUPONS"
 
+	private val isInternationalUserFlowDisabled by lazy {
+		UserDetailsHelper.isInternationalUserFlowEnabled().not()
+	}
+
 	fun create(data: SideMenuData, remoteConfigUtils: RemoteConfigUtils): ProfileData {
 		val sections = ArrayList<ProfileSections>()
 
 		val updatedData = updateSideMenuData(data, remoteConfigUtils)
 
-		updatedData.actionBarItems?.apply {
-			sections.add(getActionItems(this))
+		if (isInternationalUserFlowDisabled) {
+			updatedData.actionBarItems?.apply {
+				sections.add(getActionItems(this))
+			}
 		}
 		updatedData.sections?.apply {
 			sections.addAll(getSections(this))
@@ -52,7 +59,6 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 	}
 
 	private fun updateSideMenuData(data: SideMenuData, remoteConfigUtils: RemoteConfigUtils): SideMenuData {
-
 		data.sections?.forEach { section ->
 			section.items = section.items?.mapNotNull { item ->
 				when (item.title?.text) {
@@ -79,6 +85,12 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 					ProfileFragment.ITEM_RATE_US -> {
 						if (remoteConfigUtils.showAppRating == true) item else null
 					}
+					ProfileFragment.ITEM_FEEDING_INDIA_RECEIPT -> {
+						item.takeIf { isInternationalUserFlowDisabled }
+					}
+					ProfileFragment.ITEM_NOTIFICATION_PREFERENCES -> {
+						item.takeIf { isInternationalUserFlowDisabled }
+					}
 					else -> item
 				}
 			}
@@ -91,8 +103,9 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 	private fun getActionItems(data: List<ActionBarItemData>): ProfileSections =
 		if (LoginSignUpUtils.isUserLoggedIn()) ProfileSections(
 			ACTION_ITEMS, ActionItemsBarData(data, bgColor = ColorUtil.getHexFromColorRes(R.color.lemon))
+		) else ProfileSections(
+			ACTION_ITEMS, ActionItemsBarData(data, bgColor = ColorUtil.getHexFromColorRes(R.color.sushi_grey_100))
 		)
-		else ProfileSections(ACTION_ITEMS, ActionItemsBarData(data, bgColor =ColorUtil.getHexFromColorRes(R.color.sushi_grey_100)))
 
 	private fun getSections(sections: List<Section>, addDevOptions: Boolean = false): List<ProfileSections> {
 		val profileSections = ArrayList<ProfileSections>()

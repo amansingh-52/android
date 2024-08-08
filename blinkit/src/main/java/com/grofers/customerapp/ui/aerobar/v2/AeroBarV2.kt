@@ -147,7 +147,6 @@ object AeroBarV2 {
 			notifyAeroBarObservable(true)
 		}
 	}
-
 	fun removeApiDataFromDataStack() {
 		refreshRunnable?.let { refreshHandler.removeCallbacks(it) }
 		removeAerobarDataTypeFromDataStack(AeroBarData.TYPE_API_DATA)

@@ -31,6 +31,8 @@ import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.utils.rv.data.UniversalRvData
 
+private const val TEXT_FIELD_MARGIN = "8,8,8,8"
+
 class FieldTemplateGenerator(
 	private val template: FieldTemplate,
 	private val displayAddressModel: DisplayAddressModel?
@@ -100,10 +102,11 @@ class FieldTemplateGenerator(
 						maxCharLimit = when (field.id?.equals(
 							AddressTextFieldView.INPUT_FIELD_PHONE_ID, true
 						) == true) {
-							true -> CommonUtils.REQUIRED_PHONE_LENGTH
+							true -> CommonUtils.INDIAN_CODE_LENGTH + CommonUtils.REQUIRED_PHONE_LENGTH
 							else -> null
 						},
-						isHidden = field.textfield?.isHidden ?: false
+						isHidden = field.textfield?.isHidden ?: false,
+						margin = if (template.fields?.find { it.type == FieldType.TEXTFIELD.value }?.id == field.id && template.fields?.find { it.type == FieldType.LOCATION_TAGS.value }?.locationTag?.isHidden == true) TEXT_FIELD_MARGIN else null
 					).apply {
 						shouldShake = false
 						shouldFocus = false

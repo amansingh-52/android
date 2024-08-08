@@ -119,7 +119,7 @@ class HomeViewModel @Inject constructor(): BaseViewModel(), IScreenTypeProvider,
 			fetchApiData.debounceTime?.let { delay(it) }
 
 			val response = homeRepository.callBackendActionFetchApi(fetchApiData)
-			fetchApiMutableLiveData.postValue(response)
+			fetchApiMutableFlow.emit(response)
 		}
 	}
 
