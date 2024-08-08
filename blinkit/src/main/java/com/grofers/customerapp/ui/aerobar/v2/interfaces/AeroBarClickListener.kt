@@ -8,4 +8,5 @@ interface AeroBarClickListener {
     fun onAeroBarRightActionClick(aeroBarData: AeroBarData?)
     fun onAeroBarRatingClick(aeroBarData: AeroBarData?, rating: Int)
     fun onAeroBarCompoundActionClick(aeroBarData: AeroBarData?)
+	fun onAeroBarInit(aeroBarData: AeroBarData?)
 }

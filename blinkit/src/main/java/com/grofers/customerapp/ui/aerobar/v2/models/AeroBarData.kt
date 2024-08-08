@@ -6,6 +6,8 @@ import com.grofers.quickdelivery.R
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.Strings
 import com.zomato.ui.atomiclib.data.ColorData
+import com.zomato.ui.atomiclib.data.action.ActionItemData
+import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.snippets.AccessibilityVoiceOverData
 import com.zomato.ui.atomiclib.uitracking.BaseTrackingData
@@ -53,6 +55,10 @@ data class AeroBarData(
 	var orderState: String? = null,
 	var contentDescription: AccessibilityVoiceOverData? = null,
 	private var persistentState: Int = 0,
+	var imageData: ImageData? = null,
+	var initActions: List<ActionItemData>? = null,
+	var aerobarRatingData: AerobarRatingData? = null,
+	var clickAction: ActionItemData? = null
 ): BaseTrackingData(), Serializable {
 
 	private val isPersistent: Boolean
@@ -81,12 +87,16 @@ data class AeroBarData(
 		isRatingSnippetVisible = apiData.isRatingVisible()
 		contentDescription = apiData.contentDescription
 		isCompleteAeroBarTappable = apiData.isCompleteAeroBarTappable()
+		imageData = apiData.imageData
+		aerobarRatingData = apiData.aerobarRatingData
+		clickAction = apiData.clickAction
 		if (apiData.rightContainer != null) {
 			compoundBtnActionTitleData = apiData.rightContainer.title
 			compoundBtnActionSubtitleData = apiData.rightContainer.subtitle
 			compoundBtnActionBgColor = apiData.rightContainer.bgColor
 			compoundBtnActionBorderColor = apiData.rightContainer.borderColor
 		}
+		initActions = apiData.initActions
 	}
 
 	companion object {

@@ -812,7 +812,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			}
 		}
 
-		homeViewModel.fetchApiLiveData.observe(this) { ActionManager.performActions(this, it?.actions) }
+		lifecycleScope.launch {
+			homeViewModel.fetchApiFlow.collect { ActionManager.performActions(this@HomeActivity, it?.actions) }
+		}
 	}
 
 	private fun performActions(actionList: List<ActionItemData>) {
