@@ -43,9 +43,7 @@ class AppsflyerEventMapper: EventNameMapper<String> {
 		propertyMapperConfig[Constants.PRICE] = AFInAppEventParameterName.PRICE
 	}
 
-	override fun getEventName(key: String): String? {
-		return eventNameMappingConfig[key]
-	}
+	override fun getEventName(key: String): String? = eventNameMappingConfig[key]
 
 	fun getModifiedPropertyMap(
 		eventName: String, eventProperties: Map<String, Any?>?

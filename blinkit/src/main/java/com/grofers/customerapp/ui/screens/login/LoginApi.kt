@@ -13,7 +13,7 @@ import retrofit2.http.QueryMap
 interface LoginApi {
 
 	@GET("v2/accounts/verify/status/")
-	suspend fun verifyUser(@Query("user_phone") phone: String?): Verification
+	suspend fun verifyUser(@Query("user_phone") phone: String?, @Query("country_code") countryCode: String?): Verification
 
 	@FormUrlEncoded
 	@POST("v2/accounts/verify/phone/code/")

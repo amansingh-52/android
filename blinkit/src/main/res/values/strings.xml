@@ -16,7 +16,7 @@
 	<string name="scheme_https">https</string>
 
 	<!-- Phone login -->
-	<string name="otp_sent">We\'ve sent a verification code to &lt;br /&gt; &lt;b> +91 %s &lt;/b></string>
+	<string name="otp_sent">We\'ve sent a verification code to &lt;br /&gt; &lt;b>%s&lt;/b></string>
 	<string name="resend_otp">Resend verification code</string>
 	<string name="resend_otp_in">Resend verification code in</string>
 	<string name="didnt_receive_code">Didn\'t receive code</string>
@@ -25,6 +25,7 @@
 	<string name="request_timed_out">Request timed out. Please try again later</string>
 	<string name="cant_read_otp">Could not detect OTP. Please enter manually</string>
 	<string name="only_enter_ten_digits">You can only enter 10 digits</string>
+	<string name="enter_valid_phone_number">Please enter valid phone number</string>
 
 	<!--GPS Prompt constants-->
 	<string name="permission_off_title">Location permission is off</string>
@@ -47,6 +48,7 @@
 
 	<!-- Choose Location Screen-->
 	<string name="set_location_manually">Set location manually</string>
+	<string name="set_location">Select location</string>
 	<string name="search_for_delivery_location">Search delivery location</string>
 	<string name="location_not_found">Location not found</string>
 
@@ -157,7 +159,9 @@
 
 	<string name="inapp_update_download">An update has just been downloaded.</string>
 	<string name="not_available">Not available</string>
+	<string name="international_location_title">Where do you want the delivery?</string>
 	<string name="not_available_message">Sorry, Blinkit is not available at your current location yet. We will be there soon - hang on tight!</string>
+	<string name="international_location_subtitle">Please select location</string>
 	<string name="blinkit_app_update_title">%s needs an update</string>
 	<string name="blinkit_app_force_update_desc">To use this app, download the latest version</string>
 	<string name="blinkit_app_update_desc">Blinkit recommends that you update to the latest version</string>
@@ -216,6 +220,7 @@
 	<string name="non_serviceable_map_title">Sorry, we\'re not here yet!</string>
 	<string name="non_serviceable_map_subtitle">Blinkit is not available at this location at the moment. Please try a different location.</string>
     <string name="indicator_position_text">%d/%d</string>
+	<string name="select_your_country">\u00A0\u00A0Select your country</string>
 
 	<string-array name="host_apps_flyer_app_links">
 		<item>@string/host_apps_flyer_blinkit</item>

@@ -1,6 +1,5 @@
 package com.grofers.customerapp.base.fcm
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Build
 import android.os.Bundle
@@ -9,76 +8,31 @@ import androidx.work.Data
 import androidx.work.OneTimeWorkRequest
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
-import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
-import com.clevertap.android.pushtemplates.PushTemplateNotificationHandler
-import com.clevertap.android.sdk.CleverTapAPI
-import com.clevertap.android.sdk.interfaces.NotificationHandler
-import com.clevertap.android.sdk.pushnotification.CTPushNotificationListener
-import com.clevertap.android.sdk.pushnotification.amp.CTPushAmpListener
-import com.clevertap.android.sdk.pushnotification.fcm.CTFcmMessageHandler
 import com.google.firebase.messaging.RemoteMessage
-import com.grofers.blinkitanalytics.events.models.EventConstants.Key.Clevertap.MSG_PUSH
 import com.grofers.blinkitanalytics.events.models.EventConstants.Key.Clevertap.REMOTE_MESSAGE
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.base.fcm.BaseFcmService.Companion.CT_NOTIFICATION_TAG
-import com.grofers.customerapp.common.models.notification.NotificationChannels
 import com.grofers.customerapp.common.toStringMap
+import com.grofers.customerapp.libraries.clevertap.ClevertapSdk
+import com.grofers.customerapp.libraries.clevertap.ClevertapSdk.NotificationListener
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import timber.log.Timber
 import java.util.concurrent.TimeUnit
 import kotlin.math.ceil
 import kotlin.math.pow
 
-private const val DEFAULT_GROUP_ID = "default"
-private const val DEFAULT_GROUP_NAME = "Grofers"
-const val CHANNEL_ID_OTHERS = "others"
-
-private const val IS_CLEVERTAP_REINIT_FOR_MERGED_PROFILES = "is_clevertap_reinit_for_merged_profiles"
-private const val CLEVERTAP_SHARED_PREFERENCES_FILE = "WizRocket"
-
-object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
-
-	// making sure context is always application context
-	@SuppressLint("StaticFieldLeak")
-	private var cleverTapAPI: CleverTapAPI? = null
+object ClevertapManager: NotificationListener {
 
 	private val clevertapAnalyticsHandler by lazy { ClevertapAnalyticsHandler() }
+
 	private lateinit var remoteConfigUtils: RemoteConfigUtils
 
-	fun init(appContext: BlinkitApplication, remoteConfigUtils: RemoteConfigUtils) {
+	fun init(remoteConfigUtils: RemoteConfigUtils) {
 		this.remoteConfigUtils = remoteConfigUtils
-		cleverTapAPI = CleverTapAPI.getDefaultInstance(appContext.applicationContext)
-		cleverTapAPI?.ctPushNotificationListener = this
-		CleverTapAPI.setDebugLevel(if (HostAppHelper.isLoggingEnabled()) CleverTapAPI.LogLevel.DEBUG else CleverTapAPI.LogLevel.OFF)
-		initNotificationChannels(appContext.applicationContext, remoteConfigUtils)
-		disableGDPRCompliance()
-		cleverTapAPI?.ctPushAmpListener = this
 
-		(PushTemplateNotificationHandler() as? NotificationHandler)?.let { CleverTapAPI.setNotificationHandler(it) }
-	}
-
-	fun resetIfRequiredForMergedProfiles(context: Context): Boolean {
-		try {
-			if (PreferencesManager.getBoolean(IS_CLEVERTAP_REINIT_FOR_MERGED_PROFILES, false)) return false
-
-			val clevertapPref = context.getSharedPreferences(CLEVERTAP_SHARED_PREFERENCES_FILE, Context.MODE_PRIVATE)
-			val isClevertapPrefCleared = clevertapPref.edit().clear().commit()
-
-			if (isClevertapPrefCleared) {
-				Timber.i("CleverTap Preferences Cleared & ReInit Started")
-				PreferencesManager.putBoolean(IS_CLEVERTAP_REINIT_FOR_MERGED_PROFILES, true)
-				CleverTapAPI.setInstances(null)
-			} else {
-				Timber.e(Throwable("CleverTap Preferences Clear Failed"))
-			}
-
-			return isClevertapPrefCleared
-		} catch (t: Throwable) {
-			Timber.e(t)
-			return false
-		}
+		ClevertapSdk.init()
+		ClevertapSdk.initNotification(remoteConfigUtils.notificationChannelData, this)
 	}
 
 	override fun onNotificationClickedPayloadReceived(payload: HashMap<String, Any?>) {
@@ -90,24 +44,7 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 	}
 
 	override fun onPushAmpPayloadReceived(extras: Bundle?) {
-		extras?.let {
-			handlePushAmpNotifications(it)
-		}
-	}
-
-	fun registerPushNotification(registrationId: String) {
-		cleverTapAPI?.pushFcmRegistrationId(registrationId, true)
-	}
-
-	fun getUserNotificationPermissionMap() =
-		mutableMapOf<String, Any?>(MSG_PUSH to cleverTapAPI?.isPushPermissionGranted).takeIf {
-			(Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-		}
-
-	fun setNotificationPermissionGrantedStatus() {
-		getUserNotificationPermissionMap()?.let {
-			cleverTapAPI?.pushProfile(it)
-		}
+		extras?.let { handlePushAmpNotifications(it) }
 	}
 
 	fun checkAndHandleNotification(remotePayload: RemoteMessage? = null, payload: Map<String, String>? = null) {
@@ -145,44 +82,6 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 			}
 		} catch (e: Exception) {
 			Timber.e(Throwable("handleNotification: $remotePayloadMap", e))
-		}
-	}
-
-	private fun initNotificationChannels(
-		appContext: Context, remoteConfigUtils: RemoteConfigUtils
-	) {
-		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-			CleverTapAPI.createNotificationChannelGroup(
-				appContext, DEFAULT_GROUP_ID, DEFAULT_GROUP_NAME
-			)
-			updateClevertapNotificationChannels(
-				appContext, remoteConfigUtils.notificationChannelData
-			)
-		}
-	}
-
-	private fun disableGDPRCompliance() {
-		cleverTapAPI?.setOptOut(false)
-		cleverTapAPI?.enableDeviceNetworkInfoReporting(true)
-	}
-
-	private fun updateClevertapNotificationChannels(
-		appContext: Context, channels: NotificationChannels
-	) {
-		channels.delete?.let {
-			for (channelID in it) {
-				if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-					CleverTapAPI.deleteNotificationChannel(appContext, channelID)
-				}
-			}
-		}
-
-		channels.create?.let {
-			for (channelInfo in it) {
-				CleverTapAPI.createNotificationChannel(
-					appContext, channelInfo.id, channelInfo.name, channelInfo.description, channelInfo.importance, true
-				)
-			}
 		}
 	}
 
@@ -228,7 +127,7 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 		remoteMessage.data[BaseFcmService.CT_NOTIFICATION_SMALL_ICON_COLOR] =
 			BaseFcmService.CT_NOTIFICATION_DEFAULT_SMALL_ICON_COLOR
 
-		CTFcmMessageHandler().createNotification(context, remoteMessage)
+		ClevertapSdk.triggerNotification(context, remoteMessage)
 		clevertapAnalyticsHandler.notificationViewed(remoteMessage.data)
 	}
 
@@ -240,7 +139,7 @@ object ClevertapManager: CTPushNotificationListener, CTPushAmpListener {
 			BaseFcmService.CT_NOTIFICATION_SMALL_ICON_COLOR, BaseFcmService.CT_NOTIFICATION_DEFAULT_SMALL_ICON_COLOR
 		)
 
-		CleverTapAPI.createNotification(context, payload)
+		ClevertapSdk.triggerNotification(context, payload)
 		clevertapAnalyticsHandler.notificationViewed(payload.toStringMap())
 	}
 

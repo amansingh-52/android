@@ -215,6 +215,17 @@
 				"items": [
 					{
 						"title": {
+							"text": "Chat support"
+						},
+						"icon": {
+							"code": "e88c"
+						},
+						"click_action": {
+							"type": "open_support"
+						}
+					},
+					{
+						"title": {
 							"text": "Share the app"
 						},
 						"icon": {

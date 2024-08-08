@@ -39,6 +39,7 @@ import com.grofers.customerapp.common.EventConstants.Key
 import com.grofers.customerapp.common.location.models.LocationConfigs
 import com.grofers.customerapp.common.location.utils.SSIDLocationUtils
 import com.grofers.customerapp.utils.Utils
+import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
 import com.grofers.quickdelivery.common.performance.utils.PerformanceUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -81,6 +82,9 @@ object DeviceLocation {
 		locationConfigs: LocationConfigs? = null,
 		isSkipCachedLocation: Boolean = true,
 	) {
+		if (UserDetailsHelper.isInternationalUserFlowEnabled())
+			return
+
 		this.context = WeakReference(context)
 		this.locationResultCallback = locationResultCallback
 		this.locationUpdateType = locationUpdateType
@@ -91,6 +95,9 @@ object DeviceLocation {
 	}
 
 	fun stopDeviceLocationUpdates() {
+		if (UserDetailsHelper.isInternationalUserFlowEnabled())
+			return
+
 		locationResultCallback = null
 		mLocationCallback?.let { mFusedLocationClient?.removeLocationUpdates(it) }
 		// todo: pause location updates on pause and resume

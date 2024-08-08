@@ -98,6 +98,8 @@ import com.grofers.customerapp.common.deviceInfo.DeviceInfo.PREF_KEY_JUMBO_ADV_I
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
 import com.grofers.customerapp.devoptions.LeakCanaryInitializer
+import com.grofers.customerapp.libraries.appsflyer.AppsflyerSdk
+import com.grofers.customerapp.libraries.clevertap.ClevertapSdk
 import com.grofers.customerapp.service.database.DatabaseManager
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarApiData
@@ -137,6 +139,7 @@ import com.grofers.quickdelivery.base.init.SdkInitListener
 import com.grofers.quickdelivery.base.init.UserDataModel
 import com.grofers.quickdelivery.base.init.UserDetails
 import com.grofers.quickdelivery.base.tracking.Constants.FLAVOR
+import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
 import com.grofers.quickdelivery.common.performance.constants.Traces.ApplicationOnCreate
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.constants.FetchConfigState
@@ -241,7 +244,7 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 		initAnalyticsManagers()
 
-		ClevertapManager.resetIfRequiredForMergedProfiles(this)
+		ClevertapSdk.resetIfRequiredForMergedProfiles(this)
 
 		AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
 
@@ -389,8 +392,7 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 				val source = if (accessTokenRefresh) LoginEntrySource.ACCESS_TOKEN else LoginEntrySource.OTHERS
 				try {
 					context?.doOnLastActive<IntentHandler> { intentHandler ->
-						intentHandler.intentHandlerForResult.launch(
-							IntentRequestCode.LOGIN,
+						intentHandler.intentHandlerForResult.launch(IntentRequestCode.LOGIN,
 							Intent(context, ActivityLogin::class.java).apply {
 								putExtra(CommonLib.BundleConstants.SOURCE, source)
 							})
@@ -489,7 +491,7 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 			override fun onPermissionInteracted(permissionType: PermissionType, isPermissionGranted: Boolean) {
 				when (permissionType) {
 					PermissionType.NOTIFICATION -> {
-						ClevertapManager.setNotificationPermissionGrantedStatus()
+						ClevertapSdk.onNotificationPermissionGranted()
 					}
 					else -> {}
 				}
@@ -528,6 +530,11 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 					AeroBarV2.clearAllAerobarAndObservables()
 					ChatSdk.resetChatSdk()
 				}
+
+				ClevertapSdk.start()
+				AppsflyerSdk.start()
+
+				UserDetailsHelper.resetUserDetails()
 			}
 
 			override fun handleDeeplink(
@@ -732,25 +739,31 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 	}
 
 	private fun initUserDataAndDependents() {
+		val locationDetails = LocationDetails(
+			latitude = LocationHelper.getCurrentLat().toDoubleOrNull() ?: 0.0,
+			longitude = LocationHelper.getCurrentLong().toDoubleOrNull() ?: 0.0,
+			displayLocation = LocationHelper.getCurrentAddress()
+		)
+
 		val userDataModel = UserDataModel(
-			LocationDetails(
-				LocationHelper.getCurrentLat().toDoubleOrNull() ?: 0.0,
-				LocationHelper.getCurrentLong().toDoubleOrNull() ?: 0.0,
-				LocationHelper.getCurrentAddress()
-			),
+			locationDetails,
 			UserAddress(
-				addressId = LocationHelper.getCurrentAddressId(), location = LocationDetails(
-					LocationHelper.getCurrentLat().toDoubleOrNull() ?: 0.0,
-					LocationHelper.getCurrentLong().toDoubleOrNull() ?: 0.0,
-					LocationHelper.getCurrentAddress()
-				), label = LocationHelper.getAddressLabel(), addressLineFirst = PreferencesManager.get(
+				addressId = LocationHelper.getCurrentAddressId(),
+				location = locationDetails,
+				label = LocationHelper.getAddressLabel(),
+				addressLineFirst = PreferencesManager.get(
 					SharedPrefsKeys.ADDRESS_LINE_FIRST, null
-				), recepientName = LocationHelper.getRecipientsName()
+				),
+				recepientName = LocationHelper.getRecipientsName()
 			),
-			UserDetails(
+			userDetails = UserDetails(
 				ContactDetails(
-					PreferencesManager.get(SharedPrefsKeys.USER_PHONE, ""), ""
-				), PreferencesManager.get(SharedPrefsKeys.USER_NAME, "")
+					PreferencesManager.get(SharedPrefsKeys.USER_PHONE, ""),
+					PreferencesManager.get(SharedPrefsKeys.COUNTRY_CODE, ""),
+					""
+				),
+				PreferencesManager.get(SharedPrefsKeys.USER_NAME, ""),
+				PreferencesManager.get(SharedPrefsKeys.IS_INTERNATIONAL_USER, "").toBooleanStrictOrNull()
 			),
 		)
 
@@ -767,7 +780,7 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 		endApplicationSubTrace(ApplicationOnCreate.FIREBASE_NOTIFICATION)
 
 		startApplicationSubTrace(ApplicationOnCreate.CLEVERTAP_NOTIFICATION)
-		ClevertapManager.init(this, remoteConfigUtils)
+		ClevertapManager.init(remoteConfigUtils)
 		endApplicationSubTrace(ApplicationOnCreate.CLEVERTAP_NOTIFICATION)
 	}
 

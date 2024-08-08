@@ -21,7 +21,6 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.LayoutManager
-import com.appsflyer.AppsFlyerLib
 import com.appsflyer.deeplink.DeepLink
 import com.appsflyer.deeplink.DeepLinkResult
 import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
@@ -79,6 +78,7 @@ import com.blinkit.blinkitCommonsKit.utils.UrlUtils.getQueryParameterSafely
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
 import com.blinkit.blinkitCommonsKit.utils.constants.EnabledFeatures
+import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType.SOURCE_LOCATION_DENIED
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.OPEN_LOGIN
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.SESSION_LOCATION_REFRESH
@@ -125,11 +125,13 @@ import com.grofers.customerapp.common.CommonLib.BundleConstants
 import com.grofers.customerapp.common.CommonLib.BundleConstants.POST_LOGIN_ACTIONS
 import com.grofers.customerapp.common.CommonLib.SharedPrefsKeys.APP_LAUNCH_TO_FEED_RENDER_COUNT
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
+import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.isAppFlyersLink
 import com.grofers.customerapp.common.visibleGoneIf
 import com.grofers.customerapp.databinding.ActivityHomeBinding
+import com.grofers.customerapp.libraries.appsflyer.AppsflyerSdk
 import com.grofers.customerapp.ui.aerobar.AeroBar
 import com.grofers.customerapp.ui.aerobar.AeroBarHelper
 import com.grofers.customerapp.ui.aerobar.AeroBarObservable
@@ -176,6 +178,7 @@ import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.grofers.quickdelivery.common.deeplink.isFeedTabsDeeplink
 import com.grofers.quickdelivery.common.deeplink.isFeedTopTabsDeeplink
+import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
 import com.grofers.quickdelivery.common.performance.constants.RenderedPage
 import com.grofers.quickdelivery.common.performance.constants.Traces.AppLaunch
 import com.grofers.quickdelivery.common.performance.constants.Traces.PageRender
@@ -532,11 +535,10 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	override fun isSkipCachedLocationUsage(): Boolean = false
 
 	private fun handleAppsflyerAppLink() {
-		AppsFlyerLib.getInstance().performOnDeepLinking(intent, this)
-		AppsFlyerLib.getInstance().subscribeForDeepLink { result ->
+		AppsflyerSdk.performDeeplinking(this, intent) { result ->
 			DeeplinkAnalytics.handleAppsflyer(this, result)
 
-			if (result.status != DeepLinkResult.Status.FOUND) return@subscribeForDeepLink
+			if (result.status != DeepLinkResult.Status.FOUND) return@performDeeplinking
 
 			val deepLinkObj = result.deepLink
 			try {
@@ -583,7 +585,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		this.intent = intent
 		super.onNewIntent(intent)
 		setIntentDeeplink()
-		AppsFlyerLib.getInstance().performOnDeepLinking(intent, this)
+		AppsflyerSdk.performDeeplinking(this, intent)
 
 		setAppEntrySourceForHeaders(intent)
 
@@ -1074,9 +1076,22 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	override fun getContainerIdForAeroBar() = R.id.aerobar_container
 
 	private fun startAddressOnboardingFlow() {
+		if (UserDetailsHelper.isInternationalUserFlowEnabled()) {
+			openNsaScreen()
+			return
+		}
+
+		openSearchAddressBottomSheet()
+	}
+
+	private fun openNsaScreen() {
+		DeeplinkHelper.handleDeeplinkActionData(this, BlinkitPageConstant.NON_SERVICEABLE.toDeeplink())
+	}
+
+	private fun openSearchAddressBottomSheet() {
 		binding.shimmerBackground.visibility = View.VISIBLE
 		AddressUtils.openSearchAddressScreenFromDeeplink(
-			this, AddressSelectionType.SOURCE_LOCATION_DENIED
+			this, SOURCE_LOCATION_DENIED
 		)
 	}
 
@@ -1122,6 +1137,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun canPromptForLocationPermission(): Boolean {
+		if (UserDetailsHelper.isInternationalUserFlowEnabled())
+			return false
+
 		val isPromptEnabledOnRemoteConfig = homeViewModel.canShowLocationPermission()
 		val hasUserClickedOnPermissionDeny = PermissionUtils.shouldShowRPR(
 			PermissionUtils.requestCodeMap[PermissionUtils.REQUEST_LOCATION], this

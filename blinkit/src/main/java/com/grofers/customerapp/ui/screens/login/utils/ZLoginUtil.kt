@@ -11,6 +11,7 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.ternary
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.ui.screens.support.utils.Constants
 import com.grofers.customerapp.utils.LoginSignUpUtils
+import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -28,13 +29,15 @@ private const val CAN_LOGIN_WITH_ZOMATO_CACHE_TIMEOUT = 6000
 
 const val ZOMATO_LOGIN_TAG = "ZOMATO_LOGIN"
 
-class ZLoginUtil(isLoginWithZEnabled: Boolean): Closeable {
+class ZLoginUtil(isLoginWithZEnabledFromRemoteConfig: Boolean): Closeable {
 
 	private var isLoginWithZEnabled: Boolean
 	private var scope: CoroutineScope? = null
 
 	init {
-		this.isLoginWithZEnabled = BuildConfig.DEBUG.not() && isLoginWithZEnabled
+		this.isLoginWithZEnabled =
+			BuildConfig.DEBUG.not() && isLoginWithZEnabledFromRemoteConfig && (UserDetailsHelper.loginConfigModel?.isLoginWithZEnabled
+				?: UserDetailsHelper.isInternationalUserFlowEnabled().not())
 	}
 
 	/**

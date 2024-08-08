@@ -3,43 +3,40 @@ package com.grofers.customerapp.analyticsclient.clevertap
 import android.content.Context
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common.DATA_SENT_TO_CT
-import com.clevertap.android.sdk.CleverTapAPI
 import com.grofers.blinkitanalytics.base.Destination
 import com.grofers.blinkitanalytics.base.client.AnalyticsClient
 import com.grofers.blinkitanalytics.base.client.models.EventPayload
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.blinkitanalytics.identification.CommonAnalyticsAttributesImpl
-import com.grofers.customerapp.base.fcm.ClevertapManager
+import com.grofers.customerapp.libraries.clevertap.ClevertapSdk
 
 class ClevertapClient(applicationContext: Context): AnalyticsClient(applicationContext) {
-
-	private var clevertapInstance: CleverTapAPI? = null
 
 	override fun key(): String = Destination.CLEVERTAP.name
 
 	override fun _init(applicationContext: Context) {
-		clevertapInstance = CleverTapAPI.getDefaultInstance(applicationContext)
+		ClevertapSdk.init()
 	}
 
 	override fun _screen(payload: EventPayload) {
-		clevertapInstance?.pushEvent(payload.name, payload.properties)
+		ClevertapSdk.pushEvent(payload.name, payload.properties)
 	}
 
 	override fun _identify() {
 		if (!PreferencesManager.getBoolean(DATA_SENT_TO_CT, false)) {
-			clevertapInstance?.onUserLogin(getUserProfile())
+			ClevertapSdk.onLogin(getUserProfile())
 			PreferencesManager.putBoolean(DATA_SENT_TO_CT, true)
 		} else {
-			clevertapInstance?.pushProfile(getUserProfile())
+			ClevertapSdk.onUserDataUpdate(getUserProfile())
 		}
 	}
 
 	override fun _track(payload: EventPayload) {
-		clevertapInstance?.pushEvent(payload.name, payload.properties)
+		ClevertapSdk.pushEvent(payload.name, payload.properties)
 	}
 
 	override fun login() {
-		clevertapInstance?.onUserLogin(getUserProfile())
+		ClevertapSdk.onLogin(getUserProfile())
 		PreferencesManager.putBoolean(DATA_SENT_TO_CT, true)
 	}
 
@@ -72,7 +69,7 @@ class ClevertapClient(applicationContext: Context): AnalyticsClient(applicationC
 		userProfile[EventConstants.Key.Global.INSTALL_REFERRER] = acquisitionAttrs.getAcquisitionData().referrer
 
 		//notification permission
-		ClevertapManager.getUserNotificationPermissionMap()?.let { userProfile.putAll(it) }
+		ClevertapSdk.getNotificationPermissionMap()?.let { userProfile.putAll(it) }
 
 		return userProfile
 	}

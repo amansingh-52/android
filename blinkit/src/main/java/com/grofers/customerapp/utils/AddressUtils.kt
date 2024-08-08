@@ -66,6 +66,7 @@ import com.grofers.customerapp.ui.screens.address.searchAddress.LocationWarningT
 import com.grofers.customerapp.ui.screens.address.searchAddress.SearchActivityStarterConfig
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
+import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
 import com.grofers.quickdelivery.common.preferences.models.AddressIdState
 import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.zomato.commons.helpers.ResourceUtils
@@ -205,11 +206,13 @@ object AddressUtils {
 		title: String = ResourceUtils.getString(R.string.select_a_location),
 		addressId: String? = null
 	): SearchActivityStarterConfig {
+		val isLocalUser = UserDetailsHelper.isInternationalUserFlowEnabled().not()
+
 		return when (addressSelectionType) {
 			AddressSelectionType.SOURCE_FEED -> {
 				SearchActivityStarterConfig(
 					source = source, pageSource = addressSelectionType.name, sectionsConfig = BaseAddressSectionConfig(
-						showCurrentLocation = true,
+						showCurrentLocation =  isLocalUser,
 						showSavedAddress = true,
 						showAddressSuggestions = true,
 						showRecentSearches = true,
@@ -221,7 +224,7 @@ object AddressUtils {
 			AddressSelectionType.SOURCE_LOCATION_DENIED -> {
 				SearchActivityStarterConfig(
 					source = source, sectionsConfig = BaseAddressSectionConfig(
-						showCurrentLocation = true,
+						showCurrentLocation =  isLocalUser,
 						showSavedAddress = true,
 						showAddressSuggestions = true,
 						showRecentSearches = true,
@@ -235,7 +238,7 @@ object AddressUtils {
 			AddressSelectionType.SOURCE_MAP -> {
 				SearchActivityStarterConfig(
 					source = source, pageSource = addressSelectionType.name, sectionsConfig = BaseAddressSectionConfig(
-						showCurrentLocation = true,
+						showCurrentLocation =  isLocalUser,
 						showSavedAddress = false,
 						showAddressSuggestions = true,
 						showRecentSearches = true,
@@ -248,7 +251,7 @@ object AddressUtils {
 			AddressSelectionType.SOURCE_LOCATION_FETCHING_FAILURE -> {
 				SearchActivityStarterConfig(
 					source = source, pageSource = addressSelectionType.name, sectionsConfig = BaseAddressSectionConfig(
-						showCurrentLocation = true,
+						showCurrentLocation =  isLocalUser,
 						showSavedAddress = true,
 						showAddressSuggestions = true,
 						showRecentSearches = true,
@@ -262,7 +265,7 @@ object AddressUtils {
 			AddressSelectionType.SOURCE_INVALID_ADDRESS -> {
 				SearchActivityStarterConfig(
 					source = source, pageSource = addressSelectionType.name, sectionsConfig = BaseAddressSectionConfig(
-						showCurrentLocation = true,
+						showCurrentLocation =  isLocalUser,
 						showSavedAddress = true,
 						showAddressSuggestions = true,
 						showRecentSearches = true,
@@ -276,7 +279,7 @@ object AddressUtils {
 			SOURCE_FAR_AWAY_ADDRESS_PROMPT -> {
 				SearchActivityStarterConfig(
 					source = source, pageSource = addressSelectionType.name, sectionsConfig = BaseAddressSectionConfig(
-						showCurrentLocation = true,
+						showCurrentLocation =  isLocalUser,
 						showSavedAddress = false,
 						showAddressSuggestions = true,
 						showRecentSearches = false,

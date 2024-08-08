@@ -156,4 +156,6 @@ object Utils {
 
 	fun isMonitoringEnabled(remoteConfigUtils: RemoteConfigUtils, event: String, defaultValue: Boolean = true) =
 		remoteConfigUtils.getConfigJsonString(event)?.toBooleanStrictOrNull() ?: defaultValue
+
+	fun Int.isInternationalCountryCode() = this != 91
 }

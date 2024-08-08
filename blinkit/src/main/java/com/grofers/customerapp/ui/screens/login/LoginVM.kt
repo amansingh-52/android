@@ -7,6 +7,8 @@ import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseApiVMImpl
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.ApiRequestType
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.models.LoadingErrorOverlayDataType
+import com.blinkit.commonWidgetizedUiKit.models.page.response.CwBasePageResponse
+import com.grofers.customerapp.transformers.CountryCodeBottomSheetTransformer
 import com.grofers.customerapp.ui.screens.login.models.NumberVerification
 import com.grofers.customerapp.ui.screens.login.models.UserDetailResponse
 import com.grofers.customerapp.ui.screens.login.models.Verification
@@ -28,6 +30,8 @@ class LoginVM(private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
 		get() = _isErrorLd
 	val fetchUserDetailsLd: LiveData<UserDetailResponse>
 		get() = _fetchUserDetailsLd
+	val countrySelectionBSLd: LiveData<CwBasePageResponse>
+		get() = _countrySelectionBSLd
 
 	private val _showLoader = MutableLiveData<Boolean>()
 
@@ -37,6 +41,7 @@ class LoginVM(private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
 	private val _verifyZloginLd = MutableLiveData<Verification>()
 	private val _isErrorLd = MutableLiveData<Boolean>(false)
 	private val _fetchUserDetailsLd = MutableLiveData<UserDetailResponse>()
+	private val _countrySelectionBSLd = MutableLiveData<CwBasePageResponse>()
 
 	fun resetRequestOtp() {
 		_requestOtpLd = MutableLiveData<NumberVerification>()
@@ -46,23 +51,23 @@ class LoginVM(private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
 		_showLoader.value = showLoader
 	}
 
-	fun requestOtp(phone: String) {
+	fun requestOtp(phone: String, countryCode: String) {
 		viewModelScope.launch(apiCoroutineContext) {
-			val requestVerificationResponse = repo.requestVerificationCode(phone)
+			val requestVerificationResponse = repo.requestVerificationCode(phone, getCountryCode(countryCode))
 			_requestOtpLd.postValue(requestVerificationResponse)
 		}
 	}
 
-	fun verifyOtp(requestCode: String, mPhoneNumber: String, source: String?) {
+	fun verifyOtp(requestCode: String, mPhoneNumber: String, countryCode: String, source: String?) {
 		viewModelScope.launch(apiCoroutineContext) {
-			val verifyOtpResponse = repo.verifyPhone(requestCode, mPhoneNumber, source)
+			val verifyOtpResponse = repo.verifyPhone(requestCode, mPhoneNumber, getCountryCode(countryCode), source)
 			_verifyOtpLd.postValue(verifyOtpResponse)
 		}
 	}
 
-	fun verifyUser(phone: String) {
+	fun verifyUser(phone: String, countryCode: String) {
 		viewModelScope.launch(apiCoroutineContext) {
-			val verifyUserResponse = repo.verifyUser(phone)
+			val verifyUserResponse = repo.verifyUser(phone, getCountryCode(countryCode))
 			_verifyUserLd.postValue(verifyUserResponse)
 		}
 	}
@@ -104,4 +109,13 @@ class LoginVM(private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
 			_fetchUserDetailsLd.postValue(fetchUserDetailsResponse)
 		}
 	}
+
+	fun getCountrySelectionData(disabledCountries: List<Int>?) {
+		viewModelScope.launch(apiCoroutineContext) {
+			val response = repo.fetchCountryCodeResponse(disabledCountries)
+			_countrySelectionBSLd.postValue(response)
+		}
+	}
+
+	private fun getCountryCode(countryCode: String) = countryCode.trim('+', ' ')
 }
