@@ -102,7 +102,7 @@ class FieldTemplateGenerator(
 						maxCharLimit = when (field.id?.equals(
 							AddressTextFieldView.INPUT_FIELD_PHONE_ID, true
 						) == true) {
-							true -> CommonUtils.INDIAN_CODE_LENGTH + CommonUtils.REQUIRED_PHONE_LENGTH
+							true -> CommonUtils.INDIAN_CODE_LENGTH + CommonUtils.REQUIRED_PHONE_LENGTH + 1 // Adding one for space displayed after text. Example: "+91 XXXXXXXXXX"
 							else -> null
 						},
 						isHidden = field.textfield?.isHidden ?: false,

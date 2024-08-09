@@ -35,15 +35,14 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 	private const val BADGES_SECTION_HEADER_TEXT = "BADGES 2023"
 	private const val COLLECTED_COUPONS_TEXT = "COLLECTED COUPONS"
 
-	private val isInternationalUserFlowDisabled
-		get() = UserDetailsHelper.isInternationalUserFlowEnabled().not()
-
 	fun create(data: SideMenuData, remoteConfigUtils: RemoteConfigUtils): ProfileData {
 		val sections = ArrayList<ProfileSections>()
 
-		val updatedData = updateSideMenuData(data, remoteConfigUtils)
+		val isInternationalUserFlowEnabled = UserDetailsHelper.isInternationalUserFlowEnabled()
 
-		if (isInternationalUserFlowDisabled) {
+		val updatedData = updateSideMenuData(data, remoteConfigUtils, isInternationalUserFlowEnabled)
+
+		if (isInternationalUserFlowEnabled.not()) {
 			updatedData.actionBarItems?.apply {
 				sections.add(getActionItems(this))
 			}
@@ -57,7 +56,9 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 		return ProfileData(sections)
 	}
 
-	private fun updateSideMenuData(data: SideMenuData, remoteConfigUtils: RemoteConfigUtils): SideMenuData {
+	private fun updateSideMenuData(
+		data: SideMenuData, remoteConfigUtils: RemoteConfigUtils, isInternationalUserFlowEnabled: Boolean
+	): SideMenuData {
 		data.sections?.forEach { section ->
 			section.items = section.items?.mapNotNull { item ->
 				when (item.title?.text) {
@@ -85,10 +86,13 @@ class ProfileData(val sections: List<ProfileSections>?) { companion object {
 						if (remoteConfigUtils.showAppRating == true) item else null
 					}
 					ProfileFragment.ITEM_FEEDING_INDIA_RECEIPT -> {
-						item.takeIf { isInternationalUserFlowDisabled }
+						item.takeIf { isInternationalUserFlowEnabled.not() }
 					}
 					ProfileFragment.ITEM_NOTIFICATION_PREFERENCES -> {
-						item.takeIf { isInternationalUserFlowDisabled }
+						item.takeIf { isInternationalUserFlowEnabled.not() }
+					}
+					ProfileFragment.ITEM_SUPPORT -> {
+						item.takeIf { isInternationalUserFlowEnabled }
 					}
 					else -> item
 				}

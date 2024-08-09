@@ -579,7 +579,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 					.get(CommonLib.SharedPrefsKeys.COUNTRY_CODE, null)
 					.toIntOrNull()?.takeIf { it.isInternationalCountryCode() }
 
-				if (phone.isNotBlank()) binding.header.subtitle.text = countryCode?.let { "${it} ${phone}" } ?: phone
+				if (phone.isNotBlank()) binding.header.subtitle.text = countryCode?.let { "+${it} ${phone}" } ?: phone
 				else binding.header.subtitle.text = ResourceUtils.getString(R.string.profile_header_subtitle)
 			}
 			binding.header.logIn.visibility = View.GONE
