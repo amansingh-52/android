@@ -110,7 +110,7 @@ class LoginVM(private val repo: LoginRepo): BaseApiVMImpl<Verification>(repo) {
 		}
 	}
 
-	fun getCountrySelectionData(disabledCountries: List<Int>?) {
+	fun getCountrySelectionData(disabledCountries: List<Int>) {
 		viewModelScope.launch(apiCoroutineContext) {
 			val response = repo.fetchCountryCodeResponse(disabledCountries)
 			_countrySelectionBSLd.postValue(response)

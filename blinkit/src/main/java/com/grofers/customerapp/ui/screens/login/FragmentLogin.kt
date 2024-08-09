@@ -102,7 +102,6 @@ import com.grofers.customerapp.utils.LoginSignUpUtils.getIndianMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidMobile
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidPhoneNumberLength
 import com.grofers.customerapp.utils.LoginSignUpUtils.setup
-import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.Utils.isInternationalCountryCode
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.action.ActionManager
@@ -129,16 +128,13 @@ import com.zomato.ui.atomiclib.utils.getScreenWidth
 import com.zomato.ui.atomiclib.utils.setIconData
 import com.zomato.ui.atomiclib.utils.setMargin
 import com.zomato.ui.atomiclib.utils.setTextData
-import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import payments.zomato.paymentkit.ui.setBottomMargin
 import timber.log.Timber
-import javax.inject.Inject
 
 private const val INDIA_FLAG_URL = "https://cdn.grofers.com/layout-engine/v2/2024-08/country_1.png"
 
-@AndroidEntryPoint
 class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener, GenericActionsCallback {
 
 	private var mPhone = CommonLib.EMPTY_STRING
@@ -150,9 +146,6 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	private var valueAnimator: ValueAnimator? = null
 	var isShowingBottomSheet = false
 	var phoneNumber: String? = null
-
-	@Inject
-	lateinit var remoteConfigUtils: RemoteConfigUtils
 
 	private val source by lazy {
 		arguments?.getString(CommonLib.BundleConstants.SOURCE)
@@ -461,7 +454,9 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 		if (isInternationFlowEnabled) {
 			binding.clPhone.flag.setOnClickListener {
 				it.performHapticFeedback()
-				loginVM?.getCountrySelectionData(remoteConfigUtils.getLoginDisabledCountries())
+				loginVM?.getCountrySelectionData(
+					(activity as? ActivityLogin)?.remoteConfigUtils?.getLoginDisabledCountries().orEmpty()
+				)
 				InteractionAnalytics.trackClick(hashMapOf(EventConstants.Name.EVENT_NAME to COUNTRY_PICKER_ICON_CLICKED))
 			}
 		}
