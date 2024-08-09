@@ -58,14 +58,13 @@ class LoginRepo: BaseApiPageFetcher<Verification>, NetworkKitRepository<LoginApi
 		return service.fetchUserDetails(params.toMap())
 	}
 
-	fun fetchCountryCodeResponse(disabledCountries: List<Int>?): CwBasePageResponse {
-		val disabledCountriesList = disabledCountries.orEmpty()
+	fun fetchCountryCodeResponse(disabledCountries: List<Int>): CwBasePageResponse {
 		val countryCodeList = BlinkitApplication.getApplicationContext().assets
 			.open("login/login_code.json")
 			.bufferedReader()
 			.use { it.readText() }
 			.toObject<List<CountryCode>>()
-			?.filter { it.id !in disabledCountriesList }
+			?.filter { it.id !in disabledCountries }
 		return CountryCodeBottomSheetTransformer.transformCwPageResponse(countryCodeList)
 	}
 
