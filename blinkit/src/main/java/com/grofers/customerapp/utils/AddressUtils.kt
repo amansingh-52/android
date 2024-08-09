@@ -216,7 +216,7 @@ object AddressUtils {
 						showSavedAddress = true,
 						showAddressSuggestions = true,
 						showRecentSearches = true,
-						showAddNewAddress = false,
+						showAddNewAddress = UserDetailsHelper.isInternationalUserFlowEnabled(),
 						warningType = getWarningType()
 					)
 				)

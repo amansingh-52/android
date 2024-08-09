@@ -211,7 +211,9 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 		putStringNow(CommonLib.SharedPrefsKeys.USER_NAME, verification.user?.name)
 		putStringNow(CommonLib.SharedPrefsKeys.USER_PHONE, verification.user?.phone)
 		putStringNow(CommonLib.SharedPrefsKeys.COUNTRY_CODE, verification.user?.countryCode)
-		putStringNow(CommonLib.SharedPrefsKeys.IS_INTERNATIONAL_USER, verification.user?.isInternational.toString())
+		putStringNow(
+			CommonLib.SharedPrefsKeys.IS_INTERNATIONAL_USER, (verification.user?.isInternational ?: false).toString()
+		)
 		verification.user?.walletId?.let { putLongNow(CommonLib.SharedPrefsKeys.WALLET_ID, it) }
 		verification.user?.id?.toString()?.let {
 			CrashMonitoring.FIREBASE.setUserId(it)
@@ -319,17 +321,18 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 			isSuccessResponseReceived = true
 
 			if (CommonLib.isUserVerifiedByServer(it)) {
-				trackLoginSuccessful(loginMethod)
-				DeviceInfo.setUserAttributes(it.userAttributes)
-
-				BaseFcmService.initFcm(this, true)
-
+				// Do not move it's position
 				if (it.user?.isInternational == true) {
 					LocationHelper.clearLocationAndAddress()
 					handleThirdPartyLibraries(true)
 				} else {
 					handleThirdPartyLibraries(false)
 				}
+
+				trackLoginSuccessful(loginMethod)
+				DeviceInfo.setUserAttributes(it.userAttributes)
+
+				BaseFcmService.initFcm(this, true)
 
 				saveUserDataInSharedPreferences(it)
 				BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()

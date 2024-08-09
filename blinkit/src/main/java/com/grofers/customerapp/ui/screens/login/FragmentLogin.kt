@@ -39,6 +39,7 @@ import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeChipSnippet.ChipBackgroundData
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeChipSnippet.ChipSnippetData
+import com.blinkit.blinkitCommonsKit.utils.Alignment
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.QdActionItemsConstant
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
@@ -1107,11 +1108,14 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	private fun getFlagData(flagUrl: String = INDIA_FLAG_URL): ChipSnippetData {
 		return ChipSnippetData(
-			suffixIcon =  IconData(_code = "e874", size = 22),
-			prefixImage = ImageData(url = flagUrl),
-			backgroundData = ChipBackgroundData(padding = "4,0,0,0"),
+			suffixIcon = IconData(_code = "e874", size = 22),
+			prefixImage = ImageData(
+				url = flagUrl, placeHolderColor = ColorData(ColorName.GREY, VariationType.VARIATION_600)
+			),
+			backgroundData = ChipBackgroundData(padding = "2,0,0,0"),
 			isSelected = true,
-			chipLayoutData = CommonUtils.convertSpacingStringToLayoutConfig(margin = "0,0,0,0", padding = "0,0,0,0")
+			chipLayoutData = CommonUtils.convertSpacingStringToLayoutConfig(margin = "0,0,0,0", padding = "0,0,0,0"),
+			alignment = Alignment.CENTER
 		)
 	}
 }

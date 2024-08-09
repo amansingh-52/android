@@ -12,6 +12,8 @@ import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.BuildConfig
 import com.grofers.customerapp.base.deeplink.analytics.DeeplinkAnalytics
+import com.grofers.customerapp.common.CommonLib.SharedPrefsKeys
+import com.grofers.customerapp.libraries.clevertap.ClevertapSdk
 import com.grofers.customerapp.ui.screens.support.utils.Constants
 
 object AppsflyerSdk: AppsFlyerConversionListener {
@@ -24,13 +26,14 @@ object AppsflyerSdk: AppsFlyerConversionListener {
 		instance = AppsFlyerLib.getInstance()
 
 		instance?.init(BuildConfig.APPS_FLYER_KEY, this, context)
-		instance?.start(context)
+
+		val isInternationalUser =
+			PreferencesManager.get(SharedPrefsKeys.IS_INTERNATIONAL_USER, "").toBooleanStrictOrNull()
+		if (isInternationalUser == true) stop() else start()
 
 		if (HostAppHelper.isLoggingEnabled()) instance?.setDebugLog(true)
 
-		PreferencesManager.putStringNow(
-			Constants.APPSFLYER_APP_INSTANCE_ID, instance?.getAppsFlyerUID(context)
-		)
+		PreferencesManager.putStringNow(Constants.APPSFLYER_APP_INSTANCE_ID, instance?.getAppsFlyerUID(context))
 	}
 
 	fun start() {

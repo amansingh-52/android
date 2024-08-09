@@ -9,13 +9,13 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.clevertap.android.pushtemplates.PushTemplateNotificationHandler
 import com.clevertap.android.sdk.CleverTapAPI
-import com.clevertap.android.sdk.interfaces.NotificationHandler
 import com.clevertap.android.sdk.pushnotification.CTPushNotificationListener
 import com.clevertap.android.sdk.pushnotification.amp.CTPushAmpListener
 import com.clevertap.android.sdk.pushnotification.fcm.CTFcmMessageHandler
 import com.google.firebase.messaging.RemoteMessage
 import com.grofers.blinkitanalytics.events.models.EventConstants.Key.Clevertap.MSG_PUSH
 import com.grofers.customerapp.BlinkitApplication
+import com.grofers.customerapp.common.CommonLib.SharedPrefsKeys
 import com.grofers.customerapp.common.models.notification.NotificationChannels
 import timber.log.Timber
 
@@ -30,27 +30,29 @@ object ClevertapSdk {
 
 	private val context by lazy { BlinkitApplication.getApplicationContext() }
 
+	private val notificationHandler by lazy { PushTemplateNotificationHandler() }
+
 	@SuppressLint("StaticFieldLeak")
 	private var instance: CleverTapAPI? = null
 
 	fun init() {
 		synchronized(this) {
-			if (instance != null) return
-
-			instance = CleverTapAPI.getDefaultInstance(context)
-
-			setGDPRCompliance(false)
-
 			CleverTapAPI.setDebugLevel(if (HostAppHelper.isLoggingEnabled()) CleverTapAPI.LogLevel.DEBUG else CleverTapAPI.LogLevel.OFF)
 
-			(PushTemplateNotificationHandler() as? NotificationHandler)?.let { CleverTapAPI.setNotificationHandler(it) }
+			val isInternationalUser =
+				PreferencesManager.get(SharedPrefsKeys.IS_INTERNATIONAL_USER, "").toBooleanStrictOrNull()
+			if (isInternationalUser == true) stop() else start()
 		}
 	}
 
 	fun start() {
 		synchronized(this) {
-			setGDPRCompliance(false)
+			if (instance != null) return
+
+			instance = CleverTapAPI.getDefaultInstance(context)
 			instance?.setOffline(false)
+			CleverTapAPI.setNotificationHandler(notificationHandler)
+			setGDPRCompliance(false)
 		}
 	}
 
@@ -58,6 +60,9 @@ object ClevertapSdk {
 		synchronized(this) {
 			setGDPRCompliance(true)
 			instance?.setOffline(true)
+			CleverTapAPI.setNotificationHandler(null)
+			CleverTapAPI.setInstances(null)
+			instance = null
 		}
 	}
 
