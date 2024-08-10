@@ -31,14 +31,10 @@ const val ZOMATO_LOGIN_TAG = "ZOMATO_LOGIN"
 
 class ZLoginUtil(isLoginWithZEnabledFromRemoteConfig: Boolean): Closeable {
 
-	private var isLoginWithZEnabled: Boolean
-	private var scope: CoroutineScope? = null
+	private var isLoginWithZEnabled: Boolean =
+		BuildConfig.DEBUG.not() && isLoginWithZEnabledFromRemoteConfig && UserDetailsHelper.isLoginWithZEnabled()
 
-	init {
-		this.isLoginWithZEnabled =
-			BuildConfig.DEBUG.not() && isLoginWithZEnabledFromRemoteConfig && (UserDetailsHelper.loginConfigModel?.isLoginWithZEnabled
-				?: UserDetailsHelper.isInternationalUserFlowEnabled().not())
-	}
+	private var scope: CoroutineScope? = null
 
 	/**
 	 * Used for acquiring lock

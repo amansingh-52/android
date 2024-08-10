@@ -534,7 +534,7 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 				ClevertapSdk.start()
 				AppsflyerSdk.start()
 
-				UserDetailsHelper.resetUserDetails()
+				UserDetailsHelper.clearUserDetails()
 			}
 
 			override fun handleDeeplink(
