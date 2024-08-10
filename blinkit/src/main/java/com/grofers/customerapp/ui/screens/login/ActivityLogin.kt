@@ -345,7 +345,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 					accessToken = it.accessToken.orEmpty(), shouldTriggerAppRefresh = false
 				)
 				it.user?.let { user ->
-					UserDetailsHelper.initUserDetails(
+					UserDetailsHelper.setUserDetails(
 						UserDetails(
 							ContactDetails(
 								user.phone.orEmpty(), user.countryCode.orEmpty(), ""
