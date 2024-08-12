@@ -58,6 +58,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 
 	private val GROFERS_LOGIN_REGEX = "[0-9]{4}"
 	private val ARG_PHONE_NUMBER = "phone_number"
+	private val ARG_COUNTRY_CODE = "country_code"
 	private val ARG_SMS_SENT = "sms_sent"
 	private val ARG_RESEND_OTP = "sms_sent"
 	private val HIGHEST_PRIORITY = 999
@@ -67,6 +68,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 	private var parentActivity: AppCompatActivity? = null
 	private var timer: CountDownTimer? = null
 	private var mPhoneNumber: String? = null
+	private var mCountryCode: String? = null
 	private var requestCode: String? = null
 	private var maxOtpLength = 4
 	private var smsSent = false
@@ -132,6 +134,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 		val bundle = savedInstanceState ?: arguments
 		if (bundle != null) {
 			mPhoneNumber = bundle.getString(ARG_PHONE_NUMBER)
+			mCountryCode = bundle.getString(ARG_COUNTRY_CODE)
 			smsSent = bundle.getBoolean(ARG_SMS_SENT, false)
 			isResend = bundle.getBoolean(ARG_RESEND_OTP, false)
 		}
@@ -143,7 +146,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 				hashMapOf(
 					Pair(
 						EventConstants.Key.PHONE_NUMBER, it
-					)
+					), EventConstants.Key.COUNTRY_CODE to mCountryCode
 				)
 			)
 		}
@@ -152,7 +155,8 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 	private fun setupView() {
 		parentActivity?.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
 		setHasOptionsMenu(true)
-		binding.verificationMsgText.text = Html.fromHtml(resources.getString(R.string.otp_sent, mPhoneNumber))
+		binding.verificationMsgText.text =
+			Html.fromHtml(resources.getString(R.string.otp_sent, "$mCountryCode $mPhoneNumber"))
 		showKeyboard(binding.otpEditText)
 		binding.otpEditText.addTextChangedListener(object: TextWatcher {
 			override fun beforeTextChanged(charSequence: CharSequence, i: Int, i2: Int, i3: Int) {}
@@ -249,6 +253,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 		outState.putBoolean(ARG_SMS_SENT, smsSent)
 		outState.putBoolean(ARG_RESEND_OTP, isResend)
 		outState.putString(ARG_PHONE_NUMBER, mPhoneNumber)
+		outState.putString(ARG_COUNTRY_CODE, mCountryCode)
 	}
 
 	private fun requestOtp() {
@@ -279,7 +284,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 
 	private fun requestNormalOtp() {
 		if (loginVM == null) return
-		mPhoneNumber?.let { loginVM?.requestOtp(it) }
+		mPhoneNumber?.let { loginVM?.requestOtp(it, mCountryCode.orEmpty()) }
 	}
 
 	private fun verifyOtp() {
@@ -291,7 +296,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 		requestCode?.let {
 			mPhoneNumber?.let { phoneNumber ->
 				loginVM?.verifyOtp(
-					it, phoneNumber, getLoginSource(source)
+					it, phoneNumber, mCountryCode.orEmpty(), getLoginSource(source)
 				)
 			}
 		}
@@ -442,7 +447,7 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 	}
 
 	override fun getCustomScreenProperties(): HashMap<String, Any?> {
-		return hashMapOf(Pair(Constants.PHONE_NUMBER, mPhoneNumber))
+		return hashMapOf(Pair(Constants.PHONE_NUMBER, mPhoneNumber), EventConstants.Key.COUNTRY_CODE to mCountryCode)
 	}
 
 	override fun getScreenType(): ScreenType {

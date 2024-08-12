@@ -310,7 +310,7 @@ class SearchAddressViewModel(
 		if (starterConfig?.sectionsConfig?.showCurrentLocation == true) {
 			searchAddressItems.add(AddressUtils.currentLocationItem)
 		}
-		if (starterConfig?.sectionsConfig?.showAddNewAddress == true) {
+		if (starterConfig?.sectionsConfig?.showAddNewAddress == true && LoginSignUpUtils.isUserLoggedIn()) {
 			searchAddressItems.add(AddressUtils.addNewAddressItem)
 		}
 

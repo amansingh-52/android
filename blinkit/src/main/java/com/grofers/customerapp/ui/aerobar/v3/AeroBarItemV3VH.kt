@@ -6,7 +6,10 @@ import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants
 import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsEvent
 import com.blinkit.blinkitCommonsKit.tracking.Constants
 import com.blinkit.blinkitCommonsKit.ui.animation.AnimationType
+import com.blinkit.blinkitCommonsKit.ui.customviews.feedbackRatingBar.FeedbackRatingBar.OnRatingChangeListener
+import com.blinkit.blinkitCommonsKit.ui.customviews.feedbackRatingBar.FeedbackRatingBarData
 import com.blinkit.blinkitCommonsKit.utils.extensions.getAnimationStateListenerV2
+import com.blinkit.blinkitCommonsKit.utils.extensions.getDimenRes
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants.Key.Global
@@ -72,6 +75,13 @@ class AeroBarItemV3VH(rootView: View) {
 			currentData?.aeroBarClickListener?.onAeroBarRightActionClick(currentData)
 			trackAerobarClicked(currentData, Value.CTA2)
 		}
+
+		binding.ratingBar.setOnRatingChangeListener(object: OnRatingChangeListener {
+			override fun onRatingChanged(newRating: Int, x: Float, y: Float) {
+				currentData?.aeroBarClickListener?.onAeroBarRatingClick(currentData, newRating)
+				trackAerobarClicked(currentData, Value.RATING_BAR)
+			}
+		})
 	}
 
 	private fun setupIcon() = with(binding.crossIcon) {
@@ -95,6 +105,29 @@ class AeroBarItemV3VH(rootView: View) {
 		setSubtitle()
 		setButtonTextAndVisibility()
 		setIconVisibility()
+		setRatingBarData()
+		handleInitActions()
+	}
+
+	private fun handleInitActions() {
+		currentData?.aeroBarClickListener?.onAeroBarInit(currentData)
+	}
+
+	private fun setRatingBarData() {
+
+		binding.ratingBar.visibleIf(currentData?.aerobarRatingData != null)
+		binding.ratingBar.setData(FeedbackRatingBarData(
+			0,
+			currentData?.aerobarRatingData?.ratingBarSize?.getDimenRes() ?: R.dimen.dimen_0,
+			currentData?.aerobarRatingData?.starSpacing?.getDimenRes() ?: R.dimen.dimen_0
+		).apply {
+			starsFilledDrawable =
+				ResourceUtils.getDrawable(com.blinkit.blinkitCommonsKit.R.drawable.feedback_rating_star)
+			starsBorderDrawable =
+				ResourceUtils.getDrawable(com.blinkit.blinkitCommonsKit.R.drawable.feedback_rating_star_outline)
+		})
+		binding.ratingBar.setVerticalPaddingOnStars(ResourceUtils.getDimensionPixelSize(R.dimen.sushi_spacing_page_side),
+			ResourceUtils.getDimensionPixelSize(R.dimen.sushi_spacing_page_side))
 	}
 
 	private fun setIconVisibility() {
@@ -137,10 +170,11 @@ class AeroBarItemV3VH(rootView: View) {
 	}
 
 	private fun setMedia() {
+		val imageData = currentData?.imageData ?: run { currentData?.imageUrl?.let { ImageData(it, aspectRatio = 1f) } }
 		binding.leftMedia.setData(currentData?.lottieUrl?.let {
 			Media(Media.MEDIA_TYPE_LOTTIE, AnimationData(it, heightRatio = 1f))
-		} ?: currentData?.imageUrl?.let {
-			Media(Media.MEDIA_TYPE_LOTTIE, ImageData(it, aspectRatio = 1f))
+		} ?: imageData?.let {
+			Media(Media.MEDIA_TYPE_LOTTIE, imageData)
 		})
 	}
 

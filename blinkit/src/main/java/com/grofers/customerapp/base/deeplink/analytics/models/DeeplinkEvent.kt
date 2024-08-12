@@ -9,13 +9,13 @@ import com.blinkit.analytics.Analytics
 import com.blinkit.base.utility.extensions.getStackTrace
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils.getQueryParameterSafely
-import com.clevertap.android.sdk.CleverTapAPI
 import com.grofers.blinkitanalytics.events.models.EventConstants
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils.getDeeplink
 import com.grofers.customerapp.base.deeplink.DeeplinkUtils.isWebUrl
 import com.grofers.customerapp.base.fcm.NotificationUtil
 import com.grofers.customerapp.common.isAppFlyersLink
+import com.grofers.customerapp.libraries.clevertap.ClevertapSdk
 import com.zomato.ui.atomiclib.utils.activity
 import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent as AnalyticsDeeplinkEvent
 
@@ -114,7 +114,7 @@ class DeeplinkEvent {
 	@AnalyticsDeeplinkEvent.Source
 	private fun getSourceName(deeplink: String? = null, intent: Intent? = null) = when {
 		deeplink.isAppFlyersLink() -> AnalyticsDeeplinkEvent.Source.APPSFLYER
-		CleverTapAPI.getNotificationInfo(intent?.extras).fromCleverTap -> AnalyticsDeeplinkEvent.Source.CLEVERTAP
+		ClevertapSdk.isFromClevertap(intent) -> AnalyticsDeeplinkEvent.Source.CLEVERTAP
 		NotificationUtil.isFromNotification(intent) -> AnalyticsDeeplinkEvent.Source.FIREBASE
 		deeplink?.isWebUrl() == true -> AnalyticsDeeplinkEvent.Source.WEB
 		deeplink != null -> AnalyticsDeeplinkEvent.Source.APP_LINK

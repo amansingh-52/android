@@ -21,18 +21,31 @@
 		app:layout_constraintTop_toTopOf="parent"
 		app:textViewType="SEMIBOLD_400"/>
 
+	<com.blinkit.blinkitCommonsKit.ui.snippets.typeChipGroupSnippet.ChipImageTextView
+		android:layout_width="@dimen/size_64"
+		android:layout_height="0dp"
+		android:visibility="visible"
+		android:id="@+id/flag"
+		android:background="@drawable/all_rounded_white_grey_border_stroke"
+		android:layout_marginStart="@dimen/qd_margin_16"
+		android:padding="@dimen/qd_padding_8"
+		app:layout_constraintBottom_toBottomOf="@id/phone_number_holder"
+		app:layout_constraintTop_toTopOf="@id/phone_number_holder"
+		app:layout_constraintLeft_toLeftOf="parent"/>
+
 	<androidx.constraintlayout.widget.ConstraintLayout
 		android:id="@+id/phone_number_holder"
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
-		android:layout_marginHorizontal="@dimen/qd_margin_24"
+		android:layout_marginEnd="@dimen/qd_margin_16"
+		android:layout_marginStart="@dimen/dimen_12"
 		android:layout_marginTop="@dimen/qd_margin_24"
 		android:layout_marginBottom="@dimen/qd_margin_12"
 		android:background="@drawable/all_rounded_white_grey_border_stroke"
 		android:orientation="horizontal"
 		android:paddingLeft="@dimen/qd_padding_16"
 		app:layout_constraintBottom_toTopOf="@id/continue_button"
-		app:layout_constraintLeft_toLeftOf="parent"
+		app:layout_constraintLeft_toRightOf="@id/flag"
 		app:layout_constraintRight_toRightOf="parent">
 
 		<com.zomato.ui.atomiclib.atom.ZTextView
@@ -60,8 +73,9 @@
 			android:imeOptions="actionDone"
 			android:inputType="number"
 			android:letterSpacing="0.075"
-			android:maxLength="11"
+			android:maxLength="16"
 			android:maxLines="1"
+			android:singleLine="true"
 			android:paddingVertical="@dimen/qd_padding_16"
 			android:paddingRight="@dimen/qd_padding_16"
 			android:textColor="@color/black"
@@ -80,6 +94,7 @@
 			android:layout_height="wrap_content"
 			android:layout_gravity="center"
 			android:padding="16dp"
+			android:paddingLeft="8dp"
 			android:text="@string/icon_cross_filled"
 			android:textSize="@dimen/qd_padding_18"
 			android:visibility="gone"
@@ -92,7 +107,7 @@
 		android:id="@+id/continue_button"
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
-		android:layout_marginHorizontal="@dimen/qd_margin_24"
+		android:layout_marginHorizontal="@dimen/qd_margin_16"
 		android:layout_marginTop="@dimen/sushi_spacing_base"
 		android:layout_marginBottom="@dimen/qd_margin_24"
 		android:background="@drawable/all_rounded_grey_500_12dp"
@@ -140,7 +155,7 @@
 		android:id="@+id/login_button"
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"
-		android:layout_marginHorizontal="@dimen/qd_margin_24"
+		android:layout_marginHorizontal="@dimen/qd_margin_16"
 		android:layout_marginBottom="@dimen/qd_margin_6"
 		android:background="@drawable/qd_all_rounded_green_8dp"
 		android:padding="@dimen/dimen_16"

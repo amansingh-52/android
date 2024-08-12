@@ -6,8 +6,11 @@ import com.google.gson.annotations.Expose
 import com.google.gson.annotations.SerializedName
 
 data class User(
-	@Expose @SerializedName("id") val id: Long? = null, @Expose @SerializedName("name") val name: String? = null,
+	@Expose @SerializedName("id") val id: Long? = null,
+	@Expose @SerializedName("name") val name: String? = null,
 	@Expose @SerializedName("phone") val phone: String? = null,
+	@Expose @SerializedName("country_code") var countryCode: String? = null,
+	@Expose @SerializedName("is_international") var isInternational: Boolean? = null,
 	@Expose @SerializedName("wallet_id") var walletId: Long? = 0
 ): Parcelable {
 

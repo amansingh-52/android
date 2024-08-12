@@ -21,23 +21,26 @@
 
 	<com.zomato.ui.atomiclib.atom.ZTextView
 		android:id="@+id/title"
-		android:layout_width="wrap_content"
+		android:layout_width="@dimen/dimen_0"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="@dimen/sushi_spacing_macro"
 		android:layout_marginTop="@dimen/sushi_spacing_macro"
+		android:layout_marginEnd="@dimen/sushi_spacing_macro"
 		android:ellipsize="end"
 		android:singleLine="true"
 		android:textColor="?android:attr/textColorPrimary"
+		app:layout_constraintEnd_toStartOf="@id/start_button_barrier"
 		app:layout_constraintBottom_toTopOf="@id/subtitle"
 		app:layout_constraintStart_toEndOf="@id/left_media"
 		app:layout_constraintTop_toTopOf="parent"
+		app:layout_constraintHorizontal_bias="0"
 		app:layout_constraintVertical_chainStyle="packed"
 		app:textViewType="BOLD_200"
-		tools:text="Title of the aerobar"/>
+		tools:text="Title of the aerobar but it is big"/>
 
 	<com.zomato.ui.atomiclib.atom.ZTextView
 		android:id="@+id/subtitle"
-		android:layout_width="wrap_content"
+		android:layout_width="@dimen/dimen_0"
 		android:layout_height="wrap_content"
 		android:layout_marginStart="@dimen/sushi_spacing_macro"
 		android:layout_marginEnd="@dimen/sushi_spacing_macro"
@@ -48,7 +51,7 @@
 		android:textColor="@color/sushi_grey_600"
 		app:layout_constrainedWidth="true"
 		app:layout_constraintBottom_toBottomOf="parent"
-		app:layout_constraintEnd_toStartOf="@id/button"
+		app:layout_constraintEnd_toStartOf="@id/start_button_barrier"
 		app:layout_constraintHorizontal_bias="0"
 		app:layout_constraintHorizontal_chainStyle="packed"
 		app:layout_constraintStart_toEndOf="@id/left_media"
@@ -56,7 +59,7 @@
 		app:layout_constraintVertical_chainStyle="packed"
 		app:layout_constraintWidth_default="wrap"
 		app:textViewType="MEDIUM_200"
-		tools:text="Subtitle of the aerobar"/>
+		tools:text="Subtitle of the aerobar it is also bigg"/>
 
 	<com.zomato.ui.atomiclib.atom.ZTextView
 		android:id="@+id/button"
@@ -75,20 +78,56 @@
 		app:textViewType="MEDIUM_100"
 		tools:text="View"/>
 
+	<com.blinkit.blinkitCommonsKit.ui.customviews.feedbackRatingBar.FeedbackRatingBar
+		android:id="@+id/rating_bar"
+		android:layout_width="@dimen/dimen_0"
+		android:layout_height="wrap_content"
+		android:layout_marginEnd="@dimen/size_12"
+		android:elevation="@dimen/elevation_1dp"
+		app:layout_constraintBottom_toBottomOf="parent"
+		app:layout_constraintEnd_toStartOf="@id/cross_icon"
+		app:layout_constraintTop_toTopOf="parent"
+		tools:visibility="visible"/>
+
+
+	<androidx.constraintlayout.widget.Barrier
+		android:layout_width="wrap_content"
+		android:id="@+id/top_button_barrier"
+		android:layout_height="wrap_content"
+		app:constraint_referenced_ids="button"
+		app:barrierDirection="top"/>
+
+	<androidx.constraintlayout.widget.Barrier
+		android:layout_width="wrap_content"
+		android:id="@+id/bottom_button_barrier"
+		android:layout_height="wrap_content"
+		app:constraint_referenced_ids="button"
+		app:barrierDirection="bottom"/>
+
+	<androidx.constraintlayout.widget.Barrier
+		android:layout_width="wrap_content"
+		android:id="@+id/start_button_barrier"
+		android:layout_height="wrap_content"
+		app:constraint_referenced_ids="rating_bar,button"
+		app:barrierDirection="start"/>
+
+
+
 	<com.zomato.ui.atomiclib.atom.ZIconFontTextView
 		android:id="@+id/cross_icon"
-		android:layout_width="0dp"
-		android:layout_height="0dp"
+		android:layout_width="wrap_content"
+		android:layout_height="@dimen/dimen_0"
 		android:layout_marginEnd="@dimen/sushi_spacing_macro"
 		android:gravity="center"
+		android:padding="@dimen/sushi_spacing_micro"
 		app:layout_constrainedHeight="true"
 		android:textColor="@color/sushi_black"
 		android:textSize="@dimen/iconfont_size_medium"
 		app:iconfont_enable_feedback="true"
-		app:layout_constraintBottom_toBottomOf="@id/button"
+		app:layout_constraintBottom_toBottomOf="@id/bottom_button_barrier"
 		app:layout_constraintDimensionRatio="1"
 		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintTop_toTopOf="@id/button"
+		app:layout_constraintTop_toTopOf="@id/top_button_barrier"
 		tools:text="X"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>

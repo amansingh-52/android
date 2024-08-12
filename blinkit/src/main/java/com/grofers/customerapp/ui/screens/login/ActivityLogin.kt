@@ -34,8 +34,11 @@ import com.grofers.customerapp.base.interfaces.StatusBarCallback
 import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.CommonLib.BundleConstants.POST_LOGIN_ACTIONS
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo
+import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.showGrofersToast
 import com.grofers.customerapp.databinding.ActivityLoginBinding
+import com.grofers.customerapp.libraries.appsflyer.AppsflyerSdk
+import com.grofers.customerapp.libraries.clevertap.ClevertapSdk
 import com.grofers.customerapp.ui.screens.login.interfaces.ButtonClickListener
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
@@ -69,6 +72,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 	private val ID_NU_LOGIN = 3
 	private val ARG_IS_CALL_MADE = "call_made"
 	private val ARG_PHONE_NUMBER = "phone_number"
+	private val ARG_COUNTRY_CODE= "country_code"
 	private val ARG_APICALL_COUNT = "api_call_count"
 	private val DEFAULT_SLEEP_TIME = 2000L
 	private val CALL_COUNT_LIMIT = 7
@@ -78,10 +82,12 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 	private var currentId = 0
 	private var call = false
 	private var phone: String? = null
+	private var countryCode: String? = null
 	private var callCount = 0
 	private var handler: Handler? = null
 	private lateinit var runnable: Runnable
 	private var bundle: Bundle? = null
+	private var isSuccessResponseReceived = false
 
 	private val loginVM by lazy {
 		ViewModelProvider(this, ViewModelProviderFactory(LoginVM::class.java) {
@@ -130,12 +136,14 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 			currentId = savedInstanceState.getInt(ARG_CURRENT_FRAGMENT_ID)
 			call = savedInstanceState.getBoolean(ARG_IS_CALL_MADE)
 			phone = savedInstanceState.getString(ARG_PHONE_NUMBER)
+			countryCode = savedInstanceState.getString(ARG_COUNTRY_CODE)
 			callCount = savedInstanceState.getInt(ARG_APICALL_COUNT)
 			if (call) makeApiCall()
 		}
 		handler = Handler()
 		runnable = Runnable { makeApiCall() }
 		setResult(CODE_UPDATE_COLORS)
+		handleThirdPartyLibraries(UserDetailsHelper.isInternationalUserFlowEnabled())
 	}
 
 	private fun openLoginFragment(bundle: Bundle?) {
@@ -173,7 +181,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 	private fun verifyUser() {
 		call = false
 		callCount++
-		phone?.let { loginVM.verifyUser(it) }
+		phone?.let { loginVM.verifyUser(it, countryCode.orEmpty())}
 		loginVM.verifyUserLd.observe(this) { verification: Verification ->
 			if (verification.isVerified) {
 				saveUserDataInSharedPreferences(verification)
@@ -202,6 +210,10 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 		verification.user?.id?.let { userId -> putLongNow(CommonLib.SharedPrefsKeys.USER_ID, userId) }
 		putStringNow(CommonLib.SharedPrefsKeys.USER_NAME, verification.user?.name)
 		putStringNow(CommonLib.SharedPrefsKeys.USER_PHONE, verification.user?.phone)
+		putStringNow(CommonLib.SharedPrefsKeys.COUNTRY_CODE, verification.user?.countryCode)
+		putStringNow(
+			CommonLib.SharedPrefsKeys.IS_INTERNATIONAL_USER, (verification.user?.isInternational ?: false).toString()
+		)
 		verification.user?.walletId?.let { putLongNow(CommonLib.SharedPrefsKeys.WALLET_ID, it) }
 		verification.user?.id?.toString()?.let {
 			CrashMonitoring.FIREBASE.setUserId(it)
@@ -265,6 +277,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 			ID_NU_LOGIN -> {
 				val fragment = FragmentLogin()
 				phone?.let { bundle?.putString(CommonLib.BundleConstants.PHONE, it) }
+				countryCode?.let { bundle?.putString(CommonLib.BundleConstants.COUNTRY_CODE, it) }
 				fragment.arguments = bundle
 				supportFragmentManager.openFragment(fragment, R.id.login_container, REPLACE, false, tag)
 			}
@@ -275,7 +288,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 				fragment.arguments = bundle
 				getForwardAnimatedFragmentTransaction(
 					supportFragmentManager
-				).replace(R.id.login_container, fragment, tag).addToBackStack(tag).commit()
+				).add(R.id.login_container, fragment, tag).addToBackStack(tag).commit()
 			}
 			ID_ABOUT_US_DETAIL -> {
 				val url = bundle?.getString(CommonLib.BundleConstants.URL)
@@ -296,6 +309,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 		outState.putInt(ARG_CURRENT_FRAGMENT_ID, currentId)
 		outState.putBoolean(ARG_IS_CALL_MADE, call)
 		outState.putString(ARG_PHONE_NUMBER, phone)
+		outState.putString(ARG_COUNTRY_CODE, countryCode)
 		outState.putInt(ARG_APICALL_COUNT, callCount)
 	}
 
@@ -303,10 +317,23 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 
 	override fun onSuccessResponse(verification: Verification?, loginMethod: String) {
 		verification?.let {
+
+			isSuccessResponseReceived = true
+
 			if (CommonLib.isUserVerifiedByServer(it)) {
+				// Do not move it's position
+				if (it.user?.isInternational == true) {
+					LocationHelper.clearLocationAndAddress()
+					handleThirdPartyLibraries(true)
+				} else {
+					handleThirdPartyLibraries(false)
+				}
+
 				trackLoginSuccessful(loginMethod)
 				DeviceInfo.setUserAttributes(it.userAttributes)
+
 				BaseFcmService.initFcm(this, true)
+
 				saveUserDataInSharedPreferences(it)
 				BlinkitAnalyticsLibCommunicatorImpl.onAppLogin()
 				BlinkitAnalyticsLibCommunicatorImpl.onUserAttributesChanged(
@@ -318,11 +345,11 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 					accessToken = it.accessToken.orEmpty(), shouldTriggerAppRefresh = false
 				)
 				it.user?.let { user ->
-					UserDetailsHelper.initUserDetails(
+					UserDetailsHelper.setUserDetails(
 						UserDetails(
 							ContactDetails(
-								user.phone ?: "", ""
-							), user.name ?: ""
+								user.phone.orEmpty(), user.countryCode.orEmpty(), ""
+							), user.name ?: "", user.isInternational
 						)
 					)
 				}
@@ -351,6 +378,23 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 					)
 				)
 			}
+		}
+	}
+
+	private fun handleThirdPartyLibraries(isInternationalUser: Boolean) {
+		if (isInternationalUser) {
+			ClevertapSdk.stop()
+			AppsflyerSdk.stop()
+		} else {
+			ClevertapSdk.start()
+			AppsflyerSdk.start()
+		}
+	}
+
+	override fun onDestroy() {
+		super.onDestroy()
+		if (isSuccessResponseReceived.not()){
+			handleThirdPartyLibraries(UserDetailsHelper.isInternationalUserFlowEnabled())
 		}
 	}
 
