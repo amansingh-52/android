@@ -11,7 +11,7 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressTextFieldView
 import com.blinkit.blinkitCommonsKit.ui.snippets.typebuttonandicon.FloatingLabelData
 import com.blinkit.blinkitCommonsKit.ui.snippets.typebuttonandicon.TextSnippetDataTypeButtonAndIcon
-import com.blinkit.blinkitCommonsKit.ui.snippets.typeheader.ImageTextSnippetDataTypeHeader
+import com.blinkit.blinkitCommonsKit.ui.snippets.typeheader.ImageTextDataTypeHeader
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.commonWidgetizedUiKit.models.snippet.CwBaseSnippetModel
 import com.grofers.customerapp.R.dimen
@@ -158,7 +158,7 @@ class FieldTemplateGenerator(
 					field.label.let {
 						val isLabelEmpty = (it?.text.isNullOrEmpty())
 						itemsList.add(
-							ImageTextSnippetDataTypeHeader(
+							ImageTextDataTypeHeader(
 								titleData = it,
 								identificationData = IdentificationData(id = field.id, comparisonHash = null),
 								layoutConfigData = LayoutConfigData(
