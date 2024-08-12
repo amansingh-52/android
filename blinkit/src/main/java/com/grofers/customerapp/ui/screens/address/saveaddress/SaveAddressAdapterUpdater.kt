@@ -10,7 +10,7 @@ import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTag
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTagField.AddressTagField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressField
 import com.blinkit.blinkitCommonsKit.ui.snippets.addressTextField.AddressTextFieldView
-import com.blinkit.blinkitCommonsKit.ui.snippets.typeheader.ImageTextSnippetDataTypeHeader
+import com.blinkit.blinkitCommonsKit.ui.snippets.typeheader.ImageTextDataTypeHeader
 import com.grofers.customerapp.R
 import com.grofers.customerapp.utils.AddressUtils
 import com.zomato.commons.helpers.nonNull
@@ -97,7 +97,7 @@ class SaveAddressAdapterUpdater(private val updatedData: Any?): AdapterListUpdat
 						}
 					}
 				}
-				is ImageTextSnippetDataTypeHeader -> {
+				is ImageTextDataTypeHeader -> {
 					(updatedData as? FormField)?.let {
 						if (it.id == universalRvData.identificationData?.id) {
 							val isLabelEmpty = (it.label?.text.isNullOrEmpty())
