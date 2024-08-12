@@ -1,6 +1,7 @@
 package com.grofers.customerapp.utils
 
 import com.blinkit.base.utility.constants.MediaType
+import com.blinkit.base.utility.extensions.toObject
 import com.blinkit.blinkitCommonsKit.common.models.MissingLocationPermissionPromptData
 import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeUploadFile.PrintCompressionConfigData
@@ -233,6 +234,9 @@ class RemoteConfigUtils {
 			mediaThresholdConfigHelper.getConvertedValue(it)?.get(mediaType.lowercase())
 		}
 
+	fun getLoginDisabledCountries(): List<Int>? =
+		firebaseRemoteConfig?.getString(LOGIN_DISABLED_COUNTRIES)?.toObject<List<Int>>()
+
 	private fun getAppIcons(): List<AppIconPayload> {
 		val value = firebaseRemoteConfig?.getString(APP_ICON_V3)
 		val appIcons: List<AppIconPayload> = try {
@@ -285,5 +289,6 @@ class RemoteConfigUtils {
 		const val IS_MEMORY_PRESSURE_LISTENER_ENABLED = "is_memory_pressure_listener_enabled"
 		const val IS_MEMORY_METRIC_TRACER_ENABLED = "is_memory_metric_tracer_enabled"
 		const val IS_FRAME_METRIC_TRACER_ENABLED = "is_frame_metric_tracer_enabled"
+		const val LOGIN_DISABLED_COUNTRIES = "login_disabled_countries"
 	}
 }

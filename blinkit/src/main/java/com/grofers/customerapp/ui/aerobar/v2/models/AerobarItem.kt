@@ -5,6 +5,8 @@ import com.google.gson.annotations.SerializedName
 import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarApiDataV2.CTAFlagData
 import com.grofers.customerapp.ui.aerobar.v2.models.AeroBarApiDataV2.Parameters
 import com.zomato.ui.atomiclib.data.ColorData
+import com.zomato.ui.atomiclib.data.action.ActionItemData
+import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.snippets.AccessibilityVoiceOverData
 import com.zomato.ui.atomiclib.uitracking.BaseTrackingData
@@ -39,7 +41,11 @@ data class AerobarItem(
 	@Expose @SerializedName("right_container") val rightContainer: RightContainer? = null,
 	@Expose @SerializedName("is_complete_aerobar_tappable") private val isCompleteAeroBarTappable: Boolean? = null,
 	@Expose @SerializedName("accessibility_info") override val contentDescription: AccessibilityVoiceOverData? = null,
-	@Expose @SerializedName("order_state") val orderState: String? = null
+	@Expose @SerializedName("order_state") val orderState: String? = null,
+	@Expose @SerializedName("rating_data") val aerobarRatingData: AerobarRatingData? = null,
+	@Expose @SerializedName("init_actions") val initActions : List<ActionItemData>? = null,
+	@Expose @SerializedName("image_data") val imageData: ImageData? = null,
+	@Expose @SerializedName("click_action") val clickAction: ActionItemData? = null,
 ): Serializable, BaseTrackingData(), ContentDescriptionProvider {
 
 	fun isRightIconAction(): Boolean = showRightIconAction == 1

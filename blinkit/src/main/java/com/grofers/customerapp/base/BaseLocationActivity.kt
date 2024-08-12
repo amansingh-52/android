@@ -20,6 +20,7 @@ import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.customerapp.utils.Utils
+import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
 import javax.inject.Inject
 
 /**
@@ -45,6 +46,10 @@ abstract class BaseLocationActivity<VB: ViewBinding>: BaseActivity<VB>(), Notice
 
 	override fun onPostResume() {
 		super.onPostResume()
+
+		if (UserDetailsHelper.isInternationalUserFlowEnabled())
+			return
+
 		when (locationPermissionState) {
 			LocationPermissionState.GRANTED -> {
 				requestLocation()
@@ -60,6 +65,9 @@ abstract class BaseLocationActivity<VB: ViewBinding>: BaseActivity<VB>(), Notice
 
 	override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
 		super.onActivityResult(requestCode, resultCode, data)
+		if (UserDetailsHelper.isInternationalUserFlowEnabled())
+			return
+
 		when (requestCode) {
 			LOCATION_SETTINGS -> {
 				deviceLocationResultCallback?.hideLoader()
@@ -85,9 +93,13 @@ abstract class BaseLocationActivity<VB: ViewBinding>: BaseActivity<VB>(), Notice
 	}
 
 	fun detectLocation(
-		deviceLocationResultCallback: DeviceLocationResultCallback, locationUpdateType: LocationUpdateType,
+		deviceLocationResultCallback: DeviceLocationResultCallback,
+		locationUpdateType: LocationUpdateType,
 		locationConfigs: LocationConfigs? = null
 	) {
+		if (UserDetailsHelper.isInternationalUserFlowEnabled())
+			return
+
 		this.deviceLocationResultCallback = deviceLocationResultCallback
 		this.locationUpdateType = locationUpdateType
 		this.locationConfigs = locationConfigs
@@ -148,11 +160,7 @@ abstract class BaseLocationActivity<VB: ViewBinding>: BaseActivity<VB>(), Notice
 
 	private fun requestLocation() {
 		DeviceLocation.fetchDeviceLocation(
-			this,
-			deviceLocationResultCallback,
-			locationUpdateType,
-			locationConfigs,
-			isSkipCachedLocationUsage()
+			this, deviceLocationResultCallback, locationUpdateType, locationConfigs, isSkipCachedLocationUsage()
 		)
 	}
 

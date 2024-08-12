@@ -6,6 +6,7 @@ object ApiConstants { /**
 object Params {
 
 	const val USER_PHONE = "user_phone"
+	const val COUNTRY_CODE = "country_code"
 	const val PHONE = "phone"
 	const val BUILD_VARIANT = "build_variant"
 	const val VARIANT_DEBUG = "debug"

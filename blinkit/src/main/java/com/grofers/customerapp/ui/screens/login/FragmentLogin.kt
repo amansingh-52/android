@@ -22,7 +22,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.util.Supplier
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsAnimationCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
@@ -30,12 +29,19 @@ import androidx.core.view.updatePadding
 import androidx.lifecycle.Lifecycle.State
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import com.blinkit.base.core.extensions.performHapticFeedback
+import com.blinkit.blinkitCommonsKit.base.action.interfaces.GenericActionsCallback
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.ui.snippets.typeChipSnippet.ChipBackgroundData
+import com.blinkit.blinkitCommonsKit.ui.snippets.typeChipSnippet.ChipSnippetData
+import com.blinkit.blinkitCommonsKit.utils.Alignment
+import com.blinkit.blinkitCommonsKit.utils.CommonUtils
+import com.blinkit.blinkitCommonsKit.utils.QdActionItemsConstant
 import com.blinkit.blinkitCommonsKit.utils.extensions.getDeeplinkHostPage
 import com.blinkit.blinkitCommonsKit.utils.extensions.getQueryParams
 import com.blinkit.blinkitCommonsKit.utils.extensions.isAtLeastState
@@ -44,11 +50,19 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.showSafely
 import com.blinkit.blinkitCommonsKit.utils.extensions.visibleIf
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppFlavor
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
+import com.blinkit.commonWidgetizedUiKit.models.actions.base.SizeConfig
+import com.blinkit.commonWidgetizedUiKit.models.actions.base.config.BaseDialogConfig.Companion.defaultOuterIcon
+import com.blinkit.commonWidgetizedUiKit.models.actions.bottomsheet.OpenCwBottomSheetDataV2
+import com.blinkit.commonWidgetizedUiKit.models.actions.bottomsheet.config.CwBottomSheetConfig
+import com.blinkit.commonWidgetizedUiKit.models.actions.bottomsheet.config.CwBottomSheetConfig.PageType
+import com.blinkit.commonWidgetizedUiKit.models.actions.bottomsheet.config.base.BaseBottomSheetConfig.HeightConfig
 import com.blinkit.devicedetails.DeviceDetails
 import com.google.android.gms.auth.api.credentials.Credential
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.events.models.EventConstants
+import com.grofers.blinkitanalytics.events.models.EventConstants.Name.COUNTRY_PICKER_ICON_CLICKED
+import com.grofers.blinkitanalytics.events.models.EventConstants.Name.COUNTRY_PICKER_ICON_SHOWN
 import com.grofers.blinkitanalytics.screen.ScreenEventName
 import com.grofers.blinkitanalytics.screen.ScreenType
 import com.grofers.blinkitanalytics.screen.ScreenVisitTrackMode
@@ -68,6 +82,7 @@ import com.grofers.customerapp.ui.nitroerroroverlay.annotations.OverlayType
 import com.grofers.customerapp.ui.nitroerroroverlay.annotations.ProgressBarSizeType
 import com.grofers.customerapp.ui.nitroerroroverlay.models.NitroOverlayData
 import com.grofers.customerapp.ui.screens.login.interfaces.VerifyPhoneCallback
+import com.blinkit.commonWidgetizedUiKit.models.actions.CountryCode
 import com.grofers.customerapp.ui.screens.login.models.LoginEntrySource
 import com.grofers.customerapp.ui.screens.login.models.UserDetails
 import com.grofers.customerapp.ui.screens.login.models.Verification
@@ -85,11 +100,14 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.LoginSignUpUtils.RC_HINT
 import com.grofers.customerapp.utils.LoginSignUpUtils.fetchLoginHints
 import com.grofers.customerapp.utils.LoginSignUpUtils.getIndianMobileNumber
-import com.grofers.customerapp.utils.LoginSignUpUtils.isValidIndiaMobileNumber
 import com.grofers.customerapp.utils.LoginSignUpUtils.isValidMobile
+import com.grofers.customerapp.utils.LoginSignUpUtils.isValidPhoneNumberLength
 import com.grofers.customerapp.utils.LoginSignUpUtils.setup
+import com.grofers.customerapp.utils.Utils.isInternationalCountryCode
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
+import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.Constants
+import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
 import com.grofers.quickdelivery.service.store.appsFlyer.selectors.getAppsFlyerDeeplinkState
 import com.zomato.commons.helpers.ResourceUtils
@@ -101,21 +119,27 @@ import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.annotations.ZTextViewType
 import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.IconData
+import com.zomato.ui.atomiclib.data.action.ActionItemData
+import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.text.TextData
 import com.zomato.ui.atomiclib.data.text.TextSizeData
 import com.zomato.ui.atomiclib.data.text.ZTextData
 import com.zomato.ui.atomiclib.utils.clipView
 import com.zomato.ui.atomiclib.utils.getScreenWidth
 import com.zomato.ui.atomiclib.utils.setIconData
+import com.zomato.ui.atomiclib.utils.setMargin
 import com.zomato.ui.atomiclib.utils.setTextData
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import payments.zomato.paymentkit.ui.setBottomMargin
 import timber.log.Timber
 
-class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener {
+private const val INDIA_FLAG_URL = "https://cdn.grofers.com/layout-engine/v2/2024-08/country_1.png"
+
+class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener, GenericActionsCallback {
 
 	private var mPhone = CommonLib.EMPTY_STRING
+	private var countryCode = CommonLib.EMPTY_STRING
 	private var loginVM: LoginVM? = null
 	private var lottieProgress = 0f
 	private var onGlobalLayoutListener: ViewTreeObserver.OnGlobalLayoutListener? = null
@@ -141,6 +165,10 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	private val zLoginUtil by lazy {
 		ZLoginUtil(isLoginWithZEnabled)
+	}
+
+	private val isInternationFlowEnabled by lazy {
+		UserDetailsHelper.isInternationalUserFlowEnabled()
 	}
 
 	private val zomatoConsentScreenLauncher =
@@ -227,6 +255,8 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	private fun unpackBundle(bundle: Bundle?) {
 		mPhone = bundle?.getString(CommonLib.BundleConstants.PHONE, CommonLib.EMPTY_STRING) ?: CommonLib.EMPTY_STRING
+		countryCode =
+			bundle?.getString(CommonLib.BundleConstants.COUNTRY_CODE, CommonLib.EMPTY_STRING) ?: CommonLib.EMPTY_STRING
 	}
 
 	private fun setupView() {
@@ -264,6 +294,17 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				)
 			)
 		)
+
+		if (isInternationFlowEnabled) {
+			binding.clPhone.phoneNumberHolder.setMargin(marginStart = R.dimen.margin_12)
+			binding.clPhone.flag.visibility = View.VISIBLE
+			binding.clPhone.flag.setData(getFlagData())
+			ImpressionAnalytics.viewShown(hashMapOf(EventConstants.Name.EVENT_NAME to COUNTRY_PICKER_ICON_SHOWN))
+		} else {
+			binding.clPhone.phoneNumberHolder.setMargin(marginStart = R.dimen.qd_margin_16)
+			binding.clPhone.flag.visibility = View.GONE
+		}
+
 		LoginSignUpUtils.setClickableTermsOnTextView(
 			requireContext(),
 			binding.textMainTermsContainer,
@@ -302,10 +343,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	override fun onResume() {
 		super.onResume()
-		activity?.let {
-			// to avoid the framework not fit the content view to the insets and just pass through the WindowInsetsCompat(keyboard) to the content view.
-			WindowCompat.setDecorFitsSystemWindows(it.window, false)
-		}
+
 		binding.lottie.apply {
 			progress = lottieProgress
 			// added delay to avoid sudden jerk in lottie animation at starting when fragment comes to foreground
@@ -349,6 +387,10 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	private fun setupEditTextView() {
 		if (mPhone != "") {
 			binding.clPhone.inputPhone.setText(mPhone)
+		}
+
+		if (countryCode.isBlank().not()) {
+			binding.clPhone.tvIsdInd.text = countryCode
 		}
 	}
 
@@ -409,6 +451,17 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 			}
 			false
 		})
+
+		if (isInternationFlowEnabled) {
+			binding.clPhone.flag.setOnClickListener {
+				it.performHapticFeedback()
+				loginVM?.getCountrySelectionData(
+					(activity as? ActivityLogin)?.remoteConfigUtils?.getLoginDisabledCountries().orEmpty()
+				)
+				InteractionAnalytics.trackClick(hashMapOf(EventConstants.Name.EVENT_NAME to COUNTRY_PICKER_ICON_CLICKED))
+			}
+		}
+
 		binding.clPhone.inputPhone.addTextChangedListener(object: TextWatcher {
 			override fun beforeTextChanged(p0: CharSequence?, p1: Int, p2: Int, p3: Int) {
 			}
@@ -422,7 +475,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 					}
 				}
 
-				if (p0 == null || p0.length != 10) {
+				if (p0 == null || checkForValidPhoneNumberLength(p0).not()) {
 					setInactiveContinueButtonStyle()
 				} else {
 					setActiveContinueButtonStyle()
@@ -431,16 +484,33 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 			override fun afterTextChanged(editable: Editable?) {
 				val enteredPhoneNumber = editable.toString()
+
 				setCrossButtonVisibility(enteredPhoneNumber.length)
-				if (enteredPhoneNumber.length > CommonLib.PHONE_NUMBER_LENGTH) {
-					showGrofersToast(getString(R.string.only_enter_ten_digits))
-					editable?.delete(
-						CommonLib.PHONE_NUMBER_LENGTH, CommonLib.PHONE_NUMBER_LENGTH + 1
-					)
+
+				val phoneNumberMaxLength: Int
+				val toastMsg: String
+
+				if (getSelectedCountryCode().isInternationalCountryCode().not()) {
+					phoneNumberMaxLength = CommonLib.PHONE_NUMBER_LENGTH
+					toastMsg = getString(R.string.only_enter_ten_digits)
+				} else {
+					phoneNumberMaxLength = CommonLib.PHONE_NUMBER_MAX_LENGTH_INTERNATIONAL
+					toastMsg = getString(R.string.enter_valid_phone_number)
+				}
+
+				if (enteredPhoneNumber.length > phoneNumberMaxLength) {
+					showGrofersToast(toastMsg)
+					editable?.delete(phoneNumberMaxLength, phoneNumberMaxLength + 1)
 				}
 			}
 		})
 	}
+
+	private fun checkForValidPhoneNumberLength(enteredPhoneNumber: CharSequence?): Boolean {
+		return isValidPhoneNumberLength(getSelectedCountryCode(), enteredPhoneNumber.toString())
+	}
+
+	private fun getSelectedCountryCode(): Int = binding.clPhone.tvIsdInd.text.trim('+', ' ').toString().toInt()
 
 	private fun setCrossButtonVisibility(inputTextLength: Int) {
 		binding.clPhone.icCross.visibleIf(inputTextLength > 0)
@@ -664,26 +734,36 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	private fun trackOtpTapped(actionType: String?) {
 		val analyticsData = hashMapOf<String, Any?>()
 		analyticsData[EventConstants.Key.PHONE_NUMBER] = binding.clPhone.inputPhone.text.toString().trim { it <= ' ' }
+		analyticsData[EventConstants.Key.COUNTRY_CODE] = binding.clPhone.tvIsdInd.text.toString().trim { it <= ' ' }
 		analyticsData[EventConstants.Key.Login.ACTION_TYPE] = actionType
 		analyticsData["event_name"] = EventConstants.Key.Login.SEND_OTP_TAPPED
 		InteractionAnalytics.trackAction(analyticsData)
 	}
 
-	fun startVerificationProcess(phoneNumber: String? = null): Boolean {
+	fun startVerificationProcess(phoneNumber: String? = null, countryCode: String? = null): Boolean {
 		val bundle = Bundle()
+
 		val mPhoneNumber: String = phoneNumber ?: binding.clPhone.inputPhone.text.toString().trim { it <= ' ' }
-		val imm = requireContext().getSystemService(
-			Activity.INPUT_METHOD_SERVICE
-		) as InputMethodManager
+		val mCountryCode: String = countryCode ?: binding.clPhone.tvIsdInd.text.toString().trim { it <= ' ' }
+
+		val imm = requireContext().getSystemService(Activity.INPUT_METHOD_SERVICE) as InputMethodManager
+
 		imm.hideSoftInputFromWindow(binding.clPhone.inputPhone.windowToken, 0)
-		return if (isValidIndiaMobileNumber(mPhoneNumber)) {
+
+		return if (checkForValidPhoneNumberLength(mPhoneNumber)) {
 			bundle.putString(CommonLib.BundleConstants.PHONE, mPhoneNumber)
+			bundle.putString(CommonLib.BundleConstants.COUNTRY_CODE, mCountryCode)
 			baseFragmentLoader?.loadFragment(
 				bundle, ActivityLogin.ID_COMPLETE_REGISTRATION, "COMPLETE REGISTRATION"
 			)
 			true
 		} else {
-			showGrofersToast("Please enter a valid phone number of 10 digits")
+			val toastMsg =
+				if (getSelectedCountryCode().isInternationalCountryCode().not()) getString(R.string.only_enter_ten_digits) else getString(
+					R.string.enter_valid_phone_number
+				)
+
+			showGrofersToast(toastMsg)
 			false
 		}
 	}
@@ -821,6 +901,24 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				binding.zomatoLoginCard.root.visibility = View.GONE
 				binding.clPhone.root.isVisible = true
 			}
+		}
+
+		loginVM?.countrySelectionBSLd?.observe(viewLifecycleOwner) {
+			ActionManager.performActions(
+				activity, listOf(
+					ActionItemData(
+						actionType = QdActionItemsConstant.OPEN_BOTTOM_SHEET_V2, actionData = OpenCwBottomSheetDataV2(
+							data = it, config = CwBottomSheetConfig(pageType = PageType.COUNTRY_CODE_SELECTION).copyV2(
+								heightConfig = HeightConfig(
+									shouldWrap = false,
+									defaultHeightConfig = SizeConfig(screenFactor = 0.9f),
+									minHeightConfig = SizeConfig(screenFactor = 0.9f),
+								), outerIcon = defaultOuterIcon()
+							)
+						)
+					)
+				)
+			)
 		}
 	}
 
@@ -990,6 +1088,35 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	override fun onDestroy() {
 		zLoginUtil.close()
 		super.onDestroy()
+	}
+
+	override fun handleAction(actionItem: ActionItemData?): Boolean {
+		return when (val actionData = actionItem?.actionData) {
+			is CountryCode -> {
+				updateCountry(actionData)
+				true
+			}
+			else -> false
+		}
+	}
+
+	private fun updateCountry(actionData: CountryCode) {
+		binding.clPhone.flag.setData(actionData.url?.let { getFlagData(it) })
+		binding.clPhone.tvIsdInd.text = "+${actionData.code.toString()}"
+		binding.clPhone.inputPhone.text.clear()
+	}
+
+	private fun getFlagData(flagUrl: String = INDIA_FLAG_URL): ChipSnippetData {
+		return ChipSnippetData(
+			suffixIcon = IconData(_code = "e874", size = 22),
+			prefixImage = ImageData(
+				url = flagUrl, placeHolderColor = ColorData(ColorName.GREY, VariationType.VARIATION_600)
+			),
+			backgroundData = ChipBackgroundData(padding = "2,0,0,0"),
+			isSelected = true,
+			chipLayoutData = CommonUtils.convertSpacingStringToLayoutConfig(margin = "0,0,0,0", padding = "0,0,0,0"),
+			alignment = Alignment.CENTER
+		)
 	}
 }
 

@@ -29,7 +29,7 @@ data class SideMenuData(
 	@SerializedName("sections") @Expose val sections: List<Section>?,
 	@SerializedName("footer_data") @Expose val footerData: FooterData?,
 
-	@SerializedName("action_bar_items") @Expose val actionBarItems: List<ActionBarItemData>?,
+	@SerializedName("action_bar_items") @Expose var actionBarItems: List<ActionBarItemData>?,
 
 	@SerializedName("bottom_sections") @Expose val bottomSections: List<Section>?,
 

@@ -10,7 +10,6 @@ import android.os.Build
 import android.os.Bundle
 import android.text.TextUtils
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common.APP_ICON
-import com.clevertap.android.sdk.CleverTapAPI
 import com.google.gson.Gson
 import com.grofers.blinkitanalytics.ImpressionAnalytics
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -78,14 +77,6 @@ object NotificationUtil {
 		) && appIconPayload.containsKey(
 			AppIconPayload.END_TIMESTAMP
 		)
-
-	fun isCleverTapPayload(notificationBundle: Bundle): Boolean {
-		return CleverTapAPI.getNotificationInfo(notificationBundle).fromCleverTap
-	}
-
-	fun isAppsflyerPayload(notificationBundle: Bundle): Boolean {
-		return notificationBundle.containsKey("af-uinstall-tracking")
-	}
 
 	fun ignoreCTPayload(payload: Map<String, String>): Boolean =
 		payload[BaseFcmService.CT_NOTIFICATION_TITLE].isNullOrEmpty() || payload[BaseFcmService.CT_NOTIFICATION_BODY].isNullOrEmpty()

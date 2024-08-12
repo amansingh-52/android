@@ -44,6 +44,8 @@ public class CommonLib {
 	public static final long DAY = 24 * HOUR;
 	public static final String EMPTY_STRING = "";
 	public static final int PHONE_NUMBER_LENGTH = 10;
+
+	public static final int PHONE_NUMBER_MAX_LENGTH_INTERNATIONAL = 15;
 	public static final String CUSTOM_HANDLING = "custom_handling";
 	public static final String COLLECT_REWARDS = "collect_rewards";
 	public static final String NU_REFERRAL = "nu_referral";
@@ -204,6 +206,10 @@ public class CommonLib {
 		 */
 		public static final String USER_PHONE = "cell";
 
+		public static final String COUNTRY_CODE = "country_code";
+
+		public static final String IS_INTERNATIONAL_USER = "is_international_user";
+
 		/**
 		 * The constant STARTED_FIRST_TIME.
 		 */
@@ -290,6 +296,7 @@ public class CommonLib {
 		 * The constant PHONE.
 		 */
 		public static final String PHONE = "phone_number";
+		public static final String COUNTRY_CODE = "country_code";
 		/**
 		 * The constant ADDRESS.
 		 */
