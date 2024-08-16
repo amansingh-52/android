@@ -55,6 +55,7 @@ import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.tracking.AnalyticsEvent
 import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.lifecycle.observeNullable
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
 import com.zomato.ui.atomiclib.annotations.ButtonType
@@ -287,13 +288,13 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 	}
 
 	private fun setObservers() {
-		viewModel.addEditAddressLd.observe(viewLifecycleOwner) {
+		viewModel.addEditAddressLd.observeNullable(viewLifecycleOwner) {
 			binding.saveAddress.showLoader(false)
 			trackDeliveryAddressAdded(it)
 			onAddressSelectionCompleted(it)
 		}
 
-		viewModel.addressFieldsLd.observe(viewLifecycleOwner) {
+		viewModel.addressFieldsLd.observeNullable(viewLifecycleOwner) {
 			it?.let {
 				val itemsList = mutableListOf<UniversalRvData>()
 				if (MapUtil().isEditAddressFlow(_mapEntrySource)) {
@@ -304,23 +305,23 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 			}
 		}
 
-		viewModel.scrollRvToErrorEventLd.observe(viewLifecycleOwner) {
+		viewModel.scrollRvToErrorEventLd.observeNullable(viewLifecycleOwner) {
 			scrollRvToPosition(it)
 		}
 
-		viewModel.notifyTagSnippetChangeLd.observe(viewLifecycleOwner) { locationTag ->
+		viewModel.notifyTagSnippetChangeLd.observeNullable(viewLifecycleOwner) { locationTag ->
 			getAdapter()?.let { adapter ->
 				SaveAddressAdapterUpdater(locationTag).updateAdapter(adapter)
 			}
 		}
 
-		viewModel.toastMessageLd.observe(viewLifecycleOwner) {
+		viewModel.toastMessageLd.observeNullable(viewLifecycleOwner) {
 			it.getNotEmpty()?.let {
 				binding.saveAddress.showLoader(false)
 				showToast(it)
 			}
 		}
-		viewModel.updateSnippetActionLd.observe(viewLifecycleOwner) { actionItemDataList ->
+		viewModel.updateSnippetActionLd.observeNullable(viewLifecycleOwner) { actionItemDataList ->
 			actionItemDataList?.forEach { actionItemData ->
 				when (val data = actionItemData.actionData) {
 					is UpdateLocationTagActionData -> {
@@ -347,7 +348,7 @@ class SaveAddressFragment: BaseBottomSheetFragment<SaveAddressFragmentBinding>()
 			}
 		}
 
-		viewModel.changeButtonClickedLd.observe(viewLifecycleOwner) { changeButtonClicked ->
+		viewModel.changeButtonClickedLd.observeNullable(viewLifecycleOwner) { changeButtonClicked ->
 			if (changeButtonClicked) {
 				dismiss()
 			}

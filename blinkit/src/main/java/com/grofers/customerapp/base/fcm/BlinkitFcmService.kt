@@ -67,6 +67,7 @@ class BlinkitFcmService: BaseFcmService() {
 				val intent = Intent(applicationContext, CustomerSupportActivity::class.java)
 				intent.putExtra(CommonLib.BundleConstants.DEEPLINK_URI, deeplink)
 				ChatSdkNotificationUtil.generateNotification(
+					context,
 					notificationPayload,
 					intent,
 					R.drawable.app_logo,

@@ -112,6 +112,7 @@ import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeepli
 import com.grofers.quickdelivery.service.store.appsFlyer.selectors.getAppsFlyerDeeplinkState
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
+import com.zomato.lifecycle.observeNullable
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.sushilib.utils.theme.ResourceThemeResolver
 import com.zomato.ui.atomiclib.annotations.FontName
@@ -842,7 +843,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	}
 
 	private fun setupListener() {
-		loginVM?.showLoader?.observe(this) {
+		loginVM?.showLoader?.observeNullable(this) {
 			if (it) {
 				binding.clPhone.apply {
 					loginButtonImage.visibility = View.INVISIBLE
@@ -867,7 +868,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				}
 			}
 		}
-		loginVM?.verifyZloginLd?.observe(this) { verification: Verification? ->
+		loginVM?.verifyZloginLd?.observeNullable(this) { verification: Verification? ->
 			if (verification?.isVerified == true) {
 				(activity as? VerifyPhoneCallback)?.onSuccessResponse(verification, EventConstants.Key.Login.ZOMATO)
 			} else {
@@ -875,7 +876,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				showGrofersToast(verification?.message)
 			}
 		}
-		loginVM?.isErrorLd?.observe(this) {
+		loginVM?.isErrorLd?.observeNullable(this) {
 			if (it) {
 				setDefaultScreen()
 			}
@@ -894,7 +895,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				}
 			}
 		}
-		loginVM?.fetchUserDetailsLd?.observe(viewLifecycleOwner) {
+		loginVM?.fetchUserDetailsLd?.observeNullable(viewLifecycleOwner) {
 			it.data?.userDetails?.let { details ->
 				setZDetails(details)
 			} ?: kotlin.run {

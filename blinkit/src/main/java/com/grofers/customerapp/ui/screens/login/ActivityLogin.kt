@@ -60,6 +60,7 @@ import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
 import com.zomato.chatsdk.chatuikit.helpers.hideKeyboard
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.lifecycle.observeNullable
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -182,7 +183,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 		call = false
 		callCount++
 		phone?.let { loginVM.verifyUser(it, countryCode.orEmpty())}
-		loginVM.verifyUserLd.observe(this) { verification: Verification ->
+		loginVM.verifyUserLd.observeNullable(this) { verification: Verification ->
 			if (verification.isVerified) {
 				saveUserDataInSharedPreferences(verification)
 				if (!TextUtils.isEmpty(verification.message)) {

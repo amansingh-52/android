@@ -25,6 +25,7 @@ import com.grofers.quickdelivery.base.tracking.Constants.ClickSource
 import com.grofers.quickdelivery.base.tracking.Constants.EVENT_NAME
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.Views.hideKeyboard
+import com.zomato.lifecycle.observeNullable
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
 import com.zomato.ui.atomiclib.annotations.ButtonType
@@ -162,7 +163,7 @@ class FeedingIndiaReceiptBottomSheet :
             trackBottomSheetClickEvents()
         }
 
-        viewModel.result.observe(viewLifecycleOwner) { responseData ->
+        viewModel.result.observeNullable(viewLifecycleOwner) { responseData ->
             binding.progressBar.visibleIf(false)
             binding.pageHeader.visibleIf(true)
             binding.headerSeparator.visibleIf(true)
@@ -172,7 +173,7 @@ class FeedingIndiaReceiptBottomSheet :
             )
         }
 
-        viewModel.errorMessage.observe(viewLifecycleOwner) { errorMessage ->
+        viewModel.errorMessage.observeNullable(viewLifecycleOwner) { errorMessage ->
             onServerError(errorMessage)
         }
 
