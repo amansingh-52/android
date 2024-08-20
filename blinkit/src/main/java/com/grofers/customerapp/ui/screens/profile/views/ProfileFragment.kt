@@ -24,6 +24,7 @@ import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants.
 import com.blinkit.blinkitCommonsKit.base.tracking.helpers.AnalyticsHelper
 import com.blinkit.blinkitCommonsKit.base.ui.fragment.ViewBindingFragment
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.LayoutConfig
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
@@ -103,6 +104,7 @@ import com.grofers.quickdelivery.service.store.payment.actionHandler.PageLevelPa
 import com.zomato.chatsdk.chatuikit.helpers.onBackPressed
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
+import com.zomato.lifecycle.observeNullable
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
@@ -429,11 +431,11 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 	override fun setup(savedInstanceState: Bundle?) {
 		baseRvView.init()
 		initViews()
-		viewModel.universalListUpdateEvent.observe(viewLifecycleOwner) {
+		viewModel.universalListUpdateEvent.observeNullable(viewLifecycleOwner) {
 			it.updateAdapter(baseRvView.getAdapter())
 		}
 
-		viewModel.isUserLogoutSuccess.observe(viewLifecycleOwner) {
+		viewModel.isUserLogoutSuccess.observeNullable(viewLifecycleOwner) {
 			if (it) {
 				(activity as? ILogoutInteractor)?.onLogoutSuccessful(FetchConfigState.LOGOUT)
 				initFetchData()
@@ -442,11 +444,11 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 			}
 		}
 
-		viewModel.isUserLoginSuccess.observe(viewLifecycleOwner) {
+		viewModel.isUserLoginSuccess.observeNullable(viewLifecycleOwner) {
 			viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
 		}
 
-		viewModel.loadingErrorOverlayDataType.observe(viewLifecycleOwner) {
+		viewModel.loadingErrorOverlayDataType.observeNullable(viewLifecycleOwner) {
 			when (it.state) {
 				LoadingErrorState.LOADING -> {
 					binding.mainContent.visibility = View.GONE
@@ -544,6 +546,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 	private fun initViews() {
 		initToolbar()
 		initProfileHeader()
+		BlinkitCommonsKitInit.claritySdkHandler?.maskView(binding.header.subtitle)
 	}
 
 	private fun initFetchData() {

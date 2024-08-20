@@ -15,42 +15,37 @@ import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.BaseGsonParser
+import com.zomato.ui.atomiclib.data.action.ActionItemData
+import com.zomato.ui.atomiclib.data.image.AnimationData
 import com.zomato.ui.atomiclib.data.interfaces.DimensionInterface
 import com.zomato.ui.atomiclib.init.providers.UiDataTrackerProvider
 import com.zomato.ui.atomiclib.utils.rv.viewrenderer.base.PerformanceAnalysisTrackerConfig
 import com.zomato.ui.lib.init.providers.UIKitBridgeProvider
+import com.zomato.ui.lib.utils.UILibBaseSnippetInteractionProvider
 import timber.log.Timber
 import java.lang.reflect.Type
 
 object UIKitBridgeProviderImpl: UIKitBridgeProvider {
 
-	override fun getAction(type: String, deserializerType: String?): Type? {
-		return null
-	}
+	override fun getAction(type: String, deserializerType: String?): Type? = null
 
-	override fun getBookmarkAnimationData(): com.zomato.ui.atomiclib.data.image.AnimationData? {
-		return null
-	}
+	override fun getBookmarkAnimationData(toggleType: String?): AnimationData? = null
 
-	override fun getBoolenPrefrernceValue(key: String, default: Boolean): Boolean {
-		return PreferencesManager.getBoolean(key, default)
-	}
+	override fun getBoolenPrefrernceValue(key: String, default: Boolean): Boolean =
+		PreferencesManager.getBoolean(key, default)
 
-	override fun getDefaultShimmerPhrasesArrayResource(): Int {
-		return R.array.qd_shimmer_phrases_array
-	}
+	override fun getDefaultShimmerPhrasesArrayResource(): Int = R.array.qd_shimmer_phrases_array
 
-	override fun getGenericErrorString(): String {
-		return ResourceUtils.getString(R.string.something_went_wrong_try_again)
-	}
+	override fun getExtraHorizontalVRs(snippetInteractionProvider: UILibBaseSnippetInteractionProvider): List<Any> =
+		emptyList()
 
-	override fun getGsonInstance(): Gson? {
-		return BaseGsonParser.getGson(NetworkConstants.QUICK_DELIVERY_TAG)
-	}
+	override fun getExtraVRs(snippetInteractionProvider: UILibBaseSnippetInteractionProvider): List<Any> = emptyList()
 
-	override fun getLanguageWithoutRegionSuffix(): String {
-		return ""
-	}
+	override fun getGenericErrorString(): String = ResourceUtils.getString(R.string.something_went_wrong_try_again)
+
+	override fun getGsonInstance(): Gson? = BaseGsonParser.getGson(NetworkConstants.QUICK_DELIVERY_TAG)
+
+	override fun getLanguageWithoutRegionSuffix(): String = ""
 
 	override fun getPerformanceAnalysisTrackerConfig(): PerformanceAnalysisTrackerConfig {
 		return PerformanceAnalysisTrackerConfig(
@@ -68,41 +63,23 @@ object UIKitBridgeProviderImpl: UIKitBridgeProvider {
 		)
 	}
 
-	override fun getRetryString(): String {
-		return ""
-	}
+	override fun getRetryString(): String = ""
 
-	override fun getSnippetDataType(layoutType: String): Type? {
-		return null
-	}
+	override fun getSnippetDataType(layoutType: String): Type? = null
 
-	override fun getToggleStateTrackingVar(): String {
-		return ""
-	}
+	override fun getToggleStateTrackingVar(): String = ""
 
-	override fun getToggleTextFollowSelected(): String {
-		return ""
-	}
+	override fun getToggleTextFollowSelected(): String = ""
 
-	override fun getToggleTextFollowUnselected(): String {
-		return ""
-	}
+	override fun getToggleTextFollowUnselected(): String = ""
 
-	override fun getToggleTextVoteSelected(): String {
-		return ""
-	}
+	override fun getToggleTextVoteSelected(): String = ""
 
-	override fun getToggleTextVoteUnselected(): String {
-		return ""
-	}
+	override fun getToggleTextVoteUnselected(): String = ""
 
-	override fun getUIDataTrackerProvider(): UiDataTrackerProvider? {
-		return null
-	}
+	override fun getUIDataTrackerProvider(): UiDataTrackerProvider? = null
 
-	override fun interceptImageUrl(url: String?, dimensionInterface: DimensionInterface?): String? {
-		return null
-	}
+	override fun interceptImageUrl(url: String?, dimensionInterface: DimensionInterface?): String? = null
 
 	override fun log(Message: String) {
 		Timber.d(Message)
@@ -127,19 +104,13 @@ object UIKitBridgeProviderImpl: UIKitBridgeProvider {
 		PreferencesManager.putBooleanNow(key, value)
 	}
 
-	override fun resolveActionItemData(
-		actionItemData: com.zomato.ui.atomiclib.data.action.ActionItemData?, context: Context
-	) {
+	override fun resolveActionItemData(actionItemData: ActionItemData?, context: Context) {
 		actionItemData?.let { ActionManager.performAction(context, it) }
 	}
 
-	override fun subtleBounceAnimation(view: View) {
-	}
+	override fun subtleBounceAnimation(view: View) {}
 
-	override fun trackSneakPeekImpression(
-		resId: String, url: String, videoIndex: String, screen: Int
-	) {
-	}
+	override fun trackSneakPeekImpression(resId: String, url: String, videoIndex: String, screen: Int) {}
 
 	override fun triggerDeeplink(context: Context, link: String) {
 		DeeplinkHelper.handleDeeplinkActionData(context, link)

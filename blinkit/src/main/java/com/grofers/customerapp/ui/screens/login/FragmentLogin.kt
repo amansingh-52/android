@@ -37,6 +37,7 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeChipSnippet.ChipBackgroundData
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeChipSnippet.ChipSnippetData
 import com.blinkit.blinkitCommonsKit.utils.Alignment
@@ -112,6 +113,7 @@ import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeepli
 import com.grofers.quickdelivery.service.store.appsFlyer.selectors.getAppsFlyerDeeplinkState
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
+import com.zomato.lifecycle.observeNullable
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.sushilib.utils.theme.ResourceThemeResolver
 import com.zomato.ui.atomiclib.annotations.FontName
@@ -261,6 +263,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	private fun setupView() {
 		getZToken()
+		BlinkitCommonsKitInit.claritySdkHandler?.maskView(binding.zomatoLoginCard.titleText)
 		clipView(binding.clPhone.continueButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base), 0)
 		clipView(binding.clPhone.loginButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base), 0)
 
@@ -842,7 +845,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 	}
 
 	private fun setupListener() {
-		loginVM?.showLoader?.observe(this) {
+		loginVM?.showLoader?.observeNullable(this) {
 			if (it) {
 				binding.clPhone.apply {
 					loginButtonImage.visibility = View.INVISIBLE
@@ -867,7 +870,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				}
 			}
 		}
-		loginVM?.verifyZloginLd?.observe(this) { verification: Verification? ->
+		loginVM?.verifyZloginLd?.observeNullable(this) { verification: Verification? ->
 			if (verification?.isVerified == true) {
 				(activity as? VerifyPhoneCallback)?.onSuccessResponse(verification, EventConstants.Key.Login.ZOMATO)
 			} else {
@@ -875,7 +878,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				showGrofersToast(verification?.message)
 			}
 		}
-		loginVM?.isErrorLd?.observe(this) {
+		loginVM?.isErrorLd?.observeNullable(this) {
 			if (it) {
 				setDefaultScreen()
 			}
@@ -894,7 +897,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 				}
 			}
 		}
-		loginVM?.fetchUserDetailsLd?.observe(viewLifecycleOwner) {
+		loginVM?.fetchUserDetailsLd?.observeNullable(viewLifecycleOwner) {
 			it.data?.userDetails?.let { details ->
 				setZDetails(details)
 			} ?: kotlin.run {

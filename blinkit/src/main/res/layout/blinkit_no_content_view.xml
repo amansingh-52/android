@@ -18,11 +18,17 @@
 		android:visibility="gone"
 		tools:layout_height="400dp"/>
 
+	<com.blinkit.base.core.customviews.textview.BlinkitTextView
+		android:id="@+id/ncv_extra_info"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		/>
+
 	<com.zomato.ui.atomiclib.atom.ZTextView
 		android:id="@+id/ncv_title"
 		android:layout_width="wrap_content"
 		android:layout_height="wrap_content"
-		android:layout_marginTop="@dimen/qd_margin_20"
+		android:layout_marginTop="@dimen/sushi_spacing_base"
 		android:ellipsize="end"
 		android:gravity="center"
 		android:maxLines="2"

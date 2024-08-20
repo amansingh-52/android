@@ -47,6 +47,7 @@ import com.grofers.quickdelivery.config.response.PrimaryConfigResponse
 import com.grofers.quickdelivery.config.response.isFeatureEnabled
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
+import com.zomato.lifecycle.observeNullable
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.utils.rv.data.SpacingConfiguration
@@ -117,7 +118,7 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 	}
 
 	private fun initObservers() {
-		viewModel.userAddressesLiveData.observe(viewLifecycleOwner) { addressList ->
+		viewModel.userAddressesLiveData.observeNullable(viewLifecycleOwner) { addressList ->
 			addressList.addresses?.getNotEmpty()?.let {
 				val addressItems = arrayListOf<RecyclerViewDataInterface>().apply {
 					add(AddressUtils.addNewAddressItem)
@@ -136,7 +137,7 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 			}
 		}
 
-		viewModel.deleteAddressLiveData.observe(viewLifecycleOwner) { deletedAddressId ->
+		viewModel.deleteAddressLiveData.observeNullable(viewLifecycleOwner) { deletedAddressId ->
 			deletedAddressId?.let { deletedId ->
 				locationSearchAdapter?.removeItem(locationSearchAdapter?.items?.find {
 					(it as? Address)?.id == deletedId.toInt()
@@ -147,7 +148,7 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 			}
 		}
 
-		viewModel.loadingErrorOverlayDataType.observe(viewLifecycleOwner) {
+		viewModel.loadingErrorOverlayDataType.observeNullable(viewLifecycleOwner) {
 			when (it.state) {
 				LoadingErrorState.LOADING -> {
 					binding.rvUserAddress.visibility = View.GONE
@@ -216,7 +217,7 @@ class UserAddressesFragment: BaseToolbarFragment<FragmentUserAddressesBinding>()
 			}
 		}
 
-		viewModel.shareAddressResponseLd.observe(viewLifecycleOwner) { responsePair ->
+		viewModel.shareAddressResponseLd.observeNullable(viewLifecycleOwner) { responsePair ->
 			updateShareLoaderState(UpdateLoaderButtonData(false, snippetId = responsePair.first.toString()))
 			responsePair.second?.actions?.getNotEmpty()?.let {
 				ActionManager.performActions(context, it)

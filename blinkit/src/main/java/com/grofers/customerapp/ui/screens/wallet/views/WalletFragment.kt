@@ -21,6 +21,7 @@ import com.grofers.customerapp.databinding.FragmentWalletBinding
 import com.grofers.customerapp.ui.screens.wallet.WalletRepository
 import com.grofers.customerapp.ui.screens.wallet.WalletViewModel
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.lifecycle.observeNullable
 
 class WalletFragment: BaseToolbarFragment<FragmentWalletBinding>() {
 
@@ -65,7 +66,7 @@ class WalletFragment: BaseToolbarFragment<FragmentWalletBinding>() {
 	}
 
 	private fun initObserver() {
-		viewModel.walletBalance.observe(viewLifecycleOwner) {
+		viewModel.walletBalance.observeNullable(viewLifecycleOwner) {
 			it?.let {
 				binding.tvBalance.text = String.format(
 					ResourceUtils.getString(R.string.wallet_balance), it

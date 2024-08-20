@@ -296,6 +296,7 @@ dependencies {
 	implementation "com.zomato.kits:chatsdk-release"
 	implementation "com.zomato.kits:paymentkit-release"
 	implementation "com.zomato.kits:jumbo2-release"
+	implementation "com.zomato.kits:transformations-release"
 
 	// Benchmark
 	implementation "androidx.profileinstaller:profileinstaller"

@@ -21,6 +21,7 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.models.PrimaryCallRequestModel
 import com.grofers.quickdelivery.init.QuickDeliveryLib
+import com.zomato.lifecycle.observeNullable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
@@ -93,7 +94,7 @@ object AppStartListenersHelper: CoroutineScope by ProcessLifecycleOwner.get().li
 			PerformanceClass.NETWORK,
 			PerformanceClass.BATTERY
 		).forEach { pc ->
-			DroidDex.getPerformanceLevelLd(pc).observe(ProcessLifecycleOwner.get()) { level ->
+			DroidDex.getPerformanceLevelLd(pc).observeNullable(ProcessLifecycleOwner.get()) { level ->
 				CrashMonitoring.FIREBASE.setKey(pc.name().lowercase() + Constants.LEVEL, level.name)
 
 			}

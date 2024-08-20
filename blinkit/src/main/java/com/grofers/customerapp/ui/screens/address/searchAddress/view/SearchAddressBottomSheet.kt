@@ -92,6 +92,7 @@ import com.zomato.chatsdk.utils.helpers.isNullOrZero
 import com.zomato.commons.helpers.KeyboardUtil
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
+import com.zomato.lifecycle.observeNullable
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
 import com.zomato.ui.atomiclib.annotations.ButtonType
@@ -415,8 +416,8 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 	}
 
 	private fun setObservers() {
-		viewModel.curatedAddressMapLiveData.observe(viewLifecycleOwner) { addressMap ->
-			addressMap ?: return@observe
+		viewModel.curatedAddressMapLiveData.observeNullable(viewLifecycleOwner) { addressMap ->
+			addressMap ?: return@observeNullable
 
 			setBackgroundImage(addressMap.size)
 			setAdapterItems(addressMap)
@@ -428,7 +429,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			}
 		}
 
-		viewModel.locationInfoLiveData.observe(viewLifecycleOwner) {
+		viewModel.locationInfoLiveData.observeNullable(viewLifecycleOwner) {
 
 			val (placeId, locationInfo) = it
 
@@ -455,15 +456,15 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			}
 		}
 
-		viewModel.importHeaderData.observe(viewLifecycleOwner) {
+		viewModel.importHeaderData.observeNullable(viewLifecycleOwner) {
 
-			if (sectionConfig?.isFullScreenBottomSheet == true) return@observe
+			if (sectionConfig?.isFullScreenBottomSheet == true) return@observeNullable
 
 			setSearchAddressTitle(it?.title)
 			setHeaderRightButton(it?.rightButtonText)
 		}
 
-		viewModel.loaderVisibilityLd.observe(viewLifecycleOwner) { showLoader ->
+		viewModel.loaderVisibilityLd.observeNullable(viewLifecycleOwner) { showLoader ->
 			viewModel.curatedAddressMapLiveData.postValue(viewModel.curatedAddressMapLiveData.value?.apply {
 				if (showLoader) {
 					put(AddressViewHolderType.LOADER, arrayListOf(LoaderItemData(true)))
@@ -473,7 +474,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			})
 		}
 
-		viewModel.loadingErrorOverlayDataType.observe(viewLifecycleOwner) {
+		viewModel.loadingErrorOverlayDataType.observeNullable(viewLifecycleOwner) {
 			when (it.state) {
 				LoadingErrorState.LOADING -> {
 					binding.rvSearchAddress.visibility = View.GONE
@@ -552,7 +553,7 @@ class SearchAddressBottomSheet: BaseBottomSheetFragment<BottomSheetSearchAddress
 			}
 		}
 
-		viewModel.shareAddressResponseLd.observe(viewLifecycleOwner) { responsePair ->
+		viewModel.shareAddressResponseLd.observeNullable(viewLifecycleOwner) { responsePair ->
 			responsePair.first.takeIf { it != -1 }?.let {
 				updateShareLoaderState(UpdateLoaderButtonData(false, snippetId = it.toString()))
 			}

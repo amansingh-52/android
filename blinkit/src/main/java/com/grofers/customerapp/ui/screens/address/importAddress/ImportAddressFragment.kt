@@ -27,6 +27,7 @@ import com.grofers.customerapp.common.CommonLib
 import com.grofers.customerapp.common.EventConstants
 import com.grofers.customerapp.databinding.FragmentImportAddressBinding
 import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.lifecycle.observeNullable
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
 import com.zomato.ui.atomiclib.annotations.ButtonType
@@ -67,7 +68,7 @@ class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>()
 	}
 
 	private fun setObservers() {
-		viewModel.loadingErrorOverlayDataType.observe(viewLifecycleOwner) {
+		viewModel.loadingErrorOverlayDataType.observeNullable(viewLifecycleOwner) {
 			binding.loadingErrorOverlay.apply {
 				when (it.state) {
 					LoadingErrorState.NONE -> {
@@ -85,7 +86,7 @@ class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>()
 			}
 		}
 
-		viewModel.responseLd.observe(viewLifecycleOwner) {
+		viewModel.responseLd.observeNullable(viewLifecycleOwner) {
 
 			setButton(ButtonData().apply {
 				text = getCtaText(it.addresses?.size ?: 0)
@@ -106,7 +107,7 @@ class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>()
 
 		}
 
-		viewModel.importAddressResponseLd.observe(viewLifecycleOwner) {
+		viewModel.importAddressResponseLd.observeNullable(viewLifecycleOwner) {
 			if (it.success == false) {
 				it.message?.let {
 					showToast(it)
@@ -126,7 +127,7 @@ class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>()
 			}
 		}
 
-		viewModel.showSubmitLoaderLd.observe(viewLifecycleOwner) {
+		viewModel.showSubmitLoaderLd.observeNullable(viewLifecycleOwner) {
 			if (it) {
 				binding.saveAddress.isClickable = false
 				binding.saveAddress.showLoader(true)
@@ -136,7 +137,7 @@ class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>()
 			}
 		}
 
-		viewModel.submitErrorThrowableLd.observe(viewLifecycleOwner) {
+		viewModel.submitErrorThrowableLd.observeNullable(viewLifecycleOwner) {
 			Timber.e(it)
 			when (it) {
 				is IOException -> {
@@ -157,7 +158,7 @@ class ImportAddressFragment: BaseToolbarFragment<FragmentImportAddressBinding>()
 			}
 		}
 
-		viewModel.importedAddressesMapLd.observe(viewLifecycleOwner) {
+		viewModel.importedAddressesMapLd.observeNullable(viewLifecycleOwner) {
 			if (it.isEmpty()) {
 				binding.saveAddress.button?.setButtonColorData(
 					ColorData(
