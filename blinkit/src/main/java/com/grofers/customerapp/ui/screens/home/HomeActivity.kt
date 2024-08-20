@@ -959,6 +959,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		val response = primaryCallSuccessData.response
 		val configState = primaryCallSuccessData.fetchConfigState
 
+		BlinkitCommonsKitInit.initClaritySdk()
 		updateAutoSelectedAddress(response)
 		checkAndShowSearchAddressBottomSheet(configState, response.nearestAddresses)
 		setupFeedOrRefreshApp(configState)

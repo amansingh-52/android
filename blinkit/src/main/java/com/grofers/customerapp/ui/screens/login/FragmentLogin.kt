@@ -37,6 +37,7 @@ import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeChipSnippet.ChipBackgroundData
 import com.blinkit.blinkitCommonsKit.ui.snippets.typeChipSnippet.ChipSnippetData
 import com.blinkit.blinkitCommonsKit.utils.Alignment
@@ -262,6 +263,7 @@ class FragmentLogin: BaseFragment<BFragmentLoginBinding>(), View.OnClickListener
 
 	private fun setupView() {
 		getZToken()
+		BlinkitCommonsKitInit.claritySdkHandler?.maskView(binding.zomatoLoginCard.titleText)
 		clipView(binding.clPhone.continueButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base), 0)
 		clipView(binding.clPhone.loginButton, ResourceUtils.getDimension(R.dimen.sushi_spacing_base), 0)
 
