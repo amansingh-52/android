@@ -1,14 +1,10 @@
 {
-	"branch_cut_time": "Wednesday at 9 PM",
+	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Zomato BOM update",
-			"Integration of Microsoft Clarity SDK",
-			"Android Vitals Monitoring",
-			"Transition Bitmap optimisation"
+			"Android Vitals Monitoring"
 		],
 		"FEED": [
-			"Aspiration PDP transition"
 		],
 		"PLP": [
 			"Horizontal Aspiration Card"
@@ -25,8 +21,8 @@
 		"PAAS": [
 		],
 		"OTHER": [
-			"Remove Product State Dependency from Product card",
-			"Product card image scaling"
+			"ImageHeader and ImageLiteHeader As Seperate SnippetTypes",
+			"Remove ProductId from IdentificationData Model"
 		]
 	}
 }
