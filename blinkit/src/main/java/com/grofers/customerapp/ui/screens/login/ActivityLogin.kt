@@ -21,7 +21,7 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.FragmentStackMethod.REPLAC
 import com.blinkit.blinkitCommonsKit.utils.extensions.enumValueOrNull
 import com.blinkit.blinkitCommonsKit.utils.extensions.getQueryParams
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
-import com.blinkit.crashmonitoring.CrashMonitoring
+import com.blinkit.monitoring.Monitoring
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -61,7 +61,6 @@ import com.grofers.quickdelivery.init.QuickDeliveryLib
 import com.grofers.quickdelivery.service.store.appsFlyer.actions.AppsFlyerDeeplinkAction
 import com.zomato.chatsdk.chatuikit.helpers.hideKeyboard
 import com.zomato.commons.helpers.ResourceUtils
-import com.zomato.lifecycle.observeNullable
 import dagger.hilt.android.AndroidEntryPoint
 
 /**
@@ -184,7 +183,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 		call = false
 		callCount++
 		phone?.let { loginVM.verifyUser(it, countryCode.orEmpty())}
-		loginVM.verifyUserLd.observeNullable(this) { verification: Verification ->
+		loginVM.verifyUserLd.observe(this) { verification: Verification ->
 			if (verification.isVerified) {
 				saveUserDataInSharedPreferences(verification)
 				if (!TextUtils.isEmpty(verification.message)) {
@@ -218,7 +217,7 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 		)
 		verification.user?.walletId?.let { putLongNow(CommonLib.SharedPrefsKeys.WALLET_ID, it) }
 		verification.user?.id?.toString()?.let {
-			CrashMonitoring.FIREBASE.setUserId(it)
+			Monitoring.CRASH.FIREBASE.setUserId(it)
 			Analytics.FIREBASE.setUserId(it)
 			BlinkitCommonsKitInit.claritySdkHandler?.setUserId(it)
 		}

@@ -50,7 +50,6 @@ import com.grofers.customerapp.ui.screens.login.models.Verification
 import com.grofers.quickdelivery.base.ViewModelProviderFactory
 import com.grofers.quickdelivery.base.tracking.Constants
 import com.zomato.commons.helpers.ResourceUtils
-import com.zomato.lifecycle.observeNullable
 import com.zomato.sushilib.utils.theme.ResourceThemeResolver
 import timber.log.Timber
 import java.util.regex.Pattern
@@ -93,14 +92,14 @@ class FragmentCompleteRegistration: BaseToolbarFragment<FragmentCompleteregBindi
 	}
 
 	fun setObserver() {
-		loginVM?.verifyOtpLd?.observeNullable(viewLifecycleOwner) { responseBody: Verification ->
+		loginVM?.verifyOtpLd?.observe(viewLifecycleOwner) { responseBody: Verification ->
 			verifyPhoneCallback?.onSuccessResponse(responseBody, EventConstants.Key.Login.OTP)
 			if (!CommonLib.isUserVerifiedByServer(responseBody)) {
 				binding.tvToastMessage.visibility = View.VISIBLE
 				binding.tvToastMessage.text = responseBody.message
 			}
 		}
-		loginVM?.requestOtpLd?.observeNullable(viewLifecycleOwner) { (_, _, message1, isSuccess, isSmsSent, _) ->
+		loginVM?.requestOtpLd?.observe(viewLifecycleOwner) { (_, _, message1, isSuccess, isSmsSent, _) ->
 			if (isSuccess) {
 				message1?.let {
 					showToast(it)

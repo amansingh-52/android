@@ -8,7 +8,7 @@
         errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/grofers/customerapp/ui/screens/address/map/MapFragment.kt"
-            line="229"
+            line="234"
             column="4"/>
     </issue>
 
@@ -19,7 +19,7 @@
         errorLine2="       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/grofers/customerapp/ui/screens/address/map/MapFragment.kt"
-            line="601"
+            line="619"
             column="8"/>
     </issue>
 
@@ -129,7 +129,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/commonWidgetizedUiKit/ui/view/dialog/bottomsheet/behavior/CwBottomSheetBehavior.java"
-            line="1247"
+            line="1301"
             column="5"/>
     </issue>
 
@@ -140,7 +140,7 @@
         errorLine2="    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/commonWidgetizedUiKit/ui/view/dialog/bottomsheet/behavior/CwBottomSheetBehavior.java"
-            line="1258"
+            line="1312"
             column="5"/>
     </issue>
 
@@ -371,7 +371,7 @@
         errorLine2="                                                 ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/customviews/qdzviewpagerv2/BViewPager.kt"
-            line="277"
+            line="292"
             column="50"/>
     </issue>
 
@@ -382,7 +382,7 @@
         errorLine2="                                                 ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/customviews/qdzviewpagerv2/BViewPager.kt"
-            line="277"
+            line="292"
             column="50"/>
     </issue>
 
@@ -393,7 +393,7 @@
         errorLine2="                                                 ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/customviews/qdzviewpagerv2/BViewPager.kt"
-            line="277"
+            line="292"
             column="50"/>
     </issue>
 
@@ -404,7 +404,7 @@
         errorLine2="                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/customviews/qdzviewpagerv2/BViewPager.kt"
-            line="308"
+            line="324"
             column="74"/>
     </issue>
 
@@ -415,7 +415,7 @@
         errorLine2="                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/customviews/qdzviewpagerv2/BViewPager.kt"
-            line="308"
+            line="324"
             column="74"/>
     </issue>
 
@@ -426,7 +426,7 @@
         errorLine2="                                                                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/customviews/qdzviewpagerv2/BViewPager.kt"
-            line="308"
+            line="324"
             column="74"/>
     </issue>
 
@@ -448,7 +448,7 @@
         errorLine2="                                ~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/base/data/CrystalJsonDeserializer.kt"
-            line="150"
+            line="152"
             column="33"/>
     </issue>
 
@@ -459,7 +459,7 @@
         errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/grofers/customerapp/ui/screens/login/FragmentCompleteRegistration.kt"
-            line="347"
+            line="352"
             column="37"/>
     </issue>
 
@@ -470,7 +470,7 @@
         errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/grofers/customerapp/ui/screens/login/FragmentCompleteRegistration.kt"
-            line="347"
+            line="352"
             column="37"/>
     </issue>
 
@@ -541,7 +541,7 @@
             message="Duplicate id @+id/login_button_image, defined or included multiple times in layout/b_fragment_login.xml: [layout/b_fragment_login.xml => layout/login_phone_layout.xml defines @+id/login_button_image, layout/b_fragment_login.xml => layout/zomato_login_card_layout.xml defines @+id/login_button_image]"/>
         <location
             file="src/main/res/layout/login_phone_layout.xml"
-            line="168"
+            line="183"
             column="4"
             message="Defined here, included via layout/b_fragment_login.xml => layout/login_phone_layout.xml defines @+id/login_button_image"/>
         <location
@@ -563,7 +563,7 @@
             message="Duplicate id @+id/login_button_text, defined or included multiple times in layout/b_fragment_login.xml: [layout/b_fragment_login.xml => layout/login_phone_layout.xml defines @+id/login_button_text, layout/b_fragment_login.xml => layout/zomato_login_card_layout.xml defines @+id/login_button_text]"/>
         <location
             file="src/main/res/layout/login_phone_layout.xml"
-            line="153"
+            line="168"
             column="4"
             message="Defined here, included via layout/b_fragment_login.xml => layout/login_phone_layout.xml defines @+id/login_button_text"/>
         <location
@@ -585,7 +585,7 @@
             message="Duplicate id @+id/pb_login_button, defined or included multiple times in layout/b_fragment_login.xml: [layout/b_fragment_login.xml => layout/login_phone_layout.xml defines @+id/pb_login_button, layout/b_fragment_login.xml => layout/zomato_login_card_layout.xml defines @+id/pb_login_button]"/>
         <location
             file="src/main/res/layout/login_phone_layout.xml"
-            line="125"
+            line="140"
             column="3"
             message="Defined here, included via layout/b_fragment_login.xml => layout/login_phone_layout.xml defines @+id/pb_login_button"/>
         <location
@@ -646,7 +646,7 @@
         errorLine2=" ^">
         <location
             file="src/main/res/layout/qd_layout_image_preview_snippet.xml"
-            line="161"
+            line="215"
             column="2"
             message="Duplicate id @+id/title, defined or included multiple times in layout/qd_layout_image_preview_snippet.xml: [layout/qd_layout_image_preview_snippet.xml => layout/qd_print_settings_card.xml defines @+id/title, layout/qd_layout_image_preview_snippet.xml => layout/image_text_right_button.xml defines @+id/title]"/>
         <location
@@ -668,17 +668,17 @@
         errorLine2=" ^">
         <location
             file="src/main/res/layout/qd_layout_image_preview_snippet.xml"
-            line="281"
+            line="366"
             column="2"
             message="Duplicate id @+id/image, defined or included multiple times in layout/qd_layout_image_preview_snippet.xml: [layout/qd_layout_image_preview_snippet.xml defines @+id/image, layout/qd_layout_image_preview_snippet.xml => layout/qd_print_selection.xml defines @+id/image, layout/qd_layout_image_preview_snippet.xml => layout/image_text_right_button.xml defines @+id/image]"/>
         <location
             file="src/main/res/layout/qd_layout_image_preview_snippet.xml"
-            line="65"
+            line="106"
             column="3"
             message="Defined here"/>
         <location
             file="src/main/res/layout/qd_print_selection.xml"
-            line="46"
+            line="31"
             column="3"
             message="Defined here, included via layout/qd_layout_image_preview_snippet.xml => layout/qd_print_selection.xml defines @+id/image"/>
         <location
@@ -690,22 +690,44 @@
 
     <issue
         id="DuplicateIncludedIds"
+        message="Duplicate id @+id/polaroid_frame, defined or included multiple times in layout/qd_layout_image_preview_snippet.xml: [layout/qd_layout_image_preview_snippet.xml defines @+id/polaroid_frame, layout/qd_layout_image_preview_snippet.xml => layout/qd_print_selection.xml defines @+id/polaroid_frame]"
+        errorLine1=" &lt;include"
+        errorLine2=" ^">
+        <location
+            file="src/main/res/layout/qd_layout_image_preview_snippet.xml"
+            line="366"
+            column="2"
+            message="Duplicate id @+id/polaroid_frame, defined or included multiple times in layout/qd_layout_image_preview_snippet.xml: [layout/qd_layout_image_preview_snippet.xml defines @+id/polaroid_frame, layout/qd_layout_image_preview_snippet.xml => layout/qd_print_selection.xml defines @+id/polaroid_frame]"/>
+        <location
+            file="src/main/res/layout/qd_layout_image_preview_snippet.xml"
+            line="64"
+            column="3"
+            message="Defined here"/>
+        <location
+            file="src/main/res/layout/qd_print_selection.xml"
+            line="49"
+            column="3"
+            message="Defined here, included via layout/qd_layout_image_preview_snippet.xml => layout/qd_print_selection.xml defines @+id/polaroid_frame"/>
+    </issue>
+
+    <issue
+        id="DuplicateIncludedIds"
         message="Duplicate id @+id/image, defined or included multiple times in layout/qd_layout_image_preview_snippet.xml: [layout/qd_layout_image_preview_snippet.xml defines @+id/image, layout/qd_layout_image_preview_snippet.xml => layout/qd_print_selection.xml defines @+id/image, layout/qd_layout_image_preview_snippet.xml => layout/image_text_right_button.xml defines @+id/image]"
         errorLine1=" &lt;include"
         errorLine2=" ^">
         <location
             file="src/main/res/layout/qd_layout_image_preview_snippet.xml"
-            line="295"
+            line="380"
             column="2"
             message="Duplicate id @+id/image, defined or included multiple times in layout/qd_layout_image_preview_snippet.xml: [layout/qd_layout_image_preview_snippet.xml defines @+id/image, layout/qd_layout_image_preview_snippet.xml => layout/qd_print_selection.xml defines @+id/image, layout/qd_layout_image_preview_snippet.xml => layout/image_text_right_button.xml defines @+id/image]"/>
         <location
             file="src/main/res/layout/qd_layout_image_preview_snippet.xml"
-            line="65"
+            line="106"
             column="3"
             message="Defined here"/>
         <location
             file="src/main/res/layout/qd_print_selection.xml"
-            line="46"
+            line="31"
             column="3"
             message="Defined here, included via layout/qd_layout_image_preview_snippet.xml => layout/qd_print_selection.xml defines @+id/image"/>
         <location
@@ -832,7 +854,7 @@
         errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/utils/CommonUtils.kt"
-            line="97"
+            line="99"
             column="20"/>
     </issue>
 
@@ -898,7 +920,7 @@
         errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/snippets/tabSnippetType3/TabSnippetType3.kt"
-            line="52"
+            line="53"
             column="21"/>
     </issue>
 
@@ -909,7 +931,7 @@
         errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/snippets/tabSnippetType3/TabSnippetType3.kt"
-            line="52"
+            line="53"
             column="21"/>
     </issue>
 
@@ -920,7 +942,7 @@
         errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/snippets/tabSnippetType3/TabSnippetType3.kt"
-            line="52"
+            line="53"
             column="21"/>
     </issue>
 
@@ -931,7 +953,7 @@
         errorLine2="                    ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/snippets/tabSnippetType3/TabSnippetType3.kt"
-            line="52"
+            line="53"
             column="21"/>
     </issue>
 
@@ -942,7 +964,7 @@
         errorLine2="                                    ~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/utils/extensions/ViewExtensions.kt"
-            line="1326"
+            line="1350"
             column="37"/>
     </issue>
 
@@ -1093,11 +1115,11 @@
         errorLine2="~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/base/data/CrystalJsonDeserializer.kt"
-            line="280"
+            line="283"
             column="1"/>
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/base/data/CrystalJsonDeserializer.kt"
-            line="150"
+            line="152"
             column="1"
             message="Previous line indentation here"/>
     </issue>
@@ -1109,11 +1131,11 @@
         errorLine2="~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/snippets/containers/snippets/vertical/VerticalContainerView.kt"
-            line="129"
+            line="131"
             column="1"/>
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/snippets/containers/snippets/vertical/VerticalContainerView.kt"
-            line="121"
+            line="123"
             column="1"
             message="Previous line indentation here"/>
     </issue>
@@ -1125,11 +1147,11 @@
         errorLine2="~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/snippets/containers/snippets/vertical/VerticalContainerView.kt"
-            line="135"
+            line="137"
             column="1"/>
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/snippets/containers/snippets/vertical/VerticalContainerView.kt"
-            line="116"
+            line="118"
             column="1"
             message="Previous line indentation here"/>
     </issue>
@@ -1736,6 +1758,28 @@
     <issue
         id="UnusedAttribute"
         message="Attribute `outlineAmbientShadowColor` is only used in API level 28 and higher (current min is 21)"
+        errorLine1="   android:outlineAmbientShadowColor=&quot;@color/color_transparent&quot;"
+        errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/qd_item_aspect_ratio.xml"
+            line="92"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `outlineSpotShadowColor` is only used in API level 28 and higher (current min is 21)"
+        errorLine1="   android:outlineSpotShadowColor=&quot;@color/color_transparent&quot;"
+        errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/qd_item_aspect_ratio.xml"
+            line="93"
+            column="4"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `outlineAmbientShadowColor` is only used in API level 28 and higher (current min is 21)"
         errorLine1="  android:outlineAmbientShadowColor=&quot;@color/color_transparent&quot;"
         errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
@@ -1762,7 +1806,7 @@
         errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/qd_layout_image_preview_snippet.xml"
-            line="70"
+            line="97"
             column="3"/>
     </issue>
 
@@ -1773,7 +1817,29 @@
         errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/qd_layout_image_preview_snippet.xml"
-            line="71"
+            line="98"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `outlineAmbientShadowColor` is only used in API level 28 and higher (current min is 21)"
+        errorLine1="  android:outlineAmbientShadowColor=&quot;@color/color_transparent&quot;"
+        errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/qd_layout_image_preview_snippet.xml"
+            line="111"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `outlineSpotShadowColor` is only used in API level 28 and higher (current min is 21)"
+        errorLine1="  android:outlineSpotShadowColor=&quot;@color/color_transparent&quot;"
+        errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/qd_layout_image_preview_snippet.xml"
+            line="112"
             column="3"/>
     </issue>
 
@@ -1807,6 +1873,28 @@
         <location
             file="src/main/res/layout/qd_print_image_upload.xml"
             line="16"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `outlineAmbientShadowColor` is only used in API level 28 and higher (current min is 21)"
+        errorLine1="  android:outlineAmbientShadowColor=&quot;@color/color_transparent&quot;"
+        errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/qd_print_selection.xml"
+            line="37"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="UnusedAttribute"
+        message="Attribute `outlineSpotShadowColor` is only used in API level 28 and higher (current min is 21)"
+        errorLine1="  android:outlineSpotShadowColor=&quot;@color/color_transparent&quot;"
+        errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/qd_print_selection.xml"
+            line="38"
             column="3"/>
     </issue>
 
@@ -1872,7 +1960,7 @@
         errorLine2="                                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/customviews/bmediaview/BMediaView.kt"
-            line="148"
+            line="147"
             column="59"/>
     </issue>
 
@@ -1883,7 +1971,7 @@
         errorLine2="                                                                                                      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/customviews/bmediaview/BMediaView.kt"
-            line="148"
+            line="147"
             column="103"/>
     </issue>
 
@@ -2000,6 +2088,17 @@
     <issue
         id="InflateParams"
         message="Avoid passing `null` as the view root (needed to resolve layout parameters on the inflated layout&apos;s root element)"
+        errorLine1="  LayoutInflater.from(context).inflate(R.layout.image_animation_view, null).also {"
+        errorLine2="                                                                      ~~~~">
+        <location
+            file="src/main/java/com/blinkit/blinkitCommonsKit/ui/customviews/feedbackRatingBar/FeedbackRatingBar.kt"
+            line="32"
+            column="71"/>
+    </issue>
+
+    <issue
+        id="InflateParams"
+        message="Avoid passing `null` as the view root (needed to resolve layout parameters on the inflated layout&apos;s root element)"
         errorLine1="  val viewAvatar = LayoutInflater.from(context.getActivity()).inflate(R.layout.layout_image_or_animation, null)"
         errorLine2="                                                                                                          ~~~~">
         <location
@@ -2059,7 +2158,7 @@
         errorLine2="                                                          ~~~~">
         <location
             file="src/main/java/com/grofers/customerapp/ui/screens/address/map/MapFragment.kt"
-            line="946"
+            line="964"
             column="59"/>
     </issue>
 
@@ -2752,7 +2851,7 @@
         errorLine2="                                      ~~~~~~~~~~">
         <location
             file="src/main/java/com/grofers/quickdelivery/ui/screens/stories/BStoryType1Fragment.kt"
-            line="222"
+            line="285"
             column="39"/>
     </issue>
 
@@ -2800,7 +2899,7 @@
             column="5"/>
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="74"
+            line="76"
             column="2"
             message="This dp dimension is used as a text size"/>
     </issue>
@@ -2823,11 +2922,11 @@
         errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/login_phone_layout.xml"
-            line="84"
+            line="99"
             column="4"/>
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="74"
+            line="76"
             column="2"
             message="This dp dimension is used as a text size"/>
     </issue>
@@ -2839,7 +2938,7 @@
         errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/login_phone_layout.xml"
-            line="160"
+            line="175"
             column="4"/>
     </issue>
 
@@ -2865,7 +2964,7 @@
             column="3"/>
         <location
             file="src/main/res/values/dimens.xml"
-            line="156"
+            line="158"
             column="36"
             message="This dp dimension is used as a text size"/>
     </issue>
@@ -3256,7 +3355,7 @@
         errorLine2="                                     ~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/utils/CommonUtils.kt"
-            line="97"
+            line="99"
             column="38"/>
     </issue>
 
@@ -3294,13 +3393,46 @@
     </issue>
 
     <issue
+        id="UseCompatLoadingForDrawables"
+        message="Use `ResourcesCompat.getDrawable()`"
+        errorLine1=" private val outlineStar: Drawable = resources.getDrawable(R.drawable.feedback_rating_star_filled)"
+        errorLine2="                                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/blinkit/blinkitCommonsKit/ui/customviews/feedbackRatingBar/FeedbackRatingBar.kt"
+            line="37"
+            column="38"/>
+    </issue>
+
+    <issue
+        id="UseCompatLoadingForDrawables"
+        message="Use `ResourcesCompat.getDrawable()`"
+        errorLine1=" private val outlineStarFilled: Drawable = resources.getDrawable(R.drawable.feedback_rating_star_filled)"
+        errorLine2="                                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/blinkit/blinkitCommonsKit/ui/customviews/feedbackRatingBar/FeedbackRatingBar.kt"
+            line="38"
+            column="44"/>
+    </issue>
+
+    <issue
+        id="UseCompatLoadingForDrawables"
+        message="Use `ResourcesCompat.getDrawable()`"
+        errorLine1=" private val filledStar: Drawable = resources.getDrawable(R.drawable.feedback_rating_star)"
+        errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/blinkit/blinkitCommonsKit/ui/customviews/feedbackRatingBar/FeedbackRatingBar.kt"
+            line="39"
+            column="37"/>
+    </issue>
+
+    <issue
         id="BinaryOperationInTimber"
         message="Replace String concatenation with Timber&apos;s string formatting"
         errorLine1="   Timber.tag(TAG).w(&quot;Cannot set state: &quot; + state);"
         errorLine2="                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/commonWidgetizedUiKit/ui/view/dialog/bottomsheet/behavior/CwBottomSheetBehavior.java"
-            line="1366"
+            line="1420"
             column="22"/>
     </issue>
 
@@ -3355,7 +3487,7 @@
         errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/grofers/quickdelivery/common/custom/crop/aspectratioHelper/AspectRatioListAdapter.kt"
-            line="22"
+            line="23"
             column="3"/>
     </issue>
 
@@ -3443,7 +3575,7 @@
         errorLine2=" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/customviews/BTabLayout.java"
-            line="1816"
+            line="1871"
             column="2"/>
     </issue>
 
@@ -3454,7 +3586,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/customviews/BTabLayout.java"
-            line="2591"
+            line="2669"
             column="9"/>
     </issue>
 
@@ -3465,7 +3597,7 @@
         errorLine2="                              ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/customviews/BTabLayout.java"
-            line="2662"
+            line="2740"
             column="31"/>
     </issue>
 
@@ -3476,7 +3608,7 @@
         errorLine2="       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/customviews/BTabLayout.java"
-            line="3103"
+            line="3181"
             column="8"/>
     </issue>
 
@@ -3542,7 +3674,7 @@
         errorLine2="      ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/commonWidgetizedUiKit/ui/view/dialog/bottomsheet/behavior/CwBottomSheetBehavior.java"
-            line="391"
+            line="406"
             column="7"/>
     </issue>
 
@@ -3553,7 +3685,7 @@
         errorLine2="       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/commonWidgetizedUiKit/ui/view/dialog/bottomsheet/behavior/CwBottomSheetBehavior.java"
-            line="2187"
+            line="2248"
             column="8"/>
     </issue>
 
@@ -3564,7 +3696,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/commonWidgetizedUiKit/ui/view/dialog/bottomsheet/behavior/CwBottomSheetBehavior.java"
-            line="2204"
+            line="2265"
             column="9"/>
     </issue>
 
@@ -4653,7 +4785,7 @@
         errorLine2=" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/fragment_non_service_view.xml"
-            line="7"
+            line="6"
             column="2"/>
     </issue>
 
@@ -5060,6 +5192,17 @@
         errorLine2=" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/qd_layout_image_text_snippet_type_vertical_selectable_2.xml"
+            line="7"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="Overdraw"
+        message="Possible overdraw: Root element paints background `@color/color_transparent` with a theme that also paints a background (inferred theme is `@android:style/Theme.Holo`)"
+        errorLine1=" android:background=&quot;@color/color_transparent&quot;"
+        errorLine2=" ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/layout/qd_layout_product_card_aspiration_v2.xml"
             line="7"
             column="2"/>
     </issue>
@@ -5495,6 +5638,17 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.color.sushi_red_800` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_red_800&quot;>#7D1B23&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="24"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.color.GBL7` appears to be unused"
         errorLine1=" &lt;color name=&quot;GBL7&quot;>#eaeaeaea&lt;/color>"
         errorLine2="        ~~~~~~~~~~~">
@@ -5511,6 +5665,17 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/colors.xml"
+            line="25"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_red_900` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_red_900&quot;>#4F191E&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
             line="25"
             column="9"/>
     </issue>
@@ -5814,6 +5979,17 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.color.sushi_blue_300` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_blue_300&quot;>#9CC0FF&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="44"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.color.BLU3` appears to be unused"
         errorLine1=" &lt;color name=&quot;BLU3&quot;>#37a3be&lt;/color>"
         errorLine2="        ~~~~~~~~~~~">
@@ -5847,6 +6023,17 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.color.sushi_blue_600` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_blue_600&quot;>#1155CB&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="47"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.color.BLU6` appears to be unused"
         errorLine1=" &lt;color name=&quot;BLU6&quot;>#6dc0d5&lt;/color>"
         errorLine2="        ~~~~~~~~~~~">
@@ -5858,11 +6045,66 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.color.sushi_blue_700` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_blue_700&quot;>#1148A6&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="48"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_blue_800` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_blue_800&quot;>#0E3272&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="49"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_blue_900` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_blue_900&quot;>#082454&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="50"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_yellow_400` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_yellow_400&quot;>#F8D149&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="56"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.color.GRC2` appears to be unused"
         errorLine1=" &lt;color name=&quot;GRC2&quot;>#666666&lt;/color>"
         errorLine2="        ~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/colors.xml"
+            line="57"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_yellow_500` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_yellow_500&quot;>#F3C117&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
             line="57"
             column="9"/>
     </issue>
@@ -5913,12 +6155,45 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.color.sushi_yellow_800` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_yellow_800&quot;>#A16E17&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="60"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.color.GRC4` appears to be unused"
         errorLine1=" &lt;color name=&quot;GRC4&quot;>#CCCCCC&lt;/color>"
         errorLine2="        ~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/colors.xml"
             line="61"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_yellow_900` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_yellow_900&quot;>#6B4900&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="61"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_purple_050` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_purple_050&quot;>#FBF8FE&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="63"
             column="9"/>
     </issue>
 
@@ -5946,6 +6221,72 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.color.sushi_purple_300` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_purple_300&quot;>#B89DF0&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="66"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_purple_400` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_purple_400&quot;>#8D68D6&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="67"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_purple_500` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_purple_500&quot;>#6C42C1&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="68"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_purple_700` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_purple_700&quot;>#482889&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="70"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_purple_800` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_purple_800&quot;>#361C6F&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="71"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_purple_900` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_purple_900&quot;>#27134E&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="72"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.color.green_55ac20` appears to be unused"
         errorLine1=" &lt;color name=&quot;green_55ac20&quot;>#55ac20&lt;/color>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~">
@@ -5962,6 +6303,17 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/colors.xml"
+            line="77"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_indigo_300` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_indigo_300&quot;>#717DBA&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
             line="77"
             column="9"/>
     </issue>
@@ -5990,6 +6342,17 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.color.sushi_indigo_400` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_indigo_400&quot;>#3C4886&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="78"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.color.green_73af59` appears to be unused"
         errorLine1=" &lt;color name=&quot;green_73af59&quot;>#73af59&lt;/color>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~">
@@ -6007,6 +6370,50 @@
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/colors.xml"
             line="79"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_indigo_500` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_indigo_500&quot;>#2C3875&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="79"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_indigo_600` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_indigo_600&quot;>#242F64&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="80"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_indigo_700` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_indigo_700&quot;>#1A2456&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="81"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_indigo_900` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_indigo_900&quot;>#060B23&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="83"
             column="9"/>
     </issue>
 
@@ -6034,11 +6441,44 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.color.sushi_brown_100` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_brown_100&quot;>#EBD9D2&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="86"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_brown_200` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_brown_200&quot;>#C49C8E&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="87"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.color.color_green` appears to be unused"
         errorLine1=" &lt;color name=&quot;color_green&quot;>#289F2B&lt;/color>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/colors.xml"
+            line="88"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_brown_300` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_brown_300&quot;>#B57962&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
             line="88"
             column="9"/>
     </issue>
@@ -6056,11 +6496,44 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.color.sushi_brown_400` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_brown_400&quot;>#A45C41&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="89"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_brown_500` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_brown_500&quot;>#864129&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="90"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.color.grey_f7f7f7` appears to be unused"
         errorLine1=" &lt;color name=&quot;grey_f7f7f7&quot;>#f7f7f7&lt;/color>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/colors.xml"
+            line="91"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_brown_600` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_brown_600&quot;>#64311E&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
             line="91"
             column="9"/>
     </issue>
@@ -6078,6 +6551,17 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.color.sushi_brown_700` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_brown_700&quot;>#41251B&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="92"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.color.suggestion_background` appears to be unused"
         errorLine1=" &lt;color name=&quot;suggestion_background&quot;>#ECF3FF&lt;/color>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -6089,6 +6573,28 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.color.sushi_brown_800` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_brown_800&quot;>#341B12&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="93"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_brown_900` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_brown_900&quot;>#29120A&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="94"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.color.green_EBFEE2` appears to be unused"
         errorLine1=" &lt;color name=&quot;green_EBFEE2&quot;>#EBFEE2&lt;/color>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~">
@@ -6105,6 +6611,17 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/colors.xml"
+            line="96"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_cider_050` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_cider_050&quot;>#FFFBF7&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
             line="96"
             column="9"/>
     </issue>
@@ -6155,6 +6672,17 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.color.sushi_cider_200` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_cider_200&quot;>#F5D7A7&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="98"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.color.green_37bea6` appears to be unused"
         errorLine1=" &lt;color name=&quot;green_37bea6&quot;>#37bea6&lt;/color>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~">
@@ -6171,6 +6699,17 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/colors.xml"
+            line="99"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_cider_300` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_cider_300&quot;>#E4B96E&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
             line="99"
             column="9"/>
     </issue>
@@ -6199,6 +6738,17 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.color.sushi_cider_400` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_cider_400&quot;>#D1A44D&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="100"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.color.green_51aa1b` appears to be unused"
         errorLine1=" &lt;color name=&quot;green_51aa1b&quot;>#51aa1b&lt;/color>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~">
@@ -6216,6 +6766,259 @@
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/colors.xml"
             line="101"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_cider_800` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_cider_800&quot;>#68440F&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="104"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_cider_900` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_cider_900&quot;>#492E06&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="105"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_teal_200` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_teal_200&quot;>#B6DEE0&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="109"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_teal_300` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_teal_300&quot;>#7ACDCD&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="110"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_teal_400` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_teal_400&quot;>#12A2AB&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="111"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_teal_600` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_teal_600&quot;>#0A757C&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="113"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_teal_700` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_teal_700&quot;>#0A6166&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="114"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_teal_800` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_teal_800&quot;>#034F50&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="115"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_teal_900` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_teal_900&quot;>#003331&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="116"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_orange_050` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_orange_050&quot;>#FEFCF9&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="118"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_orange_100` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_orange_100&quot;>#FFF1E6&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="119"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_orange_200` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_orange_200&quot;>#F9D0A9&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="120"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_orange_300` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_orange_300&quot;>#F4A266&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="121"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_orange_400` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_orange_400&quot;>#ED8449&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="122"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_orange_600` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_orange_600&quot;>#CE501A&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="124"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_orange_700` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_orange_700&quot;>#B53B12&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="125"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_orange_800` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_orange_800&quot;>#802C10&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="126"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_orange_900` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_orange_900&quot;>#661A00&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="127"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_pink_050` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_pink_050&quot;>#FFF7FA&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="129"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_pink_100` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_pink_100&quot;>#FFEDF3&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="130"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_pink_200` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_pink_200&quot;>#FFD8E5&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="131"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_pink_300` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_pink_300&quot;>#FFADC9&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="132"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_pink_400` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_pink_400&quot;>#FF6E9E&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="133"
             column="9"/>
     </issue>
 
@@ -6226,6 +7029,17 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/colors.xml"
+            line="134"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_pink_500` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_pink_500&quot;>#EB447C&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
             line="134"
             column="9"/>
     </issue>
@@ -6243,6 +7057,28 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.color.sushi_pink_600` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_pink_600&quot;>#D92662&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="135"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_pink_700` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_pink_700&quot;>#C2134E&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="136"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.color.aspirational_card_eta_bg_color` appears to be unused"
         errorLine1=" &lt;color name=&quot;aspirational_card_eta_bg_color&quot;>#4C000000&lt;/color>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -6265,12 +7101,45 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.color.sushi_pink_800` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_pink_800&quot;>#770229&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="137"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.color.color_white_trans_eighty` appears to be unused"
         errorLine1=" &lt;color name=&quot;color_white_trans_eighty&quot;>#ccffffff&lt;/color>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/colors.xml"
             line="138"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_pink_900` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_pink_900&quot;>#4E041D&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="138"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_lime_050` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_lime_050&quot;>#FCFEEF&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="140"
             column="9"/>
     </issue>
 
@@ -6287,12 +7156,89 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.color.sushi_corn_700` appears to be unused"
-        errorLine1=" &lt;color name=&quot;sushi_corn_700&quot;>#F6EFD5&lt;/color>"
+        message="The resource `R.color.sushi_lime_100` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_lime_100&quot;>#F4FECD&lt;/color>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/colors.xml"
-            line="149"
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="141"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_lime_200` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_lime_200&quot;>#E4F6A6&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="142"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_lime_300` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_lime_300&quot;>#D2EF7F&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="143"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_lime_400` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_lime_400&quot;>#BBD959&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="144"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_lime_500` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_lime_500&quot;>#A0BF3A&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="145"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_lime_600` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_lime_600&quot;>#85A437&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="146"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_lime_700` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_lime_700&quot;>#63842E&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="147"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_lime_800` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_lime_800&quot;>#486827&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="148"
             column="9"/>
     </issue>
 
@@ -6303,7 +7249,29 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/colors.xml"
-            line="150"
+            line="148"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_lime_900` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_lime_900&quot;>#304B01&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="149"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_corn_050` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_corn_050&quot;>#FFFCEB&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="151"
             column="9"/>
     </issue>
 
@@ -6314,7 +7282,425 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/colors.xml"
+            line="152"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_corn_100` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_corn_100&quot;>#FFF6C2&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="152"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_corn_200` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_corn_200&quot;>#FFF3AB&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="153"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_corn_300` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_corn_300&quot;>#FFF099&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="154"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_corn_400` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_corn_400&quot;>#FFEC89&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
             line="155"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_corn_500` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_corn_500&quot;>#FFEA7A&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="156"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_corn_600` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_corn_600&quot;>#FFE767&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="157"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_corn_700` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_corn_700&quot;>#F6EFD5&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="158"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_corn_800` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_corn_800&quot;>#DDBC09&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="159"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_avacado_050` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_avacado_050&quot;>#ECFFEC&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="162"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_avacado_100` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_avacado_100&quot;>#C5F8B9&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="163"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_avacado_200` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_avacado_200&quot;>#A0E388&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="164"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_avacado_300` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_avacado_300&quot;>#78D470&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="165"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_avacado_400` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_avacado_400&quot;>#3AC050&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="166"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_avacado_500` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_avacado_500&quot;>#20B038&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="167"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_avacado_600` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_avacado_600&quot;>#129E29&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="168"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_avacado_800` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_avacado_800&quot;>#116D1F&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="170"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_avacado_900` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_avacado_900&quot;>#064711&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="171"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_gold_050` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_gold_050&quot;>#FFFEFC&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="173"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_gold_100` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_gold_100&quot;>#FEF3E0&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="174"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_gold_200` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_gold_200&quot;>#FFEAC4&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="175"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_gold_300` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_gold_300&quot;>#E9C789&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="176"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_gold_400` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_gold_400&quot;>#E5C384&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="177"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_gold_500` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_gold_500&quot;>#E6B966&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="178"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_gold_600` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_gold_600&quot;>#B58E48&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="179"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_gold_700` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_gold_700&quot;>#996F25&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="180"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_gold_800` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_gold_800&quot;>#976D23&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="181"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_gold_900` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_gold_900&quot;>#8C6115&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="182"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_night_100` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_night_100&quot;>#0C0E11&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="184"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_onion_050` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_onion_050&quot;>#FCF7FC&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="186"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_onion_100` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_onion_100&quot;>#F8ECF7&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="187"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_onion_200` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_onion_200&quot;>#E7B1E1&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="188"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_onion_300` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_onion_300&quot;>#D57BCC&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="189"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_onion_400` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_onion_400&quot;>#C954BD&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="190"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_onion_500` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_onion_500&quot;>#B82EA5&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="191"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_onion_600` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_onion_600&quot;>#9E1A8C&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="192"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_onion_700` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_onion_700&quot;>#7D1269&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="193"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_onion_800` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_onion_800&quot;>#670F56&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="194"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.color.sushi_onion_900` appears to be unused"
+        errorLine1=" &lt;color name=&quot;sushi_onion_900&quot;>#400B36&lt;/color>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/droid-libs/base/core/src/main/res/values/colors.xml"
+            line="195"
             column="9"/>
     </issue>
 
@@ -6892,6 +8278,28 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.dimen.negative_qd_margin_24` appears to be unused"
+        errorLine1=" &lt;dimen name=&quot;negative_qd_margin_24&quot;>-24dp&lt;/dimen>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
+            line="53"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.dimen.negative_qd_margin_26` appears to be unused"
+        errorLine1=" &lt;dimen name=&quot;negative_qd_margin_26&quot;>-26dp&lt;/dimen>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
+            line="54"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.dimen.qd_margin_78` appears to be unused"
         errorLine1=" &lt;dimen name=&quot;qd_margin_78&quot;>78dp&lt;/dimen>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~">
@@ -6940,8 +8348,8 @@
         errorLine1=" &lt;dimen name=&quot;qd_padding_5&quot;>5dp&lt;/dimen>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~">
         <location
-            file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="64"
+            file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/dimens.xml"
+            line="65"
             column="9"/>
     </issue>
 
@@ -6951,19 +8359,8 @@
         errorLine1=" &lt;dimen name=&quot;qd_padding_5&quot;>5dp&lt;/dimen>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~">
         <location
-            file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/dimens.xml"
-            line="65"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.dimen.qd_padding_9` appears to be unused"
-        errorLine1=" &lt;dimen name=&quot;qd_padding_9&quot;>9dp&lt;/dimen>"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
-        <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="68"
+            line="66"
             column="9"/>
     </issue>
 
@@ -6980,12 +8377,12 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.dimen.qd_padding_14` appears to be unused"
-        errorLine1=" &lt;dimen name=&quot;qd_padding_14&quot;>14dp&lt;/dimen>"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
+        message="The resource `R.dimen.qd_padding_9` appears to be unused"
+        errorLine1=" &lt;dimen name=&quot;qd_padding_9&quot;>9dp&lt;/dimen>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="71"
+            line="70"
             column="9"/>
     </issue>
 
@@ -7013,12 +8410,12 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.dimen.qd_padding_40` appears to be unused"
-        errorLine1=" &lt;dimen name=&quot;qd_padding_40&quot;>40dp&lt;/dimen>"
+        message="The resource `R.dimen.qd_padding_14` appears to be unused"
+        errorLine1=" &lt;dimen name=&quot;qd_padding_14&quot;>14dp&lt;/dimen>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="78"
+            line="73"
             column="9"/>
     </issue>
 
@@ -7035,12 +8432,12 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.dimen.font_size_large` appears to be unused"
-        errorLine1=" &lt;dimen name=&quot;font_size_large&quot;>18sp&lt;/dimen>"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        message="The resource `R.dimen.qd_padding_40` appears to be unused"
+        errorLine1=" &lt;dimen name=&quot;qd_padding_40&quot;>40dp&lt;/dimen>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="91"
+            line="80"
             column="9"/>
     </issue>
 
@@ -7052,6 +8449,17 @@
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/dimens.xml"
             line="91"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.dimen.font_size_large` appears to be unused"
+        errorLine1=" &lt;dimen name=&quot;font_size_large&quot;>18sp&lt;/dimen>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
+            line="93"
             column="9"/>
     </issue>
 
@@ -7073,7 +8481,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="114"
+            line="116"
             column="9"/>
     </issue>
 
@@ -7084,7 +8492,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="115"
+            line="117"
             column="9"/>
     </issue>
 
@@ -7117,7 +8525,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="119"
+            line="121"
             column="9"/>
     </issue>
 
@@ -7139,7 +8547,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="130"
+            line="132"
             column="9"/>
     </issue>
 
@@ -7161,7 +8569,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="144"
+            line="146"
             column="9"/>
     </issue>
 
@@ -7169,28 +8577,6 @@
         id="UnusedResources"
         message="The resource `R.dimen.menu_new_grid_item_image_width` appears to be unused"
         errorLine1=" &lt;dimen name=&quot;menu_new_grid_item_image_width&quot;>80dp&lt;/dimen>"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="146"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.dimen.menu_new_grid_item_image_height` appears to be unused"
-        errorLine1=" &lt;dimen name=&quot;menu_new_grid_item_image_height&quot;>80dp&lt;/dimen>"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="147"
-            column="9"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.dimen.menu_grid_item_image_width_new` appears to be unused"
-        errorLine1=" &lt;dimen name=&quot;menu_grid_item_image_width_new&quot;>120dp&lt;/dimen>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
@@ -7211,8 +8597,8 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.dimen.menu_grid_item_image_height_new` appears to be unused"
-        errorLine1=" &lt;dimen name=&quot;menu_grid_item_image_height_new&quot;>100dp&lt;/dimen>"
+        message="The resource `R.dimen.menu_new_grid_item_image_height` appears to be unused"
+        errorLine1=" &lt;dimen name=&quot;menu_new_grid_item_image_height&quot;>80dp&lt;/dimen>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
@@ -7222,9 +8608,9 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.dimen.expanded_image_menu_item_new` appears to be unused"
-        errorLine1=" &lt;dimen name=&quot;expanded_image_menu_item_new&quot;>148dp&lt;/dimen>"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        message="The resource `R.dimen.menu_grid_item_image_width_new` appears to be unused"
+        errorLine1=" &lt;dimen name=&quot;menu_grid_item_image_width_new&quot;>120dp&lt;/dimen>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
             line="150"
@@ -7244,9 +8630,9 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.dimen.expanded_image_menu_item` appears to be unused"
-        errorLine1=" &lt;dimen name=&quot;expanded_image_menu_item&quot;>180dp&lt;/dimen>"
-        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        message="The resource `R.dimen.menu_grid_item_image_height_new` appears to be unused"
+        errorLine1=" &lt;dimen name=&quot;menu_grid_item_image_height_new&quot;>100dp&lt;/dimen>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
             line="151"
@@ -7266,12 +8652,34 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.dimen.expanded_image_menu_item_new` appears to be unused"
+        errorLine1=" &lt;dimen name=&quot;expanded_image_menu_item_new&quot;>148dp&lt;/dimen>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
+            line="152"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.dimen.menu_grid_item_image_width_new` appears to be unused"
         errorLine1=" &lt;dimen name=&quot;menu_grid_item_image_width_new&quot;>120dp&lt;/dimen>"
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/dimens.xml"
             line="152"
+            column="9"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.dimen.expanded_image_menu_item` appears to be unused"
+        errorLine1=" &lt;dimen name=&quot;expanded_image_menu_item&quot;>180dp&lt;/dimen>"
+        errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
+            line="153"
             column="9"/>
     </issue>
 
@@ -7326,7 +8734,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="181"
+            line="183"
             column="9"/>
     </issue>
 
@@ -7337,7 +8745,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="183"
+            line="185"
             column="9"/>
     </issue>
 
@@ -7348,7 +8756,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="184"
+            line="186"
             column="9"/>
     </issue>
 
@@ -7359,7 +8767,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="189"
+            line="191"
             column="9"/>
     </issue>
 
@@ -7370,7 +8778,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="196"
+            line="198"
             column="9"/>
     </issue>
 
@@ -7381,7 +8789,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="198"
+            line="200"
             column="9"/>
     </issue>
 
@@ -7392,7 +8800,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="213"
+            line="215"
             column="9"/>
     </issue>
 
@@ -7403,7 +8811,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="214"
+            line="216"
             column="9"/>
     </issue>
 
@@ -7414,7 +8822,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="220"
+            line="222"
             column="9"/>
     </issue>
 
@@ -7425,7 +8833,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="224"
+            line="226"
             column="9"/>
     </issue>
 
@@ -7436,7 +8844,7 @@
         errorLine2="        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/dimens.xml"
-            line="226"
+            line="228"
             column="9"/>
     </issue>
 
@@ -7590,6 +8998,17 @@
         errorLine2="^">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/layout/layout_back_button.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.layout.layout_button_view` appears to be unused"
+        errorLine1="&lt;com.zomato.ui.atomiclib.atom.ZButton xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="^">
+        <location
+            file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/layout/layout_button_view.xml"
             line="2"
             column="1"/>
     </issue>
@@ -8027,6 +9446,17 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.drawable.qd_rounded_accent_border_8dp` appears to be unused"
+        errorLine1="&lt;shape"
+        errorLine2="^">
+        <location
+            file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/drawable/qd_rounded_accent_border_8dp.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.drawable.qd_rounded_black_transparent_bg` appears to be unused"
         errorLine1="&lt;ripple"
         errorLine2="^">
@@ -8043,6 +9473,17 @@
         errorLine2="^">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/drawable/qd_rounded_grey_border.xml"
+            line="2"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.drawable.qd_rounded_grey_border_400` appears to be unused"
+        errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;>"
+        errorLine2="^">
+        <location
+            file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/drawable/qd_rounded_grey_border_400.xml"
             line="2"
             column="1"/>
     </issue>
@@ -8269,6 +9710,17 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.drawable.scrollbar_handle_material` appears to be unused"
+        errorLine1="&lt;shape xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="^">
+        <location
+            file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/drawable/scrollbar_handle_material.xml"
+            line="3"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.drawable.share` appears to be unused"
         errorLine1="&lt;vector"
         errorLine2="^">
@@ -8318,7 +9770,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="5"
+            line="6"
             column="10"/>
     </issue>
 
@@ -8362,7 +9814,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="11"
+            line="12"
             column="10"/>
     </issue>
 
@@ -8384,7 +9836,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="15"
+            line="16"
             column="10"/>
     </issue>
 
@@ -8395,7 +9847,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="16"
+            line="17"
             column="10"/>
     </issue>
 
@@ -8456,17 +9908,6 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.qd_discard_current_print_title` appears to be unused"
-        errorLine1=" &lt;string name=&quot;qd_discard_current_print_title&quot;>Discard uploaded %s?&lt;/string>"
-        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="23"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
         message="The resource `R.string.minutes_format` appears to be unused"
         errorLine1=" &lt;string name=&quot;minutes_format&quot; translatable=&quot;false&quot;>%02dm&lt;/string>"
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~">
@@ -8478,12 +9919,12 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.qd_discard_current_print_text` appears to be unused"
-        errorLine1=" &lt;string name=&quot;qd_discard_current_print_text&quot;>Sorry. Photos and documents cannot be printed together&lt;/string>"
-        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        message="The resource `R.string.qd_discard_current_print_title` appears to be unused"
+        errorLine1=" &lt;string name=&quot;qd_discard_current_print_title&quot;>Discard uploaded %s?&lt;/string>"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="25"
+            line="24"
             column="10"/>
     </issue>
 
@@ -8494,6 +9935,17 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/strings.xml"
+            line="26"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.qd_discard_current_print_text` appears to be unused"
+        errorLine1=" &lt;string name=&quot;qd_discard_current_print_text&quot;>Sorry. Photos and documents cannot be printed together&lt;/string>"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
             line="26"
             column="10"/>
     </issue>
@@ -8516,7 +9968,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="28"
+            line="29"
             column="10"/>
     </issue>
 
@@ -8527,7 +9979,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="30"
+            line="31"
             column="10"/>
     </issue>
 
@@ -8538,7 +9990,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="35"
+            line="36"
             column="10"/>
     </issue>
 
@@ -8549,7 +10001,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="35"
+            line="36"
             column="10"/>
     </issue>
 
@@ -8571,7 +10023,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="41"
+            line="42"
             column="10"/>
     </issue>
 
@@ -8582,7 +10034,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="43"
+            line="44"
             column="10"/>
     </issue>
 
@@ -8593,7 +10045,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="44"
+            line="45"
             column="10"/>
     </issue>
 
@@ -8602,17 +10054,6 @@
         message="The resource `R.string.qd_office_label_icon` appears to be unused"
         errorLine1=" &lt;string name=&quot;qd_office_label_icon&quot;>e82a&lt;/string>"
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="45"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.qd_other_label_icon` appears to be unused"
-        errorLine1=" &lt;string name=&quot;qd_other_label_icon&quot;>e92c&lt;/string>"
-        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
             line="46"
@@ -8632,12 +10073,12 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.share` appears to be unused"
-        errorLine1=" &lt;string name=&quot;share&quot;>e87e&lt;/string>"
-        errorLine2="         ~~~~~~~~~~~~">
+        message="The resource `R.string.qd_other_label_icon` appears to be unused"
+        errorLine1=" &lt;string name=&quot;qd_other_label_icon&quot;>e92c&lt;/string>"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="48"
+            line="47"
             column="10"/>
     </issue>
 
@@ -8654,22 +10095,22 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.qd_home_label_icon` appears to be unused"
-        errorLine1=" &lt;string name=&quot;qd_home_label_icon&quot;>e828&lt;/string>"
-        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        message="The resource `R.string.share` appears to be unused"
+        errorLine1=" &lt;string name=&quot;share&quot;>e87e&lt;/string>"
+        errorLine2="         ~~~~~~~~~~~~">
         <location
-            file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/strings.xml"
-            line="50"
+            file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
+            line="49"
             column="10"/>
     </issue>
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.search_for_delivery_location` appears to be unused"
-        errorLine1=" &lt;string name=&quot;search_for_delivery_location&quot;>Search delivery location&lt;/string>"
-        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        message="The resource `R.string.qd_home_label_icon` appears to be unused"
+        errorLine1=" &lt;string name=&quot;qd_home_label_icon&quot;>e828&lt;/string>"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
-            file="src/main/res/values/strings.xml"
+            file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/strings.xml"
             line="50"
             column="10"/>
     </issue>
@@ -8698,12 +10139,23 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.string.search_for_delivery_location` appears to be unused"
+        errorLine1=" &lt;string name=&quot;search_for_delivery_location&quot;>Search delivery location&lt;/string>"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="52"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.string.qd_your_orders_title` appears to be unused"
         errorLine1=" &lt;string name=&quot;qd_your_orders_title&quot;>Your orders&lt;/string>"
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="52"
+            line="53"
             column="10"/>
     </issue>
 
@@ -8714,7 +10166,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="53"
+            line="54"
             column="10"/>
     </issue>
 
@@ -8725,7 +10177,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="54"
+            line="55"
             column="10"/>
     </issue>
 
@@ -8769,7 +10221,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="61"
+            line="62"
             column="10"/>
     </issue>
 
@@ -8780,7 +10232,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="62"
+            line="63"
             column="10"/>
     </issue>
 
@@ -8797,17 +10249,6 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.qd_eta_min` appears to be unused"
-        errorLine1=" &lt;string name=&quot;qd_eta_min&quot;>%s MINS&lt;/string>"
-        errorLine2="         ~~~~~~~~~~~~~~~~~">
-        <location
-            file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="70"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
         message="The resource `R.string.qd_your_orders_title` appears to be unused"
         errorLine1=" &lt;string name=&quot;qd_your_orders_title&quot;>Your orders&lt;/string>"
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -8819,9 +10260,9 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.qd_eta_delivering_in_min` appears to be unused"
-        errorLine1=" &lt;string name=&quot;qd_eta_delivering_in_min&quot;>Delivery in %s mins&lt;/string>"
-        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        message="The resource `R.string.qd_eta_min` appears to be unused"
+        errorLine1=" &lt;string name=&quot;qd_eta_min&quot;>%s MINS&lt;/string>"
+        errorLine2="         ~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
             line="71"
@@ -8836,6 +10277,17 @@
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/strings.xml"
             line="71"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.qd_eta_delivering_in_min` appears to be unused"
+        errorLine1=" &lt;string name=&quot;qd_eta_delivering_in_min&quot;>Delivery in %s mins&lt;/string>"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
+            line="72"
             column="10"/>
     </issue>
 
@@ -8857,18 +10309,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="78"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.current_location_text` appears to be unused"
-        errorLine1=" &lt;string name=&quot;current_location_text&quot;>You are here&lt;/string>"
-        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="79"
+            line="80"
             column="10"/>
     </issue>
 
@@ -8879,7 +10320,18 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="79"
+            line="80"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.current_location_text` appears to be unused"
+        errorLine1=" &lt;string name=&quot;current_location_text&quot;>You are here&lt;/string>"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="81"
             column="10"/>
     </issue>
 
@@ -8912,7 +10364,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="85"
+            line="86"
             column="10"/>
     </issue>
 
@@ -8923,7 +10375,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="86"
+            line="87"
             column="10"/>
     </issue>
 
@@ -8934,17 +10386,6 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/strings.xml"
-            line="90"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.qd_home` appears to be unused"
-        errorLine1=" &lt;string name=&quot;qd_home&quot;>home&lt;/string>"
-        errorLine2="         ~~~~~~~~~~~~~~">
-        <location
-            file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
             line="90"
             column="10"/>
     </issue>
@@ -8962,12 +10403,23 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.string.qd_home` appears to be unused"
+        errorLine1=" &lt;string name=&quot;qd_home&quot;>home&lt;/string>"
+        errorLine2="         ~~~~~~~~~~~~~~">
+        <location
+            file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
+            line="91"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.string.qd_office` appears to be unused"
         errorLine1=" &lt;string name=&quot;qd_office&quot;>office&lt;/string>"
         errorLine2="         ~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="91"
+            line="92"
             column="10"/>
     </issue>
 
@@ -8978,7 +10430,7 @@
         errorLine2="         ~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="92"
+            line="93"
             column="10"/>
     </issue>
 
@@ -8989,18 +10441,7 @@
         errorLine2="         ~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="96"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.see_more_addresses` appears to be unused"
-        errorLine1=" &lt;string name=&quot;see_more_addresses&quot;>See more addresses&lt;/string>"
-        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="97"
+            line="98"
             column="10"/>
     </issue>
 
@@ -9011,6 +10452,17 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/values/strings.xml"
+            line="99"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.see_more_addresses` appears to be unused"
+        errorLine1=" &lt;string name=&quot;see_more_addresses&quot;>See more addresses&lt;/string>"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
             line="99"
             column="10"/>
     </issue>
@@ -9028,17 +10480,6 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.import_from_z` appears to be unused"
-        errorLine1=" &lt;string name=&quot;import_from_z&quot;>Import from Zomato&lt;/string>"
-        errorLine2="         ~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="106"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
         message="The resource `R.string.qd_oos_view_similar_event` appears to be unused"
         errorLine1=" &lt;string name=&quot;qd_oos_view_similar_event&quot;>similar items&lt;/string>"
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
@@ -9050,12 +10491,23 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.string.import_from_z` appears to be unused"
+        errorLine1=" &lt;string name=&quot;import_from_z&quot;>Import from Zomato&lt;/string>"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="108"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.string.cta_add_text` appears to be unused"
         errorLine1=" &lt;string name=&quot;cta_add_text&quot;>Add&lt;/string>"
         errorLine2="         ~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="108"
+            line="109"
             column="10"/>
     </issue>
 
@@ -9066,7 +10518,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="113"
+            line="114"
             column="10"/>
     </issue>
 
@@ -9077,7 +10529,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="114"
+            line="115"
             column="10"/>
     </issue>
 
@@ -9088,7 +10540,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="122"
+            line="123"
             column="10"/>
     </issue>
 
@@ -9099,7 +10551,7 @@
         errorLine2="         ~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="123"
+            line="124"
             column="10"/>
     </issue>
 
@@ -9110,7 +10562,7 @@
         errorLine2="         ~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="124"
+            line="125"
             column="10"/>
     </issue>
 
@@ -9121,7 +10573,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="128"
+            line="129"
             column="10"/>
     </issue>
 
@@ -9132,7 +10584,7 @@
         errorLine2="         ~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="129"
+            line="130"
             column="10"/>
     </issue>
 
@@ -9154,7 +10606,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="144"
+            line="146"
             column="10"/>
     </issue>
 
@@ -9165,7 +10617,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="147"
+            line="149"
             column="10"/>
     </issue>
 
@@ -9182,23 +10634,23 @@
 
     <issue
         id="UnusedResources"
-        message="The resource `R.string.my_inbox` appears to be unused"
-        errorLine1=" &lt;string name=&quot;my_inbox&quot;>My notifications&lt;/string>"
-        errorLine2="         ~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="150"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
         message="The resource `R.string.read_more` appears to be unused"
         errorLine1=" &lt;string name=&quot;read_more&quot;>Read more details&amp;#160;&lt;/string>"
         errorLine2="         ~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="150"
+            line="151"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.my_inbox` appears to be unused"
+        errorLine1=" &lt;string name=&quot;my_inbox&quot;>My notifications&lt;/string>"
+        errorLine2="         ~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="152"
             column="10"/>
     </issue>
 
@@ -9209,7 +10661,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="152"
+            line="153"
             column="10"/>
     </issue>
 
@@ -9220,18 +10672,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="158"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.blinkit_app_update_title` appears to be unused"
-        errorLine1=" &lt;string name=&quot;blinkit_app_update_title&quot;>%s needs an update&lt;/string>"
-        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
-            line="161"
+            line="160"
             column="10"/>
     </issue>
 
@@ -9242,17 +10683,6 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="161"
-            column="10"/>
-    </issue>
-
-    <issue
-        id="UnusedResources"
-        message="The resource `R.string.blinkit_app_force_update_desc` appears to be unused"
-        errorLine1=" &lt;string name=&quot;blinkit_app_force_update_desc&quot;>To use this app, download the latest version&lt;/string>"
-        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
-        <location
-            file="src/main/res/values/strings.xml"
             line="162"
             column="10"/>
     </issue>
@@ -9264,7 +10694,29 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="162"
+            line="163"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.blinkit_app_update_title` appears to be unused"
+        errorLine1=" &lt;string name=&quot;blinkit_app_update_title&quot;>%s needs an update&lt;/string>"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="165"
+            column="10"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
+        message="The resource `R.string.blinkit_app_force_update_desc` appears to be unused"
+        errorLine1=" &lt;string name=&quot;blinkit_app_force_update_desc&quot;>To use this app, download the latest version&lt;/string>"
+        errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/res/values/strings.xml"
+            line="166"
             column="10"/>
     </issue>
 
@@ -9275,7 +10727,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="163"
+            line="167"
             column="10"/>
     </issue>
 
@@ -9286,7 +10738,7 @@
         errorLine2="         ~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="168"
+            line="172"
             column="10"/>
     </issue>
 
@@ -9297,7 +10749,7 @@
         errorLine2="          ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="173"
+            line="174"
             column="11"/>
     </issue>
 
@@ -9308,7 +10760,7 @@
         errorLine2="          ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="178"
+            line="179"
             column="11"/>
     </issue>
 
@@ -9330,7 +10782,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="197"
+            line="198"
             column="10"/>
     </issue>
 
@@ -9341,7 +10793,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="198"
+            line="199"
             column="10"/>
     </issue>
 
@@ -9352,7 +10804,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="199"
+            line="200"
             column="10"/>
     </issue>
 
@@ -9363,7 +10815,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="200"
+            line="201"
             column="10"/>
     </issue>
 
@@ -9374,7 +10826,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="202"
+            line="206"
             column="10"/>
     </issue>
 
@@ -9385,7 +10837,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="203"
+            line="207"
             column="10"/>
     </issue>
 
@@ -9396,7 +10848,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="204"
+            line="208"
             column="10"/>
     </issue>
 
@@ -9407,7 +10859,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="208"
+            line="209"
             column="10"/>
     </issue>
 
@@ -9418,7 +10870,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="221"
+            line="222"
             column="10"/>
     </issue>
 
@@ -9429,7 +10881,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="225"
+            line="226"
             column="10"/>
     </issue>
 
@@ -9440,7 +10892,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="226"
+            line="227"
             column="10"/>
     </issue>
 
@@ -9451,7 +10903,7 @@
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="227"
+            line="228"
             column="10"/>
     </issue>
 
@@ -9462,7 +10914,7 @@
         errorLine2="         ~~~~~~~~~~~">
         <location
             file="../quick-delivery-sdk/quick-delivery-sdk/src/main/res/values/strings.xml"
-            line="231"
+            line="232"
             column="10"/>
     </issue>
 
@@ -9715,7 +11167,7 @@
         errorLine2="                                    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="163"
+            line="164"
             column="37"/>
     </issue>
 
@@ -9726,7 +11178,7 @@
         errorLine2="                                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="164"
+            line="165"
             column="41"/>
     </issue>
 
@@ -9737,7 +11189,7 @@
         errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="165"
+            line="166"
             column="32"/>
     </issue>
 
@@ -9748,7 +11200,7 @@
         errorLine2="                               ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/values/strings.xml"
-            line="166"
+            line="167"
             column="32"/>
     </issue>
 
@@ -10001,6 +11453,13 @@
 
     <issue
         id="IconLocation"
+        message="Found bitmap drawable `res/drawable/international_nsa.webp` in densityless folder">
+        <location
+            file="src/main/res/drawable/international_nsa.webp"/>
+    </issue>
+
+    <issue
+        id="IconLocation"
         message="Found bitmap drawable `res/drawable/location_failed.webp` in densityless folder">
         <location
             file="src/main/res/drawable/location_failed.webp"/>
@@ -10183,11 +11642,11 @@
         errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/login_phone_layout.xml"
-            line="61"
+            line="74"
             column="4"/>
         <location
             file="src/main/res/layout/login_phone_layout.xml"
-            line="53"
+            line="66"
             column="4"
             message="id defined here"/>
     </issue>
@@ -10258,7 +11717,7 @@
         errorLine2="   ~~~~~~~~">
         <location
             file="src/main/res/layout/login_phone_layout.xml"
-            line="52"
+            line="65"
             column="4"/>
     </issue>
 
@@ -10302,7 +11761,7 @@
         errorLine2="      ~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/snippets/addressTextField/AddressTextFieldView.kt"
-            line="28"
+            line="29"
             column="7"/>
     </issue>
 
@@ -10467,7 +11926,7 @@
         errorLine2="      ~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/snippets/inputFieldSnippet/InputFieldSnippet.kt"
-            line="48"
+            line="55"
             column="7"/>
     </issue>
 
@@ -10775,7 +12234,7 @@
         errorLine2="              ~~~~~~~~~~~~">
         <location
             file="src/main/java/com/grofers/quickdelivery/common/custom/crop/cropview/CropView.kt"
-            line="328"
+            line="331"
             column="15"/>
     </issue>
 
@@ -10808,7 +12267,7 @@
         errorLine2="                      ^">
         <location
             file="src/main/java/com/grofers/customerapp/ui/screens/address/map/MapFragment.kt"
-            line="441"
+            line="454"
             column="23"/>
     </issue>
 
@@ -10968,6 +12427,50 @@
 
     <issue
         id="ClickableViewAccessibility"
+        message="Custom view ``EditText`` has `setOnTouchListener` called on it but does not override `performClick`"
+        errorLine1=" this?.setOnTouchListener { v, event ->"
+        errorLine2=" ^">
+        <location
+            file="src/main/java/com/blinkit/blinkitCommonsKit/utils/ViewUtils.kt"
+            line="791"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="ClickableViewAccessibility"
+        message="`onTouch` lambda should call `View#performClick` when a click is detected"
+        errorLine1=" this?.setOnTouchListener { v, event ->"
+        errorLine2="                          ^">
+        <location
+            file="src/main/java/com/blinkit/blinkitCommonsKit/utils/ViewUtils.kt"
+            line="791"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="ClickableViewAccessibility"
+        message="Custom view ``EditText`` has `setOnTouchListener` called on it but does not override `performClick`"
+        errorLine1=" this?.setOnTouchListener { v, event ->"
+        errorLine2=" ^">
+        <location
+            file="src/main/java/com/blinkit/blinkitCommonsKit/utils/ViewUtils.kt"
+            line="800"
+            column="2"/>
+    </issue>
+
+    <issue
+        id="ClickableViewAccessibility"
+        message="`onTouch` lambda should call `View#performClick` when a click is detected"
+        errorLine1=" this?.setOnTouchListener { v, event ->"
+        errorLine2="                          ^">
+        <location
+            file="src/main/java/com/blinkit/blinkitCommonsKit/utils/ViewUtils.kt"
+            line="800"
+            column="27"/>
+    </issue>
+
+    <issue
+        id="ClickableViewAccessibility"
         message="Custom view `WrapSwipeRefreshLayout` overrides `onTouchEvent` but not `performClick`"
         errorLine1=" public boolean onTouchEvent(MotionEvent ev) {"
         errorLine2="                ~~~~~~~~~~~~">
@@ -11105,7 +12608,7 @@
         errorLine2="   ~~~~~~~~~">
         <location
             file="src/main/res/layout/login_phone_layout.xml"
-            line="167"
+            line="182"
             column="4"/>
     </issue>
 
@@ -11325,7 +12828,7 @@
         errorLine2="                                                   ~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/snippets/addressTextField/AddressTextFieldView.kt"
-            line="71"
+            line="95"
             column="52"/>
     </issue>
 
@@ -11336,7 +12839,7 @@
         errorLine2="                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/grofers/customerapp/ui/screens/login/FragmentCompleteRegistration.kt"
-            line="310"
+            line="315"
             column="34"/>
     </issue>
 
@@ -11347,7 +12850,7 @@
         errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/grofers/customerapp/ui/screens/login/FragmentCompleteRegistration.kt"
-            line="310"
+            line="315"
             column="35"/>
     </issue>
 
@@ -11358,8 +12861,19 @@
         errorLine2="                                                                                         ~~~~~~~">
         <location
             file="src/main/java/com/grofers/customerapp/ui/screens/login/FragmentCompleteRegistration.kt"
-            line="310"
+            line="315"
             column="90"/>
+    </issue>
+
+    <issue
+        id="SetTextI18n"
+        message="Do not concatenate text displayed with `setText`. Use resource string with placeholders."
+        errorLine1="  binding.clPhone.tvIsdInd.text = &quot;+${actionData.code.toString()}&quot;"
+        errorLine2="                                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/grofers/customerapp/ui/screens/login/FragmentLogin.kt"
+            line="1106"
+            column="35"/>
     </issue>
 
     <issue
@@ -11446,7 +12960,7 @@
         errorLine2="                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/snippets/inputFieldSnippet/InputFieldSnippet.kt"
-            line="138"
+            line="151"
             column="28"/>
     </issue>
 
@@ -11589,7 +13103,7 @@
         errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/res/layout/qd_layout_image_preview_snippet.xml"
-            line="118"
+            line="159"
             column="3"/>
     </issue>
 

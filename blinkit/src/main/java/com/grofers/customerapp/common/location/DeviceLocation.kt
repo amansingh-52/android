@@ -12,7 +12,6 @@ import androidx.lifecycle.lifecycleScope
 import com.blinkit.analytics.jumbo.tables.error.helper.AppErrorEventHelper
 import com.blinkit.analytics.jumbo.tables.metrics.AppMetricEvent.EventName
 import com.blinkit.analytics.jumbo.tables.metrics.constants.AppMetricEventConstants
-import com.grofers.quickdelivery.common.performance.constants.Traces.AppLaunch
 import com.blinkit.blinkitCommonsKit.common.models.DeviceLocationResultCallback
 import com.blinkit.blinkitCommonsKit.common.models.LocationFetchType
 import com.blinkit.blinkitCommonsKit.common.models.LocationFetchType.GPS
@@ -20,7 +19,6 @@ import com.blinkit.blinkitCommonsKit.common.models.LocationFetchType.WIFI
 import com.blinkit.blinkitCommonsKit.common.models.LocationUpdateType
 import com.blinkit.blinkitCommonsKit.utils.CommonUtils
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
-import com.blinkit.blinkitCommonsKit.utils.extensions.camelToSnakeCase
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
 import com.blinkit.performance.Performance
 import com.google.android.gms.common.api.ApiException
@@ -38,8 +36,9 @@ import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.customerapp.common.EventConstants.Key
 import com.grofers.customerapp.common.location.models.LocationConfigs
 import com.grofers.customerapp.common.location.utils.SSIDLocationUtils
-import com.grofers.customerapp.utils.Utils
+import com.grofers.customerapp.utils.PageNameHelper.getPageName
 import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
+import com.grofers.quickdelivery.common.performance.constants.Traces.AppLaunch
 import com.grofers.quickdelivery.common.performance.utils.PerformanceUtils
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -210,7 +209,7 @@ object DeviceLocation {
 				Timber.d("Reached on Success on Request location")
 				requestForLocationIfEnabled()
 			}?.addOnFailureListener(context) { e ->
-				AppErrorEventHelper.trackDeviceLocationFetchedError(Utils.getCurrentPageName().camelToSnakeCase().takeIf { it.isNotBlank() } ?: context.javaClass.simpleName.camelToSnakeCase(), e, GPS.name)
+				AppErrorEventHelper.trackDeviceLocationFetchedError(context.getPageName(), e, GPS.name)
 				Performance.JUMBO.cancelSubTrace(EventName.LOCATION_FETCH_METRICS, AppMetricEventConstants.GPS)
 				val statusCode = (e as ApiException).statusCode
 				locationResultCallback?.hideLoader()
@@ -233,9 +232,7 @@ object DeviceLocation {
 					} catch (ex: Exception) {
 						locationResultCallback?.apply {
 							failed()
-							AppErrorEventHelper.trackDeviceLocationFetchedError(
-								Utils.getCurrentPageName().camelToSnakeCase().takeIf { it.isNotBlank() } ?: context.javaClass.simpleName.camelToSnakeCase(), ex, GPS.name
-							)
+							AppErrorEventHelper.trackDeviceLocationFetchedError(context.getPageName(), ex, GPS.name)
 						}
 					}
 					LocationSettingsStatusCodes.SETTINGS_CHANGE_UNAVAILABLE -> {
@@ -277,7 +274,9 @@ object DeviceLocation {
 							hideLoader()
 							failed()
 							AppErrorEventHelper.trackDeviceLocationFetchedError(
-								Utils.getCurrentPageName().camelToSnakeCase().takeIf { it.isNotBlank() } ?: context.javaClass.simpleName.camelToSnakeCase(), IllegalStateException("Fetching last location failed"), LocationFetchType.DEVICE_LAST_LOCATION.name
+								context.getPageName(),
+								IllegalStateException("Fetching last location failed"),
+								LocationFetchType.DEVICE_LAST_LOCATION.name
 							)
 						}
 					}

@@ -104,7 +104,6 @@ import com.grofers.quickdelivery.service.store.payment.actionHandler.PageLevelPa
 import com.zomato.chatsdk.chatuikit.helpers.onBackPressed
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
-import com.zomato.lifecycle.observeNullable
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.FontName
 import com.zomato.ui.atomiclib.annotations.VariationType
@@ -431,11 +430,11 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 	override fun setup(savedInstanceState: Bundle?) {
 		baseRvView.init()
 		initViews()
-		viewModel.universalListUpdateEvent.observeNullable(viewLifecycleOwner) {
+		viewModel.universalListUpdateEvent.observe(viewLifecycleOwner) {
 			it.updateAdapter(baseRvView.getAdapter())
 		}
 
-		viewModel.isUserLogoutSuccess.observeNullable(viewLifecycleOwner) {
+		viewModel.isUserLogoutSuccess.observe(viewLifecycleOwner) {
 			if (it) {
 				(activity as? ILogoutInteractor)?.onLogoutSuccessful(FetchConfigState.LOGOUT)
 				initFetchData()
@@ -444,11 +443,11 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 			}
 		}
 
-		viewModel.isUserLoginSuccess.observeNullable(viewLifecycleOwner) {
+		viewModel.isUserLoginSuccess.observe(viewLifecycleOwner) {
 			viewModel.fetchMockData(getEmptyProfileJsonFromAssets())
 		}
 
-		viewModel.loadingErrorOverlayDataType.observeNullable(viewLifecycleOwner) {
+		viewModel.loadingErrorOverlayDataType.observe(viewLifecycleOwner) {
 			when (it.state) {
 				LoadingErrorState.LOADING -> {
 					binding.mainContent.visibility = View.GONE

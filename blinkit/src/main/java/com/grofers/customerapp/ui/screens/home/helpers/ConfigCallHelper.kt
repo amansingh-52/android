@@ -1,6 +1,7 @@
 package com.grofers.customerapp.ui.screens.home.helpers
 
 import androidx.fragment.app.FragmentActivity
+import androidx.lifecycle.Observer
 import androidx.lifecycle.lifecycleScope
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.models.ApiParams
@@ -12,8 +13,6 @@ import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.grofers.quickdelivery.config.models.PrimaryCallRequestModel
 import com.grofers.quickdelivery.config.response.SecondaryConfigResponse
 import com.grofers.quickdelivery.init.QuickDeliveryLib
-import com.zomato.lifecycle.ObserverNullable
-import com.zomato.lifecycle.observeNullable
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
@@ -56,9 +55,9 @@ internal class ConfigCallHelper(private var activity: FragmentActivity, private 
 		}
 
 		//Please Do not change this to lambda expression "https://stackoverflow.com/questions/47025233/android-lifecycle-library-cannot-add-the-same-observer-with-different-lifecycle"
-		ConfigCall.secondaryConfigLD.observeNullable(
+		ConfigCall.secondaryConfigLD.observe(
 			activity,
-			object: ObserverNullable<Pair<SecondaryConfigResponse?, FetchConfigState>?> {
+			object: Observer<Pair<SecondaryConfigResponse?, FetchConfigState>?> {
 				override fun onChanged(t: Pair<SecondaryConfigResponse?, FetchConfigState>?) {
 					t?.first?.let { response ->
 						configCallsHandler?.handleSecondaryConfigResponse(response)
