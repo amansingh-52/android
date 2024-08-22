@@ -203,7 +203,6 @@ import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.helpers.getSafely
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.commons.polling.SubscriberChannel
-import com.zomato.lifecycle.observeNullable
 import com.zomato.ui.atomiclib.data.action.ActionItemData
 import com.zomato.ui.atomiclib.data.interfaces.OnButtonClickListener
 import com.zomato.ui.atomiclib.utils.runSafely
@@ -700,7 +699,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private fun setUpObservers() {
 		configCallHelper.setupConfigFlowObservers()
 
-		homeViewModel.aerobarsData.observeNullable(this) { data ->
+		homeViewModel.aerobarsData.observe(this) { data ->
 			data?.let { (aerobarList, pollingInterval) ->
 				aeroBarApiDataCommunicatorV2?.pushApiDataToAerobar(
 					aerobarList, null, null, pollingInterval
@@ -708,7 +707,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			}
 		}
 
-		homeViewModel.shimmerBgVisibility.observeNullable(this) { showShimmer ->
+		homeViewModel.shimmerBgVisibility.observe(this) { showShimmer ->
 			when (entrySource) {
 				LoginEntrySource.APP_LAUNCH -> {
 					binding.shimmerBackground.visibleGoneIf(showShimmer)
@@ -719,7 +718,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			}
 		}
 
-		homeViewModel.showAerobarEvent.observeNullable(this) {
+		homeViewModel.showAerobarEvent.observe(this) {
 			it?.let {
 				if (it.first) {
 					AeroBarHelper.showAeroBar(this, it.second)
@@ -729,7 +728,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			}
 		}
 
-		homeViewModel.showAerobarEventV2.observeNullable(this) {
+		homeViewModel.showAerobarEventV2.observe(this) {
 			it?.let { (showAerobar, notified, shouldAddDelayTransition) ->
 				if (showAerobar) {
 					AeroBarHelperV2.showAeroBar(this, notified, shouldAddDelayTransition)
@@ -757,7 +756,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			}
 		}
 
-		homeViewModel.loadingErrorOverlayDataType.observeNullable(this) {
+		homeViewModel.loadingErrorOverlayDataType.observe(this) {
 			val updatedOverlaySizeType =
 				when (currentStatusBarConfig?.statusBarColorType == QdStatusBarConfig.StatusBarColorType.TRANSPARENT) {
 					true -> OverlaySizeType.FULL_SCREEN_WITH_STATUS_BAR
@@ -809,7 +808,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			}
 		}
 
-		homeViewModel.referralActionLD.observeNullable(this) {
+		homeViewModel.referralActionLD.observe(this) {
 			it?.let { list ->
 				performActions(list)
 			}

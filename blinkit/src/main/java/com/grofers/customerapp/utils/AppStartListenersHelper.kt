@@ -21,7 +21,6 @@ import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.models.PrimaryCallRequestModel
 import com.grofers.quickdelivery.init.QuickDeliveryLib
-import com.zomato.lifecycle.observeNullable
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest

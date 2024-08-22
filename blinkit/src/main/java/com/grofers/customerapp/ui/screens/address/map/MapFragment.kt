@@ -81,7 +81,6 @@ import com.grofers.quickdelivery.common.helpers.UserDetailsHelper
 import com.grofers.quickdelivery.config.constants.FetchConfigState
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
-import com.zomato.lifecycle.observeNullable
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
 import com.zomato.ui.atomiclib.annotations.ButtonType
@@ -683,15 +682,15 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 	}
 
 	private fun setObservers() {
-		viewModel.locationInfoLd.observeNullable(viewLifecycleOwner) {
+		viewModel.locationInfoLd.observe(viewLifecycleOwner) {
 			updatePOIAndMapView(it)
 		}
 
-		viewModel.mapLocationChangeLd.observeNullable(viewLifecycleOwner) {
+		viewModel.mapLocationChangeLd.observe(viewLifecycleOwner) {
 			onMapLocationChange(it)
 		}
 
-		viewModel.loadingErrorOverlayDataType.observeNullable(viewLifecycleOwner) {
+		viewModel.loadingErrorOverlayDataType.observe(viewLifecycleOwner) {
 			when (it.state) {
 				LoadingErrorState.NONE -> {
 					binding.useMyLocation.visibility = if (isInternationalFlowEnabled) View.GONE else View.VISIBLE
@@ -729,7 +728,7 @@ class MapFragment: BaseToolbarFragment<MapFragmentBinding>() {
 			}
 		}
 
-		viewModel.changeButtonClickedLd.observeNullable(viewLifecycleOwner) { changeButtonClicked ->
+		viewModel.changeButtonClickedLd.observe(viewLifecycleOwner) { changeButtonClicked ->
 			if (changeButtonClicked) {
 				openSearchAddressActivity(ResourceUtils.getString(R.string.change_location))
 			}
