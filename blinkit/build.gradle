@@ -208,8 +208,8 @@ dependencies {
 	baselineProfile(projects.baselineprofile)
 
 	// Internal Libraries
-	implementation(projects.crashMonitoring)
 	implementation(projects.analytics)
+	implementation(projects.monitoring)
 	implementation(projects.performance)
 	implementation(projects.deviceDetails)
 	implementation(projects.base.utility)

@@ -4,16 +4,14 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
-import androidx.fragment.app.FragmentActivity
 import com.blinkit.analytics.jumbo.constants.JumboTable
-import com.blinkit.base.core.analytics.ScreenTracker
-import com.blinkit.base.utility.activitystackmanager.ActivityStackManager
+import com.blinkit.base.utility.stack.activity.ActivityStackManager
 import com.blinkit.blinkitCommonsKit.base.ui.fragment.BaseFragment
 import com.blinkit.blinkitCommonsKit.models.base.QDActivityModel
-import com.blinkit.crashmonitoring.CrashMonitoring
-import com.blinkit.crashmonitoring.constants.UIEvent
-import com.blinkit.crashmonitoring.constants.UIType
 import com.blinkit.devicedetails.DeviceDetails
+import com.blinkit.monitoring.Monitoring
+import com.blinkit.monitoring.crash.constants.UIEvent
+import com.blinkit.monitoring.crash.constants.UIType
 import com.blinkit.performance.Performance
 import com.grofers.blinkitanalytics.AnalyticsManager
 import com.grofers.blinkitanalytics.InteractionAnalytics
@@ -139,23 +137,11 @@ object Utils {
 		}
 	}
 
-	fun getCurrentPageName(): String = with(
-		ActivityStackManager.peekRunningActivity()?.get() as? FragmentActivity
-	) {
-		this?.supportFragmentManager?.fragments
-			?.filterNotNull()
-			?.find { it.userVisibleHint || it.isVisible }
-			?.let { (it as? ScreenTracker)?.getScreenName() } ?: this?.javaClass?.simpleName.orEmpty()
-	}
-
 	fun dropBreadCrumb(@UIEvent event: String, description: String? = null) {
-		CrashMonitoring.FIREBASE.dropUIBreadCrumb(
+		Monitoring.CRASH.FIREBASE.dropUIBreadCrumb(
 			UIType.APPLICATION, event, javaClass.canonicalName ?: javaClass.simpleName, description
 		)
 	}
-
-	fun isMonitoringEnabled(remoteConfigUtils: RemoteConfigUtils, event: String, defaultValue: Boolean = true) =
-		remoteConfigUtils.getConfigJsonString(event)?.toBooleanStrictOrNull() ?: defaultValue
 
 	fun Int.isInternationalCountryCode() = this != 91
 }

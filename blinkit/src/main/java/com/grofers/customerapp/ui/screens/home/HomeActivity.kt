@@ -27,7 +27,7 @@ import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
 import com.blinkit.appupdate.core.interfaces.AppUpdateListener
 import com.blinkit.base.core.customviews.textview.BlinkitIconView
 import com.blinkit.base.core.extensions.isAtLeastState
-import com.blinkit.base.utility.activitystackmanager.ActivityStackManager
+import com.blinkit.base.utility.stack.activity.ActivityStackManager
 import com.blinkit.blinkitCommonsKit.actions.PageLevelActionValidator
 import com.blinkit.blinkitCommonsKit.base.DialogLifecycleObserver
 import com.blinkit.blinkitCommonsKit.base.ILoadingStateNotifier

@@ -9,6 +9,7 @@ import com.blinkit.blinkitCommonsKit.utils.apprefresh.AppRefreshHelper
 import com.blinkit.blinkitCommonsKit.utils.helpers.RemoteConfigJsonHelper
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
+import com.google.firebase.remoteconfig.get
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonSyntaxException
@@ -20,6 +21,7 @@ import com.grofers.customerapp.common.location.models.LocationConfigs
 import com.grofers.customerapp.common.models.appIcons.AppIconPayload
 import com.grofers.customerapp.common.models.cart.DialogBoxData
 import com.grofers.customerapp.common.models.notification.NotificationChannels
+import com.grofers.customerapp.common.monitoring.DroidLibsMonitoringCallback.MonitoringConfig
 import com.grofers.quickdelivery.config.response.SecondaryConfigResponse.SplashAdData
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -30,6 +32,8 @@ class RemoteConfigUtils {
 	private var firebaseRemoteConfig: FirebaseRemoteConfig? = null
 
 	private val mediaThresholdConfigHelper by lazy { RemoteConfigJsonHelper.create<Map<String, Long>>() }
+
+	private val monitoringConfigHelper by lazy { RemoteConfigJsonHelper.create<MonitoringConfig>() }
 
 	fun init() {
 		initFirebaseRemoteConfig()
@@ -248,6 +252,12 @@ class RemoteConfigUtils {
 		return appIcons
 	}
 
+	fun getMonitoringConfig(): MonitoringConfig? = firebaseRemoteConfig
+		?.get(MONITORING_CONFIG)
+		?.takeIf { it.source == FirebaseRemoteConfig.VALUE_SOURCE_REMOTE }
+		?.asString()
+		?.let { monitoringConfigHelper.getConvertedValue(it) }
+
 	companion object Parameters {
 
 		const val CACHE_EXPIRATION = "cache_expiration_seconds"
@@ -285,10 +295,7 @@ class RemoteConfigUtils {
 		const val MEDIA_SIZE_THRESHOLD_IN_KB = "media_size_threshold_in_kb"
 		const val APP_ICON_V3 = "app_icon_v3"
 		const val ENABLE_MAX_RECYCLED_VIEWS_POOL_SIZE_CHANGES = "enable_max_recycled_views_pool_size_changes"
-		const val IS_ACTIVITY_KILLED_LISTENER_ENABLED = "is_activity_killed_listener_enabled"
-		const val IS_MEMORY_PRESSURE_LISTENER_ENABLED = "is_memory_pressure_listener_enabled"
-		const val IS_MEMORY_METRIC_TRACER_ENABLED = "is_memory_metric_tracer_enabled"
-		const val IS_FRAME_METRIC_TRACER_ENABLED = "is_frame_metric_tracer_enabled"
 		const val LOGIN_DISABLED_COUNTRIES = "login_disabled_countries"
+		const val MONITORING_CONFIG = "monitoring_config"
 	}
 }
