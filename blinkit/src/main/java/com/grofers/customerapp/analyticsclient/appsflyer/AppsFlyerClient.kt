@@ -26,10 +26,9 @@ class AppsFlyerClient(applicationContext: Context): AnalyticsClient(applicationC
 	}
 
 	override fun _track(payload: EventPayload) {
-		eventMapper.getEventName(payload.name)?.let { eventName ->
-			AppsflyerSdk.logEvent(
-				eventName, eventMapper.getModifiedPropertyMap(eventName, payload.properties)
-			)
+		val eventName = payload.name
+		eventMapper.getEventName(eventName)?.let { afEventName ->
+			AppsflyerSdk.logEvent(afEventName, eventMapper.getModifiedPropertyMap(eventName, payload.properties))
 		}
 	}
 }
