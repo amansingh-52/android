@@ -66,9 +66,15 @@ fun Settings.includeLibs(path: String, prefix: String? = null, vararg libs: Stri
 includeLibs(".", null, "blinkit", "baselineprofile")
 
 includeLibs(
-	"quick-delivery-sdk", null,
+	"quick-delivery-sdk",
+	null,
 
-	"analytics-notifier", "blinkit-analytics", "blinkit-commons-kit", "common-widgetized-ui-kit", "quick-delivery-sdk"
+	"analytics-notifier",
+	"blinkit-analytics",
+	"blinkit-commons-kit",
+	"common-widgetized-ui-kit",
+	"quick-delivery-sdk",
+	"consumer-app-sdk"
 )
 
 includeLibs(

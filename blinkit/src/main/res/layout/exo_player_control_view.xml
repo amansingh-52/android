@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<View xmlns:android="http://schemas.android.com/apk/res/android"
-	android:layout_width="match_parent"
-	android:layout_height="match_parent"/>
-<!--
-	Using this to override exo_player_control_view.xml provided in exo player to avoid accidental id casting errors
-	while using findViewById()
--->
