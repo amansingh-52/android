@@ -100,8 +100,6 @@ android {
 				resValue("string", "amazon_pay_api_key", propertyName.getProperty())
 			}
 		}
-
-		ksp { arg("room.schemaLocation", "${projectDir}/schemas") }
 	}
 
 	signingConfigs {
@@ -166,8 +164,6 @@ android {
 			proguardFiles("benchmark-rules.pro")
 		}
 	}
-
-	baselineProfile { dexLayoutOptimization = true }
 
 	flavorDimensions += listOf("environment")
 	productFlavors {

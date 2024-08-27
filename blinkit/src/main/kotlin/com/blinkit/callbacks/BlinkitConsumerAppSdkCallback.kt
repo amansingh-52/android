@@ -10,7 +10,6 @@ import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdat
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 import com.blinkit.consumerappsdk.init.callbacks.ConsumerAppSdkCallback
 import com.blinkit.home.HomeActivity
-import com.zomato.commons.helpers.ResourceUtils
 import okhttp3.Interceptor
 
 class BlinkitConsumerAppSdkCallback(private val context: Context): ConsumerAppSdkCallback {
@@ -23,7 +22,7 @@ class BlinkitConsumerAppSdkCallback(private val context: Context): ConsumerAppSd
 	// Secrets Callbacks
 	override fun getAppsflyerSdkKey(): String = BuildConfig.APPS_FLYER_KEY
 	override fun getMicrosoftClaritySdkProjectId(): String = BuildConfig.CLARITY_SDK_PROJECT_ID
-	override fun getGoogleMapsAPIKey(): String = ResourceUtils.getString(R.string.maps_api_key)
+	override fun getGoogleMapsAPIKey(): String = context.resources.getString(R.string.maps_api_key)
 
 	// In App Update Callbacks
 	override fun checkForInAppUpdate(activity: FragmentActivity, appUpdateData: InAppUpdateData) {
