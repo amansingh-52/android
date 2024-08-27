@@ -77,8 +77,8 @@ import com.blinkit.blinkitCommonsKit.utils.UrlUtils
 import com.blinkit.blinkitCommonsKit.utils.UrlUtils.getQueryParameterSafely
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType
-import com.blinkit.blinkitCommonsKit.utils.constants.EnabledFeatures
 import com.blinkit.blinkitCommonsKit.utils.address.constants.AddressSelectionType.SOURCE_LOCATION_DENIED
+import com.blinkit.blinkitCommonsKit.utils.constants.EnabledFeatures
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.OPEN_LOGIN
 import com.blinkit.blinkitCommonsKit.utils.constants.QueryParamsKey.SESSION_LOCATION_REFRESH
@@ -285,11 +285,12 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	private var defaultNavigationBarColor = 0
 	private var entrySource: LoginEntrySource? = null
 	private var isAerobarAvailable = false
-	private var isFeedShown = false
+	private var isHomeScreenShown = false
 	private var isFeedRendered = false
 	private var isAppRestartOnError = false
 	private var currentStatusBarConfig: QdStatusBarConfig? = null
-	override val permissionRequester = BasePermissionRequester(this,
+	override val permissionRequester = BasePermissionRequester(
+		this,
 		{ _: Set<String>, _: List<ActionItemData>? -> }) { _: Set<String>, _: List<ActionItemData>? -> }
 
 	private var updateAerobarVisibilityActionPending: Boolean = false
@@ -502,7 +503,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 
 	override fun onRestart() {
 		super.onRestart()
-		splashUtils.stopSplash(lifecycleScope, binding.splash, isFeedShown)
+		splashUtils.stopSplash(lifecycleScope, binding.splash, isHomeScreenShown)
 	}
 
 	override fun showLoader(fetchConfigState: FetchConfigState) {
@@ -552,7 +553,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 					saveDeeplinkFromUrl(deeplink, result.deepLink.isDeferred == true)
 					if (requiresCustomHandling(deeplink)) {
 						handleCustomDeeplink(deepLinkObj)
-					} else if (isFeedShown) {
+					} else if (isHomeScreenShown) {
 						handleNativeDeeplink()
 					} else {
 						GlobalAppStore.getStore().dispatch(AppsFlyerDeeplinkAction.SetDeeplink(deeplink))
@@ -566,6 +567,9 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			}
 		}
 	}
+
+	private fun shouldHandleDeeplink() =
+		isInStartedState() && LocationHelper.isPreviousLatLonPresent() && ConfigCall.primaryConfigResponse?.isSuccess == true
 
 	private fun requiresCustomHandling(deeplink: String?): Boolean {
 		// referral link
@@ -596,7 +600,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			handleNativeDeeplink()
 		}
 
-		intent?.getSerializable<HashMap<*, *>>(BundleConstants.QUERY_PARAMS)?.let {
+		intent.getSerializable<HashMap<*, *>>(BundleConstants.QUERY_PARAMS)?.let {
 			if (it[BlinkitActionKey.PAGE_REFRESH].toString().toBoolean()) {
 				(supportFragmentManager.findFragmentByTag(TAG_FEED_FRAGMENT) as? PageRefreshCallback)?.refreshPage()
 			}
@@ -611,33 +615,33 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun handleNativeDeeplink() {
-		if (isInStartedState() && LocationHelper.isPreviousLatLonPresent()) {
-			GlobalAppStore.getStore().dispatch(AppsFlyerDeeplinkAction.ClearState)
+		if (shouldHandleDeeplink().not()) return
 
-			when {
-				bottomNavConfigData?.isValidToShow() == true -> {
-					val isHandledOnBottomNav = bottomNavWrapper.handleDeeplink(processedDeeplink)
-					if (!isHandledOnBottomNav) {
-						val isDeeplinkHandled =
-							DeeplinkHelper.openAppStartDeeplink(this, processedDeeplink, remoteConfigUtils)
-						bottomNavWrapper.handleDegradedModePostDeeplink(isDeeplinkHandled)
-					}
-				}
-				else -> {
-					val shouldHandleDeeplink =
-						processedDeeplink.isFeedTabsDeeplink().not() || HostAppHelper.enabledFeatures?.contains(
-							EnabledFeatures.APP_REVAMP_V_16_ENABLED
-						) == true
-					if (shouldHandleDeeplink) {
-						val isDeeplinkHandled =
-							DeeplinkHelper.openAppStartDeeplink(this, processedDeeplink, remoteConfigUtils)
-						feedSetupHelper.setupFeed(isDeeplinkHandled.not(), configCallHelper) { processedDeeplink }
-					}
+		GlobalAppStore.getStore().dispatch(AppsFlyerDeeplinkAction.ClearState)
+
+		when {
+			bottomNavConfigData?.isValidToShow() == true -> {
+				val isHandledOnBottomNav = bottomNavWrapper.handleDeeplink(processedDeeplink)
+				if (!isHandledOnBottomNav) {
+					val isDeeplinkHandled =
+						DeeplinkHelper.openAppStartDeeplink(this, processedDeeplink, remoteConfigUtils)
+					bottomNavWrapper.handleDegradedModePostDeeplink(isDeeplinkHandled)
 				}
 			}
-
-			resetDeeplink()
+			else -> {
+				val shouldHandleDeeplink =
+					processedDeeplink.isFeedTabsDeeplink().not() || HostAppHelper.enabledFeatures?.contains(
+						EnabledFeatures.APP_REVAMP_V_16_ENABLED
+					) == true
+				if (shouldHandleDeeplink) {
+					val isDeeplinkHandled =
+						DeeplinkHelper.openAppStartDeeplink(this, processedDeeplink, remoteConfigUtils)
+					feedSetupHelper.setupFeed(isDeeplinkHandled.not(), configCallHelper) { processedDeeplink }
+				}
+			}
 		}
+
+		resetDeeplink()
 	}
 
 	private fun resetDeeplink() {
@@ -987,8 +991,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				showLoader(fetchConfigState)
 				supportFragmentManager.removeAllFragments()
 				homeViewModel.triggerAppRefresh(fetchConfigState)
-				bottomNavWrapper.setupWithViewPager(
-					bottomBarConfigData,
+				bottomNavWrapper.setupWithViewPager(bottomBarConfigData,
 					processedDeeplink?.takeIf { it.isFeedTopTabsDeeplink() })
 				feedSetupHelper.resetSetupJob()
 			}
@@ -1042,12 +1045,12 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 			}
 			AddressAndLocationHelper.checkIfLocationAbsent() -> {
 				showStatusAndNavigationBars()
-				onFeedShown()
+				showHomeScreen()
 				startAddressOnboardingFlow()
 			}
 			else -> {
 				showStatusAndNavigationBars()
-				onFeedShown()
+				showHomeScreen()
 			}
 		}
 	}
@@ -1095,12 +1098,12 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		)
 	}
 
-	private fun onFeedShown() {
+	private fun showHomeScreen() {
 		if (isInResumedState().not()) return
 
-		currentStatusBarConfig?.takeIf { !isFeedShown }?.let { configureStatusBar(it) }
-		isFeedShown = true
-		splashUtils.stopSplash(lifecycleScope, binding.splash, isFeedShown)
+		currentStatusBarConfig?.takeIf { !isHomeScreenShown }?.let { configureStatusBar(it) }
+		isHomeScreenShown = true
+		splashUtils.stopSplash(lifecycleScope, binding.splash, isHomeScreenShown)
 		window.navigationBarColor = Color.parseColor(String.format("#%06X", 0xFFFFFF and defaultNavigationBarColor))
 	}
 
@@ -1137,8 +1140,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun canPromptForLocationPermission(): Boolean {
-		if (UserDetailsHelper.isInternationalUserFlowEnabled())
-			return false
+		if (UserDetailsHelper.isInternationalUserFlowEnabled()) return false
 
 		val isPromptEnabledOnRemoteConfig = homeViewModel.canShowLocationPermission()
 		val hasUserClickedOnPermissionDeny = PermissionUtils.shouldShowRPR(
@@ -1165,7 +1167,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	override fun onDestroy() {
-		splashUtils.stopSplash(lifecycleScope, binding.splash, isFeedShown)
+		splashUtils.stopSplash(lifecycleScope, binding.splash, isHomeScreenShown)
 		super.onDestroy()
 
 		AeroBar.removeAeroBarObservables(this)
@@ -1258,7 +1260,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				}
 			}
 			else -> {
-				onFeedShown()
+				showHomeScreen()
 			}
 		}
 	}
@@ -1346,10 +1348,10 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 				)
 				if (!LoginSignUpUtils.isUserLoggedIn() && queryParameters[CommonLib.REQUIRES_LOGIN] == "1") {
 					LoginSignUpUtils.requiresLogin = true
-					if (isFeedShown) {
+					if (isHomeScreenShown) {
 						startActivityLogin(LoginEntrySource.OTHERS)
 					}
-				} else if (LoginSignUpUtils.isUserLoggedIn() && isFeedShown) {
+				} else if (LoginSignUpUtils.isUserLoggedIn() && isHomeScreenShown) {
 					fetchReferralActions()
 				}
 			}
