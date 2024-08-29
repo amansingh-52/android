@@ -2,12 +2,11 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Android Vitals Monitoring"
 		],
 		"FEED": [
 		],
 		"PLP": [
-			"Horizontal Aspiration Card"
+			"Fixes for enabling Filters in BottomSheet"
 		],
 		"SLP": [
 		],
@@ -19,10 +18,12 @@
 		"POX": [
 		],
 		"PAAS": [
+			"Duplex Print"
 		],
 		"OTHER": [
 			"ImageHeader and ImageLiteHeader As Seperate SnippetTypes",
-			"Remove ProductId from IdentificationData Model"
+			"Remove ProductId from IdentificationData Model",
+			"Support for Ad tag in Type19"
 		]
 	}
 }
