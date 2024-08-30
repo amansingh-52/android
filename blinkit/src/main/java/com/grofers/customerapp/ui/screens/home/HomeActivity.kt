@@ -29,7 +29,7 @@ import com.blinkit.analytics.jumbo.tables.devlogging.DevLoggingEvent
 import com.blinkit.appupdate.core.interfaces.AppUpdateListener
 import com.blinkit.base.core.customviews.textview.BlinkitIconView
 import com.blinkit.base.core.extensions.isAtLeastState
-import com.blinkit.base.utility.activitystackmanager.ActivityStackManager
+import com.blinkit.base.utility.stack.activity.ActivityStackManager
 import com.blinkit.blinkitCommonsKit.actions.PageLevelActionValidator
 import com.blinkit.blinkitCommonsKit.base.DialogLifecycleObserver
 import com.blinkit.blinkitCommonsKit.base.ILoadingStateNotifier
@@ -994,6 +994,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		val response = primaryCallSuccessData.response
 		val configState = primaryCallSuccessData.fetchConfigState
 
+		BlinkitCommonsKitInit.initClaritySdk()
 		updateAutoSelectedAddress(response)
 		checkAndShowSearchAddressBottomSheet(configState, response.nearestAddresses)
 		setupFeedOrRefreshApp(configState)

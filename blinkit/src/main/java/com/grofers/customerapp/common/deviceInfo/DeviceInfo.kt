@@ -4,7 +4,7 @@ import android.provider.Settings
 import android.text.TextUtils
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
-import com.blinkit.crashmonitoring.CrashMonitoring
+import com.blinkit.monitoring.Monitoring
 import com.google.firebase.messaging.FirebaseMessaging
 import com.grofers.customerapp.BlinkitApplication
 import com.grofers.customerapp.common.CommonLib
@@ -74,7 +74,7 @@ object DeviceInfo {
 	fun setJumboAdvertisingId(advId: String) {
 		if (PreferencesManager.get(PREF_KEY_JUMBO_ADV_ID, null).isEmpty()) {
 			PreferencesManager.putStringNow(PREF_KEY_JUMBO_ADV_ID, advId)
-			CrashMonitoring.FIREBASE.setKey(NetworkConstants.Headers.DEVICE_ID, advId)
+			Monitoring.CRASH.FIREBASE.setKey(NetworkConstants.Headers.DEVICE_ID, advId)
 		}
 	}
 

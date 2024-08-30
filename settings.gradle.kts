@@ -78,7 +78,7 @@ includeLibs(
 
 	"preferences", "device-details",
 
-	"analytics", "performance", "crash-monitoring",
+	"analytics", "performance", "monitoring",
 
 	"network"
 )

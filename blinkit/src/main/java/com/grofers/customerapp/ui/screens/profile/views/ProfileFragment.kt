@@ -24,6 +24,7 @@ import com.blinkit.blinkitCommonsKit.base.tracking.constants.AnalyticsConstants.
 import com.blinkit.blinkitCommonsKit.base.tracking.helpers.AnalyticsHelper
 import com.blinkit.blinkitCommonsKit.base.ui.fragment.ViewBindingFragment
 import com.blinkit.blinkitCommonsKit.base.viewmodel.BaseViewModel
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.LayoutConfig
 import com.blinkit.blinkitCommonsKit.ui.customviews.loadingErrorOverlay.constants.LoadingErrorState
 import com.blinkit.blinkitCommonsKit.ui.popup.BlinkitDialogFragment
@@ -544,6 +545,7 @@ class ProfileFragment: ViewBindingFragment<FragmentProfileBinding>(), Interactio
 	private fun initViews() {
 		initToolbar()
 		initProfileHeader()
+		BlinkitCommonsKitInit.claritySdkHandler?.maskView(binding.header.subtitle)
 	}
 
 	private fun initFetchData() {

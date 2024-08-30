@@ -12,6 +12,7 @@ import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import com.blinkit.analytics.Analytics
 import com.blinkit.analytics.jumbo.tables.error.AppErrorEvent
+import com.blinkit.base.core.extensions.setTextData
 import com.blinkit.blinkitCommonsKit.utils.DateTimeUtil.getMinuteAndSecondsFromTime
 import com.blinkit.blinkitCommonsKit.utils.extensions.prependZeroIfSingleDigit
 import com.blinkit.blinkitCommonsKit.utils.helpers.ExponentialThrottleClickListener
@@ -23,6 +24,7 @@ import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.annotations.na
 import com.grofers.customerapp.ui.nitroerroroverlay.nocontentview.models.NoContentViewData
 import com.grofers.customerapp.utils.RemoteConfigUtils
 import com.grofers.quickdelivery.init.QuickDeliveryLib
+import com.library.zomato.jumbo2.Jumbo
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.commons.network.utils.NetworkUtils
 import com.zomato.sushilib.annotations.ColorName
@@ -153,6 +155,7 @@ class NoContentView @JvmOverloads constructor(
 				ncvData.titleTextId = R.string.no_internet
 				ncvData.subtitleTextId = R.string.emptycases_no_internet
 				ncvData.textButtonData = getTextButtonData()
+				ncvData.showDebugInfo = true
 			}
 			NoContentViewType.TYPE_SOMETHING_WRONG -> {
 				ncvData.imageDrawableId = R.drawable.server_error
@@ -160,6 +163,7 @@ class NoContentView @JvmOverloads constructor(
 				ncvData.subtitleTextId =
 					if (ncvData.ncvType == previousNcvType) R.string.something_went_wrong_retry_subtitle else R.string.something_went_wrong_subtitle
 				ncvData.textButtonData = getTextButtonData()
+				ncvData.showDebugInfo = true
 			}
 			NoContentViewType.TYPE_EMPTY_CONTENT -> {
 				ncvData.imageDrawableId = R.drawable.empty_not_found
@@ -288,6 +292,20 @@ class NoContentView @JvmOverloads constructor(
 			}
 
 			setItemSpacing(ncvData.overlaySizeType)
+			ncvData.showDebugInfo.takeIf { it }?.let {
+				binding.ncvExtraInfo.setTextData(
+					ZTextData.create(
+						ZTextViewType.SEMIBOLD_500, TextData(
+							text = Jumbo.getSessionIdFromPref(),
+							font = TextSizeData(FontName.REGULAR, VariationType.VARIATION_50),
+							color = ColorData(ColorName.GREY, VariationType.VARIATION_500)
+						)
+					)
+				)
+			} ?: run {
+				binding.ncvExtraInfo.visibility = View.GONE
+			}
+
 		} catch (e: Throwable) {
 			Timber.tag(NCV_TAG).e(Throwable("$ncvData", e))
 		}

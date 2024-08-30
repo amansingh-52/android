@@ -1,6 +1,7 @@
 package com.grofers.customerapp.ui.screens.address.common.itemViewModels
 
 import android.view.View
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.ui.animation.AnimationType
 import com.blinkit.blinkitCommonsKit.utils.address.AddressAndLocationHelper
 import com.blinkit.blinkitCommonsKit.utils.extensions.getAnimationStateListenerV2
@@ -46,6 +47,10 @@ class LocationSuggestionsVM(
 		)
 		itemBinding.root.setOnClickListener {
 			interaction?.onSuggestedItemClicked(currentData)
+		}
+		BlinkitCommonsKitInit.claritySdkHandler?.apply {
+			maskView(itemBinding.locationTitle)
+			maskView(itemBinding.locationSubtitle)
 		}
 	}
 

@@ -24,11 +24,11 @@ def final defaultApplicationId = "com.grofers.customerapp"
 def final litApplicationId = "com.grofers.customerapp.lit"
 def final debugAppSuffix = ".staging"
 
-// Ex: (280160172) -> MAJOR VERSION: 016 | MINOR(BETA/PROD) VERSION: 016/017 | PATCH VERSION: 2
+// Ex: (280160200) -> MAJOR VERSION: 016 | MINOR(BETA/PROD) VERSION: 020/021 | PATCH VERSION: 0
 def final versionPrefix = 28
 def final versionMajor = 16
-def final versionMinor = 17
-def final versionPatch = 2
+def final versionMinor = 20
+def final versionPatch = 0
 
 // if this logic is updated, need to update template logic in Utils for DisplayAppVersion
 def appVersionCode = versionPrefix * 10000000 + versionMajor * 10000 + versionMinor * 10 + versionPatch
@@ -208,8 +208,8 @@ dependencies {
 	baselineProfile(projects.baselineprofile)
 
 	// Internal Libraries
-	implementation(projects.crashMonitoring)
 	implementation(projects.analytics)
+	implementation(projects.monitoring)
 	implementation(projects.performance)
 	implementation(projects.deviceDetails)
 	implementation(projects.base.utility)
