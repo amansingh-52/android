@@ -249,40 +249,6 @@
 			</intent-filter>
 		</activity-alias>
 
-		<activity-alias
-			android:name="com.grofers.customerapp.RAKHI"
-			android:enabled="false"
-			android:exported="true"
-			android:icon="@mipmap/ic_launcher_rakhi"
-			android:label="@string/app_name"
-			android:roundIcon="@mipmap/ic_launcher_rakhi_round"
-			android:targetActivity=".ui.screens.home.HomeActivity">
-
-			<intent-filter>
-				<action android:name="android.intent.action.MAIN"/>
-
-				<category android:name="android.intent.category.DEFAULT"/>
-				<category android:name="android.intent.category.LAUNCHER"/>
-			</intent-filter>
-		</activity-alias>
-
-		<activity-alias
-			android:name="com.grofers.customerapp.INDEPENDENCE_DAY"
-			android:enabled="false"
-			android:exported="true"
-			android:icon="@mipmap/ic_launcher_independence_day"
-			android:label="@string/app_name"
-			android:roundIcon="@mipmap/ic_launcher_independence_day_round"
-			android:targetActivity=".ui.screens.home.HomeActivity">
-
-			<intent-filter>
-				<action android:name="android.intent.action.MAIN"/>
-
-				<category android:name="android.intent.category.DEFAULT"/>
-				<category android:name="android.intent.category.LAUNCHER"/>
-			</intent-filter>
-		</activity-alias>
-
 		<activity
 			android:name=".ui.screens.address.map.MapActivity"
 			android:exported="false"

@@ -15,7 +15,7 @@ import java.util.Collections
 
 enum class AppIcon(val key: String) {
 
-	DEFAULT("DEFAULT"), HFS("HFS"), RAKHI("RAKHI"), INDEPENDENCE_DAY("INDEPENDENCE_DAY");
+	DEFAULT("DEFAULT"), HFS("HFS");
 
 	val componentName by lazy {
 		ComponentName(BlinkitApplication.getApplicationContext(), "$PLAY_STORE_PACKAGE_NAME.$key")
