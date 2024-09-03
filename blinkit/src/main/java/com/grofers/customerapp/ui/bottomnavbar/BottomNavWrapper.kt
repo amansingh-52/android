@@ -115,7 +115,7 @@ internal class BottomNavWrapper(
 					DeeplinkHelper.handleDeeplinkActionData(context, it)
 				}
 				(viewPagerAdapter?.getFragment(data.id) as? ICwPageLevelComponents)?.let { cwPageLevelComponents ->
-					cwPageLevelComponents.executeOnPageRender {
+					cwPageLevelComponents.executeSafelyOnPageRender {
 						(cwPageLevelComponents as? ScreenMeta)?.getScreenAttributesModel()?.let { screenAttributes ->
 							ScreenAnalytics.screenVisit(screenAttributes.copy(eventName = AnalyticsEvent.BottomTabVisit.event))
 						}
