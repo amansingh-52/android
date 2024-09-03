@@ -25,11 +25,12 @@ import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
 import com.blinkit.analytics.jumbo.tables.error.AppErrorEvent
 import com.blinkit.analytics.jumbo.tables.metrics.helper.AppMetricEventHelper
 import com.blinkit.base.core.application.processobserver.AppStateListenersManager
-import com.blinkit.base.utility.activitystackmanager.ActivityStackManager
 import com.blinkit.base.utility.constants.MediaType
+import com.blinkit.base.utility.stack.activity.ActivityStackManager
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 import com.blinkit.blinkitCommonsKit.base.action.interfaces.TransitionProvider
+import com.blinkit.blinkitCommonsKit.base.constants.ScreenType
 import com.blinkit.blinkitCommonsKit.base.data.Address
 import com.blinkit.blinkitCommonsKit.base.performance.droiddex.DeviceClassificationType
 import com.blinkit.blinkitCommonsKit.base.performance.droiddex.getDeviceClassificationCount
@@ -63,11 +64,11 @@ import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
 import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentHandler
 import com.blinkit.blinkitCommonsKit.utils.intenthandler.IntentRequestCode
 import com.blinkit.commonWidgetizedUiKit.init.CwUiKitInitializer
-import com.blinkit.crashmonitoring.CrashMonitoring
-import com.blinkit.crashmonitoring.constants.UIEvent
-import com.blinkit.crashmonitoring.init.interfaces.CrashMonitoringCallback
-import com.blinkit.crashmonitoring.init.provider.CrashMonitoringInitProvider
 import com.blinkit.devicedetails.DeviceDetails
+import com.blinkit.monitoring.Monitoring
+import com.blinkit.monitoring.crash.constants.UIEvent
+import com.blinkit.monitoring.init.interfaces.MonitoringCallback
+import com.blinkit.monitoring.init.provider.MonitoringInitProvider
 import com.blinkit.network.interceptors.image.ImageInterceptor
 import com.blinkit.performance.Performance
 import com.clevertap.android.sdk.ActivityLifecycleCallback
@@ -97,6 +98,7 @@ import com.grofers.customerapp.common.deviceInfo.DeviceInfo
 import com.grofers.customerapp.common.deviceInfo.DeviceInfo.PREF_KEY_JUMBO_ADV_ID
 import com.grofers.customerapp.common.helpers.LocationHelper
 import com.grofers.customerapp.common.location.DeviceLocation
+import com.grofers.customerapp.common.monitoring.DroidLibsMonitoringCallback
 import com.grofers.customerapp.devoptions.LeakCanaryInitializer
 import com.grofers.customerapp.libraries.appsflyer.AppsflyerSdk
 import com.grofers.customerapp.libraries.clevertap.ClevertapSdk
@@ -122,16 +124,15 @@ import com.grofers.customerapp.uikit.UIKitBridgeProviderImpl
 import com.grofers.customerapp.utils.AddressUtils
 import com.grofers.customerapp.utils.AppIconUtil
 import com.grofers.customerapp.utils.AppStartListenersHelper
+import com.grofers.customerapp.utils.BlinkitMemoryPressureListener
 import com.grofers.customerapp.utils.LoginSignUpUtils
-import com.grofers.customerapp.utils.Monitoring
+import com.grofers.customerapp.utils.PageNameHelper
+import com.grofers.customerapp.utils.PageNameHelper.getPageName
 import com.grofers.customerapp.utils.RemoteConfigUtils
-import com.grofers.customerapp.utils.RemoteConfigUtils.Parameters.IS_ACTIVITY_KILLED_LISTENER_ENABLED
 import com.grofers.customerapp.utils.RemoteConfigUtils.Parameters.IS_DEGRADED_MODE_ENABLED
-import com.grofers.customerapp.utils.RemoteConfigUtils.Parameters.IS_MEMORY_PRESSURE_LISTENER_ENABLED
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
 import com.grofers.customerapp.utils.Utils.dropBreadCrumb
-import com.grofers.customerapp.utils.Utils.isMonitoringEnabled
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.init.ContactDetails
 import com.grofers.quickdelivery.base.init.QuickDeliverySDKCallback
@@ -183,7 +184,7 @@ import javax.inject.Inject
 
 @HiltAndroidApp
 class BlinkitApplication: Application(), NetworkClientCommunicator, EventListener, AnalyticsInitProvider,
-	CrashMonitoringInitProvider {
+	MonitoringInitProvider {
 
 	@Inject
 	lateinit var remoteConfigUtils: RemoteConfigUtils
@@ -198,31 +199,18 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 		instance = this
 	}
 
-	override fun getCrashMonitoringCallback(): CrashMonitoringCallback = object: CrashMonitoringCallback {
-		override fun isDebugLoggingEnabled(): Boolean =
-			BuildConfig.DEBUG || BuildConfig.FLAVOR == HostAppFlavor.DEV.flavor
-
-		override fun getCurrentPageName(): String = Utils.getCurrentPageName()
-
-		override fun isJumboLoggerUncaughtExceptionHandlerEnabled(): Boolean = false
-
-		override fun isActivityKilledOnLowMemoryListenerEnabled(): Boolean =
-			isMonitoringEnabled(remoteConfigUtils, IS_ACTIVITY_KILLED_LISTENER_ENABLED)
-
-		override fun isMemoryPressureDetectorEnabled(): Boolean =
-			isMonitoringEnabled(remoteConfigUtils, IS_MEMORY_PRESSURE_LISTENER_ENABLED)
-	}
+	override fun getMonitoringCallback(): MonitoringCallback = DroidLibsMonitoringCallback { remoteConfigUtils }
 
 	override fun getAnalyticsCallback(context: Context): AnalyticsCallback = DroidLibsAnalyticsCallback(context)
 
 	override fun onCreate() {
 		if (isMainProcess().not()) {
-			CrashMonitoring.FIREBASE.log("isMainProcess returned . Initialization Check -> QD = ${QuickDeliveryLib.isInitialized}  CommonsKit = ${BlinkitCommonsKitInit.isInitialized} CwUiKit = ${CwUiKitInitializer.isInitialized}")
+			Monitoring.CRASH.FIREBASE.log("isMainProcess returned . Initialization Check -> QD = ${QuickDeliveryLib.isInitialized}  CommonsKit = ${BlinkitCommonsKitInit.isInitialized} CwUiKit = ${CwUiKitInitializer.isInitialized}")
 			return
 		}
 
 		dropBreadCrumb(UIEvent.ON_CREATE_START)
-		CrashMonitoring.FIREBASE.setKey(FLAVOR, BuildConfig.FLAVOR)
+		Monitoring.CRASH.FIREBASE.setKey(FLAVOR, BuildConfig.FLAVOR)
 
 		ActivityLifecycleCallback.register(this)
 
@@ -581,7 +569,8 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 			override fun isMaxRecycledViewsSizeChangesEnabled(): Boolean =
 				remoteConfigUtils.isMaxRecycledViewsSizeChangesEnabled ?: false
 
-			override fun getCurrentPageName(): String = Utils.getCurrentPageName()
+			override fun getCurrentPageName(): String = PageNameHelper.getPageName()
+			override fun getPageName(screenType: ScreenType): String = screenType.getPageName()
 		}
 	}
 
@@ -669,7 +658,7 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 		runBlocking {
 			mutableListOf<Pair<String, suspend () -> Unit>>().apply {
-				add(ApplicationOnCreate.MONITORING to { Monitoring.init(this@BlinkitApplication, remoteConfigUtils) })
+				add(ApplicationOnCreate.MONITORING to { BlinkitMemoryPressureListener.init(this@BlinkitApplication) })
 				add(ApplicationOnCreate.UI_KIT to {
 					UIKit.initialize(
 						this@BlinkitApplication, QuickDeliveryLib.getUIKitBridgeProvider(UIKitBridgeProviderImpl)
@@ -807,11 +796,11 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 				})
 				add(ApplicationOnCreate.USER_ID to {
 					PreferencesManager.getLong(SharedPrefsKeys.USER_ID, 0).takeIf { it > 0 }?.toString()?.let {
-						CrashMonitoring.FIREBASE.setUserId(it)
+						Monitoring.CRASH.FIREBASE.setUserId(it)
 						Analytics.FIREBASE.setUserId(it)
 					}
 					PreferencesManager.get(PREF_KEY_JUMBO_ADV_ID, null).takeIf { it.isNotEmpty() }?.let {
-						CrashMonitoring.FIREBASE.setKey(NetworkConstants.Headers.DEVICE_ID, it)
+						Monitoring.CRASH.FIREBASE.setKey(NetworkConstants.Headers.DEVICE_ID, it)
 					}
 				})
 			}.map { launch(Dispatchers.IO) { runCatchingWithLog(it.first) { it.second() } } }.joinAll()
@@ -888,22 +877,21 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 		// TODO: To be removed by naman after crash is resolved
 		if (processFound.not()) {
 			try {
-				CrashMonitoring.FIREBASE.logException(Throwable("isMainProcess: Process Not Found -> activityManager = $activityManager  runningAppProcess = $runningAppProcess myPid = $myPid  pidList = ${runningAppProcess?.map { it.pid }}  processNameList =  ${runningAppProcess?.map { it.processName }} packageName = $packageName "))
+				Monitoring.CRASH.FIREBASE.logException(Throwable("isMainProcess: Process Not Found -> activityManager = $activityManager  runningAppProcess = $runningAppProcess myPid = $myPid  pidList = ${runningAppProcess?.map { it.pid }}  processNameList =  ${runningAppProcess?.map { it.processName }} packageName = $packageName "))
 			} catch (_: Exception) {
 			}
 		}
 
 		processFound
 	} catch (e: Exception) {
-		CrashMonitoring.FIREBASE.log("isMainProcess: ${e.message}")
-		CrashMonitoring.FIREBASE.logException(Throwable("isMainProcess: ${e.message}"))
+		Monitoring.CRASH.FIREBASE.log("isMainProcess: ${e.message}")
+		Monitoring.CRASH.FIREBASE.logException(Throwable("isMainProcess: ${e.message}"))
 		false
 	}
 
 	override fun onTrimMemory(level: Int) {
 		super.onTrimMemory(level)
 		try {
-
 			// gets this Callback when the UI gets hidden, to avoid app kill experience while app icon switch
 			if (level == ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
 				AppIconUtil.updateAppIcon(this)

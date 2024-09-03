@@ -7,8 +7,8 @@
                 "driver": {
                     "name": "Android Lint",
                     "fullName": "Android Lint (in gradle)",
-                    "version": "8.1.0",
-                    "semanticVersion": "8.1.0",
+                    "version": "8.5.0",
+                    "semanticVersion": "8.5.0",
                     "organization": "Google",
                     "informationUri": "https://developer.android.com/studio/write/lint",
                     "fullDescription": {

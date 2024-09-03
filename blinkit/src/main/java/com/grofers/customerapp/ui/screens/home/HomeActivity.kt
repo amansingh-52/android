@@ -23,11 +23,13 @@ import androidx.recyclerview.widget.RecyclerView
 import androidx.recyclerview.widget.RecyclerView.LayoutManager
 import com.appsflyer.deeplink.DeepLink
 import com.appsflyer.deeplink.DeepLinkResult
+import com.blinkit.analytics.Analytics
 import com.blinkit.analytics.jumbo.tables.deeplink.DeeplinkEvent
+import com.blinkit.analytics.jumbo.tables.devlogging.DevLoggingEvent
 import com.blinkit.appupdate.core.interfaces.AppUpdateListener
 import com.blinkit.base.core.customviews.textview.BlinkitIconView
 import com.blinkit.base.core.extensions.isAtLeastState
-import com.blinkit.base.utility.activitystackmanager.ActivityStackManager
+import com.blinkit.base.utility.stack.activity.ActivityStackManager
 import com.blinkit.blinkitCommonsKit.actions.PageLevelActionValidator
 import com.blinkit.blinkitCommonsKit.base.DialogLifecycleObserver
 import com.blinkit.blinkitCommonsKit.base.ILoadingStateNotifier
@@ -108,6 +110,12 @@ import com.blinkit.performance.Performance
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
+import com.grofers.blinkitanalytics.events.models.EventConstants.Key
+import com.grofers.blinkitanalytics.events.models.EventConstants.Value
+import com.grofers.blinkitanalytics.events.models.EventConstants.Value.BOTTOM_NAV
+import com.grofers.blinkitanalytics.events.models.EventConstants.Value.HOME_SCREEN_NOT_SHOWN
+import com.grofers.blinkitanalytics.events.models.EventConstants.Value.NON_BOTTOM_NAV
+import com.grofers.blinkitanalytics.events.models.EventConstants.Value.SHOULD_HANDLE_NATIVE_DEEPLINK
 import com.grofers.blinkitanalytics.identification.model.UserModel
 import com.grofers.customerapp.R
 import com.grofers.customerapp.appupdate.InAppUpdateAnalyticsHelper
@@ -556,6 +564,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 					} else if (isHomeScreenShown) {
 						handleNativeDeeplink()
 					} else {
+						trackDeeplinkNotHandled(HOME_SCREEN_NOT_SHOWN)
 						GlobalAppStore.getStore().dispatch(AppsFlyerDeeplinkAction.SetDeeplink(deeplink))
 					}
 				}
@@ -568,8 +577,31 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		}
 	}
 
-	private fun shouldHandleDeeplink() =
-		isInStartedState() && LocationHelper.isPreviousLatLonPresent() && ConfigCall.primaryConfigResponse?.isSuccess == true
+	// TODO: to be removed by @namanmahendra
+	private fun trackDeeplinkNotHandled(source: String) {
+		processedDeeplink?.let {
+			Analytics.JUMBO.trackEvent {
+				DevLoggingEvent
+					.newBuilder(Value.DEEPLINK_NOT_HANDLED_DEBUG)
+					.addMetaData(mapOf(Key.DEEPLINK to it, Key.TYPE to source))
+					.build()
+			}
+		}
+	}
+
+	private fun shouldHandleDeeplink(): Boolean {
+		val isStarted = isInStartedState()
+		val isPreviousLocationPresent = LocationHelper.isPreviousLatLonPresent()
+		val isPrimaryResponseSuccess = ConfigCall.primaryConfigResponse?.isSuccess == true
+
+		val shouldHandle = isStarted && isPreviousLocationPresent && isPrimaryResponseSuccess
+
+		if (shouldHandle.not()) {
+			trackDeeplinkNotHandled("$SHOULD_HANDLE_NATIVE_DEEPLINK isStarted=$isStarted  isPreviousLocationPresent=$isPreviousLocationPresent  isPrimaryResponseSuccess=$isPrimaryResponseSuccess")
+		}
+
+		return shouldHandle
+	}
 
 	private fun requiresCustomHandling(deeplink: String?): Boolean {
 		// referral link
@@ -626,7 +658,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 					val isDeeplinkHandled =
 						DeeplinkHelper.openAppStartDeeplink(this, processedDeeplink, remoteConfigUtils)
 					bottomNavWrapper.handleDegradedModePostDeeplink(isDeeplinkHandled)
-				}
+				} else trackDeeplinkNotHandled(BOTTOM_NAV)
 			}
 			else -> {
 				val shouldHandleDeeplink =
@@ -637,7 +669,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 					val isDeeplinkHandled =
 						DeeplinkHelper.openAppStartDeeplink(this, processedDeeplink, remoteConfigUtils)
 					feedSetupHelper.setupFeed(isDeeplinkHandled.not(), configCallHelper) { processedDeeplink }
-				}
+				} else trackDeeplinkNotHandled(NON_BOTTOM_NAV)
 			}
 		}
 
@@ -962,6 +994,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 		val response = primaryCallSuccessData.response
 		val configState = primaryCallSuccessData.fetchConfigState
 
+		BlinkitCommonsKitInit.initClaritySdk()
 		updateAutoSelectedAddress(response)
 		checkAndShowSearchAddressBottomSheet(configState, response.nearestAddresses)
 		setupFeedOrRefreshApp(configState)

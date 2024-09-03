@@ -12,6 +12,7 @@ import com.blinkit.blinkitCommonsKit.base.globalStore.GlobalAppStore
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager.putLongNow
 import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager.putStringNow
+import com.blinkit.blinkitCommonsKit.init.BlinkitCommonsKitInit
 import com.blinkit.blinkitCommonsKit.models.QdStatusBarConfig
 import com.blinkit.blinkitCommonsKit.models.base.IRequestCodeProvider
 import com.blinkit.blinkitCommonsKit.models.base.QDPageModel
@@ -20,7 +21,7 @@ import com.blinkit.blinkitCommonsKit.utils.extensions.FragmentStackMethod.REPLAC
 import com.blinkit.blinkitCommonsKit.utils.extensions.enumValueOrNull
 import com.blinkit.blinkitCommonsKit.utils.extensions.getQueryParams
 import com.blinkit.blinkitCommonsKit.utils.extensions.openFragment
-import com.blinkit.crashmonitoring.CrashMonitoring
+import com.blinkit.monitoring.Monitoring
 import com.grofers.blinkitanalytics.InteractionAnalytics
 import com.grofers.blinkitanalytics.base.init.BlinkitAnalyticsLibCommunicatorImpl
 import com.grofers.blinkitanalytics.events.models.EventConstants
@@ -216,8 +217,9 @@ class ActivityLogin: BaseLocationActivity<ActivityLoginBinding>(), ButtonClickLi
 		)
 		verification.user?.walletId?.let { putLongNow(CommonLib.SharedPrefsKeys.WALLET_ID, it) }
 		verification.user?.id?.toString()?.let {
-			CrashMonitoring.FIREBASE.setUserId(it)
+			Monitoring.CRASH.FIREBASE.setUserId(it)
 			Analytics.FIREBASE.setUserId(it)
+			BlinkitCommonsKitInit.claritySdkHandler?.setUserId(it)
 		}
 	}
 

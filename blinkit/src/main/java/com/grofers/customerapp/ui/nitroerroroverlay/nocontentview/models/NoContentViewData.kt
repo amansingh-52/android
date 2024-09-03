@@ -37,6 +37,8 @@ data class NoContentViewData(
 
 	var screenType: ScreenType? = null,
 
+	var showDebugInfo : Boolean = false,
+
 	@OverlaySizeType var overlaySizeType: Int? = null,
 
 ) {
