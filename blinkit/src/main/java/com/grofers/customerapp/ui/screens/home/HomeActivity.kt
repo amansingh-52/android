@@ -181,6 +181,7 @@ import com.grofers.customerapp.utils.LoginSignUpUtils
 import com.grofers.customerapp.utils.PermissionUtils
 import com.grofers.customerapp.utils.SplashUtils
 import com.grofers.customerapp.utils.Utils
+import com.grofers.quickdelivery.base.BlinkitActivityStackListener
 import com.grofers.quickdelivery.base.action.ActionManager
 import com.grofers.quickdelivery.base.cart.CartDataProvider
 import com.grofers.quickdelivery.base.tracking.Constants
@@ -722,7 +723,7 @@ class HomeActivity: BaseLocationActivity<ActivityHomeBinding>(), AeroBarObservab
 	}
 
 	private fun setUpViews() {
-		ActivityStackManager.startStack(QuickDeliveryLib.SDK_ROOT_STACK)
+		BlinkitActivityStackListener.startStack(QuickDeliveryLib.SDK_ROOT_STACK)
 		defaultNavigationBarColor = window.navigationBarColor
 		hideStatusAndNavigationBars()
 		splashUtils.startSplash(lifecycleScope, binding.splash, this)
