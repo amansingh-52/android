@@ -97,6 +97,10 @@ def bump_version(repository, update_type, gradle_file, ci_type):
 	write_gradle_file_data(new_file_data)
 
 	system('git add {0}'.format(gradle_file))
+
+	kts_gradle_file = "{0}.kts".format(gradle_file)
+	system('git add {0}'.format(kts_gradle_file))
+
 	system('git commit -S -m "CI-CD | Version Bumped from {0} to {1}"'.format(current_version_name, new_version_name))
 	system('git push')
 
