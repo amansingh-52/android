@@ -1,28 +1,8 @@
-# Each line is a file pattern followed by one or more owners.
-
-# These owners will be the default owners for everything in
-# the repo. Unless a later match takes precedence,
-# @global-owner1 and @global-owner2 will be requested for
-# review when someone opens a pull request.
-
 * @gauravaggarwal93 @gupta-shubham93 @himanshu24yadav
-
-# Order is important; the last matching pattern takes the most
-# precedence. When someone opens a pull request that only
-# modifies a particular section files, only @section-owner and not the global
-# owner(s) will be requested for a review.
 
 /.github/ @gauravaggarwal93 @krayong-work @himanshu24yadav
 /.github/CODEOWNERS @gauravaggarwal93
 /ci-cd/ @gauravaggarwal93 @krayong-work @himanshu24yadav
 /.github/release_plan.json @gauravaggarwal93 @gupta-shubham93 @himanshu24yadav
 
-/blinkit/src/main/java/com/grofers/customerapp/analyticsclient/ @gauravaggarwal93 @mohitagarwal
-/blinkit/src/main/java/com/grofers/customerapp/ui/screens/home/ @gauravaggarwal93
-/blinkit/src/main/java/com/grofers/customerapp/ui/screens/address/ @gauravaggarwal93
-/blinkit/src/main/java/com/grofers/customerapp/common/location @gauravaggarwal93
-/blinkit/src/main/java/com/grofers/customerapp/common/helpers/LocationHelper.kt @gauravaggarwal93
-/blinkit/src/main/java/com/grofers/customerapp/BlinkitApplication.kt @gauravaggarwal93 @krayong-work
-/blinkit/src/main/java/com/grofers/customerapp/base/fcm @himanshu24yadav @gauravaggarwal93
-/blinkit/src/main/java/com/grofers/customerapp/base/DeeplinkHelper.kt @krayong-work @himanshu24yadav
-/blinkit/src/main/java/com/grofers/customerapp/base/deeplink/WebLinkConverter.kt @krayong-work @himanshu24yadav
+/blinkit/src/main/kotlin/com/blinkit/BlinkitApplication.kt @gauravaggarwal93 @krayong-work

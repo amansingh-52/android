@@ -17,8 +17,6 @@ import java.util.Properties
 	alias(libs.plugins.firebase.crashlytics).apply(false)
 	alias(libs.plugins.firebase.perf).apply(false)
 
-	alias(libs.plugins.dagger.hilt).apply(false)
-
 	alias(libs.plugins.androidx.baseline.profile).apply(false)
 
 	alias(libs.plugins.android.junit).apply(false)
