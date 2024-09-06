@@ -79,7 +79,7 @@ object Utils {
 	 * If it's not Launcher Activity, we reset the app by opening home screen.
 	 */
 	fun isFromProcessDeath(activity: Activity): Boolean =
-		ActivityStackManager.getActivityStackCount() == 0 && (activity.intent
+		ActivityStackManager.getActivityStackCount() == 1 && (activity.intent
 			.hasCategory(Intent.CATEGORY_LAUNCHER)
 			.not() && activity !is HomeActivity)
 

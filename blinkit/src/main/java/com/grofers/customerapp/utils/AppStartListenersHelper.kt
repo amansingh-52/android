@@ -18,6 +18,7 @@ import com.grofers.customerapp.base.DeeplinkHelper
 import com.grofers.customerapp.common.deeplink.BlinkitPageConstant
 import com.grofers.customerapp.common.deeplink.toDeeplink
 import com.grofers.customerapp.common.helpers.LocationHelper
+import com.grofers.quickdelivery.base.BlinkitActivityStackListener
 import com.grofers.quickdelivery.config.ConfigCall
 import com.grofers.quickdelivery.config.models.PrimaryCallRequestModel
 import com.grofers.quickdelivery.init.QuickDeliveryLib
@@ -57,7 +58,7 @@ object AppStartListenersHelper: CoroutineScope by ProcessLifecycleOwner.get().li
 						}
 					}
 					is PrimaryCallRequestModel.Failure -> {
-						ActivityStackManager.endStack(QuickDeliveryLib.SDK_ROOT_STACK)
+						BlinkitActivityStackListener.endStack(QuickDeliveryLib.SDK_ROOT_STACK)
 					}
 					else -> {}
 				}
