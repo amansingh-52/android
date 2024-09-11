@@ -2,28 +2,29 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
+			"Address UI/UX changes"
 		],
 		"FEED": [
 		],
 		"PLP": [
-			"Fixes for enabling Filters in BottomSheet"
+			"Filter bottom sheet tracking"
 		],
 		"SLP": [
 		],
 		"PDP": [
+			"PDP Revamp"
 		],
 		"CART": [
-			"Save for later"
 		],
 		"POX": [
 		],
 		"PAAS": [
-			"Duplex Print"
+			"Remove file from cart",
+			"Custom camera with overlay support"
 		],
 		"OTHER": [
-			"ImageHeader and ImageLiteHeader As Seperate SnippetTypes",
-			"Remove ProductId from IdentificationData Model",
-			"Support for Ad tag in Type19"
+			"Product ID in product cards",
+			"Complimentary products"
 		]
 	}
 }
