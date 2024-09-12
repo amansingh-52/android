@@ -1,33 +1,9 @@
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources>
 
 	<style name="SplashTheme" parent="@style/QDTheme.NoActionBar">
 		<item name="android:windowBackground">@drawable/splash</item>
 		<item name="android:statusBarColor">@color/splash_color</item>
 		<item name="android:navigationBarColor">@color/splash_color</item>
-	</style>
-
-	<style name="ZUITheme.NoActionBar" parent="Theme.AppCompat.Light.NoActionBar">
-		<item name="android:theme">@style/ThemeOverlay.OkraFont</item>
-	</style>
-
-	<style name="ChatSdkTheme">
-		<item name="colorAccent">@color/sushi_avacado_700</item>
-		<item name="android:colorControlActivated">@color/sushi_avacado_700</item>
-		<item name="android:forceDarkAllowed" tools:targetApi="q">false</item>
-	</style>
-
-	<style name="QdAlertDialogTheme" parent="Theme.MaterialComponents.Light.Dialog.Alert">
-		<item name="colorPrimary">?attr/accentColor</item>
-	</style>
-	<style name="SelectableItemTheme">
-		<item name="colorControlHighlight">@color/color_white</item>
-	</style>
-	<style name="ZTextButton">
-		<item name="android:theme">@style/SelectableItemTheme</item>
-		<item name="android:background">?attr/selectableItemBackground</item>
-	</style>
-	<style name="ZLoginBottomSheetTheme" parent="QDCustomBottomSheetDialogTheme">
-		<item name="android:backgroundDimEnabled">false</item>
 	</style>
 
 </resources>
