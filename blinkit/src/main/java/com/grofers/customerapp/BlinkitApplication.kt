@@ -380,7 +380,8 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 				val source = if (accessTokenRefresh) LoginEntrySource.ACCESS_TOKEN else LoginEntrySource.OTHERS
 				try {
 					context?.doOnLastActive<IntentHandler> { intentHandler ->
-						intentHandler.intentHandlerForResult.launch(IntentRequestCode.LOGIN,
+						intentHandler.intentHandlerForResult.launch(
+							IntentRequestCode.LOGIN,
 							Intent(context, ActivityLogin::class.java).apply {
 								putExtra(CommonLib.BundleConstants.SOURCE, source)
 							})
@@ -571,6 +572,8 @@ class BlinkitApplication: Application(), NetworkClientCommunicator, EventListene
 
 			override fun getCurrentPageName(): String = PageNameHelper.getPageName()
 			override fun getPageName(screenType: ScreenType): String = screenType.getPageName()
+			override fun shouldHandleAllUnicornWebViewErrors(): Boolean =
+				remoteConfigUtils.shouldHandleAllUnicornWebViewErrors() ?: false
 		}
 	}
 

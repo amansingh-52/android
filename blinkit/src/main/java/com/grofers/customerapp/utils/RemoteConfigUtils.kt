@@ -241,6 +241,9 @@ class RemoteConfigUtils {
 	fun getLoginDisabledCountries(): List<Int>? =
 		firebaseRemoteConfig?.getString(LOGIN_DISABLED_COUNTRIES)?.toObject<List<Int>>()
 
+	fun shouldHandleAllUnicornWebViewErrors() =
+		firebaseRemoteConfig?.getBoolean(SHOULD_HANDLE_ALL_UNICORN_WEB_VIEW_ERRORS)
+
 	private fun getAppIcons(): List<AppIconPayload> {
 		val value = firebaseRemoteConfig?.getString(APP_ICON_V3)
 		val appIcons: List<AppIconPayload> = try {
@@ -297,5 +300,6 @@ class RemoteConfigUtils {
 		const val ENABLE_MAX_RECYCLED_VIEWS_POOL_SIZE_CHANGES = "enable_max_recycled_views_pool_size_changes"
 		const val LOGIN_DISABLED_COUNTRIES = "login_disabled_countries"
 		const val MONITORING_CONFIG = "monitoring_config"
+		const val SHOULD_HANDLE_ALL_UNICORN_WEB_VIEW_ERRORS = "should_handle_all_unicorn_web_view_errors"
 	}
 }
