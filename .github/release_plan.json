@@ -5,11 +5,12 @@
 			"Address UI/UX changes"
 		],
 		"FEED": [
+			"Added ImageAspirationCardType2 Snippet (Events Widget)"
 		],
 		"PLP": [
-			"Filter bottom sheet tracking"
 		],
 		"SLP": [
+			"Bookmark on recipe page"
 		],
 		"PDP": [
 			"PDP Revamp"
@@ -17,14 +18,15 @@
 		"CART": [
 		],
 		"POX": [
+			"Order Deletion"
 		],
 		"PAAS": [
-			"Remove file from cart",
-			"Custom camera with overlay support"
+			"Custom camera with overlay support",
+			"Upload retry update & error logging"
 		],
 		"OTHER": [
-			"Product ID in product cards",
-			"Complimentary products"
+			"Complimentary products",
+			"GST input"
 		]
 	}
 }
