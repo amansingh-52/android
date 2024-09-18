@@ -1,14 +1,20 @@
 #
 # Gradle Utils
 #
-MAJOR_VERSION_PATTERN = 'def final versionMajor *= *(\\d+)'
-MAJOR_VERSION_REPLACEMENT_PATTERN = 'def final versionMajor = {0}'
+MAJOR_VERSION_PATTERN = 'private const val VERSION_MAJOR *= *(\\d+)'
+MAJOR_VERSION_REPLACEMENT_PATTERN = 'private const val VERSION_MAJOR = {0}'
+MAJOR_VERSION_PATTERN_OLD = 'def final versionMajor *= *(\\d+)'
+MAJOR_VERSION_REPLACEMENT_PATTERN_OLD = 'def final versionMajor = {0}'
 
-MINOR_VERSION_PATTERN = 'def final versionMinor *= *(\\d+)'
-MINOR_VERSION_REPLACEMENT_PATTERN = 'def final versionMinor = {0}'
+MINOR_VERSION_PATTERN = 'private const val VERSION_MINOR *= *(\\d+)'
+MINOR_VERSION_REPLACEMENT_PATTERN = 'private const val VERSION_MINOR = {0}'
+MINOR_VERSION_PATTERN_OLD = 'def final versionMinor *= *(\\d+)'
+MINOR_VERSION_REPLACEMENT_PATTERN_OLD = 'def final versionMinor = {0}'
 
-PATCH_VERSION_PATTERN = 'def final versionPatch *= *(\\d+)'
-PATCH_VERSION_REPLACEMENT_PATTERN = 'def final versionPatch = {0}'
+PATCH_VERSION_PATTERN = 'private const val VERSION_PATCH *= *(\\d+)'
+PATCH_VERSION_REPLACEMENT_PATTERN = 'private const val VERSION_PATCH = {0}'
+PATCH_VERSION_PATTERN_OLD = 'def final versionPatch *= *(\\d+)'
+PATCH_VERSION_REPLACEMENT_PATTERN_OLD = 'def final versionPatch = {0}'
 
 VERSION_EXAMPLE_PATTERN = '\/\/ Ex: \(*(\\d+)\) -> MAJOR VERSION: *(\\d+) \| MINOR\(BETA\/PROD\) VERSION: *(\\d+)\/*(\\d+) \| PATCH VERSION: *(\\d+)'
 VERSION_EXAMPLE_REPLACEMENT_PATTERN = '// Ex: ({0}) -> MAJOR VERSION: {1} | MINOR(BETA/PROD) VERSION: {2}/{3} | PATCH VERSION: {4}'

@@ -1,14 +1,5 @@
 <resources>
 
-	<style name="BTheme.Transparent.FullScreen" parent="QDTheme.Transparent">
-		<item name="android:windowFullscreen">false</item>
-		<item name="windowActionBar">false</item>
-	</style>
-
-	<style name="BTheme.NoActionBar.LightStatusBar" parent="QDTheme.NoActionBar">
-		<item name="android:statusBarColor">@color/sushi_white</item>
-	</style>
-
 	<style name="Base.Theme.Sushi.ThemeColor" parent="Base.Theme.Sushi">
 		<item name="themeColor050">@color/sushi_green_050</item>
 		<item name="themeColor100">@color/sushi_green_100</item>
@@ -26,18 +17,4 @@
 		<item name="themeColorName">green</item>
 	</style>
 
-	<style name="ThemeOverlay.OkraFont" parent="">
-		<item name="fontFamilyThin">@font/okra_thin</item>
-		<item name="fontFamilyExtraLight">@font/okra_extralight</item>
-		<item name="fontFamilyLight">@font/okra_light</item>
-		<item name="fontFamilyRegular">@font/okra_regular</item>
-		<item name="fontFamilyMedium">@font/okra_medium</item>
-		<item name="fontFamilySemiBold">@font/okra_semibold</item>
-		<item name="fontFamilyBold">@font/okra_bold</item>
-		<item name="fontFamilyExtraBold">@font/okra_extrabold</item>
-		<item name="fontFamilyIcon">@font/wasabicons</item>
-		<item name="android:fontFamily">?fontFamilyRegular</item>
-		<item name="sushiIconAppearance">@style/TextAppearance.Sushi.Icon</item>
-		<item name="circleIconTextStyle">@style/Widget.Sushi.CircleIconView</item>
-	</style>
 </resources>

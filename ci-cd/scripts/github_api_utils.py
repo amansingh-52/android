@@ -24,8 +24,11 @@ def get_response_from_github_url(url, exit_on_failure=True):
 
 	if not response.ok:
 		print('Received {1} from GitHub Api: {0}'.format(url, response.status_code))
-		print('Message: {0}'.format(response.json()['message']))
-		print(dumps(response.json(), indent=4))
+		try:
+			print('Message: {0}'.format(response.json()['message']))
+			print(dumps(response.json(), indent=4))
+		except requests.exceptions.JSONDecodeError:
+			print('Message: {0}'.format(response.text))
 		if exit_on_failure:
 			exit(1)
 		return ''
@@ -37,18 +40,22 @@ def get_response_from_github_url(url, exit_on_failure=True):
 
 
 def post_github_request(url, headers=None, data=None, json_data=None, params=None, files=None, exit_on_failure=True):
-	return send_github_request(url, method='POST', headers=headers, data=data, json_data=json_data, params=params, files=files, exit_on_failure=exit_on_failure)
+	return send_github_request(url, method='POST', headers=headers, data=data, json_data=json_data, params=params,
+	                           files=files, exit_on_failure=exit_on_failure)
 
 
-def put_github_request(url, headers=None, data=None, json_data=None, params=None, files=None,exit_on_failure=True):
-	return send_github_request(url, method='PUT', headers=headers, data=data, json_data=json_data, params=params, files=files, exit_on_failure=exit_on_failure)
+def put_github_request(url, headers=None, data=None, json_data=None, params=None, files=None, exit_on_failure=True):
+	return send_github_request(url, method='PUT', headers=headers, data=data, json_data=json_data, params=params,
+	                           files=files, exit_on_failure=exit_on_failure)
 
 
-def patch_github_request(url, headers=None, data=None, json_data=None, params=None, files=None,exit_on_failure=True):
-	return send_github_request(url, method='PATCH', headers=headers, data=data, json_data=json_data, params=params, files=files, exit_on_failure=exit_on_failure)
+def patch_github_request(url, headers=None, data=None, json_data=None, params=None, files=None, exit_on_failure=True):
+	return send_github_request(url, method='PATCH', headers=headers, data=data, json_data=json_data, params=params,
+	                           files=files, exit_on_failure=exit_on_failure)
 
 
-def send_github_request(url, method, headers=None, data=None, json_data=None, params=None, files=None, exit_on_failure=True):
+def send_github_request(url, method, headers=None, data=None, json_data=None, params=None, files=None,
+                        exit_on_failure=True):
 	if headers is None:
 		headers = {
 			ACCEPT: GITHUB_ACCEPT_TYPE_JSON,
@@ -137,7 +144,7 @@ def get_labels_from_pull_request_number(repository, pull_request_number):
 def get_file_data(repository, branch, file_path):
 	file_url = GITHUB_FILE_URL_PATTERN.format(repository, branch, file_path)
 
-	response = get_response_from_github_url(file_url)
+	response = get_response_from_github_url(file_url, exit_on_failure=False)
 
 	return response
 

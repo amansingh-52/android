@@ -1,6 +1,6 @@
 # Add project specific ProGuard rules here.
 # You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
+# proguardFiles setting in build.gradle.kts.
 #
 # For more details, see
 #   http://developer.android.com/guide/developing/tools/proguard.html
@@ -59,6 +59,12 @@
 -keepclassmembers class * extends javax.net.ssl.SSLSocketFactory {
      private javax.net.ssl.SSLSocketFactory delegate;
 }
+
+# Prevent proguard from stripping interface information from TypeAdapterFactory,
+# JsonSerializer, JsonDeserializer instances (so they can be used in @JsonAdapter)
+-keep class * implements com.google.gson.TypeAdapterFactory
+-keep class * implements com.google.gson.JsonSerializer
+-keep class * implements com.google.gson.JsonDeserializer
 
 -keepattributes Exceptions, InnerClasses
 
@@ -154,6 +160,12 @@
 
 # Need this for now as R8 crashes the app with no-args constructor exception while parsing the json string into model classes
 -keepclassmembers,allowobfuscation class * {public <init>(...);}
+
+# Require this rule to keep classes unobfuscated having serializable fields ( @Serializable annotated)
+-keepclassmembers,allowobfuscation class * {
+ @com.google.gson.annotations.SerializedName <fields>;
+
+}
 
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 -keepclasseswithmembers class * { native <methods>;
@@ -264,6 +276,15 @@
 -keepnames class okhttp3.internal.publicsuffix.PublicSuffixDatabase
 
 -keepattributes *Annotation*
+
+##---------------Begin: proguard configuration for Gson  ----------
+# Gson uses generic type information stored in a class file when working with fields. Proguard
+# removes such information by default, so configure it to keep all of it.
+-keepattributes Signature
+
+# Gson specific classes
+-keep class sun.misc.Unsafe { *; }
+-keep class com.google.gson.stream.** { *; }
 
 -keepclassmembers enum * { *; }
 
@@ -633,7 +654,7 @@
 #---- REACT NATIVE SVG ----
 -keep public class com.horcrux.svg.** {*;}
 #---- REACT NATIVE SVG ----
--keep class java.io.ObjectInputStream
+-keep class java.io.ObjectInputStream { *; }
 # Members of this class may be accessed from native methods. Keep them
 # unobfuscated.
 -keep class org.aomedia.avif.android.AvifDecoder$Info {
