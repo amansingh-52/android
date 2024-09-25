@@ -2,31 +2,36 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Address UI/UX changes"
+			"Feed Parsing Time Improvement",
+			"Response Size Analytics",
+			"Z-Bom version bump from v0.22.3 to v0.25.8"
 		],
 		"FEED": [
-			"Added ImageAspirationCardType2 Snippet (Events Widget)"
+			"Top tabs lottie",
+			"Top tabs tag removal support",
+			"Image stack support in See all footer button"
 		],
 		"PLP": [
 		],
 		"SLP": [
-			"Bookmark on recipe page"
+			
 		],
 		"PDP": [
-			"PDP Revamp"
+		
 		],
 		"CART": [
+			"EMI"
 		],
 		"POX": [
-			"Order Deletion"
+			"Order history deletion",
+			"Shake action analytics support"
 		],
 		"PAAS": [
-			"Custom camera with overlay support",
-			"Upload retry update & error logging"
+			"FE driven page count handling",
+			"Review bottomsheet"
 		],
 		"OTHER": [
 			"Complimentary products",
-			"GST input"
 		]
 	}
 }
