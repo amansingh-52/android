@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<!-- overriding sushi to support blinkit theme in z-kits-->
+	<style name="Base.Theme.Sushi" parent="Theme.MaterialComponents.Light">
+		<item name="themeColor050">@color/sushi_green_050</item>
+		<item name="themeColor100">@color/sushi_green_100</item>
+		<item name="themeColor200">@color/sushi_green_200</item>
+		<item name="themeColor300">@color/sushi_green_300</item>
+		<item name="themeColor400">@color/sushi_green_400</item>
+		<item name="themeColor500">@color/sushi_green_700</item>
+		<item name="themeColor600">@color/sushi_green_500</item>
+		<item name="themeColor700">@color/sushi_green_600</item>
+		<item name="themeColor800">@color/sushi_green_800</item>
+		<item name="themeColor900">@color/sushi_green_900</item>
+		<item name="colorAccent">@color/sushi_green_700</item>
+		<item name="accentColor">@color/sushi_green_700</item>
+		<item name="brandColor">@color/sushi_green_700</item>
+		<item name="themeColorName">green</item>
+	</style>
+
+</resources>
