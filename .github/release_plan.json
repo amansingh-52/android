@@ -1,37 +1,38 @@
 {
-	"branch_cut_time": "Thursday at 9 PM",
+	"branch_cut_time": "Friday at 12 PM",
 	"features": {
 		"PF": [
-			"Feed Parsing Time Improvement",
-			"Response Size Analytics",
-			"Z-Bom version bump from v0.22.3 to v0.25.8"
+			"Cw Response Compression in actions",
+			"Network Metrics"
 		],
 		"FEED": [
-			"Top tabs lottie",
-			"Top tabs tag removal support",
-			"Image stack support in See all footer button"
+			"Bulk product addition",
+			"Video support in PT",
+			"Festive Lights Switch in PT grid",
+			"Tag removal support in top tabs"
 		],
 		"PLP": [
 		],
 		"SLP": [
-			
 		],
 		"PDP": [
-		
 		],
 		"CART": [
-			"EMI"
+			"EMI",
+			"Dynamic service type support"
 		],
 		"POX": [
-			"Order history deletion",
-			"Shake action analytics support"
+			"Lottie support in crystal header"
 		],
 		"PAAS": [
-			"FE driven page count handling",
-			"Review bottomsheet"
+			"Increased ETA callout",
+			"Review bottomsheet",
+			"Sort landing page based on search"
 		],
 		"OTHER": [
-			"Complimentary products"
+			"Login via WhatsApp",
+			"Recipe card shared transition",
+			"Back in stock location callout"
 		]
 	}
 }
