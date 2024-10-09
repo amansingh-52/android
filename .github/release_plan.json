@@ -1,15 +1,12 @@
 {
-	"branch_cut_time": "Friday at 12 PM",
+	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Cw Response Compression in actions",
-			"Network Metrics"
 		],
 		"FEED": [
-			"Bulk product addition",
-			"Video support in PT",
-			"Festive Lights Switch in PT grid",
-			"Tag removal support in top tabs"
+			"Lottie in top tabs loop count support",
+			"Top tabs tag removal support",
+			"PT festive lights"
 		],
 		"PLP": [
 		],
@@ -18,21 +15,23 @@
 		"PDP": [
 		],
 		"CART": [
-			"EMI",
-			"Dynamic service type support"
+			"Cart Diwali Changes (Add support in header_type_4)",
+			"Cart Tip Snippet For Diwali"
 		],
 		"POX": [
-			"Lottie support in crystal header"
+			"Track Order header lottie support"
 		],
 		"PAAS": [
+			"Aarti cataloging",
+			"Scroll to selected file from cart",
 			"Increased ETA callout",
-			"Review bottomsheet",
-			"Sort landing page based on search"
+			"Review bottomsheet"
 		],
 		"OTHER": [
-			"Login via WhatsApp",
-			"Recipe card shared transition",
-			"Back in stock location callout"
+			"Login via whatsapp",
+			"Gold coin addition Animation",
+			"Aspiration Image support",
+			"Recipe card shared transition"
 		]
 	}
 }
