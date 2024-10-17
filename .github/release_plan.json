@@ -2,11 +2,13 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
+			"Login screen error handling",
+			"Aerobar kill switch",
+			"Payments Handling when Background Activity is destroyed",
+			"Product Card Max Video handling"
 		],
 		"FEED": [
-			"Lottie in top tabs loop count support",
-			"Top tabs tag removal support",
-			"PT festive lights"
+			"Top tab tag dismiss support"
 		],
 		"PLP": [
 		],
@@ -15,23 +17,16 @@
 		"PDP": [
 		],
 		"CART": [
-			"Cart Diwali Changes (Add support in header_type_4)",
-			"Cart Tip Snippet For Diwali"
 		],
 		"POX": [
-			"Track Order header lottie support"
+			"Degraded mode"
 		],
 		"PAAS": [
-			"Aarti cataloging",
-			"Scroll to selected file from cart",
-			"Increased ETA callout",
-			"Review bottomsheet"
+			"Review bottomsheet",
+			"Custom photo picker",
+			"Photos & catalog custom handling"
 		],
 		"OTHER": [
-			"Login via whatsapp",
-			"Gold coin addition Animation",
-			"Aspiration Image support",
-			"Recipe card shared transition"
 		]
 	}
 }
