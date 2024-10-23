@@ -2,31 +2,27 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Login screen error handling",
-			"Aerobar kill switch",
-			"Payments Handling when Background Activity is destroyed",
-			"Product Card Max Video handling"
+			"CW Page Response Compression inside actions"
 		],
 		"FEED": [
-			"Top tab tag dismiss support"
 		],
 		"PLP": [
 		],
 		"SLP": [
 		],
 		"PDP": [
+			"Stateless Product ATC Strip"
 		],
 		"CART": [
 		],
 		"POX": [
-			"Degraded mode"
 		],
 		"PAAS": [
-			"Review bottomsheet",
-			"Custom photo picker",
-			"Photos & catalog custom handling"
+			"Custom Picker",
+			"Upload bottomsheet revamp"
 		],
 		"OTHER": [
+			"Gyftr"
 		]
 	}
 }
