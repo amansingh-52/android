@@ -2,7 +2,8 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"CW Page Response Compression inside actions"
+			"RecyclerView Metrics",
+			"Page render metric update"
 		],
 		"FEED": [
 		],
@@ -14,15 +15,16 @@
 			"Stateless Product ATC Strip"
 		],
 		"CART": [
+			"Feeding India revamp"
 		],
 		"POX": [
 		],
 		"PAAS": [
-			"Custom Picker",
-			"Upload bottomsheet revamp"
+			"Polling on Validate Call"
 		],
 		"OTHER": [
-			"Gyftr"
+			"Gyftr",
+			"Selectable icon in Toolbar"
 		]
 	}
 }
