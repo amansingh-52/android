@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:tools="http://schemas.android.com/tools">
+
+	<permission
+		android:name="com.grofers.customerapp.USER_DATA_CONTENT_PROVIDER"
+		android:protectionLevel="signature"/>
+
+	<application
+		tools:ignore="MissingApplicationIcon"
+		tools:targetApi="n">
+
+		<provider
+			android:name=".provider.BlinkitUserDataContentProvider"
+			android:authorities="com.grofers.customerapp.BlinkitUserDataContentProvider"
+			android:exported="true"
+			android:permission="com.grofers.customerapp.USER_DATA_CONTENT_PROVIDER"/>
+
+	</application>
+</manifest>
