@@ -266,9 +266,9 @@ jobs:
       - name: Upload to S3
         run: |
           if $IS_BETA; then
-            aws s3 cp ${{ env.RELEASE_APK_FILE_PATH }} s3://${{ secrets.AIRPORT_AWS_S3_BUCKET }}${{ format('/blinkit-beta-{0}.apk', env.VERSION_TAG) }} --acl bucket-owner-full-control
+            aws s3 cp ${{ env.RELEASE_APK_FILE_PATH }} s3://${{ secrets.AIRPORT_AWS_S3_BUCKET }}${{ format('/blinkit-beta-{0}.apk', env.VERSION_TAG) }} --acl bucket-owner-full-control --profile default
           else
-            aws s3 cp ${{ env.RELEASE_APK_FILE_PATH }} s3://${{ secrets.AIRPORT_AWS_S3_BUCKET }}${{ format('/blinkit-release-{0}.apk', env.VERSION_TAG) }} --acl bucket-owner-full-control
+            aws s3 cp ${{ env.RELEASE_APK_FILE_PATH }} s3://${{ secrets.AIRPORT_AWS_S3_BUCKET }}${{ format('/blinkit-release-{0}.apk', env.VERSION_TAG) }} --acl bucket-owner-full-control --profile default
           fi
 
       - name: Update on Airport
