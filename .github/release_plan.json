@@ -3,7 +3,7 @@
 	"features": {
 		"PF": [
 			"RecyclerView Metrics",
-			"Page render metric update"
+			"Sushi configuration library integration"
 		],
 		"FEED": [
 		],
@@ -12,7 +12,7 @@
 		"SLP": [
 		],
 		"PDP": [
-			"Stateless Product ATC Strip"
+			"Next available at"
 		],
 		"CART": [
 			"Feeding India revamp"
@@ -23,8 +23,6 @@
 			"Polling on Validate Call"
 		],
 		"OTHER": [
-			"Gyftr",
-			"Selectable icon in Toolbar"
 		]
 	}
 }
