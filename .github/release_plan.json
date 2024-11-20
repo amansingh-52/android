@@ -2,27 +2,25 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"RecyclerView Metrics",
-			"Sushi configuration library integration"
+			"Blinkit Link"
 		],
-		"FEED": [
-		],
+		"FEED": [],
 		"PLP": [
+			"Support for SplitScreen in OpenBottomSheetAction"
 		],
-		"SLP": [
-		],
+		"SLP": [],
 		"PDP": [
-			"Next available at"
+			"Stateless ATC strip"
 		],
 		"CART": [
 			"Feeding India revamp"
 		],
-		"POX": [
-		],
+		"POX": [],
 		"PAAS": [
-			"Polling on Validate Call"
+			"Validate Polling",
+			"Print Card Reshuffling",
+			"Permission PopUps"
 		],
-		"OTHER": [
-		]
+		"OTHER": []
 	}
 }
