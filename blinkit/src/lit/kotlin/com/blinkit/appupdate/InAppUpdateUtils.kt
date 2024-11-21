@@ -1,6 +1,9 @@
 package com.blinkit.appupdate
 
 import androidx.fragment.app.FragmentActivity
+import com.blinkit.BlinkitApplication
+import com.blinkit.BuildConfig
+import com.blinkit.R
 import com.blinkit.appupdate.core.configuration.MandatoryUpdateConfiguration
 import com.blinkit.appupdate.core.configuration.OptionalUpdateConfiguration
 import com.blinkit.appupdate.nonplaystore.NonPlayStoreAppUpdateManager
@@ -12,11 +15,15 @@ import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.AppUpdateI
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
-import com.blinkit.BlinkitApplication
-import com.blinkit.BuildConfig
-import com.blinkit.R
 import com.blinkit.consumerappsdk.inappupdate.models.BlinkitAppUpdateMeta
 import com.blinkit.consumerappsdk.utils.extensions.toHoursFromMillis
+import com.zomato.commons.helpers.ResourceUtils
+import com.zomato.sushilib.annotations.ColorName
+import com.zomato.ui.atomiclib.annotations.ButtonSize
+import com.zomato.ui.atomiclib.annotations.ButtonType
+import com.zomato.ui.atomiclib.annotations.VariationType
+import com.zomato.ui.atomiclib.data.ColorData
+import com.zomato.ui.atomiclib.data.button.ButtonData
 
 object InAppUpdateUtils {
 
@@ -56,10 +63,25 @@ object InAppUpdateUtils {
 		availableAppVersionCode = config.latestLitAppVersion?.takeIf { it > BuildConfig.VERSION_CODE_API }
 	}
 
-	private fun getNonPlayStoreAppUpdateUIConfig(): NonPlayStoreAppUpdateUIConfig = NonPlayStoreAppUpdateUIConfig(
-		mandatoryUpdateConfig = MandatoryUpdateConfig(imageDrawableId = R.mipmap.ic_launcher),
-		optionalUpdateConfig = OptionalUpdateConfig(imageDrawableId = R.mipmap.ic_launcher)
-	)
+	private fun getNonPlayStoreAppUpdateUIConfig(): NonPlayStoreAppUpdateUIConfig {
+		val positiveButtonData = ButtonData().apply {
+			text = ResourceUtils.getString(com.blinkit.appupdate.nonplaystore.R.string.app_update_positive_action)
+			type = ButtonType.SOLID
+			size = ButtonSize.LARGE
+			bgColor = ColorData(ColorName.GREEN, VariationType.VARIATION_700)
+			color = ColorData(ColorName.WHITE, VariationType.VARIATION_900)
+		}
+		return NonPlayStoreAppUpdateUIConfig(
+			mandatoryUpdateConfig = MandatoryUpdateConfig(
+				imageDrawableId = R.mipmap.ic_launcher,
+				buttonData = positiveButtonData
+			),
+			optionalUpdateConfig = OptionalUpdateConfig(
+				imageDrawableId = R.mipmap.ic_launcher,
+				positiveButtonData = positiveButtonData
+			)
+		)
+	}
 
 	private fun getNonPlayStoreAppUpdateEvaluator(url: String, version: Int, config: InAppUpdateConfigData) =
 		DefaultNonPlayStoreAppUpdateEvaluator(
