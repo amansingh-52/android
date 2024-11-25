@@ -90,5 +90,6 @@ includeLibs(
 )
 
 includeLibs("quick-delivery-sdk/droid-libs/app-update", "app-update", "core", "playstore", "nonplaystore")
+includeLibs("quick-delivery-sdk/droid-libs/file-manager", "file-manager", "downloader")
 includeLibs("quick-delivery-sdk/droid-libs/base", "base", "core", "utility")
 includeLibs("quick-delivery-sdk/droid-libs/lint", "lint", "rules")
