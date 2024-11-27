@@ -4,23 +4,21 @@
 		"PF": [
 			"Blinkit Link"
 		],
-		"FEED": [],
-		"PLP": [
-			"Support for SplitScreen in OpenBottomSheetAction"
+		"FEED": [
+			"Secret Santa"
 		],
+		"PLP": [],
 		"SLP": [],
 		"PDP": [
-			"Stateless ATC strip"
+			"Stateless Product ATC Strip"
 		],
 		"CART": [
-			"Feeding India revamp"
+			"Freebie UI changes"
 		],
 		"POX": [],
-		"PAAS": [
-			"Validate Polling",
-			"Print Card Reshuffling",
-			"Permission PopUps"
-		],
-		"OTHER": []
+		"PAAS": [],
+		"OTHER": [
+			"Bookmarked recipes on Profile"
+		]
 	}
 }
