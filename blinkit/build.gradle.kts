@@ -49,6 +49,9 @@ object Constants {
 		"PLACEHOLDER_LIT_CHANNEL" to "blinkit",
 		"PLACEHOLDER_LIT_AF_HOST" to "blinkit-lit.onelink.me"
 	)
+
+	const val STAGE_BLINKIT_LINK_HOST = "stage.blinkit.link"
+	const val BLINKIT_LINK_HOST = "blinkit.link"
 }
 
 fun String.getProperty() = providers.gradleProperty(this).get()
@@ -130,6 +133,8 @@ android {
 
 			applicationIdSuffix = Constants.DEBUG_APPLICATION_ID_SUFFIX
 
+			resValue("string", "blinkit_link_host", Constants.STAGE_BLINKIT_LINK_HOST)
+
 			resValue("string", "maps_api_key", "MAPS_API_DEBUG_KEY".getProperty())
 
 			resValue("string", "clevertap_id", "CLEVERTAP_DEBUG_ID".getProperty())
@@ -146,6 +151,8 @@ android {
 			isShrinkResources = isMinificationEnabled
 
 			proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+
+			resValue("string", "blinkit_link_host", Constants.BLINKIT_LINK_HOST)
 
 			resValue("string", "maps_api_key", "MAPS_API_RELEASE_KEY".getProperty())
 

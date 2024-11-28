@@ -101,17 +101,28 @@
 				<category android:name="android.intent.category.BROWSABLE"/>
 
 				<data
-					android:host="blinkit.onelink.me"
+					android:host="@string/appsflyer_blinkit_host"
 					android:pathPrefix="/z75u"
-					android:scheme="https"/>
+					android:scheme="@string/scheme_https"/>
 				<data
-					android:host="blinit.onelink.me"
+					android:host="@string/appsflyer_blinit_host"
 					android:pathPrefix="/9ngH"
-					android:scheme="https"/>
+					android:scheme="@string/scheme_https"/>
 				<data
 					android:host="${PLACEHOLDER_LIT_AF_HOST}"
 					android:pathPrefix="/7k2G"
-					android:scheme="https"/>
+					android:scheme="@string/scheme_https"/>
+			</intent-filter>
+
+			<intent-filter android:autoVerify="true">
+				<action android:name="android.intent.action.VIEW"/>
+
+				<category android:name="android.intent.category.DEFAULT"/>
+				<category android:name="android.intent.category.BROWSABLE"/>
+
+				<data
+					android:host="@string/blinkit_link_host"
+					android:scheme="@string/scheme_https"/>
 			</intent-filter>
 		</activity>
 
