@@ -10,17 +10,19 @@ from constants import (
 	CONTENT_TYPE, CONTENT_TYPE_JSON, ACCEPT, GITHUB_ACCEPT_TYPE_JSON, AUTHORIZATION,
 	GITHUB_RELEASES_URL_PATTERN, GITHUB_LATEST_RELEASE_URL_PATTERN,
 	GITHUB_COMPARE_BRANCHES_URL_PATTERN, GITHUB_FILE_URL_PATTERN, GITHUB_PULLS_URL_PATTERN,
-	GITHUB_MERGE_URL_PATTERN, GITHUB_PULL_LABELS_URL_PATTERN, GITHUB_UPDATE_REPO_VARIABLE
+	GITHUB_MERGE_URL_PATTERN, GITHUB_PULL_LABELS_URL_PATTERN, GITHUB_UPDATE_REPO_VARIABLE, GITHUB_ACCEPT_TYPE_RAW
 )
 from is_prerelease import is_prerelease
 
 
-def get_response_from_github_url(url, exit_on_failure=True):
-	response = requests.get(
-		url, headers={
-			CONTENT_TYPE: CONTENT_TYPE_JSON,
-			AUTHORIZATION: 'token ' + environ['GITHUB_TOKEN']
-		})
+def get_response_from_github_url(url, read_raw_response=False, exit_on_failure=True):
+	request_headers = {
+		CONTENT_TYPE: CONTENT_TYPE_JSON,
+		AUTHORIZATION: 'token ' + environ['GITHUB_TOKEN']
+	}
+	if read_raw_response:
+		request_headers[ACCEPT] = GITHUB_ACCEPT_TYPE_RAW
+	response = requests.get(url, headers=request_headers)
 
 	if not response.ok:
 		print('Received {1} from GitHub Api: {0}'.format(url, response.status_code))
@@ -144,7 +146,7 @@ def get_labels_from_pull_request_number(repository, pull_request_number):
 def get_file_data(repository, branch, file_path):
 	file_url = GITHUB_FILE_URL_PATTERN.format(repository, branch, file_path)
 
-	response = get_response_from_github_url(file_url, exit_on_failure=False)
+	response = get_response_from_github_url(file_url, read_raw_response=True, exit_on_failure=False)
 
 	return response
 
