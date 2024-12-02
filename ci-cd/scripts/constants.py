@@ -39,7 +39,7 @@ GITHUB_LATEST_RELEASE_URL_PATTERN = GITHUB_API_BASE_URL + '{0}/releases/latest'
 GITHUB_COMPARE_BRANCHES_URL_PATTERN = GITHUB_API_BASE_URL + '{0}/compare/{1}...{2}'
 GITHUB_UPDATE_REPO_VARIABLE = GITHUB_API_BASE_URL + '{0}/actions/variables/{1}'
 
-GITHUB_FILE_URL_PATTERN = 'https://raw.githubusercontent.com/grofers/{0}/{1}/{2}'
+GITHUB_FILE_URL_PATTERN = 'https://api.github.com/repos/grofers/{0}/contents/{2}?ref={1}'
 
 GITHUB_PULLS_URL_PATTERN = GITHUB_API_BASE_URL + '{0}/pulls'
 GITHUB_MERGE_URL_PATTERN = GITHUB_API_BASE_URL + '{0}/pulls/{1}/merge'
@@ -47,6 +47,7 @@ GITHUB_PULL_LABELS_URL_PATTERN = GITHUB_API_BASE_URL + '{0}/issues/{1}/labels'
 
 ACCEPT = 'Accept'
 GITHUB_ACCEPT_TYPE_JSON = 'application/vnd.github.v3+json'
+GITHUB_ACCEPT_TYPE_RAW = 'application/vnd.github.raw+json'
 CONTENT_TYPE = 'Content-Type'
 CONTENT_TYPE_JSON = 'application/json'
 AUTHORIZATION = 'Authorization'

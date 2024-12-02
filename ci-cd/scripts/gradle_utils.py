@@ -19,19 +19,19 @@ def read_gradle_file_data(repository=None, branch=None):
 	kts_gradle_file = "{0}.kts".format(gradle_file)
 
 	if branch is None or repository is None:
-		if os.path.exists(gradle_file):
-			with open(gradle_file) as f:
-				file_data = f.read()
-		elif os.path.exists(kts_gradle_file):
+		if os.path.exists(kts_gradle_file):
 			with open(kts_gradle_file) as f:
+				file_data = f.read()
+		elif os.path.exists(gradle_file):
+			with open(gradle_file) as f:
 				file_data = f.read()
 		else:
 			print('Gradle File does not exist')
 			exit(1)
 	else:
-		file_data = get_file_data(repository, branch, gradle_file)
+		file_data = get_file_data(repository, branch, kts_gradle_file)
 		if file_data is None or len(file_data) == 0 or file_data == "":
-			file_data = get_file_data(repository, branch, kts_gradle_file)
+			file_data = get_file_data(repository, branch, gradle_file)
 
 	return file_data
 
@@ -45,11 +45,11 @@ def write_gradle_file_data(new_file_data):
 
 	kts_gradle_file = "{0}.kts".format(gradle_file)
 
-	if os.path.exists(gradle_file):
-		with open(gradle_file, 'w') as f:
-			f.write(new_file_data)
-	elif os.path.exists(kts_gradle_file):
+	if os.path.exists(kts_gradle_file):
 		with open(kts_gradle_file, 'w') as f:
+			f.write(new_file_data)
+	elif os.path.exists(gradle_file):
+		with open(gradle_file, 'w') as f:
 			f.write(new_file_data)
 	else:
 		print('Gradle File does not exist')
