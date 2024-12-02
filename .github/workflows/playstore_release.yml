@@ -260,9 +260,10 @@ jobs:
         run: |
           aws configure set aws_access_key_id "${{ secrets.FRONTEND_CI_AWS_ACCESS_KEY_ID }}"
           aws configure set aws_secret_access_key "${{ secrets.FRONTEND_CI_AWS_SECRET_ACCESS_KEY }}"
-          aws configure set region "${{ vars.AWS_REGION }}"
+          aws configure set region "${{ secrets.AWS_REGION }}"
 
       - name: Upload to S3
+        continue-on-error: true
         run: |
           if $IS_BETA; then
             aws s3 cp ${{ env.RELEASE_APK_FILE_PATH }} s3://${{ secrets.AIRPORT_AWS_S3_BUCKET }}${{ format('/blinkit-beta-{0}.apk', env.VERSION_TAG) }} --acl bucket-owner-full-control --profile default
@@ -271,6 +272,7 @@ jobs:
           fi
 
       - name: Update on Airport
+        continue-on-error: true
         env:
           FIRESTORE_CREDS: ${{ secrets.FIRESTORE_CREDS }}
           FCM_TOKEN: ${{ secrets.AIRPORT_FCM_TOKEN }}
