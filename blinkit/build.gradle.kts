@@ -23,11 +23,11 @@ object Constants {
 	const val APPLICATION_ID = "com.grofers.customerapp"
 	const val LIT_APPLICATION_ID = "$APPLICATION_ID.lit"
 
-	// Ex: (280160430) -> MAJOR VERSION: 016 | MINOR(BETA/PROD) VERSION: 042/043 | PATCH VERSION: 0
+	// Ex: (280160471) -> MAJOR VERSION: 016 | MINOR(BETA/PROD) VERSION: 046/047 | PATCH VERSION: 1
 	private const val VERSION_PREFIX = 28
 	private const val VERSION_MAJOR = 16
-	private const val VERSION_MINOR = 43
-	private const val VERSION_PATCH = 0
+	private const val VERSION_MINOR = 47
+	private const val VERSION_PATCH = 1
 
 	const val APP_VERSION_CODE = VERSION_PREFIX * 10000000 + VERSION_MAJOR * 10000 + VERSION_MINOR * 10 + VERSION_PATCH
 	const val APP_VERSION_NAME = "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}"
@@ -49,6 +49,9 @@ object Constants {
 		"PLACEHOLDER_LIT_CHANNEL" to "blinkit",
 		"PLACEHOLDER_LIT_AF_HOST" to "blinkit-lit.onelink.me"
 	)
+
+	const val STAGE_BLINKIT_LINK_HOST = "stage.blinkit.link"
+	const val BLINKIT_LINK_HOST = "blinkit.link"
 }
 
 fun String.getProperty() = providers.gradleProperty(this).get()
@@ -130,6 +133,8 @@ android {
 
 			applicationIdSuffix = Constants.DEBUG_APPLICATION_ID_SUFFIX
 
+			resValue("string", "blinkit_link_host", Constants.STAGE_BLINKIT_LINK_HOST)
+
 			resValue("string", "maps_api_key", "MAPS_API_DEBUG_KEY".getProperty())
 
 			resValue("string", "clevertap_id", "CLEVERTAP_DEBUG_ID".getProperty())
@@ -146,6 +151,8 @@ android {
 			isShrinkResources = isMinificationEnabled
 
 			proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+
+			resValue("string", "blinkit_link_host", Constants.BLINKIT_LINK_HOST)
 
 			resValue("string", "maps_api_key", "MAPS_API_RELEASE_KEY".getProperty())
 
