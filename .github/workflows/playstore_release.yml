@@ -48,11 +48,11 @@ jobs:
           echo "IS_BETA=$is_beta" >> $GITHUB_ENV
 
       - name: Fail if Github Actor is not in approved list for Prod
-        if: ${{ !contains(fromJson('["himanshu24yadav", "gupta-shubham93", "gauravaggarwal93"]'), github.triggering_actor) && env.IS_BETA == 'false' }}
+        if: ${{ !contains(fromJson('["godiyalAnkit", "himanshu24yadav", "gupta-shubham93", "gauravaggarwal93"]'), github.triggering_actor) && env.IS_BETA == 'false' }}
         run: exit 1
 
       - name: Fail if Github Actor is not in approved list for Beta
-        if: ${{ !contains(fromJson('["himanshu24yadav", "gupta-shubham93", "gauravaggarwal93", "krayong-work"]'), github.triggering_actor) && env.IS_BETA == 'true' }}
+        if: ${{ !contains(fromJson('["godiyalAnkit", "himanshu24yadav", "gupta-shubham93", "gauravaggarwal93", "krayong-work"]'), github.triggering_actor) && env.IS_BETA == 'true' }}
         run: exit 1
 
   build-and-release:
