@@ -163,7 +163,7 @@ jobs:
           git push origin lit/${{ env.VERSION_TAG }}
 
       - name: Archive Build Artifacts
-        uses: actions/upload-artifact@v3
+        uses: actions/upload-artifact@v4
         with:
           name: Releases
           path: |
