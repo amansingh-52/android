@@ -2,20 +2,22 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Gradient support on BshapeableImageView"
+			"Address sharing via whatsapp"
 		],
 		"FEED": [
-			"Badges",
-			"Sticker Support in Bottom Nav"
+			"Data story design change for Badges"
 		],
 		"PLP": [],
 		"SLP": [],
-		"PDP": [],
-		"CART": [
-			"ZMoney"
+		"PDP": [
+			"M * N fixes"
 		],
+		"CART": [],
 		"POX": [],
-		"PAAS": [],
+		"PAAS": [
+			"Validate call timeout increase",
+			"Upload call validation fix"
+		],
 		"OTHER": []
 	}
 }
