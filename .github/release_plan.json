@@ -1,23 +1,16 @@
 {
-	"branch_cut_time": "Thursday at 9 PM",
+	"branch_cut_time": "Tuesday at 9 PM",
 	"features": {
-		"PF": [
-			"Address sharing via whatsapp"
-		],
-		"FEED": [
-			"Data story design change for Badges"
-		],
+		"PF": [],
+		"FEED": [],
 		"PLP": [],
 		"SLP": [],
-		"PDP": [
-			"M * N fixes"
+		"PDP": [],
+		"CART": [
+			"Zomato Money"
 		],
-		"CART": [],
 		"POX": [],
-		"PAAS": [
-			"Validate call timeout increase",
-			"Upload call validation fix"
-		],
+		"PAAS": [],
 		"OTHER": []
 	}
 }
