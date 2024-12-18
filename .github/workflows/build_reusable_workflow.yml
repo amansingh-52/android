@@ -98,7 +98,7 @@ jobs:
         if: success() || failure()
         uses: actions/upload-artifact@v4
         with:
-          name: Builds
+          name: Builds-${{ inputs.build_flavor }}-${{ inputs.build_type }}
           path: |
             **/build/outputs/apk/**/**/*.apk
             **/build/outputs/bundle/**/*.aab
