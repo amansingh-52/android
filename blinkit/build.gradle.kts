@@ -84,6 +84,7 @@ android {
 		versionCode = Constants.APP_VERSION_CODE
 		versionName = Constants.APP_VERSION_NAME
 
+		buildConfigField("String", "AUTH_KEY", "AUTH_KEY".getProperty())
 		buildConfigField("String", "APPS_FLYER_KEY", "APPS_FLYER_KEY".getProperty())
 		buildConfigField("String", "CLARITY_SDK_PROJECT_ID", "CLARITY_SDK_PROJECT_ID".getProperty())
 
