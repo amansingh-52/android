@@ -183,7 +183,7 @@ def send_message(channel, blocks, text="", file_path_globs=None, thread_ts=None,
                 file_uploads = []
 
                 for file_path_glob in file_path_globs:
-                    files = glob.glob(file_path_glob)
+                    files = glob.glob(file_path_glob, recursive=True)
                     for file in files:
                         file_name = ntpath.basename(file)
                         file_uploads.append({"file": file, "filename": file_name, "title": file_name})
