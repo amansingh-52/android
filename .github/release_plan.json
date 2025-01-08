@@ -1,7 +1,10 @@
 {
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
-		"PF": [],
+		"PF": [
+			"Auth key moved to FE",
+			"Splash Utils : Memory Optimisation"
+		],
 		"FEED": [],
 		"PLP": [],
 		"SLP": [],
@@ -10,7 +13,7 @@
 		"POX": [],
 		"PAAS": [],
 		"OTHER": [
-			"Address Request & Share via Whatsapp",
+			"Migrating ZStar view to BStar",
 			"Custom toast"
 		]
 	}
