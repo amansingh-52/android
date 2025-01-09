@@ -36,7 +36,7 @@ def create_release_tag_and_upload(repository, branch, release_notes, tag):
         print("{0} Release for {1} Created Successfully".format(tag, repository))
 
         for file_path_glob in GITHUB_FILE_PATH_GLOBS:
-            files = glob.glob(file_path_glob)
+            files = glob.glob(file_path_glob, recursive=True)
             for file in files:
                 upload_file(upload_url, file)
     else:
