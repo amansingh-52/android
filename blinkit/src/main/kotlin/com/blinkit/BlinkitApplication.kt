@@ -33,10 +33,10 @@ class BlinkitApplication: BaseConsumerApplication() {
 	override fun getHostAppConstants(): HostAppConstants = HostAppConstants(
 		HostAppType.BLINKIT,
 		BuildConfig.FLAVOR,
-		"$REQUEST_KEY_PART_1${REQUEST_KEY_PART_2.reversed()}" + "$REQUEST_KEY_PART_3${REQUEST_KEY_PART_4.reversed()}",
 		BuildConfig.VERSION_NAME,
 		BuildConfig.VERSION_CODE,
-		BuildConfig.VERSION_CODE_API
+		BuildConfig.VERSION_CODE_API,
+		BuildConfig.AUTH_KEY
 	)
 
 	override fun initConsumerAppSdk() {
@@ -48,21 +48,16 @@ class BlinkitApplication: BaseConsumerApplication() {
 			if (BuildConfig.DEBUG) {
 				Pluto
 					.Installer(this)
-					.addPlugin(PlutoExceptionsPlugin("exceptions"))
-					.addPlugin(PlutoLayoutInspectorPlugin("layout-inspector"))
+					.addPlugin(PlutoExceptionsPlugin())
+					.addPlugin(PlutoLayoutInspectorPlugin())
 					.install()
 			} else {
-				Pluto.Installer(this).addPlugin(PlutoExceptionsPlugin("exceptions")).install()
+				Pluto.Installer(this).addPlugin(PlutoExceptionsPlugin()).install()
 			}
 		}
 	}
 
 	companion object {
-
-		private const val REQUEST_KEY_PART_1 = "4e9f0f83-"
-		private const val REQUEST_KEY_PART_2 = "b674-dee4"
-		private const val REQUEST_KEY_PART_3 = "-9027-"
-		private const val REQUEST_KEY_PART_4 = "33b046cbf6f0"
 
 		private lateinit var instance: BaseConsumerApplication
 
