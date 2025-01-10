@@ -100,7 +100,7 @@ VALID_MESSAGE_TEAM_IDENTIFIERS = ['PF', 'FEED', 'PLP', 'SLP', 'PDP', 'CART', 'PO
 #
 GITHUB_JIRA_ID_URL_PATTERN = "[{0}](https://grofers.atlassian.net/browse/{0})"
 
-GITHUB_FILE_PATH_GLOBS = ['**/build/outputs/apk/**/**/*.apk', '**/build/outputs/bundle/**/*.aab']
+GITHUB_FILE_PATH_GLOBS = ['**/build/outputs/apk/**/*.apk', '**/build/outputs/bundle/**/*.aab']
 
 GITHUB_RELEASE_NOTES_TEMPLATE = """# Release Notes ({0})
 {1}
@@ -125,7 +125,7 @@ SLACK_TEAM_IDENTIFIER_MAPPING = [('PF', '*:computer: PLATFORM*'), ('FEED', '*:ho
                                  ('POX', '*:world_map: POST ORDER*'), ('PAAS', '*:printer: PAAS*'),
                                  ('OTHER', '*:technologist: OTHERS*')]
 
-SLACK_FILE_PATH_GLOBS = ['**/build/outputs/apk/**/**/*.apk']
+SLACK_FILE_PATH_GLOBS = ['**/build/outputs/apk/**/*.apk']
 
 ANDROID_TECH_CHANNEL_ID = 'C03RY0YAFLN'
 ANDROID_RELEASE_CHANNEL_ID = 'C03U8A4MQ5B'
