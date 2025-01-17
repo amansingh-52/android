@@ -16,10 +16,177 @@
                     },
                     "language": "en-US",
                     "rules": [
+                        {
+                            "id": "ClickableViewAccessibility",
+                            "shortDescription": {
+                                "text": "Accessibility in Custom Views"
+                            },
+                            "fullDescription": {
+                                "text": "If a View that overrides onTouchEvent or uses an OnTouchListener does not also implement performClick and call it when clicks are detected, the View may not handle accessibility actions properly. Logic handling the click actions should ideally be placed in View#performClick as some accessibility services invoke performClick when a click action should occur.",
+                                "markdown": "If a `View` that overrides `onTouchEvent` or uses an `OnTouchListener` does not also implement `performClick` and call it when clicks are detected, the `View` may not handle accessibility actions properly. Logic handling the click actions should ideally be placed in `View#performClick` as some accessibility services invoke `performClick` when a click action should occur."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 50
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Accessibility"
+                                ]
+                            }
+                        },
+                        {
+                            "id": "UnknownIssueId",
+                            "shortDescription": {
+                                "text": "Unknown Lint Issue Id"
+                            },
+                            "fullDescription": {
+                                "text": "Lint will report this issue if it is configured with an issue id it does not recognize in for example Gradle files or lint.xml configuration files.",
+                                "markdown": "Lint will report this issue if it is configured with an issue id it does not recognize in for example Gradle files or `lint.xml` configuration files."
+                            },
+                            "defaultConfiguration": {
+                                "level": "warning",
+                                "rank": 100
+                            },
+                            "properties": {
+                                "tags": [
+                                    "Lint"
+                                ]
+                            }
+                        }
                     ]
                 }
             },
+            "originalUriBaseIds": {
+                "%SRCROOT%": {
+                    "uri": "file:///Users/aman.yadav@grofers.com/Documents/blinkAndroid/Android/"
+                }
+            },
             "results": [
+                {
+                    "ruleId": "UnknownIssueId",
+                    "ruleIndex": 1,
+                    "message": {
+                        "text": "Unknown issue id \"SuspiciousModifierThen\""
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "blinkit/build.gradle.kts"
+                                },
+                                "region": {
+                                    "startLine": 1
+                                }                            }
+                        }
+                    ],
+                    "fixes": [
+                    ],
+                    "partialFingerprints": {
+                    }
+                },
+                {
+                    "ruleId": "UnknownIssueId",
+                    "ruleIndex": 1,
+                    "message": {
+                        "text": "Unknown issue id \"SuspiciousModifierThen\""
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "blinkit/build.gradle.kts"
+                                },
+                                "region": {
+                                    "startLine": 1
+                                }                            }
+                        }
+                    ],
+                    "fixes": [
+                    ],
+                    "partialFingerprints": {
+                    }
+                },
+                {
+                    "ruleId": "ClickableViewAccessibility",
+                    "ruleIndex": 0,
+                    "message": {
+                        "text": "onTouch lambda should call View#performClick when a click is detected",
+                        "markdown": "`onTouch` lambda should call `View#performClick` when a click is detected"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "quick-delivery-sdk/blinkit-commons-kit/src/main/java/com/blinkit/blinkitCommonsKit/utils/CommonUtils.kt"
+                                },
+                                "region": {
+                                    "startLine": 752,
+                                    "startColumn": 32,
+                                    "endLine": 752,
+                                    "endColumn": 48,
+                                    "charOffset": 26508,
+                                    "charLength": 16,
+                                    "snippet": {
+                                        "text": "{ _, _ -> true }"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 750,
+                                    "endLine": 755,
+                                    "snippet": {
+                                        "text": "\t\t\t\t\t\t\t\t)\n\t\t\t\t\t\t\t}\n\t\t\t\t\t\t\tview.setOnTouchListener { _, _ -> true }\n\t\t\t\t\t\t}"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "22db6b5aae22bdcc"
+                    }
+                },
+                {
+                    "ruleId": "ClickableViewAccessibility",
+                    "ruleIndex": 0,
+                    "message": {
+                        "text": "onTouch lambda should call View#performClick when a click is detected",
+                        "markdown": "`onTouch` lambda should call `View#performClick` when a click is detected"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uriBaseId": "%SRCROOT%",
+                                    "uri": "quick-delivery-sdk/blinkit-commons-kit/src/main/java/com/blinkit/blinkitCommonsKit/utils/CommonUtils.kt"
+                                },
+                                "region": {
+                                    "startLine": 761,
+                                    "startColumn": 31,
+                                    "endLine": 761,
+                                    "endColumn": 48,
+                                    "charOffset": 26818,
+                                    "charLength": 17,
+                                    "snippet": {
+                                        "text": "{ _, _ -> false }"
+                                    }
+                                },
+                                "contextRegion": {
+                                    "startLine": 759,
+                                    "endLine": 764,
+                                    "snippet": {
+                                        "text": "\t\t\t\t\t\t}\n\t\t\t\t\t\tview.elevation = ResourceUtils.getDimension(R.dimen.sushi_spacing_loose)\n\t\t\t\t\t\tview.setOnTouchListener { _, _ -> false }\n\t\t\t\t\t}"
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "partialFingerprints": {
+                        "sourceContext/v1": "ca13f8287515e3e7"
+                    }
+                }
             ]
         }
     ]
