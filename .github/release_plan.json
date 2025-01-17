@@ -2,19 +2,18 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Auth key moved to FE",
-			"Splash Utils : Memory Optimisation"
+			"BOM",
+			"Wrap BottomSheet fix"
 		],
 		"FEED": [],
 		"PLP": [],
 		"SLP": [],
-		"PDP": [],
+		"PDP": [
+			"PDP Switcher"
+		],
 		"CART": [],
 		"POX": [],
 		"PAAS": [],
-		"OTHER": [
-			"Migrating ZStar view to BStar",
-			"Custom toast"
-		]
+		"OTHER": []
 	}
 }
