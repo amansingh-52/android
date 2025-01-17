@@ -766,7 +766,7 @@
         errorLine2="                   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/utils/CommonUtils.kt"
-            line="107"
+            line="122"
             column="20"/>
     </issue>
 
@@ -3359,7 +3359,7 @@
         errorLine2="                                     ~~~~~~~~~~~~~">
         <location
             file="src/main/java/com/blinkit/blinkitCommonsKit/utils/CommonUtils.kt"
-            line="107"
+            line="122"
             column="38"/>
     </issue>
 
@@ -13447,6 +13447,28 @@
             file="src/main/java/com/blinkit/blinkitCommonsKit/ui/snippets/cartStripV2/CartStripV2.kt"
             line="159"
             column="4"/>
+    </issue>
+
+    <issue
+        id="ClickableViewAccessibility"
+        message="`onTouch` lambda should call `View#performClick` when a click is detected"
+        errorLine1="       view.setOnTouchListener { _, _ -> true }"
+        errorLine2="                               ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/blinkit/blinkitCommonsKit/utils/CommonUtils.kt"
+            line="752"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="ClickableViewAccessibility"
+        message="`onTouch` lambda should call `View#performClick` when a click is detected"
+        errorLine1="      view.setOnTouchListener { _, _ -> false }"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/blinkit/blinkitCommonsKit/utils/CommonUtils.kt"
+            line="761"
+            column="31"/>
     </issue>
 
     <issue
