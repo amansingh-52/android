@@ -1,4 +1,60 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <issues format="6" by="lint 8.7.2">
 
+    <issue
+        id="UnknownIssueId"
+        severity="Warning"
+        message="Unknown issue id &quot;SuspiciousModifierThen&quot;"
+        category="Lint"
+        priority="1"
+        summary="Unknown Lint Issue Id"
+        explanation="Lint will report this issue if it is configured with an issue id it does not recognize in for example Gradle files or `lint.xml` configuration files.">
+        <location
+            file="build.gradle.kts"/>
+    </issue>
+
+    <issue
+        id="UnknownIssueId"
+        severity="Warning"
+        message="Unknown issue id &quot;SuspiciousModifierThen&quot;"
+        category="Lint"
+        priority="1"
+        summary="Unknown Lint Issue Id"
+        explanation="Lint will report this issue if it is configured with an issue id it does not recognize in for example Gradle files or `lint.xml` configuration files.">
+        <location
+            file="build.gradle.kts"/>
+    </issue>
+
+    <issue
+        id="ClickableViewAccessibility"
+        severity="Warning"
+        message="`onTouch` lambda should call `View#performClick` when a click is detected"
+        category="Accessibility"
+        priority="6"
+        summary="Accessibility in Custom Views"
+        explanation="If a `View` that overrides `onTouchEvent` or uses an `OnTouchListener` does not also implement `performClick` and call it when clicks are detected, the `View` may not handle accessibility actions properly. Logic handling the click actions should ideally be placed in `View#performClick` as some accessibility services invoke `performClick` when a click action should occur."
+        errorLine1="       view.setOnTouchListener { _, _ -> true }"
+        errorLine2="                               ~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/blinkit/blinkitCommonsKit/utils/CommonUtils.kt"
+            line="752"
+            column="32"/>
+    </issue>
+
+    <issue
+        id="ClickableViewAccessibility"
+        severity="Warning"
+        message="`onTouch` lambda should call `View#performClick` when a click is detected"
+        category="Accessibility"
+        priority="6"
+        summary="Accessibility in Custom Views"
+        explanation="If a `View` that overrides `onTouchEvent` or uses an `OnTouchListener` does not also implement `performClick` and call it when clicks are detected, the `View` may not handle accessibility actions properly. Logic handling the click actions should ideally be placed in `View#performClick` as some accessibility services invoke `performClick` when a click action should occur."
+        errorLine1="      view.setOnTouchListener { _, _ -> false }"
+        errorLine2="                              ~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/java/com/blinkit/blinkitCommonsKit/utils/CommonUtils.kt"
+            line="761"
+            column="31"/>
+    </issue>
+
 </issues>
