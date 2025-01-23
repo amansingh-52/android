@@ -1,8 +1,8 @@
-package com.blinkit.callbacks
+package com.blinkit.callbacks.analytics
 
 import android.content.Context
 import com.blinkit.BuildConfig
-import com.blinkit.analytics.constants.AppType
+import com.blinkit.analytics.core.constants.AppType
 import com.blinkit.consumerappsdk.analytics.callbacks.DroidLibsAnalyticsCallback
 
 class BlinkitAnalyticsCallback(context: Context): DroidLibsAnalyticsCallback(context) {

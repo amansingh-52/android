@@ -37,19 +37,6 @@ object Constants {
 	const val LOCAL_PROPS_FILE = "local.properties"
 	const val LOCAL_PROPS_MINIFY_KEY = "isMinificationEnabled"
 
-	val DEFAULT_MANIFEST_PLACEHOLDERS = mapOf(
-		"PLACEHOLDER_LIT" to "",
-		"PLACEHOLDER_PAAN" to "",
-		"PLACEHOLDER_LIT_CHANNEL" to "",
-		"PLACEHOLDER_LIT_AF_HOST" to ""
-	)
-	val LIT_MANIFEST_PLACEHOLDERS = DEFAULT_MANIFEST_PLACEHOLDERS + mapOf(
-		"PLACEHOLDER_LIT" to "/lit",
-		"PLACEHOLDER_PAAN" to "/paan",
-		"PLACEHOLDER_LIT_CHANNEL" to "blinkit",
-		"PLACEHOLDER_LIT_AF_HOST" to "blinkit-lit.onelink.me"
-	)
-
 	const val STAGE_BLINKIT_LINK_HOST = "stage.blinkit.link"
 	const val BLINKIT_LINK_HOST = "blinkit.link"
 }
@@ -78,8 +65,6 @@ android {
 		applicationId = Constants.APPLICATION_ID
 
 		testInstrumentationRunnerArguments["suppressErrors"] = "DEBUGGABLE,EMULATOR,LOW_BATTERY,UNLOCKED"
-
-		manifestPlaceholders += Constants.DEFAULT_MANIFEST_PLACEHOLDERS
 
 		versionCode = Constants.APP_VERSION_CODE
 		versionName = Constants.APP_VERSION_NAME
@@ -180,8 +165,6 @@ android {
 
 			applicationId = Constants.LIT_APPLICATION_ID
 
-			manifestPlaceholders += Constants.LIT_MANIFEST_PLACEHOLDERS
-
 			dependencies { implementation(projects.appUpdate.nonplaystore) }
 		}
 		create("normal") {
@@ -223,11 +206,14 @@ dependencies {
 	baselineProfile(projects.baselineprofile)
 
 	// Internal Libraries
-	implementation(projects.analytics)
+	implementation(projects.analytics.core)
 	implementation(projects.monitoring)
+	implementation(projects.deviceDetails)
 	implementation(projects.base.utility)
+	implementation(projects.preferences)
 	implementation(projects.base.core)
 	implementation(projects.appUpdate.core)
+	implementation(projects.blinkitAnalytics)
 	implementation(projects.blinkitCommonsKit)
 	implementation(projects.commonWidgetizedUiKit)
 	implementation(projects.quickDeliverySdk)

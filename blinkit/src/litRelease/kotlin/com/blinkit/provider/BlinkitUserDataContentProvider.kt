@@ -5,8 +5,8 @@ import android.content.ContentValues
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
-import com.blinkit.blinkitCommonsKit.base.preferences.PreferencesManager
 import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
+import com.blinkit.blinkitCommonsKit.utils.sharedPreferencesManager
 import com.blinkit.consumerappsdk.constants.CommonLib
 
 private const val GET_USER_DATA = "get_user_data"
@@ -34,8 +34,8 @@ class BlinkitUserDataContentProvider: ContentProvider() {
 		sortOrder: String?
 	): Cursor? = when (uri.toString()) {
 		getUserDataUriString() -> {
-			val phoneNumber = PreferencesManager.get(CommonLib.SharedPrefsKeys.USER_PHONE, null)
-			val accessToken = PreferencesManager.get(NetworkConstants.Headers.ACCESS_TOKEN, null)
+			val phoneNumber = sharedPreferencesManager.getString(CommonLib.SharedPrefsKeys.USER_PHONE, "")
+			val accessToken = sharedPreferencesManager.getString(NetworkConstants.Headers.ACCESS_TOKEN, "")
 
 			val cursor = MatrixCursor(arrayOf(PHONE_NUMBER, ACCESS_TOKEN))
 			if (phoneNumber.isNotBlank() && accessToken.isNotBlank()) cursor.addRow(arrayOf(phoneNumber, accessToken))

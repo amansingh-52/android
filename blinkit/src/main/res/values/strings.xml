@@ -1,3 +1,31 @@
 <resources>
 	<string name="app_name">Blinkit</string>
+
+	<string name="scheme_grofers">grofers</string>
+	<string name="scheme_blinkit">blinkit</string>
+
+	<string name="web_host_grofers">grofers.com</string>
+	<string name="web_host_grofers_with_www">www.grofers.com</string>
+	<string name="web_host_blinkit">blinkit.com</string>
+	<string name="web_host_blinkit_with_www">www.blinkit.com</string>
+
+	<string name="app_link_grofers_scheme">grofers://</string>
+	<string name="app_link_blinkit_scheme">blinkit://</string>
+
+	<string-array name="app_link_accepted_schemes">
+		<item>@string/app_link_grofers_scheme</item>
+		<item>@string/app_link_blinkit_scheme</item>
+	</string-array>
+
+	<string name="app_link_final_scheme">@string/app_link_grofers_scheme</string>
+
+	<string name="appsflyer_blinit_host">blinit.onelink.me</string>
+	<string name="appsflyer_blinkit_host">blinkit.onelink.me</string>
+
+	<string-array name="appsflyer_app_links_hosts">
+		<item>@string/appsflyer_blinit_host</item>
+		<item>@string/appsflyer_blinkit_host</item>
+	</string-array>
+
+	<string name="default_search_bar_placeholder">Search for atta, dal, coke and more</string>
 </resources>
