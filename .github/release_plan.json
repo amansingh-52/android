@@ -2,8 +2,9 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"BOM",
-			"Wrap BottomSheet fix"
+			"Dark Mode",
+			"Dynamic Splash",
+			"Baseline Profile"
 		],
 		"FEED": [],
 		"PLP": [],
@@ -14,6 +15,9 @@
 		"CART": [],
 		"POX": [],
 		"PAAS": [],
-		"OTHER": []
+		"OTHER": [
+			"Ambulance",
+			"Valentine"
+		]
 	}
 }
