@@ -193,6 +193,10 @@ android {
 			proguardFiles("devrelease-proguard-rules.pro")
 		}
 	}
+
+	baselineProfile {
+		dexLayoutOptimization = true
+	}
 }
 
 dependencies {
