@@ -172,12 +172,12 @@
 		</activity-alias>
 
 		<activity-alias
-			android:name="com.grofers.customerapp.REPUBLIC_DAY"
+			android:name="com.grofers.customerapp.VALENTINE"
 			android:enabled="false"
 			android:exported="true"
-			android:icon="@mipmap/ic_launcher_republic_day"
+			android:icon="@mipmap/ic_launcher_valentine"
 			android:label="@string/app_name"
-			android:roundIcon="@mipmap/ic_launcher_republic_day_round"
+			android:roundIcon="@mipmap/ic_launcher_valentine_round"
 			android:targetActivity=".home.HomeActivity">
 
 			<intent-filter>
