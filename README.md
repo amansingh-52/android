@@ -39,9 +39,9 @@ enjoy :)
    git clone --recurse-submodules git@github.com:grofers/Android.git
    ```
 
-2. Install Java 11 JDK.
+2. Install Java 17 JDK.
 
-	- Only jdk 11 is supported as of now.
+	- Only jdk 17 is supported as of now.
 	- Install JDK. JRE is not enough as we need java compiler.
 	- Oracle JDK and Open JDK are both fine. Install any one.
 

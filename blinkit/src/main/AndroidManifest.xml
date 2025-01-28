@@ -55,31 +55,33 @@
 			</intent-filter>
 
 			<intent-filter>
-				<data android:scheme="@string/filter_grofers"/>
-				<data android:scheme="@string/filter_blinkit"/>
+				<data android:scheme="@string/scheme_grofers"/>
+				<data android:scheme="@string/scheme_blinkit"/>
 
 				<action android:name="android.intent.action.VIEW"/>
 
 				<category android:name="android.intent.category.DEFAULT"/>
 				<category android:name="android.intent.category.BROWSABLE"/>
 			</intent-filter>
+
 			<intent-filter android:autoVerify="true">
 				<action android:name="android.intent.action.VIEW"/>
 
 				<category android:name="android.intent.category.DEFAULT"/>
 				<category android:name="android.intent.category.BROWSABLE"/>
 
-				<data android:scheme="https"/>
-				<data android:host="@string/host_grofers_com"/>
-				<data android:host="@string/host_blinkit_com"/>
-				<data android:host="www.grofers.com"/>
-				<data android:host="www.blinkit.com"/>
+				<data android:scheme="@string/scheme_http"/>
+				<data android:scheme="@string/scheme_https"/>
+
+				<data android:host="@string/web_host_grofers"/>
+				<data android:host="@string/web_host_grofers_with_www"/>
+				<data android:host="@string/web_host_blinkit"/>
+				<data android:host="@string/web_host_blinkit_with_www"/>
+
 				<data android:path="/"/>
 				<data android:path="/s"/>
 				<data android:path="/dc"/>
 				<data android:path="/mobile"/>
-				<data android:path="${PLACEHOLDER_LIT}"/>
-				<data android:path="${PLACEHOLDER_PAAN}"/>
 				<data android:pathPrefix="/cart"/>
 				<data android:pathPrefix="/s/"/>
 				<data android:pathPrefix="/brand/"/>
@@ -101,16 +103,12 @@
 				<category android:name="android.intent.category.BROWSABLE"/>
 
 				<data
-					android:host="@string/appsflyer_blinkit_host"
-					android:pathPrefix="/z75u"
-					android:scheme="@string/scheme_https"/>
-				<data
 					android:host="@string/appsflyer_blinit_host"
 					android:pathPrefix="/9ngH"
 					android:scheme="@string/scheme_https"/>
 				<data
-					android:host="${PLACEHOLDER_LIT_AF_HOST}"
-					android:pathPrefix="/7k2G"
+					android:host="@string/appsflyer_blinkit_host"
+					android:pathPrefix="/z75u"
 					android:scheme="@string/scheme_https"/>
 			</intent-filter>
 
@@ -172,12 +170,12 @@
 		</activity-alias>
 
 		<activity-alias
-			android:name="com.grofers.customerapp.REPUBLIC_DAY"
+			android:name="com.grofers.customerapp.VALENTINE"
 			android:enabled="false"
 			android:exported="true"
-			android:icon="@mipmap/ic_launcher_republic_day"
+			android:icon="@mipmap/ic_launcher_valentine"
 			android:label="@string/app_name"
-			android:roundIcon="@mipmap/ic_launcher_republic_day_round"
+			android:roundIcon="@mipmap/ic_launcher_valentine_round"
 			android:targetActivity=".home.HomeActivity">
 
 			<intent-filter>
@@ -193,6 +191,14 @@
 			android:value="@string/maps_api_key"/>
 
 		<meta-data
+			android:name="com.google.firebase.messaging.default_notification_icon"
+			android:resource="@drawable/app_logo"/>
+
+		<meta-data
+			android:name="CLEVERTAP_NOTIFICATION_ICON"
+			android:value="app_logo"/>
+
+		<meta-data
 			android:name="CLEVERTAP_ACCOUNT_ID"
 			android:value="@string/clevertap_id"
 			tools:replace="android:value"/>
@@ -200,10 +206,6 @@
 			android:name="CLEVERTAP_TOKEN"
 			android:value="@string/clevertap_token"
 			tools:replace="android:value"/>
-
-		<meta-data
-			android:name="CHANNEL"
-			android:value="${PLACEHOLDER_LIT_CHANNEL}"/>
 
 		<meta-data
 			android:name="AmazonAPIKey"

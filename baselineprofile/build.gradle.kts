@@ -1,3 +1,5 @@
+import com.android.build.api.dsl.ManagedVirtualDevice
+
 @Suppress("DSL_SCOPE_VIOLATION") plugins {
 	alias(libs.plugins.android.test)
 
@@ -22,6 +24,14 @@ android {
 			isDebuggable = false
 			signingConfig = signingConfigs.findByName("debug")
 			matchingFallbacks += "release"
+		}
+	}
+
+	testOptions.managedDevices.devices {
+		create<ManagedVirtualDevice>("pixel6Api33") {
+			device = "Pixel 6"
+			apiLevel = 33
+			systemImageSource = "google"
 		}
 	}
 

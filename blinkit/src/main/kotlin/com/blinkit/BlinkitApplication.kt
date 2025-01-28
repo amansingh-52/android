@@ -1,13 +1,13 @@
 package com.blinkit
 
 import android.content.Context
-import com.blinkit.analytics.init.interfaces.AnalyticsCallback
+import com.blinkit.analytics.core.init.interfaces.AnalyticsCallback
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
 import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
-import com.blinkit.callbacks.BlinkitAnalyticsCallback
-import com.blinkit.callbacks.BlinkitConsumerAppSdkCallback
-import com.blinkit.callbacks.BlinkitMonitoringCallback
+import com.blinkit.callbacks.analytics.BlinkitAnalyticsCallback
+import com.blinkit.callbacks.consumerappsdk.BlinkitConsumerAppSdkCallback
+import com.blinkit.callbacks.monitoring.BlinkitMonitoringCallback
 import com.blinkit.consumerappsdk.BaseConsumerApplication
 import com.blinkit.consumerappsdk.init.ConsumerAppSdkInit
 import com.blinkit.monitoring.init.interfaces.MonitoringCallback
@@ -45,15 +45,10 @@ class BlinkitApplication: BaseConsumerApplication() {
 
 	private fun initPluto() {
 		if (HostAppHelper.isLoggingEnabled()) {
-			if (BuildConfig.DEBUG) {
-				Pluto
-					.Installer(this)
-					.addPlugin(PlutoExceptionsPlugin())
-					.addPlugin(PlutoLayoutInspectorPlugin())
-					.install()
-			} else {
-				Pluto.Installer(this).addPlugin(PlutoExceptionsPlugin()).install()
-			}
+			Pluto.Installer(this).apply {
+				if (BuildConfig.DEBUG) addPlugin(PlutoLayoutInspectorPlugin())
+				addPlugin(PlutoExceptionsPlugin())
+			}.install()
 		}
 	}
 

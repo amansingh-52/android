@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<!-- overriding sushi to support blinkit theme in z-kits-->
+	<style name="Base.Theme.Sushi" parent="Theme.MaterialComponents.Light">
+		<item name="themeColor050">@color/tokenised_avacado_050</item>
+		<item name="themeColor100">@color/tokenised_avacado_100</item>
+		<item name="themeColor200">@color/tokenised_avacado_200</item>
+		<item name="themeColor300">@color/tokenised_avacado_300</item>
+		<item name="themeColor400">@color/tokenised_avacado_400</item>
+		<item name="themeColor500">@color/tokenised_avacado_500</item>
+		<item name="themeColor600">@color/tokenised_avacado_600</item>
+		<item name="themeColor700">@color/tokenised_avacado_700</item>
+		<item name="themeColor800">@color/tokenised_avacado_800</item>
+		<item name="themeColor900">@color/tokenised_avacado_900</item>
+		<item name="colorAccent">@color/tokenised_avacado_500</item>
+		<item name="accentColor">@color/tokenised_avacado_500</item>
+		<item name="brandColor">@color/tokenised_avacado_500</item>
+		<item name="themeColorName">avacado</item>
+	</style>
+
+</resources>
