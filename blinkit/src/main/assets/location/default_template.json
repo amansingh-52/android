@@ -221,7 +221,10 @@
 							"title": {
 								"color": {
 									"tint": "900",
-									"type": "black"
+									"type": "black",
+									"theme_bucket": {
+										"token": "color.text.black"
+									}
 								},
 								"text": "Myself",
 								"font": {
@@ -289,7 +292,10 @@
 							"title": {
 								"color": {
 									"tint": "900",
-									"type": "black"
+									"type": "black",
+									"theme_bucket": {
+										"token": "color.text.black"
+									}
 								},
 								"text": "Someone else",
 								"font": {
@@ -361,7 +367,10 @@
 		"title": {
 			"color": {
 				"tint": "900",
-				"type": "black"
+				"type": "black",
+				"theme_bucket": {
+					"token": "color.text.black"
+				}
 			},
 			"text": "Who you are ordering for?",
 			"font": {

@@ -7,8 +7,9 @@
 					"title": {
 						"text": "Add Details",
 						"color": {
-							"type": "black",
-							"tint": "600"
+							"theme_bucket": {
+								"token": "color.text.black"
+							}
 						},
 						"font": {
 							"size": "500",
@@ -19,8 +20,9 @@
 					"subtitle": {
 						"text": "#screen_subheading#",
 						"color": {
-							"type": "grey",
-							"tint": "700"
+							"theme_bucket": {
+								"token": "color.text.grey"
+							}
 						},
 						"font": {
 							"size": "200",
@@ -30,8 +32,9 @@
 					},
 					"padding": "0,0,0,0",
 					"card_bg_color": {
-						"type": "indigo",
-						"tint": "050"
+						"theme_bucket": {
+							"token": "color.background.secondary"
+						}
 					}
 				},
 				"widget_type": "image_text_vr_type_header",
@@ -46,8 +49,9 @@
 					"title": {
 						"text": "Select the theme",
 						"color": {
-							"type": "black",
-							"tint": "600"
+							"theme_bucket": {
+								"token": "color.text.black"
+							}
 						},
 						"font": {
 							"size": "500",
@@ -57,8 +61,9 @@
 					},
 					"padding": "12,12,12,12",
 					"card_bg_color": {
-						"type": "white",
-						"tint": "900"
+						"theme_bucket": {
+							"token": "color.surface.primary"
+						}
 					}
 				},
 				"widget_type": "image_text_vr_type_header",
@@ -117,7 +122,11 @@
 						}
 					},
 					"visible_cards": 1.25,
-					"bg_color_hex": "#FFFFFF",
+					"bg_color": {
+						"theme_bucket": {
+							"token": "color.surface.primary"
+						}
+					},
 					"rules": [
 						{
 							"type": "selection_rule",
@@ -135,12 +144,22 @@
 			{
 				"data": {
 					"bottom_radius": 8,
-					"bg_color_hex": "#FFFFFF",
+					"bg_color": {
+						"theme_bucket": {
+							"token": "color.surface.primary"
+						}
+					},
+					"card_bg_color": {
+						"theme_bucket": {
+							"token": "color.surface.primary"
+						}
+					},
 					"title": {
 						"text": "E-Gift card powered by Gyftr X",
 						"color": {
-							"type": "grey",
-							"tint": "800"
+							"theme_bucket": {
+								"token": "color.text.grey"
+							}
 						},
 						"font": {
 							"size": "050",
@@ -155,7 +174,7 @@
 							"dash_config": {}
 						},
 						"prefix_image": {
-							"url": "https://cdn.grofers.com/layout-engine/2024-10/blinkit-logo_1.png",
+							"url": "https://cdn.grofers.com/layout-engine/v2/2024-12/blinkit_gyfter_logo/light.png",
 							"aspect_ratio": 3.62,
 							"height": 8
 						}
@@ -167,7 +186,6 @@
 				},
 				"widget_type": "image_text_vr_type_footer_v2",
 				"layout_config": {
-					"outer_bg_color": "#F4F6FB",
 					"spacing": "12,0,12,0"
 				}
 			},
@@ -176,8 +194,9 @@
 					"title": {
 						"text": "",
 						"color": {
-							"tint": "600",
-							"type": "black"
+							"theme_bucket": {
+								"token": "color.text.black"
+							}
 						},
 						"font": {
 							"size": "200",
@@ -196,8 +215,9 @@
 									"title": {
 										"text": "#card_title#",
 										"color": {
-											"tint": "600",
-											"type": "black"
+											"theme_bucket": {
+												"token": "color.text.black"
+											}
 										},
 										"font": {
 											"size": "300",
@@ -209,17 +229,22 @@
 									"subtitle": {
 										"text": "#card_subtitle#",
 										"color": {
-											"tint": "500",
-											"type": "grey"
+											"theme_bucket": {
+												"token": "color.text.grey"
+											}
 										},
 										"font": {
 											"size": "100",
 											"weight": "medium"
 										}
 									},
+									"bg_color": {
+										"theme_bucket": {
+											"token": "color.surface.primary"
+										}
+									},
 									"top_radius": 8,
-									"padding": "12,12,12,0",
-									"bg_color_hex": "#FFFFFF"
+									"padding": "12,12,12,0"
 								},
 								"widget_type": "receiver_product_card_snippet",
 								"layout_config": {
@@ -230,7 +255,11 @@
 								{
 									"data": {
 										"type": "line_end_to_end",
-										"color_hex": "#E8EAF5"
+										"color": {
+											"theme_bucket": {
+												"token": "color.border.grey.light"
+											}
+										}
 									},
 									"identity": {
 										"id": "1_receiver_detail_snippet_1"
@@ -246,8 +275,9 @@
 										"title": {
 											"text": "Who you are ordering for?",
 											"color": {
-												"tint": "900",
-												"type": "black"
+												"theme_bucket": {
+													"token": "color.text.black"
+												}
 											},
 											"font": {
 												"size": "300",
@@ -265,8 +295,9 @@
 															"title": {
 																"text": "Receiver's Name*",
 																"color": {
-																	"tint": "900",
-																	"type": "grey"
+																	"theme_bucket": {
+																		"token": "color.text.grey"
+																	}
 																},
 																"font": {
 																	"size": "100",
@@ -276,8 +307,9 @@
 															"placeholder": {
 																"text": "Receiver's Name*",
 																"color": {
-																	"tint": "500",
-																	"type": "grey"
+																	"theme_bucket": {
+																		"token": "color.text.grey"
+																	}
 																},
 																"font": {
 																	"size": "300",
@@ -305,8 +337,9 @@
 																"width": 1,
 																"colors": [
 																	{
-																		"tint": "900",
-																		"type": "grey"
+																		"theme_bucket": {
+																			"token": "color.border.grey.mid"
+																		}
 																	}
 																]
 															},
@@ -314,8 +347,9 @@
 																"title": {
 																	"text": "Receiver's Name*",
 																	"color": {
-																		"tint": "500",
-																		"type": "grey"
+																		"theme_bucket": {
+																			"token": "color.text.grey"
+																		}
 																	},
 																	"font": {
 																		"size": "100",
@@ -372,8 +406,9 @@
 															},
 															"default_end_icon_visibility": "invisible",
 															"bg_color": {
-																"tint": "900",
-																"type": "white"
+																"theme_bucket": {
+																	"token": "color.surface.primary"
+																}
 															},
 															"outer_bg_color": "#FFFFFF",
 															"padding": "12,0,12,0"
@@ -438,8 +473,9 @@
 															"right_icon": {
 																"code": "ec53",
 																"color": {
-																	"tint": "900",
-																	"type": "grey"
+																	"theme_bucket": {
+																		"token": "color.text.black"
+																	}
 																},
 																"font_size": "700",
 																"click_action": {
@@ -540,8 +576,9 @@
 																}
 															},
 															"bg_color": {
-																"tint": "900",
-																"type": "white"
+																"theme_bucket": {
+																	"token": "color.surface.primary"
+																}
 															},
 															"outer_bg_color": "#FFFFFF"
 														},
@@ -675,8 +712,9 @@
 																}
 															},
 															"bg_color": {
-																"tint": "900",
-																"type": "white"
+																"theme_bucket": {
+																	"token": "color.surface.primary"
+																}
 															},
 															"default_end_icon_visibility": "invisible",
 															"outer_bg_color": "#FFFFFF",
@@ -702,14 +740,14 @@
 													{
 														"data": {
 															"type": "line",
-															"color_hex": "#FFFFFF",
+															"color": {
+																"theme_bucket": {
+																	"token": "color.surface.primary"
+																}
+															},
 															"size": "small",
 															"identity": {
 																"id": "snippet_separator"
-															},
-															"bg_color": {
-																"tint": "050",
-																"type": "white"
 															},
 															"height": 12
 														},
@@ -721,7 +759,11 @@
 													{
 														"data": {
 															"type": "line",
-															"color_hex": "#F4F6FB",
+															"color": {
+																"theme_bucket": {
+																	"token": "color.border.grey.light"
+																}
+															},
 															"size": "small",
 															"identity": {
 																"id": "1_receiver_detail_snippet_6"
@@ -745,8 +787,9 @@
 															"title_layout_config": "0,0,0,0",
 															"title": {
 																"color": {
-																	"tint": "900",
-																	"type": "black"
+																	"theme_bucket": {
+																		"token": "color.text.grey"
+																	}
 																},
 																"text": "Apply receiver details to all",
 																"number_of_lines": 1,
@@ -810,8 +853,9 @@
 																	"title": {
 																		"text": "Your Number (WhatsApp)*",
 																		"color": {
-																			"tint": "900",
-																			"type": "grey"
+																			"theme_bucket": {
+																				"token": "color.text.grey"
+																			}
 																		},
 																		"font": {
 																			"size": "100",
@@ -821,8 +865,9 @@
 																	"prefix_label": {
 																		"text": "+91",
 																		"color": {
-																			"tint": "900",
-																			"type": "grey"
+																			"theme_bucket": {
+																				"token": "color.text.grey"
+																			}
 																		},
 																		"font": {
 																			"size": "300",
@@ -832,8 +877,9 @@
 																	"placeholder": {
 																		"text": "Your Number (WhatsApp)*",
 																		"color": {
-																			"tint": "500",
-																			"type": "grey"
+																			"theme_bucket": {
+																				"token": "color.text.grey"
+																			}
 																		},
 																		"font": {
 																			"size": "300",
@@ -844,8 +890,9 @@
 																	"right_icon": {
 																		"code": "ec53",
 																		"color": {
-																			"tint": "900",
-																			"type": "grey"
+																			"theme_bucket": {
+																				"token": "color.text.black"
+																			}
 																		},
 																		"font_size": "700",
 																		"click_action": {
@@ -930,8 +977,9 @@
 																	],
 																	"text": {
 																		"color": {
-																			"tint": "900",
-																			"type": "grey"
+																			"theme_bucket": {
+																				"token": "color.text.grey"
+																			}
 																		},
 																		"font": {
 																			"size": "300",
@@ -946,8 +994,9 @@
 																		}
 																	},
 																	"bg_color": {
-																		"tint": "900",
-																		"type": "white"
+																		"theme_bucket": {
+																			"token": "color.surface.primary"
+																		}
 																	},
 																	"outer_bg_color": "#FFFFFF"
 																},
@@ -970,8 +1019,9 @@
 																	"title": {
 																		"text": "Your Email ID (Optional)",
 																		"color": {
-																			"tint": "900",
-																			"type": "grey"
+																			"theme_bucket": {
+																				"token": "color.text.grey"
+																			}
 																		},
 																		"font": {
 																			"size": "100",
@@ -981,8 +1031,9 @@
 																	"placeholder": {
 																		"text": "Your Email ID (Optional)",
 																		"color": {
-																			"tint": "500",
-																			"type": "grey"
+																			"theme_bucket": {
+																				"token": "color.text.grey"
+																			}
 																		},
 																		"font": {
 																			"size": "300",
@@ -1059,8 +1110,9 @@
 																	],
 																	"text": {
 																		"color": {
-																			"tint": "900",
-																			"type": "grey"
+																			"theme_bucket": {
+																				"token": "color.text.grey"
+																			}
 																		},
 																		"font": {
 																			"size": "300",
@@ -1075,8 +1127,9 @@
 																		}
 																	},
 																	"bg_color": {
-																		"tint": "900",
-																		"type": "white"
+																		"theme_bucket": {
+																			"token": "color.surface.primary"
+																		}
 																	},
 																	"outer_bg_color": "#FFFFFF",
 																	"padding": "12,0,12,0"
@@ -1113,8 +1166,9 @@
 															"title": {
 																"text": "Receiver's Name*",
 																"color": {
-																	"tint": "900",
-																	"type": "grey"
+																	"theme_bucket": {
+																		"token": "color.text.grey"
+																	}
 																},
 																"font": {
 																	"size": "100",
@@ -1124,8 +1178,9 @@
 															"placeholder": {
 																"text": "Receiver's Name*",
 																"color": {
-																	"tint": "500",
-																	"type": "grey"
+																	"theme_bucket": {
+																		"token": "color.text.grey"
+																	}
 																},
 																"font": {
 																	"size": "300",
@@ -1153,8 +1208,9 @@
 																"width": 1,
 																"colors": [
 																	{
-																		"tint": "900",
-																		"type": "grey"
+																		"theme_bucket": {
+																			"token": "color.text.grey"
+																		}
 																	}
 																]
 															},
@@ -1162,8 +1218,9 @@
 																"title": {
 																	"text": "Receiver's Name*",
 																	"color": {
-																		"tint": "500",
-																		"type": "grey"
+																		"theme_bucket": {
+																			"token": "color.text.grey"
+																		}
 																	},
 																	"font": {
 																		"size": "100",
@@ -1203,8 +1260,9 @@
 															],
 															"text": {
 																"color": {
-																	"tint": "900",
-																	"type": "grey"
+																	"theme_bucket": {
+																		"token": "color.text.grey"
+																	}
 																},
 																"font": {
 																	"size": "300",
@@ -1219,8 +1277,9 @@
 																}
 															},
 															"bg_color": {
-																"tint": "900",
-																"type": "white"
+																"theme_bucket": {
+																	"token": "color.surface.primary"
+																}
 															},
 															"outer_bg_color": "#FFFFFF",
 															"padding": "12,0,12,0"
@@ -1251,8 +1310,9 @@
 															"title": {
 																"text": "Receiver's Number (WhatsApp)*",
 																"color": {
-																	"tint": "900",
-																	"type": "grey"
+																	"theme_bucket": {
+																		"token": "color.text.grey"
+																	}
 																},
 																"font": {
 																	"size": "100",
@@ -1273,8 +1333,9 @@
 															"placeholder": {
 																"text": "Receiver's Number (WhatsApp)*",
 																"color": {
-																	"tint": "500",
-																	"type": "grey"
+																	"theme_bucket": {
+																		"token": "color.text.grey"
+																	}
 																},
 																"font": {
 																	"size": "300",
@@ -1285,8 +1346,9 @@
 															"right_icon": {
 																"code": "ec53",
 																"color": {
-																	"tint": "900",
-																	"type": "grey"
+																	"theme_bucket": {
+																		"token": "color.text.black"
+																	}
 																},
 																"font_size": "700",
 																"click_action": {
@@ -1315,8 +1377,9 @@
 																"width": 1,
 																"colors": [
 																	{
-																		"tint": "900",
-																		"type": "grey"
+																		"theme_bucket": {
+																			"token": "color.text.grey"
+																		}
 																	}
 																]
 															},
@@ -1371,8 +1434,9 @@
 															],
 															"text": {
 																"color": {
-																	"tint": "900",
-																	"type": "grey"
+																	"theme_bucket": {
+																		"token": "color.text.grey"
+																	}
 																},
 																"font": {
 																	"size": "300",
@@ -1387,8 +1451,9 @@
 																}
 															},
 															"bg_color": {
-																"tint": "900",
-																"type": "white"
+																"theme_bucket": {
+																	"token": "color.surface.primary"
+																}
 															},
 															"outer_bg_color": "#FFFFFF"
 														},
@@ -1417,8 +1482,9 @@
 															"title": {
 																"text": "Receiver's Email ID (Optional)",
 																"color": {
-																	"tint": "900",
-																	"type": "grey"
+																	"theme_bucket": {
+																		"token": "color.text.grey"
+																	}
 																},
 																"font": {
 																	"size": "100",
@@ -1428,8 +1494,9 @@
 															"placeholder": {
 																"text": "Receiver's Email ID (Optional)",
 																"color": {
-																	"tint": "500",
-																	"type": "grey"
+																	"theme_bucket": {
+																		"token": "color.text.grey"
+																	}
 																},
 																"font": {
 																	"size": "300",
@@ -1457,8 +1524,9 @@
 																"width": 1,
 																"colors": [
 																	{
-																		"tint": "900",
-																		"type": "grey"
+																		"theme_bucket": {
+																			"token": "color.text.grey"
+																		}
 																	}
 																]
 															},
@@ -1506,8 +1574,9 @@
 															],
 															"text": {
 																"color": {
-																	"tint": "900",
-																	"type": "grey"
+																	"theme_bucket": {
+																		"token": "color.text.grey"
+																	}
 																},
 																"font": {
 																	"size": "300",
@@ -1522,8 +1591,9 @@
 																}
 															},
 															"bg_color": {
-																"tint": "900",
-																"type": "white"
+																"theme_bucket": {
+																	"token": "color.surface.primary"
+																}
 															},
 															"outer_bg_color": "#FFFFFF",
 															"padding": "12,0,12,0"
@@ -1548,14 +1618,14 @@
 													{
 														"data": {
 															"type": "line",
-															"color_hex": "#FFFFFF",
 															"size": "small",
 															"identity": {
 																"id": "snippet_separator"
 															},
-															"bg_color": {
-																"tint": "050",
-																"type": "white"
+															"color": {
+																"theme_bucket": {
+																	"token": "color.surface.primary"
+																}
 															},
 															"height": 12
 														},
@@ -1567,14 +1637,14 @@
 													{
 														"data": {
 															"type": "line",
-															"color_hex": "#F4F6FB",
+															"color": {
+																"theme_bucket": {
+																	"token": "color.border.grey.light"
+																}
+															},
 															"size": "small",
 															"identity": {
 																"id": "1_receiver_detail_snippet_6"
-															},
-															"bg_color": {
-																"tint": "050",
-																"type": "indigo"
 															},
 															"height": 1
 														},
@@ -1591,8 +1661,9 @@
 															"title_layout_config": "0,0,0,0",
 															"title": {
 																"color": {
-																	"tint": "900",
-																	"type": "black"
+																	"theme_bucket": {
+																		"token": "color.text.grey"
+																	}
 																},
 																"text": "Apply receiver details to all",
 																"number_of_lines": 1,
@@ -1648,8 +1719,9 @@
 																		"title": {
 																			"text": "Receiver's Name*",
 																			"color": {
-																				"tint": "900",
-																				"type": "grey"
+																				"theme_bucket": {
+																					"token": "color.text.grey"
+																				}
 																			},
 																			"font": {
 																				"size": "100",
@@ -1659,8 +1731,9 @@
 																		"placeholder": {
 																			"text": "Receiver's Name*",
 																			"color": {
-																				"tint": "500",
-																				"type": "grey"
+																				"theme_bucket": {
+																					"token": "color.text.grey"
+																				}
 																			},
 																			"font": {
 																				"size": "300",
@@ -1697,8 +1770,9 @@
 																			"title": {
 																				"text": "Receiver's Name*",
 																				"color": {
-																					"tint": "500",
-																					"type": "grey"
+																					"theme_bucket": {
+																						"token": "color.text.grey"
+																					}
 																				},
 																				"font": {
 																					"size": "100",
@@ -1754,8 +1828,9 @@
 																			}
 																		},
 																		"bg_color": {
-																			"tint": "900",
-																			"type": "white"
+																			"theme_bucket": {
+																				"token": "color.surface.primary"
+																			}
 																		},
 																		"outer_bg_color": "#FFFFFF",
 																		"padding": "12,0,12,0"
@@ -1793,8 +1868,9 @@
 																	"title": {
 																		"text": "Receiver's Number (WhatsApp)*",
 																		"color": {
-																			"tint": "900",
-																			"type": "grey"
+																			"theme_bucket": {
+																				"token": "color.text.grey"
+																			}
 																		},
 																		"font": {
 																			"size": "100",
@@ -1804,8 +1880,9 @@
 																	"prefix_label": {
 																		"text": "+91",
 																		"color": {
-																			"tint": "900",
-																			"type": "grey"
+																			"theme_bucket": {
+																				"token": "color.text.grey"
+																			}
 																		},
 																		"font": {
 																			"size": "300",
@@ -1815,8 +1892,9 @@
 																	"placeholder": {
 																		"text": "Receiver's Number (WhatsApp)*",
 																		"color": {
-																			"tint": "500",
-																			"type": "grey"
+																			"theme_bucket": {
+																				"token": "color.text.grey"
+																			}
 																		},
 																		"font": {
 																			"size": "300",
@@ -1827,8 +1905,9 @@
 																	"right_icon": {
 																		"code": "ec53",
 																		"color": {
-																			"tint": "900",
-																			"type": "grey"
+																			"theme_bucket": {
+																				"token": "color.text.black"
+																			}
 																		},
 																		"font_size": "700",
 																		"click_action": {
@@ -1866,8 +1945,9 @@
 																		"title": {
 																			"text": "Receiver's phone number*",
 																			"color": {
-																				"tint": "500",
-																				"type": "grey"
+																				"theme_bucket": {
+																					"token": "color.text.grey"
+																				}
 																			},
 																			"font": {
 																				"size": "100",
@@ -1913,8 +1993,9 @@
 																	],
 																	"text": {
 																		"color": {
-																			"tint": "900",
-																			"type": "grey"
+																			"theme_bucket": {
+																				"token": "color.text.grey"
+																			}
 																		},
 																		"font": {
 																			"size": "300",
@@ -1929,8 +2010,9 @@
 																		}
 																	},
 																	"bg_color": {
-																		"tint": "900",
-																		"type": "white"
+																		"theme_bucket": {
+																			"token": "color.surface.primary"
+																		}
 																	},
 																	"outer_bg_color": "#FFFFFF"
 																},
@@ -1953,8 +2035,9 @@
 																	"title": {
 																		"text": "Receiver's Email ID (Optional)",
 																		"color": {
-																			"tint": "900",
-																			"type": "grey"
+																			"theme_bucket": {
+																				"token": "color.text.grey"
+																			}
 																		},
 																		"font": {
 																			"size": "100",
@@ -1964,8 +2047,9 @@
 																	"placeholder": {
 																		"text": "Receiver's Email ID (Optional)",
 																		"color": {
-																			"tint": "500",
-																			"type": "grey"
+																			"theme_bucket": {
+																				"token": "color.text.grey"
+																			}
 																		},
 																		"font": {
 																			"size": "300",
@@ -2042,8 +2126,9 @@
 																	],
 																	"text": {
 																		"color": {
-																			"tint": "900",
-																			"type": "grey"
+																			"theme_bucket": {
+																				"token": "color.text.grey"
+																			}
 																		},
 																		"font": {
 																			"size": "300",
@@ -2058,8 +2143,9 @@
 																		}
 																	},
 																	"bg_color": {
-																		"tint": "900",
-																		"type": "white"
+																		"theme_bucket": {
+																			"token": "color.surface.primary"
+																		}
 																	},
 																	"outer_bg_color": "#FFFFFF",
 																	"padding": "12,0,12,0"
@@ -2100,8 +2186,9 @@
 															"title": {
 																"text": "Myself",
 																"color": {
-																	"tint": "900",
-																	"type": "black"
+																	"theme_bucket": {
+																		"token": "color.text.black"
+																	}
 																},
 																"font": {
 																	"size": "300",
@@ -2117,8 +2204,9 @@
 																}
 															},
 															"icon_color": {
-																"tint": "700",
-																"type": "green"
+																"theme_bucket": {
+																	"token": "color.selection.border"
+																}
 															},
 															"is_checked": "self"
 														},
@@ -2127,8 +2215,9 @@
 															"title": {
 																"text": "Someone else",
 																"color": {
-																	"tint": "900",
-																	"type": "black"
+																	"theme_bucket": {
+																		"token": "color.text.black"
+																	}
 																},
 																"font": {
 																	"size": "300",
@@ -2144,8 +2233,9 @@
 																}
 															},
 															"icon_color": {
-																"tint": "700",
-																"type": "green"
+																"theme_bucket": {
+																	"token": "color.selection.border"
+																}
 															}
 														}
 													]
@@ -2153,8 +2243,9 @@
 											}
 										],
 										"bg_color": {
-											"tint": "900",
-											"type": "white"
+											"theme_bucket": {
+												"token": "color.surface.primary"
+											}
 										},
 										"identity": {
 											"id": "1_receiver_detail_snippet_2"
@@ -2186,8 +2277,9 @@
 									"title": {
 										"text": "#card_title#",
 										"color": {
-											"tint": "600",
-											"type": "black"
+											"theme_bucket": {
+												"token": "color.text.black"
+											}
 										},
 										"font": {
 											"size": "300",
@@ -2199,8 +2291,9 @@
 									"subtitle": {
 										"text": "#card_subtitle#",
 										"color": {
-											"tint": "500",
-											"type": "grey"
+											"theme_bucket": {
+												"token": "color.text.grey"
+											}
 										},
 										"font": {
 											"size": "100",
@@ -2226,7 +2319,7 @@
 															"merchant_id": 28759,
 															"product_name": "MakeMyTrip E-Cards Hotel Instant Voucher",
 															"quantity": 1,
-															"unavailable_quantity": 0,
+															"unavailabel_quantity": 0,
 															"price": 1800,
 															"mrp": 2000,
 															"unit": "2000",
@@ -2252,7 +2345,7 @@
 															"merchant_id": 28759,
 															"product_name": "Onion (Pyaz)",
 															"quantity": 1,
-															"unavailable_quantity": 0,
+															"unavailabel_quantity": 0,
 															"price": 74,
 															"mrp": 102,
 															"unit": "0.95  - 1.05 kg",
@@ -2288,8 +2381,9 @@
 											"text_data": {
 												"text": "<u><medium-100|Add><u>",
 												"color": {
-													"tint": "700",
-													"type": "green"
+													"theme_bucket": {
+														"token": "color.button.ghost.label"
+													}
 												},
 												"font": {
 													"size": "100",
@@ -2301,8 +2395,9 @@
 											"markdown_data": {
 												"dash_config": {
 													"color": {
-														"tint": "700",
-														"type": "green"
+														"theme_bucket": {
+															"token": "color.button.ghost.label"
+														}
 													},
 													"length": 4,
 													"width": 4,
@@ -2317,13 +2412,14 @@
 												"corner_radius": 12,
 												"colors": [
 													{
-														"tint": "100",
-														"type": "teal"
+														"theme_bucket": {
+															"token": "color.surface.accent.teal"
+														}
 													},
 													{
-														"tint": "900",
-														"type": "white",
-														"transparency": 0.1
+														"theme_bucket": {
+															"token": "color.surface.primary"
+														}
 													}
 												]
 											}
@@ -2338,7 +2434,12 @@
 									"top_radius": 12,
 									"bottom_radius": 12,
 									"bg_color_hex": "#FFFFFF",
-									"padding": "12,12,12,12"
+									"padding": "12,12,12,12",
+									"bg_color": {
+										"theme_bucket": {
+											"token": "color.surface.primary"
+										}
+									}
 								},
 								"widget_type": "receiver_product_card_snippet",
 								"layout_config": {
@@ -2353,8 +2454,9 @@
 									"title": {
 										"text": "#card_title#",
 										"color": {
-											"tint": "600",
-											"type": "black"
+											"theme_bucket": {
+												"token": "color.text.black"
+											}
 										},
 										"font": {
 											"size": "300",
@@ -2366,8 +2468,9 @@
 									"subtitle": {
 										"text": "#card_subtitle#",
 										"color": {
-											"tint": "500",
-											"type": "grey"
+											"theme_bucket": {
+												"token": "color.text.grey"
+											}
 										},
 										"font": {
 											"size": "100",
@@ -2393,7 +2496,7 @@
 															"merchant_id": 28759,
 															"product_name": "MakeMyTrip E-Cards Hotel Instant Voucher",
 															"quantity": 1,
-															"unavailable_quantity": 0,
+															"unavailabel_quantity": 0,
 															"price": 1800,
 															"mrp": 2000,
 															"unit": "2000",
@@ -2418,7 +2521,7 @@
 															"merchant_id": 28759,
 															"product_name": "Onion (Pyaz)",
 															"quantity": 1,
-															"unavailable_quantity": 0,
+															"unavailabel_quantity": 0,
 															"price": 74,
 															"mrp": 102,
 															"unit": "0.95  - 1.05 kg",
@@ -2453,8 +2556,9 @@
 											"text_data": {
 												"text": "<u><medium-100|Edit><u>",
 												"color": {
-													"tint": "700",
-													"type": "green"
+													"theme_bucket": {
+														"token": "color.button.ghost.label"
+													}
 												},
 												"font": {
 													"size": "100",
@@ -2466,8 +2570,9 @@
 											"markdown_data": {
 												"dash_config": {
 													"color": {
-														"tint": "700",
-														"type": "green"
+														"theme_bucket": {
+															"token": "color.button.ghost.label"
+														}
 													},
 													"length": 4,
 													"width": 4,
@@ -2482,13 +2587,14 @@
 												"corner_radius": 12,
 												"colors": [
 													{
-														"tint": "100",
-														"type": "teal"
+														"theme_bucket": {
+															"token": "color.surface.accent.teal"
+														}
 													},
 													{
-														"tint": "900",
-														"type": "white",
-														"transparency": 0.1
+														"theme_bucket": {
+															"token": "color.surface.primary"
+														}
 													}
 												]
 											}
@@ -2503,7 +2609,12 @@
 									"top_radius": 12,
 									"bottom_radius": 12,
 									"bg_color_hex": "#FFFFFF",
-									"padding": "12,12,12,12"
+									"padding": "12,12,12,12",
+									"bg_color": {
+										"theme_bucket": {
+											"token": "color.surface.primary"
+										}
+									}
 								},
 								"widget_type": "receiver_product_card_snippet",
 								"layout_config": {
@@ -2525,7 +2636,11 @@
 							]
 						}
 					},
-					"bg_color_hex": "#FFFFFF",
+					"bg_color": {
+						"theme_bucket": {
+							"token": "color.surface.primary"
+						}
+					},
 					"top_radius": 12,
 					"padding": "12,12,12,12",
 					"product_id": "-3333",
@@ -2555,8 +2670,9 @@
 					"title": {
 						"text": "Add sender details",
 						"color": {
-							"tint": "600",
-							"type": "black"
+							"theme_bucket": {
+								"token": "color.text.black"
+							}
 						},
 						"font": {
 							"size": "500",
@@ -2567,8 +2683,9 @@
 					"padding": "12,12,0,12",
 					"top_radius": 8,
 					"card_bg_color": {
-						"tint": "700",
-						"type": "white"
+						"theme_bucket": {
+							"token": "color.surface.primary"
+						}
 					}
 				},
 				"widget_type": "image_text_vr_type_header",
@@ -2596,8 +2713,9 @@
 					"placeholder": {
 						"text": "Sender's Name (Optional)",
 						"color": {
-							"tint": "500",
-							"type": "grey"
+							"theme_bucket": {
+								"token": "color.text.grey"
+							}
 						},
 						"font": {
 							"size": "300",
@@ -2616,8 +2734,9 @@
 						"width": 1,
 						"colors": [
 							{
-								"tint": "300",
-								"type": "grey"
+								"theme_bucket": {
+									"token": "color.border.grey.mid"
+								}
 							}
 						]
 					},
@@ -2625,8 +2744,9 @@
 						"width": 1,
 						"colors": [
 							{
-								"tint": "900",
-								"type": "grey"
+								"theme_bucket": {
+									"token": "color.border.grey.mid"
+								}
 							}
 						]
 					},
@@ -2634,8 +2754,9 @@
 						"title": {
 							"text": "Sender's Name (Optional)",
 							"color": {
-								"tint": "500",
-								"type": "grey"
+								"theme_bucket": {
+									"token": "color.text.black"
+								}
 							},
 							"font": {
 								"size": "100",
@@ -2677,13 +2798,15 @@
 					"layout_config": {
 						"padding": "12,0,12,12",
 						"stroke_color": {
-							"tint": "700",
-							"type": "grey"
+							"theme_bucket": {
+								"token": "color.border.grey.mid"
+							}
 						}
 					},
 					"bg_color": {
-						"tint": "900",
-						"type": "white"
+						"theme_bucket": {
+							"token": "color.surface.primary"
+						}
 					},
 					"outer_bg_color": "#FFFFFF",
 					"padding": "12,0,12,0"
@@ -2734,8 +2857,9 @@
 		},
 		"layout_config": {
 			"bg_color": {
-				"tint": "050",
-				"type": "indigo"
+				"theme_bucket": {
+					"token": "color.background.secondary"
+				}
 			},
 			"padding": "0,0,0,12"
 		},
@@ -2763,12 +2887,14 @@
 									"type": "solid",
 									"text": "Save & Proceed",
 									"color": {
-										"type": "white",
-										"tint": "700"
+										"theme_bucket": {
+											"token": "button.primary.label"
+										}
 									},
 									"bg_color": {
-										"type": "green",
-										"tint": "700"
+										"theme_bucket": {
+											"token": "button.primary.background"
+										}
 									},
 									"font": {
 										"size": "400",
@@ -2806,8 +2932,9 @@
 																					"title": {
 																						"text": "Details Saved",
 																						"color": {
-																							"type": "black",
-																							"tint": "100"
+																							"theme_bucket": {
+																								"token": "color.text.black"
+																							}
 																						},
 																						"font": {
 																							"size": "600",

@@ -7,7 +7,10 @@
 					"title": {
 						"text": "Delete my account",
 						"color": {
-							"type": "black"
+							"type": "black",
+							"theme_bucket": {
+								"token": "color.text.black"
+							}
 						},
 						"font": {
 							"size": "500",
@@ -18,7 +21,10 @@
 						"text": "Why would you like to delete your account",
 						"color": {
 							"tint": "900",
-							"type": "grey"
+							"type": "grey",
+							"theme_bucket": {
+								"token": "color.text.grey"
+							}
 						},
 						"font": {
 							"size": "200",
@@ -33,14 +39,17 @@
 				}
 			},
 			{
-				"data":{
+				"data": {
 					"items": [
 						{
 							"data": {
 								"title": {
 									"text": "I don't want to use Blinkit anymore",
 									"color": {
-										"type": "black"
+										"type": "black",
+										"theme_bucket": {
+											"token": "color.text.black"
+										}
 									},
 									"font": {
 										"size": "300",
@@ -51,7 +60,10 @@
 								"right_icon": {
 									"color": {
 										"tint": "900",
-										"type": "black"
+										"type": "black",
+										"theme_bucket": {
+											"token": "color.text.black"
+										}
 									},
 									"font_size": "600",
 									"code": "e92f",
@@ -60,7 +72,10 @@
 										"colors": [
 											{
 												"tint": "200",
-												"type": "grey"
+												"type": "grey",
+												"theme_bucket": {
+													"token": "color.border.grey.mid"
+												}
 											}
 										]
 									}
@@ -94,7 +109,12 @@
 						{
 							"data": {
 								"type": "line",
-								"color_hex": "#E8E8E8"
+								"color_hex": "#E8E8E8",
+								"color": {
+									"theme_bucket": {
+										"token": "color.border.gery.mid"
+									}
+								}
 							},
 							"widget_type": "snippet_separator_vr",
 							"layout_config": {
@@ -107,7 +127,10 @@
 								"title": {
 									"text": "I'm using a different account",
 									"color": {
-										"type": "black"
+										"type": "black",
+										"theme_bucket": {
+											"token": "color.text.black"
+										}
 									},
 									"font": {
 										"size": "300",
@@ -118,7 +141,10 @@
 								"right_icon": {
 									"color": {
 										"tint": "900",
-										"type": "black"
+										"type": "black",
+										"theme_bucket": {
+											"token": "color.text.black"
+										}
 									},
 									"font_size": "600",
 									"code": "e92f",
@@ -127,7 +153,10 @@
 										"colors": [
 											{
 												"tint": "200",
-												"type": "grey"
+												"type": "grey",
+												"theme_bucket": {
+													"token": "color.text.grey.mid"
+												}
 											}
 										]
 									}
@@ -161,7 +190,12 @@
 						{
 							"data": {
 								"type": "line",
-								"color_hex": "#E8E8E8"
+								"color_hex": "#E8E8E8",
+								"color": {
+									"theme_bucket": {
+										"token": "color.border.gery.mid"
+									}
+								}
 							},
 							"widget_type": "snippet_separator_vr",
 							"layout_config": {
@@ -175,7 +209,10 @@
 									"text": "I'm worried about my privacy",
 									"color": {
 										"tint": "900",
-										"type": "black"
+										"type": "black",
+										"theme_bucket": {
+											"token": "color.text.black"
+										}
 									},
 									"font": {
 										"size": "300",
@@ -186,7 +223,10 @@
 								"right_icon": {
 									"color": {
 										"tint": "900",
-										"type": "black"
+										"type": "black",
+										"theme_bucket": {
+											"token": "color.text.black"
+										}
 									},
 									"font_size": "600",
 									"code": "e92f",
@@ -195,7 +235,10 @@
 										"colors": [
 											{
 												"tint": "200",
-												"type": "grey"
+												"type": "grey",
+												"theme_bucket": {
+													"token": "color.text.grey.mid"
+												}
 											}
 										]
 									}
@@ -229,7 +272,12 @@
 						{
 							"data": {
 								"type": "line",
-								"color_hex": "#E8E8E8"
+								"color_hex": "#E8E8E8",
+								"color": {
+									"theme_bucket": {
+										"token": "color.border.gery.mid"
+									}
+								}
 							},
 							"widget_type": "snippet_separator_vr",
 							"layout_config": {
@@ -242,7 +290,10 @@
 								"title": {
 									"text": "You are sending me too many emails/notifications",
 									"color": {
-										"type": "black"
+										"type": "black",
+										"theme_bucket": {
+											"token": "color.text.black"
+										}
 									},
 									"font": {
 										"size": "300",
@@ -253,7 +304,10 @@
 								"right_icon": {
 									"color": {
 										"tint": "900",
-										"type": "black"
+										"type": "black",
+										"theme_bucket": {
+											"token": "color.text.black"
+										}
 									},
 									"font_size": "600",
 									"code": "e92f",
@@ -262,7 +316,10 @@
 										"colors": [
 											{
 												"tint": "200",
-												"type": "grey"
+												"type": "grey",
+												"theme_bucket": {
+													"token": "color.text.grey.mid"
+												}
 											}
 										]
 									}
@@ -296,7 +353,12 @@
 						{
 							"data": {
 								"type": "line",
-								"color_hex": "#E8E8E8"
+								"color_hex": "#0000FF",
+								"color": {
+									"theme_bucket": {
+										"token": "color.border.grey.mid"
+									}
+								}
 							},
 							"widget_type": "snippet_separator_vr",
 							"layout_config": {
@@ -309,7 +371,10 @@
 								"title": {
 									"text": "This app is not working properly",
 									"color": {
-										"type": "black"
+										"type": "black",
+										"theme_bucket": {
+											"token": "color.text.black"
+										}
 									},
 									"font": {
 										"size": "300",
@@ -320,7 +385,10 @@
 								"right_icon": {
 									"color": {
 										"tint": "900",
-										"type": "black"
+										"type": "black",
+										"theme_bucket": {
+											"token": "color.text.black"
+										}
 									},
 									"font_size": "600",
 									"code": "e92f",
@@ -329,7 +397,10 @@
 										"colors": [
 											{
 												"tint": "200",
-												"type": "grey"
+												"type": "grey",
+												"theme_bucket": {
+													"token": "color.text.grey.mid"
+												}
 											}
 										]
 									}
@@ -363,7 +434,12 @@
 						{
 							"data": {
 								"type": "line",
-								"color_hex": "#E8E8E8"
+								"color_hex": "#E8E8E8",
+								"color": {
+									"theme_bucket": {
+										"token": "color.border.grey.mid"
+									}
+								}
 							},
 							"widget_type": "snippet_separator_vr",
 							"layout_config": {
@@ -376,7 +452,10 @@
 								"title": {
 									"text": "Other",
 									"color": {
-										"type": "black"
+										"type": "black",
+										"theme_bucket": {
+											"token": "color.text.black"
+										}
 									},
 									"font": {
 										"size": "300",
@@ -386,7 +465,10 @@
 								"right_icon": {
 									"color": {
 										"tint": "900",
-										"type": "black"
+										"type": "black",
+										"theme_bucket": {
+											"token": "color.text.black"
+										}
 									},
 									"font_size": "600",
 									"code": "e92f",
@@ -395,7 +477,10 @@
 										"colors": [
 											{
 												"tint": "200",
-												"type": "grey"
+												"type": "grey",
+												"theme_bucket": {
+													"token": "color.text.grey.mid"
+												}
 											}
 										]
 									}
@@ -430,7 +515,10 @@
 						"stroke_width":0.5,
 						"stroke_color":{
 							"type":"grey",
-							"tint":200
+							"tint":200,
+							"theme_bucket": {
+								"token": "color.border.grey.mid"
+							}
 						},
 						"corner_radius": 12
 					}

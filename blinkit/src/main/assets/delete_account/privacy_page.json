@@ -8,7 +8,10 @@
 						"text": "Account privacy and policy",
 						"color": {
 							"tint": "900",
-							"type": "black"
+							"type": "black",
+							"theme_bucket": {
+								"token": "color.text.black"
+							}
 						},
 						"font": {
 							"size": "500",
@@ -24,10 +27,13 @@
 			{
 				"data": {
 					"title": {
-						"text": "We i.e. \"Blink Commerce Private Limited\" (formerly known as Grofers India Private Limited) (\"Company\"), are committed to protecting the privacy and security of your personal information. Your privacy is important to us and maintaining your trust is paramount.",
+						"text": "We i.e. \"Blink Commerce Private Limited\" (formerly known as Grofers India Private Limited) (“Company”), are committed to protecting the privacy and security of your personal information. Your privacy is important to us and maintaining your trust is paramount.",
 						"color": {
 							"tint": "800",
-							"type": "grey"
+							"type": "grey",
+							"theme_bucket": {
+								"token": "color.text.grey"
+							}
 						},
 						"font": {
 							"size": "200",
@@ -53,13 +59,19 @@
 						"text": "Read more",
 						"color": {
 							"tint": "700",
-							"type": "green"
+							"type": "green",
+							"theme_bucket": {
+								"token": "color.button.ghost.label"
+							}
 						},
 						"suffix_icon": {
 							"code": "e874",
 							"color": {
 								"tint": "700",
-								"type": "green"
+								"type": "green",
+								"theme_bucket": {
+									"token": "color.button.ghost.label"
+								}
 							},
 							"font_size": "200"
 						},
@@ -80,16 +92,24 @@
 					"identity": {
 						"id": "collapsed_button_id"
 					},
-					"padding" : "0,0,0,0"
+					"padding": "0,0,0,0"
 				},
 				"widget_type": "crystal_snippet_vr_type_1"
 			},
 			{
 				"data": {
+					"bg_color_data": {
+						"theme_bucket": {
+							"token": "color.surface.quaternary"
+						}
+					},
 					"title": {
 						"color": {
 							"tint": "900",
-							"type": "black"
+							"type": "black",
+							"theme_bucket": {
+								"token": "color.text.black"
+							}
 						},
 						"text": "Request to delete account",
 						"font": {
@@ -100,7 +120,10 @@
 					"subtitle1": {
 						"color": {
 							"tint": "800",
-							"type": "grey"
+							"type": "grey",
+							"theme_bucket": {
+								"token": "color.text.grey"
+							}
 						},
 						"text": "Request to closure of your account",
 						"font": {
@@ -112,14 +135,20 @@
 						"code": "e8AC",
 						"color": {
 							"tint": "900",
-							"type": "black"
+							"type": "black",
+							"theme_bucket": {
+								"token": "color.text.black"
+							}
 						},
 						"font_size": "800"
 					},
 					"right_icon": {
 						"color": {
 							"tint": "900",
-							"type": "black"
+							"type": "black",
+							"theme_bucket": {
+								"token": "color.text.black"
+							}
 						},
 						"font_size": "600",
 						"code": "e92f",
@@ -138,7 +167,10 @@
 						"colors": [
 							{
 								"tint": "200",
-								"type": "grey"
+								"type": "grey",
+								"theme_bucket": {
+									"token": "color.border.grey.mid"
+								}
 							}
 						]
 					},
@@ -198,13 +230,19 @@
 									"text": "Read more",
 									"color": {
 										"tint": "700",
-										"type": "green"
+										"type": "green",
+										"theme_bucket": {
+											"token": "color.button.ghost.label"
+										}
 									},
 									"suffix_icon": {
 										"code": "e874",
 										"color": {
 											"tint": "700",
-											"type": "green"
+											"type": "green",
+											"theme_bucket": {
+												"token": "color.button.ghost.label"
+											}
 										},
 										"font_size": "200"
 									},
@@ -225,7 +263,7 @@
 								"identity": {
 									"id": "collapsed_button_id"
 								},
-								"padding" : "0,0,0,0"
+								"padding": "0,0,0,0"
 							},
 							"widget_type": "crystal_snippet_vr_type_1"
 						}
@@ -252,7 +290,10 @@
 									"text": "\nThis privacy policy explains how we collect, use, process and disclose information about you. By using our website/ app/ platform and affiliated services, you consent to the terms of our privacy policy (“Privacy Policy”) in addition to our ‘Terms of Use.’ We encourage you to read this privacy policy to understand the collection, use, and disclosure of your information from time to time, to keep yourself updated with the changes and updates that we make to this policy.\n\nThis privacy policy describes our privacy practices for all websites, products and services that are linked to it. However this policy does not apply to those affiliates and partners that have their own privacy policy. In such situations, we recommend that you read the privacy policy on the applicable site.\n\nShould you have any clarifications regarding this privacy policy, please write to us at info@blinkit.com",
 									"color": {
 										"tint": "800",
-										"type": "grey"
+										"type": "grey",
+										"theme_bucket": {
+											"token": "color.text.grey"
+										}
 									},
 									"font": {
 										"size": "200",
@@ -274,13 +315,19 @@
 									"text": "Read less",
 									"color": {
 										"tint": "700",
-										"type": "green"
+										"type": "green",
+										"theme_bucket": {
+											"token": "color.button.ghost.label"
+										}
 									},
 									"suffix_icon": {
 										"code": "e873",
 										"color": {
 											"tint": "700",
-											"type": "green"
+											"type": "green",
+											"theme_bucket": {
+												"token": "color.button.ghost.label"
+											}
 										},
 										"font_size": "200"
 									},

@@ -8,4 +8,5 @@
 		<item name="android:statusBarColor">@color/splash_color</item>
 		<item name="android:navigationBarColor">@color/splash_color</item>
 	</style>
+
 </resources>

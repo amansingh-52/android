@@ -40,19 +40,21 @@ object Constants {
 
 		const val DEFAULT_TEMPLATE_NAME_PATH = "location/default_template.json"
 
-		const val HOME_IMAGE = "https://cdn.grofers.com/assets/ui/address/address_home_location.png"
-		const val WORK_IMAGE = "https://cdn.grofers.com/assets/ui/address/address_work_location.png"
-		const val HOTEL_IMAGE = "https://cdn.grofers.com/assets/ui/address/address_hotel_location.png"
-		const val FAMILY_IMAGE = "https://cdn.grofers.com/assets/ui/address/address_family_location.png"
-		const val OTHER_IMAGE = "https://cdn.grofers.com/assets/ui/address/address_other_location.png"
-		const val OTHER_BG_IMAGE = "http://cdn.grofers.com/assets/ui/saved_address_type_other.png"
+		const val HOME_IMAGE = "https://cdn.grofers.com/layout-engine/v2/2025-01/address_home_icon_v4_1/light.png"
+		const val WORK_IMAGE = "https://cdn.grofers.com/layout-engine/v2/2025-01/address_work_icon_v4_1/light.png"
+		const val HOTEL_IMAGE = "https://cdn.grofers.com/layout-engine/v2/2025-01/address_hotel_icon_v4_1/light.png"
+		const val FAMILY_IMAGE = "https://cdn.grofers.com/layout-engine/v2/2025-01/address_ofse_icon_v4_1/light.png"
+		const val OTHER_IMAGE = "https://cdn.grofers.com/layout-engine/v2/2025-01/address_other_icon_v4_1/light.png"
+		const val OTHER_BG_IMAGE = "https://cdn.grofers.com/layout-engine/v2/2025-01/address_other_icon_v4_1/light.png"
 
-		const val CONFIRM_BG_IMAGE = "https://cdn.grofers.com/assets/ui/loc.png"
+		const val CONFIRM_BG_IMAGE =
+			"https://cdn.grofers.com/layout-engine/v2/2024-12/Location_different_location_v1/light.png"
 	}
 
 	object Login {
 
 		const val LOTTIE_NAME = "login/background_lottie.json"
+		const val LOTTIE_NAME_DARK = "login/background_lottie_dark.json"
 		const val LOTTIE_ASPECT_RATIO = 0.81F
 
 		const val DEFAULT_LOGIN_CLIENT_ID = "blinkit"

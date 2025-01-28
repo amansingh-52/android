@@ -7,7 +7,10 @@
 					"title": {
 						"text": "#reason",
 						"color": {
-							"type": "black"
+							"type": "black",
+							"theme_bucket": {
+								"token": "color.text.black"
+							}
 						},
 						"font": {
 							"size": "500",
@@ -121,7 +124,10 @@
 														"text": "Deleting your account?",
 														"color": {
 															"tint": "900",
-															"type": "black"
+															"type": "black",
+															"theme_bucket": {
+																"token": "color.text.black"
+															}
 														},
 														"font": {
 															"size": "500",
@@ -133,7 +139,10 @@
 														"text": "All data associated with this account will be deleted in accordance with our privacy policy. You will not be able to retrieve this information once deleted.",
 														"color": {
 															"tint": "900",
-															"type": "grey"
+															"type": "grey",
+															"theme_bucket": {
+																"token": "color.text.grey"
+															}
 														},
 														"font": {
 															"size": "200",
@@ -170,7 +179,10 @@
 														},
 														"color": {
 															"type": "green",
-															"tint": "700"
+															"tint": "700",
+															"theme_bucket": {
+																"token": "color.button.ghost.label"
+															}
 														}
 													},
 													"right_button": {
@@ -193,7 +205,10 @@
 														"size": "medium",
 														"color": {
 															"type": "green",
-															"tint": "700"
+															"tint": "700",
+															"theme_bucket": {
+																"token": "color.button.ghost.label"
+															}
 														}
 													}
 												},
