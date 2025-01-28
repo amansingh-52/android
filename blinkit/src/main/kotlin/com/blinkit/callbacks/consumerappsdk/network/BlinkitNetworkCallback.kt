@@ -1,0 +1,58 @@
+package com.blinkit.callbacks.consumerappsdk.network
+
+import android.content.Context
+import com.blinkit.BuildConfig
+import com.blinkit.R
+import com.blinkit.base.utility.extensions.runSafelyWithLog
+import com.blinkit.blinkitCommonsKit.models.ApiParams
+import com.blinkit.blinkitCommonsKit.utils.PageConstant
+import com.blinkit.commonWidgetizedUiKit.constants.CwConstants
+import com.blinkit.constants.Constants
+import com.blinkit.constants.flavor.AppFlavor
+import com.blinkit.consumerappsdk.init.callbacks.network.NetworkCallback
+import com.blinkit.devicedetails.DeviceDetails
+import com.grofers.quickdelivery.config.helper.PageCallsHelper
+import com.grofers.quickdelivery.config.response.SecondaryConfigResponse
+import com.zomato.commons.helpers.ResourceUtils
+import okhttp3.Interceptor
+
+class BlinkitNetworkCallback(private val context: Context): NetworkCallback {
+
+	override fun getAppClient(): String = Constants.Network.APP_CLIENT
+
+	override fun getApiEndpoint(): String = Constants.Network.API_ENDPOINT
+
+	override fun isBeta(): Boolean = BuildConfig.FLAVOR == AppFlavor.BETA.flavor
+
+	override fun getStaticHeaders(): Map<String, String> = buildMap {
+		AppFlavor.current.takeIf { it.shouldSendInHeaders }?.let {
+			put(Constants.Network.Headers.APP_FLAVOR, it.flavor)
+		}
+	}
+
+	override fun getDynamicHeaders(): Map<String, String> = buildMap {
+		put(
+			Constants.Network.Headers.X_BISTRO_INSTALLED,
+			DeviceDetails
+				.isPackageInstalled(packageName = ResourceUtils.getString(R.string.package_name_bistro))
+				.toString()
+		)
+	}
+
+	override fun getCustomLoggingInterceptor(): Interceptor? = runSafelyWithLog {
+		Class
+			.forName(Constants.Network.LoggingInterceptor.CLASS_NAME)
+			.getMethod(Constants.Network.LoggingInterceptor.METHOD_NAME, Context::class.java)
+			.invoke(null, context) as Interceptor?
+	}
+
+	override fun getDefaultAppStartPrefetchConfigData(): Map<String, SecondaryConfigResponse.PrefetchConfigData> =
+		buildMap {
+			put(
+				PageConstant.EMPTY_SEARCH, SecondaryConfigResponse.PrefetchConfigData(
+					apiParamsList = listOf(CwConstants.Api.EMPTY_SEARCH_PATH)
+						.map { PageCallsHelper.updatePageApiParams(ApiParams(it)) }
+				)
+			)
+		}
+}

@@ -7,7 +7,7 @@ import com.grofers.networkinterceptor.NetworkLoggingInterceptor;
 import okhttp3.Interceptor;
 
 class NetworkLogger {
-    public static Interceptor getNetworkLoggerInstance(Context context) {
-        return NetworkLoggingInterceptor.initialise(context);
-    }
+	public static Interceptor getNetworkLoggerInstance(Context context) {
+		return NetworkLoggingInterceptor.initialise(context);
+	}
 }
