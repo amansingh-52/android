@@ -2,22 +2,25 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Dark Mode",
-			"Dynamic Splash",
-			"Baseline Profile"
+			"Variants Response Compression",
+			"Analytics Module Refractor",
 		],
 		"FEED": [],
 		"PLP": [],
 		"SLP": [],
-		"PDP": [
-			"PDP Switcher"
-		],
+		"PDP": [],
 		"CART": [],
-		"POX": [],
-		"PAAS": [],
+		"POX": [
+			"Track order BFF migration"
+		],
+		"PAAS": [
+			"Preview Page Revamp"
+		],
 		"OTHER": [
-			"Ambulance",
-			"Valentine"
+			"Dev Options Revamp",
+			"Ad tag support in brand header",
+			"Fnv",
+			"Gradient support in Bshapeable image view"
 		]
 	}
 }
