@@ -3,7 +3,6 @@
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
-//	includeBuild("quick-delivery-sdk/droid-libs/plugins")
 	repositories {
 		gradlePluginPortal()
 		google()
@@ -82,14 +81,15 @@ includeLibs(
 
 	"dependency-management",
 
-	"preferences", "device-details",
+	"monitoring", "performance",
 
-	"analytics", "performance", "monitoring",
+	"preferences", "device-details",
 
 	"network"
 )
 
+includeLibs("quick-delivery-sdk/droid-libs/analytics", "analytics", "core")
 includeLibs("quick-delivery-sdk/droid-libs/app-update", "app-update", "core", "playstore", "nonplaystore")
-includeLibs("quick-delivery-sdk/droid-libs/file-manager", "file-manager", "downloader")
 includeLibs("quick-delivery-sdk/droid-libs/base", "base", "core", "utility")
+includeLibs("quick-delivery-sdk/droid-libs/file-manager", "file-manager", "downloader")
 includeLibs("quick-delivery-sdk/droid-libs/lint", "lint", "rules")

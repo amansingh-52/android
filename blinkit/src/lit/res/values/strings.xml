@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+	<string name="appsflyer_blinkit_lit_host">blinkit-lit.onelink.me</string>
+
+	<string-array name="appsflyer_app_links_hosts">
+		<item>@string/appsflyer_blinit_host</item>
+		<item>@string/appsflyer_blinkit_host</item>
+		<item>@string/appsflyer_blinkit_lit_host</item>
+	</string-array>
+</resources>
