@@ -211,13 +211,13 @@ dependencies {
 
 	// Internal Libraries
 	implementation(projects.analytics.core)
+	implementation(projects.analytics.consumer)
 	implementation(projects.monitoring)
 	implementation(projects.deviceDetails)
 	implementation(projects.base.utility)
 	implementation(projects.preferences)
 	implementation(projects.base.core)
 	implementation(projects.appUpdate.core)
-	implementation(projects.blinkitAnalytics)
 	implementation(projects.blinkitCommonsKit)
 	implementation(projects.commonWidgetizedUiKit)
 	implementation(projects.quickDeliverySdk)
