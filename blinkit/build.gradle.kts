@@ -1,3 +1,4 @@
+import com.android.build.gradle.internal.dsl.DefaultConfig
 import java.util.Properties
 
 @Suppress("DSL_SCOPE_VIOLATION") plugins {
@@ -15,6 +16,9 @@ import java.util.Properties
 
 	alias(libs.plugins.androidx.baseline.profile)
 }
+
+val gitBranchAndroid = getBranch("git rev-parse --abbrev-ref HEAD")
+val gitBranchQD = getBranch("git -C quick-delivery-sdk rev-parse --abbrev-ref HEAD")
 
 object Constants {
 
@@ -39,6 +43,11 @@ object Constants {
 
 	const val STAGE_BLINKIT_LINK_HOST = "stage.blinkit.link"
 	const val BLINKIT_LINK_HOST = "blinkit.link"
+	const val GIT_BRANCH_ANDROID = "GIT_BRANCH_ANDROID"
+	const val GIT_BRANCH_QD = "GIT_BRANCH_QD"
+	const val GIT_NO_BRANCH = "-NA-"
+
+	const val TYPE_STRING = "String"
 }
 
 fun String.getProperty() = providers.gradleProperty(this).get()
@@ -164,18 +173,20 @@ android {
 			dimension = "environment"
 
 			applicationId = Constants.LIT_APPLICATION_ID
-
 			dependencies { implementation(projects.appUpdate.nonplaystore) }
+			defaultConfig.setDefaultGitBranchFields()
 		}
 		create("normal") {
 			dimension = "environment"
 
 			dependencies { implementation(projects.appUpdate.playstore) }
+			defaultConfig.setDefaultGitBranchFields()
 		}
 		create("beta") {
-			dimension = "environment"
 
+			dimension = "environment"
 			dependencies { implementation(projects.appUpdate.playstore) }
+			defaultConfig.setDefaultGitBranchFields()
 		}
 		create("dev") {
 			isDefault = true
@@ -191,6 +202,7 @@ android {
 			}
 
 			proguardFiles("devrelease-proguard-rules.pro")
+			defaultConfig.setDefaultGitBranchFields(gitBranchAndroid, gitBranchQD)
 		}
 	}
 
@@ -258,4 +270,15 @@ configurations.getByName("devImplementation") {
 	exclude(group = "com.plutolib", module = "pluto-no-op")
 	exclude(group = "com.plutolib.plugins", module = "exceptions-no-op")
 	exclude(group = "com.plutolib.plugins", module = "layout-inspector-no-op")
+}
+
+fun getBranch(command: String): String {
+	return project.providers.exec {
+		commandLine = command.split(" ")
+	}.standardOutput.asText.get().trim()
+}
+
+fun DefaultConfig.setDefaultGitBranchFields(branchAndroid: String = Constants.GIT_NO_BRANCH, branchQD: String = Constants.GIT_NO_BRANCH) {
+	buildConfigField(Constants.TYPE_STRING, Constants.GIT_BRANCH_ANDROID, "\"$branchAndroid\"")
+	buildConfigField(Constants.TYPE_STRING, Constants.GIT_BRANCH_QD, "\"$branchQD\"")
 }
