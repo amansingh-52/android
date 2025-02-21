@@ -230,6 +230,7 @@ jobs:
           userFraction: 0.01
           status: inProgress
           track: ${{ env.PLAYSTORE_RELEASE_TRACK }}
+          whatsNewDirectory: ./.github/releasenotes/
 
       - name: Upload on PlayStore for Production
         if: ${{ env.IS_BETA == 'false' }}
@@ -239,6 +240,7 @@ jobs:
           packageName: ${{ env.PACKAGE_NAME }}
           releaseFiles: ${{ env.RELEASE_AAB_FILE_PATH }}
           track: ${{ env.PLAYSTORE_RELEASE_TRACK }}
+          whatsNewDirectory: ./.github/releasenotes/
 
       - name: Build Others with Gradle
         continue-on-error: true
