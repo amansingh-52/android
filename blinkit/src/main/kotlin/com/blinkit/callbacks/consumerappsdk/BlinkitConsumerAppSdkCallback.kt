@@ -46,6 +46,7 @@ import com.blinkit.consumerappsdk.init.callbacks.prefetch.PrefetchCallback
 import com.blinkit.consumerappsdk.init.callbacks.profile.ProfileCallback
 import com.blinkit.consumerappsdk.init.callbacks.search.SearchCallback
 import com.blinkit.consumerappsdk.init.callbacks.secrets.SecretsCallback
+import com.blinkit.BuildConfig
 
 class BlinkitConsumerAppSdkCallback(private val context: Context): ConsumerAppSdkCallback,
 	AgeConsentStatusCallback by BlinkitAgeConsentStatusCallback(), AnalyticsCallback by BlinkitAnalyticsCallback(),
@@ -63,6 +64,13 @@ class BlinkitConsumerAppSdkCallback(private val context: Context): ConsumerAppSd
 	override fun getApplicationContext(): Context = context
 
 	override fun getPlayStorePackageName(): String = Constants.PLAY_STORE_PACKAGE_NAME
+
+	override fun getGitBranches(): List<String> {
+		return listOf(
+			BuildConfig.GIT_BRANCH_ANDROID,
+			BuildConfig.GIT_BRANCH_QD
+		)
+	}
 
 	override fun getAppType(): String = AppType.BLINKIT_ANDROID
 }
