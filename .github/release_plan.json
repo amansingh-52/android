@@ -2,8 +2,11 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Variants Response Compression",
-			"Analytics Module Refractor"
+			"ToroExo Caching fixes",
+			"Memory Leak fixes",
+			"Android 15",
+			"Clevertap Identity Error Fix",
+                        "Fragment & Viewmodel decouple"
 		],
 		"FEED": [],
 		"PLP": [],
@@ -14,13 +17,9 @@
 			"Track order BFF migration"
 		],
 		"PAAS": [
-			"Preview Page Revamp"
+			"Preview Page Revamp",
+                        "Media permission removal"
 		],
-		"OTHER": [
-			"Dev Options Revamp",
-			"Ad tag support in brand header",
-			"Fnv",
-			"Gradient support in Bshapeable image view"
-		]
+		"OTHER": []
 	}
 }
