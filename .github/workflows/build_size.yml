@@ -1,0 +1,53 @@
+name: Build Size
+
+on:
+  workflow_call:
+    inputs:
+      track:
+        required: true
+        description: Release track { prod / beta / lit }
+        type: string
+
+      operation:
+        required: true
+        description: Operation to perform { SEND_MESSAGE / UPDATE_VARIABLE / EVALUATE }
+        type: string
+
+env:
+  GITHUB_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
+  REPOSITORY: ${{ vars.REPOSITORY }}
+  SUB_REPOSITORY: ${{ vars.SUB_REPOSITORY }}
+  SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
+
+
+jobs:
+  build-size:
+    runs-on: blinkit-ci-action-runner-default
+
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+
+      - name: Download artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: archives
+
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.19.3'
+
+      - name: Run build size
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.CI_JENKINS_SLACK_TOKEN }}
+          OPERATION: ${{ inputs.operation }}
+          TRACK: ${{ inputs.track }}
+          RELEASE_PLAN_THREAD_ID: ${{ vars.RELEASE_PLAN_THREAD_ID }}
+          ROOT_DIR: ${{ github.workspace }}
+          GOPROXY: "https://proxy.golang.org,direct"
+        run: |
+          cd ./ci-cd/go/scripts/build_size
+          bash $GITHUB_WORKSPACE/.github/setup-go.sh

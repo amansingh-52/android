@@ -191,3 +191,15 @@ jobs:
           SLACK_BOT_TOKEN: ${{ secrets.CI_JENKINS_SLACK_TOKEN }}
         run: |
           python ci-cd/scripts/send_slack_branch_cut_change_logs.py
+
+
+  send-build-details:
+
+    name: Send Build Details
+    if: ${{ !cancelled() }}
+    needs: send-slack-message
+    uses: ./.github/workflows/build_size.yml
+    with:
+      track: 'beta'
+      operation: 'SEND_MESSAGE'
+    secrets: inherit
