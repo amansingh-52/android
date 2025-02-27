@@ -1,0 +1,7 @@
+go 1.23
+
+use (
+	constants
+	scripts/build_size
+	utils
+)
