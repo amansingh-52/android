@@ -340,3 +340,15 @@ jobs:
           path: |
             blinkit/build/outputs/apk/**/**/*.apk
             blinkit/build/outputs/bundle/**/*.aab
+
+
+  send-build-details:
+
+    name: Send Build Details
+    if: ${{ !cancelled() }}
+    needs: build-and-release
+    uses: ./.github/workflows/build_size.yml
+    with:
+      track: ${{ github.event.inputs.release_type }}
+      operation: 'UPDATE_VARIABLE'
+    secrets: inherit
