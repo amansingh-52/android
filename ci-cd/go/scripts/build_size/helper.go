@@ -167,12 +167,15 @@ func sendMessageOperation(filesByVariant map[constants.BuildVariant]utils.FileIn
 	for _, variant := range variants {
 		file, exists := filesByVariant[variant]
 		currentSizeKB := 0.0
+		currentSizeMB := 0.0
 		if exists {
+			currentSizeMB = utils.ConvertBytesTo(file.Size, utils.MB)
 			currentSizeKB = utils.ConvertBytesTo(file.Size, utils.KB)
 		}
-		prevSize := getPreviousSize(getBuildSize(existingSize, Track), variant)
-		diff := currentSizeKB - prevSize
-		fieldText := fmt.Sprintf(messageTemplate, variant, currentSizeKB, prevSize, diff)
+		prevSizeMB := getPreviousSize(getBuildSize(existingSize, Track), variant)
+		prevSizeKB := getPreviousSize(getBuildSize(existingSize, Track), variant)
+		diff := currentSizeKB - prevSizeKB
+		fieldText := fmt.Sprintf(messageTemplate, variant, currentSizeMB, prevSizeMB, diff)
 		blocks = append(blocks, slack.NewSectionBlock(slack.NewTextBlockObject(slack.MarkdownType, fieldText, false, false), nil, nil))
 	}
 	blocks = append(blocks, slack.NewDividerBlock())
