@@ -293,10 +293,6 @@
 		<value>grofers://layout?widget_layout_id=gift_card_layout&amp;login_required=true</value>
 	</entry>
 	<entry>
-		<key>analytics_config_cache_expiry_millis</key>
-		<value>10800000</value>
-	</entry>
-	<entry>
 		<key>premium_slot_member_message</key>
 		<value>₹39 FREE for you with club membership</value>
 	</entry>
