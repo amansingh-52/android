@@ -7,7 +7,7 @@ import com.blinkit.consumerappsdk.appicon.base.AppIcon
 
 enum class BlinkitAppIcon: AppIcon {
 
-	DEFAULT, HFS, VALENTINE;
+	DEFAULT, HFS, HOLI;
 
 	override val key: String = name
 
