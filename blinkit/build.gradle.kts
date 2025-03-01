@@ -1,3 +1,4 @@
+import com.android.build.gradle.internal.dsl.DefaultConfig
 import java.util.Properties
 
 @Suppress("DSL_SCOPE_VIOLATION") plugins {
@@ -16,6 +17,9 @@ import java.util.Properties
 	alias(libs.plugins.androidx.baseline.profile)
 }
 
+val gitBranchAndroid = getBranch("git rev-parse --abbrev-ref HEAD")
+val gitBranchQD = getBranch("git -C quick-delivery-sdk rev-parse --abbrev-ref HEAD")
+
 object Constants {
 
 	const val DEBUG_APPLICATION_ID_SUFFIX = ".staging"
@@ -23,11 +27,11 @@ object Constants {
 	const val APPLICATION_ID = "com.grofers.customerapp"
 	const val LIT_APPLICATION_ID = "$APPLICATION_ID.lit"
 
-	// Ex: (280170013) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 000/001 | PATCH VERSION: 3
+	// Ex: (280170050) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 004/005 | PATCH VERSION: 0
 	private const val VERSION_PREFIX = 28
 	private const val VERSION_MAJOR = 17
-	private const val VERSION_MINOR = 1
-	private const val VERSION_PATCH = 3
+	private const val VERSION_MINOR = 5
+	private const val VERSION_PATCH = 0
 
 	const val APP_VERSION_CODE = VERSION_PREFIX * 10000000 + VERSION_MAJOR * 10000 + VERSION_MINOR * 10 + VERSION_PATCH
 	const val APP_VERSION_NAME = "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}"
@@ -39,6 +43,11 @@ object Constants {
 
 	const val STAGE_BLINKIT_LINK_HOST = "stage.blinkit.link"
 	const val BLINKIT_LINK_HOST = "blinkit.link"
+	const val GIT_BRANCH_ANDROID = "GIT_BRANCH_ANDROID"
+	const val GIT_BRANCH_QD = "GIT_BRANCH_QD"
+	const val GIT_NO_BRANCH = "-NA-"
+
+	const val TYPE_STRING = "String"
 }
 
 fun String.getProperty() = providers.gradleProperty(this).get()
@@ -164,18 +173,20 @@ android {
 			dimension = "environment"
 
 			applicationId = Constants.LIT_APPLICATION_ID
-
 			dependencies { implementation(projects.appUpdate.nonplaystore) }
+			defaultConfig.setDefaultGitBranchFields()
 		}
 		create("normal") {
 			dimension = "environment"
 
 			dependencies { implementation(projects.appUpdate.playstore) }
+			defaultConfig.setDefaultGitBranchFields()
 		}
 		create("beta") {
-			dimension = "environment"
 
+			dimension = "environment"
 			dependencies { implementation(projects.appUpdate.playstore) }
+			defaultConfig.setDefaultGitBranchFields()
 		}
 		create("dev") {
 			isDefault = true
@@ -191,6 +202,7 @@ android {
 			}
 
 			proguardFiles("devrelease-proguard-rules.pro")
+			defaultConfig.setDefaultGitBranchFields(gitBranchAndroid, gitBranchQD)
 		}
 	}
 
@@ -211,13 +223,13 @@ dependencies {
 
 	// Internal Libraries
 	implementation(projects.analytics.core)
+	implementation(projects.analytics.consumer)
 	implementation(projects.monitoring)
 	implementation(projects.deviceDetails)
 	implementation(projects.base.utility)
 	implementation(projects.preferences)
 	implementation(projects.base.core)
 	implementation(projects.appUpdate.core)
-	implementation(projects.blinkitAnalytics)
 	implementation(projects.blinkitCommonsKit)
 	implementation(projects.commonWidgetizedUiKit)
 	implementation(projects.quickDeliverySdk)
@@ -258,4 +270,15 @@ configurations.getByName("devImplementation") {
 	exclude(group = "com.plutolib", module = "pluto-no-op")
 	exclude(group = "com.plutolib.plugins", module = "exceptions-no-op")
 	exclude(group = "com.plutolib.plugins", module = "layout-inspector-no-op")
+}
+
+fun getBranch(command: String): String {
+	return project.providers.exec {
+		commandLine = command.split(" ")
+	}.standardOutput.asText.get().trim()
+}
+
+fun DefaultConfig.setDefaultGitBranchFields(branchAndroid: String = Constants.GIT_NO_BRANCH, branchQD: String = Constants.GIT_NO_BRANCH) {
+	buildConfigField(Constants.TYPE_STRING, Constants.GIT_BRANCH_ANDROID, "\"$branchAndroid\"")
+	buildConfigField(Constants.TYPE_STRING, Constants.GIT_BRANCH_QD, "\"$branchQD\"")
 }

@@ -171,12 +171,12 @@
 		</activity-alias>
 
 		<activity-alias
-			android:name="com.grofers.customerapp.VALENTINE"
+			android:name="com.grofers.customerapp.HOLI"
 			android:enabled="false"
 			android:exported="true"
-			android:icon="@mipmap/ic_launcher_valentine"
+			android:icon="@mipmap/ic_launcher_holi"
 			android:label="@string/app_name"
-			android:roundIcon="@mipmap/ic_launcher_valentine_round"
+			android:roundIcon="@mipmap/ic_launcher_holi_round"
 			android:targetActivity=".home.HomeActivity">
 
 			<intent-filter>

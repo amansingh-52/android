@@ -65,16 +65,13 @@ fun Settings.includeLibs(path: String, prefix: String? = null, vararg libs: Stri
 includeLibs(".", null, "blinkit", "baselineprofile")
 
 includeLibs(
-	"quick-delivery-sdk",
-	null,
+	"quick-delivery-sdk", null,
 
-	"analytics-notifier",
-	"blinkit-analytics",
-	"blinkit-commons-kit",
-	"common-widgetized-ui-kit",
-	"quick-delivery-sdk",
-	"consumer-app-sdk"
+	"blinkit-commons-kit", "common-widgetized-ui-kit", "quick-delivery-sdk", "consumer-app-sdk"
 )
+
+include(":analytics:notfier")
+project(":analytics:notfier").projectDir = File(settingsDir, "quick-delivery-sdk/analytics-notifier")
 
 includeLibs(
 	"quick-delivery-sdk/droid-libs", null,
@@ -88,7 +85,7 @@ includeLibs(
 	"network"
 )
 
-includeLibs("quick-delivery-sdk/droid-libs/analytics", "analytics", "core")
+includeLibs("quick-delivery-sdk/droid-libs/analytics", "analytics", "core", "consumer")
 includeLibs("quick-delivery-sdk/droid-libs/app-update", "app-update", "core", "playstore", "nonplaystore")
 includeLibs("quick-delivery-sdk/droid-libs/base", "base", "core", "utility")
 includeLibs("quick-delivery-sdk/droid-libs/file-manager", "file-manager", "downloader")
