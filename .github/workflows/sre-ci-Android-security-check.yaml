@@ -8,7 +8,7 @@ on:
 jobs:
   TruffleHog:
     permissions:
-      id-token: write # read is not supported
+      id-token: write  # read is not supported
       contents: read
     runs-on: blinkit-ci-action-runner-default
     timeout-minutes: 30
