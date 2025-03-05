@@ -2,24 +2,28 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"ToroExo Caching fixes",
-			"Memory Leak fixes",
 			"Android 15",
-			"Clevertap Identity Error Fix",
-                        "Fragment & Viewmodel decouple"
+                        "Fragment & Viewmodel decouple",
+			"Support for Partial Rollout of API Hosts Dynamically"
 		],
-		"FEED": [],
+		"FEED": [
+			"Tag support in bottom tabs"
+		],
 		"PLP": [],
-		"SLP": [],
+		"SLP": [
+			"P-Type NPR"
+		],
 		"PDP": [],
 		"CART": [],
 		"POX": [
 			"Track order BFF migration"
 		],
 		"PAAS": [
-			"Preview Page Revamp",
-                        "Media permission removal"
+			"Photo Passport cart merge"
 		],
-		"OTHER": []
+		"OTHER": [
+			"New User Milestone Offer",
+			"Stepper Redesign"
+		]
 	}
 }
