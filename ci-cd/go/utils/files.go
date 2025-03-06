@@ -47,3 +47,7 @@ func ConvertBytesTo(bytes int64, unit Unit) float64 {
 		return 0
 	}
 }
+
+func ConvertKBtoMB(kb float64) float64 {
+	return kb / 1024
+}
