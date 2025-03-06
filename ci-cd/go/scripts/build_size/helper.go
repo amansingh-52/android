@@ -59,11 +59,11 @@ func getPreviousSize(sizes *BuildSize, variant constants.BuildVariant) float64 {
 	}
 
 	sizeStr := getSizeForVariant(sizes, variant)
-	sizeInt, err := utils.ConvertStringToInt64(sizeStr)
+	sizeFloat, err := utils.ConvertStringToFloat64(sizeStr)
 	if err != nil {
 		return unsetSize
 	}
-	return utils.ConvertBytesTo(sizeInt, utils.KB)
+	return sizeFloat
 }
 
 func getSizeForVariant(sizes *BuildSize, variant constants.BuildVariant) string {
@@ -122,7 +122,7 @@ func performOperation(filesByVariant map[constants.BuildVariant]utils.FileInfo, 
 		return
 	}
 
-	currentNormalKB := utils.ConvertBytesTo(normalFile.Size, utils.KB)
+	currentNormalKB := float64(normalFile.Size)
 	normalPercentage := ((currentNormalKB - previousNormal) / previousNormal) * 100
 	alertLevel := determineAlertLevel(normalPercentage)
 
@@ -159,26 +159,34 @@ func sendMessageOperation(filesByVariant map[constants.BuildVariant]utils.FileIn
 		slack.NewDividerBlock(),
 		slack.NewSectionBlock(slack.NewTextBlockObject(slack.MarkdownType, messageSubtitleTemplate, false, false), nil, nil),
 	}
+
 	variants := []constants.BuildVariant{
 		comparableVariant(),
 		constants.DevDebug,
 		constants.DevRelease,
 	}
+
 	for _, variant := range variants {
 		file, exists := filesByVariant[variant]
 		currentSizeKB := 0.0
 		currentSizeMB := 0.0
+
 		if exists {
-			currentSizeMB = utils.ConvertBytesTo(file.Size, utils.MB)
 			currentSizeKB = utils.ConvertBytesTo(file.Size, utils.KB)
+			currentSizeMB = utils.ConvertBytesTo(file.Size, utils.MB)
 		}
-		prevSizeMB := getPreviousSize(getBuildSize(existingSize, Track), variant)
+
 		prevSizeKB := getPreviousSize(getBuildSize(existingSize, Track), variant)
-		diff := currentSizeKB - prevSizeKB
-		fieldText := fmt.Sprintf(messageTemplate, variant, currentSizeMB, prevSizeMB, diff)
+		prevSizeMB := utils.ConvertKBtoMB(prevSizeKB)
+
+		diffKB := currentSizeKB - prevSizeKB
+
+		fieldText := fmt.Sprintf(messageTemplate, variant, currentSizeMB, prevSizeMB, diffKB)
 		blocks = append(blocks, slack.NewSectionBlock(slack.NewTextBlockObject(slack.MarkdownType, fieldText, false, false), nil, nil))
 	}
+
 	blocks = append(blocks, slack.NewDividerBlock())
+
 	if _, err := utils.SendSlackMessage(slackMessageTitle, constants.AndroidTechChannelID, blocks, getThreadID()); err != nil {
 		panic(err)
 	}
