@@ -1,5 +1,5 @@
 {
-	"branch_cut_time": "Thursday at 9 PM",
+	"branch_cut_time": "Monday at 9 PM",
 	"features": {
 		"PF": [
 			"Android 15",
@@ -23,7 +23,7 @@
 		],
 		"OTHER": [
 			"New User Milestone Offer",
-			"Stepper Redesign"
+			"GST Revamp"
 		]
 	}
 }
