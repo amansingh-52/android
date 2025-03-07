@@ -84,6 +84,8 @@ android {
 
 		buildConfigField("int", "VERSION_CODE_API", Constants.APP_API_VERSION_CODE.toString())
 
+		resValue("string", "facebook_application_id", "FACEBOOK_APPLICATION_ID".getProperty())
+
 		applicationVariants.all {
 			outputs.all {
 				if (this is com.android.build.gradle.internal.api.BaseVariantOutputImpl) {
