@@ -211,6 +211,11 @@
 		<meta-data
 			android:name="AmazonAPIKey"
 			android:value="@string/amazon_pay_api_key"/>
+
+		<meta-data
+			android:name="com.appsflyer.FacebookApplicationId"
+			android:value="@string/facebook_application_id" />
+
 	</application>
 
 </manifest>
