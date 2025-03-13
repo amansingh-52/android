@@ -27,10 +27,10 @@ object Constants {
 	const val APPLICATION_ID = "com.grofers.customerapp"
 	const val LIT_APPLICATION_ID = "$APPLICATION_ID.lit"
 
-	// Ex: (280170071) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 006/007 | PATCH VERSION: 1
+	// Ex: (280170101) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 010/011 | PATCH VERSION: 1
 	private const val VERSION_PREFIX = 28
 	private const val VERSION_MAJOR = 17
-	private const val VERSION_MINOR = 7
+	private const val VERSION_MINOR = 10
 	private const val VERSION_PATCH = 1
 
 	const val APP_VERSION_CODE = VERSION_PREFIX * 10000000 + VERSION_MAJOR * 10000 + VERSION_MINOR * 10 + VERSION_PATCH
