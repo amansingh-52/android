@@ -8,7 +8,6 @@ import java.util.Properties
 	alias(libs.plugins.jetbrains.kotlin.parcelize)
 
 	alias(libs.plugins.devtools.ksp)
-	alias(libs.plugins.jetbrains.kotlin.kapt)
 
 	alias(libs.plugins.google.services)
 	alias(libs.plugins.firebase.crashlytics)
