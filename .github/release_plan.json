@@ -1,29 +1,22 @@
 {
-	"branch_cut_time": "Monday at 9 PM",
+	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
 			"Android 15",
-                        "Fragment & Viewmodel decouple",
-			"Support for Partial Rollout of API Hosts Dynamically"
+			"Home view cache"
 		],
-		"FEED": [
-			"Tag support in bottom tabs"
-		],
+		"FEED": [],
 		"PLP": [],
 		"SLP": [
 			"P-Type NPR"
 		],
-		"PDP": [],
+		"PDP": [
+			"Support for hiding atc in ProductStrip",
+			"New pdp transition shimmer"
+		],
 		"CART": [],
-		"POX": [
-			"Track order BFF migration"
-		],
-		"PAAS": [
-			"Photo Passport cart merge"
-		],
-		"OTHER": [
-			"New User Milestone Offer",
-			"GST Revamp"
-		]
+		"POX": [],
+		"PAAS": [],
+		"OTHER": []
 	}
 }
