@@ -130,7 +130,6 @@
 			android:exported="true"
 			android:launchMode="singleTop"
 			android:screenOrientation="portrait"
-			android:configChanges="uiMode"
 			android:theme="@style/SplashTheme"
 			tools:node="merge"/>
 
