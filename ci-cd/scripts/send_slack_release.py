@@ -35,7 +35,7 @@ MESSAGE_TEMPLATE_END = """
         "type": "section",
         "text": {{
             "type": "mrkdwn",
-            "text": "*cc: <!subteam^S03SQGBR11R>*"
+            "text": "*cc: <!subteam^S07H7FZ40BD>*"
         }}
     }},
     {{
