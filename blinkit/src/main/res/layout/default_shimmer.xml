@@ -8,18 +8,19 @@
 	android:orientation="vertical"
 	tools:background="@color/sushi_black">
 
-	<com.zomato.ui.atomiclib.animation.ZLottieAnimationView
+	<com.blinkit.blinkitCommonsKit.ui.customviews.BLottieAnimationView
 		android:id="@+id/lottie_view"
-		android:layout_width="100dp"
-		android:layout_height="100dp"
+		android:layout_width="0dp"
+		android:layout_height="wrap_content"
 		android:gravity="center"
 		app:layout_constraintBottom_toTopOf="@id/title"
 		app:layout_constraintEnd_toEndOf="parent"
-		app:layout_constraintStart_toStartOf="parent"
+		android:layout_marginBottom="8dp"
 		app:layout_constraintTop_toTopOf="parent"
+		app:layout_constraintVertical_bias="1"
+		app:layout_constraintStart_toStartOf="parent"
 		app:layout_constraintVertical_chainStyle="packed"
 		app:lottie_autoPlay="true"
-		app:lottie_fileName="loader/page.json"
 		app:lottie_loop="true"/>
 
 	<!--It generates a random string text and place it-->
@@ -31,7 +32,8 @@
 		android:paddingStart="@dimen/sushi_spacing_loose"
 		android:paddingEnd="@dimen/sushi_spacing_loose"
 		app:layout_constraintBottom_toBottomOf="parent"
-		app:layout_constraintTop_toBottomOf="@id/lottie_view"
+		app:layout_constraintVertical_bias="0.55"
+		app:layout_constraintTop_toTopOf="parent"
 		app:layout_constraintVertical_chainStyle="packed"
 		app:textViewType="MEDIUM_400"
 		tools:text="Some random phrase text"
