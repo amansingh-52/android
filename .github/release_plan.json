@@ -2,21 +2,19 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Android 15",
-			"Home view cache"
+			"Primary Config Proto Migration",
+			"Home view cached",
+			"Pip made viewstub in Cwfragment binding"
 		],
 		"FEED": [],
 		"PLP": [],
-		"SLP": [
-			"P-Type NPR"
-		],
-		"PDP": [
-			"Support for hiding atc in ProductStrip",
-			"New pdp transition shimmer"
-		],
+		"SLP": [],
+		"PDP": [],
 		"CART": [],
 		"POX": [],
 		"PAAS": [],
-		"OTHER": []
+		"OTHER": [
+			"Dynamic Loader"
+		]
 	}
 }
