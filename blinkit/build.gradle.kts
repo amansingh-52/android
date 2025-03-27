@@ -79,7 +79,6 @@ android {
 
 		buildConfigField("String", "AUTH_KEY", "AUTH_KEY".getProperty())
 		buildConfigField("String", "APPS_FLYER_KEY", "APPS_FLYER_KEY".getProperty())
-		buildConfigField("String", "CLARITY_SDK_PROJECT_ID", "CLARITY_SDK_PROJECT_ID".getProperty())
 
 		buildConfigField("int", "VERSION_CODE_API", Constants.APP_API_VERSION_CODE.toString())
 

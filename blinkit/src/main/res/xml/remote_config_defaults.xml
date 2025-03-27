@@ -411,19 +411,8 @@
 		</value>
 	</entry>
 	<entry>
-		<key>missing_permission_prompt_data</key>
-		<value>
-			{ "title": "Location permission not enabled", "subtitle": "Please enable location permission for a better
-			delivery experience", "num_of_days": -1, "frequency": -1, "prompt_with_system_dialog": false }
-		</value>
-	</entry>
-	<entry>
 		<key>device_location_failed_message</key>
 		<value>device location fetch failed</value>
-	</entry>
-	<entry>
-		<key>enable_device_location_request_message</key>
-		<value>Please enable device location for the best delivery experience</value>
 	</entry>
 	<entry>
 		<key>location_configs</key>
@@ -470,24 +459,12 @@
 		<value>900000</value>
 	</entry>
 	<entry>
-		<key>enable_new_rule_set_evaluator</key>
-		<value>false</value>
-	</entry>
-	<entry>
 		<key>is_avif_image_enabled</key>
 		<value>false</value>
 	</entry>
 	<entry>
 		<key>is_fallback_response_handling_disabled</key>
 		<value>false</value>
-	</entry>
-	<entry>
-		<key>show_account_privacy_in_profile</key>
-		<value>true</value>
-	</entry>
-	<entry>
-		<key>should_trigger_web_view_fallback_for_support</key>
-		<value>true</value>
 	</entry>
 	<entry>
 		<key>max_network_retry_throttle_delay</key>
@@ -510,20 +487,8 @@
 		<value>false</value>
 	</entry>
 	<entry>
-		<key>is_saved_address_in_location_search_enabled</key>
-		<value>true</value>
-	</entry>
-	<entry>
-		<key>should_use_custom_exo_data_source</key>
-		<value>true</value>
-	</entry>
-	<entry>
 		<key>media_size_threshold_in_kb</key>
 		<value>{"video": 4096, "image": 200, "lottie": 400}</value>
-	</entry>
-	<entry>
-		<key>enable_max_recycled_views_pool_size_changes</key>
-		<value>true</value>
 	</entry>
 	<entry>
 		<key>share_app_url</key>
