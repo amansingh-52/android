@@ -10,5 +10,4 @@ class BlinkitLoaderCallback: LoaderCallback {
 	override fun getPaginationLoaderLottieName(): String = Constants.Loader.PAGINATION_LOADER_LOTTIE
 
 	override fun getDefaultShimmerLayoutId(): Int = R.layout.default_shimmer
-	override fun getFeedShimmerLayoutId(): Int = R.layout.feed_shimmer
 }

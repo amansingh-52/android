@@ -6,15 +6,14 @@ import com.blinkit.BuildConfig
 import com.blinkit.R
 import com.blinkit.appupdate.core.configuration.MandatoryUpdateConfiguration
 import com.blinkit.appupdate.core.configuration.OptionalUpdateConfiguration
+import com.blinkit.appupdate.core.constants.AppUpdateType
 import com.blinkit.appupdate.nonplaystore.NonPlayStoreAppUpdateManager
 import com.blinkit.appupdate.nonplaystore.evaluator.DefaultNonPlayStoreAppUpdateEvaluator
 import com.blinkit.appupdate.nonplaystore.models.NonPlayStoreAppUpdateUIConfig
 import com.blinkit.appupdate.nonplaystore.models.NonPlayStoreAppUpdateUIConfig.MandatoryUpdateConfig
 import com.blinkit.appupdate.nonplaystore.models.NonPlayStoreAppUpdateUIConfig.OptionalUpdateConfig
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.AppUpdateInfoListener
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
-import com.blinkit.blinkitCommonsKit.utils.extensions.safeLet
+import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateInfoListener
 import com.blinkit.consumerappsdk.inappupdate.models.BlinkitAppUpdateMeta
 import com.blinkit.consumerappsdk.utils.extensions.toHoursFromMillis
 import com.zomato.commons.helpers.ResourceUtils
@@ -27,40 +26,34 @@ import com.zomato.ui.atomiclib.data.button.ButtonData
 
 object InAppUpdateUtils {
 
-	private val appUpdateManager by lazy {
-		NonPlayStoreAppUpdateManager(BlinkitApplication.getApplicationContext())
-	}
+	private val appUpdateManager by lazy { NonPlayStoreAppUpdateManager(BlinkitApplication.getApplicationContext()) }
 
-	var availableAppVersionCode: Int? = null
+	var availableAppVersionCode: Long? = null
 		private set
 
-	fun checkForUpdate(
-		activity: FragmentActivity, appUpdateData: InAppUpdateData
-	) {
-
+	fun checkForUpdate(activity: FragmentActivity, appUpdateData: InAppUpdateData) {
 		with(appUpdateData) {
-
-			val config = this.config ?: return
+			val config = config.takeIf { it?.litConfig?.downloadUrl != null } ?: return
 
 			invokeCallbackOnAppUpdateInfoAvailable(appUpdateData, config)
 
-			safeLet(config.latestLitAppVersion, config.latestLitAppDownloadUrl) { version, url ->
-				appUpdateManager.checkAndStartUpdateFlow(
-					activity = activity,
-					appUpdateEvaluator = getNonPlayStoreAppUpdateEvaluator(url, version, config),
-					optionalUpdateConfiguration = getOptionalUpdateConfiguration(config),
-					mandatoryUpdateConfiguration = MandatoryUpdateConfiguration(config.forceUpdate ?: false),
-					meta = BlinkitAppUpdateMeta(source),
-					uiConfig = getNonPlayStoreAppUpdateUIConfig()
-				)
-			}
+			appUpdateManager.checkAndStartUpdateFlow(
+				activity = activity,
+				appUpdateEvaluator = getNonPlayStoreAppUpdateEvaluator(
+					config.litConfig?.downloadUrl.orEmpty(), config.updateType
+				),
+				optionalUpdateConfiguration = getOptionalUpdateConfiguration(config),
+				mandatoryUpdateConfiguration = MandatoryUpdateConfiguration(config.updateType == AppUpdateType.MANDATORY),
+				meta = BlinkitAppUpdateMeta(source),
+				uiConfig = getNonPlayStoreAppUpdateUIConfig()
+			)
 		}
 	}
 
 	fun handleActivityResult(requestCode: Int, resultCode: Int) {}
 
-	fun setAvailableAppVersionCode(config: InAppUpdateConfigData) {
-		availableAppVersionCode = config.latestLitAppVersion?.takeIf { it > BuildConfig.VERSION_CODE_API }
+	fun setAvailableAppVersionCode(config: InAppUpdateData.Config) {
+		availableAppVersionCode = config.litConfig?.latestVersion?.takeIf { it > BuildConfig.VERSION_CODE_API }
 	}
 
 	private fun getNonPlayStoreAppUpdateUIConfig(): NonPlayStoreAppUpdateUIConfig {
@@ -73,35 +66,30 @@ object InAppUpdateUtils {
 		}
 		return NonPlayStoreAppUpdateUIConfig(
 			mandatoryUpdateConfig = MandatoryUpdateConfig(
-				imageDrawableId = R.mipmap.ic_launcher,
-				buttonData = positiveButtonData
-			),
-			optionalUpdateConfig = OptionalUpdateConfig(
-				imageDrawableId = R.mipmap.ic_launcher,
-				positiveButtonData = positiveButtonData
+				imageDrawableId = R.mipmap.ic_launcher, buttonData = positiveButtonData
+			), optionalUpdateConfig = OptionalUpdateConfig(
+				imageDrawableId = R.mipmap.ic_launcher, positiveButtonData = positiveButtonData
 			)
 		)
 	}
 
-	private fun getNonPlayStoreAppUpdateEvaluator(url: String, version: Int, config: InAppUpdateConfigData) =
+	private fun getNonPlayStoreAppUpdateEvaluator(url: String, updateType: AppUpdateType? = null) =
 		DefaultNonPlayStoreAppUpdateEvaluator(
 			downloadUrl = url,
-			isMandatoryUpdate = config.forceUpdate ?: false,
-			isOptionalUpdate = version > BuildConfig.VERSION_CODE_API
+			isMandatoryUpdate = updateType == AppUpdateType.MANDATORY,
+			isOptionalUpdate = updateType == AppUpdateType.OPTIONAL
 		)
 
-	private fun getOptionalUpdateConfiguration(config: InAppUpdateConfigData) = OptionalUpdateConfiguration(
-		config.ignoreChecks ?: false,
-		config.softUpdateThresholdInMs?.toHoursFromMillis()
+	private fun getOptionalUpdateConfiguration(config: InAppUpdateData.Config) = OptionalUpdateConfiguration(
+		config.shouldIgnoreChecks ?: false,
+		config.softUpdateThreshold?.toHoursFromMillis()
 			?: OptionalUpdateConfiguration.DEFAULT_APP_UPDATE_THRESHOLD_IN_HOURS
 	)
 
 	private fun invokeCallbackOnAppUpdateInfoAvailable(
-		listener: AppUpdateInfoListener, config: InAppUpdateConfigData
+		listener: InAppUpdateInfoListener, config: InAppUpdateData.Config
 	) {
 		setAvailableAppVersionCode(config)
-
-		if (availableAppVersionCode != null) listener.onUpdateAvailable()
-		else listener.onUpdateNotAvailable()
+		if (availableAppVersionCode != null) listener.onUpdateAvailable() else listener.onUpdateNotAvailable()
 	}
 }
