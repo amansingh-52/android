@@ -1,17 +1,14 @@
 package com.blinkit.appupdate
 
 import androidx.fragment.app.FragmentActivity
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateConfigData
 import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
 
 object InAppUpdateUtils {
 
-	var availableAppVersionCode: Int? = null
+	var availableAppVersionCode: Long? = null
 		private set
 
-	fun checkForUpdate(
-		activity: FragmentActivity, appUpdateData: InAppUpdateData
-	) {
+	fun checkForUpdate(activity: FragmentActivity, appUpdateData: InAppUpdateData) {
 		// no-op
 	}
 
@@ -19,7 +16,7 @@ object InAppUpdateUtils {
 		// no-op
 	}
 
-	fun setAvailableAppVersionCode(config: InAppUpdateConfigData) {
+	fun setAvailableAppVersionCode(config: InAppUpdateData.Config) {
 		// no-op
 	}
 }

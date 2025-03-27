@@ -494,4 +494,31 @@
 		<key>share_app_url</key>
 		<value>https://blinkit.onelink.me/z75u/8d9u1ali</value>
 	</entry>
+	<entry>
+		<key>about_us_text</key>
+		<value>
+			Blinkit is India's most beloved online grocery shopping platform. Our app is changing the way customers
+			approach their daily essentials. You can now shop online for groceries, fresh fruits and vegetables procured
+			daily, dairy &amp; bakery, beauty &amp; wellness, personal care, household care, diapers &amp; baby care,
+			pet care, meats and seafood as well as the latest products from leading brands like Cadbury, ITC,
+			Colgate-Palmolive, PepsiCo, Aashirvaad, Saffola, Fortune, Nestle, Amul, Dabur, and many more. Imagine if you
+			could get anything delivered to you in minutes. Milk for your morning chai. The perfect shade of lipstick
+			for tonight's party. Even an iPhone. Our superfast delivery service aims to help consumers in India save
+			time and fulfill their needs in a way that is frictionless. We will make healthy, high-quality and
+			life-improving products available to everyone instantly so that people can have time for the things that
+			matter to them. 'Blinkit' is owned &amp; managed by 'Blink Commerce Private Limited' (formerly known as
+			Grofers India Private Limited) and is not related, linked or interconnected in whatsoever manner or nature,
+			to 'GROFFR.COM' which is a real estate services business operated by 'Redstone Consultancy Services Private
+			Limited'.
+		</value>
+	</entry>
+	<entry>
+		<key>default_search_bar_ui_config</key>
+		<value>
+			{ "hint": { "text": "Search for atta, dal, coke and more" }, "left_icon": { "code": "e804", "click_action":
+			{ "type": "dismiss_page", "dismiss_page": {} }, "accessibility_text": { "text": "Navigate up" } },
+			"mic_data": { "is_visible": true, "icon_color": { "theme_bucket": { "token": "color.text.black" } } },
+			"margin": "4,12,4,12", "bg_color": { "theme_bucket": { "token": "color.surface.accent" } } }
+		</value>
+	</entry>
 </defaultsMap>
