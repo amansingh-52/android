@@ -48,7 +48,7 @@ jobs:
   check-validity:
     name: Fail if Github Actor is not in approved list for create_and_merge
 
-    runs-on: self-hosted
+    runs-on: blinkit-ci-action-runner-default
 
     steps:
       - name: Fail if Github Actor is not in approved list for create_and_merge

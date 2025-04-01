@@ -38,7 +38,7 @@ jobs:
   branch_cut:
     name: Branch Cut
 
-    runs-on: self-hosted
+    runs-on: blinkit-ci-action-runner-default
 
     outputs:
       merge_success: ${{ env.IS_BRANCH_CUT_MERGE_SUCCESS }}
