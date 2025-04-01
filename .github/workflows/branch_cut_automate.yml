@@ -24,7 +24,7 @@ jobs:
   check-validity-manually:
     name: Fail if Github Actor is not in approved list for branch cut
 
-    runs-on: self-hosted
+    runs-on: blinkit-ci-action-runner-default
 
     steps:
       - name: Fail if Github Actor is not in approved list for create_and_merge
@@ -36,7 +36,7 @@ jobs:
 
     needs: check-validity-manually
 
-    runs-on: self-hosted
+    runs-on: blinkit-ci-action-runner-default
 
     steps:
       - name: Set inputs to ENV
@@ -150,7 +150,7 @@ jobs:
 
     needs: [ build-debug-apk, build-release-apk, build-beta-release-apk ]
 
-    runs-on: self-hosted
+    runs-on: blinkit-ci-action-runner-default
 
     steps:
       - name: Set inputs to ENV

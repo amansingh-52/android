@@ -35,7 +35,7 @@ jobs:
   check-actor:
     name: Fail if Github Actor is not in approved list
 
-    runs-on: self-hosted
+    runs-on: blinkit-ci-action-runner-default
 
     steps:
       - name: Set inputs to ENV
