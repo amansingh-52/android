@@ -11,7 +11,7 @@ env:
 
 jobs:
   stale:
-    runs-on: self-hosted
+    runs-on: blinkit-ci-action-runner-default
 
     steps:
       - name: Get action repository
