@@ -2,19 +2,20 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Primary Config Proto Migration",
 			"Home view cached",
-			"Pip made viewstub in Cwfragment binding"
+			"Prevent Bottom nav tab fragments twice inflation on warm startup"
 		],
 		"FEED": [],
 		"PLP": [],
 		"SLP": [],
-		"PDP": [],
+		"PDP": [
+			"Support to hide ATC button in product strip"
+		],
 		"CART": [],
 		"POX": [],
-		"PAAS": [],
-		"OTHER": [
-			"Dynamic Loader"
-		]
+		"PAAS": [
+			"Photo passport merge"
+		],
+		"OTHER": []
 	}
 }
