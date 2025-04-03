@@ -705,3 +705,9 @@
 -keep,allowobfuscation,allowshrinking class * extends com.google.gson.reflect.TypeToken
 
 ##---------------End: proguard configuration for Gson  ----------
+
+# Keep all ProtoAdapter subclasses (if you are using any)
+-keep class com.squareup.wire.** { *; }
+-keepclassmembers class com.squareup.wire.ProtoAdapter {
+	public static *;
+}

@@ -44,3 +44,6 @@ mocks/
 keystore/
 
 blinkit/*.txt
+
+# Kotlin 2.0
+.kotlin/

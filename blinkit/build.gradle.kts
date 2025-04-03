@@ -8,7 +8,6 @@ import java.util.Properties
 	alias(libs.plugins.jetbrains.kotlin.parcelize)
 
 	alias(libs.plugins.devtools.ksp)
-	alias(libs.plugins.jetbrains.kotlin.kapt)
 
 	alias(libs.plugins.google.services)
 	alias(libs.plugins.firebase.crashlytics)
@@ -27,10 +26,10 @@ object Constants {
 	const val APPLICATION_ID = "com.grofers.customerapp"
 	const val LIT_APPLICATION_ID = "$APPLICATION_ID.lit"
 
-	// Ex: (280170111) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 010/011 | PATCH VERSION: 1
+	// Ex: (280170141) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 014/015 | PATCH VERSION: 1
 	private const val VERSION_PREFIX = 28
 	private const val VERSION_MAJOR = 17
-	private const val VERSION_MINOR = 11
+	private const val VERSION_MINOR = 14
 	private const val VERSION_PATCH = 1
 
 	const val APP_VERSION_CODE = VERSION_PREFIX * 10000000 + VERSION_MAJOR * 10000 + VERSION_MINOR * 10 + VERSION_PATCH
@@ -80,7 +79,6 @@ android {
 
 		buildConfigField("String", "AUTH_KEY", "AUTH_KEY".getProperty())
 		buildConfigField("String", "APPS_FLYER_KEY", "APPS_FLYER_KEY".getProperty())
-		buildConfigField("String", "CLARITY_SDK_PROJECT_ID", "CLARITY_SDK_PROJECT_ID".getProperty())
 
 		buildConfigField("int", "VERSION_CODE_API", Constants.APP_API_VERSION_CODE.toString())
 

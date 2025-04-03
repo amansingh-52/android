@@ -10,7 +10,6 @@ import java.util.Properties
 	alias(libs.plugins.jetbrains.kotlin.jvm).apply(false)
 	alias(libs.plugins.jetbrains.kotlin.parcelize).apply(false)
 
-	alias(libs.plugins.jetbrains.kotlin.kapt).apply(false)
 	alias(libs.plugins.devtools.ksp).apply(false)
 
 	alias(libs.plugins.google.services).apply(false)
