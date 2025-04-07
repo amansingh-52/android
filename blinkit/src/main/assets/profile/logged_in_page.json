@@ -242,7 +242,7 @@
 					},
 					{
 						"title": {
-							"text": "Collected coupons"
+							"text": "Your collected rewards"
 						},
 						"icon": {
 							"code": "e8f9",
@@ -358,7 +358,7 @@
 					},
 					{
 						"title": {
-							"text": "Collected coupons"
+							"text": "Your collected rewards"
 						},
 						"icon": {
 							"code": "e8f9",
