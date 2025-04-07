@@ -26,7 +26,7 @@ jobs:
     steps:
       - uses: actions/checkout@v2
         with:
-          fetch-depth: 0
+          fetch-depth: 1
 
       - name: pull request property
         if: ${{ github.event.pull_request }}
@@ -66,13 +66,20 @@ jobs:
         # Force to fail step after specific time.
         timeout-minutes: 25
 
+      - uses: actions/create-github-app-token@v1
+        id: app-token
+        with:
+          app-id: ${{ vars.CIGROFERS_CORE_APP_APPID }}
+          private-key: ${{ secrets.CIGROFERS_CORE_APP_PVT_KEY }}
+          owner: ${{ github.repository_owner }}
+
       - name: Get PR comment action repository
         if: ${{ github.event.pull_request && always() }}
         uses: actions/checkout@v3
         with:
           repository: grofers/sticky-pull-request-comment
           ref: v1.0.0
-          token: ${{ secrets.GH_ACCESS_TOKEN }}
+          token: ${{ steps.app-token.outputs.token }}
           path: ./sticky-pull-request-comment
 
       - name: Post Comment on PR
@@ -81,4 +88,3 @@ jobs:
         with:
           header: sonar
           message: "Quality Gate status is ${{ steps.sonarqube-quality-gate-check.outputs.quality-gate-status }}.\nQuality Report link for the PR can be find here:  [SonarQube Link](https://sonarqube.grofer.io/dashboard?${{ env.SONAR_LINK_UUID }}=${{ github.event.pull_request.head.ref }}&id=Android)."
-          GITHUB_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
