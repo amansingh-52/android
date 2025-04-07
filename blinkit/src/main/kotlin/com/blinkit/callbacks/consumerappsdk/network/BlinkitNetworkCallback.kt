@@ -4,8 +4,11 @@ import android.content.Context
 import com.blinkit.BuildConfig
 import com.blinkit.R
 import com.blinkit.base.utility.extensions.runSafelyWithLog
+import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.Common
 import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
+import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
+import com.blinkit.blinkitCommonsKit.utils.sharedPreferencesManager
 import com.blinkit.commonWidgetizedUiKit.constants.CwConstants
 import com.blinkit.constants.Constants
 import com.blinkit.constants.flavor.AppFlavor
@@ -20,7 +23,9 @@ class BlinkitNetworkCallback(private val context: Context): NetworkCallback {
 
 	override fun getAppClient(): String = Constants.Network.APP_CLIENT
 
-	override fun getApiEndpoint(): String = Constants.Network.API_ENDPOINT
+	override fun getApiEndpoint(): String =
+		if (HostAppHelper.isLoggingEnabled() && isPreProdEnv()) Constants.Network.API_ENDPOINT_PREPROD
+		else Constants.Network.API_ENDPOINT
 
 	override fun isBeta(): Boolean = BuildConfig.FLAVOR == AppFlavor.BETA.flavor
 
@@ -50,9 +55,12 @@ class BlinkitNetworkCallback(private val context: Context): NetworkCallback {
 		buildMap {
 			put(
 				PageConstant.EMPTY_SEARCH, SecondaryConfigResponse.PrefetchConfigData(
-					apiParamsList = listOf(CwConstants.Api.EMPTY_SEARCH_PATH)
-						.map { PageCallsHelper.updatePageApiParams(ApiParams(it)) }
-				)
-			)
+				apiParamsList = listOf(CwConstants.Api.EMPTY_SEARCH_PATH).map {
+						PageCallsHelper.updatePageApiParams(
+							ApiParams(it)
+						)
+					}))
 		}
+
+	private fun isPreProdEnv(): Boolean = sharedPreferencesManager.getBoolean(Common.PREPROD_CHECKED, false)
 }
