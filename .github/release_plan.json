@@ -2,20 +2,21 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Home view cached",
-			"Prevent Bottom nav tab fragments twice inflation on warm startup"
+			"Converting UniversalListUpdate LiveData to Flow"
 		],
 		"FEED": [],
 		"PLP": [],
 		"SLP": [],
-		"PDP": [
-			"Support to hide ATC button in product strip"
+		"PDP": [],
+		"CART": [
+			"Wishlist"
 		],
-		"CART": [],
 		"POX": [],
-		"PAAS": [
-			"Photo passport merge"
-		],
-		"OTHER": []
+		"PAAS": [],
+		"OTHER": [
+			"Ambulance ratings",
+			"Birthday",
+			"Product card video tracking"
+		]
 	}
 }
