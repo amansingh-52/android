@@ -26,10 +26,10 @@ object Constants {
 	const val APPLICATION_ID = "com.grofers.customerapp"
 	const val LIT_APPLICATION_ID = "$APPLICATION_ID.lit"
 
-	// Ex: (280170120) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 012/013 | PATCH VERSION: 0
+	// Ex: (280170150) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 014/015 | PATCH VERSION: 0
 	private const val VERSION_PREFIX = 28
 	private const val VERSION_MAJOR = 17
-	private const val VERSION_MINOR = 12
+	private const val VERSION_MINOR = 15
 	private const val VERSION_PATCH = 0
 
 	const val APP_VERSION_CODE = VERSION_PREFIX * 10000000 + VERSION_MAJOR * 10000 + VERSION_MINOR * 10 + VERSION_PATCH
@@ -79,7 +79,6 @@ android {
 
 		buildConfigField("String", "AUTH_KEY", "AUTH_KEY".getProperty())
 		buildConfigField("String", "APPS_FLYER_KEY", "APPS_FLYER_KEY".getProperty())
-		buildConfigField("String", "CLARITY_SDK_PROJECT_ID", "CLARITY_SDK_PROJECT_ID".getProperty())
 
 		buildConfigField("int", "VERSION_CODE_API", Constants.APP_API_VERSION_CODE.toString())
 

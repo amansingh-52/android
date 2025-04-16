@@ -2,21 +2,21 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Android 15",
-			"Home view cache"
+			"Converting UniversalListUpdate LiveData to Flow"
 		],
 		"FEED": [],
 		"PLP": [],
-		"SLP": [
-			"P-Type NPR"
+		"SLP": [],
+		"PDP": [],
+		"CART": [
+			"Wishlist"
 		],
-		"PDP": [
-			"Support for hiding atc in ProductStrip",
-			"New pdp transition shimmer"
-		],
-		"CART": [],
 		"POX": [],
 		"PAAS": [],
-		"OTHER": []
+		"OTHER": [
+			"Ambulance ratings",
+			"Birthday",
+			"Product card video tracking"
+		]
 	}
 }

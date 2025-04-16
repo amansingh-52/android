@@ -16,7 +16,7 @@ env:
 
 jobs:
   pull-request:
-    runs-on: self-hosted
+    runs-on: blinkit-ci-action-runner-default
 
     steps:
       - uses: actions/checkout@v3

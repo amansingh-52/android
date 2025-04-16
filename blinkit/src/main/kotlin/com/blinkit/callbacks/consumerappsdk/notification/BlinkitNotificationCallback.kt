@@ -35,7 +35,7 @@ class BlinkitNotificationCallback(private val context: Context): NotificationCal
 				Manifest.permission.POST_NOTIFICATIONS, context
 			) && sharedPreferencesManager.getInt(
 				APP_LAUNCH_TO_FEED_RENDER_COUNT, 0
-			) >= RemoteConfigUtils.getMinAppLaunchCountForNotificationPrompt
+			) >= RemoteConfigUtils.getMinAppLaunchCountForNotificationPrompt()
 		) {
 			return sharedPreferencesManager.getString(
 				SharedPrefsKeys.NOTIFICATION_PERMISSION_STATE,

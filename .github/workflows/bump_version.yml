@@ -45,7 +45,7 @@ jobs:
   bump_version:
     name: Bump Version
 
-    runs-on: self-hosted
+    runs-on: blinkit-ci-action-runner-default
 
     steps:
       - name: Set inputs to ENV

@@ -1,0 +1,102 @@
+name: Aspida Testing
+
+on:
+  push:
+    branches:
+      - master
+      - release
+      - beta_release
+  workflow_dispatch:
+
+env:
+  GITHUB_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
+  REPOSITORY: ${{ vars.REPOSITORY }}
+  SUB_REPOSITORY: ${{ vars.SUB_REPOSITORY }}
+  SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
+  GRADLE_FILE: ${{ vars.GRADLE_FILE }}
+  READ_ARTIFACTS_TOKEN: ${{ secrets.READ_ARTIFACTS_TOKEN }}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: write-all
+
+jobs:
+  trigger-aspida:
+    runs-on: blinkit-ci-action-runner-mobile
+    steps:
+      - name: Set inputs to ENV
+        run: |
+          echo "BRANCH=${{ github.ref_name }}" >> $GITHUB_ENV
+
+      - name: Checkout Main Repository
+        uses: actions/checkout@v4
+
+      - name: Checkout Sub Repository
+        uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          repository: grofers/${{ env.SUB_REPOSITORY }}
+          ref: ${{ env.BRANCH }}
+          path: ${{ env.SUB_REPOSITORY_NAME }}
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Checkout QD Branch
+        run: |
+          git submodule set-branch -b ${{ env.BRANCH }} ${{ env.SUB_REPOSITORY_NAME }}
+          git submodule sync
+          git submodule update --init --recursive --remote
+
+      - name: Setup Python
+        uses: actions/setup-python@v3
+        with:
+          python-version: '3.7'
+
+      - name: Install Python Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ci-cd/py_requirements.txt
+
+      - name: Set Up Git Configuration
+        run: |
+          git config --global user.name "cigrofers"
+          git config --global user.email "cigrofers@grofers.com"
+          git config --global url."https://$GITHUB_TOKEN:x-oauth-basic@github.com/".insteadOf "https://github.com/"
+
+      - name: Optimize ProGuard Configuration
+        run: |
+          find $GITHUB_WORKSPACE -type f -name "*.pro" -exec sed -i 's/optimizationpasses 5/optimizationpasses 1/' {} \;
+
+      - name: Run Gradle Utility Script
+        run: |
+          python ci-cd/scripts/gradle_utils.py
+
+      - name: Copy CI Gradle Properties
+        run: |
+          mkdir -p ~/.gradle
+          cp ci-cd/gradle.properties ~/.gradle/gradle.properties
+
+      - name: Build Releases with Gradle
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          echo $RELEASE_SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
+          ./gradlew blinkit:assembleNormalRelease
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: artifact
+          path: blinkit/build/outputs/apk/**/**/*.apk
+
+      - name: Trigger Aspida Workflow
+        run: |
+          echo "Triggering aspida-android-trigger.yml workflow..."
+          curl -X POST \
+            https://api.github.com/repos/grofers/aspida-consumer-app-tests/actions/workflows/aspida-android-trigger.yml/dispatches \
+            -H "Authorization: token ${{ secrets.GH_ACCESS_TOKEN }}" \
+            -H "Accept: application/vnd.github.v3+json" \
+            -d "{\"ref\": \"master\", \"inputs\": {\"browserstack_username\": \"${{ secrets.BROWSERSTACK_USERNAME }}\", \"browserstack_access_key\": \"${{ secrets.BROWSERSTACK_ACCESS_KEY }}\", \"aspida_slack_token\": \"${{ secrets.ASPIDA_SLACK_TOKEN }}\"}}"
+
