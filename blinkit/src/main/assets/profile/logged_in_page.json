@@ -434,6 +434,18 @@
 				"alignment": "left"
 			}
 		},
+		"top_sections": [
+			{
+				"items": [
+					{
+						"title": {
+							"text": "Birthday"
+						},
+						"click_animation_type": "BOUNCE"
+					}
+				]
+			}
+		],
 		"action_bar_items": [
 			{
 				"title": {
@@ -597,6 +609,9 @@
 			}
 		],
 		"postback_params": ""
+	},
+	"subscribers": {
+		"USER_PROPERTIES_UPDATED": {}
 	},
 	"api_time_ms": 0
 }
