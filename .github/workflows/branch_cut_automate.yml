@@ -146,9 +146,9 @@ jobs:
   send-slack-message:
     name: Send Slack Message
 
-    if: ${{ !cancelled() }}
-
     needs: [ build-debug-apk, build-release-apk, build-beta-release-apk ]
+
+    if: ${{ needs.branch-cut.outputs.merge_success == 'true' }}
 
     runs-on: blinkit-ci-action-runner-default
 
