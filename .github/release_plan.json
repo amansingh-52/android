@@ -1,5 +1,5 @@
 {
-	"branch_cut_time": "Thursday at 9 PM",
+	"branch_cut_time": "Friday at 6 PM",
 	"features": {
 		"PF": [
 			"Converting UniversalListUpdate LiveData to Flow"
@@ -14,8 +14,8 @@
 		"POX": [],
 		"PAAS": [],
 		"OTHER": [
-			"Ambulance ratings",
-			"Birthday",
+			"Offer for you Snippet Update",
+			"Spin the Wheel",
 			"Product card video tracking"
 		]
 	}
