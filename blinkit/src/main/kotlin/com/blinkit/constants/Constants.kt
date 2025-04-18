@@ -9,6 +9,7 @@ object Constants {
 		const val APP_CLIENT = "consumer_android"
 
 		const val API_ENDPOINT = "https://api2.grofers.com"
+		const val API_ENDPOINT_PREPROD = "https://api.blinkit.dev"
 
 		object Headers {
 
