@@ -533,4 +533,8 @@
 			"margin": "4,12,4,12", "bg_color": { "theme_bucket": { "token": "color.surface.accent" } } }
 		</value>
 	</entry>
+	<entry>
+		<key>video_impression_threshold_in_ms</key>
+		<value>3000</value>
+	</entry>
 </defaultsMap>
