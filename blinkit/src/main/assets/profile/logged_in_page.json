@@ -333,7 +333,7 @@
 					},
 					{
 						"title": {
-							"text": "Zomato Money"
+							"text": "Blinkit Money"
 						},
 						"icon": {
 							"code": "e96e"
@@ -341,7 +341,7 @@
 						"click_action": {
 							"type": "deeplink",
 							"deeplink": {
-								"url": "grofers://layout?widget_layout_id=zomato_money"
+								"url": "grofers://layout?widget_layout_id=blinkit_money"
 							}
 						}
 					},
@@ -468,12 +468,12 @@
 			},
 			{
 				"title": {
-					"text": "Zomato Money"
+					"text": "Blinkit Money"
 				},
 				"click_action": {
 					"type": "blinkit_deeplink",
 					"blinkit_deeplink": {
-						"url": "grofers://layout?widget_layout_id=zomato_money"
+						"url": "grofers://layout?widget_layout_id=blinkit_money"
 					}
 				},
 				"icon": {
