@@ -1,12 +1,13 @@
 {
-	"branch_cut_time": "Friday at 6 PM",
+	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Converting UniversalListUpdate LiveData to Flow"
+			"Converting UniversalListUpdate LiveData to Flow",
+			"Support for Partial Rollout of API Hosts Dynamically"
 		],
 		"FEED": [],
 		"PLP": [],
-		"SLP": [],
+		"SLP": ["Filter bottomsheet migration"],
 		"PDP": [],
 		"CART": [
 			"Wishlist"
@@ -14,9 +15,7 @@
 		"POX": [],
 		"PAAS": [],
 		"OTHER": [
-			"Offer for you Snippet Update",
-			"Spin the Wheel",
-			"Product card video tracking"
+			"Non Dismissible Location popup"
 		]
 	}
 }
