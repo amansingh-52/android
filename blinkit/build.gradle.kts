@@ -230,6 +230,7 @@ dependencies {
 	implementation(projects.preferences)
 	implementation(projects.base.core)
 	implementation(projects.appUpdate.core)
+	implementation(projects.network)
 	implementation(projects.blinkitCommonsKit)
 	implementation(projects.commonWidgetizedUiKit)
 	implementation(projects.quickDeliverySdk)
@@ -278,7 +279,10 @@ fun getBranch(command: String): String {
 	}.standardOutput.asText.get().trim()
 }
 
-fun DefaultConfig.setDefaultGitBranchFields(branchAndroid: String = Constants.GIT_NO_BRANCH, branchQD: String = Constants.GIT_NO_BRANCH) {
+fun DefaultConfig.setDefaultGitBranchFields(
+	branchAndroid: String = Constants.GIT_NO_BRANCH,
+	branchQD: String = Constants.GIT_NO_BRANCH
+) {
 	buildConfigField(Constants.TYPE_STRING, Constants.GIT_BRANCH_ANDROID, "\"$branchAndroid\"")
 	buildConfigField(Constants.TYPE_STRING, Constants.GIT_BRANCH_QD, "\"$branchQD\"")
 }
