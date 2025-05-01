@@ -2,10 +2,10 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Converting UniversalListUpdate LiveData to Flow",
-			"Support for Partial Rollout of API Hosts Dynamically"
+			"Blinkit Link alternate host support added",
+			"Device model name set in firebase user property "
 		],
-		"FEED": [],
+		"FEED": ["Offers for you"],
 		"PLP": [],
 		"SLP": ["Filter bottomsheet migration"],
 		"PDP": [],
@@ -15,7 +15,7 @@
 		"POX": [],
 		"PAAS": [],
 		"OTHER": [
-			"Non Dismissible Location popup"
+			"Activity result handling for payment corrected"
 		]
 	}
 }
