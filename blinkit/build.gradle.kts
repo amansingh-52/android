@@ -42,6 +42,8 @@ object Constants {
 
 	const val STAGE_BLINKIT_LINK_HOST = "stage.blinkit.link"
 	const val BLINKIT_LINK_HOST = "blinkit.link"
+	const val BLINKIT_LINK_HOST_V2 = "link.blinkit.com"
+
 	const val GIT_BRANCH_ANDROID = "GIT_BRANCH_ANDROID"
 	const val GIT_BRANCH_QD = "GIT_BRANCH_QD"
 	const val GIT_NO_BRANCH = "-NA-"
@@ -148,6 +150,7 @@ android {
 			proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
 
 			resValue("string", "blinkit_link_host", Constants.BLINKIT_LINK_HOST)
+			resValue("string", "blinkit_link_host_v2", Constants.BLINKIT_LINK_HOST_V2)
 
 			resValue("string", "maps_api_key", "MAPS_API_RELEASE_KEY".getProperty())
 
