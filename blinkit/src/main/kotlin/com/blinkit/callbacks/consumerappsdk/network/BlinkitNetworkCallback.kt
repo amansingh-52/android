@@ -9,10 +9,12 @@ import com.blinkit.blinkitCommonsKit.models.ApiParams
 import com.blinkit.blinkitCommonsKit.utils.PageConstant
 import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
 import com.blinkit.blinkitCommonsKit.utils.sharedPreferencesManager
+import com.blinkit.callbacks.consumerappsdk.network.repository.DynamicAPIHostRepository
 import com.blinkit.commonWidgetizedUiKit.constants.CwConstants
 import com.blinkit.constants.Constants
 import com.blinkit.constants.flavor.AppFlavor
 import com.blinkit.consumerappsdk.init.callbacks.network.NetworkCallback
+import com.blinkit.consumerappsdk.network.dynamicapi.models.DynamicAPIHostData
 import com.blinkit.devicedetails.DeviceDetails
 import com.grofers.quickdelivery.config.helper.PageCallsHelper
 import com.grofers.quickdelivery.config.response.SecondaryConfigResponse
@@ -20,6 +22,8 @@ import com.zomato.commons.helpers.ResourceUtils
 import okhttp3.Interceptor
 
 class BlinkitNetworkCallback(private val context: Context): NetworkCallback {
+
+	private val dynamicAPIHostRepository by lazy { DynamicAPIHostRepository() }
 
 	override fun getAppClient(): String = Constants.Network.APP_CLIENT
 
@@ -55,12 +59,18 @@ class BlinkitNetworkCallback(private val context: Context): NetworkCallback {
 		buildMap {
 			put(
 				PageConstant.EMPTY_SEARCH, SecondaryConfigResponse.PrefetchConfigData(
-				apiParamsList = listOf(CwConstants.Api.EMPTY_SEARCH_PATH).map {
+					apiParamsList = listOf(CwConstants.Api.EMPTY_SEARCH_PATH).map {
 						PageCallsHelper.updatePageApiParams(
 							ApiParams(it)
 						)
-					}))
+					})
+			)
 		}
+
+	override fun isDynamicAPIHostEnabled(): Boolean = true
+	override fun getDynamicAPIHostConfigEndpoint(): String = Constants.Network.DYNAMIC_API_HOST_CONFIG_ENDPOINT
+	override suspend fun getDynamicAPIHostDataMap(): Map<String, DynamicAPIHostData?>? =
+		dynamicAPIHostRepository.getAPIHostDataMap()
 
 	private fun isPreProdEnv(): Boolean = sharedPreferencesManager.getBoolean(Common.PREPROD_CHECKED, false)
 }
