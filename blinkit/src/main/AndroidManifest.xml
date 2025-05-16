@@ -125,6 +125,11 @@
 					android:host="@string/blinkit_link_host"
 					android:pathPrefix="/b/"
 					android:scheme="@string/scheme_https"/>
+
+				<data
+					android:host="@string/blinkit_link_host_v2"
+					android:pathPrefix="/b/"
+					android:scheme="@string/scheme_https"/>
 			</intent-filter>
 		</activity>
 
