@@ -309,6 +309,24 @@
 							"font_size": "16"
 						},
 						"deeplink": "grofers://layout?widget_layout_id=profile_egift_card"
+					},
+					{
+						"title": {
+							"text": "Your Prescriptions"
+						},
+						"icon": {
+							"code": "e9ab",
+							"bg_color": {
+								"tint": "100",
+								"type": "grey"
+							},
+							"color": {
+								"tint": "500",
+								"type": "grey"
+							},
+							"font_size": "16"
+						},
+						"deeplink": "grofers://layout?widget_layout_id=prescriptions"
 					}
 				]
 			},
