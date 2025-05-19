@@ -11,6 +11,8 @@ object Constants {
 		const val API_ENDPOINT = "https://api2.grofers.com"
 		const val API_ENDPOINT_PREPROD = "https://api.blinkit.dev"
 
+		const val DYNAMIC_API_HOST_CONFIG_ENDPOINT = "https://api.blinkit.com/config/domains"
+
 		object Headers {
 
 			const val APP_FLAVOR = "app_flavor"

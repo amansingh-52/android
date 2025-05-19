@@ -26,11 +26,11 @@ object Constants {
 	const val APPLICATION_ID = "com.grofers.customerapp"
 	const val LIT_APPLICATION_ID = "$APPLICATION_ID.lit"
 
-	// Ex: (280170212) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 020/021 | PATCH VERSION: 2
+	// Ex: (280170230) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 022/023 | PATCH VERSION: 0
 	private const val VERSION_PREFIX = 28
 	private const val VERSION_MAJOR = 17
-	private const val VERSION_MINOR = 21
-	private const val VERSION_PATCH = 2
+	private const val VERSION_MINOR = 23
+	private const val VERSION_PATCH = 0
 
 	const val APP_VERSION_CODE = VERSION_PREFIX * 10000000 + VERSION_MAJOR * 10000 + VERSION_MINOR * 10 + VERSION_PATCH
 	const val APP_VERSION_NAME = "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}"
@@ -42,6 +42,8 @@ object Constants {
 
 	const val STAGE_BLINKIT_LINK_HOST = "stage.blinkit.link"
 	const val BLINKIT_LINK_HOST = "blinkit.link"
+	const val BLINKIT_LINK_HOST_V2 = "link.blinkit.com"
+
 	const val GIT_BRANCH_ANDROID = "GIT_BRANCH_ANDROID"
 	const val GIT_BRANCH_QD = "GIT_BRANCH_QD"
 	const val GIT_NO_BRANCH = "-NA-"
@@ -148,6 +150,7 @@ android {
 			proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
 
 			resValue("string", "blinkit_link_host", Constants.BLINKIT_LINK_HOST)
+			resValue("string", "blinkit_link_host_v2", Constants.BLINKIT_LINK_HOST_V2)
 
 			resValue("string", "maps_api_key", "MAPS_API_RELEASE_KEY".getProperty())
 
@@ -230,6 +233,7 @@ dependencies {
 	implementation(projects.preferences)
 	implementation(projects.base.core)
 	implementation(projects.appUpdate.core)
+	implementation(projects.network)
 	implementation(projects.blinkitCommonsKit)
 	implementation(projects.commonWidgetizedUiKit)
 	implementation(projects.quickDeliverySdk)
@@ -278,7 +282,10 @@ fun getBranch(command: String): String {
 	}.standardOutput.asText.get().trim()
 }
 
-fun DefaultConfig.setDefaultGitBranchFields(branchAndroid: String = Constants.GIT_NO_BRANCH, branchQD: String = Constants.GIT_NO_BRANCH) {
+fun DefaultConfig.setDefaultGitBranchFields(
+	branchAndroid: String = Constants.GIT_NO_BRANCH,
+	branchQD: String = Constants.GIT_NO_BRANCH
+) {
 	buildConfigField(Constants.TYPE_STRING, Constants.GIT_BRANCH_ANDROID, "\"$branchAndroid\"")
 	buildConfigField(Constants.TYPE_STRING, Constants.GIT_BRANCH_QD, "\"$branchQD\"")
 }
