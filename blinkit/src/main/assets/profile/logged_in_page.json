@@ -222,6 +222,15 @@
 					},
 					{
 						"title": {
+							"text": "Your wishlist"
+						},
+						"icon": {
+							"code": "e889"
+						},
+						"deeplink": "grofers://listing?dynamic_collection_id=wishlist_items&dynamic_header_title=Your wishlist"
+					},
+					{
+						"title": {
 							"text": "Bookmarked recipes"
 						},
 						"icon": {
