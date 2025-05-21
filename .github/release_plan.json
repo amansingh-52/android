@@ -2,20 +2,23 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Blinkit Link alternate host support added",
-			"Device model name set in firebase user property "
+			"zBOM UPDATE"
 		],
-		"FEED": ["Offers for you"],
+		"FEED": [
+			"Stories Revamp"
+		],
 		"PLP": [],
-		"SLP": ["Filter bottomsheet migration"],
-		"PDP": [],
-		"CART": [
-			"Wishlist"
+		"SLP": [
+			"Filter bottomsheet migration"
 		],
-		"POX": [],
+		"PDP": [
+			"FnV"
+		],
+		"CART": [],
+		"POX": [
+			"Open Box Delivery"
+		],
 		"PAAS": [],
-		"OTHER": [
-			"Activity result handling for payment corrected"
-		]
+		"OTHER": []
 	}
 }
