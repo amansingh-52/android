@@ -131,6 +131,7 @@ android {
 			applicationIdSuffix = Constants.DEBUG_APPLICATION_ID_SUFFIX
 
 			resValue("string", "blinkit_link_host", Constants.STAGE_BLINKIT_LINK_HOST)
+			resValue("string", "blinkit_link_host_v2", Constants.BLINKIT_LINK_HOST_V2)
 
 			resValue("string", "maps_api_key", "MAPS_API_DEBUG_KEY".getProperty())
 
