@@ -222,6 +222,15 @@
 					},
 					{
 						"title": {
+							"text": "Your wishlist"
+						},
+						"icon": {
+							"code": "e889"
+						},
+						"deeplink": "grofers://listing?dynamic_collection_id=wishlist_items&dynamic_header_title=Your wishlist"
+					},
+					{
+						"title": {
 							"text": "Bookmarked recipes"
 						},
 						"icon": {
@@ -309,6 +318,24 @@
 							"font_size": "16"
 						},
 						"deeplink": "grofers://layout?widget_layout_id=profile_egift_card"
+					},
+					{
+						"title": {
+							"text": "Your Prescriptions"
+						},
+						"icon": {
+							"code": "e9ab",
+							"bg_color": {
+								"tint": "100",
+								"type": "grey"
+							},
+							"color": {
+								"tint": "500",
+								"type": "grey"
+							},
+							"font_size": "16"
+						},
+						"deeplink": "grofers://layout?widget_layout_id=prescriptions"
 					}
 				]
 			},
