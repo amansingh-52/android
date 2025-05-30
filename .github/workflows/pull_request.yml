@@ -16,6 +16,7 @@ env:
 
 jobs:
   pull-request:
+    name: repository-custom-required-check  
     runs-on: blinkit-ci-action-runner-default
 
     steps:
