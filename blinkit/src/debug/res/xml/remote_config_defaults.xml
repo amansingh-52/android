@@ -537,4 +537,10 @@
 		<key>video_impression_threshold_in_ms</key>
 		<value>3000</value>
 	</entry>
+	<entry>
+		<key>estimated_snippet_height_in_dp</key>
+		<value>{ "ImageTextSnippetTypeHeader": 50, "ImageTextSnippetDataTypeHeaderLite": 50, "BFooterSnippetV2Data": 50,
+			"ProductCardUnboundedV2Data": 320, "PlaceholderSnippetType1Data": 0, "Default": 150 }
+		</value>
+	</entry>
 </defaultsMap>
