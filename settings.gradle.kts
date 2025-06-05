@@ -73,6 +73,9 @@ includeLibs(
 include(":analytics:notfier")
 project(":analytics:notfier").projectDir = File(settingsDir, "quick-delivery-sdk/analytics-notifier")
 
+include(":features:consumer")
+project(":features:consumer").projectDir = File(settingsDir, "quick-delivery-sdk/consumer-features")
+
 includeLibs(
 	"quick-delivery-sdk/droid-libs", null,
 
@@ -88,6 +91,7 @@ includeLibs(
 includeLibs("quick-delivery-sdk/droid-libs/analytics", "analytics", "core", "consumer")
 includeLibs("quick-delivery-sdk/droid-libs/app-update", "app-update", "core", "playstore", "nonplaystore")
 includeLibs("quick-delivery-sdk/droid-libs/base", "base", "core", "utility")
+includeLibs("quick-delivery-sdk/droid-libs/features", "features", "core", "advanced", "enabled-list", "remote-config")
 includeLibs("quick-delivery-sdk/droid-libs/file-manager", "file-manager", "downloader", "utility")
 includeLibs("quick-delivery-sdk/droid-libs/lint", "lint", "rules")
 includeLibs("quick-delivery-sdk/droid-libs/device-administrator", "device-administrator", "api")
