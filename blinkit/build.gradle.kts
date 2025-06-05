@@ -235,6 +235,7 @@ dependencies {
 	implementation(projects.base.core)
 	implementation(projects.appUpdate.core)
 	implementation(projects.network)
+	implementation(projects.features.consumer)
 	implementation(projects.blinkitCommonsKit)
 	implementation(projects.commonWidgetizedUiKit)
 	implementation(projects.quickDeliverySdk)
