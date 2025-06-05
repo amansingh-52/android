@@ -80,6 +80,7 @@ android {
 		versionName = Constants.APP_VERSION_NAME
 
 		buildConfigField("String", "AUTH_KEY", "AUTH_KEY".getProperty())
+		buildConfigField("String", "WEB_API_KEY", "WEB_API_KEY".getProperty())
 		buildConfigField("String", "APPS_FLYER_KEY", "APPS_FLYER_KEY".getProperty())
 
 		buildConfigField("int", "VERSION_CODE_API", Constants.APP_API_VERSION_CODE.toString())
@@ -284,8 +285,7 @@ fun getBranch(command: String): String {
 }
 
 fun DefaultConfig.setDefaultGitBranchFields(
-	branchAndroid: String = Constants.GIT_NO_BRANCH,
-	branchQD: String = Constants.GIT_NO_BRANCH
+	branchAndroid: String = Constants.GIT_NO_BRANCH, branchQD: String = Constants.GIT_NO_BRANCH
 ) {
 	buildConfigField(Constants.TYPE_STRING, Constants.GIT_BRANCH_ANDROID, "\"$branchAndroid\"")
 	buildConfigField(Constants.TYPE_STRING, Constants.GIT_BRANCH_QD, "\"$branchQD\"")
