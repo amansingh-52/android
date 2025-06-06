@@ -36,7 +36,8 @@ class BlinkitApplication: BaseConsumerApplication() {
 		BuildConfig.VERSION_NAME,
 		BuildConfig.VERSION_CODE,
 		BuildConfig.VERSION_CODE_API,
-		BuildConfig.AUTH_KEY
+		BuildConfig.AUTH_KEY,
+		BuildConfig.WEB_API_KEY
 	)
 
 	override fun initConsumerAppSdk() {
