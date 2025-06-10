@@ -203,3 +203,10 @@ jobs:
       track: 'beta'
       operation: 'SEND_MESSAGE'
     secrets: inherit
+  generate-baseline:
+    name: Generate BaselineProfile and StartupProfile
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/baseline_profile_firebase_test_lab.yml
+    with:
+      track: 'beta'
+    secrets: inherit

@@ -1,4 +1,3 @@
-import com.android.build.api.dsl.ManagedVirtualDevice
 
 @Suppress("DSL_SCOPE_VIOLATION") plugins {
 	alias(libs.plugins.android.test)
@@ -10,12 +9,12 @@ import com.android.build.api.dsl.ManagedVirtualDevice
 
 android {
 	namespace = "com.blinkit.baselineprofile"
-
 	targetProjectPath = ":${projects.blinkit.name}"
 
 	@Suppress("UnstableApiUsage") defaultConfig {
 		testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "LOW-BATTERY,EMULATOR"
-
+		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+		testInstrumentationRunnerArguments["useTestStorageService"] = "true"
 		experimentalProperties["android.experimental.self-instrumenting"] = true
 	}
 
@@ -27,11 +26,16 @@ android {
 		}
 	}
 
-	testOptions.managedDevices.devices {
-		create<ManagedVirtualDevice>("pixel6Api33") {
-			device = "Pixel 6"
-			apiLevel = 33
-			systemImageSource = "google"
+	testOptions {
+		animationsDisabled = true
+		managedDevices {
+			localDevices {
+				create("pixel6Api33") {
+					device = "Pixel 6"
+					apiLevel = 33
+					systemImageSource = "aosp"
+				}
+			}
 		}
 	}
 
@@ -47,11 +51,10 @@ android {
 
 baselineProfile {
 	// This specifies the managed devices to use that you run the tests on.
-	// managedDevices += "pixel6Api33"
+	managedDevices += "pixel6Api33"
 
 	// Don't use a connected device but rely on a GMD for consistency between local and CI builds.
 	useConnectedDevices = false
-
 }
 
 dependencies {
