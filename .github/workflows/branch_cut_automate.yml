@@ -28,7 +28,7 @@ jobs:
 
     steps:
       - name: Fail if Github Actor is not in approved list for create_and_merge
-        if: ${{ github.event_name == 'workflow_dispatch' && !contains(fromJson('["gauravaggarwal93", "himanshu24yadav", "gupta-shubham93", "krayong-work"]'), github.actor) }}
+        if: ${{ github.event_name == 'workflow_dispatch' && !contains(fromJson('["gauravaggarwal93", "himanshu24yadav", "gupta-shubham93", "krayong"]'), github.actor) }}
         run: exit 1
 
   check-validity-automated:
@@ -202,4 +202,11 @@ jobs:
     with:
       track: 'beta'
       operation: 'SEND_MESSAGE'
+    secrets: inherit
+  generate-baseline:
+    name: Generate BaselineProfile and StartupProfile
+    if: ${{ !cancelled() }}
+    uses: ./.github/workflows/baseline_profile_firebase_test_lab.yml
+    with:
+      track: 'beta'
     secrets: inherit
