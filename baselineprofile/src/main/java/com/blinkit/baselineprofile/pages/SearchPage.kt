@@ -1,33 +1,56 @@
 package com.blinkit.baselineprofile.pages
 
+import android.util.Log
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.StaleObjectException
+import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.UiScrollable
 import androidx.test.uiautomator.UiSelector
 import com.blinkit.baselineprofile.constants.BOTTOM_SHEET_RES_ID
 import com.blinkit.baselineprofile.constants.CART_STRIP_RES_ID
 import com.blinkit.baselineprofile.constants.CW_RECYCLER_RES_ID
-import com.blinkit.baselineprofile.constants.OUTER_ICON_RES_ID
+import com.blinkit.baselineprofile.constants.LOG_TAG
+import com.blinkit.baselineprofile.constants.PACKAGE_NAME
+import com.blinkit.baselineprofile.constants.SEARCH_BAR_EDIT_TEXT_RES_ID
 import com.blinkit.baselineprofile.constants.SEARCH_BAR_RES_ID
 import com.blinkit.baselineprofile.constants.STEPPER_RES_ID
-import com.blinkit.baselineprofile.swipeUpFromCenter
-import com.blinkit.baselineprofile.waitAndFind
+import com.blinkit.baselineprofile.constants.TOGGLE_BUTTON_RES_ID
+import com.blinkit.baselineprofile.constants.WINDOW_UPDATE_TIMEOUT_IN_MILLIS
+import com.blinkit.baselineprofile.utils.clickOuterIcon
+import com.blinkit.baselineprofile.utils.findAndReturnObject
+import com.blinkit.baselineprofile.utils.isKeyboardOpen
+import com.blinkit.baselineprofile.utils.swipeUpFromCenter
+import com.blinkit.baselineprofile.utils.waitAndFind
 import org.junit.Assert
 
 fun MacrobenchmarkScope.openSearchPage() {
+	Log.d(LOG_TAG, "openSearchPage called")
 	with(device) {
-		val search = findObject(By.res(packageName, SEARCH_BAR_RES_ID))
+		waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS/2)
+		val search = findAndReturnObject(SEARCH_BAR_RES_ID)
 		Assert.assertNotNull("Search bar not found", search)
-		search.click()
-		waitForWindowUpdate(packageName, 30)
+		search?.click()
+		waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS)
 
-		val searchEditText = findObject(By.focused(true))
+		Log.d(LOG_TAG, "search edit text setting text")
+		searchAndAddToCart("knife")
+	}
+	Log.d(LOG_TAG, "openSearchPage finished")
+}
+
+fun MacrobenchmarkScope.searchAndAddToCart(searchQuery: String) {
+	with(device) {
+		val searchEditText =
+			findAndReturnObject(SEARCH_BAR_EDIT_TEXT_RES_ID,10) ?: findObject(By.focused(true))
 		Assert.assertNotNull("Search edit text not focused", searchEditText)
-		searchEditText.text = "milk"
-		pressEnter()
-		waitForIdle()
+		searchEditText.text = searchQuery
 
-		pressBack()
+		if (isKeyboardOpen()) {
+			pressEnter()
+			waitForIdle()
+			pressBack()
+		}
 
 		val isSearchLoaded = waitAndFind(CW_RECYCLER_RES_ID)
 		Assert.assertTrue("Search not loaded", isSearchLoaded)
@@ -37,16 +60,74 @@ fun MacrobenchmarkScope.openSearchPage() {
 				swipeUpFromCenter(10)
 			}
 			waitForIdle()
-
-			val stepper = findObjects(By.res(packageName, STEPPER_RES_ID))
-			stepper.getOrNull(stepper.size / 2)?.click()
+			clickOnStepperRecursively()
 			waitForIdle()
 
-			if (!isCartStripPresent()) {
+			if (isBMSMPresent()) {
+				Log.d(LOG_TAG, "BMSM present")
 				handleBMSM()
 			}
 		}
 	}
+}
+
+fun MacrobenchmarkScope.clickOnStepperRecursively(): Boolean {
+	val screenHeight = device.displayHeight
+	val maxScrolls = 10
+	var scrollAttempts = 0
+
+	while (scrollAttempts < maxScrolls) {
+		val root = device.findObject(By.pkg(packageName).depth(0)) ?: return false
+
+		val stepper = findStepperRecursively(root, screenHeight)
+		if (stepper != null) {
+			val bounds = stepper.visibleBounds
+			val safeX = bounds.centerX().coerceIn(bounds.left + 10, bounds.right - 10)
+			val safeY = bounds.centerY().coerceIn(bounds.top + 10, bounds.bottom - 10)
+
+			if (bounds.contains(safeX, safeY)) {
+				device.click(safeX, safeY)
+				return true
+			}
+		}
+
+		device.swipeUpFromCenter(10)
+		scrollAttempts++
+	}
+
+	return false
+}
+
+fun findStepperRecursively(
+	root: UiObject2,
+	screenHeight: Int
+): UiObject2? {
+	val bounds = root.visibleBounds
+	val centerY = bounds.centerY()
+
+	// Avoid header/footer strip clicks
+	val inVisibleRegion = centerY in (screenHeight * 0.15).toInt()..(screenHeight * 0.85).toInt()
+
+	if (root.resourceName == "$PACKAGE_NAME:id/$STEPPER_RES_ID" && inVisibleRegion) {
+		return root
+	}
+
+	for (child in root.children) {
+		val result = findStepperRecursively(child, screenHeight)
+		if (result != null) return result
+	}
+
+	return null
+}
+
+
+
+fun MacrobenchmarkScope.multipleOfferStripPresent(): Boolean {
+	return device.hasObject(By.res(packageName, "strip_animation_container"))
+}
+
+fun MacrobenchmarkScope.isBMSMPresent(): Boolean {
+	return device.hasObject(By.res(packageName, "design_bottom_sheet"))
 }
 
 fun MacrobenchmarkScope.isCartStripPresent(): Boolean {
@@ -54,15 +135,33 @@ fun MacrobenchmarkScope.isCartStripPresent(): Boolean {
 }
 
 fun MacrobenchmarkScope.handleBMSM() {
-	val bmsmSheet = waitAndFind(BOTTOM_SHEET_RES_ID)
-	Assert.assertTrue("BMSM sheet did not open", bmsmSheet)
-	device.findObject(By.res(packageName, STEPPER_RES_ID))?.click()
+	try {
+		val bmsmSheet = waitAndFind(BOTTOM_SHEET_RES_ID)
+		Assert.assertTrue("BMSM sheet did not open", bmsmSheet)
+		clickOnStepperRecursively()
+		device.waitForIdle()
 
-	device.waitForIdle()
+		//click on view size chart
+		val viewSizeChart = device.findObject(By.text("View size chart"))
+		if (viewSizeChart != null) {
+			viewSizeChart.click()
+			device.waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS/2)
+			findAndReturnObject(TOGGLE_BUTTON_RES_ID)?.click()
 
-	val outerIcon = device.findObject(By.res(packageName, OUTER_ICON_RES_ID))
-	Assert.assertNotNull("Outer icon to close the bottom sheet not found", outerIcon)
-	outerIcon.click()
+			// close size chart
+			clickOuterIcon()
+			device.waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS / 2)
+		}
 
-	device.waitForIdle()
+		//close bmsm bottomsheet
+		clickOuterIcon()
+		device.waitForIdle()
+	} catch (e: StaleObjectException) {
+		Log.e(LOG_TAG, "StaleObjectException in handleBMSM: ${e.message}")
+		// Try a simplified approach using back press as fallback
+		device.pressBack()
+		device.waitForIdle()
+	} catch (e: Exception) {
+		Log.e(LOG_TAG, "Error in handleBMSM: ${e.message}")
+	}
 }

@@ -2,23 +2,20 @@ package com.blinkit.baselineprofile.pages
 
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.uiautomator.By
-import com.blinkit.baselineprofile.constants.IMAGE_CONTAINER_RES_ID
-import com.blinkit.baselineprofile.constants.LOGIN_BUTTON_RES_ID
+import com.blinkit.baselineprofile.constants.PROFILE_ACTION_ITEM_CONTAINER_RES_ID
+import com.blinkit.baselineprofile.constants.PROFILE_IMAGE_RES_ID
+import com.blinkit.baselineprofile.constants.WINDOW_UPDATE_TIMEOUT_IN_MILLIS
+import com.blinkit.baselineprofile.utils.findAndReturnObject
+import com.blinkit.baselineprofile.utils.waitAndFind
 
-fun MacrobenchmarkScope.openProfilePage(isLogin: Boolean, updateLoginStatus: (Boolean) -> Unit) {
+fun MacrobenchmarkScope.openProfilePage() {
 	with(device) {
-		findObject(By.res(packageName, IMAGE_CONTAINER_RES_ID)).also {
+		findAndReturnObject( PROFILE_IMAGE_RES_ID)?.also {
 			it.click()
-			waitForWindowUpdate(packageName, 20)
-
-			if (isLogin.not()) {
-				findObject(By.res(packageName, LOGIN_BUTTON_RES_ID)).click()
-				waitForWindowUpdate(packageName, 20)
-				updateLoginStatus(true)
-			} else {
-				pressBack()
-				waitForIdle()
-			}
+			waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS)
+			waitAndFind(PROFILE_ACTION_ITEM_CONTAINER_RES_ID)
+			pressBack()
+			waitForIdle()
 		}
 	}
 }
