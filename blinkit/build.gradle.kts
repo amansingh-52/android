@@ -73,9 +73,9 @@ android {
 
 	defaultConfig {
 		applicationId = Constants.APPLICATION_ID
-
+		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 		testInstrumentationRunnerArguments["suppressErrors"] = "DEBUGGABLE,EMULATOR,LOW_BATTERY,UNLOCKED"
-
+		testInstrumentationRunnerArguments["useTestStorageService"] = "true"
 		versionCode = Constants.APP_VERSION_CODE
 		versionName = Constants.APP_VERSION_NAME
 

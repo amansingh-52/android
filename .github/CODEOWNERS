@@ -1,8 +1,8 @@
 * @gauravaggarwal93 @godiyalAnkit @himanshu24yadav
 
-/.github/ @gauravaggarwal93 @krayong-work @himanshu24yadav
+/.github/ @gauravaggarwal93 @krayong @himanshu24yadav
 /.github/CODEOWNERS @gauravaggarwal93
-/ci-cd/ @gauravaggarwal93 @krayong-work @himanshu24yadav
+/ci-cd/ @gauravaggarwal93 @krayong @himanshu24yadav
 /.github/release_plan.json @gauravaggarwal93 @godiyalAnkit @himanshu24yadav
 
-/blinkit/src/main/kotlin/com/blinkit/BlinkitApplication.kt @gauravaggarwal93 @krayong-work
+/blinkit/src/main/kotlin/com/blinkit/BlinkitApplication.kt @gauravaggarwal93 @krayong

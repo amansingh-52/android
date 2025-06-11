@@ -52,7 +52,7 @@ jobs:
 
     steps:
       - name: Fail if Github Actor is not in approved list for create_and_merge
-        if: ${{ !contains(fromJson('["himanshu24yadav", "gupta-shubham93", "gauravaggarwal93", "krayong-work", "godiyalAnkit"]'), github.triggering_actor) && github.event.inputs.action_type == 'create_and_merge' }}
+        if: ${{ !contains(fromJson('["himanshu24yadav", "gupta-shubham93", "gauravaggarwal93", "krayong", "godiyalAnkit"]'), github.triggering_actor) && github.event.inputs.action_type == 'create_and_merge' }}
         run: exit 1
 
   branch-cut:
