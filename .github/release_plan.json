@@ -1,29 +1,8 @@
 {
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
-		"PF": [
-			"zBOM UPDATE",
-			"Location Search moved to BE",
-			"Proto Removed",
-			"Product In View Shown Tracking"
-		],
-		"FEED": [
-			"Stories Revamp"
-		],
-		"PLP": [],
-		"SLP": [
-			"Filter bottomsheet migration"
-		],
-		"PDP": [
-			"FnV"
-		],
-		"CART": [],
-		"POX": [
-			"Cancellation fee"
-		],
-		"PAAS": [],
 		"OTHER": [
-			"Ambulance UI changes"
+			"Accessibility fixes"
 		]
 	}
 }
