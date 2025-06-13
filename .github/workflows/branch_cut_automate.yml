@@ -196,7 +196,7 @@ jobs:
   send-build-details:
 
     name: Send Build Details
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.branch-cut.outputs.merge_success == 'true'  }}
     needs: send-slack-message
     uses: ./.github/workflows/build_size.yml
     with:
@@ -206,7 +206,8 @@ jobs:
 
   generate-baseline:
     name: Generate BaselineProfile and StartupProfile
-    if: ${{ !cancelled() }}
+    if: ${{ !cancelled() && needs.branch-cut.outputs.merge_success == 'true' }}
+    needs: branch-cut
     uses: ./.github/workflows/baseline_profile_firebase_test_lab.yml
     with:
       track: 'beta'
