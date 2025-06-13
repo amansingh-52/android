@@ -203,6 +203,7 @@ jobs:
       track: 'beta'
       operation: 'SEND_MESSAGE'
     secrets: inherit
+
   generate-baseline:
     name: Generate BaselineProfile and StartupProfile
     if: ${{ !cancelled() }}
