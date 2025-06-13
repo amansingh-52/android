@@ -12,7 +12,7 @@ on:
       inputs:
         track:
           description: Type of track
-          type: string
+          type: choice
           default: beta
           options:
             - beta

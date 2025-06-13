@@ -1,0 +1,53 @@
+{
+	"rules": [
+		"Write clear, concise code comments",
+		{
+			"filePathMatches": "**/*.kt",
+			"rules": [
+				"Use Kotlin for both source code & Gradle scripts",
+				"Never use runBlocking",
+				"Never publish a library to Remote unless explicitly asked to",
+				"Use Kotlin coroutines and Flow for asynchronous operations",
+				"Use `@SerializedName` and '@Expose' for data/retrofit classes because code gets obfuscated",
+				"Use getSafely instead of get or [] for getting items out of a list or arraylist",
+				"Follow Detekt & Ktlint rules if they are configured in the project",
+				"Don't hardcode dpi",
+				"Follow Material Design 3 guidelines and components"
+			]
+		},
+		{
+			"filePathMatches": "**/*.kts",
+			"rules": [
+				"Use Kotlin for both source code & Gradle scripts",
+				"Never use runBlocking",
+				"Never publish a library to Remote unless explicitly asked to",
+				"Use Kotlin coroutines and Flow for asynchronous operations",
+				"Use `@SerializedName` and '@Expose' for data/retrofit classes because code gets obfuscated",
+				"Use getSafely instead of get or [] for getting items out of a list or arraylist",
+				"Follow Detekt & Ktlint rules if they are configured in the project",
+				"Don't hardcode dpi",
+				"Follow Material Design 3 guidelines and components"
+			]
+		}
+	],
+	"ignore": [
+		"build/**",
+		".gradle/**"
+	],
+	"mcpServers": {
+		"sequential-thinking": {
+			"command": "npx",
+			"args": [
+				"-y",
+				"@modelcontextprotocol/server-sequential-thinking"
+			]
+		},
+		"memory": {
+			"command": "npx",
+			"args": [
+				"-y",
+				"@modelcontextprotocol/server-memory"
+			]
+		}
+	}
+}
