@@ -2,6 +2,7 @@ package com.blinkit.callbacks.consumerappsdk.login
 
 import com.blinkit.BuildConfig
 import com.blinkit.R
+import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
 import com.blinkit.constants.Constants
 import com.blinkit.constants.flavor.AppFlavor
 import com.blinkit.consumerappsdk.init.callbacks.login.LoginCallback
@@ -17,7 +18,7 @@ class BlinkitLoginCallback: LoginCallback {
 	override fun getLoginVersion(): String = LoginVersion.V1
 
 	override fun getLoginUIConfig(): LoginUIConfig = LoginUIConfig(
-		R.drawable.app_logo_rounded, Media(
+		R.drawable.app_logo_rounded, HostAppType.BLINKIT.type, Media(
 			Media.MEDIA_TYPE_LOTTIE, AnimationData(
 				imageName = if (BaseThemeUtils.isDarkThemeEnabled()) Constants.Login.LOTTIE_NAME_DARK else Constants.Login.LOTTIE_NAME,
 				heightRatio = Constants.Login.LOTTIE_ASPECT_RATIO,
