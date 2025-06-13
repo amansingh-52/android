@@ -5,12 +5,18 @@ on:
     inputs:
       track:
         required: true
-        description: Type of track
-        type: choice
-        default: beta
-        options:
-          - beta
-          - prod
+        description: Release track { prod / beta  }
+        type: string
+
+  workflow_dispatch:
+      inputs:
+        track:
+          description: Type of track
+          type: string
+          default: beta
+          options:
+            - beta
+            - prod
 
 env:
   GITHUB_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
