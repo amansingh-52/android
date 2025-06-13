@@ -28,7 +28,7 @@ class BlinkitNetworkCallback(private val context: Context): NetworkCallback {
 	override fun getAppClient(): String = Constants.Network.APP_CLIENT
 
 	override fun getApiEndpoint(): String =
-		if (HostAppHelper.isLoggingEnabled() && isPreProdEnv()) Constants.Network.API_ENDPOINT_PREPROD
+		if (HostAppHelper.isLoggingEnabled() && (isPreProdEnv() || isShadowPreProdEnv())) Constants.Network.API_ENDPOINT_PREPROD
 		else Constants.Network.API_ENDPOINT
 
 	override fun isBeta(): Boolean = BuildConfig.FLAVOR == AppFlavor.BETA.flavor
@@ -58,12 +58,12 @@ class BlinkitNetworkCallback(private val context: Context): NetworkCallback {
 	override fun getDefaultAppStartPrefetchConfigData(): Map<String, SecondaryConfigResponse.PrefetchConfigData> =
 		buildMap {
 			put(
-				PageConstant.EMPTY_SEARCH, SecondaryConfigResponse.PrefetchConfigData(
-					apiParamsList = listOf(CwConstants.Api.EMPTY_SEARCH_PATH).map {
-						PageCallsHelper.updatePageApiParams(
-							ApiParams(it)
-						)
-					})
+				PageConstant.EMPTY_SEARCH,
+				SecondaryConfigResponse.PrefetchConfigData(apiParamsList = listOf(CwConstants.Api.EMPTY_SEARCH_PATH).map {
+					PageCallsHelper.updatePageApiParams(
+						ApiParams(it)
+					)
+				})
 			)
 		}
 
@@ -73,4 +73,7 @@ class BlinkitNetworkCallback(private val context: Context): NetworkCallback {
 		dynamicAPIHostRepository.getAPIHostDataMap()
 
 	private fun isPreProdEnv(): Boolean = sharedPreferencesManager.getBoolean(Common.PREPROD_CHECKED, false)
+
+	private fun isShadowPreProdEnv(): Boolean =
+		sharedPreferencesManager.getBoolean(Common.SHADOW_PREPROD_CHECKED, false)
 }
