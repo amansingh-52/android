@@ -45,7 +45,7 @@ dependencyResolutionManagement {
 		maven { url = uri("https://jitpack.io") }
 		flatDir {
 			dirs("blinkit/libs")
-			dirs("quick-delivery-sdk/blinkit-commons-kit/libs")
+			dirs("quick-delivery-sdk/commons/libs")
 		}
 		mavenLocal()
 	}
@@ -65,10 +65,11 @@ fun Settings.includeLibs(path: String, prefix: String? = null, vararg libs: Stri
 includeLibs(".", null, "blinkit", "baselineprofile")
 
 includeLibs(
-	"quick-delivery-sdk", null,
-
-	"blinkit-commons-kit", "common-widgetized-ui-kit", "quick-delivery-sdk", "consumer-app-sdk"
+	"quick-delivery-sdk", null, "quick-delivery", "consumer-app"
 )
+includeLibs("quick-delivery-sdk/commons", "commons", "ui")
+includeLibs("quick-delivery-sdk/common-widgetized", "common-widgetized", "ui")
+
 
 include(":analytics:notfier")
 project(":analytics:notfier").projectDir = File(settingsDir, "quick-delivery-sdk/analytics-notifier")

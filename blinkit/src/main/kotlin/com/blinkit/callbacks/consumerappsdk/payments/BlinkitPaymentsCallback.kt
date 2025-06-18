@@ -1,7 +1,7 @@
 package com.blinkit.callbacks.consumerappsdk.payments
 
-import com.blinkit.consumerappsdk.init.callbacks.payments.PaymentsCallback
-import com.grofers.quickdelivery.ui.base.payments.utils.PaymentServiceType
+import com.blinkit.consumerapp.init.callbacks.payments.PaymentsCallback
+import com.blinkit.quickdelivery.ui.base.payments.utils.PaymentServiceType
 
 class BlinkitPaymentsCallback: PaymentsCallback {
 

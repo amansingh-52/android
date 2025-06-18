@@ -10325,7 +10325,7 @@
     <issue
         id="UnusedResources"
         message="The resource `R.layout.layout_prefix_media_text_view` appears to be unused"
-        errorLine1="&lt;com.blinkit.blinkitCommonsKit.ui.customviews.productCard.pricingsection.views.PrefixMediaTextView xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine1="&lt;com.blinkit.commons.ui.ui.customviews.productCard.pricingsection.views.PrefixMediaTextView xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
         errorLine2="^">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/layout/layout_prefix_media_text_view.xml"
@@ -10336,7 +10336,7 @@
     <issue
         id="UnusedResources"
         message="The resource `R.layout.layout_prefix_media_text_view_small` appears to be unused"
-        errorLine1="&lt;com.blinkit.blinkitCommonsKit.ui.customviews.productCard.pricingsection.views.PrefixMediaTextView xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine1="&lt;com.blinkit.commons.ui.ui.customviews.productCard.pricingsection.views.PrefixMediaTextView xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
         errorLine2="^">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/layout/layout_prefix_media_text_view_small.xml"
@@ -12322,7 +12322,7 @@
     <issue
         id="UnusedResources"
         message="The resource `R.layout.view_stub_layout_b_lottie_image_view` appears to be unused"
-        errorLine1="&lt;com.blinkit.blinkitCommonsKit.ui.customviews.bmediaview.BMediaView xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine1="&lt;com.blinkit.commons.ui.ui.customviews.bmediaview.BMediaView xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
         errorLine2="^">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/layout/view_stub_layout_b_lottie_image_view.xml"
@@ -12333,7 +12333,7 @@
     <issue
         id="UnusedResources"
         message="The resource `R.layout.view_stub_layout_shapeable_image_view` appears to be unused"
-        errorLine1="&lt;com.blinkit.blinkitCommonsKit.ui.customviews.BShapeableImageView xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine1="&lt;com.blinkit.commons.ui.ui.customviews.BShapeableImageView xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
         errorLine2="^">
         <location
             file="../quick-delivery-sdk/blinkit-commons-kit/src/main/res/layout/view_stub_layout_shapeable_image_view.xml"

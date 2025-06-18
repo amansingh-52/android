@@ -140,7 +140,7 @@
 -keep class android.media.ExifInterface
 
 # Image cropping
--keep class com.grofers.quickdelivery.common.custom.crop.** { *; }
+-keep class com.blinkit.quickdelivery.common.custom.crop.** { *; }
 
 # Keep Marker and LatLng classes intact as they are used
 # in ObjectAnimator

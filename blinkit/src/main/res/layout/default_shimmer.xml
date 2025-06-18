@@ -8,7 +8,7 @@
 	android:orientation="vertical"
 	tools:background="@color/sushi_black">
 
-	<com.blinkit.blinkitCommonsKit.ui.customviews.BLottieAnimationView
+	<com.blinkit.commons.ui.ui.customviews.BLottieAnimationView
 		android:id="@+id/lottie_view"
 		android:layout_width="0dp"
 		android:layout_height="wrap_content"

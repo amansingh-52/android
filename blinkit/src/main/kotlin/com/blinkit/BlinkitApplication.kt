@@ -2,14 +2,14 @@ package com.blinkit
 
 import android.content.Context
 import com.blinkit.analytics.core.init.interfaces.AnalyticsCallback
-import com.blinkit.blinkitCommonsKit.utils.hostapp.HostAppHelper
-import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
-import com.blinkit.blinkitCommonsKit.utils.hostapp.models.HostAppConstants
+import com.blinkit.commons.ui.utils.hostapp.HostAppHelper
+import com.blinkit.commons.ui.utils.hostapp.constants.HostAppType
+import com.blinkit.commons.ui.utils.hostapp.models.HostAppConstants
 import com.blinkit.callbacks.analytics.BlinkitAnalyticsCallback
 import com.blinkit.callbacks.consumerappsdk.BlinkitConsumerAppSdkCallback
 import com.blinkit.callbacks.monitoring.BlinkitMonitoringCallback
-import com.blinkit.consumerappsdk.BaseConsumerApplication
-import com.blinkit.consumerappsdk.init.ConsumerAppSdkInit
+import com.blinkit.consumerapp.BaseConsumerApplication
+import com.blinkit.consumerapp.init.ConsumerAppSdkInit
 import com.blinkit.monitoring.init.interfaces.MonitoringCallback
 import com.pluto.Pluto
 import com.pluto.plugins.exceptions.PlutoExceptionsPlugin

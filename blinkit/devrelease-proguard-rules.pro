@@ -668,9 +668,9 @@
   *;
 }
 
--keep class com.grofers.analyticsnotifier.** { *; }
--keep public class com.grofers.analyticsnotifier.** { public protected *; }
--keepclasseswithmembers class com.grofers.analyticsnotifier.** { *; }
+-keep class com.blinkit.analyticsnotifier.** { *; }
+-keep public class com.blinkit.analyticsnotifier.** { public protected *; }
+-keepclasseswithmembers class com.blinkit.analyticsnotifier.** { *; }
 
 -keep class com.blinkit.network.NetworkLogger.** { *; }
 -keep public class com.blinkit.network.NetworkLogger { public protected *; }

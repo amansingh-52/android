@@ -1,7 +1,7 @@
 package com.blinkit.callbacks.consumerappsdk.launcher
 
 import com.blinkit.R
-import com.blinkit.consumerappsdk.init.callbacks.launcher.AppLaunchCallback
+import com.blinkit.consumerapp.init.callbacks.launcher.AppLaunchCallback
 import com.blinkit.home.HomeActivity
 
 class BlinkitAppLaunchCallback: AppLaunchCallback {

@@ -1,8 +1,8 @@
 package com.blinkit.callbacks.consumerappsdk.network.repository
 
-import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
+import com.blinkit.commons.ui.network.constants.NetworkConstants
 import com.blinkit.callbacks.consumerappsdk.network.repository.service.DynamicAPIHostService
-import com.blinkit.consumerappsdk.network.dynamicapi.models.DynamicAPIHostData
+import com.blinkit.consumerapp.network.dynamicapi.models.DynamicAPIHostData
 import com.blinkit.network.constants.ClientType
 import com.blinkit.network.repository.NetworkKitRepository
 

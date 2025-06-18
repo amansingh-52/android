@@ -3,7 +3,7 @@ package com.blinkit.callbacks.analytics
 import android.content.Context
 import com.blinkit.BuildConfig
 import com.blinkit.analytics.core.constants.AppType
-import com.blinkit.consumerappsdk.analytics.callbacks.DroidLibsAnalyticsCallback
+import com.blinkit.consumerapp.analytics.callbacks.DroidLibsAnalyticsCallback
 
 class BlinkitAnalyticsCallback(context: Context): DroidLibsAnalyticsCallback(context) {
 
