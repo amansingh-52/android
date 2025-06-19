@@ -341,6 +341,39 @@
 			},
 			{
 				"title": {
+					"text": "FEEDING INDIA"
+				},
+				"items": [
+					{
+						"title": {
+							"text": "Your impact"
+						},
+						"icon": {
+							"code": "ea3a",
+							"font_size": "5"
+						},
+						"click_action": {
+							"type": "blinkit_deeplink",
+							"blinkit_deeplink": {
+								"url": "grofers://layout?widget_layout_id=y25_feeding_india_donation"
+							}
+						}
+					},
+					{
+						"title": {
+							"text": "Get Feeding India receipt"
+						},
+						"click_action": {
+							"type": "open_feeding_india_receipt_bottom_sheet"
+						},
+						"icon": {
+							"code": "e865"
+						}
+					}
+				]
+			},
+			{
+				"title": {
 					"text": "PAYMENTS AND COUPONS"
 				},
 				"items": [
