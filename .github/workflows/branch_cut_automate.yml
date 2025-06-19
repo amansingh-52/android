@@ -28,7 +28,7 @@ jobs:
 
     steps:
       - name: Fail if Github Actor is not in approved list for create_and_merge
-        if: ${{ github.event_name == 'workflow_dispatch' && !contains(fromJson('["gauravaggarwal93", "himanshu24yadav", "gupta-shubham93", "krayong"]'), github.actor) }}
+        if: ${{ github.event_name == 'workflow_dispatch' && !contains(fromJson('["gauravaggarwal93", "himanshu24yadav", "mahendra011", "krayong"]'), github.actor) }}
         run: exit 1
 
   check-validity-automated:
