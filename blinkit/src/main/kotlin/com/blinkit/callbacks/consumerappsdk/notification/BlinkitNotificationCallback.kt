@@ -4,14 +4,14 @@ import android.Manifest
 import android.content.Context
 import com.blinkit.BuildConfig
 import com.blinkit.R
-import com.blinkit.blinkitCommonsKit.utils.enums.NotificationPermissionState
-import com.blinkit.blinkitCommonsKit.utils.permissions.AppPermissionHelper
-import com.blinkit.consumerappsdk.constants.CommonLib.SharedPrefsKeys.APP_LAUNCH_TO_FEED_RENDER_COUNT
-import com.blinkit.blinkitCommonsKit.utils.sharedPreferencesManager
+import com.blinkit.commons.ui.utils.enums.NotificationPermissionState
+import com.blinkit.commons.ui.utils.permissions.AppPermissionHelper
+import com.blinkit.consumerapp.constants.CommonLib.SharedPrefsKeys.APP_LAUNCH_TO_FEED_RENDER_COUNT
+import com.blinkit.commons.ui.utils.sharedPreferencesManager
 import com.blinkit.constants.flavor.AppFlavor
-import com.blinkit.consumerappsdk.init.callbacks.notification.NotificationCallback
-import com.blinkit.consumerappsdk.utils.AppInfoUtils
-import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys
+import com.blinkit.consumerapp.init.callbacks.notification.NotificationCallback
+import com.blinkit.consumerapp.utils.AppInfoUtils
+import com.blinkit.commons.ui.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.features.consumer.ConsumerFeatures
 
 class BlinkitNotificationCallback(private val context: Context): NotificationCallback {

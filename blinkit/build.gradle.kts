@@ -237,10 +237,10 @@ dependencies {
 	implementation(projects.appUpdate.core)
 	implementation(projects.network)
 	implementation(projects.features.consumer)
-	implementation(projects.blinkitCommonsKit)
-	implementation(projects.commonWidgetizedUiKit)
-	implementation(projects.quickDeliverySdk)
-	implementation(projects.consumerAppSdk)
+	implementation(projects.commons.ui)
+	implementation(projects.commonWidgetized.ui)
+	implementation(projects.quickDelivery)
+	implementation(projects.consumerApp)
 
 	// AARs
 	debugImplementation(group = "", name = "networklogger-release", ext = "aar")

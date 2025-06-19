@@ -12,10 +12,10 @@ import com.blinkit.appupdate.playstore.models.PlayStoreAppUpdateUIConfig
 import com.blinkit.appupdate.playstore.models.PlayStoreAppUpdateUIConfig.OptionalUpdateConfig
 import com.blinkit.appupdate.playstore.utils.getUpdateAppVersionCodeIfAvailable
 import com.blinkit.appupdate.playstore.utils.isUpdateAvailable
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateInfoListener
-import com.blinkit.consumerappsdk.inappupdate.models.BlinkitAppUpdateMeta
-import com.blinkit.consumerappsdk.utils.extensions.toHoursFromMillis
+import com.blinkit.commons.ui.base.action.blinkitaction.models.InAppUpdateData
+import com.blinkit.commons.ui.base.action.blinkitaction.models.InAppUpdateInfoListener
+import com.blinkit.consumerapp.inappupdate.models.BlinkitAppUpdateMeta
+import com.blinkit.consumerapp.utils.extensions.toHoursFromMillis
 import com.zomato.ui.atomiclib.utils.getColorFromData
 
 object InAppUpdateUtils {

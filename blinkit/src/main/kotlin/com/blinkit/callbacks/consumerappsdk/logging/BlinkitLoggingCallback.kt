@@ -2,7 +2,7 @@ package com.blinkit.callbacks.consumerappsdk.logging
 
 import com.blinkit.BuildConfig
 import com.blinkit.constants.flavor.AppFlavor
-import com.blinkit.consumerappsdk.init.callbacks.logging.LoggingCallback
+import com.blinkit.consumerapp.init.callbacks.logging.LoggingCallback
 
 class BlinkitLoggingCallback: LoggingCallback {
 

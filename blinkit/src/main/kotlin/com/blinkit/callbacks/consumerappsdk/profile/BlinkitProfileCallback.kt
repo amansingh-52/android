@@ -1,10 +1,10 @@
 package com.blinkit.callbacks.consumerappsdk.profile
 
 import com.blinkit.R
-import com.blinkit.blinkitCommonsKit.ui.data.BColorToken
+import com.blinkit.commons.ui.ui.data.BColorToken
 import com.blinkit.constants.Constants
-import com.blinkit.consumerappsdk.init.callbacks.profile.ProfileCallback
-import com.blinkit.consumerappsdk.ui.screens.login.utils.LoginSignUpUtils
+import com.blinkit.consumerapp.init.callbacks.profile.ProfileCallback
+import com.blinkit.consumerapp.ui.screens.login.utils.LoginSignUpUtils
 import com.zomato.ui.atomiclib.data.BaseColorToken
 
 class BlinkitProfileCallback: ProfileCallback {

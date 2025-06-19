@@ -5,9 +5,9 @@ import android.content.ContentValues
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
-import com.blinkit.blinkitCommonsKit.network.constants.NetworkConstants
-import com.blinkit.blinkitCommonsKit.utils.sharedPreferencesManager
-import com.blinkit.consumerappsdk.constants.CommonLib
+import com.blinkit.commons.ui.network.constants.NetworkConstants
+import com.blinkit.commons.ui.utils.sharedPreferencesManager
+import com.blinkit.consumerapp.constants.CommonLib
 
 private const val GET_USER_DATA = "get_user_data"
 

@@ -2,7 +2,7 @@ package com.blinkit.callbacks.consumerappsdk.location
 
 import com.blinkit.R
 import com.blinkit.constants.Constants
-import com.blinkit.consumerappsdk.init.callbacks.location.LocationCallback
+import com.blinkit.consumerapp.init.callbacks.location.LocationCallback
 
 class BlinkitLocationCallback: LocationCallback {
 

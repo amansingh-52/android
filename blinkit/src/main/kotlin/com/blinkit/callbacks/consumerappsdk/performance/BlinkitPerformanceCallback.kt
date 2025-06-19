@@ -1,16 +1,16 @@
 package com.blinkit.callbacks.consumerappsdk.performance
 
-import com.blinkit.blinkitCommonsKit.base.rv.MaxRecycledSnippetPoolSizeData
-import com.blinkit.blinkitCommonsKit.ui.cache.ViewListCacheHelper.ViewCacheHelperData
-import com.blinkit.blinkitCommonsKit.ui.cache.helpers.CartStripViewCacheHelper
-import com.blinkit.blinkitCommonsKit.ui.cache.helpers.CrystalMapSnippetCacheHelper
-import com.blinkit.blinkitCommonsKit.ui.cache.helpers.HeaderLiteCacheHelper
-import com.blinkit.blinkitCommonsKit.ui.cache.helpers.ProductCardUnboundedV2CacheHelper
-import com.blinkit.blinkitCommonsKit.ui.cache.helpers.PromiseTimeCacheHelper
-import com.blinkit.blinkitCommonsKit.ui.cache.helpers.SearchBarCacheHelper
-import com.blinkit.blinkitCommonsKit.ui.cache.helpers.TopGroupImageSnippetCacheHelper
-import com.blinkit.blinkitCommonsKit.ui.snippets.productCardUnboundedV2.ProductCardUnboundedV2Data
-import com.blinkit.consumerappsdk.init.callbacks.performance.PerformanceCallback
+import com.blinkit.commons.ui.base.rv.MaxRecycledSnippetPoolSizeData
+import com.blinkit.commons.ui.ui.cache.ViewListCacheHelper.ViewCacheHelperData
+import com.blinkit.commons.ui.ui.cache.helpers.CartStripViewCacheHelper
+import com.blinkit.commons.ui.ui.cache.helpers.CrystalMapSnippetCacheHelper
+import com.blinkit.commons.ui.ui.cache.helpers.HeaderLiteCacheHelper
+import com.blinkit.commons.ui.ui.cache.helpers.ProductCardUnboundedV2CacheHelper
+import com.blinkit.commons.ui.ui.cache.helpers.PromiseTimeCacheHelper
+import com.blinkit.commons.ui.ui.cache.helpers.SearchBarCacheHelper
+import com.blinkit.commons.ui.ui.cache.helpers.TopGroupImageSnippetCacheHelper
+import com.blinkit.commons.ui.ui.snippets.productCardUnboundedV2.ProductCardUnboundedV2Data
+import com.blinkit.consumerapp.init.callbacks.performance.PerformanceCallback
 
 class BlinkitPerformanceCallback: PerformanceCallback {
 

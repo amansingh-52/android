@@ -1,7 +1,7 @@
 package com.blinkit.appupdate
 
 import androidx.fragment.app.FragmentActivity
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
+import com.blinkit.commons.ui.base.action.blinkitaction.models.InAppUpdateData
 
 object InAppUpdateUtils {
 

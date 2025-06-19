@@ -3,7 +3,7 @@ package com.blinkit.constants.appicon
 import android.content.ComponentName
 import com.blinkit.BlinkitApplication
 import com.blinkit.constants.Constants
-import com.blinkit.consumerappsdk.appicon.base.AppIcon
+import com.blinkit.consumerapp.appicon.base.AppIcon
 
 enum class BlinkitAppIcon: AppIcon {
 

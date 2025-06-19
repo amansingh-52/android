@@ -12,10 +12,10 @@ import com.blinkit.appupdate.nonplaystore.evaluator.DefaultNonPlayStoreAppUpdate
 import com.blinkit.appupdate.nonplaystore.models.NonPlayStoreAppUpdateUIConfig
 import com.blinkit.appupdate.nonplaystore.models.NonPlayStoreAppUpdateUIConfig.MandatoryUpdateConfig
 import com.blinkit.appupdate.nonplaystore.models.NonPlayStoreAppUpdateUIConfig.OptionalUpdateConfig
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateInfoListener
-import com.blinkit.consumerappsdk.inappupdate.models.BlinkitAppUpdateMeta
-import com.blinkit.consumerappsdk.utils.extensions.toHoursFromMillis
+import com.blinkit.commons.ui.base.action.blinkitaction.models.InAppUpdateData
+import com.blinkit.commons.ui.base.action.blinkitaction.models.InAppUpdateInfoListener
+import com.blinkit.consumerapp.inappupdate.models.BlinkitAppUpdateMeta
+import com.blinkit.consumerapp.utils.extensions.toHoursFromMillis
 import com.zomato.commons.helpers.ResourceUtils
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.ButtonSize
