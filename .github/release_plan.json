@@ -2,15 +2,13 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [],
-		"FEED": [],
+		"FEED": ["Spotlight deals"],
 		"PLP": [],
 		"SLP": [],
 		"PDP": [],
 		"CART": [],
 		"POX": [],
 		"PAAS": [],
-		"OTHER": [
-			"Accessibility fixes"
-		]
+		"OTHER": []
 	}
 }
