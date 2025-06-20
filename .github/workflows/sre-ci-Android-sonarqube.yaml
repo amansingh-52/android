@@ -3,14 +3,17 @@ name: sonarqube
 on:
   push:
     branches:
-      - master
-      - main
-      - preprod
+      - 'master'
+      - 'main'
+      - 'development'
+      - 'preprod*'
   pull_request:
     branches:
-      - master
-      - main
-      - preprod
+      - 'master'
+      - 'main'
+      - 'development'
+      - 'preprod*'
+
 
 env:
   SONAR_TOKEN: ${{ secrets.SONARQUBE_TOKEN }}
