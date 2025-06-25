@@ -11,8 +11,8 @@ import com.blinkit.blinkitCommonsKit.utils.sharedPreferencesManager
 import com.blinkit.constants.flavor.AppFlavor
 import com.blinkit.consumerappsdk.init.callbacks.notification.NotificationCallback
 import com.blinkit.consumerappsdk.utils.AppInfoUtils
-import com.blinkit.consumerappsdk.utils.RemoteConfigUtils
 import com.blinkit.blinkitCommonsKit.base.preferences.constants.Constants.SharedPrefsKeys
+import com.blinkit.features.consumer.ConsumerFeatures
 
 class BlinkitNotificationCallback(private val context: Context): NotificationCallback {
 
@@ -35,7 +35,7 @@ class BlinkitNotificationCallback(private val context: Context): NotificationCal
 				Manifest.permission.POST_NOTIFICATIONS, context
 			) && sharedPreferencesManager.getInt(
 				APP_LAUNCH_TO_FEED_RENDER_COUNT, 0
-			) >= RemoteConfigUtils.getMinAppLaunchCountForNotificationPrompt()
+			) >= ConsumerFeatures.NOTIFICATION.minAppLaunchCountForPermissionPrompt
 		) {
 			return sharedPreferencesManager.getString(
 				SharedPrefsKeys.NOTIFICATION_PERMISSION_STATE,
