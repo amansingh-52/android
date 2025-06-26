@@ -2,13 +2,17 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [],
-		"FEED": ["Spotlight deals"],
+		"FEED": [],
 		"PLP": [],
 		"SLP": [],
 		"PDP": [],
 		"CART": [],
 		"POX": [],
 		"PAAS": [],
-		"OTHER": []
+		"OTHER": [
+			"Accessibility fixes v2",
+			"ButtonView Refactor",
+			"B money Gift Card Claimed"
+		]
 	}
 }
