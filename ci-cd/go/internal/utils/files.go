@@ -6,8 +6,8 @@ import (
 	"regexp"
 )
 
-const kb = 1024
-const mb = 1024 * 1024
+const Kb = 1024
+const Mb = 1024 * 1024
 
 func ListFilesMatchingPattern(rootDir, pattern string) ([]FileInfo, error) {
 	var matchingFiles []FileInfo
@@ -26,7 +26,7 @@ func ListFilesMatchingPattern(rootDir, pattern string) ([]FileInfo, error) {
 			info.Size()
 			matchingFiles = append(matchingFiles, FileInfo{
 				Name: info.Name(),
-				Size: info.Size(),
+				Size: float64(info.Size()),
 				Path: path,
 			})
 		}
@@ -37,12 +37,12 @@ func ListFilesMatchingPattern(rootDir, pattern string) ([]FileInfo, error) {
 	return matchingFiles, err
 }
 
-func ConvertBytesTo(bytes int64, unit Unit) float64 {
+func ConvertBytesTo(bytes float64, unit Unit) float64 {
 	switch unit {
 	case KB:
-		return float64(bytes) / kb
+		return bytes / Kb
 	case MB:
-		return float64(bytes) / mb
+		return bytes / Mb
 	default:
 		return 0
 	}

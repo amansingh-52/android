@@ -1,4 +1,4 @@
-package main
+package build_size
 
 type BuildSize struct {
 	DevRelease    string `json:"dev_release"`
