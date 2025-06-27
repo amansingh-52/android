@@ -17,6 +17,10 @@ on:
       qd_current_branch:
         description: QD Branch Name(Use with Caution)
 
+      skip_apk_size_analysis:
+        type: boolean
+        description: Skip apk size analysis
+
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.inputs.release_type }}
   cancel-in-progress: true
@@ -212,6 +216,31 @@ jobs:
           release_apk_file_name="$(basename ${release_apk_file_path})"
           echo "RELEASE_APK_FILE_NAME=$release_apk_file_name" >> $GITHUB_ENV
 
+      - name: Archive Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Releases
+          path: |
+            blinkit/build/outputs/apk/**/**/*.apk
+            blinkit/build/outputs/bundle/**/*.aab
+
+      - name: Block release if threshold breached
+        if: ${{ github.event.inputs.skip_apk_size_analysis == 'false' }}
+        id: check_threshold
+        uses: ./.github/workflows/build_size.yml
+        with:
+          track: ${{ github.event.inputs.release_type }}
+          operation: 'EVALUATE'
+        secrets: inherit
+
+      - name: Fail if threshold exceeded
+        if: ${{ github.event.inputs.skip_apk_size_analysis == 'false' && steps.check_threshold.outputs.threshold_exceeded == 'true' }}
+        run: |
+          echo "❌ APK size threshold exceeded! Release blocked."
+          echo "Current build size exceeds the allowed threshold."
+          echo "Please review the build size changes before proceeding."
+          exit 1
+
       - name: Get action repository
         uses: actions/checkout@v3
         with:
@@ -332,15 +361,6 @@ jobs:
           event-type: merge-to-master
           repository: grofers/${{ env.SUB_REPOSITORY }}
           client-payload: '{"branch": "${{ env.QD_BRANCH }}"}'
-
-      - name: Archive Build Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: Releases
-          path: |
-            blinkit/build/outputs/apk/**/**/*.apk
-            blinkit/build/outputs/bundle/**/*.aab
-
 
   send-build-details:
 
