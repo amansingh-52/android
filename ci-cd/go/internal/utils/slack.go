@@ -1,15 +1,23 @@
 package utils
 
 import (
-	"constants"
 	"encoding/json"
 	"fmt"
 	"github.com/slack-go/slack"
 	"log"
 	"os"
+	"utils/internal/constants"
 )
 
 const SlackMarkdown = "mrkdwn"
+
+const TagSubTeamTemplate = "<!subteam^%s>"
+
+const (
+	ButtonTypePlainText = "plain_text"
+
+	ButtonStylePrimary = "primary"
+)
 
 func SendSlackMessage(title string, channel constants.ChannelId, blocks []slack.Block, threadTS string) (string, error) {
 	api := slack.New(os.Getenv("SLACK_BOT_TOKEN"))
@@ -49,6 +57,18 @@ func SendSlackMessage(title string, channel constants.ChannelId, blocks []slack.
 	log.Println(fmt.Sprintf("Message sent, ChannelID: %s timestamp: %s", channelID, timestamp))
 
 	return timestamp, nil
+}
+
+func CreatePrimaryButtonActionBlock(buttonText, url string) slack.Block {
+	button := slack.NewButtonBlockElement(
+		"", // actionID (can be empty if using URL)
+		"", // value (optional)
+		slack.NewTextBlockObject(ButtonTypePlainText, buttonText, false, false),
+	)
+	button.URL = url
+	button.Style = ButtonStylePrimary
+
+	return slack.NewActionBlock("", button)
 }
 
 func ChunkTasks(tasks []*slack.OptionBlockObject, size int) [][]*slack.OptionBlockObject {

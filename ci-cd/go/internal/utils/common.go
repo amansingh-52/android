@@ -5,6 +5,8 @@ import (
 	"log"
 	"os"
 	"strconv"
+	"strings"
+	"utils/internal/constants"
 )
 
 func ConvertToString[T any](value T) (string, error) {
@@ -31,4 +33,19 @@ func GetEnv(key string) string {
 	value := os.Getenv(key)
 	log.Printf("Getting variable %s: %s", key, value)
 	return value
+}
+
+func DetermineVariantFromFileName(fileName string) constants.BuildVariant {
+	switch {
+	case strings.Contains(fileName, "dev-debug"):
+		return constants.DevDebug
+	case strings.Contains(fileName, "dev-release"):
+		return constants.DevRelease
+	case strings.Contains(fileName, "normal-release"):
+		return constants.NormalRelease
+	case strings.Contains(fileName, "beta-release"):
+		return constants.BetaRelease
+	default:
+		return ""
+	}
 }

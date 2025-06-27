@@ -1,9 +1,9 @@
 package utils
 
 type FileInfo struct {
-	Name string `json:"name"`
-	Path string `json:"path"`
-	Size int64  `json:"size"`
+	Name string  `json:"name"`
+	Path string  `json:"path"`
+	Size float64 `json:"size"`
 }
 
 type Unit string
