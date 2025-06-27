@@ -407,15 +407,6 @@
 					},
 					{
 						"title": {
-							"text": "Claim Gift card"
-						},
-						"icon": {
-							"code": "e8c4"
-						},
-						"deeplink": "grofers://layout?widget_layout_id=blinkit_money_gift_card_input&source=ProfilePage"
-					},
-					{
-						"title": {
 							"text": "Payment settings"
 						},
 						"icon": {
