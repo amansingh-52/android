@@ -49,5 +49,5 @@ jobs:
           ROOT_DIR: ${{ github.workspace }}
           GOPROXY: "https://proxy.golang.org,direct"
         run: |
-          cd ./ci-cd/go/scripts/build_size
+          cd ./ci-cd/go/cmd/buildsize
           bash $GITHUB_WORKSPACE/.github/setup-go.sh

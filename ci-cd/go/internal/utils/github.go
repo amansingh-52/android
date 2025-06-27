@@ -2,12 +2,14 @@ package utils
 
 import (
 	"bytes"
-	"constants"
 	"encoding/json"
 	"fmt"
 	"io"
 	"log"
 	"net/http"
+	"os"
+	"strings"
+	"utils/internal/constants"
 )
 
 const (
@@ -59,6 +61,30 @@ func UpdateRepoVariable(token, repo string, variableName constants.EnvironmentVa
 	return nil
 }
 
+func SetGitHubOutput(key, value string) error {
+	githubOutput := os.Getenv("GITHUB_OUTPUT")
+	if githubOutput != "" {
+		file, err := os.OpenFile(githubOutput, os.O_APPEND|os.O_WRONLY, 0644)
+		if err != nil {
+			return fmt.Errorf("failed to open GITHUB_OUTPUT file: %w", err)
+		}
+		defer file.Close()
+
+		_, err = file.WriteString(fmt.Sprintf("%s=%s\n", key, value))
+		if err != nil {
+			return fmt.Errorf("failed to write to GITHUB_OUTPUT file: %w", err)
+		}
+	}
+
+	err := os.Setenv(fmt.Sprintf("GITHUB_OUTPUT_%s", strings.ToUpper(key)), value)
+	if err != nil {
+		return fmt.Errorf("failed to set environment variable: %w", err)
+	}
+
+	fmt.Printf("Set GitHub output: %s=%s\n", key, value)
+	return nil
+}
+
 func setGitHubHeaders(req *http.Request, token string) {
 	req.Header.Set("Authorization", "Bearer "+token)
 	req.Header.Set("Accept", "application/vnd.github+json")
@@ -83,7 +109,7 @@ func makeGitHubRequest(token string, method constants.RequestType, url string, b
 
 	if resp.StatusCode != expectedStatus {
 		respBody, _ := io.ReadAll(resp.Body)
-		resp.Body.Close()
+		defer resp.Body.Close()
 		return nil, fmt.Errorf("failed request: %s - %s", resp.Status, string(respBody))
 	}
 
