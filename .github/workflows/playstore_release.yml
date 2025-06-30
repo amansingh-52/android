@@ -67,6 +67,8 @@ jobs:
     outputs:
       release_track: ${{ steps.set-vars.outputs.release_track }}
       playstore_release_track: ${{ steps.set-vars.outputs.playstore_release_track }}
+      branch: ${{ steps.set-vars.outputs.branch }}
+      qd_branch: ${{ steps.set-vars.outputs.qd_branch }}
       is_beta: ${{ steps.set-vars.outputs.is_beta }}
       build_flavor: ${{ steps.set-vars.outputs.build_flavor }}
 
