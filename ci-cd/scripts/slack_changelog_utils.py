@@ -9,8 +9,8 @@ from slack_sdk.web import WebClient
 
 from check_message_validity import is_message_valid
 from constants import PR_TEAM_IDENTIFIER_PATTERN, \
-	JIRA_ID_PATTERN, SLACK_JIRA_ID_URL_PATTERN, \
-	PULL_REQUEST_PATTERN, SLACK_PULL_REQUEST_URL_PATTERN
+    JIRA_ID_PATTERN, SLACK_JIRA_ID_URL_PATTERN, \
+    PULL_REQUEST_PATTERN, SLACK_PULL_REQUEST_URL_PATTERN
 from github_api_utils import get_commits_since_previous_release
 from pr_utils import get_team_identifier_from_pr_title
 from slack_api_utils import get_user_id_from_email
@@ -194,11 +194,11 @@ def send_message(channel, blocks, text="", file_path_globs=None, thread_ts=None,
 
                 if app_download_link:
                     slack_client.chat_postMessage(
-		                channel=channel,
-		                text="Link to download: {0}".format(app_download_link),
-		                title=get_current_version_name(),
-		                thread_ts=response_ts
-	                )
+                        channel=channel,
+                        text="Link to download: {0}".format(app_download_link),
+                        title=get_current_version_name(),
+                        thread_ts=response_ts
+                    )
 
             except SlackApiError as e:
                 print(json.dumps(e.response['error'], indent=4))
@@ -214,6 +214,34 @@ def send_message(channel, blocks, text="", file_path_globs=None, thread_ts=None,
         print(json.dumps(e, indent=4))
         exit(1)
 
+
+def upload_files(file_path_globs, channel, thread_ts=None):
+    slack_client = WebClient(token=environ['SLACK_BOT_TOKEN'], timeout=1000)
+
+    try:
+        file_uploads = []
+
+        for file_path_glob in file_path_globs:
+            files = glob.glob(file_path_glob, recursive=True)
+            for file in files:
+                file_name = ntpath.basename(file)
+                file_uploads.append({
+                    "file": file,
+                    "filename": file_name,
+                    "title": file_name
+                })
+
+        if not file_uploads:
+            print("No files matched the provided patterns.")
+            return
+
+        print("Uploading files:", file_uploads)
+        slack_client.files_upload_v2(file_uploads=file_uploads, channel=channel, thread_ts=thread_ts)
+
+    except SlackApiError as e:
+        print("Slack API Error:", json.dumps(e.response["error"], indent=4))
+    except Exception as e:
+        print("Unexpected Error:", json.dumps(str(e), indent=4))
 
 if __name__ == '__main__':
     REPOSITORY = environ['REPOSITORY']

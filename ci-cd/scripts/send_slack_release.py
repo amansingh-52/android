@@ -204,9 +204,19 @@ def format_message(repository, sub_repository):
     return blocks, changelog
 
 
+
 def post_messages(repository, sub_repository):
-    blocks, changelog = format_message(repository, sub_repository)
-    send_message(channel=ANDROID_RELEASE_CHANNEL_ID, blocks=blocks, text=changelog, file_path_globs=SLACK_FILE_PATH_GLOBS)
+	blocks, changelog = format_message(repository, sub_repository)
+	thread_ts = send_message(
+		channel=ANDROID_RELEASE_CHANNEL_ID,
+		blocks=blocks,
+		text=changelog
+	)
+
+	github_output = os.environ.get('GITHUB_OUTPUT')
+	if github_output:
+		with open(github_output, 'a') as fh:
+			fh.write(f"thread_id={thread_ts}\n")
 
 
 if __name__ == '__main__':
