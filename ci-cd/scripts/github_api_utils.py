@@ -2,7 +2,7 @@ import json
 import mimetypes
 import ntpath
 from json import dumps
-from os import environ
+from os import environ, getenv
 
 import requests
 
@@ -225,6 +225,22 @@ def upload_file(url, file):
 		)
 		if response != '':
 			print('File {0} Uploaded Successfully'.format(ntpath.basename(file)))
+
+def set_github_output(key, value):
+	github_output = getenv("GITHUB_OUTPUT")
+	if github_output:
+		try:
+			with open(github_output, 'a') as file:
+				file.write(f"{key}={value}\n")
+		except IOError as e:
+			raise Exception(f"failed to write to GITHUB_OUTPUT file: {e}")
+
+	try:
+		environ[f"GITHUB_OUTPUT_{key.upper()}"] = value
+	except Exception as e:
+		raise Exception(f"failed to set environment variable: {e}")
+
+	print(f"Set GitHub output: {key}={value}")
 
 
 if __name__ == '__main__':
