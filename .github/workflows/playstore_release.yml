@@ -52,37 +52,47 @@ jobs:
           echo "IS_BETA=$is_beta" >> $GITHUB_ENV
 
       - name: Fail if Github Actor is not in approved list for Prod
-        if: ${{ !contains(fromJson('["godiyalAnkit", "himanshu24yadav", "gupta-shubham93", "gauravaggarwal93"]'), github.triggering_actor) && env.IS_BETA == 'false' }}
+        if: ${{ !contains(fromJson('["godiyalAnkit", "himanshu24yadav", "gauravaggarwal93"]'), github.triggering_actor) && env.IS_BETA == 'false' }}
         run: exit 1
 
       - name: Fail if Github Actor is not in approved list for Beta
-        if: ${{ !contains(fromJson('["godiyalAnkit", "himanshu24yadav", "gupta-shubham93", "gauravaggarwal93", "krayong"]'), github.triggering_actor) && env.IS_BETA == 'true' }}
+        if: ${{ !contains(fromJson('["godiyalAnkit", "himanshu24yadav", "gauravaggarwal93", "krayong"]'), github.triggering_actor) && env.IS_BETA == 'true' }}
         run: exit 1
 
-  build-and-release:
-    name: Build APK and Upload on PlayStore
-
+  pre-release-checks:
+    name: Pre-release Validation
     needs: check-actor
-
     runs-on: blinkit-ci-action-runner-mobile
 
+    outputs:
+      release_track: ${{ steps.set-vars.outputs.release_track }}
+      playstore_release_track: ${{ steps.set-vars.outputs.playstore_release_track }}
+      is_beta: ${{ steps.set-vars.outputs.is_beta }}
+      build_flavor: ${{ steps.set-vars.outputs.build_flavor }}
+
     steps:
-      - name: Set inputs to ENV
+      - name: Set variables and outputs
+        id: set-vars
         run: |
-          if [[ "${{ github.event.inputs.release_type }}" == "beta" ]]; then
+          release_type="${{ github.event.inputs.release_type }}"
+
+          if [[ "$release_type" == "beta" ]]; then
             release_track='beta'
             playstore_release_track='beta'
             branch='beta_release'
             qd_branch='beta_release'
             is_beta='true'
+            build_flavor='Beta'
           else
             release_track='production'
             playstore_release_track='internal'
             branch='release'
             qd_branch='release'
             is_beta='false'
+            build_flavor='Normal'
           fi
 
+          # Override branch if manually specified
           if [[ "${{ github.event.inputs.current_branch }}" != "" ]]; then
             branch=${{ github.event.inputs.current_branch }}
           fi
@@ -92,14 +102,21 @@ jobs:
           fi
 
           echo "PACKAGE_NAME=${{ vars.CONSUMER_APP_PACKAGE_NAME }}" >> $GITHUB_ENV
-
           echo "SERVICE_ACCOUNT_JSON_PATH=${{ vars.SERVICE_ACCOUNT_JSON_PATH }}" >> $GITHUB_ENV
-
           echo "RELEASE_TRACK=$release_track" >> $GITHUB_ENV
           echo "PLAYSTORE_RELEASE_TRACK=$playstore_release_track" >> $GITHUB_ENV
           echo "BRANCH=$branch" >> $GITHUB_ENV
           echo "QD_BRANCH=$qd_branch" >> $GITHUB_ENV
           echo "IS_BETA=$is_beta" >> $GITHUB_ENV
+          echo "BUILD_FLAVOR=$build_flavor" >> $GITHUB_ENV
+
+          # Set outputs
+          echo "release_track=$release_track" >> $GITHUB_OUTPUT
+          echo "playstore_release_track=$playstore_release_track" >> $GITHUB_OUTPUT
+          echo "branch=$branch" >> $GITHUB_OUTPUT
+          echo "qd_branch=$qd_branch" >> $GITHUB_OUTPUT
+          echo "is_beta=$is_beta" >> $GITHUB_OUTPUT
+          echo "build_flavor=$build_flavor" >> $GITHUB_OUTPUT
 
       - uses: actions/checkout@v3
         with:
@@ -167,6 +184,7 @@ jobs:
           ref: v1.0.0
           token: ${{ secrets.GH_ACCESS_TOKEN }}
           path: ./create-json
+
       - name: Create Service Account JSON
         uses: ./create-json
         with:
@@ -176,6 +194,63 @@ jobs:
       - name: Check if release is possible
         run: |
           python ci-cd/scripts/check_playstore_release_validity.py
+
+  release-build:
+    name: Build Release and Deploy to PlayStore
+    needs: pre-release-checks
+    uses: ./.github/workflows/build_reusable_workflow.yml
+    with:
+      build_flavor: ${{ needs.pre-release-checks.outputs.build_flavor }}
+      build_type: "Release"
+      create_aab: true
+      branch: ${{ needs.pre-release-checks.outputs.branch }}
+      qd_branch: ${{ needs.pre-release-checks.outputs.qd_branch }}
+    secrets: inherit
+
+  check-build-size:
+    name: Check Build Size Before Deployment
+    needs: [ pre-release-checks, release-build ]
+    if: ${{ github.event.inputs.skip_apk_size_analysis == 'false' }}
+    uses: ./.github/workflows/build_size.yml
+    with:
+      track: ${{ github.event.inputs.release_type }}
+      operation: 'EVALUATE'
+    secrets: inherit
+
+  deploy-to-playstore:
+    name: Deploy to PlayStore and Send Notification
+    needs: [ pre-release-checks, release-build, check-build-size ]
+    if: needs.check-build-size.outputs.threshold_exceeded != 'true'
+    runs-on: blinkit-ci-action-runner-mobile
+
+    outputs:
+      thread_id: ${{ steps.slack_release.outputs.thread_id }}
+
+    env:
+      PACKAGE_NAME: ${{ vars.CONSUMER_APP_PACKAGE_NAME }}
+      SERVICE_ACCOUNT_JSON_PATH: ${{ vars.SERVICE_ACCOUNT_JSON_PATH }}
+      RELEASE_TRACK: ${{ needs.pre-release-checks.outputs.release_track }}
+      PLAYSTORE_RELEASE_TRACK: ${{ needs.pre-release-checks.outputs.playstore_release_track }}
+      BRANCH: ${{ needs.pre-release-checks.outputs.branch }}
+      QD_BRANCH: ${{ needs.pre-release-checks.outputs.qd_branch }}
+      IS_BETA: ${{ needs.pre-release-checks.outputs.is_beta }}
+
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          ref: ${{ env.BRANCH }}
+          fetch-depth: 0
+
+      - name: Setup python
+        uses: actions/setup-python@v3
+        with:
+          python-version: '3.9'
+
+      - name: Setup pip
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ci-cd/py_requirements.txt
 
       - name: Set up environment
         run: |
@@ -187,61 +262,41 @@ jobs:
 
           python ci-cd/scripts/gradle_utils.py
 
-      - name: Copy CI gradle.properties
-        run: mkdir -p ~/.gradle ; cp ci-cd/gradle.properties ~/.gradle/gradle.properties
-
-      - name: Build Releases with Gradle
-        env:
-          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
-        run: |
-          echo $RELEASE_SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
-
-          if $IS_BETA; then
-            ./gradlew blinkit:assembleBetaRelease blinkit:bundleBetaRelease
-          else
-            ./gradlew blinkit:assembleNormalRelease blinkit:bundleNormalRelease
-          fi
+      - name: Download release build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: Builds-${{ needs.pre-release-checks.outputs.build_flavor }}-Release
+          path: ./build-artifacts
 
       - name: Add APK meta to Env
         run: |
-          release_aab_file_path="$(find */build/outputs/bundle/* -type f -name "*.aab")"
+          release_aab_file_path="$(find ./build-artifacts -type f -name "*.aab")"
           echo "RELEASE_AAB_FILE_PATH=$release_aab_file_path" >> $GITHUB_ENV
 
           release_aab_file_name="$(basename ${release_aab_file_path})"
           echo "RELEASE_AAB_FILE_NAME=$release_aab_file_name" >> $GITHUB_ENV
 
-          release_apk_file_path="$(find */build/outputs/apk/*/release -type f -name "*.apk")"
+          release_apk_file_path="$(find ./build-artifacts -type f -name "*.apk")"
           echo "RELEASE_APK_FILE_PATH=$release_apk_file_path" >> $GITHUB_ENV
 
           release_apk_file_name="$(basename ${release_apk_file_path})"
           echo "RELEASE_APK_FILE_NAME=$release_apk_file_name" >> $GITHUB_ENV
 
-      - name: Archive Build Artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: Releases
-          path: |
-            blinkit/build/outputs/apk/**/**/*.apk
-            blinkit/build/outputs/bundle/**/*.aab
-
-      - name: Block release if threshold breached
-        if: ${{ github.event.inputs.skip_apk_size_analysis == 'false' }}
-        id: check_threshold
-        uses: ./.github/workflows/build_size.yml
-        with:
-          track: ${{ github.event.inputs.release_type }}
-          operation: 'EVALUATE'
-        secrets: inherit
-
-      - name: Fail if threshold exceeded
-        if: ${{ github.event.inputs.skip_apk_size_analysis == 'false' && steps.check_threshold.outputs.threshold_exceeded == 'true' }}
-        run: |
-          echo "❌ APK size threshold exceeded! Release blocked."
-          echo "Current build size exceeds the allowed threshold."
-          echo "Please review the build size changes before proceeding."
-          exit 1
-
       - name: Get action repository
+        uses: actions/checkout@v3
+        with:
+          repository: grofers/create-json
+          ref: v1.0.0
+          token: ${{ secrets.GH_ACCESS_TOKEN }}
+          path: ./create-json
+
+      - name: Create Service Account JSON
+        uses: ./create-json
+        with:
+          name: ${{ env.SERVICE_ACCOUNT_JSON_PATH }}
+          json: ${{ secrets.SERVICE_ACCOUNT_JSON }}
+
+      - name: Get action repository for PlayStore upload
         uses: actions/checkout@v3
         with:
           repository: grofers/upload-google-play
@@ -271,13 +326,8 @@ jobs:
           track: ${{ env.PLAYSTORE_RELEASE_TRACK }}
           whatsNewDirectory: ./.github/releasenotes/
 
-      - name: Build Others with Gradle
-        continue-on-error: true
-        run: |
-          ./gradlew blinkit:assembleDevRelease
-          ./gradlew blinkit:assembleDevDebug
-
-      - name: Send Slack Updates
+      - name: Send Slack Updates for Release
+        id: slack_release
         env:
           SLACK_BOT_TOKEN: ${{ secrets.CI_JENKINS_SLACK_TOKEN }}
         run: |
@@ -353,6 +403,7 @@ jobs:
           ref: v1.0.0
           token: ${{ secrets.GH_ACCESS_TOKEN }}
           path: ./repository-dispatch
+
       - name: Dispatch merge release to master to sub repositories
         if: ${{ env.IS_BETA == 'false' && env.QD_BRANCH != 'master' }}
         uses: ./repository-dispatch
@@ -362,11 +413,108 @@ jobs:
           repository: grofers/${{ env.SUB_REPOSITORY }}
           client-payload: '{"branch": "${{ env.QD_BRANCH }}"}'
 
-  send-build-details:
+  build-dev-release:
+    name: Build Dev Release
+    needs: pre-release-checks
+    uses: ./.github/workflows/build_reusable_workflow.yml
+    with:
+      build_flavor: "Dev"
+      build_type: "Release"
+      create_aab: false
+      branch: ${{ needs.pre-release-checks.outputs.branch }}
+      qd_branch: ${{ needs.pre-release-checks.outputs.qd_branch }}
+    secrets: inherit
 
+  build-dev-debug:
+    name: Build Dev Debug
+    needs: pre-release-checks
+    uses: ./.github/workflows/build_reusable_workflow.yml
+    with:
+      build_flavor: "Dev"
+      build_type: "Debug"
+      create_aab: false
+      branch: ${{ needs.pre-release-checks.outputs.branch }}
+      qd_branch: ${{ needs.pre-release-checks.outputs.qd_branch }}
+    secrets: inherit
+
+  build-size-exceeded-notification:
+    name: Notify Build Size Threshold Exceeded
+    needs: [ pre-release-checks, check-build-size ]
+    if: needs.check-build-size.outputs.threshold_exceeded == 'true'
+    runs-on: blinkit-ci-action-runner-default
+
+    env:
+      IS_BETA: ${{ needs.pre-release-checks.outputs.is_beta }}
+      BRANCH: ${{ needs.pre-release-checks.outputs.branch }}
+
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          ref: ${{ env.BRANCH }}
+          fetch-depth: 0
+
+      - name: Setup python
+        uses: actions/setup-python@v3
+        with:
+          python-version: '3.9'
+
+      - name: Setup pip
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ci-cd/py_requirements.txt
+
+      - name: Send Build Size Exceeded Notification
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.CI_JENKINS_SLACK_TOKEN }}
+        run: |
+          echo "Build size threshold exceeded. Deployment cancelled."
+          # You can add a script here to send Slack notification about threshold exceeded
+          # python ci-cd/scripts/send_slack_threshold_exceeded.py
+
+  send-final-notification:
+    name: Send Final Build Notification
+    needs: [ pre-release-checks, deploy-to-playstore, build-dev-release, build-dev-debug ]
+    if: always() && needs.deploy-to-playstore.result == 'success'
+    runs-on: blinkit-ci-action-runner-default
+
+    env:
+      IS_BETA: ${{ needs.pre-release-checks.outputs.is_beta }}
+      BRANCH: ${{ needs.pre-release-checks.outputs.branch }}
+
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          ref: ${{ env.BRANCH }}
+          fetch-depth: 0
+
+      - name: Setup python
+        uses: actions/setup-python@v3
+        with:
+          python-version: '3.9'
+
+      - name: Setup pip
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ci-cd/py_requirements.txt
+
+      - name: Download all build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: ./all-artifacts
+
+      - name: Send Final Slack Notification
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.CI_JENKINS_SLACK_TOKEN }}
+          THREAD_ID: ${{ needs.deploy-to-playstore.outputs.thread_id }}
+        run: |
+          echo "All builds completed. Sending final notification..."
+          python ci-cd/scripts/send_slack_builds.py
+
+  send-build-details:
     name: Send Build Details
-    if: ${{ !cancelled() }}
-    needs: build-and-release
+    needs: [ pre-release-checks, deploy-to-playstore, build-dev-release, build-dev-debug ]
     uses: ./.github/workflows/build_size.yml
     with:
       track: ${{ github.event.inputs.release_type }}
