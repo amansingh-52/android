@@ -7,11 +7,15 @@ on:
         required: true
         description: Release track { prod / beta / lit }
         type: string
-
       operation:
         required: true
         description: Operation to perform { SEND_MESSAGE / UPDATE_VARIABLE / EVALUATE }
         type: string
+
+    outputs:
+      threshold_exceeded:
+        description: "Whether build size threshold was exceeded"
+        value: ${{ jobs.build-size.outputs.threshold_exceeded }}
 
 env:
   GITHUB_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
@@ -19,10 +23,11 @@ env:
   SUB_REPOSITORY: ${{ vars.SUB_REPOSITORY }}
   SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
 
-
 jobs:
   build-size:
     runs-on: blinkit-ci-action-runner-default
+    outputs:
+      threshold_exceeded: ${{ steps.buildsize.outputs.threshold_exceeded }}
 
     steps:
       - uses: actions/checkout@v3
@@ -34,13 +39,13 @@ jobs:
         with:
           path: archives
 
-
       - name: Set up Go
         uses: actions/setup-go@v4
         with:
           go-version: '1.19.3'
 
       - name: Run build size
+        id: buildsize
         env:
           SLACK_BOT_TOKEN: ${{ secrets.CI_JENKINS_SLACK_TOKEN }}
           OPERATION: ${{ inputs.operation }}
