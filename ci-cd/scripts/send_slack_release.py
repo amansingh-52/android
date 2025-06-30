@@ -2,8 +2,8 @@ import json
 from os import environ
 
 from constants import SLACK_TEAM_IDENTIFIER_MAPPING, ANDROID_RELEASE_CHANNEL_ID, \
-	PLAY_CONSOLE_PROD_LINK, PLAY_CONSOLE_BETA_LINK, AIRPORT_PROD_LINK, AIRPORT_BETA_LINK, SLACK_FILE_PATH_GLOBS
-from github_api_utils import get_commits_since_previous_release
+	PLAY_CONSOLE_PROD_LINK, PLAY_CONSOLE_BETA_LINK, AIRPORT_PROD_LINK, AIRPORT_BETA_LINK
+from github_api_utils import get_commits_since_previous_release, set_github_output
 from gradle_utils import get_current_version_name, get_current_version_name_with_v
 from is_prerelease import is_prerelease
 from slack_changelog_utils import get_slack_changelog, send_message, merge_slack_changelogs
@@ -213,10 +213,7 @@ def post_messages(repository, sub_repository):
 		text=changelog
 	)
 
-	github_output = os.environ.get('GITHUB_OUTPUT')
-	if github_output:
-		with open(github_output, 'a') as fh:
-			fh.write(f"thread_id={thread_ts}\n")
+	set_github_output("THREAD_ID", thread_ts)
 
 
 if __name__ == '__main__':
