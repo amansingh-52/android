@@ -2,13 +2,13 @@ package com.blinkit.callbacks.consumerappsdk.login
 
 import com.blinkit.BuildConfig
 import com.blinkit.R
-import com.blinkit.blinkitCommonsKit.utils.hostapp.constants.HostAppType
+import com.blinkit.commons.ui.utils.hostapp.constants.HostAppType
 import com.blinkit.constants.Constants
 import com.blinkit.constants.flavor.AppFlavor
-import com.blinkit.consumerappsdk.init.callbacks.login.LoginCallback
-import com.blinkit.consumerappsdk.init.callbacks.login.LoginCallback.LoginUIConfig
-import com.blinkit.consumerappsdk.init.callbacks.login.LoginCallback.LoginVersion
-import com.blinkit.consumerappsdk.init.callbacks.login.LoginCallback.ZomatoLoginConfig
+import com.blinkit.consumerapp.init.callbacks.login.LoginCallback
+import com.blinkit.consumerapp.init.callbacks.login.LoginCallback.LoginUIConfig
+import com.blinkit.consumerapp.init.callbacks.login.LoginCallback.LoginVersion
+import com.blinkit.consumerapp.init.callbacks.login.LoginCallback.ZomatoLoginConfig
 import com.zomato.ui.atomiclib.data.image.AnimationData
 import com.zomato.ui.atomiclib.utils.BaseThemeUtils
 import com.zomato.ui.lib.data.media.Media

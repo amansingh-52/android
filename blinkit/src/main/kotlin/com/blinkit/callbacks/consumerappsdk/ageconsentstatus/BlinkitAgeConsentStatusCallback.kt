@@ -2,7 +2,7 @@ package com.blinkit.callbacks.consumerappsdk.ageconsentstatus
 
 import com.blinkit.BuildConfig
 import com.blinkit.constants.flavor.AppFlavor
-import com.blinkit.consumerappsdk.init.callbacks.ageconsentstatus.AgeConsentStatusCallback
+import com.blinkit.consumerapp.init.callbacks.ageconsentstatus.AgeConsentStatusCallback
 
 class BlinkitAgeConsentStatusCallback: AgeConsentStatusCallback {
 

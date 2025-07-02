@@ -1,7 +1,7 @@
 package com.blinkit.callbacks.consumerappsdk.deleteaccount
 
 import com.blinkit.constants.Constants
-import com.blinkit.consumerappsdk.init.callbacks.deleteaccount.DeleteAccountCallback
+import com.blinkit.consumerapp.init.callbacks.deleteaccount.DeleteAccountCallback
 
 class BlinkitDeleteAccountCallback: DeleteAccountCallback {
 

@@ -1,9 +1,9 @@
 package com.blinkit.callbacks.consumerappsdk.crystal
 
 import com.blinkit.R
-import com.blinkit.blinkitCommonsKit.ui.snippets.watermark.WatermarkSnippetData
+import com.blinkit.commons.ui.ui.snippets.watermark.WatermarkSnippetData
 import com.blinkit.constants.Constants
-import com.blinkit.consumerappsdk.init.callbacks.crystal.CrystalCallback
+import com.blinkit.consumerapp.init.callbacks.crystal.CrystalCallback
 import com.zomato.sushilib.annotations.ColorName
 import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.data.BucketData

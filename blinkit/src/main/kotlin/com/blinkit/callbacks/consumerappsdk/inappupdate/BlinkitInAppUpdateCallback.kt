@@ -2,8 +2,8 @@ package com.blinkit.callbacks.consumerappsdk.inappupdate
 
 import androidx.fragment.app.FragmentActivity
 import com.blinkit.appupdate.InAppUpdateUtils
-import com.blinkit.blinkitCommonsKit.base.action.blinkitaction.models.InAppUpdateData
-import com.blinkit.consumerappsdk.init.callbacks.inappupdate.InAppUpdateCallback
+import com.blinkit.commons.ui.base.action.blinkitaction.models.InAppUpdateData
+import com.blinkit.consumerapp.init.callbacks.inappupdate.InAppUpdateCallback
 
 class BlinkitInAppUpdateCallback: InAppUpdateCallback {
 
