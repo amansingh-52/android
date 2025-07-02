@@ -96,6 +96,7 @@
 				<data android:pathPrefix="/cn/"/>
 				<data android:pathPrefix="/dc/"/>
 				<data android:pathPrefix="/mobile/"/>
+				<data android:pathPrefix="/le/"/>
 			</intent-filter>
 
 			<!-- Appsflyer App Links -->
