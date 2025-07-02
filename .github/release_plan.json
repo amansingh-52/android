@@ -1,17 +1,23 @@
 {
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
-		"PF": [],
-		"FEED": [],
+		"PF": [
+			"LE weblink support",
+			"Dynamic shared element transition removal"
+		],
+		"FEED": [
+			"Dynamic sizing of shop by store"
+		],
 		"PLP": [],
 		"SLP": [],
 		"PDP": [],
 		"CART": [],
-		"POX": [],
+		"POX": [
+			"Edit Address V2"
+		],
 		"PAAS": [],
 		"OTHER": [
-			"Accessibility fixes v2",
-			"ButtonView Refactor",
+			"VVnT Accessibility fixes",
 			"B money Gift Card Claimed"
 		]
 	}
