@@ -2,12 +2,12 @@ package com.blinkit
 
 import android.content.Context
 import com.blinkit.analytics.core.init.interfaces.AnalyticsCallback
-import com.blinkit.commons.ui.utils.hostapp.HostAppHelper
-import com.blinkit.commons.ui.utils.hostapp.constants.HostAppType
-import com.blinkit.commons.ui.utils.hostapp.models.HostAppConstants
+import com.blinkit.commons.core.utils.hostapp.HostAppHelper
+import com.blinkit.commons.core.utils.hostapp.models.HostAppConstants
 import com.blinkit.callbacks.analytics.BlinkitAnalyticsCallback
 import com.blinkit.callbacks.consumerappsdk.BlinkitConsumerAppSdkCallback
 import com.blinkit.callbacks.monitoring.BlinkitMonitoringCallback
+import com.blinkit.commons.core.utils.hostapp.constants.HostAppType.BLINKIT
 import com.blinkit.consumerapp.BaseConsumerApplication
 import com.blinkit.consumerapp.init.ConsumerAppSdkInit
 import com.blinkit.monitoring.init.interfaces.MonitoringCallback
@@ -31,7 +31,7 @@ class BlinkitApplication: BaseConsumerApplication() {
 	override fun getAnalyticsCallback(context: Context): AnalyticsCallback = BlinkitAnalyticsCallback(context)
 
 	override fun getHostAppConstants(): HostAppConstants = HostAppConstants(
-		HostAppType.BLINKIT,
+		BLINKIT,
 		BuildConfig.FLAVOR,
 		BuildConfig.VERSION_NAME,
 		BuildConfig.VERSION_CODE,

@@ -237,8 +237,16 @@ dependencies {
 	implementation(projects.appUpdate.core)
 	implementation(projects.network)
 	implementation(projects.features.consumer)
+
+
+	implementation(projects.blink.elements.core)
+	implementation(projects.commons.core)
+	implementation(projects.commonWidgetized.core)
+
+	implementation(projects.blink.elements.ui)
 	implementation(projects.commons.ui)
 	implementation(projects.commonWidgetized.ui)
+
 	implementation(projects.quickDelivery)
 	implementation(projects.consumerApp)
 

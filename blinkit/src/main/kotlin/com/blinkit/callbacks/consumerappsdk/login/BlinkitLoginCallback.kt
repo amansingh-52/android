@@ -2,7 +2,7 @@ package com.blinkit.callbacks.consumerappsdk.login
 
 import com.blinkit.BuildConfig
 import com.blinkit.R
-import com.blinkit.commons.ui.utils.hostapp.constants.HostAppType
+import com.blinkit.commons.core.utils.hostapp.constants.HostAppType
 import com.blinkit.constants.Constants
 import com.blinkit.constants.flavor.AppFlavor
 import com.blinkit.consumerapp.init.callbacks.login.LoginCallback

@@ -3,7 +3,7 @@ package com.blinkit.callbacks.consumerappsdk.analytics
 import com.blinkit.analytics.consumer.constants.Destination
 import com.blinkit.analytics.consumer.models.config.AnalyticsConfig
 import com.blinkit.analytics.core.jumbo.constants.JumboTable
-import com.blinkit.commons.ui.analytics.constants.AnalyticsEvent
+import com.blinkit.commons.core.analytics.constants.AnalyticsEvent
 import com.blinkit.constants.Constants
 import com.blinkit.consumerapp.init.callbacks.analytics.AnalyticsCallback
 
