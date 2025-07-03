@@ -1,7 +1,7 @@
 package com.blinkit.callbacks.consumerappsdk.profile
 
 import com.blinkit.R
-import com.blinkit.commons.ui.ui.data.BColorToken
+import com.blinkit.commons.core.colortokens.BColorToken
 import com.blinkit.constants.Constants
 import com.blinkit.consumerapp.init.callbacks.profile.ProfileCallback
 import com.blinkit.consumerapp.ui.screens.login.utils.LoginSignUpUtils
