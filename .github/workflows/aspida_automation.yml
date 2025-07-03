@@ -3,9 +3,11 @@ name: Aspida Testing
 on:
   push:
     branches:
-      - master
       - release
       - beta_release
+    paths-ignore:
+      - '.github/workflows/**'
+      - '**/**.kts'
   workflow_dispatch:
 
 env:
