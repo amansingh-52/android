@@ -2857,12 +2857,12 @@
 									"text": "Save & Proceed",
 									"color": {
 										"theme_bucket": {
-											"token": "button.primary.label"
+											"token": "color.button.primary.label"
 										}
 									},
 									"bg_color": {
 										"theme_bucket": {
-											"token": "button.primary.background"
+											"token": "color.button.primary.background"
 										}
 									},
 									"font": {
