@@ -2,7 +2,7 @@ package com.blinkit.callbacks.consumerappsdk.loader
 
 import com.blinkit.R
 import com.blinkit.constants.Constants
-import com.blinkit.consumerappsdk.init.callbacks.loader.LoaderCallback
+import com.blinkit.consumerapp.init.callbacks.loader.LoaderCallback
 
 class BlinkitLoaderCallback: LoaderCallback {
 

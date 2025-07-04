@@ -1,7 +1,7 @@
 package com.blinkit.callbacks.consumerappsdk.network.repository.service
 
 import com.blinkit.constants.Constants
-import com.blinkit.consumerappsdk.network.dynamicapi.models.DynamicAPIHostData
+import com.blinkit.consumerapp.network.dynamicapi.models.DynamicAPIHostData
 import retrofit2.http.GET
 
 interface DynamicAPIHostService {

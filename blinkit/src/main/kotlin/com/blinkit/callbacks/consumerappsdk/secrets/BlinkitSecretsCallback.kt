@@ -3,7 +3,7 @@ package com.blinkit.callbacks.consumerappsdk.secrets
 import android.content.Context
 import com.blinkit.BuildConfig
 import com.blinkit.R
-import com.blinkit.consumerappsdk.init.callbacks.secrets.SecretsCallback
+import com.blinkit.consumerapp.init.callbacks.secrets.SecretsCallback
 
 class BlinkitSecretsCallback(private val context: Context): SecretsCallback {
 

@@ -1,8 +1,8 @@
 package com.blinkit.callbacks.consumerappsdk.search
 
 import com.blinkit.R
-import com.blinkit.blinkitCommonsKit.ui.data.BColorToken
-import com.blinkit.consumerappsdk.init.callbacks.search.SearchCallback
+import com.blinkit.commons.ui.ui.data.BColorToken
+import com.blinkit.consumerapp.init.callbacks.search.SearchCallback
 import com.zomato.ui.atomiclib.data.BaseColorToken
 
 class BlinkitSearchCallback: SearchCallback {

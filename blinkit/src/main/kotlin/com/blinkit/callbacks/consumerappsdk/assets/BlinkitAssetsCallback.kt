@@ -1,7 +1,7 @@
 package com.blinkit.callbacks.consumerappsdk.assets
 
 import com.blinkit.R
-import com.blinkit.consumerappsdk.init.callbacks.assets.AssetsCallback
+import com.blinkit.consumerapp.init.callbacks.assets.AssetsCallback
 
 class BlinkitAssetsCallback: AssetsCallback {
 
