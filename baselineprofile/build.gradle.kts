@@ -1,20 +1,16 @@
-
-@Suppress("DSL_SCOPE_VIOLATION") plugins {
-	alias(libs.plugins.android.test)
-
-	alias(libs.plugins.jetbrains.kotlin.android)
-
-	alias(libs.plugins.androidx.baseline.profile)
+plugins {
+	alias(pluginlibs.plugins.blinkit.baseline.profile.producer)
 }
 
 android {
 	namespace = "com.blinkit.baselineprofile"
+
 	targetProjectPath = ":${projects.blinkit.name}"
 
 	@Suppress("UnstableApiUsage") defaultConfig {
 		testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "LOW-BATTERY,EMULATOR"
-		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 		testInstrumentationRunnerArguments["useTestStorageService"] = "true"
+
 		experimentalProperties["android.experimental.self-instrumenting"] = true
 	}
 
@@ -26,9 +22,9 @@ android {
 		}
 	}
 
-	testOptions {
+	@Suppress("UnstableApiUsage") testOptions {
 		animationsDisabled = true
-		managedDevices {
+		@Suppress("UnstableApiUsage") managedDevices {
 			localDevices {
 				create("pixel6Api33") {
 					device = "Pixel 6"
@@ -58,9 +54,6 @@ baselineProfile {
 }
 
 dependencies {
-	// Dependency Management
-	implementation(platform(projects.dependencyManagement))
-
 	// Testing
 	implementation("androidx.test.ext:junit")
 	implementation("androidx.test.espresso:espresso-core")

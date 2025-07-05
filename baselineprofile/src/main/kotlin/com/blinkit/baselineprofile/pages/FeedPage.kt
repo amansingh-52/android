@@ -20,7 +20,7 @@ import org.junit.Assert
  */
 fun MacrobenchmarkScope.scrollFeedPage() {
 	Log.d(LOG_TAG, "scrollFeedPage called")
-	val isBottomSheetPresent = waitAndFind(BOTTOM_SHEET_RES_ID,5)
+	val isBottomSheetPresent = waitAndFind(BOTTOM_SHEET_RES_ID, 5)
 	if (isBottomSheetPresent) {
 		device.findObject(By.res(packageName, OUTER_ICON_RES_ID)).click()
 	}
@@ -34,12 +34,12 @@ fun MacrobenchmarkScope.scrollFeedPage() {
 
 fun MacrobenchmarkScope.assertIfFeedShown() {
 	Log.d("BASELINE_PROFILE)", "assertIfFeedShown")
-	//check if feed on CW page is loaded or not
+	// check if feed on CW page is loaded or not
 	val isFeedLoaded = waitAndFind(CW_RECYCLER_RES_ID)
 	Assert.assertTrue("CW not launched", isFeedLoaded)
 }
 
-fun MacrobenchmarkScope.selectLocationIfLocationChooserDialogVisible(){
+fun MacrobenchmarkScope.selectLocationIfLocationChooserDialogVisible() {
 	Log.d("BASELINE_PROFILE)", "selectLocationIfLocationChooserDialogVisible called")
 
 	val enableDeviceLocationPopup = device.findObject(By.text("Select location manually"))
@@ -48,9 +48,9 @@ fun MacrobenchmarkScope.selectLocationIfLocationChooserDialogVisible(){
 		device.waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS)
 		Log.d("BASELINE_PROFILE)", "Enable location button is clicked")
 	}
-	val locationChooserDialog = device.findObject(By.res(packageName,"rvSearchAddress"))
+	val locationChooserDialog = device.findObject(By.res(packageName, "rvSearchAddress"))
 
-	if (locationChooserDialog!=null) {
+	if (locationChooserDialog != null) {
 		Log.d("BASELINE_PROFILE)", "LocationChooserDialog is visible")
 		clickOnLocationTile("Zomato corporate office")
 		Log.d("BASELINE_PROFILE)", "Enable location button is clicked")

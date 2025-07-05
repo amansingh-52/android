@@ -1,0 +1,189 @@
+name: PR Required Checks
+
+on:
+  pull_request:
+    branches:
+      - master
+      - release
+      - beta_release
+      - beta_dev
+    types: [ opened, edited, synchronize, reopened ]
+    paths-ignore:
+      - '**/reports/**'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: write-all
+
+env:
+  GITHUB_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
+  SUB_REPOSITORY: ${{ vars.SUB_REPOSITORY }}
+  SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
+
+jobs:
+  build-and-test:
+    name: Build & Test
+
+    runs-on: blinkit-ci-action-runner-mobile
+
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          ref: ${{ github.head_ref }}
+
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          repository: grofers/${{ env.SUB_REPOSITORY }}
+          ref: ${{ github.head_ref }}
+          path: ${{ env.SUB_REPOSITORY_NAME }}
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Update Submodules
+        run: |
+          git submodule set-branch -b ${{ github.head_ref }} ${{ env.SUB_REPOSITORY_NAME }}
+          git submodule sync
+          git submodule update --init --recursive --remote
+
+      - name: Assemble
+        run: ./gradlew assembleNormalDebug
+
+      - name: Unit Test
+        run: ./gradlew testNormalDebugUnitTest
+
+      - name: Android Test
+        run: ./gradlew assembleAndroidTest
+
+  android-lint:
+    name: Android Lint
+
+    runs-on: blinkit-ci-action-runner-mobile
+
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          ref: ${{ github.head_ref }}
+
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          repository: grofers/${{ env.SUB_REPOSITORY }}
+          ref: ${{ github.head_ref }}
+          path: ${{ env.SUB_REPOSITORY_NAME }}
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Update Submodules
+        run: |
+          git submodule set-branch -b ${{ github.head_ref }} ${{ env.SUB_REPOSITORY_NAME }}
+          git submodule sync
+          git submodule update --init --recursive --remote
+
+      - name: Android Lint
+        run: |
+          ./gradlew lintDebug
+          ./gradlew lintNormalDebug
+
+      - name: Merge Android Lint Reports
+        if: success() || failure()
+        run: ./gradlew androidLintMergeReports
+
+      - name: Upload Android Lint Results
+        uses: github/codeql-action/upload-sarif@v3
+        if: success() || failure()
+        with:
+          sarif_file: build/droid-reports/android-lint/result.sarif.json
+          category: android-lint
+
+      - name: Archive Android Lint Result
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android Lint Result
+          path: build/droid-reports/android-lint/
+
+  ktlint-detekt:
+    name: KtLint & Detekt
+
+    runs-on: blinkit-ci-action-runner-mobile
+
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          ref: ${{ github.head_ref }}
+
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          repository: grofers/${{ env.SUB_REPOSITORY }}
+          ref: ${{ github.head_ref }}
+          path: ${{ env.SUB_REPOSITORY_NAME }}
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Update Submodules
+        run: |
+          git submodule set-branch -b ${{ github.head_ref }} ${{ env.SUB_REPOSITORY_NAME }}
+          git submodule sync
+          git submodule update --init --recursive --remote
+
+      - name: KtLint
+        if: success() || failure()
+        run: ./gradlew --no-configuration-cache setUserHome ktlintCheck --continue
+
+      - name: Merge KtLint Reports
+        if: success() || failure()
+        run: ./gradlew ktlintMergeReports
+
+      - name: Upload KtLint Results
+        uses: github/codeql-action/upload-sarif@v3
+        if: success() || failure()
+        with:
+          sarif_file: build/droid-reports/ktlint/result.sarif.json
+          category: ktlint
+
+      - name: Detekt
+        if: success() || failure()
+        run: ./gradlew detektMain
+
+      - name: Merge Detekt Reports
+        if: success() || failure()
+        run: ./gradlew detektMergeReports
+
+      - name: Upload Detekt Results
+        uses: github/codeql-action/upload-sarif@v3
+        if: success() || failure()
+        with:
+          sarif_file: build/droid-reports/detekt/result.sarif.json
+          category: detekt
+
+      - name: Archive KtLint Result
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: KtLint Result
+          path: build/droid-reports/ktlint/
+
+      - name: Archive Detekt Result
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Detekt Result
+          path: build/droid-reports/detekt/
+
+  required-step:
+    name: repository-custom-required-check
+
+    runs-on: blinkit-ci-action-runner-default
+
+    needs: [ build-and-test, android-lint, ktlint-detekt ]
+
+    steps:
+      - name: Dummy Step
+        run: echo "Everything ran successfully"

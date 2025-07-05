@@ -4,7 +4,7 @@ import com.blinkit.R
 import com.blinkit.constants.Constants
 import com.blinkit.consumerapp.init.callbacks.location.LocationCallback
 
-class BlinkitLocationCallback: LocationCallback {
+class BlinkitLocationCallback : LocationCallback {
 
 	override fun getAddressDefaultTemplateJson(): String = Constants.Location.DEFAULT_TEMPLATE_NAME_PATH
 

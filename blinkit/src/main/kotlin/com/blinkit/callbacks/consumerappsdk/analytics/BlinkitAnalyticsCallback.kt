@@ -7,7 +7,7 @@ import com.blinkit.commons.core.analytics.constants.AnalyticsEvent
 import com.blinkit.constants.Constants
 import com.blinkit.consumerapp.init.callbacks.analytics.AnalyticsCallback
 
-class BlinkitAnalyticsCallback: AnalyticsCallback {
+class BlinkitAnalyticsCallback : AnalyticsCallback {
 
 	override fun getIdentifyTableName(): String = Constants.Analytics.IDENTIFY_TABLE_NAME
 
@@ -19,10 +19,12 @@ class BlinkitAnalyticsCallback: AnalyticsCallback {
 				Destination.JUMBO.name to setOf(JumboTable.IMPRESSION_EVENTS, JumboTable.CLICK_EVENTS),
 				Destination.CLEVERTAP.name to null,
 				Destination.FIREBASE.name to null,
-				Destination.APPSFLYER.name to null,
-			), AnalyticsEvent.AppLaunchTraits.event to mapOf(
+				Destination.APPSFLYER.name to null
+			),
+			AnalyticsEvent.AppLaunchTraits.event to mapOf(
 				Destination.JUMBO.name to setOf(JumboTable.CLICK_EVENTS), Destination.FIREBASE.name to null
-			), AnalyticsEvent.HomepageVisit.event to mapOf(
+			),
+			AnalyticsEvent.HomepageVisit.event to mapOf(
 				Destination.JUMBO.name to setOf(JumboTable.CLICK_EVENTS),
 				Destination.CLEVERTAP.name to null,
 				Destination.FIREBASE.name to null

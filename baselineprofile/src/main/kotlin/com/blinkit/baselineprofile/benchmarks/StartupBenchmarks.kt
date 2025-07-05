@@ -26,8 +26,7 @@ class StartupBenchmarks {
 	fun startupNoCompilation() = startBenchmarking(CompilationMode.None())
 
 	@Test
-	fun startupPartialWithBaselineProfiles() =
-		startBenchmarking(CompilationMode.Partial(baselineProfileMode = BaselineProfileMode.Require))
+	fun startupPartialWithBaselineProfiles() = startBenchmarking(CompilationMode.Partial(baselineProfileMode = BaselineProfileMode.Require))
 
 	private fun startBenchmarking(compilationMode: CompilationMode) {
 		rule.measureRepeated(

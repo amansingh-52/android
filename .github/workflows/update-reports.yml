@@ -1,0 +1,192 @@
+name: Update Reports
+
+on:
+  schedule:
+    - cron: '33 12 * * SAT'
+  push:
+    branches:
+      - master
+    paths-ignore:
+      - '**/reports/**'
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Branch Name (Same would be used for QD)
+        required: true
+        default: beta_dev
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions: write-all
+
+env:
+  GITHUB_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
+  SUB_REPOSITORY: ${{ vars.SUB_REPOSITORY }}
+  SUB_REPOSITORY_NAME: ${{ vars.SUB_REPOSITORY_NAME }}
+
+jobs:
+  update_reports:
+    name: Update Reports
+
+    runs-on: blinkit-ci-action-runner-mobile
+
+    steps:
+      - name: Set inputs to ENV
+        run: |
+          echo "BRANCH=${{ github.event_name == 'schedule' && 'beta_dev' || inputs.branch }}" >> $GITHUB_ENV
+
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          ref: ${{ env.BRANCH }}
+
+      - uses: actions/checkout@v3
+        with:
+          token: ${{ env.GITHUB_TOKEN }}
+          repository: grofers/${{ env.SUB_REPOSITORY }}
+          ref: ${{ env.BRANCH }}
+          path: ${{ env.SUB_REPOSITORY_NAME }}
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Update Submodules
+        run: |
+          git submodule set-branch -b ${{ env.BRANCH }} ${{ env.SUB_REPOSITORY_NAME }}
+          git submodule sync
+          git submodule update --init --recursive --remote
+
+      - name: Get action repository
+        uses: actions/checkout@v3
+        with:
+          repository: grofers/ghaction-import-gpg
+          ref: v1.0.0
+          token: ${{ secrets.GH_ACCESS_TOKEN }}
+          path: ./ghaction-import-gpg
+      - name: Import GPG key
+        uses: ./ghaction-import-gpg
+        with:
+          gpg_private_key: ${{ secrets.GA_GPG_PRIVATE }}
+          git_config_global: true
+          git_user_signingkey: true
+          git_commit_gpgsign: true
+          git_tag_gpgsign: true
+
+      - name: Add Release Signing Key
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          echo $RELEASE_SIGNING_KEY | base64 --decode > $GITHUB_WORKSPACE/keystore/consumer_keystore.jks
+
+      - name: Clean
+        if: success() || failure()
+        run: |
+          ./gradlew clean
+          ./gradlew clean
+
+      - name: Format with KtLint
+        if: success() || failure()
+        run:
+          ./gradlew ktlintFormat
+
+      - name: Update Android Lint Baselines
+        id: android-lint
+        if: success() || failure()
+        run: |
+          ./gradlew lintDebug -Dlint.baselines.continue=true
+          ./gradlew updateLintBaselineDebug
+          ./gradlew lintNormalDebug -Dlint.baselines.continue=true
+          ./gradlew updateLintBaselineNormalDebug
+          ./gradlew lintDebug
+          ./gradlew androidLintMergeReports
+
+      - name: Update KtLint Baselines
+        id: ktlint
+        if: success() || failure()
+        run: |
+          ./gradlew ktlintGenerateBaseline
+          ./gradlew ktlintCheck
+          ./gradlew ktlintMergeReports
+
+      - name: Update Detekt Baselines
+        id: detekt
+        if: success() || failure()
+        run: |
+          ./gradlew detektBaselineMain
+          ./gradlew detektMain
+          ./gradlew detektMergeReports
+
+      - name: Verify Assemble
+        if: success() || failure()
+        run: |
+          ./gradlew assembleDebug
+          ./gradlew assembleNormalDebug
+
+      - name: Commit Changed Files
+        if: success() || failure()
+        run: |
+          if [ "${{ steps.android-lint.outcome }}" = "failure" ]; then
+            echo "Android Lint step failed, reverting lint report files"
+            git restore -- '**/reports/android-lint/**' || true
+          fi
+          if [ "${{ steps.ktlint.outcome }}" = "failure" ]; then
+            echo "KtLint step failed, reverting ktlint report files"
+            git restore -- '**/reports/ktlint/**' || true
+          fi
+          if [ "${{ steps.detekt.outcome }}" = "failure" ]; then
+            echo "Detekt step failed, reverting detekt report files"
+            git restore -- '**/reports/detekt/**' || true
+          fi
+          git add .
+          git restore --staged ghaction-import-gpg
+          git restore --staged .gitmodules
+          git restore --staged quick-delivery-sdk
+          if ! git diff --cached --quiet; then
+            git commit -S -m "Updated Reports"
+            git push
+          else
+            echo "No changes to commit"
+          fi
+
+      - name: Upload Android Lint Results
+        uses: github/codeql-action/upload-sarif@v3
+        if: success() || failure()
+        with:
+          sarif_file: build/droid-reports/android-lint/result.sarif.json
+          category: android-lint
+
+      - name: Upload KtLint Results
+        uses: github/codeql-action/upload-sarif@v3
+        if: success() || failure()
+        with:
+          sarif_file: build/droid-reports/ktlint/result.sarif.json
+          category: ktlint
+
+      - name: Upload Detekt Results
+        uses: github/codeql-action/upload-sarif@v3
+        if: success() || failure()
+        with:
+          sarif_file: build/droid-reports/detekt/result.sarif.json
+          category: detekt
+
+      - name: Archive Android Lint Result
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Android Lint Result
+          path: build/droid-reports/android-lint/
+
+      - name: Archive KtLint Result
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: KtLint Result
+          path: build/droid-reports/ktlint/
+
+      - name: Archive Detekt Result
+        if: success() || failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Detekt Result
+          path: build/droid-reports/detekt/
