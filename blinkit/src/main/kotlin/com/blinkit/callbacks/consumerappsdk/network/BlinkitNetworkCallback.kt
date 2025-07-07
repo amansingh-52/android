@@ -27,6 +27,7 @@ class BlinkitNetworkCallback(private val context: Context) : NetworkCallback {
 
 	override fun getAppClient(): String = Constants.Network.APP_CLIENT
 
+	@Suppress("ktlint:standard:max-line-length")
 	override fun getApiEndpoint(): String =
 		if (HostAppHelper.isLoggingEnabled() && (isPreProdEnv() || isShadowPreProdEnv() || isStablePreProdEnv())) Constants.Network.API_ENDPOINT_PREPROD
 		else Constants.Network.API_ENDPOINT
