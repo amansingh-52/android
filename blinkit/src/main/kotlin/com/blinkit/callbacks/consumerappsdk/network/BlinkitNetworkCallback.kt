@@ -42,9 +42,7 @@ class BlinkitNetworkCallback(private val context: Context) : NetworkCallback {
 	override fun getDynamicHeaders(): Map<String, String> = buildMap {
 		put(
 			Constants.Network.Headers.X_BISTRO_INSTALLED,
-			DeviceDetails
-				.isPackageInstalled(packageName = ResourceUtils.getString(R.string.package_name_bistro))
-				.toString()
+			DeviceDetails.isPackageInstalled(packageName = ResourceUtils.getString(R.string.package_name_bistro)).toString()
 		)
 	}
 
