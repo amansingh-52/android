@@ -1,24 +1,14 @@
 {
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
-		"PF": [
-			"LE weblink support",
-			"Dynamic shared element transition removal"
-		],
-		"FEED": [
-			"Dynamic sizing of shop by store"
-		],
+		"PF": [],
+		"FEED": [],
 		"PLP": [],
 		"SLP": [],
 		"PDP": [],
-		"CART": [],
-		"POX": [
-			"Edit Address V2"
-		],
-		"PAAS": [],
-		"OTHER": [
-			"Accessibility audit changes",
-			"B money Gift Card Claimed"
-		]
+		"CART": ["CNR Pharma bottomsheet"],
+		"POX": ["Edit address v2"],
+		"PAAS": ["Previous files bottomsheet"],
+		"OTHER": ["Feeding India Snippet", "Accessibility audit changes"]
 	}
 }
