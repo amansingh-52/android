@@ -17,7 +17,7 @@ private const val USER_DATA_MIME_TYPE = "${MIME_TYPE_BASE}.userdata"
 private const val PHONE_NUMBER = "phone_number"
 private const val ACCESS_TOKEN = "access_token"
 
-class BlinkitUserDataContentProvider: ContentProvider() {
+class BlinkitUserDataContentProvider : ContentProvider() {
 
 	override fun onCreate(): Boolean = true
 
@@ -41,22 +41,18 @@ class BlinkitUserDataContentProvider: ContentProvider() {
 			if (phoneNumber.isNotBlank() && accessToken.isNotBlank()) cursor.addRow(arrayOf(phoneNumber, accessToken))
 			cursor
 		}
-
 		else -> null
 	}
 
-	override fun insert(uri: Uri, values: ContentValues?): Uri =
-		throw UnsupportedOperationException("Insert not supported")
+	override fun insert(uri: Uri, values: ContentValues?): Uri = throw UnsupportedOperationException("Insert not supported")
 
 	override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int =
 		throw UnsupportedOperationException("Delete not supported")
 
-	override fun update(
-		uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?
-	): Int = throw UnsupportedOperationException("Update not supported")
+	override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?): Int =
+		throw UnsupportedOperationException("Update not supported")
 
 	private fun getUserDataUriString(): String = "${getBaseContentUri()}/${GET_USER_DATA}"
 
-	private fun getBaseContentUri(): Uri =
-		Uri.parse("content://com.grofers.customerapp.lit.BlinkitUserDataContentProvider")
+	private fun getBaseContentUri(): Uri = Uri.parse("content://com.grofers.customerapp.lit.BlinkitUserDataContentProvider")
 }

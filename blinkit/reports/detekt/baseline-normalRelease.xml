@@ -1,0 +1,18 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>AvoidFirstOrLastOnList:AppFlavor.kt$AppFlavor.Companion$first</ID>
+    <ID>BracesOnWhenStatements:BlinkitUserDataContentProvider.kt$BlinkitUserDataContentProvider$when</ID>
+    <ID>CastToNullableType:BlinkitNetworkCallback.kt$BlinkitNetworkCallback$as</ID>
+    <ID>MagicNumber:BlinkitPerformanceCallback.kt$BlinkitPerformanceCallback$15</ID>
+    <ID>MagicNumber:BlinkitPerformanceCallback.kt$BlinkitPerformanceCallback$18</ID>
+    <ID>MagicNumber:BlinkitPerformanceCallback.kt$BlinkitPerformanceCallback$3</ID>
+    <ID>MagicNumber:BlinkitPerformanceCallback.kt$BlinkitPerformanceCallback$4</ID>
+    <ID>MagicNumber:BlinkitPerformanceCallback.kt$BlinkitPerformanceCallback$6</ID>
+    <ID>NamedArguments:BlinkitApplication.kt$BlinkitApplication$HostAppConstants( BLINKIT, BuildConfig.FLAVOR, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, BuildConfig.VERSION_CODE_API, BuildConfig.AUTH_KEY, BuildConfig.WEB_API_KEY )</ID>
+    <ID>UnnecessaryParentheses:InAppUpdateUtils.kt$InAppUpdateUtils$( config.softUpdateThreshold?.toHoursFromMillis() ?: OptionalUpdateConfiguration.DEFAULT_APP_UPDATE_THRESHOLD_IN_HOURS )</ID>
+    <ID>UnusedParameter:InAppUpdateUtils.kt$InAppUpdateUtils$config: InAppUpdateData.Config</ID>
+    <ID>UseInvokeForOperator:BlinkitNetworkCallback.kt$BlinkitNetworkCallback$Class .forName(Constants.Network.LoggingInterceptor.CLASS_NAME) .getMethod(Constants.Network.LoggingInterceptor.METHOD_NAME, Context::class.java) .invoke(null, context)</ID>
+  </CurrentIssues>
+</SmellBaseline>

@@ -1,6 +1,7 @@
 package com.blinkit.callbacks.consumerappsdk
 
 import android.content.Context
+import com.blinkit.BuildConfig
 import com.blinkit.analytics.core.constants.AppType
 import com.blinkit.callbacks.consumerappsdk.ageconsentstatus.BlinkitAgeConsentStatusCallback
 import com.blinkit.callbacks.consumerappsdk.analytics.BlinkitAnalyticsCallback
@@ -46,31 +47,39 @@ import com.blinkit.consumerapp.init.callbacks.prefetch.PrefetchCallback
 import com.blinkit.consumerapp.init.callbacks.profile.ProfileCallback
 import com.blinkit.consumerapp.init.callbacks.search.SearchCallback
 import com.blinkit.consumerapp.init.callbacks.secrets.SecretsCallback
-import com.blinkit.BuildConfig
 
-class BlinkitConsumerAppSdkCallback(private val context: Context): ConsumerAppSdkCallback,
-	AgeConsentStatusCallback by BlinkitAgeConsentStatusCallback(), AnalyticsCallback by BlinkitAnalyticsCallback(),
-	AppIconCallback by BlinkitAppIconCallback(), AssetsCallback by BlinkitAssetsCallback(),
-	CrystalCallback by BlinkitCrystalCallback(), DeleteAccountCallback by BlinkitDeleteAccountCallback(),
-	FeaturesCallback by BlinkitFeaturesCallback(), InAppUpdateCallback by BlinkitInAppUpdateCallback(),
-	AppLaunchCallback by BlinkitAppLaunchCallback(), LoaderCallback by BlinkitLoaderCallback(),
-	LocationCallback by BlinkitLocationCallback(), LoggingCallback by BlinkitLoggingCallback(),
-	LoginCallback by BlinkitLoginCallback(), NetworkCallback by BlinkitNetworkCallback(context),
-	NotificationCallback by BlinkitNotificationCallback(context), PaymentsCallback by BlinkitPaymentsCallback(),
-	PerformanceCallback by BlinkitPerformanceCallback(), PrefetchCallback by BlinkitPrefetchCallback(),
-	ProfileCallback by BlinkitProfileCallback(), SearchCallback by BlinkitSearchCallback(),
+class BlinkitConsumerAppSdkCallback(private val context: Context) :
+	ConsumerAppSdkCallback,
+	AgeConsentStatusCallback by BlinkitAgeConsentStatusCallback(),
+	AnalyticsCallback by BlinkitAnalyticsCallback(),
+	AppIconCallback by BlinkitAppIconCallback(),
+	AssetsCallback by BlinkitAssetsCallback(),
+	CrystalCallback by BlinkitCrystalCallback(),
+	DeleteAccountCallback by BlinkitDeleteAccountCallback(),
+	FeaturesCallback by BlinkitFeaturesCallback(),
+	InAppUpdateCallback by BlinkitInAppUpdateCallback(),
+	AppLaunchCallback by BlinkitAppLaunchCallback(),
+	LoaderCallback by BlinkitLoaderCallback(),
+	LocationCallback by BlinkitLocationCallback(),
+	LoggingCallback by BlinkitLoggingCallback(),
+	LoginCallback by BlinkitLoginCallback(),
+	NetworkCallback by BlinkitNetworkCallback(context),
+	NotificationCallback by BlinkitNotificationCallback(context),
+	PaymentsCallback by BlinkitPaymentsCallback(),
+	PerformanceCallback by BlinkitPerformanceCallback(),
+	PrefetchCallback by BlinkitPrefetchCallback(),
+	ProfileCallback by BlinkitProfileCallback(),
+	SearchCallback by BlinkitSearchCallback(),
 	SecretsCallback by BlinkitSecretsCallback(context) {
 
 	override fun getApplicationContext(): Context = context
 
 	override fun getPlayStorePackageName(): String = Constants.PLAY_STORE_PACKAGE_NAME
 
-	override fun getGitBranches(): List<String> {
-		return listOf(
-			BuildConfig.GIT_BRANCH_ANDROID,
-			BuildConfig.GIT_BRANCH_QD
-		)
-	}
+	override fun getGitBranches(): List<String> = listOf(
+		BuildConfig.GIT_BRANCH_ANDROID,
+		BuildConfig.GIT_BRANCH_QD
+	)
 
 	override fun getAppType(): String = AppType.BLINKIT_ANDROID
 }

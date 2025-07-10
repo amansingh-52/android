@@ -27,7 +27,7 @@ import org.junit.Assert
 fun MacrobenchmarkScope.openSearchPage() {
 	Log.d(LOG_TAG, "openSearchPage called")
 	with(device) {
-		waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS/2)
+		waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS / 2)
 		val search = findAndReturnObject(SEARCH_BAR_RES_ID)
 		Assert.assertNotNull("Search bar not found", search)
 		search?.click()
@@ -42,7 +42,7 @@ fun MacrobenchmarkScope.openSearchPage() {
 fun MacrobenchmarkScope.searchAndAddToCart(searchQuery: String) {
 	with(device) {
 		val searchEditText =
-			findAndReturnObject(SEARCH_BAR_EDIT_TEXT_RES_ID,10) ?: findObject(By.focused(true))
+			findAndReturnObject(SEARCH_BAR_EDIT_TEXT_RES_ID, 10) ?: findObject(By.focused(true))
 		Assert.assertNotNull("Search edit text not focused", searchEditText)
 		searchEditText.text = searchQuery
 
@@ -98,10 +98,7 @@ fun MacrobenchmarkScope.clickOnStepperRecursively(): Boolean {
 	return false
 }
 
-fun findStepperRecursively(
-	root: UiObject2,
-	screenHeight: Int
-): UiObject2? {
+fun findStepperRecursively(root: UiObject2, screenHeight: Int): UiObject2? {
 	val bounds = root.visibleBounds
 	val centerY = bounds.centerY()
 
@@ -122,17 +119,11 @@ fun findStepperRecursively(
 
 
 
-fun MacrobenchmarkScope.multipleOfferStripPresent(): Boolean {
-	return device.hasObject(By.res(packageName, "strip_animation_container"))
-}
+fun MacrobenchmarkScope.multipleOfferStripPresent(): Boolean = device.hasObject(By.res(packageName, "strip_animation_container"))
 
-fun MacrobenchmarkScope.isBMSMPresent(): Boolean {
-	return device.hasObject(By.res(packageName, "design_bottom_sheet"))
-}
+fun MacrobenchmarkScope.isBMSMPresent(): Boolean = device.hasObject(By.res(packageName, "design_bottom_sheet"))
 
-fun MacrobenchmarkScope.isCartStripPresent(): Boolean {
-	return device.hasObject(By.res(packageName, CART_STRIP_RES_ID))
-}
+fun MacrobenchmarkScope.isCartStripPresent(): Boolean = device.hasObject(By.res(packageName, CART_STRIP_RES_ID))
 
 fun MacrobenchmarkScope.handleBMSM() {
 	try {
@@ -141,11 +132,11 @@ fun MacrobenchmarkScope.handleBMSM() {
 		clickOnStepperRecursively()
 		device.waitForIdle()
 
-		//click on view size chart
+		// click on view size chart
 		val viewSizeChart = device.findObject(By.text("View size chart"))
 		if (viewSizeChart != null) {
 			viewSizeChart.click()
-			device.waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS/2)
+			device.waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS / 2)
 			findAndReturnObject(TOGGLE_BUTTON_RES_ID)?.click()
 
 			// close size chart
@@ -153,7 +144,7 @@ fun MacrobenchmarkScope.handleBMSM() {
 			device.waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS / 2)
 		}
 
-		//close bmsm bottomsheet
+		// close bmsm bottomsheet
 		clickOuterIcon()
 		device.waitForIdle()
 	} catch (e: StaleObjectException) {

@@ -53,36 +53,35 @@ class BaselineProfileGenerator {
 	@Test
 	fun generateBaselineProfile() {
 		Log.i(LOG_TAG, "==== STARTING BASELINE PROFILE GENERATION ====")
-			rule.collect(
-				packageName = PACKAGE_NAME, stableIterations = 2, maxIterations = 2
-			) {
-				pressHome(1500)
-				try {
-					startActivityAndWait()
-				} catch (e: Exception) {
-					Log.e(LOG_TAG, "Exception in startActivityAndWait: ${e.message}")
-					return@collect
-				}
-				device.waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS)
-				device.allowLocationIfPresent()
-				loginIfOnLoginScreen()
-				device.allowLocationDialogIfPresent()
-				handleNonServiceableLocation()
-				selectLocationIfLocationChooserDialogVisible()
-				assertIfFeedShown()
-				openBottomSheet()
-				openBottomTabsPages()
-				openListingPage()
-				openPdpPage()
-				openSearchPage()
-				openCartPage()
-				openProfilePage()
-				openBlinkItMoney()
-				scrollFeedPage()
-				doTabChange()
+		rule.collect(
+			packageName = PACKAGE_NAME, stableIterations = 2, maxIterations = 2
+		) {
+			pressHome(1500)
+			try {
+				startActivityAndWait()
+			} catch (e: Exception) {
+				Log.e(LOG_TAG, "Exception in startActivityAndWait: ${e.message}")
+				return@collect
 			}
+			device.waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS)
+			device.allowLocationIfPresent()
+			loginIfOnLoginScreen()
+			device.allowLocationDialogIfPresent()
+			handleNonServiceableLocation()
+			selectLocationIfLocationChooserDialogVisible()
+			assertIfFeedShown()
+			openBottomSheet()
+			openBottomTabsPages()
+			openListingPage()
+			openPdpPage()
+			openSearchPage()
+			openCartPage()
+			openProfilePage()
+			openBlinkItMoney()
+			scrollFeedPage()
+			doTabChange()
+		}
 
 		Log.i(LOG_TAG, "==== COMPLETED BASELINE PROFILE GENERATION ====")
 	}
-
 }

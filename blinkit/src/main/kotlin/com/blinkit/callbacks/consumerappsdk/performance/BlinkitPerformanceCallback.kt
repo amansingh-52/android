@@ -12,7 +12,7 @@ import com.blinkit.commons.ui.ui.cache.helpers.TopGroupImageSnippetCacheHelper
 import com.blinkit.commons.ui.ui.snippets.productCardUnboundedV2.ProductCardUnboundedV2Data
 import com.blinkit.consumerapp.init.callbacks.performance.PerformanceCallback
 
-class BlinkitPerformanceCallback: PerformanceCallback {
+class BlinkitPerformanceCallback : PerformanceCallback {
 
 	override fun getHomeViewCacheDataList(): List<ViewCacheHelperData> = buildList {
 		add(ViewCacheHelperData(PromiseTimeCacheHelper(), 1, 1))

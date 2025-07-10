@@ -1,11 +1,10 @@
 @file:Suppress("UnstableApiUsage")
 
-enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+import com.blinkit.plugins.settings.extensions.includeDroidLibs
+import com.blinkit.plugins.settings.extensions.includeLibs
 
 pluginManagement {
 	repositories {
-		gradlePluginPortal()
-		google()
 		maven {
 			url = uri("https://maven.pkg.github.com/grofers/*")
 			credentials {
@@ -13,88 +12,63 @@ pluginManagement {
 				password = System.getenv("READ_ARTIFACTS_TOKEN")
 			}
 		}
-		mavenCentral()
-		mavenLocal()
 	}
 }
 
-dependencyResolutionManagement {
-	repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
-	versionCatalogs {
-		create("libs") {
-			from(files("quick-delivery-sdk/droid-libs/dependency-management/libs.versions.toml"))
-		}
-	}
-	repositories {
-		google()
-		maven {
-			url = uri("https://maven.pkg.github.com/Zomato/*")
-			credentials {
-				username = "Zomato"
-				password = System.getenv("READ_ARTIFACTS_TOKEN")
-			}
-		}
-		maven {
-			url = uri("https://maven.pkg.github.com/grofers/*")
-			credentials {
-				username = "Blinkit"
-				password = System.getenv("READ_ARTIFACTS_TOKEN")
-			}
-		}
-		mavenCentral()
-		maven { url = uri("https://jitpack.io") }
-		flatDir {
-			dirs("blinkit/libs")
-			dirs("quick-delivery-sdk/commons/libs")
-		}
-		mavenLocal()
-	}
+plugins {
+	id("com.blinkit.plugins.settings").version("1.0.0")
 }
 
-rootProject.name = "Android"
-
-fun Settings.includeLibs(path: String, prefix: String? = null, vararg libs: String) {
-	libs.forEach { lib ->
-		val name = if (prefix != null) "${prefix}:${lib}" else lib
-
-		include(":${name}")
-		project(":${name}").projectDir = File(settingsDir, "${path}/${lib}")
-	}
+blinkitVersionCatalog {
+	register("libs", files("quick-delivery-sdk/droid-libs/version-management/libs.versions.toml"))
 }
 
-includeLibs(".", null, "blinkit", "baselineprofile")
-
-includeLibs(
-	"quick-delivery-sdk", null, "quick-delivery", "consumer-app"
-)
-includeLibs("quick-delivery-sdk/commons", "commons", "ui", "core")
-includeLibs("quick-delivery-sdk/common-widgetized", "common-widgetized", "ui", "core")
+rootProject.name = "blinkit-android"
 
 
-include(":analytics:notfier")
-project(":analytics:notfier").projectDir = File(settingsDir, "quick-delivery-sdk/analytics-notifier")
+
+fun Settings.includeDroidLibs(path: String, prefix: String? = null, vararg libs: String) {
+	includeDroidLibs("quick-delivery-sdk/droid-libs", path, prefix, *libs)
+}
+
+includeDroidLibs(".", null, "dependency-management")
+includeDroidLibs("detekt", "detekt", "rules")
+includeDroidLibs("lint", "lint", "rules")
+includeDroidLibs(".", null, "version-management")
+
+includeDroidLibs("analytics", "analytics", "core", "consumer")
+includeDroidLibs("app-update", "app-update", "core", "playstore", "nonplaystore")
+includeDroidLibs("base", "base", "core", "utility")
+includeDroidLibs("blink/elements", "blink:elements", "core", "ui")
+includeDroidLibs("device-administrator", "device-administrator", "api")
+includeDroidLibs(".", null, "device-details")
+includeDroidLibs("features", "features", "core", "advanced", "enabled-list", "remote-config")
+includeDroidLibs("file-manager", "file-manager", "downloader", "utility")
+includeDroidLibs("file-manager/pdf", "file-manager:pdf", "core")
+includeDroidLibs(".", null, "monitoring")
+includeDroidLibs(".", null, "network")
+includeDroidLibs(".", null, "performance")
+includeDroidLibs(".", null, "preferences")
+
+
 
 include(":features:consumer")
 project(":features:consumer").projectDir = File(settingsDir, "quick-delivery-sdk/consumer-features")
 
-includeLibs(
-	"quick-delivery-sdk/droid-libs", null,
+include(":analytics:notfier")
+project(":analytics:notfier").projectDir = File(settingsDir, "quick-delivery-sdk/analytics-notifier")
 
-	"dependency-management",
+fun Settings.includeQDLibs(path: String, prefix: String? = null, vararg libs: String) {
+	includeLibs("quick-delivery-sdk", path, prefix, *libs)
+}
 
-	"monitoring", "performance",
+includeQDLibs("commons", "commons", "core", "ui")
+includeQDLibs("common-widgetized", "common-widgetized", "core", "ui")
+includeQDLibs(".", null, "quick-delivery", "consumer-app")
 
-	"preferences", "device-details",
 
-	"network"
-)
 
-includeLibs("quick-delivery-sdk/droid-libs/analytics", "analytics", "core", "consumer")
-includeLibs("quick-delivery-sdk/droid-libs/app-update", "app-update", "core", "playstore", "nonplaystore")
-includeLibs("quick-delivery-sdk/droid-libs/base", "base", "core", "utility")
-includeLibs("quick-delivery-sdk/droid-libs/blink/elements", "blink:elements", "core", "ui")
-includeLibs("quick-delivery-sdk/droid-libs/features", "features", "core", "advanced", "enabled-list", "remote-config")
-includeLibs("quick-delivery-sdk/droid-libs/file-manager", "file-manager", "downloader", "utility")
-includeLibs("quick-delivery-sdk/droid-libs/lint", "lint", "rules")
-includeLibs("quick-delivery-sdk/droid-libs/device-administrator", "device-administrator", "api")
-includeLibs("quick-delivery-sdk/droid-libs/file-manager/pdf", "pdf", "core")
+include(":network:logger")
+project(":network:logger").projectDir = File(settingsDir, "network-logger")
+
+includeLibs(".", ".", null, "blinkit", "baselineprofile")

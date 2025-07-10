@@ -4,15 +4,13 @@ import com.blinkit.R
 import com.blinkit.commons.ui.ui.snippets.watermark.WatermarkSnippetData
 import com.blinkit.constants.Constants
 import com.blinkit.consumerapp.init.callbacks.crystal.CrystalCallback
-import com.zomato.sushilib.annotations.ColorName
-import com.zomato.ui.atomiclib.annotations.VariationType
 import com.zomato.ui.atomiclib.data.BucketData
 import com.zomato.ui.atomiclib.data.ColorData
 import com.zomato.ui.atomiclib.data.ColorToken
 import com.zomato.ui.atomiclib.data.image.ImageData
 import com.zomato.ui.atomiclib.data.image.ScaleType
 
-class BlinkitCrystalCallback: CrystalCallback {
+class BlinkitCrystalCallback : CrystalCallback {
 
 	override fun getCrystalHomeDrawable(): Int = R.drawable.crystal_home
 	override fun getCrystalStoreDrawable(): Int = R.drawable.crystal_store
@@ -24,7 +22,8 @@ class BlinkitCrystalCallback: CrystalCallback {
 			height = Constants.Crystal.WATERMARK_HEIGHT,
 			aspectRatio = Constants.Crystal.WATERMARK_ASPECT_RATIO,
 			scaleType = ScaleType.FIT_XY
-		), bgColor = ColorData(bucketData = BucketData(tokenData = ColorToken.COLOR_BACKGROUND_SECONDARY))
+		),
+		bgColor = ColorData(bucketData = BucketData(tokenData = ColorToken.COLOR_BACKGROUND_SECONDARY))
 	)
 
 	override fun isCrystalWatermarkEdgeToEdge(): Boolean = false

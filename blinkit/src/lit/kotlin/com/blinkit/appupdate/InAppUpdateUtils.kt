@@ -67,18 +67,18 @@ object InAppUpdateUtils {
 		return NonPlayStoreAppUpdateUIConfig(
 			mandatoryUpdateConfig = MandatoryUpdateConfig(
 				imageDrawableId = R.mipmap.ic_launcher, buttonData = positiveButtonData
-			), optionalUpdateConfig = OptionalUpdateConfig(
+			),
+			optionalUpdateConfig = OptionalUpdateConfig(
 				imageDrawableId = R.mipmap.ic_launcher, positiveButtonData = positiveButtonData
 			)
 		)
 	}
 
-	private fun getNonPlayStoreAppUpdateEvaluator(url: String, updateType: AppUpdateType? = null) =
-		DefaultNonPlayStoreAppUpdateEvaluator(
-			downloadUrl = url,
-			isMandatoryUpdate = updateType == AppUpdateType.MANDATORY,
-			isOptionalUpdate = updateType == AppUpdateType.OPTIONAL
-		)
+	private fun getNonPlayStoreAppUpdateEvaluator(url: String, updateType: AppUpdateType? = null) = DefaultNonPlayStoreAppUpdateEvaluator(
+		downloadUrl = url,
+		isMandatoryUpdate = updateType == AppUpdateType.MANDATORY,
+		isOptionalUpdate = updateType == AppUpdateType.OPTIONAL
+	)
 
 	private fun getOptionalUpdateConfiguration(config: InAppUpdateData.Config) = OptionalUpdateConfiguration(
 		config.shouldIgnoreChecks ?: false,
@@ -86,9 +86,7 @@ object InAppUpdateUtils {
 			?: OptionalUpdateConfiguration.DEFAULT_APP_UPDATE_THRESHOLD_IN_HOURS
 	)
 
-	private fun invokeCallbackOnAppUpdateInfoAvailable(
-		listener: InAppUpdateInfoListener, config: InAppUpdateData.Config
-	) {
+	private fun invokeCallbackOnAppUpdateInfoAvailable(listener: InAppUpdateInfoListener, config: InAppUpdateData.Config) {
 		setAvailableAppVersionCode(config)
 		if (availableAppVersionCode != null) listener.onUpdateAvailable() else listener.onUpdateNotAvailable()
 	}

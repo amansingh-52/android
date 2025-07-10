@@ -28,26 +28,25 @@ import java.io.FileInputStream
 import java.util.concurrent.TimeUnit
 
 const val BASELINE_SC_DIR = "Android/media/com.blinkit.baselineprofile/additional_test_output/baseline_screenshots"
-fun MacrobenchmarkScope.waitAndFind(resourceId: String, timeoutInSeconds: Long = 20): Boolean {
-	return device.wait(
-		Until.hasObject(
-			By.res(packageName, resourceId)
-		), TimeUnit.SECONDS.toMillis(timeoutInSeconds)
-	)
-}
-fun MacrobenchmarkScope.findAndReturnObject(resourceId: String, timeoutInSeconds: Long = 20): UiObject2? =
-	device.wait(
-		Until.findObject(
-			By.res(packageName, resourceId)
-		), TimeUnit.SECONDS.toMillis(timeoutInSeconds)
-	)
+fun MacrobenchmarkScope.waitAndFind(resourceId: String, timeoutInSeconds: Long = 20): Boolean = device.wait(
+	Until.hasObject(
+		By.res(packageName, resourceId)
+	),
+	TimeUnit.SECONDS.toMillis(timeoutInSeconds)
+)
+fun MacrobenchmarkScope.findAndReturnObject(resourceId: String, timeoutInSeconds: Long = 20): UiObject2? = device.wait(
+	Until.findObject(
+		By.res(packageName, resourceId)
+	),
+	TimeUnit.SECONDS.toMillis(timeoutInSeconds)
+)
 
 fun UiDevice.swipeUpFromCenter(steps: Int = 50, isForward: Boolean = true) {
 	val startX = displayWidth / 2 // X-coordinate at the center of the screen
 
 	val startY = displayHeight / 2 // Y-coordinate near the bottom of the screen
 
-	val endY = 100.takeIf { isForward } ?: (startY + 100)// Y-coordinate near the top of the screen
+	val endY = 100.takeIf { isForward } ?: (startY + 100) // Y-coordinate near the top of the screen
 
 	swipe(startX, startY, startX, endY, steps)
 }
@@ -63,7 +62,7 @@ fun MacrobenchmarkScope.scrollCw(steps: Int = 10, isForward: Boolean = true) {
 	}
 }
 
-fun MacrobenchmarkScope.closeBottomSheet(){
+fun MacrobenchmarkScope.closeBottomSheet() {
 	val outerIcon = device.findObject(By.res(packageName, OUTER_ICON_RES_ID))
 	Assert.assertNotNull("Outer icon to close the bottom sheet not found", outerIcon)
 	outerIcon.click()
@@ -71,14 +70,18 @@ fun MacrobenchmarkScope.closeBottomSheet(){
 
 fun createScreenDirectory() {
 	val baselineScreenShotDir = "${Environment.getExternalStorageDirectory().path}/$BASELINE_SC_DIR"
-	InstrumentationRegistry.getInstrumentation().uiAutomation
+	InstrumentationRegistry
+		.getInstrumentation()
+		.uiAutomation
 		.executeShellCommand("mkdir -p $baselineScreenShotDir")
 }
 
 @WorkerThread
 fun captureScreenshot(fileName: String) {
 	val baselineScreenShotDir = "${Environment.getExternalStorageDirectory().path}/$BASELINE_SC_DIR/$fileName.png"
-	InstrumentationRegistry.getInstrumentation().uiAutomation
+	InstrumentationRegistry
+		.getInstrumentation()
+		.uiAutomation
 		.executeShellCommand("screencap $baselineScreenShotDir")
 }
 
@@ -103,7 +106,8 @@ fun MacrobenchmarkScope.clickOuterIcon() {
 }
 
 fun isKeyboardOpen(): Boolean {
-	val result = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+	val result = UiDevice
+		.getInstance(InstrumentationRegistry.getInstrumentation())
 		.executeShellCommand("dumpsys input_method | grep mInputShown")
 	return result.contains("mInputShown=true", ignoreCase = true)
 }

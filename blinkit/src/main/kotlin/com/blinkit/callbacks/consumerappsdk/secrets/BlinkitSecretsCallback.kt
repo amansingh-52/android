@@ -5,7 +5,7 @@ import com.blinkit.BuildConfig
 import com.blinkit.R
 import com.blinkit.consumerapp.init.callbacks.secrets.SecretsCallback
 
-class BlinkitSecretsCallback(private val context: Context): SecretsCallback {
+class BlinkitSecretsCallback(private val context: Context) : SecretsCallback {
 
 	override fun getAppsflyerSdkKey(): String = BuildConfig.APPS_FLYER_KEY
 	override fun getGoogleMapsAPIKey(): String = context.resources.getString(R.string.maps_api_key)

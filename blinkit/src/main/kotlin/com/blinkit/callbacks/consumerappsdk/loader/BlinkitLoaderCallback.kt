@@ -4,7 +4,7 @@ import com.blinkit.R
 import com.blinkit.constants.Constants
 import com.blinkit.consumerapp.init.callbacks.loader.LoaderCallback
 
-class BlinkitLoaderCallback: LoaderCallback {
+class BlinkitLoaderCallback : LoaderCallback {
 
 	override fun getPageLoaderLottieName(): String = Constants.Loader.PAGE_LOADER_LOTTIE
 	override fun getPaginationLoaderLottieName(): String = Constants.Loader.PAGINATION_LOADER_LOTTIE

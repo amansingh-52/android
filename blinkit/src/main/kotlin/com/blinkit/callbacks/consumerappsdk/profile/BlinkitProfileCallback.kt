@@ -7,7 +7,7 @@ import com.blinkit.consumerapp.init.callbacks.profile.ProfileCallback
 import com.blinkit.consumerapp.ui.screens.login.utils.LoginSignUpUtils
 import com.zomato.ui.atomiclib.data.BaseColorToken
 
-class BlinkitProfileCallback: ProfileCallback {
+class BlinkitProfileCallback : ProfileCallback {
 
 	override fun getProfileFooterLogo(): Int = R.drawable.app_logo_grey
 

@@ -3,7 +3,7 @@ package com.blinkit.callbacks.consumerappsdk.deleteaccount
 import com.blinkit.constants.Constants
 import com.blinkit.consumerapp.init.callbacks.deleteaccount.DeleteAccountCallback
 
-class BlinkitDeleteAccountCallback: DeleteAccountCallback {
+class BlinkitDeleteAccountCallback : DeleteAccountCallback {
 
 	override fun getDeleteAccountFeedbackPageJson(): String = Constants.DeleteAccount.FEEDBACK_PAGE_PATH
 	override fun getDeleteAccountPrivacyPageJson(): String = Constants.DeleteAccount.PRIVACY_PAGE_PATH
