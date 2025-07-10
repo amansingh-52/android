@@ -5,7 +5,7 @@ on:
     - cron: '33 12 * * SAT'
   push:
     branches:
-      - master
+      - beta_dev
     paths-ignore:
       - '**/reports/**'
   workflow_dispatch:
