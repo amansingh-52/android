@@ -4,13 +4,13 @@ import android.content.Context
 import com.blinkit.BuildConfig
 import com.blinkit.R
 import com.blinkit.base.utility.extensions.runSafelyWithLog
-import com.blinkit.commons.ui.base.preferences.constants.Constants.Common
-import com.blinkit.commons.ui.models.ApiParams
-import com.blinkit.commons.ui.utils.PageConstant
-import com.blinkit.commons.ui.utils.hostapp.HostAppHelper
-import com.blinkit.commons.ui.utils.sharedPreferencesManager
 import com.blinkit.callbacks.consumerappsdk.network.repository.DynamicAPIHostRepository
-import com.blinkit.commonwidgetized.ui.CwConstants
+import com.blinkit.commons.core.models.ApiParams
+import com.blinkit.commons.core.utils.PageConstant
+import com.blinkit.commons.ui.base.preferences.constants.Constants.Common
+import com.blinkit.commons.core.utils.hostapp.HostAppHelper
+import com.blinkit.commons.core.utils.sharedPreferencesManager
+import com.blinkit.commonwidgetized.core.constants.CwConstants
 import com.blinkit.constants.Constants
 import com.blinkit.constants.flavor.AppFlavor
 import com.blinkit.consumerapp.init.callbacks.network.NetworkCallback
@@ -28,7 +28,7 @@ class BlinkitNetworkCallback(private val context: Context): NetworkCallback {
 	override fun getAppClient(): String = Constants.Network.APP_CLIENT
 
 	override fun getApiEndpoint(): String =
-		if (HostAppHelper.isLoggingEnabled() && (isPreProdEnv() || isShadowPreProdEnv())) Constants.Network.API_ENDPOINT_PREPROD
+		if (HostAppHelper.isLoggingEnabled() && (isPreProdEnv() || isShadowPreProdEnv() || isStablePreProdEnv())) Constants.Network.API_ENDPOINT_PREPROD
 		else Constants.Network.API_ENDPOINT
 
 	override fun isBeta(): Boolean = BuildConfig.FLAVOR == AppFlavor.BETA.flavor
@@ -76,4 +76,7 @@ class BlinkitNetworkCallback(private val context: Context): NetworkCallback {
 
 	private fun isShadowPreProdEnv(): Boolean =
 		sharedPreferencesManager.getBoolean(Common.SHADOW_PREPROD_CHECKED, false)
+
+	private fun isStablePreProdEnv(): Boolean =
+		sharedPreferencesManager.getBoolean(Common.STABLE_PREPROD_CHECKED, false)
 }

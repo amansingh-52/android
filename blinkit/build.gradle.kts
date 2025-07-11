@@ -26,10 +26,10 @@ object Constants {
 	const val APPLICATION_ID = "com.grofers.customerapp"
 	const val LIT_APPLICATION_ID = "$APPLICATION_ID.lit"
 
-	// Ex: (280170350) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 034/035 | PATCH VERSION: 0
+	// Ex: (280170370) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 036/037 | PATCH VERSION: 0
 	private const val VERSION_PREFIX = 28
 	private const val VERSION_MAJOR = 17
-	private const val VERSION_MINOR = 35
+	private const val VERSION_MINOR = 37
 	private const val VERSION_PATCH = 0
 
 	const val APP_VERSION_CODE = VERSION_PREFIX * 10000000 + VERSION_MAJOR * 10000 + VERSION_MINOR * 10 + VERSION_PATCH
@@ -237,8 +237,16 @@ dependencies {
 	implementation(projects.appUpdate.core)
 	implementation(projects.network)
 	implementation(projects.features.consumer)
+
+
+	implementation(projects.blink.elements.core)
+	implementation(projects.commons.core)
+	implementation(projects.commonWidgetized.core)
+
+	implementation(projects.blink.elements.ui)
 	implementation(projects.commons.ui)
 	implementation(projects.commonWidgetized.ui)
+
 	implementation(projects.quickDelivery)
 	implementation(projects.consumerApp)
 

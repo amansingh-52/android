@@ -7,7 +7,7 @@ import com.blinkit.R
 import com.blinkit.commons.ui.utils.enums.NotificationPermissionState
 import com.blinkit.commons.ui.utils.permissions.AppPermissionHelper
 import com.blinkit.consumerapp.constants.CommonLib.SharedPrefsKeys.APP_LAUNCH_TO_FEED_RENDER_COUNT
-import com.blinkit.commons.ui.utils.sharedPreferencesManager
+import com.blinkit.commons.core.utils.sharedPreferencesManager
 import com.blinkit.constants.flavor.AppFlavor
 import com.blinkit.consumerapp.init.callbacks.notification.NotificationCallback
 import com.blinkit.consumerapp.utils.AppInfoUtils

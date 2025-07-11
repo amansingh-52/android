@@ -67,8 +67,8 @@ includeLibs(".", null, "blinkit", "baselineprofile")
 includeLibs(
 	"quick-delivery-sdk", null, "quick-delivery", "consumer-app"
 )
-includeLibs("quick-delivery-sdk/commons", "commons", "ui")
-includeLibs("quick-delivery-sdk/common-widgetized", "common-widgetized", "ui")
+includeLibs("quick-delivery-sdk/commons", "commons", "ui", "core")
+includeLibs("quick-delivery-sdk/common-widgetized", "common-widgetized", "ui", "core")
 
 
 include(":analytics:notfier")
