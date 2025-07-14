@@ -34,18 +34,27 @@ jobs:
           token: ${{ env.GITHUB_TOKEN }}
           ref: ${{ github.head_ref }}
 
+      - name: Determine Submodule Branch
+        id: submodule-branch
+        run: |
+          if git ls-remote --heads https://github.com/grofers/${{ env.SUB_REPOSITORY }} ${{ github.head_ref }} | grep -q ${{ github.head_ref }}; then
+            echo "branch=${{ github.head_ref }}" >> $GITHUB_OUTPUT
+          else
+            echo "branch=${{ github.base_ref }}" >> $GITHUB_OUTPUT
+          fi
+
       - uses: actions/checkout@v3
         with:
           token: ${{ env.GITHUB_TOKEN }}
           repository: grofers/${{ env.SUB_REPOSITORY }}
-          ref: ${{ github.head_ref }}
+          ref: ${{ steps.submodule-branch.outputs.branch }}
           path: ${{ env.SUB_REPOSITORY_NAME }}
           submodules: recursive
           fetch-depth: 0
 
       - name: Update Submodules
         run: |
-          git submodule set-branch -b ${{ github.head_ref }} ${{ env.SUB_REPOSITORY_NAME }}
+          git submodule set-branch -b ${{ steps.submodule-branch.outputs.branch }} ${{ env.SUB_REPOSITORY_NAME }}
           git submodule sync
           git submodule update --init --recursive --remote
 
@@ -69,18 +78,27 @@ jobs:
           token: ${{ env.GITHUB_TOKEN }}
           ref: ${{ github.head_ref }}
 
+      - name: Determine Submodule Branch
+        id: submodule-branch
+        run: |
+          if git ls-remote --heads https://github.com/grofers/${{ env.SUB_REPOSITORY }} ${{ github.head_ref }} | grep -q ${{ github.head_ref }}; then
+            echo "branch=${{ github.head_ref }}" >> $GITHUB_OUTPUT
+          else
+            echo "branch=${{ github.base_ref }}" >> $GITHUB_OUTPUT
+          fi
+
       - uses: actions/checkout@v3
         with:
           token: ${{ env.GITHUB_TOKEN }}
           repository: grofers/${{ env.SUB_REPOSITORY }}
-          ref: ${{ github.head_ref }}
+          ref: ${{ steps.submodule-branch.outputs.branch }}
           path: ${{ env.SUB_REPOSITORY_NAME }}
           submodules: recursive
           fetch-depth: 0
 
       - name: Update Submodules
         run: |
-          git submodule set-branch -b ${{ github.head_ref }} ${{ env.SUB_REPOSITORY_NAME }}
+          git submodule set-branch -b ${{ steps.submodule-branch.outputs.branch }} ${{ env.SUB_REPOSITORY_NAME }}
           git submodule sync
           git submodule update --init --recursive --remote
 
@@ -118,18 +136,27 @@ jobs:
           token: ${{ env.GITHUB_TOKEN }}
           ref: ${{ github.head_ref }}
 
+      - name: Determine Submodule Branch
+        id: submodule-branch
+        run: |
+          if git ls-remote --heads https://github.com/grofers/${{ env.SUB_REPOSITORY }} ${{ github.head_ref }} | grep -q ${{ github.head_ref }}; then
+            echo "branch=${{ github.head_ref }}" >> $GITHUB_OUTPUT
+          else
+            echo "branch=${{ github.base_ref }}" >> $GITHUB_OUTPUT
+          fi
+
       - uses: actions/checkout@v3
         with:
           token: ${{ env.GITHUB_TOKEN }}
           repository: grofers/${{ env.SUB_REPOSITORY }}
-          ref: ${{ github.head_ref }}
+          ref: ${{ steps.submodule-branch.outputs.branch }}
           path: ${{ env.SUB_REPOSITORY_NAME }}
           submodules: recursive
           fetch-depth: 0
 
       - name: Update Submodules
         run: |
-          git submodule set-branch -b ${{ github.head_ref }} ${{ env.SUB_REPOSITORY_NAME }}
+          git submodule set-branch -b ${{ steps.submodule-branch.outputs.branch }} ${{ env.SUB_REPOSITORY_NAME }}
           git submodule sync
           git submodule update --init --recursive --remote
 
