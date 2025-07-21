@@ -20,20 +20,20 @@ import com.blinkit.baselineprofile.utils.waitAndFind
 import org.junit.Assert
 
 fun MacrobenchmarkScope.skipLoginIfOnLoginScreen() {
-	//check whether `LOGIN_CONTAINER` is being shown on screen
+	// check whether `LOGIN_CONTAINER` is being shown on screen
 	val isOnLoginPage = waitAndFind(LOGIN_CONTAINER)
 
 	// if login page is being shown then we will click `skip_login`
 	if (isOnLoginPage) {
 		val skipButtonPresent = waitAndFind(SKIP_LOGIN_RES_ID)
-		//check if skip button is available or not
+		// check if skip button is available or not
 		Assert.assertTrue("Didn't Find Skip Button", skipButtonPresent)
 		device.findObject(By.res(packageName, SKIP_LOGIN_RES_ID)).click()
 		device.waitForIdle()
 	}
 }
 
-fun MacrobenchmarkScope.loginIfOnLoginScreen(onLoginCompleted: (() -> Unit)?=null) {
+fun MacrobenchmarkScope.loginIfOnLoginScreen(onLoginCompleted: (() -> Unit)? = null) {
 	if (isCwVisible()) return
 	val isOnLoginPage = waitAndFind(LOGIN_CONTAINER)
 
@@ -46,7 +46,7 @@ fun MacrobenchmarkScope.loginIfOnLoginScreen(onLoginCompleted: (() -> Unit)?=nul
 
 			// Find phone input, using a more stable selector if focus is flaky
 			val inputPhone = wait(Until.findObject(By.focused(true)), VIEW_SEARCHING_TIMEOUT_IN_MILLIS)
-				?: wait(Until.findObject(By.res(packageName, PHONE_NUMBER_EDIT_TEXT_RES_ID)), VIEW_SEARCHING_TIMEOUT_IN_MILLIS )// Replace with actual ID if available
+				?: wait(Until.findObject(By.res(packageName, PHONE_NUMBER_EDIT_TEXT_RES_ID)), VIEW_SEARCHING_TIMEOUT_IN_MILLIS) // Replace with actual ID if available
 			Assert.assertNotNull("Phone input field not found", inputPhone)
 			inputPhone.text = MOCK_PHONE_NUMBER
 			waitForIdle()
@@ -62,7 +62,7 @@ fun MacrobenchmarkScope.loginIfOnLoginScreen(onLoginCompleted: (() -> Unit)?=nul
 			Assert.assertNotNull("OTP EditText not found or not enabled after wait", otpEditText)
 			otpEditText.text = MOCK_OTP
 			Log.d(LOG_TAG, "OTP entered ")
-			waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS)// Good practice after setting text
+			waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS) // Good practice after setting text
 			Log.d(LOG_TAG, "login completed ")
 			onLoginCompleted?.invoke()
 		}

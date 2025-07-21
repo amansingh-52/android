@@ -5,7 +5,7 @@ import com.blinkit.appupdate.InAppUpdateUtils
 import com.blinkit.commons.ui.base.action.blinkitaction.models.InAppUpdateData
 import com.blinkit.consumerapp.init.callbacks.inappupdate.InAppUpdateCallback
 
-class BlinkitInAppUpdateCallback: InAppUpdateCallback {
+class BlinkitInAppUpdateCallback : InAppUpdateCallback {
 
 	override fun checkForInAppUpdate(activity: FragmentActivity, appUpdateData: InAppUpdateData) {
 		InAppUpdateUtils.checkForUpdate(activity, appUpdateData)

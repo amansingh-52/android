@@ -49,14 +49,16 @@ object InAppUpdateUtils {
 		availableAppVersionCode = appUpdateInfo.getUpdateAppVersionCodeIfAvailable()?.toLong()
 	}
 
-	private fun getPlayStoreAppUpdateEvaluator(config: InAppUpdateData.Config) = object: PlayStoreAppUpdateEvaluator {
+	private fun getPlayStoreAppUpdateEvaluator(config: InAppUpdateData.Config) = object : PlayStoreAppUpdateEvaluator {
 		override fun getAppUpdateType(): AppUpdateType = config.updateType ?: AppUpdateType.NONE
 	}
 
 	private fun getOptionalUpdateConfiguration(config: InAppUpdateData.Config) = OptionalUpdateConfiguration(
 		config.shouldIgnoreChecks ?: false,
-		(config.softUpdateThreshold?.toHoursFromMillis()
-			?: OptionalUpdateConfiguration.DEFAULT_APP_UPDATE_THRESHOLD_IN_HOURS)
+		(
+			config.softUpdateThreshold?.toHoursFromMillis()
+				?: OptionalUpdateConfiguration.DEFAULT_APP_UPDATE_THRESHOLD_IN_HOURS
+		)
 	)
 
 	private fun invokeCallbackOnAppInfoAvailable(listener: InAppUpdateInfoListener) {
@@ -66,14 +68,13 @@ object InAppUpdateUtils {
 		}
 	}
 
-	private fun getPlayStoreAppUpdateUIConfig(
-		context: Context, snackBarData: InAppUpdateData.SnackBarData?
-	): PlayStoreAppUpdateUIConfig = PlayStoreAppUpdateUIConfig(
-		optionalUpdateConfig = OptionalUpdateConfig(
-			snackBarConfiguration = SnackBarConfiguration(
-				shouldShow = snackBarData?.shouldShow ?: true,
-				actionColor = context.getColorFromData(snackBarData?.themeColorData)
+	private fun getPlayStoreAppUpdateUIConfig(context: Context, snackBarData: InAppUpdateData.SnackBarData?): PlayStoreAppUpdateUIConfig =
+		PlayStoreAppUpdateUIConfig(
+			optionalUpdateConfig = OptionalUpdateConfig(
+				snackBarConfiguration = SnackBarConfiguration(
+					shouldShow = snackBarData?.shouldShow ?: true,
+					actionColor = context.getColorFromData(snackBarData?.themeColorData)
+				)
 			)
 		)
-	)
 }

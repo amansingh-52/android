@@ -4,7 +4,7 @@ import com.blinkit.BuildConfig
 import com.blinkit.constants.flavor.AppFlavor
 import com.blinkit.consumerapp.init.callbacks.ageconsentstatus.AgeConsentStatusCallback
 
-class BlinkitAgeConsentStatusCallback: AgeConsentStatusCallback {
+class BlinkitAgeConsentStatusCallback : AgeConsentStatusCallback {
 
 	private var isAgeConsentGranted: Boolean? = null
 

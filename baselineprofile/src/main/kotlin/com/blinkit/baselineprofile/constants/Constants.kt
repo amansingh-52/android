@@ -4,7 +4,7 @@ const val LOG_TAG = "BASELINE_PROFILE"
 const val PACKAGE_NAME = "com.grofers.customerapp"
 const val MOCK_LATITUDE = 28.4148252
 const val MOCK_LONGITUDE = 77.0901002
-const val MOCK_PHONE_NUMBER = "7777777777"//"9205397178"
+const val MOCK_PHONE_NUMBER = "7777777777" // "9205397178"
 const val MOCK_OTP = "4172"
 const val BASELINE_SC_DIR = "Android/media/com.blinkit.baselineprofile/additional_test_output/baseline_screenshots"
 
@@ -60,7 +60,7 @@ const val ALLOW_MOCK_LOCATION_COMMAND = "appops set com.blinkit.baselineprofile 
 
 const val BOTTOM_TAB_STICKER_CLASS_NAME = "android.widget.ImageView"
 
-//BOTTOMSHEET
+// BOTTOMSHEET
 const val BOTTOM_SHEET_ROOT_RES_ID = "design_bottom_sheet"
 const val TOGGLE_BUTTON_RES_ID = "toggle_button"
 

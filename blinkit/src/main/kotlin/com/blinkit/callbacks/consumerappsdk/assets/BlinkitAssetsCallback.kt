@@ -3,7 +3,7 @@ package com.blinkit.callbacks.consumerappsdk.assets
 import com.blinkit.R
 import com.blinkit.consumerapp.init.callbacks.assets.AssetsCallback
 
-class BlinkitAssetsCallback: AssetsCallback {
+class BlinkitAssetsCallback : AssetsCallback {
 
 	override fun getNoInternetDrawable(): Int = R.drawable.no_internet
 	override fun getServerErrorDrawable(): Int = R.drawable.server_error

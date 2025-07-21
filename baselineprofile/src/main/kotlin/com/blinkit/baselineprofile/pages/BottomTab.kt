@@ -29,7 +29,7 @@ fun MacrobenchmarkScope.openBottomTabsPages() {
 			bottomTabsLastIndex -= 1
 		}
 		if (bottomTabsLastIndex < 2) return
-		//because will be opening listing (index: 1) in next step, hence using 2 as start index
+		// because will be opening listing (index: 1) in next step, hence using 2 as start index
 		(2..bottomTabsLastIndex).forEach {
 			bottomTab.children.getOrNull(it)?.click()
 			waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS)

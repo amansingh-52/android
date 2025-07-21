@@ -4,17 +4,17 @@ import android.Manifest
 import android.content.Context
 import com.blinkit.BuildConfig
 import com.blinkit.R
+import com.blinkit.commons.core.utils.sharedPreferencesManager
+import com.blinkit.commons.ui.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.commons.ui.utils.enums.NotificationPermissionState
 import com.blinkit.commons.ui.utils.permissions.AppPermissionHelper
-import com.blinkit.consumerapp.constants.CommonLib.SharedPrefsKeys.APP_LAUNCH_TO_FEED_RENDER_COUNT
-import com.blinkit.commons.core.utils.sharedPreferencesManager
 import com.blinkit.constants.flavor.AppFlavor
+import com.blinkit.consumerapp.constants.CommonLib.SharedPrefsKeys.APP_LAUNCH_TO_FEED_RENDER_COUNT
 import com.blinkit.consumerapp.init.callbacks.notification.NotificationCallback
 import com.blinkit.consumerapp.utils.AppInfoUtils
-import com.blinkit.commons.ui.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.features.consumer.ConsumerFeatures
 
-class BlinkitNotificationCallback(private val context: Context): NotificationCallback {
+class BlinkitNotificationCallback(private val context: Context) : NotificationCallback {
 
 	/**
 	 *  1. Allow notifications for all flavors except LIT
@@ -29,11 +29,13 @@ class BlinkitNotificationCallback(private val context: Context): NotificationCal
 	override fun getNotificationLargeIcon(): Int = R.mipmap.ic_launcher
 
 	override fun shouldShowNotificationPermissionPrompt(
-		isNotificationPermissionPreviouslyDenied: Boolean, isNotificationPermissionPromptAlreadyShown: Boolean
+		isNotificationPermissionPreviouslyDenied: Boolean,
+		isNotificationPermissionPromptAlreadyShown: Boolean
 	): Boolean {
 		if (!AppPermissionHelper.isPermissionGranted(
 				Manifest.permission.POST_NOTIFICATIONS, context
-			) && sharedPreferencesManager.getInt(
+			) &&
+			sharedPreferencesManager.getInt(
 				APP_LAUNCH_TO_FEED_RENDER_COUNT, 0
 			) >= ConsumerFeatures.NOTIFICATION.minAppLaunchCountForPermissionPrompt
 		) {

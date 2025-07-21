@@ -1,19 +1,14 @@
 import com.android.build.gradle.internal.dsl.DefaultConfig
 import java.util.Properties
 
-@Suppress("DSL_SCOPE_VIOLATION") plugins {
-	alias(libs.plugins.android.application)
+plugins {
+	alias(pluginlibs.plugins.blinkit.android.application.ui)
 
-	alias(libs.plugins.jetbrains.kotlin.android)
-	alias(libs.plugins.jetbrains.kotlin.parcelize)
+	alias(pluginlibs.plugins.blinkit.kotlin.parcelize)
 
-	alias(libs.plugins.devtools.ksp)
+	alias(pluginlibs.plugins.blinkit.firebase)
 
-	alias(libs.plugins.google.services)
-	alias(libs.plugins.firebase.crashlytics)
-	alias(libs.plugins.firebase.perf)
-
-	alias(libs.plugins.androidx.baseline.profile)
+	alias(pluginlibs.plugins.blinkit.baseline.profile.consumer)
 }
 
 val gitBranchAndroid = getBranch("git rev-parse --abbrev-ref HEAD")
@@ -26,11 +21,11 @@ object Constants {
 	const val APPLICATION_ID = "com.grofers.customerapp"
 	const val LIT_APPLICATION_ID = "$APPLICATION_ID.lit"
 
-	// Ex: (280170372) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 036/037 | PATCH VERSION: 2
+	// Ex: (280170381) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 038/039 | PATCH VERSION: 1
 	private const val VERSION_PREFIX = 28
 	private const val VERSION_MAJOR = 17
-	private const val VERSION_MINOR = 37
-	private const val VERSION_PATCH = 2
+	private const val VERSION_MINOR = 38
+	private const val VERSION_PATCH = 1
 
 	const val APP_VERSION_CODE = VERSION_PREFIX * 10000000 + VERSION_MAJOR * 10000 + VERSION_MINOR * 10 + VERSION_PATCH
 	const val APP_VERSION_NAME = "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}"
@@ -63,13 +58,6 @@ if (localPropsFile.exists()) {
 
 android {
 	namespace = "com.blinkit"
-
-	buildFeatures {
-		viewBinding = true
-		dataBinding = true
-	}
-
-	buildFeatures { buildConfig = true }
 
 	defaultConfig {
 		applicationId = Constants.APPLICATION_ID
@@ -178,19 +166,17 @@ android {
 			dimension = "environment"
 
 			applicationId = Constants.LIT_APPLICATION_ID
-			dependencies { implementation(projects.appUpdate.nonplaystore) }
+
 			defaultConfig.setDefaultGitBranchFields()
 		}
 		create("normal") {
 			dimension = "environment"
 
-			dependencies { implementation(projects.appUpdate.playstore) }
 			defaultConfig.setDefaultGitBranchFields()
 		}
 		create("beta") {
-
 			dimension = "environment"
-			dependencies { implementation(projects.appUpdate.playstore) }
+
 			defaultConfig.setDefaultGitBranchFields()
 		}
 		create("dev") {
@@ -198,31 +184,16 @@ android {
 
 			dimension = "environment"
 
-			dependencies {
-				"devImplementation"("com.plutolib:pluto:2.1.3")
-				"devImplementation"("com.plutolib.plugins:exceptions:2.1.3")
-				"devImplementation"("com.plutolib.plugins:layout-inspector:2.1.3")
-
-				"devImplementation"(group = "", name = "networklogger-release", ext = "aar")
-			}
-
 			proguardFiles("devrelease-proguard-rules.pro")
+
 			defaultConfig.setDefaultGitBranchFields(gitBranchAndroid, gitBranchQD)
 		}
 	}
 
-	baselineProfile {
-		dexLayoutOptimization = true
-	}
+	baselineProfile { dexLayoutOptimization = true }
 }
 
 dependencies {
-	// Dependency Management
-	implementation(platform(projects.dependencyManagement))
-
-	// Linting
-	lintChecks(projects.lint.rules)
-
 	// Baseline
 	baselineProfile(projects.baselineprofile)
 
@@ -232,26 +203,27 @@ dependencies {
 	implementation(projects.monitoring)
 	implementation(projects.deviceDetails)
 	implementation(projects.base.utility)
+	implementation(projects.blink.elements.core)
 	implementation(projects.preferences)
 	implementation(projects.base.core)
+	implementation(projects.blink.elements.ui)
 	implementation(projects.appUpdate.core)
 	implementation(projects.network)
 	implementation(projects.features.consumer)
-
-
-	implementation(projects.blink.elements.core)
 	implementation(projects.commons.core)
-	implementation(projects.commonWidgetized.core)
-
-	implementation(projects.blink.elements.ui)
 	implementation(projects.commons.ui)
+	implementation(projects.commonWidgetized.core)
 	implementation(projects.commonWidgetized.ui)
-
 	implementation(projects.quickDelivery)
 	implementation(projects.consumerApp)
 
+	"betaImplementation"(projects.appUpdate.playstore)
+	"normalImplementation"(projects.appUpdate.playstore)
+	"litImplementation"(projects.appUpdate.nonplaystore)
+
 	// AARs
-	debugImplementation(group = "", name = "networklogger-release", ext = "aar")
+	debugImplementation(projects.network.logger)
+	"devImplementation"(projects.network.logger)
 
 	// Logging
 	implementation("com.jakewharton.timber:timber")
@@ -276,6 +248,9 @@ dependencies {
 	debugImplementation("com.plutolib:pluto")
 	debugImplementation("com.plutolib.plugins:exceptions")
 	debugImplementation("com.plutolib.plugins:layout-inspector")
+	"devImplementation"("com.plutolib:pluto")
+	"devImplementation"("com.plutolib.plugins:exceptions")
+	"devImplementation"("com.plutolib.plugins:layout-inspector")
 	releaseImplementation("com.plutolib:pluto-no-op")
 	releaseImplementation("com.plutolib.plugins:exceptions-no-op")
 	releaseImplementation("com.plutolib.plugins:layout-inspector-no-op")
@@ -287,15 +262,10 @@ configurations.getByName("devImplementation") {
 	exclude(group = "com.plutolib.plugins", module = "layout-inspector-no-op")
 }
 
-fun getBranch(command: String): String {
-	return project.providers.exec {
-		commandLine = command.split(" ")
-	}.standardOutput.asText.get().trim()
-}
+@Suppress("UnstableApiUsage")
+fun getBranch(command: String): String = project.providers.exec { commandLine = command.split(" ") }.standardOutput.asText.get().trim()
 
-fun DefaultConfig.setDefaultGitBranchFields(
-	branchAndroid: String = Constants.GIT_NO_BRANCH, branchQD: String = Constants.GIT_NO_BRANCH
-) {
+fun DefaultConfig.setDefaultGitBranchFields(branchAndroid: String = Constants.GIT_NO_BRANCH, branchQD: String = Constants.GIT_NO_BRANCH) {
 	buildConfigField(Constants.TYPE_STRING, Constants.GIT_BRANCH_ANDROID, "\"$branchAndroid\"")
 	buildConfigField(Constants.TYPE_STRING, Constants.GIT_BRANCH_QD, "\"$branchQD\"")
 }

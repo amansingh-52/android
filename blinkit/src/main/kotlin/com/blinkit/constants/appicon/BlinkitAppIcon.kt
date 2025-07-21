@@ -5,9 +5,10 @@ import com.blinkit.BlinkitApplication
 import com.blinkit.constants.Constants
 import com.blinkit.consumerapp.appicon.base.AppIcon
 
-enum class BlinkitAppIcon: AppIcon {
+enum class BlinkitAppIcon : AppIcon {
 
-	DEFAULT, HFS;
+	DEFAULT,
+	HFS;
 
 	override val key: String = name
 

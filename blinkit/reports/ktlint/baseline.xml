@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<baseline version="1.0">
+    <file name="src/normalRelease/kotlin/com/blinkit/provider/BlinkitUserDataContentProvider.kt">
+        <error line="20" column="37" source="standard:colon-spacing" />
+        <error line="44" column="1" source="standard:blank-line-between-when-conditions" />
+        <error line="48" column="62" source="standard:function-signature" />
+        <error line="55" column="3" source="standard:function-signature" />
+        <error line="55" column="90" source="standard:function-signature" />
+        <error line="56" column="11" source="standard:function-signature" />
+    </file>
+</baseline>

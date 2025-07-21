@@ -42,8 +42,8 @@ fun MacrobenchmarkScope.openCartPage() {
 	}
 }
 
-fun MacrobenchmarkScope.openMakeThisAGiftIfVisible(){
-	with(device){
+fun MacrobenchmarkScope.openMakeThisAGiftIfVisible() {
+	with(device) {
 		findObject(By.textContains("Make this a gift"))?.run {
 			click()
 			waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS)
