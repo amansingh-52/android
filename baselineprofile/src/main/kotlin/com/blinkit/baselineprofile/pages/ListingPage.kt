@@ -10,8 +10,8 @@ import com.blinkit.baselineprofile.constants.CW_RECYCLER_RES_ID
 import com.blinkit.baselineprofile.constants.FL_DETAIL_RES_ID
 import com.blinkit.baselineprofile.constants.IMAGE_BACKGROUND_RES_ID
 import com.blinkit.baselineprofile.constants.LOG_TAG
-import com.blinkit.baselineprofile.constants.WINDOW_UPDATE_TIMEOUT_IN_MILLIS
 import com.blinkit.baselineprofile.constants.MAX_RETRY_COUNT
+import com.blinkit.baselineprofile.constants.WINDOW_UPDATE_TIMEOUT_IN_MILLIS
 import com.blinkit.baselineprofile.utils.findAndReturnObject
 import com.blinkit.baselineprofile.utils.waitAndFind
 import org.junit.Assert
@@ -22,7 +22,7 @@ fun MacrobenchmarkScope.openListingPage() {
 		var bottomTab: UiObject2? = findAndReturnObject(BOTTOM_NAV_BAR_RES_ID)?.children?.getOrNull(1)
 		var tries = 0
 		while (bottomTab == null && tries < MAX_RETRY_COUNT) {
-			bottomTab = findAndReturnObject(BOTTOM_NAV_BAR_RES_ID,2)?.children?.getOrNull(1)
+			bottomTab = findAndReturnObject(BOTTOM_NAV_BAR_RES_ID, 2)?.children?.getOrNull(1)
 			tries++
 		}
 		bottomTab?.also {

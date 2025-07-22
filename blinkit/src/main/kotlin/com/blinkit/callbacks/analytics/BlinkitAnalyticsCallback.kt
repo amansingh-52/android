@@ -5,7 +5,7 @@ import com.blinkit.BuildConfig
 import com.blinkit.analytics.core.constants.AppType
 import com.blinkit.consumerapp.analytics.callbacks.DroidLibsAnalyticsCallback
 
-class BlinkitAnalyticsCallback(context: Context): DroidLibsAnalyticsCallback(context) {
+class BlinkitAnalyticsCallback(context: Context) : DroidLibsAnalyticsCallback(context) {
 
 	override fun getAppType(): String = AppType.BLINKIT_ANDROID
 	override fun getAppVersionName(): String = BuildConfig.VERSION_NAME

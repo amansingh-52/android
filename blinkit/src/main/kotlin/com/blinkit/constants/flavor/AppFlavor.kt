@@ -4,7 +4,10 @@ import com.blinkit.BuildConfig
 
 enum class AppFlavor(val flavor: String, val shouldSendInHeaders: Boolean) {
 
-	LIT("lit", true), BETA("beta", true), NORMAL("normal", false), DEV("dev", false);
+	LIT("lit", true),
+	BETA("beta", true),
+	NORMAL("normal", false),
+	DEV("dev", false);
 
 	companion object {
 

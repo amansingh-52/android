@@ -1,27 +1,27 @@
 import java.util.Properties
 
-@Suppress("DSL_SCOPE_VIOLATION") plugins {
-	alias(libs.plugins.android.application).apply(false)
-	alias(libs.plugins.android.library).apply(false)
-	alias(libs.plugins.android.test).apply(false)
-	alias(libs.plugins.android.lint).apply(false)
-
-	alias(libs.plugins.jetbrains.kotlin.android).apply(false)
-	alias(libs.plugins.jetbrains.kotlin.jvm).apply(false)
-	alias(libs.plugins.jetbrains.kotlin.parcelize).apply(false)
-
-	alias(libs.plugins.devtools.ksp).apply(false)
-
-	alias(libs.plugins.google.services).apply(false)
-	alias(libs.plugins.firebase.crashlytics).apply(false)
-	alias(libs.plugins.firebase.perf).apply(false)
-
-	alias(libs.plugins.androidx.baseline.profile).apply(false)
-
-	alias(libs.plugins.android.junit).apply(false)
+plugins {
+	alias(pluginlibs.plugins.blinkit.root)
 }
 
-apply(projects.dependencyManagement.dependencyProject.file("build-helper.gradle"))
+blinkitRoot {
+	platformDependency = setOf(projects.dependencyManagement)
+}
+
+blinkitCodeAnalysis {
+	customLintRulesDependency = setOf(projects.lint.rules)
+
+	detektIgnoredBuildTypes = listOf(
+		"debug",
+		"baselineProfile",
+		"benchmarkRelease",
+		"nonMinifiedRelease",
+		"nonMinifiedBaselineProfile",
+		"benchmarkBaselineProfile"
+	)
+	detektIgnoredFlavors = listOf("dev", "lit", "beta")
+	customDetektRulesDependency = setOf(projects.detekt.rules)
+}
 
 val localProps = Properties()
 val localPropsFile = rootProject.file("local.properties")
