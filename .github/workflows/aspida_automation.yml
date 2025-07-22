@@ -97,7 +97,7 @@ jobs:
         run: |
           echo "Triggering aspida-android-trigger.yml workflow..."
           curl -X POST \
-            https://api.github.com/repos/grofers/aspida-consumer-app-tests/actions/workflows/aspida-android-trigger.yml/dispatches \
+            https://api.github.com/repos/grofers/aspida-consumer-app-tests/actions/workflows/aspida-android-trigger-parallel.yml/dispatches \
             -H "Authorization: token ${{ secrets.GH_ACCESS_TOKEN }}" \
             -H "Accept: application/vnd.github.v3+json" \
             -d "{\"ref\": \"master\", \"inputs\": {\"browserstack_username\": \"${{ secrets.BROWSERSTACK_USERNAME }}\", \"browserstack_access_key\": \"${{ secrets.BROWSERSTACK_ACCESS_KEY }}\", \"aspida_slack_token\": \"${{ secrets.ASPIDA_SLACK_TOKEN }}\"}}"
