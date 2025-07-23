@@ -1,4 +1,4 @@
-import java.util.Properties
+import java.util.*
 
 plugins {
 	alias(pluginlibs.plugins.blinkit.root)
@@ -9,15 +9,10 @@ blinkitRoot {
 }
 
 blinkitCodeAnalysis {
-	customLintRulesDependency = setOf(projects.lint.rules)
+	customLintRulesDependency = setOf(projects.lint.rules, pluginlibs.play.insights.lint)
 
 	detektIgnoredBuildTypes = listOf(
-		"debug",
-		"baselineProfile",
-		"benchmarkRelease",
-		"nonMinifiedRelease",
-		"nonMinifiedBaselineProfile",
-		"benchmarkBaselineProfile"
+		"debug", "baselineProfile", "benchmarkRelease", "nonMinifiedRelease", "nonMinifiedBaselineProfile", "benchmarkBaselineProfile"
 	)
 	detektIgnoredFlavors = listOf("dev", "lit", "beta")
 	customDetektRulesDependency = setOf(projects.detekt.rules)
