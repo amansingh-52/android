@@ -59,6 +59,8 @@ if (localPropsFile.exists()) {
 android {
 	namespace = "com.blinkit"
 
+	buildFeatures { dataBinding = true }
+
 	defaultConfig {
 		applicationId = Constants.APPLICATION_ID
 		testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
