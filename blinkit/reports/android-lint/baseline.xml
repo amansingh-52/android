@@ -90,6 +90,61 @@
     </issue>
 
     <issue
+        id="RequestInstallPackagesPolicy"
+        message="`REQUEST_INSTALL_PACKAGES` is restricted to specific core functionalities and must be user-initiated. No self-updates, unauthorized installs, or APK bundling."
+        errorLine1="  android:name=&quot;android.permission.REQUEST_INSTALL_PACKAGES&quot;"
+        errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/AndroidManifest.xml"
+            line="10"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="SmsAndCallLogPolicy"
+        message="Only default handlers can use SMS/Call Log access and for core function only. You cannot use this for ads or other non-core functionality."
+        errorLine1="  android:name=&quot;android.permission.READ_CALL_LOG&quot;"
+        errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/AndroidManifest.xml"
+            line="14"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="SmsAndCallLogPolicy"
+        message="Only default handlers can use SMS/Call Log access and for core function only. You cannot use this for ads or other non-core functionality."
+        errorLine1="  android:name=&quot;android.permission.READ_SMS&quot;"
+        errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/AndroidManifest.xml"
+            line="18"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="SmsAndCallLogPolicy"
+        message="Only default handlers can use SMS/Call Log access and for core function only. You cannot use this for ads or other non-core functionality."
+        errorLine1="  android:name=&quot;android.permission.RECEIVE_SMS&quot;"
+        errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/AndroidManifest.xml"
+            line="21"
+            column="3"/>
+    </issue>
+
+    <issue
+        id="SmsAndCallLogPolicy"
+        message="Only default handlers can use SMS/Call Log access and for core function only. You cannot use this for ads or other non-core functionality."
+        errorLine1="  android:name=&quot;android.permission.SEND_SMS&quot;"
+        errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/AndroidManifest.xml"
+            line="24"
+            column="3"/>
+    </issue>
+
+    <issue
         id="UnusedResources"
         message="The resource `R.drawable.abc_vector_test` appears to be unused"
         errorLine1="&lt;vector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"

@@ -12,11 +12,12 @@ pluginManagement {
 				password = System.getenv("READ_ARTIFACTS_TOKEN")
 			}
 		}
+		mavenLocal()
 	}
 }
 
 plugins {
-	id("com.blinkit.plugins.settings").version("1.1.2")
+	id("com.blinkit.plugins.settings").version("1.2.0")
 }
 
 blinkitVersionCatalog {
