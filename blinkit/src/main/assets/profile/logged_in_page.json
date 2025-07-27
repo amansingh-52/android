@@ -197,6 +197,20 @@
 								}
 							}
 						}
+					},
+					{
+						"title": {
+							"text": "Restricted Mode"
+						},
+						"subtitle": {
+							"text": "View details"
+						},
+						"click_action": {
+							"type": "deeplink",
+							"deeplink": {
+								"url": "grofers:\/\/order_history"
+							}
+						}
 					}
 				]
 			},
@@ -680,7 +694,8 @@
 		"postback_params": ""
 	},
 	"subscribers": {
-		"USER_PROPERTIES_UPDATED": {}
+		"USER_PROPERTIES_UPDATED": {},
+		"RESTRICTED_MODE": {}
 	},
 	"api_time_ms": 0
 }
