@@ -10,6 +10,7 @@
     <ID>MagicNumber:BlinkitPerformanceCallback.kt$BlinkitPerformanceCallback$3</ID>
     <ID>MagicNumber:BlinkitPerformanceCallback.kt$BlinkitPerformanceCallback$4</ID>
     <ID>MagicNumber:BlinkitPerformanceCallback.kt$BlinkitPerformanceCallback$6</ID>
+    <ID>MaxLineLength:BlinkitNetworkCallback.kt$BlinkitNetworkCallback$if</ID>
     <ID>NamedArguments:BlinkitApplication.kt$BlinkitApplication$HostAppConstants( BLINKIT, BuildConfig.FLAVOR, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, BuildConfig.VERSION_CODE_API, BuildConfig.AUTH_KEY, BuildConfig.WEB_API_KEY )</ID>
     <ID>UnnecessaryParentheses:InAppUpdateUtils.kt$InAppUpdateUtils$( config.softUpdateThreshold?.toHoursFromMillis() ?: OptionalUpdateConfiguration.DEFAULT_APP_UPDATE_THRESHOLD_IN_HOURS )</ID>
     <ID>UnusedParameter:InAppUpdateUtils.kt$InAppUpdateUtils$config: InAppUpdateData.Config</ID>
