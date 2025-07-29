@@ -30,7 +30,7 @@ jobs:
 
     steps:
       - name: Fail if Github Actor is not in approved list for Release
-        if: ${{ !contains(fromJson('["gauravaggarwal93", "himanshu24yadav", "gupta-shubham93"]'), github.triggering_actor) }}
+        if: ${{ !contains(fromJson('["gauravaggarwal93", "himanshu24yadav", "mahendra011"]'), github.triggering_actor) }}
         run: exit 1
 
   build-and-release:
