@@ -1,14 +1,14 @@
 {
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
-		"PF": ["Web view header support"],
-		"FEED": ["Bento", "Roast friendship day"],
+		"PF": [],
+		"FEED": [],
 		"PLP": [],
 		"SLP": [],
 		"PDP": [],
 		"CART": [],
 		"POX": ["Edit address v2"],
 		"PAAS": [],
-		"OTHER": ["Feeding India Snippet", "Blinkit Money Auto Add"]
+		"OTHER": ["Accessibility audit changes v2"]
 	}
 }
