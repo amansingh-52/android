@@ -179,7 +179,7 @@
 		</activity-alias>
 
 		<activity-alias
-			android:name="com.grofers.customerapp.RAKHI"
+			android:name="com.grofers.customerapp.RAKHIV2"
 			android:enabled="false"
 			android:exported="true"
 			android:icon="@mipmap/ic_launcher_rakhi"
