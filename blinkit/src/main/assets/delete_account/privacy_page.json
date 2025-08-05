@@ -213,7 +213,10 @@
 				},
 				"left_icon_v2": {
 					"code": "e804",
-					"font_size": "600"
+					"font_size": "600",
+					"accessibility_text": {
+						"text": "Go back"
+					}
 				},
 				"elevation": 6
 			}
