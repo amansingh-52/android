@@ -1,14 +1,18 @@
 {
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
-		"PF": [],
+		"PF": [
+			"Profile in Compose",
+			"Blinkit Link b8.to support",
+			"In App Review Action"
+		],
 		"FEED": [],
 		"PLP": [],
 		"SLP": [],
 		"PDP": [],
 		"CART": [],
-		"POX": ["Edit address v2"],
+		"POX": [],
 		"PAAS": [],
-		"OTHER": ["Accessibility audit changes v2"]
+		"OTHER": []
 	}
 }
