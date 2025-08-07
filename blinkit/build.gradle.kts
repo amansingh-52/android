@@ -38,6 +38,7 @@ object Constants {
 	const val STAGE_BLINKIT_LINK_HOST = "stage.blinkit.link"
 	const val BLINKIT_LINK_HOST = "blinkit.link"
 	const val BLINKIT_LINK_HOST_V2 = "link.blinkit.com"
+	const val BLINKIT_LINK_HOST_V3 = "b8.to"
 
 	const val GIT_BRANCH_ANDROID = "GIT_BRANCH_ANDROID"
 	const val GIT_BRANCH_QD = "GIT_BRANCH_QD"
@@ -123,6 +124,7 @@ android {
 
 			resValue("string", "blinkit_link_host", Constants.STAGE_BLINKIT_LINK_HOST)
 			resValue("string", "blinkit_link_host_v2", Constants.BLINKIT_LINK_HOST_V2)
+			resValue("string", "blinkit_link_host_v3", Constants.BLINKIT_LINK_HOST_V3)
 
 			resValue("string", "maps_api_key", "MAPS_API_DEBUG_KEY".getProperty())
 
@@ -143,6 +145,7 @@ android {
 
 			resValue("string", "blinkit_link_host", Constants.BLINKIT_LINK_HOST)
 			resValue("string", "blinkit_link_host_v2", Constants.BLINKIT_LINK_HOST_V2)
+			resValue("string", "blinkit_link_host_v3", Constants.BLINKIT_LINK_HOST_V3)
 
 			resValue("string", "maps_api_key", "MAPS_API_RELEASE_KEY".getProperty())
 
