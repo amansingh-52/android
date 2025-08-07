@@ -261,6 +261,12 @@ dependencies {
 	releaseImplementation("com.plutolib.plugins:layout-inspector-no-op")
 }
 
+configurations.all {
+	resolutionStrategy {
+		force("androidx.datastore:datastore-preferences:1.0.0")
+	}
+}
+
 configurations.getByName("devImplementation") {
 	exclude(group = "com.plutolib", module = "pluto-no-op")
 	exclude(group = "com.plutolib.plugins", module = "exceptions-no-op")
