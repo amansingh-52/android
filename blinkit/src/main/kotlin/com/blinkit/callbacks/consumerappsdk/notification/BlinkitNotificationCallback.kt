@@ -4,8 +4,8 @@ import android.Manifest
 import android.content.Context
 import com.blinkit.BuildConfig
 import com.blinkit.R
+import com.blinkit.commons.core.constants.prefereneces.Constants.SharedPrefsKeys
 import com.blinkit.commons.core.utils.sharedPreferencesManager
-import com.blinkit.commons.ui.base.preferences.constants.Constants.SharedPrefsKeys
 import com.blinkit.commons.ui.utils.enums.NotificationPermissionState
 import com.blinkit.commons.ui.utils.permissions.AppPermissionHelper
 import com.blinkit.constants.flavor.AppFlavor
