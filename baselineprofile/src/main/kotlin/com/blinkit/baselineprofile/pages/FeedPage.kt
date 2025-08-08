@@ -10,6 +10,7 @@ import com.blinkit.baselineprofile.constants.CW_RECYCLER_RES_ID
 import com.blinkit.baselineprofile.constants.LOG_TAG
 import com.blinkit.baselineprofile.constants.OUTER_ICON_RES_ID
 import com.blinkit.baselineprofile.constants.WINDOW_UPDATE_TIMEOUT_IN_MILLIS
+import com.blinkit.baselineprofile.utils.findAndReturnObject
 import com.blinkit.baselineprofile.utils.isCwVisible
 import com.blinkit.baselineprofile.utils.scrollCw
 import com.blinkit.baselineprofile.utils.waitAndFind
@@ -48,15 +49,19 @@ fun MacrobenchmarkScope.selectLocationIfLocationChooserDialogVisible() {
 		device.waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS)
 		Log.d("BASELINE_PROFILE)", "Enable location button is clicked")
 	}
-	val locationChooserDialog = device.findObject(By.res(packageName, "rvSearchAddress"))
 
-	if (locationChooserDialog != null) {
+
+	if (ifLocationChooserDialogVisible()) {
 		Log.d("BASELINE_PROFILE)", "LocationChooserDialog is visible")
-		clickOnLocationTile("Zomato corporate office")
+		clickOnLocationTile("Zomato office")
+		if (ifLocationChooserDialogVisible()) {
+			clickOnLocationTile("Work")
+		}
 		Log.d("BASELINE_PROFILE)", "Enable location button is clicked")
 	}
 }
 
+fun MacrobenchmarkScope.ifLocationChooserDialogVisible() = device.findObject(By.res(packageName, "rvSearchAddress")) != null
 fun MacrobenchmarkScope.handleNonServiceableLocation() {
 	with(device) {
 		// when location is selected one time then from next time
@@ -67,18 +72,38 @@ fun MacrobenchmarkScope.handleNonServiceableLocation() {
 		if (buttonPresent != null) {
 			buttonPresent.click()
 			waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS)
-			clickOnLocationTile("Zomato corporate office")
+			clickOnLocationTile("Zomato office")
+
+			if (ifLocationChooserDialogVisible()) {
+				clickOnLocationTile("Work")
+			}
 		}
 	}
 }
+
 fun MacrobenchmarkScope.clickOnLocationTile(locationName: String) {
+	Log.d("BASELINE_PROFILE)", "clickOnLocationTitle called")
 	val locationTile = device.findObject(By.textContains(locationName))
 	if (locationTile != null) {
+		Log.d("BASELINE_PROFILE)", "clicking On Location Title ")
 		locationTile.click()
 		device.waitForIdle()
 	} else {
-		val locationRv = UiScrollable(UiSelector().resourceId("rvSearchAddress").scrollable(true))
+		Log.d("BASELINE_PROFILE)", "Location Title is null")
+		val locationRv = UiScrollable(UiSelector().resourceId("$packageName:id/rvSearchAddress").scrollable(true))
 		locationRv.scrollIntoView(UiSelector().textContains(locationName))
 		device.findObject(By.textContains(locationName))?.click()
 	}
+}
+
+fun MacrobenchmarkScope.closeOnboardingViewIfPresent() {
+	Log.d("BASELINE_PROFILE)", "close onboarding view called")
+	val crossIcon = findAndReturnObject("on_boarding_cross_icon")
+	if (crossIcon != null) {
+		Log.d("BASELINE_PROFILE)", "onboarding view visible closing")
+		crossIcon.click()
+	}
+	device.waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS)
+	device.waitForIdle()
+	Log.d("BASELINE_PROFILE)", "exiting onboarding view check")
 }
