@@ -8,6 +8,10 @@ const val MOCK_PHONE_NUMBER = "7777777777" // "9205397178"
 const val MOCK_OTP = "4172"
 const val BASELINE_SC_DIR = "Android/media/com.blinkit.baselineprofile/additional_test_output/baseline_screenshots"
 
+const val HORIZONTAL_RECYCLER_RES_ID = "horizontal_recycler_view"
+const val TESTING_LOCATION = "Ling Pimpri"
+const val CHAT_WINDOW_RES_ID = "chat_window"
+
 // Login
 const val SKIP_LOGIN_RES_ID = "skip_login"
 const val LOGIN_CONTAINER = "login_container"

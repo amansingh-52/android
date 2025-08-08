@@ -29,7 +29,7 @@ env:
   RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
   STARTUP_PROFILE_FILE: blinkit/src/main/startup-prof.txt
   BASELINE_PROFILE_FILE: blinkit/src/main/baseline-prof.txt
-  BETA_TRACK_GIT_BRANCH: beta_release
+  BETA_TRACK_GIT_BRANCH: baseline_location_fixes
   PROD_TRACK_GIT_BRANCH: release
 
 jobs:
@@ -320,6 +320,7 @@ jobs:
             echo "🎉 Profile download and setup completed successfully."
 
 
+
       - name: Upload BaselineProfile
         if: success()
         uses: actions/upload-artifact@v4
@@ -423,5 +424,5 @@ jobs:
           GITHUB_REPO: grofers/Android
           SOURCE_BRANCH: ${{ env.BRANCH_NAME }}
           TARGET_BRANCH: ${{env.BRANCH}}
-          TITLE: "PF || HOTFIX || Updating baseline and startup profile for version ${{ env.APP_VERSION_NAME }}"
+          TITLE: "CI-CD || HOTFIX || Updating baseline and startup profile for version ${{ env.APP_VERSION_NAME }}"
           ACCESS_TOKEN:  ${{ secrets.GH_ADMIN_TOKEN }}
