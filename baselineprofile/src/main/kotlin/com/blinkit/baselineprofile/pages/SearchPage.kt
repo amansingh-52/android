@@ -28,6 +28,7 @@ fun MacrobenchmarkScope.openSearchPage() {
 	Log.d(LOG_TAG, "openSearchPage called")
 	with(device) {
 		waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS / 2)
+		Log.d(LOG_TAG, "openSearchPage logging view hierarchy")
 		val search = findAndReturnObject(SEARCH_BAR_RES_ID)
 		Assert.assertNotNull("Search bar not found", search)
 		search?.click()

@@ -11,6 +11,7 @@ import com.blinkit.baselineprofile.constants.MOCK_LONGITUDE
 import com.blinkit.baselineprofile.constants.PACKAGE_NAME
 import com.blinkit.baselineprofile.constants.WINDOW_UPDATE_TIMEOUT_IN_MILLIS
 import com.blinkit.baselineprofile.pages.assertIfFeedShown
+import com.blinkit.baselineprofile.pages.closeOnboardingViewIfPresent
 import com.blinkit.baselineprofile.pages.doTabChange
 import com.blinkit.baselineprofile.pages.handleNonServiceableLocation
 import com.blinkit.baselineprofile.pages.loginIfOnLoginScreen
@@ -70,6 +71,7 @@ class BaselineProfileGenerator {
 			handleNonServiceableLocation()
 			selectLocationIfLocationChooserDialogVisible()
 			assertIfFeedShown()
+			closeOnboardingViewIfPresent()
 			openBottomSheet()
 			openBottomTabsPages()
 			openListingPage()
