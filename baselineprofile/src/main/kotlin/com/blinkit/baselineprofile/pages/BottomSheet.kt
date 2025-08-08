@@ -16,8 +16,8 @@ fun MacrobenchmarkScope.openBottomSheet() {
 	if (isGroupImageGridVisible) {
 		Log.d(LOG_TAG, "performBottomSheetClick() called")
 		performBottomSheetClick()
+		device.pressBack()
 	}
-	device.pressBack()
 	Log.d(LOG_TAG, "openBottomSheet() finished")
 }
 

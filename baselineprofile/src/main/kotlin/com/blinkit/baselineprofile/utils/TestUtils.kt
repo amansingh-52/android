@@ -23,6 +23,7 @@ import com.blinkit.baselineprofile.constants.ALLOW_MOCK_LOCATION_COMMAND
 import com.blinkit.baselineprofile.constants.CW_RECYCLER_RES_ID
 import com.blinkit.baselineprofile.constants.LOG_TAG
 import com.blinkit.baselineprofile.constants.OUTER_ICON_RES_ID
+import com.blinkit.baselineprofile.constants.WINDOW_UPDATE_TIMEOUT_IN_MILLIS
 import org.junit.Assert
 import java.io.FileInputStream
 import java.util.concurrent.TimeUnit
@@ -213,6 +214,146 @@ fun setMockLocation(latitude: Double, longitude: Double, onLocationSet: () -> Un
 			locationManager.setTestProviderEnabled(LocationManager.GPS_PROVIDER, true)
 			locationManager.setTestProviderLocation(LocationManager.GPS_PROVIDER, mockLocation)
 			onLocationSet()
+		}
+	}
+}
+
+fun findViewWithTextInRvIteratively(rv: UiObject2?, targetText: String): UiObject2? {
+	if (rv == null) {
+		Log.d(LOG_TAG, "RecyclerView is null")
+		return null
+	}
+
+	val queue = ArrayDeque<UiObject2>()
+	queue.add(rv)
+
+	while (queue.isNotEmpty()) {
+		val current = queue.removeFirst()
+
+		Log.d(
+			LOG_TAG,
+			"Visiting: class=${current.className}," +
+				"text=${current.text}, " +
+				"resId=${current.resourceName}, " +
+				"desc=${current.contentDescription}"
+		)
+
+		if (current.text?.equals(targetText) == true || current.contentDescription?.equals(targetText) == true) {
+			Log.d(LOG_TAG, "✔️ Found matching view: text='$targetText'")
+			return current
+		}
+
+		queue.addAll(current.children)
+	}
+
+	Log.d(LOG_TAG, "❌ No view with text='$targetText' found in RecyclerView")
+	return null
+}
+
+fun findViewWithTextIteratively(rv: UiObject2?, targetText: String = "", targetTextRegex: String = ""): UiObject2? {
+	if (rv == null) {
+		Log.d(LOG_TAG, "RecyclerView is null")
+		return null
+	}
+
+	val queue = ArrayDeque<UiObject2>()
+	queue.add(rv)
+
+	while (queue.isNotEmpty()) {
+		val current = queue.removeFirst()
+
+		Log.d(
+			LOG_TAG,
+			"Visiting: class=${current.className}, " + "text=${current.text}, " + "resId=${current.resourceName}, " + "desc=${current.contentDescription}"
+		)
+
+		if (targetText.isNotBlank() && current.text?.equals(targetText) == true || current.contentDescription?.equals(
+				targetText
+			) == true
+		) {
+			Log.d(LOG_TAG, "✔️ Found matching view: text='$targetText'")
+			return current
+		}
+
+		if (targetTextRegex.isBlank() && (
+				(current.text?.matches(targetTextRegex.toRegex()) == true) || (
+					current.contentDescription?.matches(
+						targetTextRegex.toRegex()
+					) == true
+				)
+			)
+		) {
+			Log.d(LOG_TAG, "✔️ Found matching view: textRegex='$targetTextRegex'")
+			return current
+		}
+		queue.addAll(current.children)
+	}
+
+	Log.d(LOG_TAG, "❌ No view with text='$targetText' found in RecyclerView")
+	return null
+}
+
+fun UiObject2?.clickAndPerformActions(
+	device: UiDevice,
+	scope: MacrobenchmarkScope,
+	timeout: Long = WINDOW_UPDATE_TIMEOUT_IN_MILLIS,
+	action: (UiObject2) -> Unit
+) {
+	this ?: return
+	click()
+	with(device) {
+		waitForWindowUpdate(scope.packageName, timeout)
+		action(this@clickAndPerformActions)
+		pressBack()
+		waitForIdle()
+	}
+}
+
+fun MacrobenchmarkScope.findByTextAndReturnObject(text: String, timeoutInSeconds: Long = 20): UiObject2? = device.wait(
+	Until.findObject(
+		By.text(text)
+	),
+	TimeUnit.SECONDS.toMillis(timeoutInSeconds)
+)
+
+
+fun logViewHierarchy() {
+	val rootObjects = UiDevice
+		.getInstance(InstrumentationRegistry.getInstrumentation())
+		.findObjects(By.pkg(UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).currentPackageName))
+
+	if (rootObjects.isEmpty()) {
+		Log.e(LOG_TAG, "No UI elements found on screen")
+		return
+	}
+
+	Log.d(LOG_TAG, "Dumping UI hierarchy:")
+	rootObjects.forEach { root ->
+		logNodeIterative(root)
+	}
+}
+fun logNodeIterative(root: UiObject2) {
+	data class NodeWithDepth(val node: UiObject2, val depth: Int)
+	val stack = ArrayDeque<NodeWithDepth>()
+	stack.add(NodeWithDepth(root, 0))
+
+	while (stack.isNotEmpty()) {
+		val (node, depth) = stack.removeLast() // acts like DFS
+
+		val indent = "  ".repeat(depth)
+		val desc = buildString {
+			append("${node.className}")
+			node.resourceName?.let { append(" [resourceId=$it]") }
+			node.text?.let { append(" [text=$it]") }
+			node.contentDescription?.let { append(" [desc=$it]") }
+			if (!node.visibleBounds.isEmpty) append(" [bounds=${node.visibleBounds}]")
+		}
+		Log.d(LOG_TAG, "$indent↳ $desc")
+
+		// Push children in reverse order so they print in the same order as recursive version
+		val children = node.children
+		for (i in children.size - 1 downTo 0) {
+			stack.add(NodeWithDepth(children[i], depth + 1))
 		}
 	}
 }
