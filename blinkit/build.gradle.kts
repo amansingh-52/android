@@ -1,5 +1,5 @@
 import com.android.build.gradle.internal.dsl.DefaultConfig
-import java.util.Properties
+import java.util.*
 
 plugins {
 	alias(pluginlibs.plugins.blinkit.android.application.ui)
@@ -53,8 +53,7 @@ var isMinificationEnabled = true
 val localPropsFile = rootProject.file(Constants.LOCAL_PROPS_FILE)
 if (localPropsFile.exists()) {
 	val localProps = Properties().apply { localPropsFile.inputStream().use { load(it) } }
-	isMinificationEnabled =
-		localProps.getProperty(Constants.LOCAL_PROPS_MINIFY_KEY, isMinificationEnabled.toString()).toBoolean()
+	isMinificationEnabled = localProps.getProperty(Constants.LOCAL_PROPS_MINIFY_KEY, isMinificationEnabled.toString()).toBoolean()
 }
 
 android {
@@ -87,8 +86,7 @@ android {
 			}
 
 			if (flavorName == "lit") {
-				val propertyName =
-					if (buildType.name == "debug") "AMAZON_PAY_LIT_DEBUG_KEY" else "AMAZON_PAY_LIT_RELEASE_KEY"
+				val propertyName = if (buildType.name == "debug") "AMAZON_PAY_LIT_DEBUG_KEY" else "AMAZON_PAY_LIT_RELEASE_KEY"
 				resValue("string", "amazon_pay_api_key", propertyName.getProperty())
 			}
 		}

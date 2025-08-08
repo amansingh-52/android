@@ -14,6 +14,8 @@ class BlinkitProfileCallback : ProfileCallback {
 	override fun getProfileLoggedInPageJson(): String = Constants.Profile.LOGGED_IN_PAGE_PATH
 	override fun getProfileLoggedOutPageJson(): String = Constants.Profile.LOGGED_OUT_PAGE_PATH
 
+	override fun getCwProfilePageJson(): String = Constants.Profile.CW_PAGE_PATH
+
 	override fun getActionItemSectionBgColorToken(): BaseColorToken =
 		if (LoginSignUpUtils.isUserLoggedIn()) BColorToken.COLOR_SURFACE_ACCENT else BColorToken.COLOR_SURFACE_GREY_INTENSE
 }

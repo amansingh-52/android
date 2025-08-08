@@ -5,11 +5,11 @@ import com.blinkit.BuildConfig
 import com.blinkit.R
 import com.blinkit.base.utility.extensions.runSafelyWithLog
 import com.blinkit.callbacks.consumerappsdk.network.repository.DynamicAPIHostRepository
+import com.blinkit.commons.core.constants.prefereneces.Constants.Common
 import com.blinkit.commons.core.models.ApiParams
 import com.blinkit.commons.core.utils.PageConstant
 import com.blinkit.commons.core.utils.hostapp.HostAppHelper
 import com.blinkit.commons.core.utils.sharedPreferencesManager
-import com.blinkit.commons.ui.base.preferences.constants.Constants.Common
 import com.blinkit.commonwidgetized.core.constants.CwConstants
 import com.blinkit.constants.Constants
 import com.blinkit.constants.flavor.AppFlavor

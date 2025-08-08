@@ -68,6 +68,7 @@ object Constants {
 
 		const val LOGGED_IN_PAGE_PATH = "profile/logged_in_page.json"
 		const val LOGGED_OUT_PAGE_PATH = "profile/logged_out_page.json"
+		const val CW_PAGE_PATH = "profile/cw_page.json"
 	}
 
 	object DeleteAccount {
