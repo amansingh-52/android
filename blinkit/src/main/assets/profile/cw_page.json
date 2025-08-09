@@ -544,8 +544,8 @@
 							}
 						},
 						"font": {
-							"size": "300",
-							"weight": "semibold"
+							"size": "400",
+							"weight": "medium"
 						}
 					},
 					"subtitle1": {
@@ -555,8 +555,8 @@
 							}
 						},
 						"font": {
-							"weight": "semibold",
-							"size": "100"
+							"size": "200",
+							"weight": "regular"
 						},
 						"text": "Sexual wellness, nicotine products and other sensitive items will be hidden"
 					},
@@ -2766,6 +2766,17 @@
 										"type": "light"
 									}
 								},
+								"secondary_click_actions": [
+									{
+										"type": "update_snippet_list",
+										"update_snippet_list": {
+											"snippet_list_updater_ids": [
+												"add_appearance_collapsed_section",
+												"remove_appearance_expanded_section"
+											]
+										}
+									}
+								],
 								"bg_color": {
 									"theme_bucket": {
 										"token": "color.surface.primary"
@@ -2856,7 +2867,18 @@
 										"width": 18,
 										"height": 18
 									}
-								}
+								},
+								"secondary_click_actions": [
+									{
+										"type": "update_snippet_list",
+										"update_snippet_list": {
+											"snippet_list_updater_ids": [
+												"add_appearance_collapsed_section",
+												"remove_appearance_expanded_section"
+											]
+										}
+									}
+								]
 							},
 							"widget_type": "appearance_selection",
 							"tracking": {
@@ -2935,7 +2957,18 @@
 										"height": 18
 									}
 								},
-								"bottom_radius": 12
+								"bottom_radius": 12,
+								"secondary_click_actions": [
+									{
+										"type": "update_snippet_list",
+										"update_snippet_list": {
+											"snippet_list_updater_ids": [
+												"add_appearance_collapsed_section",
+												"remove_appearance_expanded_section"
+											]
+										}
+									}
+								]
 							},
 							"widget_type": "appearance_selection",
 							"tracking": {
@@ -2959,7 +2992,8 @@
 		},
 		"subscribers": {
 			"LOGOUT": {},
-			"USER_PROPERTIES_UPDATED": {}
+			"USER_PROPERTIES_UPDATED": {},
+			"RESTRICTED_MODE": {}
 		}
 	}
 }
