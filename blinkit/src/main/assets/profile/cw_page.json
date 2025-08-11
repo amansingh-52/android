@@ -220,7 +220,7 @@
 									"padding": "12,12,12,12"
 								},
 								"identity": {
-									"id": "uploading_sheet_title_id"
+									"id": "your_order_tile"
 								}
 							}
 						},
@@ -263,7 +263,7 @@
 									}
 								},
 								"identity": {
-									"id": "uploading_sheet_title_id"
+									"id": "blinkit_money_tile"
 								}
 							}
 						},
@@ -306,7 +306,7 @@
 									}
 								},
 								"identity": {
-									"id": "uploading_sheet_title_id"
+									"id": "need_help_tile"
 								}
 							}
 						}
@@ -544,7 +544,7 @@
 							}
 						},
 						"font": {
-							"size": "400",
+							"size": "300",
 							"weight": "medium"
 						}
 					},
@@ -555,7 +555,7 @@
 							}
 						},
 						"font": {
-							"size": "200",
+							"size": "100",
 							"weight": "regular"
 						},
 						"text": "Sexual wellness, nicotine products and other sensitive items will be hidden"
