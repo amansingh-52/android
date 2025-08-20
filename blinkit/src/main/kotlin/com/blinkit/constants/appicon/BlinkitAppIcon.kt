@@ -8,8 +8,7 @@ import com.blinkit.consumerapp.appicon.base.AppIcon
 enum class BlinkitAppIcon : AppIcon {
 
 	DEFAULT,
-	HFS,
-	RAKHIV2;
+	HFS;
 
 	override val key: String = name
 

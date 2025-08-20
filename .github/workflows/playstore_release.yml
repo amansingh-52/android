@@ -44,10 +44,13 @@ jobs:
     steps:
       - name: Set inputs to ENV
         run: |
-          if [[ "${{ github.event.inputs.release_type }}" == "beta" ]]; then
-            is_beta='true'
+          if [[ "${{ github.event.inputs.release_type }}" == "prod" ]]; then
+           is_beta='false'
+          elif [[ "${{ github.event.inputs.release_type }}" == "beta" ]]; then
+           is_beta='true'
           else
-            is_beta='false'
+           echo "❌ Invalid release_type: ${{ github.event.inputs.release_type }}"
+           exit 1
           fi
           echo "IS_BETA=$is_beta" >> $GITHUB_ENV
 
@@ -78,7 +81,14 @@ jobs:
         run: |
           release_type="${{ github.event.inputs.release_type }}"
 
-          if [[ "$release_type" == "beta" ]]; then
+          if [[ "$release_type" == "prod" ]]; then
+            release_track='production'
+            playstore_release_track='internal'
+            branch='release'
+            qd_branch='release'
+            is_beta='false'
+            build_flavor='Normal'
+          elif [[ "${{ github.event.inputs.release_type }}" == "beta" ]]; then
             release_track='beta'
             playstore_release_track='beta'
             branch='beta_release'
@@ -86,12 +96,8 @@ jobs:
             is_beta='true'
             build_flavor='Beta'
           else
-            release_track='production'
-            playstore_release_track='internal'
-            branch='release'
-            qd_branch='release'
-            is_beta='false'
-            build_flavor='Normal'
+           echo "❌ Invalid release_type: ${{ github.event.inputs.release_type }}"
+           exit 1
           fi
 
           # Override branch if manually specified
@@ -222,7 +228,10 @@ jobs:
   deploy-to-playstore:
     name: Deploy to PlayStore and Send Notification
     needs: [ pre-release-checks, release-build, check-build-size ]
-    if: needs.check-build-size.outputs.threshold_exceeded != 'true'
+    if: >
+      always() &&
+      (needs.check-build-size.result == 'success' || needs.check-build-size.result == 'skipped') &&
+      (needs.check-build-size.outputs.threshold_exceeded != 'true')
     runs-on: blinkit-ci-action-runner-mobile
 
     outputs:
