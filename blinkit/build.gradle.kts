@@ -1,5 +1,5 @@
 import com.android.build.gradle.internal.dsl.DefaultConfig
-import java.util.Properties
+import java.util.*
 
 plugins {
 	alias(pluginlibs.plugins.blinkit.android.application.ui)
@@ -21,11 +21,11 @@ object Constants {
 	const val APPLICATION_ID = "com.grofers.customerapp"
 	const val LIT_APPLICATION_ID = "$APPLICATION_ID.lit"
 
-	// Ex: (280170453) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 044/045 | PATCH VERSION: 3
+	// Ex: (280170460) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 046/047 | PATCH VERSION: 0
 	private const val VERSION_PREFIX = 28
 	private const val VERSION_MAJOR = 17
-	private const val VERSION_MINOR = 45
-	private const val VERSION_PATCH = 3
+	private const val VERSION_MINOR = 46
+	private const val VERSION_PATCH = 0
 
 	const val APP_VERSION_CODE = VERSION_PREFIX * 10000000 + VERSION_MAJOR * 10000 + VERSION_MINOR * 10 + VERSION_PATCH
 	const val APP_VERSION_NAME = "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}"
@@ -38,6 +38,7 @@ object Constants {
 	const val STAGE_BLINKIT_LINK_HOST = "stage.blinkit.link"
 	const val BLINKIT_LINK_HOST = "blinkit.link"
 	const val BLINKIT_LINK_HOST_V2 = "link.blinkit.com"
+	const val BLINKIT_LINK_HOST_V3 = "b8.to"
 
 	const val GIT_BRANCH_ANDROID = "GIT_BRANCH_ANDROID"
 	const val GIT_BRANCH_QD = "GIT_BRANCH_QD"
@@ -52,8 +53,7 @@ var isMinificationEnabled = true
 val localPropsFile = rootProject.file(Constants.LOCAL_PROPS_FILE)
 if (localPropsFile.exists()) {
 	val localProps = Properties().apply { localPropsFile.inputStream().use { load(it) } }
-	isMinificationEnabled =
-		localProps.getProperty(Constants.LOCAL_PROPS_MINIFY_KEY, isMinificationEnabled.toString()).toBoolean()
+	isMinificationEnabled = localProps.getProperty(Constants.LOCAL_PROPS_MINIFY_KEY, isMinificationEnabled.toString()).toBoolean()
 }
 
 android {
@@ -86,8 +86,7 @@ android {
 			}
 
 			if (flavorName == "lit") {
-				val propertyName =
-					if (buildType.name == "debug") "AMAZON_PAY_LIT_DEBUG_KEY" else "AMAZON_PAY_LIT_RELEASE_KEY"
+				val propertyName = if (buildType.name == "debug") "AMAZON_PAY_LIT_DEBUG_KEY" else "AMAZON_PAY_LIT_RELEASE_KEY"
 				resValue("string", "amazon_pay_api_key", propertyName.getProperty())
 			}
 		}
@@ -123,6 +122,7 @@ android {
 
 			resValue("string", "blinkit_link_host", Constants.STAGE_BLINKIT_LINK_HOST)
 			resValue("string", "blinkit_link_host_v2", Constants.BLINKIT_LINK_HOST_V2)
+			resValue("string", "blinkit_link_host_v3", Constants.BLINKIT_LINK_HOST_V3)
 
 			resValue("string", "maps_api_key", "MAPS_API_DEBUG_KEY".getProperty())
 
@@ -143,6 +143,7 @@ android {
 
 			resValue("string", "blinkit_link_host", Constants.BLINKIT_LINK_HOST)
 			resValue("string", "blinkit_link_host_v2", Constants.BLINKIT_LINK_HOST_V2)
+			resValue("string", "blinkit_link_host_v3", Constants.BLINKIT_LINK_HOST_V3)
 
 			resValue("string", "maps_api_key", "MAPS_API_RELEASE_KEY".getProperty())
 
@@ -256,6 +257,12 @@ dependencies {
 	releaseImplementation("com.plutolib:pluto-no-op")
 	releaseImplementation("com.plutolib.plugins:exceptions-no-op")
 	releaseImplementation("com.plutolib.plugins:layout-inspector-no-op")
+}
+
+configurations.all {
+	resolutionStrategy {
+		force("androidx.datastore:datastore-preferences:1.0.0")
+	}
 }
 
 configurations.getByName("devImplementation") {
