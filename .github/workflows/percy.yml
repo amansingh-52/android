@@ -176,6 +176,9 @@ jobs:
             -H "Accept: application/vnd.github.v3+json" \
             -d "{\"ref\": \"master\", \"inputs\": {\"browserstack_username\": \"${{ secrets.BROWSERSTACK_USERNAME }}\", \"browserstack_access_key\": \"${{ secrets.BROWSERSTACK_ACCESS_KEY }}\", \"aspida_slack_token\": \"${{ secrets.ASPIDA_SLACK_TOKEN }}\"}}"
 
+      - name: Wait for 1 minute
+        run: sleep 60
+
       - name: Trigger Aspida Current Workflow
         run: |
           echo "Triggering aspida-android-trigger-current.yml workflow..."
