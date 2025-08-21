@@ -46,6 +46,17 @@
     </issue>
 
     <issue
+        id="IntentFilterUniqueDataAttributes"
+        message="Consider splitting data tag into multiple tags with individual attributes to avoid confusion"
+        errorLine1="    &lt;data"
+        errorLine2="    ^">
+        <location
+            file="src/main/AndroidManifest.xml"
+            line="135"
+            column="5"/>
+    </issue>
+
+    <issue
         id="LockedOrientationActivity"
         message="Expecting `android:screenOrientation=&quot;unspecified&quot;` or `&quot;fullSensor&quot;` for this activity so the user can use the application in any orientation and provide a great experience on Chrome OS devices"
         errorLine1="   android:screenOrientation=&quot;portrait&quot;"
@@ -63,7 +74,7 @@
         errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="141"
+            line="146"
             column="4"/>
     </issue>
 
@@ -85,7 +96,7 @@
         errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="141"
+            line="146"
             column="4"/>
     </issue>
 
