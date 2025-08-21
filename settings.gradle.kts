@@ -40,7 +40,7 @@ includeDroidLibs(".", null, "version-management")
 includeDroidLibs("analytics", "analytics", "core", "consumer")
 includeDroidLibs("app-update", "app-update", "core", "playstore", "nonplaystore")
 includeDroidLibs("base", "base", "core", "utility")
-includeDroidLibs("blink/elements", "blink:elements", "core", "ui")
+includeDroidLibs("blink/elements", "blink:elements", "core", "ui", "compose")
 includeDroidLibs("device-administrator", "device-administrator", "api")
 includeDroidLibs(".", null, "device-details")
 includeDroidLibs("features", "features", "core", "advanced", "enabled-list", "remote-config")
@@ -63,10 +63,10 @@ fun Settings.includeQDLibs(path: String, prefix: String? = null, vararg libs: St
 	includeLibs("quick-delivery-sdk", path, prefix, *libs)
 }
 
-includeQDLibs("commons", "commons", "core", "ui")
-includeQDLibs("common-widgetized", "common-widgetized", "core", "ui")
+includeQDLibs("blink/snippet-lib", "blink:snippet-lib", "core", "compose")
+includeQDLibs("commons", "commons", "core", "ui", "compose")
+includeQDLibs("common-widgetized", "common-widgetized", "core", "ui", "compose")
 includeQDLibs(".", null, "quick-delivery", "consumer-app")
-
 
 
 include(":network:logger")
