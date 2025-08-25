@@ -172,7 +172,6 @@ def send_message(channel, blocks, text="", file_path_globs=None, thread_ts=None,
 
     try:
         response = slack_client.chat_postMessage(
-            username="Android Release Bot", icon_emoji=":android:",
             channel=channel, blocks=blocks, text=json.dumps(text), thread_ts=thread_ts
         )
         response_ts = response["ts"]
