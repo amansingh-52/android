@@ -250,14 +250,14 @@ fun findViewWithTextInRvIteratively(rv: UiObject2?, targetText: String): UiObjec
 	return null
 }
 
-fun findViewWithTextIteratively(rv: UiObject2?, targetText: String = "", targetTextRegex: String = ""): UiObject2? {
-	if (rv == null) {
-		Log.d(LOG_TAG, "RecyclerView is null")
+fun findViewWithTextIteratively(viewGroup: UiObject2?, targetText: String = "", targetTextRegex: String = ""): UiObject2? {
+	if (viewGroup == null) {
+		Log.d(LOG_TAG, "viewGroup is null")
 		return null
 	}
 
 	val queue = ArrayDeque<UiObject2>()
-	queue.add(rv)
+	queue.add(viewGroup)
 
 	while (queue.isNotEmpty()) {
 		val current = queue.removeFirst()
