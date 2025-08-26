@@ -29,7 +29,7 @@ env:
   RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
   STARTUP_PROFILE_FILE: blinkit/src/main/startup-prof.txt
   BASELINE_PROFILE_FILE: blinkit/src/main/baseline-prof.txt
-  BETA_TRACK_GIT_BRANCH: baseline_location_fixes
+  BETA_TRACK_GIT_BRANCH: beta_release
   PROD_TRACK_GIT_BRANCH: release
 
 jobs:

@@ -3,14 +3,15 @@ package com.blinkit.baselineprofile.pages
 import android.util.Log
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.uiautomator.By
-import androidx.test.uiautomator.UiScrollable
-import androidx.test.uiautomator.UiSelector
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until.findObject
 import com.blinkit.baselineprofile.constants.BOTTOM_SHEET_RES_ID
-import com.blinkit.baselineprofile.constants.CW_RECYCLER_RES_ID
 import com.blinkit.baselineprofile.constants.LOG_TAG
 import com.blinkit.baselineprofile.constants.OUTER_ICON_RES_ID
 import com.blinkit.baselineprofile.constants.WINDOW_UPDATE_TIMEOUT_IN_MILLIS
 import com.blinkit.baselineprofile.utils.findAndReturnObject
+import com.blinkit.baselineprofile.utils.findByTextAndReturnObject
+import com.blinkit.baselineprofile.utils.findViewWithTextIteratively
 import com.blinkit.baselineprofile.utils.isCwVisible
 import com.blinkit.baselineprofile.utils.scrollCw
 import com.blinkit.baselineprofile.utils.waitAndFind
@@ -36,14 +37,29 @@ fun MacrobenchmarkScope.scrollFeedPage() {
 fun MacrobenchmarkScope.assertIfFeedShown() {
 	Log.d("BASELINE_PROFILE)", "assertIfFeedShown")
 	// check if feed on CW page is loaded or not
-	val isFeedLoaded = waitAndFind(CW_RECYCLER_RES_ID)
+	var isFeedLoaded = isCwVisible()
+	if (!isFeedLoaded) {
+		Log.d("BASELINE_PROFILE)", "CW not launched")
+		selectLocationIfLocationChooserDialogVisible()
+		isFeedLoaded = isCwVisible()
+	}
 	Assert.assertTrue("CW not launched", isFeedLoaded)
 }
 
 fun MacrobenchmarkScope.selectLocationIfLocationChooserDialogVisible() {
 	Log.d("BASELINE_PROFILE)", "selectLocationIfLocationChooserDialogVisible called")
+	val rootView: UiObject2? = device.findObject(
+		By.pkg(packageName).depth(0)
+	)
+	val dialogRootView: UiObject2? = device.findObject(
+		By.res("root_showcase_layout")
+	)
 
-	val enableDeviceLocationPopup = device.findObject(By.text("Select location manually"))
+	val enableDeviceLocationPopup = findViewWithTextIteratively(rootView, "Select location manually") ?: findViewWithTextIteratively(
+		dialogRootView,
+		"Select location manually"
+	) ?: findByTextAndReturnObject("Select location manually")
+
 	if (enableDeviceLocationPopup != null) {
 		enableDeviceLocationPopup.click()
 		device.waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS)
@@ -59,6 +75,7 @@ fun MacrobenchmarkScope.selectLocationIfLocationChooserDialogVisible() {
 		}
 		Log.d("BASELINE_PROFILE)", "Enable location button is clicked")
 	}
+	Log.d("BASELINE_PROFILE)", "selectLocationIfLocationChooserDialogVisible COMPLETED")
 }
 
 fun MacrobenchmarkScope.ifLocationChooserDialogVisible() = device.findObject(By.res(packageName, "rvSearchAddress")) != null
@@ -89,11 +106,13 @@ fun MacrobenchmarkScope.clickOnLocationTile(locationName: String) {
 		locationTile.click()
 		device.waitForIdle()
 	} else {
-		Log.d("BASELINE_PROFILE)", "Location Title is null")
-		val locationRv = UiScrollable(UiSelector().resourceId("$packageName:id/rvSearchAddress").scrollable(true))
-		locationRv.scrollIntoView(UiSelector().textContains(locationName))
-		device.findObject(By.textContains(locationName))?.click()
+		Log.d("BASELINE_PROFILE)", "finding  rvSearchAddress")
+		val rv = findAndReturnObject("rvSearchAddress")
+		Log.d("BASELINE_PROFILE)", "found  rvSearchAddress = $rv")
+		val workLocation = findViewWithTextIteratively(rv, "Work")
+		workLocation?.click()
 	}
+	Log.d("BASELINE_PROFILE)", "clickOnLocationTitle COMPLETED")
 }
 
 fun MacrobenchmarkScope.closeOnboardingViewIfPresent() {
