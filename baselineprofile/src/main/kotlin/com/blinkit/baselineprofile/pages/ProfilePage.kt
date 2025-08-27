@@ -2,6 +2,8 @@ package com.blinkit.baselineprofile.pages
 
 import android.util.Log
 import androidx.benchmark.macro.MacrobenchmarkScope
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiObject2
 import com.blinkit.baselineprofile.constants.CHAT_WINDOW_RES_ID
 import com.blinkit.baselineprofile.constants.HORIZONTAL_RECYCLER_RES_ID
 import com.blinkit.baselineprofile.constants.LOG_TAG
@@ -28,7 +30,7 @@ fun MacrobenchmarkScope.openProfilePage() {
 
 fun MacrobenchmarkScope.openSupport() {
 	with(device) {
-		findByTextAndReturnObject("Support")?.also {
+		(findByTextAndReturnObject("Need help?") ?: findByTextAndReturnObject("Support"))?.also {
 			it.clickAndPerformActions(this, this@openSupport) {
 				waitAndFind(CHAT_WINDOW_RES_ID)
 			}
@@ -42,16 +44,16 @@ fun MacrobenchmarkScope.openYourOrders() {
 	with(device) {
 		waitForWindowUpdate(packageName, WINDOW_UPDATE_TIMEOUT_IN_MILLIS)
 		waitForIdle()
-		findAndReturnObject("rv")?.also {
-			val yourOrders = findViewWithTextIteratively(it, "Your orders")
-			yourOrders?.clickAndPerformActions(this, this@openYourOrders) {
-				waitAndFind(HORIZONTAL_RECYCLER_RES_ID)
-				openOrderSummary()
-			} ?: run {
-				Log.d(LOG_TAG, "Your orders not found")
-			}
+		val rootView: UiObject2? = device.findObject(
+			By.pkg(packageName).depth(0)
+		)
+
+		val yourOrders = findViewWithTextIteratively(rootView, "Your orders")
+		yourOrders?.clickAndPerformActions(this, this@openYourOrders) {
+			waitAndFind(HORIZONTAL_RECYCLER_RES_ID)
+			openOrderSummary()
 		} ?: run {
-			Log.d(LOG_TAG, "Profile RV not found")
+			Log.d(LOG_TAG, "Your orders not found")
 		}
 	}
 }
