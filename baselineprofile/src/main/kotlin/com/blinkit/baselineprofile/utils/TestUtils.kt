@@ -14,6 +14,7 @@ import androidx.annotation.WorkerThread
 import androidx.benchmark.macro.MacrobenchmarkScope
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.UiScrollable
@@ -35,6 +36,7 @@ fun MacrobenchmarkScope.waitAndFind(resourceId: String, timeoutInSeconds: Long =
 	),
 	TimeUnit.SECONDS.toMillis(timeoutInSeconds)
 )
+
 fun MacrobenchmarkScope.findAndReturnObject(resourceId: String, timeoutInSeconds: Long = 20): UiObject2? = device.wait(
 	Until.findObject(
 		By.res(packageName, resourceId)
@@ -71,19 +73,13 @@ fun MacrobenchmarkScope.closeBottomSheet() {
 
 fun createScreenDirectory() {
 	val baselineScreenShotDir = "${Environment.getExternalStorageDirectory().path}/$BASELINE_SC_DIR"
-	InstrumentationRegistry
-		.getInstrumentation()
-		.uiAutomation
-		.executeShellCommand("mkdir -p $baselineScreenShotDir")
+	InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("mkdir -p $baselineScreenShotDir")
 }
 
 @WorkerThread
 fun captureScreenshot(fileName: String) {
 	val baselineScreenShotDir = "${Environment.getExternalStorageDirectory().path}/$BASELINE_SC_DIR/$fileName.png"
-	InstrumentationRegistry
-		.getInstrumentation()
-		.uiAutomation
-		.executeShellCommand("screencap $baselineScreenShotDir")
+	InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand("screencap $baselineScreenShotDir")
 }
 
 fun UiDevice.clearData(scope: MacrobenchmarkScope) {
@@ -107,9 +103,8 @@ fun MacrobenchmarkScope.clickOuterIcon() {
 }
 
 fun isKeyboardOpen(): Boolean {
-	val result = UiDevice
-		.getInstance(InstrumentationRegistry.getInstrumentation())
-		.executeShellCommand("dumpsys input_method | grep mInputShown")
+	val result =
+		UiDevice.getInstance(InstrumentationRegistry.getInstrumentation()).executeShellCommand("dumpsys input_method | grep mInputShown")
 	return result.contains("mInputShown=true", ignoreCase = true)
 }
 
@@ -196,8 +191,7 @@ fun setMockLocation(latitude: Double, longitude: Double, onLocationSet: () -> Un
 			onLocationSet()
 		} catch (ignored: IllegalArgumentException) {
 			Log.e(
-				LOG_TAG,
-				"BASELINE_PROFILE to set location - Latitude: $latitude, Longitude: $longitude, Error: ${ignored.message}"
+				LOG_TAG, "BASELINE_PROFILE to set location - Latitude: $latitude, Longitude: $longitude, Error: ${ignored.message}"
 			)
 			locationManager.addTestProvider(
 				LocationManager.GPS_PROVIDER,
@@ -232,10 +226,7 @@ fun findViewWithTextInRvIteratively(rv: UiObject2?, targetText: String): UiObjec
 
 		Log.d(
 			LOG_TAG,
-			"Visiting: class=${current.className}," +
-				"text=${current.text}, " +
-				"resId=${current.resourceName}, " +
-				"desc=${current.contentDescription}"
+			"Visiting: class=${current.className}," + "text=${current.text}, " + "resId=${current.resourceName}," + " " + "desc=${current.contentDescription}"
 		)
 
 		if (current.text?.equals(targetText) == true || current.contentDescription?.equals(targetText) == true) {
@@ -262,35 +253,43 @@ fun findViewWithTextIteratively(viewGroup: UiObject2?, targetText: String = "", 
 	while (queue.isNotEmpty()) {
 		val current = queue.removeFirst()
 
-		Log.d(
-			LOG_TAG,
-			"Visiting: class=${current.className}, " + "text=${current.text}, " + "resId=${current.resourceName}, " + "desc=${current.contentDescription}"
-		)
+		// Cache all values once per node
+		val text = current.safeAccess { it.text }
+		val desc = current.safeAccess { it.contentDescription }
+		val className = current.safeAccess { it.className }
+		val resId = current.safeAccess { it.resourceName }
 
-		if (targetText.isNotBlank() && current.text?.equals(targetText) == true || current.contentDescription?.equals(
-				targetText
-			) == true
-		) {
+		Log.d(LOG_TAG, "Visiting: class=$className, text=$text, resId=$resId, desc=$desc")
+
+		// Direct match check
+		if (targetText.isNotBlank() && (text == targetText || desc == targetText)) {
 			Log.d(LOG_TAG, "✔️ Found matching view: text='$targetText'")
 			return current
 		}
 
-		if (targetTextRegex.isBlank() && (
-				(current.text?.matches(targetTextRegex.toRegex()) == true) || (
-					current.contentDescription?.matches(
-						targetTextRegex.toRegex()
-					) == true
-				)
-			)
-		) {
+		// Regex match check
+		if (targetTextRegex.isNotBlank() && (text?.matches(targetTextRegex.toRegex()) == true || desc?.matches(targetTextRegex.toRegex()) == true)) {
 			Log.d(LOG_TAG, "✔️ Found matching view: textRegex='$targetTextRegex'")
 			return current
 		}
-		queue.addAll(current.children)
+
+		// Traverse children safely
+		try {
+			queue.addAll(current.children)
+		} catch (_: StaleObjectException) {
+			// Node got detached mid-traversal, just skip it
+		}
 	}
 
 	Log.d(LOG_TAG, "❌ No view with text='$targetText' found in RecyclerView")
 	return null
+}
+
+// Safe access extension
+inline fun <T> UiObject2.safeAccess(block: (UiObject2) -> T): T? = try {
+	block(this)
+} catch (e: StaleObjectException) {
+	null
 }
 
 fun UiObject2?.clickAndPerformActions(
@@ -316,7 +315,6 @@ fun MacrobenchmarkScope.findByTextAndReturnObject(text: String, timeoutInSeconds
 	TimeUnit.SECONDS.toMillis(timeoutInSeconds)
 )
 
-
 fun logViewHierarchy() {
 	val rootObjects = UiDevice
 		.getInstance(InstrumentationRegistry.getInstrumentation())
@@ -332,8 +330,10 @@ fun logViewHierarchy() {
 		logNodeIterative(root)
 	}
 }
+
 fun logNodeIterative(root: UiObject2) {
 	data class NodeWithDepth(val node: UiObject2, val depth: Int)
+
 	val stack = ArrayDeque<NodeWithDepth>()
 	stack.add(NodeWithDepth(root, 0))
 
@@ -346,7 +346,7 @@ fun logNodeIterative(root: UiObject2) {
 			node.resourceName?.let { append(" [resourceId=$it]") }
 			node.text?.let { append(" [text=$it]") }
 			node.contentDescription?.let { append(" [desc=$it]") }
-			if (!node.visibleBounds.isEmpty) append(" [bounds=${node.visibleBounds}]")
+			if (!node.visibleBounds.isEmpty) append(" [bounds=${node.safeAccess { it.visibleBounds }}]")
 		}
 		Log.d(LOG_TAG, "$indent↳ $desc")
 
