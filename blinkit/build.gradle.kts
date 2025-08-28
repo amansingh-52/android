@@ -261,6 +261,7 @@ dependencies {
 
 configurations.all {
 	resolutionStrategy {
+		force("androidx.datastore:datastore:1.0.0")
 		force("androidx.datastore:datastore-preferences:1.0.0")
 	}
 }
