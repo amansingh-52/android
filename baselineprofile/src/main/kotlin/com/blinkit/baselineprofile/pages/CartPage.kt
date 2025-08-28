@@ -7,8 +7,10 @@ import com.blinkit.baselineprofile.constants.CART_STRIP_RES_ID
 import com.blinkit.baselineprofile.constants.CONTAINER_RES_ID
 import com.blinkit.baselineprofile.constants.CW_RECYCLER_RES_ID
 import com.blinkit.baselineprofile.constants.LOG_TAG
+import com.blinkit.baselineprofile.constants.SEARCH_BAR_EDIT_TEXT_RES_ID
 import com.blinkit.baselineprofile.constants.STRIP_CONTAINER_RES_ID
 import com.blinkit.baselineprofile.constants.WINDOW_UPDATE_TIMEOUT_IN_MILLIS
+import com.blinkit.baselineprofile.utils.findAndReturnObject
 import com.blinkit.baselineprofile.utils.swipeUpFromCenter
 import com.blinkit.baselineprofile.utils.waitAndFind
 import org.junit.Assert
@@ -36,6 +38,11 @@ fun MacrobenchmarkScope.openCartPage() {
 			waitForIdle()
 			pressBack()
 			pressBack()
+			val searchEditText = findAndReturnObject(SEARCH_BAR_EDIT_TEXT_RES_ID, 10) ?: findObject(By.focused(true))
+			if (searchEditText != null) {
+				Log.d(LOG_TAG, "SEARCH EDIT TEXT FOUND pressing back")
+				pressBack()
+			}
 			waitForIdle()
 		}
 		Log.d(LOG_TAG, "openCartPage finished")
