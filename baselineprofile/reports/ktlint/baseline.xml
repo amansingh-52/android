@@ -4,6 +4,7 @@
         <error line="49" column="141" source="standard:max-line-length" />
     </file>
     <file name="src/main/kotlin/com/blinkit/baselineprofile/utils/TestUtils.kt">
-        <error line="267" column="141" source="standard:max-line-length" />
+        <error line="229" column="141" source="standard:max-line-length" />
+        <error line="271" column="141" source="standard:max-line-length" />
     </file>
 </baseline>
