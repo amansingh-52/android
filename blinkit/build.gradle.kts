@@ -21,11 +21,11 @@ object Constants {
 	const val APPLICATION_ID = "com.grofers.customerapp"
 	const val LIT_APPLICATION_ID = "$APPLICATION_ID.lit"
 
-	// Ex: (280170471) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 046/047 | PATCH VERSION: 1
+	// Ex: (280170490) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 048/049 | PATCH VERSION: 0
 	private const val VERSION_PREFIX = 28
 	private const val VERSION_MAJOR = 17
-	private const val VERSION_MINOR = 47
-	private const val VERSION_PATCH = 1
+	private const val VERSION_MINOR = 49
+	private const val VERSION_PATCH = 0
 
 	const val APP_VERSION_CODE = VERSION_PREFIX * 10000000 + VERSION_MAJOR * 10000 + VERSION_MINOR * 10 + VERSION_PATCH
 	const val APP_VERSION_NAME = "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}"
@@ -261,6 +261,7 @@ dependencies {
 
 configurations.all {
 	resolutionStrategy {
+		force("androidx.datastore:datastore:1.0.0")
 		force("androidx.datastore:datastore-preferences:1.0.0")
 	}
 }
