@@ -43,6 +43,9 @@ jobs:
         with:
           args: >
             -Dsonar.branch.name=${{ github.HEAD_REF }}
+            -Dsonar.sources=.
+            -Dsonar.projectKey=Android
+            -Dsonar.scm.provider=git
 
       - name: Run analysis of master branch
         if: ${{ endsWith(github.REF, '/master') == true }}
@@ -50,6 +53,9 @@ jobs:
         with:
           args: >
             -Dsonar.branch.name=master
+            -Dsonar.sources=.
+            -Dsonar.projectKey=Android
+            -Dsonar.scm.provider=git
 
       - name: Run analysis of pull request
         if: ${{ github.event.pull_request }}
@@ -61,6 +67,9 @@ jobs:
             -Dsonar.pullrequest.base=${{ github.event.pull_request.base.ref }}
             -Dsonar.pullrequest.github.repository=${{ github.repository }}
             -Dsonar.scm.revision=${{ github.event.pull_request.head.sha }}
+            -Dsonar.sources=.
+            -Dsonar.projectKey=Android
+            -Dsonar.scm.provider=git
 
       # Check the Quality Gate status.
       - name: SonarQube Quality Gate check
@@ -70,6 +79,7 @@ jobs:
         timeout-minutes: 25
 
       - uses: actions/create-github-app-token@v1
+        if: ${{ github.event.pull_request && always() }}
         id: app-token
         with:
           app-id: ${{ vars.CIGROFERS_CORE_APP_APPID }}
