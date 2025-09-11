@@ -168,6 +168,17 @@
 
     <issue
         id="UnusedResources"
+        message="The resource `R.drawable.ic_launcher_rakhi_foreground` appears to be unused"
+        errorLine1="&lt;vector xmlns:android=&quot;http://schemas.android.com/apk/res/android&quot;"
+        errorLine2="^">
+        <location
+            file="src/main/res/drawable/ic_launcher_rakhi_foreground.xml"
+            line="1"
+            column="1"/>
+    </issue>
+
+    <issue
+        id="UnusedResources"
         message="The resource `R.string.app_link_grofers_scheme` appears to be unused"
         errorLine1=" &lt;string name=&quot;app_link_grofers_scheme&quot;>grofers://&lt;/string>"
         errorLine2="         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
