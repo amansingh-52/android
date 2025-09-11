@@ -1,14 +1,20 @@
 {
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
-		"PF": [],
+		"PF": [
+			"I don't know the pin",
+			"Live Activity",
+			"Android 16 compatibility"
+		],
 		"FEED": [],
 		"PLP": [],
 		"SLP": [],
 		"PDP": [],
 		"CART": [],
 		"POX": [],
-		"PAAS": ["Previous files bottomsheet"],
-		"OTHER": []
+		"PAAS": [],
+		"OTHER": [
+			"Emi Revamp"
+		]
 	}
 }
