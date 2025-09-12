@@ -31,3 +31,11 @@ if (localPropsFile.exists()) {
 	localProps.setProperty("isMinificationEnabled", "true")
 	localPropsFile.writer().use { localProps.store(it, "Local Properties") }
 }
+
+subprojects {
+	configurations.all {
+		resolutionStrategy {
+			force("com.google.android.gms:play-services-auth:20.7.0")
+		}
+	}
+}
