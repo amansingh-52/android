@@ -2,7 +2,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
 	<!-- overriding sushi to support blinkit theme in z-kits-->
 	<style name="Base.Theme.Sushi" parent="Theme.MaterialComponents.Light">
-		<item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="vanilla_ice_cream">true</item>
 		<item name="themeColor050">@color/tokenised_avacado_050</item>
 		<item name="themeColor100">@color/tokenised_avacado_100</item>
 		<item name="themeColor200">@color/tokenised_avacado_200</item>
