@@ -24,14 +24,17 @@
 		android:name="android.permission.SEND_SMS"
 		tools:node="remove"/>
 
-	<uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"
-		tools:node="remove" />
+	<uses-permission
+		android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"
+		tools:node="remove"/>
 
 	<application
 		android:name=".BlinkitApplication"
+		android:enableOnBackInvokedCallback="false"
 		android:icon="@mipmap/ic_launcher"
 		android:label="@string/app_name"
-		android:roundIcon="@mipmap/ic_launcher_round">
+		android:roundIcon="@mipmap/ic_launcher_round"
+		tools:targetApi="33">
 
 		<provider
 			android:name="androidx.core.content.FileProvider"
@@ -228,7 +231,7 @@
 
 		<meta-data
 			android:name="com.appsflyer.FacebookApplicationId"
-			android:value="@string/facebook_application_id" />
+			android:value="@string/facebook_application_id"/>
 
 	</application>
 
