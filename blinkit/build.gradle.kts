@@ -229,34 +229,34 @@ dependencies {
 	"devImplementation"(projects.network.logger)
 
 	// Logging
-	implementation("com.jakewharton.timber:timber")
+	implementation(libs.timber)
 
 	// Core
-	implementation("androidx.core:core-ktx")
-	implementation("androidx.appcompat:appcompat")
-	implementation("androidx.fragment:fragment-ktx")
+	implementation(libs.androidx.core)
+	implementation(libs.appcompat)
+	implementation(libs.fragment)
 
 	// Google Play
-	implementation("com.google.android.play:app-update")
+	implementation(libs.inapp.update)
 
 	// Zomato
-	implementation("com.zomato.kits:imageloader-release")
-	implementation("com.zomato.kits:sushilib-release")
-	implementation("com.zomato.kits:zcommons-release")
-	implementation("com.zomato.kits:atomicuikit-release")
-	implementation("com.zomato.kits:snippetlib-release")
-	implementation("com.zomato.kits:network-kit-release")
+	implementation(libs.zomato.imageloader)
+	implementation(libs.zomato.sushilib)
+	implementation(libs.zomato.commons)
+	implementation(libs.zomato.atomicuikit)
+	implementation(libs.zomato.snippetlib)
+	implementation(libs.zomato.network.kit)
 
-	// Dev Tools
-	debugImplementation("com.plutolib:pluto")
-	debugImplementation("com.plutolib.plugins:exceptions")
-	debugImplementation("com.plutolib.plugins:layout-inspector")
-	"devImplementation"("com.plutolib:pluto")
-	"devImplementation"("com.plutolib.plugins:exceptions")
-	"devImplementation"("com.plutolib.plugins:layout-inspector")
-	releaseImplementation("com.plutolib:pluto-no-op")
-	releaseImplementation("com.plutolib.plugins:exceptions-no-op")
-	releaseImplementation("com.plutolib.plugins:layout-inspector-no-op")
+	// Pluto
+	debugImplementation(libs.pluto)
+	debugImplementation(libs.pluto.exceptions)
+	debugImplementation(libs.pluto.layout.inspector)
+	"devImplementation"(libs.pluto)
+	"devImplementation"(libs.pluto.exceptions)
+	"devImplementation"(libs.pluto.layout.inspector)
+	releaseImplementation(libs.pluto.noop)
+	releaseImplementation(libs.pluto.exceptions.noop)
+	releaseImplementation(libs.pluto.layout.inspector.noop)
 }
 
 configurations.all {
