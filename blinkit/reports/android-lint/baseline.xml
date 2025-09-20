@@ -8,7 +8,7 @@
         errorLine2="    ^">
         <location
             file="src/main/AndroidManifest.xml"
-            line="109"
+            line="112"
             column="5"/>
     </issue>
 
@@ -19,7 +19,7 @@
         errorLine2="    ^">
         <location
             file="src/main/AndroidManifest.xml"
-            line="113"
+            line="116"
             column="5"/>
     </issue>
 
@@ -30,7 +30,7 @@
         errorLine2="    ^">
         <location
             file="src/main/AndroidManifest.xml"
-            line="125"
+            line="128"
             column="5"/>
     </issue>
 
@@ -41,7 +41,7 @@
         errorLine2="    ^">
         <location
             file="src/main/AndroidManifest.xml"
-            line="130"
+            line="133"
             column="5"/>
     </issue>
 
@@ -52,7 +52,7 @@
         errorLine2="    ^">
         <location
             file="src/main/AndroidManifest.xml"
-            line="135"
+            line="138"
             column="5"/>
     </issue>
 
@@ -63,7 +63,7 @@
         errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="51"
+            line="54"
             column="4"/>
     </issue>
 
@@ -74,7 +74,7 @@
         errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="146"
+            line="149"
             column="4"/>
     </issue>
 
@@ -85,7 +85,7 @@
         errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="51"
+            line="54"
             column="4"/>
     </issue>
 
@@ -96,7 +96,7 @@
         errorLine2="   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="146"
+            line="149"
             column="4"/>
     </issue>
 
