@@ -1,10 +1,11 @@
 {
-	"branch_cut_time": "Thursday at 9 PM",
+	"branch_cut_time": "Tuesday at 12 PM",
 	"features": {
 		"PF": [
 			"I don't know the pin",
+			"Android 16 migration",
 			"Live Activity",
-			"Android 16 compatibility"
+			"VPN setting button"
 		],
 		"FEED": [],
 		"PLP": [],
@@ -14,7 +15,10 @@
 		"POX": [],
 		"PAAS": [],
 		"OTHER": [
-			"Emi Revamp"
+			"Add more to cart",
+			"Bento Flipper",
+			"Address in toolbar",
+			"Save button on product cards"
 		]
 	}
 }
