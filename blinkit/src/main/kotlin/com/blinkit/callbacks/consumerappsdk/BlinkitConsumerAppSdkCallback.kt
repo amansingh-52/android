@@ -3,6 +3,7 @@ package com.blinkit.callbacks.consumerappsdk
 import android.content.Context
 import com.blinkit.BuildConfig
 import com.blinkit.analytics.core.constants.AppType
+import com.blinkit.blink.elements.ui.init.callbacks.BlinkElementsUICallback
 import com.blinkit.callbacks.consumerappsdk.ageconsentstatus.BlinkitAgeConsentStatusCallback
 import com.blinkit.callbacks.consumerappsdk.analytics.BlinkitAnalyticsCallback
 import com.blinkit.callbacks.consumerappsdk.appicon.BlinkitAppIconCallback
@@ -47,6 +48,7 @@ import com.blinkit.consumerapp.init.callbacks.prefetch.PrefetchCallback
 import com.blinkit.consumerapp.init.callbacks.profile.ProfileCallback
 import com.blinkit.consumerapp.init.callbacks.search.SearchCallback
 import com.blinkit.consumerapp.init.callbacks.secrets.SecretsCallback
+import com.blinkit.quickdelivery.init.callbacks.BlinkElementsCallbackImpl
 
 class BlinkitConsumerAppSdkCallback(private val context: Context) :
 	ConsumerAppSdkCallback,
@@ -70,7 +72,8 @@ class BlinkitConsumerAppSdkCallback(private val context: Context) :
 	PrefetchCallback by BlinkitPrefetchCallback(),
 	ProfileCallback by BlinkitProfileCallback(),
 	SearchCallback by BlinkitSearchCallback(),
-	SecretsCallback by BlinkitSecretsCallback(context) {
+	SecretsCallback by BlinkitSecretsCallback(context),
+	BlinkElementsUICallback by BlinkElementsCallbackImpl() {
 
 	override fun getApplicationContext(): Context = context
 
