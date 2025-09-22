@@ -17,7 +17,7 @@ pluginManagement {
 }
 
 plugins {
-	id("com.blinkit.plugins.settings").version("1.5.1")
+	id("com.blinkit.plugins.settings").version("2.0.0")
 }
 
 blinkitVersionCatalog {
