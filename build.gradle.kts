@@ -5,7 +5,7 @@ plugins {
 }
 
 blinkitRoot {
-	platformDependency = setOf(projects.dependencyManagement)
+	platformDependency = setOf(projects.blinkitBom)
 }
 
 blinkitCodeAnalysis {

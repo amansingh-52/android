@@ -17,11 +17,15 @@ pluginManagement {
 }
 
 plugins {
-	id("com.blinkit.plugins.settings").version("1.2.0")
+	id("com.blinkit.plugins.settings").version("2.0.0")
 }
 
 blinkitVersionCatalog {
-	register("libs", files("quick-delivery-sdk/droid-libs/version-management/libs.versions.toml"))
+	register("libs", files("quick-delivery-sdk/droid-libs/version-management/libs.versions.toml")) {
+		val pluginlibs = files(".gradle/pluginlibs.versions.toml").singleFile
+		version("kotlin", pluginlibs.extractVersionFromToml("kotlin"))
+		version("ksp", pluginlibs.extractVersionFromToml("ksp"))
+	}
 }
 
 rootProject.name = "blinkit-android"
@@ -32,7 +36,7 @@ fun Settings.includeDroidLibs(path: String, prefix: String? = null, vararg libs:
 	includeDroidLibs("quick-delivery-sdk/droid-libs", path, prefix, *libs)
 }
 
-includeDroidLibs(".", null, "dependency-management")
+includeDroidLibs(".", null, "blinkit-bom")
 includeDroidLibs("detekt", "detekt", "rules")
 includeDroidLibs("lint", "lint", "rules")
 includeDroidLibs(".", null, "version-management")
@@ -73,3 +77,6 @@ include(":network:logger")
 project(":network:logger").projectDir = File(settingsDir, "network-logger")
 
 includeLibs(".", ".", null, "blinkit", "baselineprofile")
+
+fun File.extractVersionFromToml(version: String): String =
+	readText().lines().first { it.startsWith("$version = ") }.substringAfter("\"").substringBefore("\"")
