@@ -9,7 +9,8 @@ enum class BlinkitAppIcon : AppIcon {
 
 	DEFAULT,
 	HFS,
-	NAVARATRI;
+	NAVARATRI,
+	DIWALI;
 
 	override val key: String = name
 
