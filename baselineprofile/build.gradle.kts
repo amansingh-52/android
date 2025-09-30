@@ -54,9 +54,11 @@ baselineProfile {
 }
 
 dependencies {
+	// Benchmark
+	implementation(libs.benchmark.junit)
+
 	// Testing
-	implementation("androidx.test.ext:junit")
-	implementation("androidx.test.espresso:espresso-core")
-	implementation("androidx.test.uiautomator:uiautomator")
-	implementation("androidx.benchmark:benchmark-macro-junit4")
+	implementation(libs.junit.ext)
+	implementation(libs.espresso.core)
+	implementation(libs.ui.automator)
 }

@@ -21,11 +21,11 @@ object Constants {
 	const val APPLICATION_ID = "com.grofers.customerapp"
 	const val LIT_APPLICATION_ID = "$APPLICATION_ID.lit"
 
-	// Ex: (280170531) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 052/053 | PATCH VERSION: 1
+	// Ex: (280170550) -> MAJOR VERSION: 017 | MINOR(BETA/PROD) VERSION: 054/055 | PATCH VERSION: 0
 	private const val VERSION_PREFIX = 28
 	private const val VERSION_MAJOR = 17
-	private const val VERSION_MINOR = 53
-	private const val VERSION_PATCH = 1
+	private const val VERSION_MINOR = 55
+	private const val VERSION_PATCH = 0
 
 	const val APP_VERSION_CODE = VERSION_PREFIX * 10000000 + VERSION_MAJOR * 10000 + VERSION_MINOR * 10 + VERSION_PATCH
 	const val APP_VERSION_NAME = "${VERSION_MAJOR}.${VERSION_MINOR}.${VERSION_PATCH}"
@@ -229,34 +229,34 @@ dependencies {
 	"devImplementation"(projects.network.logger)
 
 	// Logging
-	implementation("com.jakewharton.timber:timber")
+	implementation(libs.timber)
 
 	// Core
-	implementation("androidx.core:core-ktx")
-	implementation("androidx.appcompat:appcompat")
-	implementation("androidx.fragment:fragment-ktx")
+	implementation(libs.androidx.core)
+	implementation(libs.appcompat)
+	implementation(libs.fragment)
 
 	// Google Play
-	implementation("com.google.android.play:app-update")
+	implementation(libs.inapp.update)
 
 	// Zomato
-	implementation("com.zomato.kits:imageloader-release")
-	implementation("com.zomato.kits:sushilib-release")
-	implementation("com.zomato.kits:zcommons-release")
-	implementation("com.zomato.kits:atomicuikit-release")
-	implementation("com.zomato.kits:snippetlib-release")
-	implementation("com.zomato.kits:network-kit-release")
+	implementation(libs.zomato.imageloader)
+	implementation(libs.zomato.sushilib)
+	implementation(libs.zomato.commons)
+	implementation(libs.zomato.atomicuikit)
+	implementation(libs.zomato.snippetlib)
+	implementation(libs.zomato.network.kit)
 
-	// Dev Tools
-	debugImplementation("com.plutolib:pluto")
-	debugImplementation("com.plutolib.plugins:exceptions")
-	debugImplementation("com.plutolib.plugins:layout-inspector")
-	"devImplementation"("com.plutolib:pluto")
-	"devImplementation"("com.plutolib.plugins:exceptions")
-	"devImplementation"("com.plutolib.plugins:layout-inspector")
-	releaseImplementation("com.plutolib:pluto-no-op")
-	releaseImplementation("com.plutolib.plugins:exceptions-no-op")
-	releaseImplementation("com.plutolib.plugins:layout-inspector-no-op")
+	// Pluto
+	debugImplementation(libs.pluto)
+	debugImplementation(libs.pluto.exceptions)
+	debugImplementation(libs.pluto.layout.inspector)
+	"devImplementation"(libs.pluto)
+	"devImplementation"(libs.pluto.exceptions)
+	"devImplementation"(libs.pluto.layout.inspector)
+	releaseImplementation(libs.pluto.noop)
+	releaseImplementation(libs.pluto.exceptions.noop)
+	releaseImplementation(libs.pluto.layout.inspector.noop)
 }
 
 configurations.all {
