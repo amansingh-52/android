@@ -1,0 +1,20 @@
+name: Blinkit CI Checks
+on: 
+  pull_request:
+    types: 
+      - opened
+      - reopened
+      - edited
+      - synchronize
+    branches: 
+      - 'master'
+      - 'main'
+      - 'development'
+      - 'preprod*'
+
+jobs:
+  linters:
+    secrets: inherit
+    uses: grofers/github-workflows/.github/workflows/common-code-linter.yaml@master
+    with:
+      ENABLE_PR_REVIEW_AGENT_STITCH: true
