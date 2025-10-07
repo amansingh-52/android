@@ -10,6 +10,12 @@ on:
       - 'main'
       - 'development'
       - 'preprod*'
+      - 'beta_*'
+      - 'release'
+      - '*_master'
+      - '*_beta_*'
+      - '*_release'
+      - 'release/*'
 
 jobs:
   linters:
