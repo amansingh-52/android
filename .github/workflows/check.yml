@@ -7,7 +7,7 @@ on:
       - release
       - beta_release
       - beta_dev
-    types: [ opened, edited, synchronize, reopened ]
+    types: [ opened, synchronize, reopened ]
     paths-ignore:
       - '**/reports/**'
 
