@@ -188,24 +188,6 @@
 
 		<!--if activity-alias EnabledState is enabled, change Default Icon from AppIcon and Remote config default value Too-->
 		<activity-alias
-			android:name="com.grofers.customerapp.NAVARATRI"
-			android:enabled="false"
-			android:exported="true"
-			android:icon="@mipmap/ic_launcher_navaratri"
-			android:label="@string/app_name"
-			android:roundIcon="@mipmap/ic_launcher_navaratri_round"
-			android:targetActivity=".home.HomeActivity">
-
-			<intent-filter>
-				<action android:name="android.intent.action.MAIN"/>
-
-				<category android:name="android.intent.category.DEFAULT"/>
-				<category android:name="android.intent.category.LAUNCHER"/>
-			</intent-filter>
-		</activity-alias>
-
-		<!--if activity-alias EnabledState is enabled, change Default Icon from AppIcon and Remote config default value Too-->
-		<activity-alias
 			android:name="com.grofers.customerapp.DIWALI"
 			android:enabled="false"
 			android:exported="true"
