@@ -35,7 +35,13 @@ jobs:
     steps:
       - name: Set inputs to ENV
         run: |
-          echo "BRANCH=${{ github.event_name == 'schedule' && 'beta_dev' || github.event.inputs.branch }}" >> $GITHUB_ENV
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "BRANCH=beta_dev" >> $GITHUB_ENV
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "BRANCH=${{ github.event.inputs.branch }}" >> $GITHUB_ENV
+          else
+            echo "BRANCH=${{ github.ref_name }}" >> $GITHUB_ENV
+          fi
 
       - uses: actions/checkout@v3
         with:
