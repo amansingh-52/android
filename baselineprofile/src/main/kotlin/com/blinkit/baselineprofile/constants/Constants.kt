@@ -4,7 +4,7 @@ const val LOG_TAG = "BASELINE_PROFILE"
 const val PACKAGE_NAME = "com.grofers.customerapp"
 const val MOCK_LATITUDE = 28.4148252
 const val MOCK_LONGITUDE = 77.0901002
-const val MOCK_PHONE_NUMBER = "7777777777" // "9205397178"
+const val MOCK_PHONE_NUMBER = "1234512345"
 const val MOCK_OTP = "4172"
 const val BASELINE_SC_DIR = "Android/media/com.blinkit.baselineprofile/additional_test_output/baseline_screenshots"
 
