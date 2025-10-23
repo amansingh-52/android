@@ -207,6 +207,7 @@ dependencies {
 	implementation(projects.deviceDetails)
 	implementation(projects.base.utility)
 	implementation(projects.blink.elements.core)
+	implementation(projects.blink.elements.compose)
 	implementation(projects.preferences)
 	implementation(projects.base.core)
 	implementation(projects.blink.elements.ui)
