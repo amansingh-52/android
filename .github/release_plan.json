@@ -1,9 +1,9 @@
 {
-	"branch_cut_time": "Tuesday at 12 PM",
+	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Pin address mismatch bottomsheet",
-			"Design kit - Elements and Atoms"
+			"Design kit - Elements and Atoms",
+			"Granted Permissions and App Update trackings"
 		],
 		"FEED": [],
 		"PLP": [],
@@ -15,6 +15,7 @@
 		"POX": [],
 		"PAAS": [],
 		"OTHER": [
+			"Pin address mismatch bottomsheet",
 			"Edge to Edge UX revamp",
 			"Ambulance donation flow"
 		]
