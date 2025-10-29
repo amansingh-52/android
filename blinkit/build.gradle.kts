@@ -247,6 +247,7 @@ dependencies {
 	implementation(libs.zomato.atomicuikit)
 	implementation(libs.zomato.snippetlib)
 	implementation(libs.zomato.network.kit)
+	debugImplementation(libs.zomato.aspida.recorder)
 
 	// Pluto
 	debugImplementation(libs.pluto)
