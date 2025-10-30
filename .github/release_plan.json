@@ -2,8 +2,8 @@
 	"branch_cut_time": "Thursday at 9 PM",
 	"features": {
 		"PF": [
-			"Design kit - Elements and Atoms",
-			"Granted Permissions and App Update trackings"
+			"Pin address mismatch bottomsheet",
+			"App Launch Tracking"
 		],
 		"FEED": [],
 		"PLP": [],
@@ -15,9 +15,7 @@
 		"POX": [],
 		"PAAS": [],
 		"OTHER": [
-			"Pin address mismatch bottomsheet",
-			"Edge to Edge UX revamp",
-			"Ambulance donation flow"
+			"OTP verified Logout"
 		]
 	}
 }
