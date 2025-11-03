@@ -25,6 +25,7 @@ import com.blinkit.callbacks.consumerappsdk.prefetch.BlinkitPrefetchCallback
 import com.blinkit.callbacks.consumerappsdk.profile.BlinkitProfileCallback
 import com.blinkit.callbacks.consumerappsdk.search.BlinkitSearchCallback
 import com.blinkit.callbacks.consumerappsdk.secrets.BlinkitSecretsCallback
+import com.blinkit.callbacks.consumerappsdk.theme.BlinkitThemeCallback
 import com.blinkit.constants.Constants
 import com.blinkit.consumerapp.init.callbacks.ConsumerAppSdkCallback
 import com.blinkit.consumerapp.init.callbacks.ageconsentstatus.AgeConsentStatusCallback
@@ -48,6 +49,7 @@ import com.blinkit.consumerapp.init.callbacks.prefetch.PrefetchCallback
 import com.blinkit.consumerapp.init.callbacks.profile.ProfileCallback
 import com.blinkit.consumerapp.init.callbacks.search.SearchCallback
 import com.blinkit.consumerapp.init.callbacks.secrets.SecretsCallback
+import com.blinkit.consumerapp.init.callbacks.theme.ThemeCallback
 import com.blinkit.quickdelivery.init.callbacks.BlinkElementsCallbackImpl
 
 class BlinkitConsumerAppSdkCallback(private val context: Context) :
@@ -73,15 +75,15 @@ class BlinkitConsumerAppSdkCallback(private val context: Context) :
 	ProfileCallback by BlinkitProfileCallback(),
 	SearchCallback by BlinkitSearchCallback(),
 	SecretsCallback by BlinkitSecretsCallback(context),
-	BlinkElementsUICallback by BlinkElementsCallbackImpl() {
+	BlinkElementsUICallback by BlinkElementsCallbackImpl(),
+	ThemeCallback by BlinkitThemeCallback() {
 
 	override fun getApplicationContext(): Context = context
 
 	override fun getPlayStorePackageName(): String = Constants.PLAY_STORE_PACKAGE_NAME
 
 	override fun getGitBranches(): List<String> = listOf(
-		BuildConfig.GIT_BRANCH_ANDROID,
-		BuildConfig.GIT_BRANCH_QD
+		BuildConfig.GIT_BRANCH_ANDROID, BuildConfig.GIT_BRANCH_QD
 	)
 
 	override fun getAppType(): String = AppType.BLINKIT_ANDROID

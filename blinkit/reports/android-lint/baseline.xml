@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<issues format="6" by="lint 8.7.3" type="baseline" client="gradle" dependencies="false" name="AGP (8.7.3)" variant="all" version="8.7.3">
+<issues format="6" by="lint 8.9.1" type="baseline" client="gradle" dependencies="false" name="AGP (8.9.1)" variant="all" version="8.9.1">
 
     <issue
         id="IntentFilterUniqueDataAttributes"
@@ -101,6 +101,17 @@
     </issue>
 
     <issue
+        id="ForegroundServicesPolicy"
+        message="Android 14+ requires Foreground Service types declaration and justification. "
+        errorLine1=" &lt;uses-permission android:name=&quot;android.permission.FOREGROUND_SERVICE&quot;/>"
+        errorLine2="                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
+        <location
+            file="src/main/AndroidManifest.xml"
+            line="14"
+            column="19"/>
+    </issue>
+
+    <issue
         id="RequestInstallPackagesPolicy"
         message="`REQUEST_INSTALL_PACKAGES` is restricted to specific core functionalities and must be user-initiated. No self-updates, unauthorized installs, or APK bundling."
         errorLine1="  android:name=&quot;android.permission.REQUEST_INSTALL_PACKAGES&quot;"
@@ -118,7 +129,7 @@
         errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="14"
+            line="18"
             column="3"/>
     </issue>
 
@@ -129,7 +140,7 @@
         errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="18"
+            line="22"
             column="3"/>
     </issue>
 
@@ -140,7 +151,7 @@
         errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="21"
+            line="25"
             column="3"/>
     </issue>
 
@@ -151,7 +162,7 @@
         errorLine2="  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~">
         <location
             file="src/main/AndroidManifest.xml"
-            line="24"
+            line="28"
             column="3"/>
     </issue>
 
