@@ -567,6 +567,7 @@
 								"token": "color.button.ghost.label"
 							}
 						},
+						"is_markdown": 1,
 						"dashed_config": {
 							"color": {
 								"theme_bucket": {
