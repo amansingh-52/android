@@ -74,6 +74,8 @@ object Constants {
 	object DeleteAccount {
 
 		const val FEEDBACK_PAGE_PATH = "delete_account/feedback_page.json"
+		const val FEEDBACK_PAGE_PATH_V2 = "delete_account/feedback_page_v2.json"
+
 		const val PRIVACY_PAGE_PATH = "delete_account/privacy_page.json"
 		const val REASONS_PAGE_PATH = "delete_account/reasons_page.json"
 	}
