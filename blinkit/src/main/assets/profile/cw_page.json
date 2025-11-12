@@ -523,6 +523,9 @@
 					"identity": {
 						"id": "restricted_mode"
 					},
+					"accessibility_info": {
+						"text": "Child mode toggle"
+					},
 					"button_type": "SWITCH",
 					"layout_config": {
 						"padding_top": 12,
