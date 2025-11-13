@@ -82,7 +82,7 @@
 								},
 								"click_action": {
 									"blinkit_deeplink": {
-										"url": "grofers://delete_account_feedback_page?reason=I don't want to use Blinkit anymore&subreason=Do you have any feedback for us? We would love to hear from you! (optional)"
+										"url": "grofers://delete_account_feedback_page?reason=I don't want to use Blinkit anymore&subreason=Do you have any feedback for us? We would love to hear from you!"
 									},
 									"type": "blinkit_deeplink"
 								},
@@ -163,7 +163,7 @@
 								},
 								"click_action": {
 									"blinkit_deeplink": {
-										"url": "grofers://delete_account_feedback_page?reason=I'm using a different account&subreason=Do you have any feedback for us? We would love to hear from you! (optional)"
+										"url": "grofers://delete_account_feedback_page?reason=I'm using a different account&subreason=Do you have any feedback for us? We would love to hear from you!"
 									},
 									"type": "blinkit_deeplink"
 								},
@@ -487,7 +487,7 @@
 								},
 								"click_action": {
 									"blinkit_deeplink": {
-										"url": "grofers://delete_account_feedback_page?reason=Other&subreason=Do you have any feedback for us? We would love to hear from you! (optional)"
+										"url": "grofers://delete_account_feedback_page?reason=Other&subreason=Do you have any feedback for us? We would love to hear from you!"
 									},
 									"type": "blinkit_deeplink"
 								},
