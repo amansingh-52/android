@@ -168,3 +168,4 @@ jobs:
           name: Releases
           path: |
             **/build/outputs/apk/**/**/*.apk
+          retention-days: 7

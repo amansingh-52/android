@@ -182,6 +182,7 @@ jobs:
         with:
           name: Android Lint Result
           path: build/droid-reports/android-lint/
+          retention-days: 7
 
       - name: Archive KtLint Result
         if: success() || failure()
@@ -189,6 +190,7 @@ jobs:
         with:
           name: KtLint Result
           path: build/droid-reports/ktlint/
+          retention-days: 7
 
       - name: Archive Detekt Result
         if: success() || failure()
@@ -196,3 +198,4 @@ jobs:
         with:
           name: Detekt Result
           path: build/droid-reports/detekt/
+          retention-days: 7
