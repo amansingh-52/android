@@ -92,6 +92,7 @@ jobs:
         with:
           name: artifact
           path: blinkit/build/outputs/apk/**/**/*.apk
+          retention-days: 7
 
       - name: Trigger Aspida Workflow
         run: |

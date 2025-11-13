@@ -102,3 +102,4 @@ jobs:
           path: |
             **/build/outputs/apk/**/**/*.apk
             **/build/outputs/bundle/**/*.aab
+          retention-days: 7

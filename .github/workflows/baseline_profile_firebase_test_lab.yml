@@ -327,6 +327,7 @@ jobs:
         with:
           name: baseline_profile
           path:  ${{ env.BASELINE_PROFILE_FILE }}
+          retention-days: 7
 
       - name: Upload StartupProfile
         if: success()
@@ -334,6 +335,7 @@ jobs:
         with:
           name: startup_profile
           path:  ${{ env.STARTUP_PROFILE_FILE }}
+          retention-days: 7
 
       - name: Extract version numbers from build file
         run: |
